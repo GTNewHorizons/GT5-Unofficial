@@ -8,6 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
 import com.gtnewhorizons.postea.api.BlockAccessCompat;
@@ -26,7 +27,7 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.common.blocks.BlockFrameBox;
-import gregtech.common.blocks.rubbertree.BlockRubberLog;
+import gregtech.common.blocks.rubbertree.BlockRubberLogNatural;
 import gtPlusPlus.core.block.ModBlocks;
 
 public class PosteaTransformers implements Runnable {
@@ -471,22 +472,28 @@ public class PosteaTransformers implements Runnable {
     }
 
     private void registerIc2RubberTreeTransformers() {
-        // IC2 Rubber Sapling -> GT Rubber Sapling
-        BlockReplacementManager.addSimpleReplacement("IC2:blockRubSapling", GregTechAPI.sBlockRubberSapling, 0);
+        BlockReplacementManager.addSimpleReplacement(
+            "IC2:blockRubSapling", GregTechAPI.sBlockRubberSapling, 0);
 
-        // IC2 Rubber Leaves -> GT Rubber Leaves
-        BlockReplacementManager.addSimpleReplacement("IC2:blockRubLeaves", GregTechAPI.sBlockRubberLeaves, 0);
+        BlockReplacementManager.addSimpleReplacement(
+            "IC2:blockRubLeaves", GregTechAPI.sBlockRubberLeaves, 0);
 
-        // IC2 Rubber Wood -> GT Rubber Log
-        // Option chosen here: convert to a vertical "natural" log,
-        // so that the old worldgen trees can be used in your new resin system.
+        // Rubber Logs in world replaced by natural logs
         BlockReplacementManager.addSimpleReplacement(
             "IC2:blockRubWood",
-            GregTechAPI.sBlockRubberLog,
-            BlockRubberLog.makeMeta(true, BlockRubberLog.AXIS_Y)
+            GregTechAPI.sBlockRubberLogNatural,
+            BlockRubberLogNatural.META_POSTEA_TRANSFORM,
+            true
         );
 
-        // IC2 Sticky Resin -> GT Sticky Resin
-        ItemStackReplacementManager.addSimpleReplacement("IC2:itemHarz", ItemList.Sticky_Resin.get(1L));
+        // Rubber Logs in inventories replaced by regular logs
+        ItemStackReplacementManager.addSimpleReplacement(
+            "IC2:blockRubWood",
+            new ItemStack(Item.getItemFromBlock(GregTechAPI.sBlockRubberLog), 1, 0),
+            true
+        );
+
+        ItemStackReplacementManager.addSimpleReplacement(
+            "IC2:itemHarz", ItemList.Sticky_Resin.get(1L));
     }
 }
