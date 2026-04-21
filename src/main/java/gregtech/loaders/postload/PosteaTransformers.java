@@ -26,6 +26,7 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.common.blocks.BlockFrameBox;
+import gregtech.common.blocks.rubbertree.BlockRubberLog;
 import gtPlusPlus.core.block.ModBlocks;
 
 public class PosteaTransformers implements Runnable {
@@ -47,6 +48,7 @@ public class PosteaTransformers implements Runnable {
         registerExtruderShapeTransformers();
         registerBartworksMaterialBlockTransformers();
         registerSolarReflectorTransformers();
+        registerIc2RubberTreeTransformers();
     }
 
     private static NBTTagCompound passthrough(NBTTagCompound tag) {
@@ -466,5 +468,25 @@ public class PosteaTransformers implements Runnable {
             tag.setInteger("Damage", 8);
             return true;
         });
+    }
+
+    private void registerIc2RubberTreeTransformers() {
+        // IC2 Rubber Sapling -> GT Rubber Sapling
+        BlockReplacementManager.addSimpleReplacement("IC2:blockRubSapling", GregTechAPI.sBlockRubberSapling, 0);
+
+        // IC2 Rubber Leaves -> GT Rubber Leaves
+        BlockReplacementManager.addSimpleReplacement("IC2:blockRubLeaves", GregTechAPI.sBlockRubberLeaves, 0);
+
+        // IC2 Rubber Wood -> GT Rubber Log
+        // Option chosen here: convert to a vertical "natural" log,
+        // so that the old worldgen trees can be used in your new resin system.
+        BlockReplacementManager.addSimpleReplacement(
+            "IC2:blockRubWood",
+            GregTechAPI.sBlockRubberLog,
+            BlockRubberLog.makeMeta(true, BlockRubberLog.AXIS_Y)
+        );
+
+        // IC2 Sticky Resin -> GT Sticky Resin
+        ItemStackReplacementManager.addSimpleReplacement("IC2:itemHarz", ItemList.Sticky_Resin.get(1L));
     }
 }
