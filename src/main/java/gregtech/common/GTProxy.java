@@ -473,7 +473,8 @@ public class GTProxy implements IFuelHandler {
                 break;
             }
         }
-        RubberTreeRegistrator.init();
+        RubberTreeRegistrator.initBlocks();
+        RubberTreeRegistrator.initItems();
         GT_FML_LOGGER.debug("GTMod: Getting required Items of other Mods.");
 
         ItemList.RC_ShuntingWire.set(GTModHandler.getModItem(Railcraft.ID, "machine.delta", 1L, 0));
