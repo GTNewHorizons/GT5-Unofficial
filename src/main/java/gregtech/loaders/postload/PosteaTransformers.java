@@ -472,28 +472,23 @@ public class PosteaTransformers implements Runnable {
     }
 
     private void registerIc2RubberTreeTransformers() {
-        BlockReplacementManager.addSimpleReplacement(
-            "IC2:blockRubSapling", GregTechAPI.sBlockRubberSapling, 0);
+        BlockReplacementManager.addSimpleReplacement("IC2:blockRubSapling", GregTechAPI.sBlockRubberSapling, 0);
 
-        BlockReplacementManager.addSimpleReplacement(
-            "IC2:blockRubLeaves", GregTechAPI.sBlockRubberLeaves, 0);
+        BlockReplacementManager.addSimpleReplacement("IC2:blockRubLeaves", GregTechAPI.sBlockRubberLeaves, 0);
 
         // Rubber Logs in world replaced by natural logs
         BlockReplacementManager.addSimpleReplacement(
             "IC2:blockRubWood",
             GregTechAPI.sBlockRubberLogNatural,
             BlockRubberLogNatural.META_POSTEA_TRANSFORM,
-            true
-        );
+            true);
 
         // Rubber Logs in inventories replaced by regular logs
         ItemStackReplacementManager.addSimpleReplacement(
             "IC2:blockRubWood",
             new ItemStack(Item.getItemFromBlock(GregTechAPI.sBlockRubberLog), 1, 0),
-            true
-        );
+            true);
 
-        ItemStackReplacementManager.addSimpleReplacement(
-            "IC2:itemHarz", ItemList.Sticky_Resin.get(1L));
+        ItemStackReplacementManager.addSimpleReplacement("IC2:itemHarz", ItemList.Sticky_Resin.get(1L));
     }
 }
