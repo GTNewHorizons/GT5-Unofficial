@@ -15,8 +15,6 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofHatchAdder;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -33,7 +31,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
-import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -49,18 +46,17 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 
@@ -74,8 +70,15 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     protected static final String STRUCTURE_PIECE_TOP_HINT = "topHint";
     protected static final int DT_MODE_MAX_PARALLELS = 12;
 
-    private static final int MACHINEMODE_TOWER = 0;
-    private static final int MACHINEMODE_DISTILLERY = 1;
+    private static final MachineMode TOWER = new MachineMode(
+        RecipeMaps.distillationTowerRecipes,
+        "GT5U.GTPP_MULTI_ADV_DISTILLATION_TOWER.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_DISTILLATION_TOWER);
+    private static final MachineMode DISTILLERY = new MachineMode(
+        RecipeMaps.distilleryRecipes,
+        "GT5U.GTPP_MULTI_ADV_DISTILLATION_TOWER.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_DISTILLING);
+    private static final List<MachineMode> MODES = List.of(TOWER, DISTILLERY);
 
     protected final List<List<MTEHatchOutput>> outputHatchesByLayer = new ArrayList<>();
     protected int casingAmount;
@@ -315,15 +318,10 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
         checkHasInputHatch(errors);
     }
 
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        return (machineMode == MACHINEMODE_TOWER) ? RecipeMaps.distillationTowerRecipes : RecipeMaps.distilleryRecipes;
-    }
-
     @Nonnull
     @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(RecipeMaps.distilleryRecipes, RecipeMaps.distillationTowerRecipes);
+    public List<MachineMode> getMachineModes() {
+        return MODES;
     }
 
     @Override
@@ -334,7 +332,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        if (machineMode == MACHINEMODE_DISTILLERY)
+        if (getCurrentMachineMode() == DISTILLERY)
             return PollutionConfig.pollutionPerSecondMultiAdvDistillationTower_ModeDistillery;
         return PollutionConfig.pollutionPerSecondMultiAdvDistillationTower_ModeDT;
     }
@@ -369,7 +367,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     @Override
     protected boolean addFluidOutputs(FluidStack[] outputFluids) {
         boolean succeed = true;
-        if (machineMode == MACHINEMODE_TOWER) {
+        if (getCurrentMachineMode() == TOWER) {
             // dt mode
             for (int i = 0; i < outputFluids.length && i < outputHatchesByLayer.size(); i++) {
                 FluidStack stack = outputFluids[i].copy();
@@ -402,13 +400,13 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     @Override
     protected void setupProcessingLogic(ProcessingLogic logic) {
         super.setupProcessingLogic(logic);
-        logic.setEuModifier(machineMode == MACHINEMODE_DISTILLERY ? 0.15D : 1.0D);
-        logic.setSpeedBonus(machineMode == MACHINEMODE_DISTILLERY ? 1.0D / 2.0D : 1.0D / 3.0D);
+        logic.setEuModifier(getCurrentMachineMode() == DISTILLERY ? 0.15D : 1.0D);
+        logic.setSpeedBonus(getCurrentMachineMode() == DISTILLERY ? 1.0D / 2.0D : 1.0D / 3.0D);
     }
 
     @Override
     public int getMaxParallelRecipes() {
-        return machineMode == MACHINEMODE_TOWER ? DT_MODE_MAX_PARALLELS
+        return getCurrentMachineMode() == TOWER ? DT_MODE_MAX_PARALLELS
             : (int) (2 * Math.floor((height + 1) / 3f)) * GTUtility.getTier(this.getMaxInputVoltage());
     }
 
@@ -443,16 +441,6 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     }
 
     @Override
-    public String getMachineModeKey() {
-        return "GT5U.GTPP_MULTI_ADV_DISTILLATION_TOWER.mode." + machineMode;
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
-        return true;
-    }
-
-    @Override
     public boolean supportsVoidProtection() {
         return true;
     }
@@ -460,12 +448,5 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     @Override
     public boolean supportsBatchMode() {
         return true;
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTEMultiBlockBaseGui<>(this).withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_DISTILLATION_TOWER,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_DISTILLING);
     }
 }

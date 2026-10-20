@@ -14,7 +14,6 @@ import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
 
-import java.util.Collection;
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -41,15 +40,14 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.Textures;
-import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -59,7 +57,6 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
@@ -84,8 +81,15 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
     private static final int OFFSET_Y = 4;
     private static final int OFFSET_Z = 0;
     private static IStructureDefinition<MTEIndustrialDehydrator> STRUCTURE_DEFINITION = null;
-    private static final int MACHINE_MODE_VACUUM_FURNACE = 0;
-    private static final int MACHINE_MODE_DEHYDRATOR = 1;
+    private static final MachineMode VACUUM_FURNACE = new MachineMode(
+        RecipeMaps.vacuumFurnaceRecipes,
+        "GT5U.GTPP_MULTI_INDUSTRIAL_DEHYDRATOR.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM);
+    private static final MachineMode DEHYDRATOR = new MachineMode(
+        RecipeMaps.chemicalDehydratorNonCellRecipes,
+        "GT5U.GTPP_MULTI_INDUSTRIAL_DEHYDRATOR.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
+    private static final List<MachineMode> MODES = List.of(VACUUM_FURNACE, DEHYDRATOR);
 
     public MTEIndustrialDehydrator(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -208,19 +212,10 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
         return Casings.VacuumCasing.getCasingTexture();
     }
 
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        return switch (machineMode) {
-            case MACHINE_MODE_VACUUM_FURNACE -> RecipeMaps.vacuumFurnaceRecipes;
-            case MACHINE_MODE_DEHYDRATOR -> RecipeMaps.chemicalDehydratorNonCellRecipes;
-            default -> null;
-        };
-    }
-
     @Nonnull
     @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return List.of(RecipeMaps.chemicalDehydratorNonCellRecipes, RecipeMaps.vacuumFurnaceRecipes);
+    public List<MachineMode> getMachineModes() {
+        return MODES;
     }
 
     @Override
@@ -295,31 +290,8 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
     }
 
     @Override
-    public boolean supportsMachineModeSwitch() {
-        return true;
-    }
-
-    @Override
-    public void setMachineModeIcons() {
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_STEAM);
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return "GT5U.GTPP_MULTI_INDUSTRIAL_DEHYDRATOR.mode." + machineMode;
-    }
-
-    @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
         tag.setString("mode", getMachineModeName());
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTEMultiBlockBaseGui<>(this).withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
     }
 }

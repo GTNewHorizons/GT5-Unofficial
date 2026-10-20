@@ -7,8 +7,6 @@ import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.validMTEList;
 
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -28,7 +26,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -59,6 +56,7 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -66,7 +64,6 @@ import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBas
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -78,7 +75,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.tooltip.TooltipHelper;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
@@ -100,10 +96,17 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     protected int casingAmount;
     protected int casingTier;
     protected int machineTier;
-    private static final int MACHINEMODE_PRECISE = 0;
-    private static final int MACHINEMODE_ASSEMBLER = 1;
     protected int energyHatchTier;
     private static final int CASING_INDEX = 1541;
+    private static final MachineMode PRECISE = new MachineMode(
+        GoodGeneratorRecipeMaps.preciseAssemblerRecipes,
+        "GT5U.GTPP_MULTI_PRECISE_ASSEMBLER.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_PRECISE_MODE);
+    private static final MachineMode ASSEMBLER = new MachineMode(
+        RecipeMaps.assemblerRecipes,
+        "GT5U.GTPP_MULTI_PRECISE_ASSEMBLER.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_ASSEMBLER_MODE);
+    private static final List<MachineMode> MODES = List.of(PRECISE, ASSEMBLER);
     private int glassTier = -1;
 
     public MTEPreciseAssembler(String name) {
@@ -195,12 +198,12 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
         ItemStack aTool) {
         setMachineMode(nextMachineMode());
-        GTUtility.sendChatTrans(aPlayer, "GT5U.GTPP_MULTI_PRECISE_ASSEMBLER.mode." + machineMode);
+        GTUtility.sendChatTrans(aPlayer, getMachineModeKey());
     }
 
     @Override
     protected MaxSpecialValue getPatternRecipeFilter() {
-        return machineMode == MACHINEMODE_PRECISE ? new MaxSpecialValue(casingTier + 1) : null;
+        return getCurrentMachineMode() == PRECISE ? new MaxSpecialValue(casingTier + 1) : null;
     }
 
     @Override
@@ -221,14 +224,14 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
             @Override
             protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
                 return super.createOverclockCalculator(recipe)
-                    .setDurationModifier(machineMode == MACHINEMODE_PRECISE ? 1 : 0.5);
+                    .setDurationModifier(getCurrentMachineMode() == PRECISE ? 1 : 0.5);
             }
         }.setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Override
     public int getMaxParallelRecipes() {
-        return machineMode == MACHINEMODE_PRECISE ? 1 : (int) GTUtility.powInt(2, 4 + (casingTier + 1));
+        return getCurrentMachineMode() == PRECISE ? 1 : (int) GTUtility.powInt(2, 4 + (casingTier + 1));
     }
 
     @Override
@@ -246,16 +249,10 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
         else return GTValues.V[Math.min(machineTier, energyHatchTier)];
     }
 
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        return machineMode == MACHINEMODE_PRECISE ? GoodGeneratorRecipeMaps.preciseAssemblerRecipes
-            : RecipeMaps.assemblerRecipes;
-    }
-
     @Nonnull
     @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(GoodGeneratorRecipeMaps.preciseAssemblerRecipes, RecipeMaps.assemblerRecipes);
+    public List<MachineMode> getMachineModes() {
+        return MODES;
     }
 
     @Override
@@ -444,25 +441,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     }
 
     @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTEMultiBlockBaseGui<>(this).withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_PRECISE_MODE,
-            GTGuiTextures.OVERLAY_BUTTON_ASSEMBLER_MODE);
-    }
-
-    @Override
-    public int nextMachineMode() {
-        if (machineMode == MACHINEMODE_ASSEMBLER) return MACHINEMODE_PRECISE;
-        return MACHINEMODE_ASSEMBLER;
-    }
-
-    @Override
     public boolean isInputSeparationEnabled() {
-        return true;
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
         return true;
     }
 
@@ -480,11 +459,6 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
         tag.setString("mode", getMachineModeName());
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return "GT5U.GTPP_MULTI_PRECISE_ASSEMBLER.mode." + machineMode;
     }
 
     @SideOnly(Side.CLIENT)
