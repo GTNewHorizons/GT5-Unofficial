@@ -7,11 +7,9 @@ import static gregtech.api.render.ISBRWorldContext.MAX_BRIGHTNESS;
 import javax.annotation.Nullable;
 
 import net.minecraft.client.renderer.RenderBlocks;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.structurelib.alignment.IAlignment;
@@ -487,15 +485,9 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
     }
 
     private ExtendedFacing getExtendedFacing(ISBRContext ctx) {
-        if (!useExtFacing || ctx instanceof ISBRInventoryContext) return ExtendedFacing.DEFAULT;
+        if (!useExtFacing || !(ctx instanceof ISBRWorldContext worldContext)) return ExtendedFacing.DEFAULT;
 
-        final EntityPlayer player = GTMod.proxy.getThePlayer();
-        if (player == null) return ExtendedFacing.DEFAULT;
-
-        final World w = player.getEntityWorld();
-        if (w == null) return ExtendedFacing.DEFAULT;
-
-        final TileEntity te = w.getTileEntity(ctx.getX(), ctx.getY(), ctx.getZ());
+        final TileEntity te = worldContext.getTileEntity();
 
         IAlignment alignment = null;
 
