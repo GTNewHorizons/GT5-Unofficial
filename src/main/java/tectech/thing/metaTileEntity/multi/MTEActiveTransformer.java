@@ -88,6 +88,7 @@ public class MTEActiveTransformer extends TTMultiblockBase implements ISurvivalC
         } else if (grace) {
             grace = false;
             errors.clear();
+            requestStructureCheck();
         }
     }
 

@@ -508,7 +508,7 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
 
     @Override
     public void onMachineBlockUpdate() {
-        mUpdate = 100;
+        if (!structureChecksObserved()) mUpdate = 100;
     }
 
     @Override

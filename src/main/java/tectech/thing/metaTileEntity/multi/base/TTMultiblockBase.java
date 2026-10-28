@@ -529,7 +529,7 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
      * blocks are not touching each other or they don't implement IMachineBlockUpdateable (ex. air,stone,weird TE's)
      */
     protected boolean cyclicUpdate_EM() {
-        return mUpdate <= -1000; // set to false to disable cyclic update
+        return !structureChecksObserved() && mUpdate <= -1000; // set to false to disable cyclic update
         // default is once per 50s; mUpdate is decremented every tick
     }
 
@@ -908,12 +908,65 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
         return energyFlowOnRunningTick(aStack, true);
     }
 
+    /// Runs the whole TecTech structure check, including the explosion policy for a broken structure and the hatch and
+    /// energy setup of a formed one.
+    private void runStructureCheck_TT(IGregTechTileEntity aBaseMetaTileEntity) {
+        clearHatches();
+
+        if (aBaseMetaTileEntity instanceof BaseTileEntity) {
+            ((BaseTileEntity) aBaseMetaTileEntity).ignoreUnloadedChunks = mMachine;
+        }
+
+        mMachine = checkMachine_TT(aBaseMetaTileEntity);
+        onStructureCheckFinished(aBaseMetaTileEntity);
+
+        if (!mMachine) {
+            if (ePowerPass && getEUVar() > V[3]
+                || eDismantleBoom && mMaxProgresstime > 0 && areChunksAroundLoaded_EM()) {
+                explodeMultiblock();
+            }
+        }
+
+        if (eUncertainHatches.size() > 1) {
+            mMachine = false;
+        }
+
+        if (mMachine) {
+            setupHatches_EM();
+
+            setupEnergyHatchesVariables_EM();
+
+            if (getEUVar() > maxEUStore()) {
+                setEUVar(maxEUStore());
+            }
+
+            scheduleRecipeCheckImmediate();
+        } else {
+            maxEUinputMin = 0;
+            maxEUinputMax = 0;
+            eMaxAmpereFlow = 0;
+            setEUVar(0);
+        }
+        hatchInit_EM(mMachine);
+
+    }
+
+    @Override
+    protected void runObservedStructureCheck(IGregTechTileEntity aBaseMetaTileEntity) {
+        runStructureCheck_TT(aBaseMetaTileEntity);
+    }
+
+    /// Ignores machine-block updates, as TecTech structures are checked on their own schedule.
+    @Override
+    public void onMachineBlockUpdate() {}
+
     /**
      * CAREFUL!!! it calls most of the callbacks, like everything else in here
      */
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
+            tickStructureObservation(aBaseMetaTileEntity);
             mTotalRunTime++;
             if (mEfficiency < 0) {
                 mEfficiency = 0;
@@ -922,43 +975,7 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
             if (--mUpdate == 0 || --mStartUpCheck == 0
                 || cyclicUpdate()
                 || aBaseMetaTileEntity.hasWorkJustBeenEnabled()) {
-                clearHatches();
-
-                if (aBaseMetaTileEntity instanceof BaseTileEntity) {
-                    ((BaseTileEntity) aBaseMetaTileEntity).ignoreUnloadedChunks = mMachine;
-                }
-
-                mMachine = checkMachine_TT(aBaseMetaTileEntity);
-                onStructureCheckFinished(aBaseMetaTileEntity);
-
-                if (!mMachine) {
-                    if (ePowerPass && getEUVar() > V[3]
-                        || eDismantleBoom && mMaxProgresstime > 0 && areChunksAroundLoaded_EM()) {
-                        explodeMultiblock();
-                    }
-                }
-
-                if (eUncertainHatches.size() > 1) {
-                    mMachine = false;
-                }
-
-                if (mMachine) {
-                    setupHatches_EM();
-
-                    setupEnergyHatchesVariables_EM();
-
-                    if (getEUVar() > maxEUStore()) {
-                        setEUVar(maxEUStore());
-                    }
-
-                    scheduleRecipeCheckImmediate();
-                } else {
-                    maxEUinputMin = 0;
-                    maxEUinputMax = 0;
-                    eMaxAmpereFlow = 0;
-                    setEUVar(0);
-                }
-                hatchInit_EM(mMachine);
+                runStructureCheck_TT(aBaseMetaTileEntity);
             }
 
             if (mStartUpCheck < 0) { // E

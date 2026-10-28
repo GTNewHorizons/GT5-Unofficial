@@ -205,7 +205,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         @Override
         public void onStructureCheckDue(LegacyStructureRecord record) {
             if (StructureObservation.mode() == StructureCheckMode.OBSERVER)
-                checkStructure(true, getBaseMetaTileEntity());
+                runObservedStructureCheck(getBaseMetaTileEntity());
         }
     };
     private boolean oldMufflerState = false;
@@ -571,13 +571,11 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      */
     public final void requestStructureCheck() {
         if (structureChecksObserved()) structureRecord.requestCheck();
-        else mUpdated = true;
+        else if (mUpdate <= 0) mUpdate = 50;
     }
 
-    /**
-     * Whether the structure observer drives this multiblock's structure checks, so it notices changes to its structure
-     * without the flood fill or polling.
-     */
+    /// Whether the structure observer drives this multiblock's structure checks, which makes flood fill updates and
+    /// structure polling unnecessary.
     protected final boolean structureChecksObserved() {
         return structureRecord != null && StructureObservation.mode() == StructureCheckMode.OBSERVER;
     }
@@ -656,13 +654,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         // Only trigger an update if forced (from onPostTick, generally), or if the structure has changed
         if ((mStructureChanged || aForceReset)) {
             clearHatches();
-            structureErrors.clear();
-            if (structureRecord != null) structureRecord.runCheck(() -> {
-                checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
-                return structureErrors.isEmpty();
-            });
-            else checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
-            mMachine = structureErrors.isEmpty();
+            mMachine = checkMachineRecorded(aBaseMetaTileEntity);
 
             onStructureCheckFinished(aBaseMetaTileEntity);
 
@@ -679,9 +671,35 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * If you want to trigger a structure check, use {@link #checkStructure}
      */
     protected final boolean checkMachine_TT(IGregTechTileEntity aBaseMetaTileEntity) {
+        return checkMachineRecorded(aBaseMetaTileEntity);
+    }
+
+    /**
+     * Runs {@link #checkMachine} into a cleared error list, under the structure record when there is one so the
+     * observer watches what it reads, and returns whether it passed.
+     */
+    private boolean checkMachineRecorded(IGregTechTileEntity aBaseMetaTileEntity) {
         structureErrors.clear();
-        checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
+        if (structureRecord != null) structureRecord.runCheck(() -> {
+            checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
+            return structureErrors.isEmpty();
+        });
+        else checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
         return structureErrors.isEmpty();
+    }
+
+    /// Runs a structure check requested by the structure observer. A multiblock whose check involves more than
+    /// [#checkStructure] overrides this to run all of it.
+    protected void runObservedStructureCheck(IGregTechTileEntity aBaseMetaTileEntity) {
+        checkStructure(true, aBaseMetaTileEntity);
+    }
+
+    /**
+     * Attaches this multiblock's structure record on its first server tick. Call once per server tick from an
+     * {@code onPostTick} that does not call this class's.
+     */
+    protected final void tickStructureObservation(IGregTechTileEntity aBaseMetaTileEntity) {
+        if (!structureRecordAttached) attachStructureRecord(aBaseMetaTileEntity);
     }
 
     protected void onStructureCheckFinished(IGregTechTileEntity aBaseMetaTileEntity) {}
@@ -711,7 +729,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
-            if (!structureRecordAttached) attachStructureRecord(aBaseMetaTileEntity);
+            tickStructureObservation(aBaseMetaTileEntity);
             // Time Counter
             mTotalRunTime++;
             if (mEfficiency < 0) mEfficiency = 0;
