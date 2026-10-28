@@ -369,9 +369,10 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
+            tickStructureObservation(aBaseMetaTileEntity);
             mTotalRunTime++;
             if (mEfficiency < 0) mEfficiency = 0;
-            if (mRunningOnLoad && checkStructure(true, aBaseMetaTileEntity)) {
+            if (mRunningOnLoad && formedForResume(aBaseMetaTileEntity)) {
                 this.mEUStore = aBaseMetaTileEntity.getStoredEU();
                 checkRecipe();
             }

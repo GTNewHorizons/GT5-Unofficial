@@ -694,6 +694,12 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         checkStructure(true, aBaseMetaTileEntity);
     }
 
+    /// Whether the structure is formed, for a multiblock that polls every tick to resume a recipe running at load. Uses
+    /// the last check's result when the structure observer drives checks, and checks the structure otherwise.
+    protected final boolean formedForResume(IGregTechTileEntity aBaseMetaTileEntity) {
+        return structureChecksObserved() ? mMachine : checkStructure(true, aBaseMetaTileEntity);
+    }
+
     /**
      * Attaches this multiblock's structure record on its first server tick. Call once per server tick from an
      * {@code onPostTick} that does not call this class's.

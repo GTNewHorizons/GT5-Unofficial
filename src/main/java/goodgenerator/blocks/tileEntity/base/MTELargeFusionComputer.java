@@ -365,9 +365,10 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
+            tickStructureObservation(aBaseMetaTileEntity);
             mTotalRunTime++;
             if (mEfficiency < 0) mEfficiency = 0;
-            if (mRunningOnLoad && checkStructure(true, aBaseMetaTileEntity)) {
+            if (mRunningOnLoad && formedForResume(aBaseMetaTileEntity)) {
                 checkRecipe();
             }
             if (mUpdated) {
@@ -509,6 +510,11 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     @Override
     public void onMachineBlockUpdate() {
         if (!structureChecksObserved()) mUpdate = 100;
+    }
+
+    @Override
+    protected void runObservedStructureCheck(IGregTechTileEntity aBaseMetaTileEntity) {
+        checkStructure(true, aBaseMetaTileEntity);
     }
 
     @Override
