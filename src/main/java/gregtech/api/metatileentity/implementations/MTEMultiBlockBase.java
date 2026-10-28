@@ -552,15 +552,38 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     @Override
     public void onMachineBlockUpdate() {
-        if (structureRecord != null && StructureObservation.mode() == StructureCheckMode.OBSERVER) return;
+        if (structureChecksObserved()) return;
         mUpdated = true;
     }
 
+    /// Requests a structure check when the controller slot changes while the structure observer drives checks, as
+    /// [#checkMachine] reads the slot's stack.
+    @Override
+    public void onContentsChanged(int slot) {
+        super.onContentsChanged(slot);
+        if (slot == 1 && structureChecksObserved()) structureRecord.requestCheck();
+    }
+
     /**
-     * Whether this multiblock's structure check reads blocks only through structure walks, so the structure observer
-     * sees every block it depends on. A multiblock whose check reads blocks directly returns false, and keeps the flood
-     * fill.
+     * Requests a structure check, for a change no block shows, such as an upgrade in the controller slot. The check
+     * runs after the observer's grace period or delay when the structure observer drives this multiblock's checks, and
+     * after the usual countdown otherwise.
      */
+    public final void requestStructureCheck() {
+        if (structureChecksObserved()) structureRecord.requestCheck();
+        else mUpdated = true;
+    }
+
+    /**
+     * Whether the structure observer drives this multiblock's structure checks, so it notices changes to its structure
+     * without the flood fill or polling.
+     */
+    protected final boolean structureChecksObserved() {
+        return structureRecord != null && StructureObservation.mode() == StructureCheckMode.OBSERVER;
+    }
+
+    /// Whether the structure observer can see every block this multiblock's structure check reads. A multiblock whose
+    /// check reads blocks outside structure walks returns false, and keeps flood fill checks.
     protected boolean isStructureObservable() {
         return true;
     }

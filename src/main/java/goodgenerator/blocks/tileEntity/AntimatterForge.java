@@ -277,7 +277,8 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
 
     @Override
     public void onMachineBlockUpdate() {
-        mUpdate = 100;
+        super.onMachineBlockUpdate();
+        if (!structureChecksObserved()) mUpdate = 100;
     }
 
     @Override

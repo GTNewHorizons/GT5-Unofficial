@@ -547,7 +547,7 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
         if (aBaseMetaTileEntity.isServerSide()) {
             // TODO: Look for proper fix
             // Updates every 10 sec
-            if (mUpdate <= -150) mUpdate = 50;
+            if (!structureChecksObserved() && mUpdate <= -150) mUpdate = 50;
             if (renderActive && !renderDisabled) {
                 RenderingTileEntityNanoForge tile = getRenderer();
                 if (tile != null) {

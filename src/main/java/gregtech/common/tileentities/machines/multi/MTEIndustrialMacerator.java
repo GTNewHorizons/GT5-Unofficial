@@ -324,7 +324,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
                 mInventory[1] = ItemUtils.depleteStack(aGuiStack, 1);
                 markDirty();
                 // schedule a structure check
-                mUpdated = true;
+                requestStructureCheck();
             }
         }
     }
@@ -341,7 +341,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
                     markDirty();
                     aPlayer.inventory.markDirty();
                     // schedule a structure check
-                    mUpdated = true;
+                    requestStructureCheck();
                 }
                 return true;
             }

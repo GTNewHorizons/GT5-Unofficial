@@ -557,7 +557,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         if (aBaseMetaTileEntity.isServerSide()) {
             // TODO: Look for proper fix
             // Updates every 30 sec
-            if (mUpdate <= -550) mUpdate = 50;
+            if (!structureChecksObserved() && mUpdate <= -550) mUpdate = 50;
         }
     }
 

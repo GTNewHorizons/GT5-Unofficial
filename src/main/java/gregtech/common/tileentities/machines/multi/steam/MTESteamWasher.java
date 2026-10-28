@@ -473,7 +473,7 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
         if (aBaseMetaTileEntity.isServerSide()) {
-            if (mUpdate < -250) mUpdate = 50;
+            if (!structureChecksObserved() && mUpdate < -250) mUpdate = 50;
             if ((aTick % 1200) == 0) {
                 isBroken = true;
             }

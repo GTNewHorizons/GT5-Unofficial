@@ -582,7 +582,7 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
                 }
             }
             // TODO: Look for proper fix
-            if (mUpdate < -550) mUpdate = 50;
+            if (!structureChecksObserved() && mUpdate < -550) mUpdate = 50;
         } else {
             if (aBaseMetaTileEntity.isActive() && aTick % 100 == 0) {
                 int[] abc = new int[] { 0, -2, 7 };
