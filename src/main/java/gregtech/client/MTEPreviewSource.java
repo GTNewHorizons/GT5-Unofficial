@@ -4,9 +4,12 @@ import java.util.ArrayList;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.World;
 
+import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.preview.IStructurePreviewSource;
 
+import gregtech.api.GregTechAPI;
 import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -25,6 +28,13 @@ public final class MTEPreviewSource implements IStructurePreviewSource {
     private boolean machineUpdatesWereEnabled;
 
     private MTEPreviewSource() {}
+
+    @Override
+    public boolean isController(World world, ItemStack controller) {
+        int id = controller.getItemDamage();
+        return id >= 0 && id < GregTechAPI.METATILEENTITIES.length
+            && GregTechAPI.METATILEENTITIES[id] instanceof IConstructable;
+    }
 
     @Override
     public void beforeBuild(TileEntity controller, ItemStack trigger) {
