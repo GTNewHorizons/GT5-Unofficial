@@ -3,6 +3,7 @@ package gregtech.common.config;
 import com.gtnewhorizon.gtnhlib.config.Config;
 
 import gregtech.api.enums.Mods;
+import gregtech.api.structure.StructureCheckMode;
 import gregtech.common.GTProxy;
 
 @Config(
@@ -438,6 +439,13 @@ public class Gregtech {
 
     @Config.LangKey("GT5U.gui.config.gregtech.machines")
     public static class Machines {
+
+        @Config.Comment({ "What triggers multiblock structure checks.",
+            "OBSERVER: StructureLib watches every block a structure check reads, and requests a check when one changes.",
+            "FLOOD_FILL: the machine-block update flood fill triggers checks." })
+        @Config.DefaultEnum("OBSERVER")
+        @Config.RequiresMcRestart
+        public StructureCheckMode structureChecks = StructureCheckMode.OBSERVER;
 
         @Config.Comment("Number of ticks between sending sound packets to clients for electric machines. Default is 1.5 seconds. Trying to mitigate lag and FPS drops.")
         @Config.DefaultInt(30)

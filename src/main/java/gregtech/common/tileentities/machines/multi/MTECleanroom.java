@@ -117,6 +117,11 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
     }
 
     @Override
+    protected boolean isStructureObservable() {
+        return false;
+    }
+
+    @Override
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
         return new MTECleanroom(mName);
     }

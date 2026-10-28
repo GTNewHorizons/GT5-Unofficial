@@ -44,6 +44,8 @@ import com.gtnewhorizon.structurelib.alignment.IAlignment;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentProvider;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructableProvider;
+import com.gtnewhorizon.structurelib.observer.IStructureCaptureSource;
+import com.gtnewhorizon.structurelib.observer.StructureOverlords;
 
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.security.IActionHost;
@@ -93,7 +95,26 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
  * This is the main TileEntity for EVERYTHING.
  */
 public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IActionHost, IGridProxyable,
-    IAlignmentProvider, IConstructableProvider, IDebugableTileEntity, ICustomNameObject {
+    IAlignmentProvider, IConstructableProvider, IDebugableTileEntity, ICustomNameObject, IStructureCaptureSource {
+
+    /// The structure capture signature of a machine, packed from its id, front facing, and raw colour.
+    private static int captureSignature(int id, int facing, int colorRaw) {
+        return (id & 0xFFFF) | (facing & 7) << 16 | (colorRaw & 31) << 19;
+    }
+
+    /// [#captureSignature()] computed from a machine's saved NBT.
+    public static int captureSignatureFromNBT(NBTTagCompound nbt) {
+        return captureSignature(nbt.getInteger("mID"), nbt.getShort("mFacing"), nbt.getByte("mColor"));
+    }
+
+    @Override
+    public int captureSignature() {
+        return captureSignature(mID, mFacing.ordinal(), getColorRaw());
+    }
+
+    private void notifyStructureChange() {
+        if (worldObj != null && !worldObj.isRemote) StructureOverlords.notifyChanged(worldObj, xCoord, yCoord, zCoord);
+    }
 
     private final boolean[] mActiveEUInputs = new boolean[] { false, false, false, false, false, false };
     private final boolean[] mActiveEUOutputs = new boolean[] { false, false, false, false, false, false };
@@ -175,6 +196,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         } else {
             if (aID <= 0) mID = (short) aNBT.getInteger("mID");
             else mID = aID;
+            notifyStructureChange();
             mStoredSteam = aNBT.getLong("mStoredSteam");
             mStoredEnergy = aNBT.getLong("mStoredEnergy");
             mLightValue = aNBT.getByte("mLightValue");
@@ -847,6 +869,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     public void setFrontFacing(ForgeDirection aFacing) {
         if (isValidFacing(aFacing)) {
             mFacing = aFacing;
+            notifyStructureChange();
             scheduleTexturePacket();
             mMetaTileEntity.onFacingChange();
 
@@ -2148,6 +2171,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         if (aColor > 15 || aColor < -1) aColor = -1;
         byte colorRaw = (byte) (aColor + 1);
         setColorRaw(colorRaw);
+        notifyStructureChange();
         return colorRaw;
     }
 

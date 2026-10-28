@@ -67,6 +67,9 @@ import com.cleanroommc.modularui.value.sync.GenericListSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.gtnewhorizon.structurelib.observer.ILegacyStructureController;
+import com.gtnewhorizon.structurelib.observer.LegacyStructureRecord;
+import com.gtnewhorizon.structurelib.observer.StructureOverlords;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizons.modularui.api.NumberFormatMUI;
 import com.gtnewhorizons.modularui.api.drawable.FluidDrawable;
@@ -116,6 +119,8 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SingleRecipeCheck;
+import gregtech.api.structure.StructureCheckMode;
+import gregtech.api.structure.StructureObservation;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
@@ -192,6 +197,17 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     public long recipesDone = 0;
     public volatile boolean mUpdated = false;
     public int mUpdate = 0;
+    @Nullable
+    private LegacyStructureRecord structureRecord;
+    private boolean structureRecordAttached;
+    private final ILegacyStructureController structureController = new ILegacyStructureController() {
+
+        @Override
+        public void onStructureCheckDue(LegacyStructureRecord record) {
+            if (StructureObservation.mode() == StructureCheckMode.OBSERVER)
+                checkStructure(true, getBaseMetaTileEntity());
+        }
+    };
     private boolean oldMufflerState = false;
     public ItemStack[] mOutputItems = null;
     public FluidStack[] mOutputFluids = null;
@@ -536,7 +552,36 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     @Override
     public void onMachineBlockUpdate() {
+        if (structureRecord != null && StructureObservation.mode() == StructureCheckMode.OBSERVER) return;
         mUpdated = true;
+    }
+
+    /**
+     * Whether this multiblock's structure check reads blocks only through structure walks, so the structure observer
+     * sees every block it depends on. A multiblock whose check reads blocks directly returns false, and keeps the flood
+     * fill.
+     */
+    protected boolean isStructureObservable() {
+        return true;
+    }
+
+    /// Starts observing this multiblock's structure, unless its world is not observed, flood fill drives checks, or
+    /// [#isStructureObservable()] is false.
+    private void attachStructureRecord(IGregTechTileEntity aBaseMetaTileEntity) {
+        structureRecordAttached = true;
+        StructureCheckMode mode = StructureObservation.mode();
+        if (mode == StructureCheckMode.FLOOD_FILL || !isStructureObservable()) return;
+        structureRecord = StructureOverlords.attachLegacy(
+            aBaseMetaTileEntity.getWorld(),
+            aBaseMetaTileEntity.getXCoord(),
+            aBaseMetaTileEntity.getYCoord(),
+            aBaseMetaTileEntity.getZCoord(),
+            structureController);
+    }
+
+    private void removeStructureRecord() {
+        if (structureRecord != null) structureRecord.remove();
+        structureRecord = null;
     }
 
     /**
@@ -589,7 +634,11 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         if ((mStructureChanged || aForceReset)) {
             clearHatches();
             structureErrors.clear();
-            checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
+            if (structureRecord != null) structureRecord.runCheck(() -> {
+                checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
+                return structureErrors.isEmpty();
+            });
+            else checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
             mMachine = structureErrors.isEmpty();
 
             onStructureCheckFinished(aBaseMetaTileEntity);
@@ -639,6 +688,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
+            if (!structureRecordAttached) attachStructureRecord(aBaseMetaTileEntity);
             // Time Counter
             mTotalRunTime++;
             if (mEfficiency < 0) mEfficiency = 0;
@@ -3130,6 +3180,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     @Override
     public void onRemoval() {
         super.onRemoval();
+        removeStructureRecord();
         // Deactivate mufflers and cleanup
         clearHatches();
 
@@ -3144,6 +3195,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     @Override
     public void onUnload() {
         super.onUnload();
+        removeStructureRecord();
         clearHatches();
     }
 

@@ -61,6 +61,11 @@ public class MTECharcoalPit extends MTETooltipMultiBlockBase implements ICasingT
     }
 
     @Override
+    protected boolean isStructureObservable() {
+        return false;
+    }
+
+    @Override
     public boolean isFacingValid(ForgeDirection facing) {
         return (facing.flag & (ForgeDirection.UP.flag | ForgeDirection.DOWN.flag)) == 0;
     }
