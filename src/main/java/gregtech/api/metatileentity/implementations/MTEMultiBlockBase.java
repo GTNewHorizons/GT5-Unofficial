@@ -564,11 +564,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         if (slot == 1 && structureChecksObserved()) structureRecord.requestCheck();
     }
 
-    /**
-     * Requests a structure check, for a change no block shows, such as an upgrade in the controller slot. The check
-     * runs after the observer's grace period or delay when the structure observer drives this multiblock's checks, and
-     * after the usual countdown otherwise.
-     */
+    @Override
+    public void onFacingChange() {
+        requestStructureCheck();
+    }
+
+    /// Requests a structure check for a change no block shows, such as an upgrade in the controller slot. The check
+    /// runs later, on the structure observer's schedule when it drives this multiblock's checks, and after the
+    /// `mUpdate` countdown otherwise.
     public final void requestStructureCheck() {
         if (structureChecksObserved()) structureRecord.requestCheck();
         else if (mUpdate <= 0) mUpdate = 50;
