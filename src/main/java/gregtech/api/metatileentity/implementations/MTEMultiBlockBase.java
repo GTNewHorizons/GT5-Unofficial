@@ -199,7 +199,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     public int mUpdate = 0;
     @Nullable
     private LegacyStructureRecord structureRecord;
-    private boolean structureRecordAttached;
+    private boolean structureRecordAttached, startUpCheckRequested;
     private final ILegacyStructureController structureController = new ILegacyStructureController() {
 
         @Override
@@ -677,17 +677,17 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return checkMachineRecorded(aBaseMetaTileEntity);
     }
 
-    /**
-     * Runs {@link #checkMachine} into a cleared error list, under the structure record when there is one so the
-     * observer watches what it reads, and returns whether it passed.
-     */
+    /// Runs [#checkMachine] into a cleared error list and returns whether it passed. With a structure record, the check
+    /// runs under the record and ends a start-up countdown held by [#holdStartUpCheck].
     private boolean checkMachineRecorded(IGregTechTileEntity aBaseMetaTileEntity) {
         structureErrors.clear();
-        if (structureRecord != null) structureRecord.runCheck(() -> {
-            checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
-            return structureErrors.isEmpty();
-        });
-        else checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
+        if (structureRecord != null) {
+            structureRecord.runCheck(() -> {
+                checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
+                return structureErrors.isEmpty();
+            });
+            if (startUpCheckRequested && mStartUpCheck > 0) mStartUpCheck = 0;
+        } else checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
         return structureErrors.isEmpty();
     }
 
@@ -703,12 +703,23 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return structureChecksObserved() ? mMachine : checkStructure(true, aBaseMetaTileEntity);
     }
 
-    /**
-     * Attaches this multiblock's structure record on its first server tick. Call once per server tick from an
-     * {@code onPostTick} that does not call this class's.
-     */
+    /// Attaches this multiblock's structure record on its first server tick, and holds the start-up check for the
+    /// structure observer. Call once per server tick, before the start-up countdown, from an `onPostTick` that does not
+    /// call this class's.
     protected final void tickStructureObservation(IGregTechTileEntity aBaseMetaTileEntity) {
         if (!structureRecordAttached) attachStructureRecord(aBaseMetaTileEntity);
+        holdStartUpCheck();
+    }
+
+    /// Hands the start-up structure check to the structure observer when it drives this multiblock's checks, which
+    /// spreads the checks of multiblocks loaded together over the observer's time budget. The countdown holds at its
+    /// last tick until the requested check runs.
+    private void holdStartUpCheck() {
+        if (mStartUpCheck != 1 || !structureChecksObserved()) return;
+        mStartUpCheck = 2;
+        if (startUpCheckRequested) return;
+        startUpCheckRequested = true;
+        structureRecord.requestCheck();
     }
 
     protected void onStructureCheckFinished(IGregTechTileEntity aBaseMetaTileEntity) {}
