@@ -106,6 +106,7 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
     protected RenderingTileEntityLaser renderer;
     private int glassTier = -1;
     private MTEHatchDynamoTunnel laserSource = null;
+    private boolean formedBeforeCheck;
     private int laserAmps = 0;
     private int laserTier = 0;
     private String tierName = "LV";
@@ -116,18 +117,6 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
             if (aMetaTileEntity instanceof MTEHatchDynamoTunnel) {
                 laserSource = (MTEHatchDynamoTunnel) aMetaTileEntity;
                 laserSource.updateTexture(aBaseCasingIndex);
-                // Snap the laser source toward the plate. Player can rotate it if they want after but this will look
-                // nicer
-                switch (getRotation()) {
-                    case NORMAL -> laserSource.getBaseMetaTileEntity()
-                        .setFrontFacing(ForgeDirection.DOWN);
-                    case UPSIDE_DOWN -> laserSource.getBaseMetaTileEntity()
-                        .setFrontFacing(ForgeDirection.UP);
-                    case CLOCKWISE -> laserSource.getBaseMetaTileEntity()
-                        .setFrontFacing(getDirection().getRotation(ForgeDirection.UP));
-                    default -> laserSource.getBaseMetaTileEntity()
-                        .setFrontFacing(getDirection().getRotation(ForgeDirection.DOWN));
-                }
                 // Cube root the amperage to get the parallels
                 laserAmps = (int) Math.cbrt(laserSource.maxAmperesOut());
                 laserTier = (int) laserSource.getOutputTier();
@@ -288,6 +277,7 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+        formedBeforeCheck = mMachine;
         mCasingAmount = 0;
         glassTier = -1;
         IGregTechTileEntity base = getBaseMetaTileEntity();
@@ -315,6 +305,20 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
         }
         if (!errors.isEmpty()) return;
         findLaserRenderer(base.getWorld(), base.getXCoord(), base.getYCoord(), base.getZCoord());
+    }
+
+    /// Snaps the laser source toward the plate when the engraver forms. Later checks leave the source's facing alone.
+    @Override
+    protected void onStructureCheckFinished(IGregTechTileEntity aBaseMetaTileEntity) {
+        super.onStructureCheckFinished(aBaseMetaTileEntity);
+        if (!mMachine || formedBeforeCheck) return;
+        IGregTechTileEntity source = laserSource.getBaseMetaTileEntity();
+        switch (getRotation()) {
+            case NORMAL -> source.setFrontFacing(ForgeDirection.DOWN);
+            case UPSIDE_DOWN -> source.setFrontFacing(ForgeDirection.UP);
+            case CLOCKWISE -> source.setFrontFacing(getDirection().getRotation(ForgeDirection.UP));
+            default -> source.setFrontFacing(getDirection().getRotation(ForgeDirection.DOWN));
+        }
     }
 
     private static String getUniqueIdentifier(ItemStack is) {
