@@ -868,8 +868,8 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     @Override
     public void setFrontFacing(ForgeDirection aFacing) {
         if (isValidFacing(aFacing)) {
+            if (mFacing != aFacing) notifyStructureChange();
             mFacing = aFacing;
-            notifyStructureChange();
             scheduleTexturePacket();
             mMetaTileEntity.onFacingChange();
 
@@ -2170,8 +2170,8 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     public byte setColorization(byte aColor) {
         if (aColor > 15 || aColor < -1) aColor = -1;
         byte colorRaw = (byte) (aColor + 1);
+        if (colorRaw != getColorRaw()) notifyStructureChange();
         setColorRaw(colorRaw);
-        notifyStructureChange();
         return colorRaw;
     }
 
