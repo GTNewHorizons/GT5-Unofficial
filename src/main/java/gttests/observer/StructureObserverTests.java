@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.gtnewhorizon.structurelib.observer.StructureOverlords;
 import com.gtnewhorizons.horizonqa.api.GameTestHelper;
 import com.gtnewhorizons.horizonqa.api.TestPos;
 import com.gtnewhorizons.horizonqa.api.annotation.AfterBatch;
@@ -21,15 +22,18 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.structure.StructureCheckMode;
 import gregtech.api.structure.StructureObservation;
 
-/**
- * How an Electric Blast Furnace reacts to changes in its structure when the structure observer drives its checks: a
- * formed furnace keeps running through the grace period and is checked once it ends, an unformed one is checked soon
- * after its structure changes, and changes that bypass {@code World.setBlock} are found by the block audit. The batch
- * runs in {@code OBSERVER} mode whatever the config says.
- */
+/// Game tests for how an Electric Blast Furnace reacts to structure changes when the structure observer drives its
+/// checks.
+///
+/// A formed furnace keeps running through the grace period and is checked once it ends. An unformed one is checked soon
+/// after its structure changes. A change notification at a hatch requests a check although no block changed, and the
+/// block audit finds changes that bypass `World.setBlock`.
+///
+/// The batch runs in `OBSERVER` mode whatever the config says.
 @GameTestHolder(value = Mods.ModIDs.GREG_TECH, templatePrefix = "multiblock/electric_blast_furnace")
 public class StructureObserverTests {
 
@@ -45,9 +49,11 @@ public class StructureObserverTests {
 
     /// Ticks a formed furnace stays formed after a change, well inside the 50-tick grace period.
     private static final int WITHIN_GRACE = 30;
-    /** Ticks by which a requested check has run: the grace period plus a margin. */
+    /// Ticks by which a requested check has run: the grace period plus a margin.
     private static final int CHECK_DUE = 80;
-    /** Ticks by which the block audit has re-read every observed cell: its 60-second cycle plus the grace period. */
+    /// Ticks by which the start-up check has run: the 100-tick start-up countdown plus a margin.
+    private static final int START_UP_DUE = 160;
+    /// Ticks by which the block audit has re-read every observed cell: its 60-second cycle plus the grace period.
     private static final int AUDIT_CYCLE_DUE = 1_300;
 
     @GameTest(template = "valid", timeoutTicks = 200, batch = BATCH)
@@ -148,6 +154,26 @@ public class StructureObserverTests {
             .thenSucceed();
     }
 
+    @GameTest(template = "valid", timeoutTicks = 400, batch = BATCH)
+    public static void notifiedHatchRequestsCheck(GameTestHelper helper) {
+        Multiblock ebf = observedEbf(helper);
+        long[] before = new long[1];
+        helper.startSequence()
+            .thenWaitUntil(
+                START_UP_DUE,
+                () -> helper.assertTrue(ebf.isFormed() && controller(helper).getmStartUpCheck() < 0, "not started"))
+            .thenIdle(CHECK_DUE)
+            .thenExecute(() -> {
+                before[0] = ObserverTestSite.checks(controller(helper));
+                TestPos hatch = helper.absolute(ENERGY_HATCH);
+                StructureOverlords.notifyChanged(helper.getWorld(), hatch.x(), hatch.y(), hatch.z());
+            })
+            .thenWaitUntil(
+                CHECK_DUE,
+                () -> helper.assertTrue(ObserverTestSite.checks(controller(helper)) > before[0], "no check ran"))
+            .thenSucceed();
+    }
+
     @GameTest(template = "valid", timeoutTicks = 1_400, batch = BATCH)
     public static void auditFindsCasingRemovedFromChunkStorage(GameTestHelper helper) {
         Multiblock ebf = observedEbf(helper);
@@ -182,6 +208,12 @@ public class StructureObserverTests {
             .multiblock(CONTROLLER);
         ebf.fixMaintenance();
         return ebf;
+    }
+
+    private static MTEMultiBlockBase controller(GameTestHelper helper) {
+        return (MTEMultiBlockBase) helper.gtnh()
+            .gtTile(CONTROLLER)
+            .getMetaTileEntity();
     }
 
     private static void setCasing(GameTestHelper helper, TestPos pos) {
