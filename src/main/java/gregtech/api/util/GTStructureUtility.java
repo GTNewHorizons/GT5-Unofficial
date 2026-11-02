@@ -53,6 +53,7 @@ import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.gtnhlib.util.CoordinatePacker;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
+import com.gtnewhorizon.structurelib.observer.ObservationRecorder;
 import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
@@ -146,10 +147,13 @@ public class GTStructureUtility {
         };
     }
 
+    /// Whether any cell of `structure` marked `waterChar` holds water. Records the cells read into the current
+    /// [ObservationRecorder], as a failed structure walk may stop before reaching them.
     public static boolean hasWaterAtStructurePosition(IGregTechTileEntity tile, ExtendedFacing facing,
         String[][] structure, int offsetX, int offsetY, int offsetZ, char waterChar) {
         if (tile == null || facing == null || structure == null) return false;
         World world = tile.getWorld();
+        ObservationRecorder recorder = ObservationRecorder.current();
         int cx = tile.getXCoord(), cy = tile.getYCoord(), cz = tile.getZCoord();
         for (int sliceZ = 0; sliceZ < structure.length; sliceZ++) {
             String[] layers = structure[sliceZ];
@@ -160,6 +164,7 @@ public class GTStructureUtility {
                     int[] abc = new int[] { charX - offsetX, layerY - offsetY, sliceZ - offsetZ };
                     int[] xyz = new int[] { 0, 0, 0 };
                     facing.getWorldOffset(abc, xyz);
+                    if (recorder != null) recorder.addCell(cx + xyz[0], cy + xyz[1], cz + xyz[2]);
                     if (isWater(world.getBlock(cx + xyz[0], cy + xyz[1], cz + xyz[2]))) return true;
                 }
             }
