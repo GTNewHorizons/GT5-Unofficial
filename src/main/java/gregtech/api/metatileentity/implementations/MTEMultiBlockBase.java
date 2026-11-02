@@ -207,6 +207,12 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             if (StructureObservation.mode() == StructureCheckMode.OBSERVER)
                 runObservedStructureCheck(getBaseMetaTileEntity());
         }
+
+        @Override
+        public String structureName() {
+            return MTEMultiBlockBase.this.getClass()
+                .getSimpleName();
+        }
     };
     private boolean oldMufflerState = false;
     public ItemStack[] mOutputItems = null;
