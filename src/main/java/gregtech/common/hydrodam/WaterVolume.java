@@ -269,7 +269,7 @@ public final class WaterVolume {
 
     /// Packs cells into [x0, y0, z0, x1, y1, z1, ...].
     @Contract(pure = true)
-    private static int[] packCells(HashSet3D cells) {
+    static int[] packCells(HashSet3D cells) {
         int[] xyz = new int[cells.size() * 3];
         int i = 0;
 

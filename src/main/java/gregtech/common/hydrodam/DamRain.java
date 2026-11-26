@@ -13,8 +13,8 @@ import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.gtnhlib.datastructs.space.HashSet2D;
 
-import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 
 /// Adds rainwater to the volumes in one dimension. Each top-layer cell that rain can reach adds a fixed amount of water
 /// per tick while it is raining.
@@ -25,8 +25,9 @@ final class DamRain {
     /// How often the number of cells that rain can reach is recounted, in ticks.
     private static final long RECOUNT_INTERVAL = 100;
 
-    /// Volume id -> the number of its top-layer cells that rain can reach. Recounted periodically, so it may be stale.
-    private final Int2IntOpenHashMap exposedCells = new Int2IntOpenHashMap();
+    /// Volume -> the number of its top-layer cells that rain can reach. Recounted periodically, so it may be stale.
+    /// Keyed by identity rather than id, since ids are reused after a volume is deleted.
+    private final Reference2IntOpenHashMap<WaterVolume> exposedCells = new Reference2IntOpenHashMap<>();
     private long nextRecount;
 
     void tick(@NotNull World world, @NotNull DamVolumes volumes) {
@@ -43,7 +44,7 @@ final class DamRain {
             // Adding water can merge volumes, which removes the absorbed one.
             if (volumes.getVolume(volume.getId()) != volume) continue;
 
-            int exposed = exposedCells.get(volume.getId());
+            int exposed = exposedCells.getInt(volume);
 
             if (exposed > 0) volumes.addLitres(volume, exposed * LITRES_PER_CELL_PER_TICK);
         }
@@ -53,7 +54,7 @@ final class DamRain {
         exposedCells.clear();
 
         for (WaterVolume volume : volumes.getVolumes()) {
-            exposedCells.put(volume.getId(), countExposedCells(world, volume));
+            exposedCells.put(volume, countExposedCells(world, volume));
         }
     }
 
@@ -75,6 +76,7 @@ final class DamRain {
 
             if (!world.blockExists(x, topY, z)) continue;
             if (world.getPrecipitationHeight(x, z) > topY + 1) continue;
+            // Only rain fills a dam. Snow is deliberately ignored, unlike GT machines' rain exposure check.
             if (!world.getBiomeGenForCoords(x, z)
                 .canSpawnLightningBolt()) continue;
 

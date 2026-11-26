@@ -18,6 +18,7 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagIntArray;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSavedData;
@@ -71,6 +72,10 @@ public final class DamVolumes extends WorldSavedData {
 
     /// Absorbed volume id -> the id of the volume it was merged into, for merges during the current tick. Not saved.
     private final Int2IntOpenHashMap mergedInto = new Int2IntOpenHashMap();
+
+    /// Leak positions where this class placed a vanilla water source. Only these are removed when a leak closes, so
+    /// that water the dam didn't place is left alone.
+    private final HashSet3D placedLeakWater = new HashSet3D();
 
     private final DamRain rain = new DamRain();
     private final DamLevelSync levelSync = new DamLevelSync();
@@ -303,16 +308,17 @@ public final class DamVolumes extends WorldSavedData {
 
     /// Assumption: called once per tick, after the world has ticked.
     public void tick() {
+        // Even without volumes, loaded chunks may hold blocks left behind by volumes deleted while they were unloaded.
+        reconcilePendingChunks();
+
         if (volumes.isEmpty()) {
             pendingNeighbourChecks.clear();
-            pendingChunks.clear();
             pendingSplitChecks.clear();
             mergedInto.clear();
             levelSync.tick(world, this);
             return;
         }
 
-        reconcilePendingChunks();
         runPendingNeighbourChecks();
         runPendingSplitChecks();
 
@@ -705,15 +711,25 @@ public final class DamVolumes extends WorldSavedData {
         markDirty();
     }
 
+    /// Water that is already a source is left as it is, and isn't removed by {@link #hideLeak}.
+    ///
     /// Assumption: the position is loaded and can hold water.
     private void showLeak(int x, int y, int z) {
         if (isWaterSource(x, y, z)) return;
 
         world.setBlock(x, y, z, Blocks.flowing_water, 0, 3);
+        placedLeakWater.add(x, y, z);
+        markDirty();
     }
 
+    /// Removes the water source that {@link #showLeak} placed, if it is still there.
+    ///
     /// Assumption: the position is loaded.
     private void hideLeak(int x, int y, int z) {
+        if (!placedLeakWater.remove(x, y, z)) return;
+
+        markDirty();
+
         if (isWaterSource(x, y, z)) world.setBlock(x, y, z, Blocks.air, 0, 3);
     }
 
@@ -744,7 +760,31 @@ public final class DamVolumes extends WorldSavedData {
                 .chunkExists(chunkX, chunkZ)) continue;
 
             reconcileChunk(world.getChunkFromChunkCoords(chunkX, chunkZ));
+            reconcileLeakWater(chunkX, chunkZ);
         }
+    }
+
+    /// Removes the water sources in the chunk that were placed for leaks that closed while it was unloaded.
+    private void reconcileLeakWater(int chunkX, int chunkZ) {
+        for (long packed : placedLeakWater.toLongArray()) {
+            int x = unpackX(packed);
+            int y = unpackY(packed);
+            int z = unpackZ(packed);
+
+            if (x >> 4 != chunkX || z >> 4 != chunkZ) continue;
+            if (isLeakOfAnyVolume(x, y, z)) continue;
+
+            hideLeak(x, y, z);
+        }
+    }
+
+    private boolean isLeakOfAnyVolume(int x, int y, int z) {
+        for (WaterVolume volume : volumes.values()) {
+            if (volume.getLeaks()
+                .contains(x, y, z)) return true;
+        }
+
+        return false;
     }
 
     /// Brings the chunk's dam water blocks in line with the volumes. Blocks left behind when a volume shrank or was
@@ -801,6 +841,7 @@ public final class DamVolumes extends WorldSavedData {
     private void placeCell(WaterVolume volume, int x, int y, int z) {
         volume.addCell(x, y, z);
         volume.removeLeak(x, y, z);
+        placedLeakWater.remove(x, y, z);
 
         mutating = true;
 
@@ -856,6 +897,14 @@ public final class DamVolumes extends WorldSavedData {
 
             volumes.put(volume.getId(), volume);
         }
+
+        placedLeakWater.clear();
+
+        int[] leakWater = tag.getIntArray("placedLeakWater");
+
+        for (int i = 0; i + 2 < leakWater.length; i += 3) {
+            placedLeakWater.add(leakWater[i], leakWater[i + 1], leakWater[i + 2]);
+        }
     }
 
     @Override
@@ -867,5 +916,6 @@ public final class DamVolumes extends WorldSavedData {
         }
 
         tag.setTag("volumes", volumeList);
+        tag.setTag("placedLeakWater", new NBTTagIntArray(WaterVolume.packCells(placedLeakWater)));
     }
 }
