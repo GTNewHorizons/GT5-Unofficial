@@ -128,7 +128,8 @@ public class HydroDamCommand extends GTBaseCommand {
         ChunkCoordinates pos = parsePosition(sender, args, 1);
         double litres = args.length > 4 ? parseDoubleWithMin(sender, args[4], 0) : WaterVolume.LITRES_PER_CELL;
 
-        if (litres <= 0) throw new CommandException("A new volume must hold some water.");
+        if (litres < WaterVolume.MIN_LITRES)
+            throw new CommandException("A new volume must hold at least 1 L of water.");
 
         WaterVolume volume = volumes.createVolume(pos.posX, pos.posY, pos.posZ, litres);
 

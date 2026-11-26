@@ -248,7 +248,8 @@ public final class DamVolumes extends WorldSavedData {
         return litres - voided;
     }
 
-    /// Removes water from the volume, shrinking it as needed. The volume is deleted once it holds no water.
+    /// Removes water from the volume, shrinking it as needed. The volume is deleted once it holds less than
+    /// {@link WaterVolume#MIN_LITRES}.
     ///
     /// @return the litres that were removed
     public double removeLitres(@NotNull WaterVolume volume, @Nonnegative double litres) {
@@ -333,9 +334,10 @@ public final class DamVolumes extends WorldSavedData {
         mergedInto.clear();
     }
 
-    /// Drops empty top layers until the water level sits in the top layer, and deletes the volume if it has no water.
+    /// Drops empty top layers until the water level sits in the top layer, and deletes the volume if it holds less than
+    /// {@link WaterVolume#MIN_LITRES}.
     private void settle(WaterVolume volume) {
-        if (volume.isEmpty() || volume.getLitres() <= 0) {
+        if (volume.isEmpty() || volume.getLitres() < WaterVolume.MIN_LITRES) {
             deleteVolume(volume);
             return;
         }

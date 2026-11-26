@@ -16,6 +16,9 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidBlock;
 
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.Nullable;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -60,14 +63,39 @@ public class BlockDamWater extends Block implements IFluidBlock {
         return FluidRegistry.WATER;
     }
 
+    /// Takes a block's worth of water from the cell's volume, or whatever is left if it holds less. This lowers the
+    /// volume's level wherever the cell is. The block itself is left in place: the volume removes its top layer once
+    /// it empties.
     @Override
     public FluidStack drain(World world, int x, int y, int z, boolean doDrain) {
-        return null;
+        if (world.isRemote) return null;
+
+        DamVolumes volumes = DamVolumes.get(world);
+        WaterVolume volume = volumes.getVolumeAt(x, y, z);
+
+        int litres = getDrainableLitres(volume);
+
+        if (litres <= 0) return null;
+
+        if (doDrain) volumes.removeLitres(volume, litres);
+
+        return new FluidStack(FluidRegistry.WATER, litres);
     }
 
     @Override
     public boolean canDrain(World world, int x, int y, int z) {
-        return false;
+        if (world.isRemote) return false;
+
+        WaterVolume volume = DamVolumes.get(world)
+            .getVolumeAt(x, y, z);
+
+        return getDrainableLitres(volume) > 0;
+    }
+
+    /// The whole litres one drain takes: a block's worth, or the rest of the volume if it holds less.
+    @Contract("null -> 0")
+    private static int getDrainableLitres(@Nullable WaterVolume volume) {
+        return volume == null ? 0 : (int) Math.min(WaterVolume.LITRES_PER_CELL, volume.getLitres());
     }
 
     /// Clients use this for the underwater overlay, so it follows the drawn surface there, including vanilla's view

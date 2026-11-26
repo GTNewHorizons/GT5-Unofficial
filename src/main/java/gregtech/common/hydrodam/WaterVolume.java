@@ -32,6 +32,10 @@ public final class WaterVolume {
 
     public static final double LITRES_PER_CELL = 1000;
 
+    /// A volume holding less than this is deleted. Machines and pumps only move whole litres, so a fraction of a litre
+    /// could never be drained, and would leave behind blocks that hold practically nothing.
+    public static final double MIN_LITRES = 1;
+
     private final int id;
     private double litres;
 
