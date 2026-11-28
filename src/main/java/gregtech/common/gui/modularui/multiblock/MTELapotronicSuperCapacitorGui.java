@@ -271,8 +271,6 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
             .allowC2S();
         BooleanSyncValue warningSync = new BooleanSyncValue(
             () -> multiblock.getShowWarning(syncManager.getPlayer()),
-            multiblock::setShowWarning,
-            () -> multiblock.getShowWarning(null),
             multiblock::setShowWarning).allowC2S();
         BooleanSyncValue canRebalance = new BooleanSyncValue(multiblock::getCanRebalance, multiblock::setCanRebalance)
             .allowC2S();
