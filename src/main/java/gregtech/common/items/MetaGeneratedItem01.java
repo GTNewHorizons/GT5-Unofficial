@@ -273,7 +273,6 @@ import static gregtech.common.items.IDMetaItem01.Gravistar;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy1;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy2;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy3;
-import static gregtech.common.items.IDMetaItem01.Ingot_Iridium_Alloy;
 import static gregtech.common.items.IDMetaItem01.ItemFilter_Export;
 import static gregtech.common.items.IDMetaItem01.ItemFilter_Import;
 import static gregtech.common.items.IDMetaItem01.Large_Fluid_Cell_Aluminium;
@@ -1189,14 +1188,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 Ingot_Heavy3.ID,
                 "gt.item.ingot.heavy_duty.t3.name",
                 "gt.item.ingot.heavy_duty.t3.tooltip"));
-
-        ItemList.Ingot_IridiumAlloy.set(
-            addItemWithLocalizationKeys(
-                Ingot_Iridium_Alloy.ID,
-                "gt.item.ingot.iridium_alloy.name",
-                "gt.item.ingot.iridium_alloy.tooltip",
-                new TCAspects.TC_AspectStack(TCAspects.TUTAMEN, 4L),
-                new TCAspects.TC_AspectStack(TCAspects.METALLUM, 4L)));
 
         ItemList.Paper_Printed_Pages.set(
             addItemWithLocalizationKeys(

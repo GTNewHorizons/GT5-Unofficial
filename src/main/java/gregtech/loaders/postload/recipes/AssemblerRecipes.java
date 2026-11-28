@@ -2299,10 +2299,10 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Iridium, Shapes.plate, 4),
-                getModItem(IndustrialCraft2.ID, "itemPartAlloy", 4, 0),
+                ItemList.MixedAlloyPlate.get(4),
                 MaterialLibAPI.getStack(Materials.Diamond, Shapes.gemExquisite, 1))
             .circuit(2)
-            .itemOutputs(ItemList.Ingot_IridiumAlloy.get(1))
+            .itemOutputs(ItemList.IridiumAlloyIngot.get(1))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(assemblerRecipes);

@@ -720,7 +720,7 @@ public class RecipesMachinesCustom {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GregtechItemList.Casing_Vanadium_Redox_LuV.get(1),
-                ItemUtils.getItemStackOfAmountFromOreDict("plateAlloyIridium", 16),
+                ItemUtils.getItemStackOfAmountFromOreDict("plateIridiumAlloy", 16),
                 Circuits.LuV.get(4),
                 MaterialLibAPI.getStack(Materials.SuperconductorLuV, TEBlockShapes.wireGt01, 2))
             .itemOutputs(GregtechItemList.Casing_Vanadium_Redox_ZPM.get(1))

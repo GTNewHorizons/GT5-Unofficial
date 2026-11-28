@@ -75,6 +75,8 @@ final class GregTechTransformers {
         replaceItem("gregtech:gt.metaitem.01", 32375, ItemList.Shape_Extruder_Small_Gear.get(1));
         replaceItem("gregtech:gt.metaitem.01", 32376, ItemList.Shape_Extruder_Turbine_Blade.get(1));
         replaceItem("gregtech:gt.metaitem.01", 32377, ItemList.Shape_Extruder_Drill.get(1));
+        // Iridium Alloy Ingot, moved to gt.metaitem.03
+        replaceItem("gregtech:gt.metaitem.01", 32480, ItemList.IridiumAlloyIngot.get(1));
     }
     // spotless:on
 

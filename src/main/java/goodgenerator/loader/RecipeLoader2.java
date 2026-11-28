@@ -5,7 +5,6 @@ import static goodgenerator.api.recipe.GoodGeneratorRecipeMaps.preciseAssemblerR
 import static goodgenerator.util.MyRecipeAdder.computeRangeNKE;
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
 import static gregtech.api.enums.Mods.GalacticraftMars;
-import static gregtech.api.enums.Mods.IndustrialCraft2;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
 import static gregtech.api.recipe.RecipeMaps.autoclaveRecipes;
@@ -1022,7 +1021,7 @@ public class RecipeLoader2 {
                     MaterialLibAPI.getStack(Materials.Titanium, TEBlockShapes.cableGt08, 4),
                     MaterialLibAPI.getStack(Materials.Hikarium, Shapes.gearGt, 4),
                     MaterialLibAPI.getStack(Materials.MARM200Steel, Shapes.plateDouble, 2),
-                    GTModHandler.getModItem(IndustrialCraft2.ID, "itemPartIridium", 2, 0),
+                    ItemList.IridiumAlloyPlate.get(2),
                     MaterialLibAPI.getStack(Materials.Lumiium, Shapes.bolt, 48))
                 .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Palladium, FluidShapes.fluidMolten, 8 * INGOTS))
                 .itemOutputs(ItemRefer.Precise_Assembler.get(1))

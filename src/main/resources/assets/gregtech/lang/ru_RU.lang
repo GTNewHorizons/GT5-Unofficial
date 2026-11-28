@@ -5090,7 +5090,6 @@ gt.item.ingot.heavy_duty.t2.tooltip=Используется для изгото
 gt.item.ingot.heavy_duty.t3.name=Слиток сверхпрочного сплава 3-го уровня
 gt.item.ingot.heavy_duty.t3.tooltip=Используется для изготовления Сверхпрочного покрытия 3-го уровня
 gt.item.ingot.iridium_alloy.name=Слиток иридиевого сплава
-gt.item.ingot.iridium_alloy.tooltip=Используется для создания иридиевых пластин
 
 ## Paper
 gt.item.paper.printed_pages.name=Печатные страницы

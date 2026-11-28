@@ -235,7 +235,6 @@ public enum IDMetaItem01 {
     Tool_Lighter_Platinum_Empty(477),
     Tool_Lighter_Platinum_Used(478),
     Tool_Lighter_Platinum_Full(479),
-    Ingot_Iridium_Alloy(480),
     Paper_Printed_Pages(481),
     Paper_Magic_Empty(482),
     Paper_Magic_Page(483),

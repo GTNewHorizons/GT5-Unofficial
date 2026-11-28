@@ -16,15 +16,14 @@ import gregtech.api.enums.materials.Shapes;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 
-/// Reinforced glass recipes for the advanced and carbon alloy plates, for GregTech's own plates and IC2's.
+/// Reinforced glass recipes for the Mixed Alloy Plate and for GregTech's and IC2's carbon alloy plates.
 final class AlloyPlateRecipes {
 
     private AlloyPlateRecipes() {}
 
     static void register() {
-        reinforcedGlass(ItemList.AdvancedAlloyPlate.get(1));
+        reinforcedGlass(ItemList.MixedAlloyPlate.get(1));
         reinforcedGlass(ItemList.CarbonAlloyPlate.get(1));
-        reinforcedGlass(GTModHandler.getIC2Item("itemPartAlloy", 1, 0));
         reinforcedGlass(GTModHandler.getIC2Item("itemPartCarbonPlate", 1, 0));
     }
 

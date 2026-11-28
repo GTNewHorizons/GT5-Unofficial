@@ -242,11 +242,13 @@ public enum IDMetaItem03 {
     Realized_Quantum_Circuit_Rack(286),
 
     IridiumAlloyPlate(287),
-    AdvancedAlloyPlate(288),
+    MixedAlloyPlate(288),
     CarbonAlloyPlate(289),
-    MixedMetalIngot(290),
+    MixedAlloyIngot(290),
     RawCarbonFibre(291),
     CarbonMesh(292),
+    IridiumAlloyItemCasing(293),
+    IridiumAlloyIngot(294),
 
     StableBaryonContainmentUnit(300),
     StableLeptonContainmentUnit(301),

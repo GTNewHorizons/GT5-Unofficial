@@ -42,12 +42,6 @@ public class LoaderGTOreDictionary implements Runnable {
         OreDictUtils.registerAndAssociate(OrePrefixes.bottle, Materials.Empty, new ItemStack(Items.glass_bottle, 1, 0));
         OreDictUtils.registerAndAssociate(OrePrefixes.bottle, Materials.Water, new ItemStack(Items.potionitem, 1, 0));
 
-        OreDictUtils.registerAndAssociate(
-            OrePrefixes.plateAlloy,
-            Materials.Iridium,
-            GTModHandler.getIC2Item("iridiumPlate", 1L));
-        OreDictUtils
-            .registerAndAssociate(OrePrefixes.plateAlloy, "Advanced", GTModHandler.getIC2Item("advancedAlloy", 1L));
         OreDictUtils
             .registerAndAssociate(OrePrefixes.plateAlloy, Materials.Carbon, GTModHandler.getIC2Item("carbonPlate", 1L));
 

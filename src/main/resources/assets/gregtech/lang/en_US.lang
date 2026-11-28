@@ -5355,7 +5355,6 @@ gt.item.ingot.heavy_duty.t2.tooltip=Used to make Heavy Duty Plates T2
 gt.item.ingot.heavy_duty.t3.name=Heavy Duty Alloy Ingot T3
 gt.item.ingot.heavy_duty.t3.tooltip=Used to make Heavy Duty Plates T3
 gt.item.ingot.iridium_alloy.name=Iridium Alloy Ingot
-gt.item.ingot.iridium_alloy.tooltip=Used to make Iridium Plates
 
 ## Paper
 gt.item.paper.printed_pages.name=Printed Pages
@@ -10185,12 +10184,13 @@ gt.item.lost_quantum_circuit_rack.tooltip=
 gt.item.realized_quantum_circuit_rack.name=Realized Quantum Mainframe Rack
 gt.item.realized_quantum_circuit_rack.tooltip=Realized potential!
 
-# IndustrialCraft 2 part replacements
-gt.item.advanced_alloy_plate.name=Advanced Alloy
+# IndustrialCraft 2 and NH Core part replacements
 gt.item.carbon_alloy_plate.name=Carbon Plate
 gt.item.carbon_mesh.name=Carbon Mesh
-gt.item.iridium_alloy_plate.name=Iridium Reinforced Plate
-gt.item.mixed_metal_ingot.name=Mixed Metal Ingot
+gt.item.iridium_alloy_item_casing.name=Iridium Alloy Item Casing
+gt.item.iridium_alloy_plate.name=Iridium Alloy Plate
+gt.item.mixed_alloy_ingot.name=Mixed Alloy Ingot
+gt.item.mixed_alloy_plate.name=Mixed Alloy Plate
 gt.item.raw_carbon_fibre.name=Raw Carbon Fibre
 
 # BEC Meta Materials

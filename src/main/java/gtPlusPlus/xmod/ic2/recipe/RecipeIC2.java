@@ -43,7 +43,7 @@ public class RecipeIC2 {
         GTModHandler.addCraftingRecipe(
             GregtechItemList.IridiumRotorBlade.get(1),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "PPP", "PRP", "PPP", 'P', "plateAlloyIridium", 'R', "ringOsmiridium" });
+            new Object[] { "PPP", "PRP", "PPP", 'P', "plateIridiumAlloy", 'R', "ringOsmiridium" });
 
         // Shaft Extruder Shape
         GTModHandler.addCraftingRecipe(
