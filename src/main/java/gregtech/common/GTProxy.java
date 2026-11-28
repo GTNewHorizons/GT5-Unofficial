@@ -202,10 +202,6 @@ public class GTProxy implements IFuelHandler {
     public int mGraniteHavestLevel = 3;
     public int mMaxHarvestLevel = 7;
     public double replicatorExponent = 1.2D;
-    public int mPollutionSmogLimit = 550000;
-    public int mPollutionPoisonLimit = 750000;
-    public int mPollutionVegetationLimit = 1000000;
-    public int mPollutionSourRainLimit = 2000000;
     public int mPollutionOnExplosion = 100000;
     public int mPollutionCokeOvenPerSecond = 10;
     public int mPollutionPrimitveBlastFurnacePerSecond = 200;
@@ -276,10 +272,6 @@ public class GTProxy implements IFuelHandler {
     public boolean mRenderFlippedMachinesFlipped = true;
     /** This enables indicators on input/output hatches */
     public boolean mRenderIndicatorsOnHatch = true;
-    /** This enables the rendering of dirt particles if pollution is enabled too */
-    public boolean mRenderDirtParticles = true;
-    /** This enables the rendering of the pollution fog if pollution is enabled too */
-    public boolean mRenderPollutionFog = true;
     /** This enables BaseMetaTileEntity block updates handled by BlockUpdateHandler */
     public boolean mUseBlockUpdateHandler = false;
     /** This makes cover tabs visible on GregTech machines */

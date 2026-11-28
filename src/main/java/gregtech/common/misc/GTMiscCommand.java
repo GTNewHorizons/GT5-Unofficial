@@ -27,7 +27,6 @@ import net.minecraftforge.common.DimensionManager;
 import com.gtnewhorizon.structurelib.StructureLib;
 
 import cpw.mods.fml.relauncher.FMLLaunchHandler;
-import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
 import gregtech.api.objects.GTChunkManager;
@@ -66,7 +65,7 @@ public final class GTMiscCommand extends GTBaseCommand {
         list.add(new ChatComponentText("\"cleanroom_bypass <on|off|status> <all|cleanroom|lowgrav>\" - Bypass cleanroom and/or low-grav requirements"));
         list.add(new ChatComponentText("\"dump_music_durations\" - dumps soundmeta/durations.json for all registered records in the game to the log. Client-only"));
         list.add(new ChatComponentText("\"oregenpattern [set <pattern> [confirm]]\" - show the ore vein pattern of this world, or override it"));
-        list.add(new ChatComponentText("\"pollution <amount>\" - adds the <amount> of the pollution to the current chunk, \n if <amount> isn't specified, will add" + GTMod.proxy.mPollutionSmogLimit + "gibbl."));
+        list.add(new ChatComponentText("\"pollution <amount>\" - adds the <amount> of the pollution to the current chunk, \n if <amount> isn't specified, will add 100000 gibbl."));
         list.add(new ChatComponentText("\"toggle D1\" - toggles general.Debug (D1)"));
         list.add(new ChatComponentText("\"toggle D2\" - toggles general.Debug2 (D2)"));
         list.add(new ChatComponentText("\"toggle debugChunkloaders\" - toggles chunkloaders debug"));
@@ -260,7 +259,7 @@ public final class GTMiscCommand extends GTBaseCommand {
 
     private void processPollutionCommand(ICommandSender sender, String[] args) {
         ChunkCoordinates coordinates = sender.getPlayerCoordinates();
-        int amount = (args.length < 2) ? GTMod.proxy.mPollutionSmogLimit : parseInt(sender, args[1]);
+        int amount = (args.length < 2) ? 100_000 : parseInt(sender, args[1]);
         Pollution.addPollution(
             sender.getEntityWorld()
                 .getChunkFromBlockCoords(coordinates.posX, coordinates.posZ),

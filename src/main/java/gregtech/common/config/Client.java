@@ -229,16 +229,6 @@ public class Client {
         @Config.Name("Hatch Indicators")
         public boolean renderIndicatorsOnHatch;
 
-        @Config.Comment("if true, enables dirt particles when pollution reaches the threshold.")
-        @Config.DefaultBoolean(true)
-        @Config.Name("Pollution Dirt")
-        public boolean renderDirtParticles;
-
-        @Config.Comment("if true, enables pollution fog when pollution reaches the threshold.")
-        @Config.DefaultBoolean(true)
-        @Config.Name("Pollution Fog")
-        public boolean renderPollutionFog;
-
         @Config.Comment("if true, enables the green -> red durability for an item's damage value.")
         @Config.DefaultBoolean(true)
         @Config.Name("Item Durability")

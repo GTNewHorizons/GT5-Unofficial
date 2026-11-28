@@ -394,10 +394,6 @@ public class GTPreLoad {
 
         // Pollution
         GTMod.proxy.mPollution = PollutionConfig.pollution;
-        GTMod.proxy.mPollutionSmogLimit = PollutionConfig.pollutionSmogLimit;
-        GTMod.proxy.mPollutionPoisonLimit = PollutionConfig.pollutionPoisonLimit;
-        GTMod.proxy.mPollutionVegetationLimit = PollutionConfig.pollutionVegetationLimit;
-        GTMod.proxy.mPollutionSourRainLimit = PollutionConfig.pollutionSourRainLimit;
         GTMod.proxy.mPollutionOnExplosion = PollutionConfig.pollutionOnExplosion;
         GTMod.proxy.mPollutionPrimitveBlastFurnacePerSecond = PollutionConfig.pollutionPrimitveBlastFurnacePerSecond;
         GTMod.proxy.mPollutionCharcoalPitPerSecond = PollutionConfig.pollutionCharcoalPitPerSecond;
@@ -468,8 +464,6 @@ public class GTPreLoad {
         GTMod.proxy.mRenderGlowTextures = Client.render.renderGlowTextures;
         GTMod.proxy.mRenderFlippedMachinesFlipped = Client.render.renderFlippedMachinesFlipped;
         GTMod.proxy.mRenderIndicatorsOnHatch = Client.render.renderIndicatorsOnHatch;
-        GTMod.proxy.mRenderDirtParticles = Client.render.renderDirtParticles;
-        GTMod.proxy.mRenderPollutionFog = Client.render.renderPollutionFog;
         GTMod.proxy.mRenderItemDurabilityBar = Client.render.renderItemDurabilityBar;
         GTMod.proxy.mRenderItemChargeBar = Client.render.renderItemChargeBar;
         GTMod.proxy.mUseBlockUpdateHandler = Client.render.useBlockUpdateHandler;

@@ -28,7 +28,6 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovementInput;
 import net.minecraft.util.MovementInputFromOptions;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.client.IItemRenderer;
@@ -117,8 +116,8 @@ import gregtech.common.items.toolbox.ToolboxUtil;
 import gregtech.common.misc.GTCapeCommand;
 import gregtech.common.misc.GTPowerfailCommandClient;
 import gregtech.common.networkanalyzer.events.WorldOverlayRenderer;
-import gregtech.common.pollution.Pollution;
-import gregtech.common.pollution.PollutionRenderer;
+import gregtech.common.pollution.PollutionConfig;
+import gregtech.common.pollution.PollutionTooltip;
 import gregtech.common.powergoggles.PowerGogglesCommand;
 import gregtech.common.render.BaseMetaTileEntityRenderer;
 import gregtech.common.render.BlackholeRenderer;
@@ -158,7 +157,6 @@ import tectech.mechanics.boseEinsteinCondensate.BECFactoryGrid;
 
 public class GTClient extends GTProxy {
 
-    public final PollutionRenderer mPollutionRenderer = new PollutionRenderer();
     public final MetaGeneratedItemRenderer metaItemRenderer = new MetaGeneratedItemRenderer();
     public GTPowerfailRenderer powerfailRenderer;
     public KeyBinding shakeLockKey;
@@ -267,8 +265,6 @@ public class GTClient extends GTProxy {
         metaItemRenderer.registerSpecialRenderer(ItemList.Tool_DataStick, new DataStickRenderer());
         metaItemRenderer.registerSpecialRenderer(ItemList.Spray_Color_Infinite, new InfiniteSprayCanRenderer());
         MinecraftForge.EVENT_BUS.register(new NEIGTConfig());
-        MinecraftForge.EVENT_BUS.register(mPollutionRenderer);
-        FMLCommonHandler.instance().bus().register(mPollutionRenderer);
         MinecraftForge.EVENT_BUS.register(new GTMouseEventHandler());
         MinecraftForge.EVENT_BUS.register(new BlockOverlayRenderer());
         MinecraftForge.EVENT_BUS.register(new MTEDebugStructureWriter.EventHandler());
@@ -305,7 +301,7 @@ public class GTClient extends GTProxy {
                 }
             });
         RenderInit.register();
-        Pollution.onPostInitClient();
+        if (PollutionConfig.pollution) MinecraftForge.EVENT_BUS.register(new PollutionTooltip());
         NEIFluidRenderer.register();
 
         ModuleRegistrar.instance()
@@ -634,10 +630,6 @@ public class GTClient extends GTProxy {
             || GTUtility.isStackInList(stack, GregTechAPI.sCrowbarList)
             || CoverRegistry.isCover(stack)
             || (ItemMachines.getMetaTileEntity(stack) instanceof MetaPipeEntity && player.isSneaking());
-    }
-
-    public void processChunkPollutionPacket(ChunkCoordIntPair chunk, int pollution) {
-        mPollutionRenderer.processPacket(chunk, pollution);
     }
 
     @Override

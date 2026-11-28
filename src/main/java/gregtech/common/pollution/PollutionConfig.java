@@ -16,22 +16,6 @@ public class PollutionConfig {
     @Config.RequiresMcRestart
     public static boolean pollution;
 
-    @Config.Comment("Controls the threshold starting from which you can see fog.")
-    @Config.DefaultInt(550_000)
-    @Config.RequiresMcRestart
-    public static int pollutionSmogLimit;
-    @Config.Comment("Controls the threshold starting from which players get poison effect.")
-    @Config.DefaultInt(750_000)
-    @Config.RequiresMcRestart
-    public static int pollutionPoisonLimit;
-    @Config.Comment("Controls the threshold starting from which vegetation starts to be killed.")
-    @Config.DefaultInt(1_000_000)
-    @Config.RequiresMcRestart
-    public static int pollutionVegetationLimit;
-    @Config.Comment("Controls the threshold starting from which if it rains, will turn cobblestone into gravel and gravel into sand.")
-    @Config.DefaultInt(2_000_000)
-    @Config.RequiresMcRestart
-    public static int pollutionSourRainLimit;
     @Config.Comment("Controls the pollution released by an explosion.")
     @Config.DefaultInt(100_000)
     @Config.RequiresMcRestart
@@ -191,41 +175,6 @@ public class PollutionConfig {
     @Config.Comment("How much should the MBF produce pollution per tick per ingot. Then it'll be multiplied by the amount of ingots done in parallel")
     @Config.DefaultInt(400)
     public static int basePollutionMBFSecond;
-
-    @Config.Comment("Changes colors of certain blocks based on pollution levels")
-    @Config.DefaultBoolean(true)
-    @Config.RequiresMcRestart
-    public static boolean pollutionBlockRecolor;
-
-    @Config.Comment("Double Plant Blocks - Recolor Block List")
-    @Config.DefaultStringList({ "net.minecraft.block.BlockDoublePlant:FLOWER", })
-    @Config.RequiresMcRestart
-    public static String[] renderBlockDoublePlant;
-
-    @Config.Comment("Liquid Blocks - Recolor Block List")
-    @Config.DefaultStringList({ "net.minecraft.block.BlockLiquid:LIQUID" })
-    @Config.RequiresMcRestart
-    public static String[] renderBlockLiquid;
-
-    @Config.Comment("Block Vine - Recolor Block List")
-    @Config.DefaultStringList({ "net.minecraft.block.BlockVine:FLOWER", })
-    @Config.RequiresMcRestart
-    public static String[] renderblockVine;
-
-    @Config.Comment("Crossed Squares - Recolor Block List")
-    @Config.DefaultStringList({ "net.minecraft.block.BlockTallGrass:FLOWER", "net.minecraft.block.BlockFlower:FLOWER",
-        "biomesoplenty.common.blocks.BlockBOPFlower:FLOWER", "biomesoplenty.common.blocks.BlockBOPFlower2:FLOWER",
-        "biomesoplenty.common.blocks.BlockBOPFoliage:FLOWER", })
-    @Config.RequiresMcRestart
-    public static String[] renderCrossedSquares;
-
-    @Config.Comment("Standard Blocks - Recolor Block List")
-    @Config.DefaultStringList({ "net.minecraft.block.BlockGrass:GRASS", "net.minecraft.block.BlockLeavesBase:LEAVES",
-        "biomesoplenty.common.blocks.BlockOriginGrass:GRASS", "biomesoplenty.common.blocks.BlockLongGrass:GRASS",
-        "biomesoplenty.common.blocks.BlockNewGrass:GRASS", "tconstruct.blocks.slime.SlimeGrass:GRASS",
-        "thaumcraft.common.blocks.BlockMagicalLeaves:LEAVES", })
-    @Config.RequiresMcRestart
-    public static String[] renderStandardBlock;
 
     // gt++
     @Config.Comment("pollution rate in gibbl/s for the Amazon warehousing depot")

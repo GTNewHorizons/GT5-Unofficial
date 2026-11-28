@@ -112,22 +112,6 @@ public enum Mixin implements IMixins {
         .setPhase(Phase.EARLY)),
 
     // Pollution
-    POLLUTION_RENDER_BLOCKS(new MixinBuilder()
-        .addClientMixins("minecraft.pollution.MixinRenderBlocks_PollutionWithoutOptifine")
-        .addExcludedMod(TargetedMod.OPTIFINE)
-        .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.pollutionBlockRecolor)
-        .setPhase(Phase.EARLY)),
-    POLLUTION_RENDER_BLOCKS_OPTIFINE(new MixinBuilder()
-        .addClientMixins("minecraft.pollution.MixinRenderBlocks_PollutionWithOptifine")
-        .addRequiredMod(TargetedMod.OPTIFINE)
-        .addExcludedMod(TargetedMod.ANGELICA)
-        .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.pollutionBlockRecolor)
-        .setPhase(Phase.EARLY)),
-    POLLUTION_RENDER_BLOCKS_BOP(new MixinBuilder()
-        .addClientMixins("biomesoplenty.MixinFoliageRendererPollution")
-        .addRequiredMod(TargetedMod.BIOMESOPLENTY)
-        .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.pollutionBlockRecolor)
-        .setPhase(Phase.LATE)),
     POLLUTION_MINECRAFT_FURNACE(new MixinBuilder()
         .setPhase(Phase.EARLY)
         .addCommonMixins("minecraft.pollution.MixinTileEntityFurnacePollution")

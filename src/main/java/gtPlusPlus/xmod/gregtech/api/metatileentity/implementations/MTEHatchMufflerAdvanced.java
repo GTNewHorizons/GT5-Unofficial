@@ -11,7 +11,6 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 
-import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.gui.modularui.GUITextureSet;
 import gregtech.api.interfaces.ITexture;
@@ -268,27 +267,8 @@ public class MTEHatchMufflerAdvanced extends MTEHatchMuffler {
     @Override
     public void pollutionParticles(World aWorld, String name) {
         float ran1 = GTPPCore.RANDOM.nextFloat();
-        float ran2 = 0.0F;
-        float ran3 = 0.0F;
-        boolean chk1 = ran1 * 100.0F < (float) this.calculatePollutionReduction(100);
-        boolean chk2;
-        boolean chk3;
-        int aPollutionAmount = Pollution.getPollution(getBaseMetaTileEntity());
-        if (aPollutionAmount >= GTMod.proxy.mPollutionSmogLimit) {
-            ran2 = GTPPCore.RANDOM.nextFloat();
-            ran3 = GTPPCore.RANDOM.nextFloat();
-            chk2 = ran2 * 100.0F < (float) this.calculatePollutionReduction(100);
-            chk3 = ran3 * 100.0F < (float) this.calculatePollutionReduction(100);
-            if (!chk1 && !chk2 && !chk3) {
-                return;
-            }
-        } else {
-            if (!chk1) {
-                return;
-            }
-
-            chk3 = false;
-            chk2 = false;
+        if (ran1 * 100.0F >= (float) this.calculatePollutionReduction(100)) {
+            return;
         }
 
         IGregTechTileEntity aMuffler = this.getBaseMetaTileEntity();
@@ -308,38 +288,14 @@ public class MTEHatchMufflerAdvanced extends MTEHatchMuffler {
             zSpd = (float) aDir.offsetZ * (0.1F + 0.2F * GTPPCore.RANDOM.nextFloat());
         }
 
-        if (chk1) {
-            aWorld.spawnParticle(
-                name,
-                xPos + ran1 * 0.5F,
-                yPos + GTPPCore.RANDOM.nextFloat() * 0.5F,
-                zPos + GTPPCore.RANDOM.nextFloat() * 0.5F,
-                xSpd,
-                ySpd,
-                zSpd);
-        }
-
-        if (chk2) {
-            aWorld.spawnParticle(
-                name,
-                xPos + ran2 * 0.5F,
-                yPos + GTPPCore.RANDOM.nextFloat() * 0.5F,
-                zPos + GTPPCore.RANDOM.nextFloat() * 0.5F,
-                xSpd,
-                ySpd,
-                zSpd);
-        }
-
-        if (chk3) {
-            aWorld.spawnParticle(
-                name,
-                xPos + ran3 * 0.5F,
-                yPos + GTPPCore.RANDOM.nextFloat() * 0.5F,
-                zPos + GTPPCore.RANDOM.nextFloat() * 0.5F,
-                xSpd,
-                ySpd,
-                zSpd);
-        }
+        aWorld.spawnParticle(
+            name,
+            xPos + ran1 * 0.5F,
+            yPos + GTPPCore.RANDOM.nextFloat() * 0.5F,
+            zPos + GTPPCore.RANDOM.nextFloat() * 0.5F,
+            xSpd,
+            ySpd,
+            zSpd);
     }
 
     @Override

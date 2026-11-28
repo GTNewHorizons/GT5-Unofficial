@@ -10,7 +10,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ParticleFX;
 import gregtech.api.interfaces.ITexture;
@@ -118,20 +117,8 @@ public class MTEHatchMuffler extends MTEHatch {
 
     @SideOnly(Side.CLIENT)
     public void pollutionParticles(World aWorld, String name) {
-        boolean chk1, chk2, chk3;
-        float ran1 = XSTR_INSTANCE.nextFloat(), ran2, ran3;
-        chk1 = ran1 * 100 < calculatePollutionReduction(100);
-        if (Pollution.getPollution(getBaseMetaTileEntity()) >= GTMod.proxy.mPollutionSmogLimit) {
-            ran2 = XSTR_INSTANCE.nextFloat();
-            ran3 = XSTR_INSTANCE.nextFloat();
-            chk2 = ran2 * 100 < calculatePollutionReduction(100);
-            chk3 = ran3 * 100 < calculatePollutionReduction(100);
-            if (!(chk1 || chk2 || chk3)) return;
-        } else {
-            if (!chk1) return;
-            ran2 = ran3 = 0.0F;
-            chk2 = chk3 = false;
-        }
+        final float ran1 = XSTR_INSTANCE.nextFloat();
+        if (ran1 * 100 >= calculatePollutionReduction(100)) return;
 
         final IGregTechTileEntity aMuffler = this.getBaseMetaTileEntity();
         final ForgeDirection aDir = aMuffler.getFrontFacing();
@@ -157,30 +144,12 @@ public class MTEHatchMuffler extends MTEHatch {
             .setWorld(aWorld)
             .setMotion(xSpd, ySpd, zSpd);
 
-        if (chk1) {
-            events
-                .setPosition(
-                    xPos + ran1 * 0.5F,
-                    yPos + XSTR_INSTANCE.nextFloat() * 0.5F,
-                    zPos + XSTR_INSTANCE.nextFloat() * 0.5F)
-                .run();
-        }
-        if (chk2) {
-            events
-                .setPosition(
-                    xPos + ran2 * 0.5F,
-                    yPos + XSTR_INSTANCE.nextFloat() * 0.5F,
-                    zPos + XSTR_INSTANCE.nextFloat() * 0.5F)
-                .run();
-        }
-        if (chk3) {
-            events
-                .setPosition(
-                    xPos + ran3 * 0.5F,
-                    yPos + XSTR_INSTANCE.nextFloat() * 0.5F,
-                    zPos + XSTR_INSTANCE.nextFloat() * 0.5F)
-                .run();
-        }
+        events
+            .setPosition(
+                xPos + ran1 * 0.5F,
+                yPos + XSTR_INSTANCE.nextFloat() * 0.5F,
+                zPos + XSTR_INSTANCE.nextFloat() * 0.5F)
+            .run();
     }
 
     public int calculatePollutionReduction(int aPollution) {
