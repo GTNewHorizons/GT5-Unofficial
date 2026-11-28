@@ -41,6 +41,7 @@ import gregtech.loaders.postload.recipes.ImplosionCompressorRecipes;
 import gregtech.loaders.postload.recipes.LaserEngraverRecipes;
 import gregtech.loaders.postload.recipes.LatheRecipes;
 import gregtech.loaders.postload.recipes.MatterAmplifierRecipes;
+import gregtech.loaders.postload.recipes.MixedAlloyIngotRecipes;
 import gregtech.loaders.postload.recipes.MixerRecipes;
 import gregtech.loaders.postload.recipes.NEIHiding;
 import gregtech.loaders.postload.recipes.PackagerRecipes;
@@ -102,6 +103,7 @@ public class MachineRecipeLoader implements Runnable {
         new LaserEngraverRecipes().run();
         new LatheRecipes().run();
         new MatterAmplifierRecipes().run();
+        new MixedAlloyIngotRecipes().run();
         new MixerRecipes().run();
         new NEIHiding().run();
         new PackagerRecipes().run();
