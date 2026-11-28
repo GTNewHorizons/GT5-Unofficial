@@ -239,7 +239,6 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     private static final int HEATER_RING_OFFSET_DIFFERENCE = 2;
     private static final String[] HEATER_RING_PIECES = { STRUCTURE_PIECE_HEATER_RING_1, STRUCTURE_PIECE_HEATER_RING_2,
         STRUCTURE_PIECE_HEATER_RING_3, STRUCTURE_PIECE_HEATER_RING_4, STRUCTURE_PIECE_HEATER_RING_5 };
-
     private static final int[] HEATERS_PER_RING = { 36, 88, 156, 240, 340 };
 
     private int heatLevel = 0;
