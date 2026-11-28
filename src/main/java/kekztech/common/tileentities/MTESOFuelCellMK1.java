@@ -17,7 +17,6 @@ import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 
 import java.util.Map;
 
-import gregtech.common.misc.GTStructureChannels;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
@@ -36,6 +35,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.common.misc.GTStructureChannels;
 import kekztech.common.Blocks;
 
 @IMetaTileEntity.SkipGenerateDescription
