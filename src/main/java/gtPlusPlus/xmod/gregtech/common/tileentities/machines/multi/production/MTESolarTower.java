@@ -798,4 +798,14 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     public boolean supportsSingleRecipeLocking() {
         return false;
     }
+
+    @Override
+    public boolean supportsBatchMode() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsVoidProtection() {
+        return true;
+    }
 }
