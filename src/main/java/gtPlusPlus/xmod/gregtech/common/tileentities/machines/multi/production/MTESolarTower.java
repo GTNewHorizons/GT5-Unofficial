@@ -235,15 +235,11 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     private static final int BASE_OFFSET_Z = -22;
 
     private static final int HEATER_RING_OFFSET_Z = -27;
-    private static final int HEATER_RING_1_OFFSET = 7;
-    private static final int HEATER_RING_2_OFFSET = 9;
-    private static final int HEATER_RING_3_OFFSET = 11;
-    private static final int HEATER_RING_4_OFFSET = 13;
-    private static final int HEATER_RING_5_OFFSET = 15;
+    private static final int HEATER_RING_BASE_OFFSET = 7;
+    private static final int HEATER_RING_OFFSET_DIFFERENCE = 2;
     private static final String[] HEATER_RING_PIECES = { STRUCTURE_PIECE_HEATER_RING_1, STRUCTURE_PIECE_HEATER_RING_2,
         STRUCTURE_PIECE_HEATER_RING_3, STRUCTURE_PIECE_HEATER_RING_4, STRUCTURE_PIECE_HEATER_RING_5 };
-    private static final int[] HEATER_RING_OFFSETS = { HEATER_RING_1_OFFSET, HEATER_RING_2_OFFSET, HEATER_RING_3_OFFSET,
-        HEATER_RING_4_OFFSET, HEATER_RING_5_OFFSET };
+
     private static final int[] HEATERS_PER_RING = { 36, 88, 156, 240, 340 };
 
     private int heatLevel = 0;
@@ -425,12 +421,13 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         // Solar Heaters
         int ringCount = Math.min(stackSize.stackSize, HEATER_RING_PIECES.length);
         for (int i = 0; i < ringCount; i++) {
+            int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
             buildPiece(
                 HEATER_RING_PIECES[i],
                 stackSize,
                 hintsOnly,
-                HEATER_RING_OFFSETS[i],
-                HEATER_RING_OFFSETS[i],
+                offset,
+                offset,
                 HEATER_RING_OFFSET_Z);
         }
     }
@@ -478,11 +475,12 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         if (stackSize.stackSize < 1) return -1;
         int ringCount = Math.min(stackSize.stackSize, HEATER_RING_PIECES.length);
         for (int i = 0; i < ringCount; i++) {
+            int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
             built = survivalBuildPiece(
                 HEATER_RING_PIECES[i],
                 stackSize,
-                HEATER_RING_OFFSETS[i],
-                HEATER_RING_OFFSETS[i],
+                offset,
+                offset,
                 HEATER_RING_OFFSET_Z,
                 realBudget,
                 env,
@@ -554,10 +552,11 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
 
         for (int i = 0; i < HEATERS_PER_RING.length; i++) {
             if (this.solarHeaters.size() < HEATERS_PER_RING[i]) {
+                int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
                 checkPiece(
                     HEATER_RING_PIECES[i],
-                    HEATER_RING_OFFSETS[i],
-                    HEATER_RING_OFFSETS[i],
+                    offset,
+                    offset,
                     HEATER_RING_OFFSET_Z,
                     ignored);
             }
