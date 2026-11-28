@@ -422,13 +422,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         int ringCount = Math.min(stackSize.stackSize, HEATER_RING_PIECES.length);
         for (int i = 0; i < ringCount; i++) {
             int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
-            buildPiece(
-                HEATER_RING_PIECES[i],
-                stackSize,
-                hintsOnly,
-                offset,
-                offset,
-                HEATER_RING_OFFSET_Z);
+            buildPiece(HEATER_RING_PIECES[i], stackSize, hintsOnly, offset, offset, HEATER_RING_OFFSET_Z);
         }
     }
 
@@ -553,12 +547,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         for (int i = 0; i < HEATERS_PER_RING.length; i++) {
             if (this.solarHeaters.size() < HEATERS_PER_RING[i]) {
                 int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
-                checkPiece(
-                    HEATER_RING_PIECES[i],
-                    offset,
-                    offset,
-                    HEATER_RING_OFFSET_Z,
-                    ignored);
+                checkPiece(HEATER_RING_PIECES[i], offset, offset, HEATER_RING_OFFSET_Z, ignored);
             }
         }
     }
