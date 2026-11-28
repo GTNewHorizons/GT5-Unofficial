@@ -36,8 +36,6 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.MetaTileEntityIDs;
 import gregtech.api.enums.SoundResource;
-import gregtech.api.enums.TAE;
-import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
@@ -582,18 +580,17 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     public ITexture[] getTexture(final IGregTechTileEntity aBaseMetaTileEntity, final ForgeDirection side,
         final ForgeDirection facing, final int aColorIndex, final boolean aActive, final boolean aRedstone) {
         if (side == ForgeDirection.DOWN || side == ForgeDirection.UP) {
-            if (aActive) return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(12)),
+            if (aActive) return new ITexture[] { Casings.StructuralSolarCasing.getCasingTexture(),
                 TextureFactory.builder()
                     .addIcon(TexturesGtBlock.oMCDSolarTowerActive)
                     .extFacing()
                     .build() };
-            return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(12)),
-                TextureFactory.builder()
-                    .addIcon(TexturesGtBlock.oMCDSolarTower)
-                    .extFacing()
-                    .build() };
+            return new ITexture[] { Casings.StructuralSolarCasing.getCasingTexture(), TextureFactory.builder()
+                .addIcon(TexturesGtBlock.oMCDSolarTower)
+                .extFacing()
+                .build() };
         }
-        return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(12)) };
+        return new ITexture[] { Casings.StructuralSolarCasing.getCasingTexture() };
     }
 
     @Override
@@ -703,8 +700,8 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
             connectSolarReflectors();
         }
 
-        int aTier = getHeaterTier();
-        int aHeaters = getHeaterCountForTier(aTier);
+        int tier = getHeaterTier();
+        int heaterCount = getHeaterCountForTier(tier);
 
         // Original formula was (-Math.pow(this.heatLevel - 50000, 0.8) + 7000) / 7000
         // However, negative numbers to the power of a non-integer result in NaN, by default
@@ -719,15 +716,15 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         // Manage Heat every 10s
         // Add Heat First, if sources available and it's daytime, heat gain is halved if raining
         if (w != null) {
-            if (aHeaters > 0 && w.isDaytime()) {
+            if (heaterCount > 0 && w.isDaytime()) {
                 if (w.isRaining() && this.getBaseMetaTileEntity()
                     .getBiome().rainfall > 0.0F) {
                     this.heatLevel += GTUtility
-                        .safeInt((long) ((aHeaters / 2) * aEfficiency * (HEAT_LOSS_PER_CYCLE + aTier)));
+                        .safeInt((long) ((heaterCount / 2) * aEfficiency * (HEAT_LOSS_PER_CYCLE + tier)));
 
                 } else {
                     this.heatLevel += GTUtility
-                        .safeInt((long) (aHeaters * aEfficiency * (HEAT_LOSS_PER_CYCLE + aTier)));
+                        .safeInt((long) (heaterCount * aEfficiency * (HEAT_LOSS_PER_CYCLE + tier)));
                 }
             }
 
