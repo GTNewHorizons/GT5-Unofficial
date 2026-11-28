@@ -237,6 +237,11 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
     }
 
     @Override
+    public boolean isInputSeparationEnabled() {
+        return true;
+    }
+
+    @Override
     public boolean supportsVoidProtection() {
         return true;
     }
