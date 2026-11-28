@@ -53,6 +53,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.pollution.PollutionTypes;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -75,6 +76,9 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
     public static final int HEAT_PER_VOLTAGE_TIER = 100;
     /** Voltage tier above which the per-tier heat bonus starts */
     public static final int BASE_TIER_FOR_HEAT_INCREASE = VoltageIndex.MV;
+
+    private static final double EMITTED_HEAT_PER_COIL_KELVIN = 0.01;
+    private static final int EMITTED_HEAT_RADIUS = 16;
 
     private int mHeatingCapacity = 0;
 
@@ -174,6 +178,15 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
         return GTMod.proxy.mPollutionEBFPerSecond;
+    }
+
+    @Override
+    protected void emitFieldPollution(World world, int x, int y, int z) {
+        PollutionTypes.HEAT.emit(world, x, y, z, getEmittedHeat(), EMITTED_HEAT_RADIUS);
+    }
+
+    private double getEmittedHeat() {
+        return mHeatingCapacity * EMITTED_HEAT_PER_COIL_KELVIN;
     }
 
     @Override

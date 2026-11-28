@@ -94,6 +94,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
 import gregtech.api.enums.HarvestTool;
 import gregtech.api.enums.SoundResource;
+import gregtech.api.enums.TickTime;
 import gregtech.api.enums.VoidingMode;
 import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.gui.widgets.CheckboxWidget;
@@ -265,6 +266,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     protected long mLastWorkingTick = 0, mTotalRunTime = 0;
     private static final int CHECK_INTERVAL = 100; // How often should we check for a new recipe on an idle machine?
+    private static final int FIELD_POLLUTION_INTERVAL_TICKS = TickTime.SECOND;
     private final int randomTickOffset = (int) (Math.random() * CHECK_INTERVAL + 1);
 
     /**
@@ -681,9 +683,16 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
             if (mMachine && isActive) {
                 tryActivateCoilLease();
+                if (aTick % FIELD_POLLUTION_INTERVAL_TICKS == 0) emitFieldPollution(aBaseMetaTileEntity);
             }
         }
     }
+
+    private void emitFieldPollution(IGregTechTileEntity base) {
+        emitFieldPollution(base.getWorld(), base.getXCoord(), base.getYCoord(), base.getZCoord());
+    }
+
+    protected void emitFieldPollution(World world, int x, int y, int z) {}
 
     // method to hook into for non-coil coilLeases.
     protected void tryActivateCoilLease() {

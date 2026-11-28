@@ -29,18 +29,26 @@ import com.gtnewhorizon.structurelib.StructureLib;
 import cpw.mods.fml.relauncher.FMLLaunchHandler;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
+import gregtech.api.enums.TickTime;
 import gregtech.api.objects.GTChunkManager;
+import gregtech.api.pollution.LegacyChunkPollutionType;
+import gregtech.api.pollution.PollutionType;
+import gregtech.api.pollution.PollutionTypes;
 import gregtech.api.util.FakeCleanroom;
 import gregtech.api.util.GTMusicSystem;
 import gregtech.commands.GTBaseCommand;
 import gregtech.common.GTWorldgenerator;
 import gregtech.common.misc.spaceprojects.SpaceProjectManager;
-import gregtech.common.pollution.Pollution;
 
 public final class GTMiscCommand extends GTBaseCommand {
 
     private static final List<String> GLOBAL_ENERGY_COMMANDS = Arrays
         .asList("global_energy_set", "global_energy_add", "global_energy_join", "global_energy_display");
+
+    private static final int CHUNK_SIZE = 16;
+    private static final int DEFAULT_HEAT_SOURCE_SECONDS = 300;
+    private static final int HEAT_MAP_STEP = 4;
+    private static final int MAP_RADIUS_IN_CELLS = 4;
 
     public GTMiscCommand() {
         super("gt");
@@ -65,7 +73,7 @@ public final class GTMiscCommand extends GTBaseCommand {
         list.add(new ChatComponentText("\"cleanroom_bypass <on|off|status> <all|cleanroom|lowgrav>\" - Bypass cleanroom and/or low-grav requirements"));
         list.add(new ChatComponentText("\"dump_music_durations\" - dumps soundmeta/durations.json for all registered records in the game to the log. Client-only"));
         list.add(new ChatComponentText("\"oregenpattern [set <pattern> [confirm]]\" - show the ore vein pattern of this world, or override it"));
-        list.add(new ChatComponentText("\"pollution <amount>\" - adds the <amount> of the pollution to the current chunk, \n if <amount> isn't specified, will add 100000 gibbl."));
+        list.add(new ChatComponentText("\"pollution [here|air <amount>|air set <amount>|heat <strength> <radius> [seconds]|map [type] [step]]\" - read, add or map pollution around you"));
         list.add(new ChatComponentText("\"toggle D1\" - toggles general.Debug (D1)"));
         list.add(new ChatComponentText("\"toggle D2\" - toggles general.Debug2 (D2)"));
         list.add(new ChatComponentText("\"toggle debugChunkloaders\" - toggles chunkloaders debug"));
@@ -132,6 +140,9 @@ public final class GTMiscCommand extends GTBaseCommand {
             if (args[0].equals("oregenpattern")) {
                 return getListOfStringsMatchingLastWord(args, "set");
             }
+            if (args[0].equals("pollution")) {
+                return getListOfStringsMatchingLastWord(args, "here", "air", "heat", "map");
+            }
             if (GLOBAL_ENERGY_COMMANDS.contains(args[0])) {
                 // 1st username of wireless network commands
                 return getListOfStringsMatchingLastWord(args, getAllUsernames());
@@ -146,6 +157,14 @@ public final class GTMiscCommand extends GTBaseCommand {
             }
             if (args[0].equals("oregenpattern") && args[1].equals("set")) {
                 return getListOfStringsMatchingLastWord(args, patternNames());
+            }
+            if (args[0].equals("pollution") && args[1].equals("map")) {
+                return getListOfStringsMatchingLastWord(
+                    args,
+                    PollutionTypes.all()
+                        .stream()
+                        .map(PollutionType::getId)
+                        .toArray(String[]::new));
             }
         }
 
@@ -258,12 +277,107 @@ public final class GTMiscCommand extends GTBaseCommand {
     }
 
     private void processPollutionCommand(ICommandSender sender, String[] args) {
-        ChunkCoordinates coordinates = sender.getPlayerCoordinates();
-        int amount = (args.length < 2) ? 100_000 : parseInt(sender, args[1]);
-        Pollution.addPollution(
-            sender.getEntityWorld()
-                .getChunkFromBlockCoords(coordinates.posX, coordinates.posZ),
-            amount);
+        String action = args.length >= 2 ? args[1] : "here";
+        switch (action) {
+            case "here" -> showPollutionHere(sender);
+            case "air" -> changeAirPollution(sender, args);
+            case "heat" -> placeHeatSource(sender, args);
+            case "map" -> showPollutionMap(sender, args);
+            default -> sendChatToPlayer(sender, "Usage: gt pollution [here|air|heat|map]");
+        }
+    }
+
+    private void showPollutionHere(ICommandSender sender) {
+        ChunkCoordinates pos = sender.getPlayerCoordinates();
+        World world = sender.getEntityWorld();
+        for (PollutionType type : PollutionTypes.all()) {
+            double value = type.getValue(world, pos.posX, pos.posY, pos.posZ);
+            sendChatToPlayer(sender, type.getId() + ": " + String.format("%.1f", value));
+        }
+    }
+
+    private void changeAirPollution(ICommandSender sender, String[] args) {
+        if (args.length < 3) {
+            sendChatToPlayer(sender, "Usage: gt pollution air <amount> | air set <amount>");
+            return;
+        }
+        ChunkCoordinates pos = sender.getPlayerCoordinates();
+        World world = sender.getEntityWorld();
+        int chunkX = pos.posX >> 4;
+        int chunkZ = pos.posZ >> 4;
+
+        boolean isSet = args[2].equals("set") && args.length >= 4;
+        if (isSet) {
+            PollutionTypes.AIR.set(world, chunkX, chunkZ, parseInt(sender, args[3]));
+        } else {
+            PollutionTypes.AIR.add(world, chunkX, chunkZ, parseInt(sender, args[2]));
+        }
+
+        int amount = PollutionTypes.AIR.get(world, chunkX, chunkZ);
+        sendChatToPlayer(sender, String.format("air in chunk %d, %d: %d", chunkX, chunkZ, amount));
+    }
+
+    private void placeHeatSource(ICommandSender sender, String[] args) {
+        if (args.length < 4) {
+            sendChatToPlayer(sender, "Usage: gt pollution heat <strength> <radius> [seconds], strength 0 removes it");
+            return;
+        }
+        ChunkCoordinates pos = sender.getPlayerCoordinates();
+        double strength = parseDouble(sender, args[2]);
+        int radius = Math.min(parseInt(sender, args[3]), PollutionTypes.HEAT.getMaxRadius());
+        int seconds = args.length >= 5 ? parseInt(sender, args[4]) : DEFAULT_HEAT_SOURCE_SECONDS;
+
+        PollutionTypes.HEAT
+            .emit(sender.getEntityWorld(), pos.posX, pos.posY, pos.posZ, strength, radius, seconds * TickTime.SECOND);
+
+        if (strength == 0) {
+            sendChatToPlayer(sender, "Heat source removed");
+        } else {
+            sendChatToPlayer(
+                sender,
+                String.format(
+                    "Heat source %.1f K, radius %d, for %d s at %d %d %d",
+                    strength,
+                    radius,
+                    seconds,
+                    pos.posX,
+                    pos.posY,
+                    pos.posZ));
+        }
+    }
+
+    private void showPollutionMap(ICommandSender sender, String[] args) {
+        PollutionType type = PollutionTypes.get(args.length >= 3 ? args[2] : PollutionTypes.HEAT.getId());
+        if (type == null) {
+            sendChatToPlayer(sender, "Unknown pollution type");
+            return;
+        }
+        int step = args.length >= 4 ? parseIntWithMin(sender, args[3], 1) : defaultMapStep(type);
+        ChunkCoordinates pos = sender.getPlayerCoordinates();
+        World world = sender.getEntityWorld();
+
+        sendChatToPlayer(sender, type.getId() + " around you, " + step + " blocks per cell, north up:");
+        for (int row = -MAP_RADIUS_IN_CELLS; row <= MAP_RADIUS_IN_CELLS; row++) {
+            StringBuilder line = new StringBuilder();
+            for (int column = -MAP_RADIUS_IN_CELLS; column <= MAP_RADIUS_IN_CELLS; column++) {
+                double value = type.getValue(world, pos.posX + column * step, pos.posY, pos.posZ + row * step);
+                boolean isCenter = row == 0 && column == 0;
+                line.append(mapCellColor(value, isCenter))
+                    .append(String.format("%6.0f", value));
+            }
+            sendChatToPlayer(sender, line.toString());
+        }
+    }
+
+    private static int defaultMapStep(PollutionType type) {
+        return type instanceof LegacyChunkPollutionType ? CHUNK_SIZE : HEAT_MAP_STEP;
+    }
+
+    private static EnumChatFormatting mapCellColor(double value, boolean isCenter) {
+        if (isCenter) return EnumChatFormatting.GREEN;
+        if (value > 0) return EnumChatFormatting.GOLD;
+        if (value < 0) return EnumChatFormatting.AQUA;
+        return EnumChatFormatting.DARK_GRAY;
     }
 
     private static BigInteger parseEU(String eu) {

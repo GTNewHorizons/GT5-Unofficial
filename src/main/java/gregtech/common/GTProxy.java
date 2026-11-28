@@ -158,6 +158,7 @@ import gregtech.common.misc.spaceprojects.SpaceProjectWorldSavedData;
 import gregtech.common.networkanalyzer.events.NetworkAnalyzerPlayerTracker;
 import gregtech.common.oredict.OreDictRegistrationHandler;
 import gregtech.common.pollution.Pollution;
+import gregtech.common.pollution.PollutionManager;
 import gregtech.common.powergoggles.PowerGogglesWorldSavedData;
 import gregtech.common.powergoggles.handlers.PowerGogglesEventHandler;
 import gregtech.common.recipes.CALImprintRecipe;
@@ -165,7 +166,6 @@ import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
 import gregtech.common.tileentities.machines.multi.nanochip.factory.VacuumFactoryGrid;
 import gregtech.common.worldgen.HEEIslandScanner;
 import gregtech.nei.GTNEIDefaultHandler;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import tectech.mechanics.boseEinsteinCondensate.BECFactoryGrid;
 
@@ -193,6 +193,7 @@ public class GTProxy implements IFuelHandler {
     public boolean mChangeHarvestLevels = false;
     public boolean mGTBees = true;
     public boolean mPollution = true;
+    public final PollutionManager pollutionManager = new PollutionManager();
     public boolean mExplosionItemDrop = false;
     public int mMaxEqualEntitiesAtOneSpot = 3;
     public int mFlintChance = 30;
@@ -349,7 +350,6 @@ public class GTProxy implements IFuelHandler {
     public final ReentrantLock TICK_LOCK = new ReentrantLock();
 
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
-    public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
     private static Map<UUID, EntityPlayerMP> PLAYERS_BY_UUID;
     private static Map<String, UUID> UUID_BY_NAME;
@@ -425,6 +425,7 @@ public class GTProxy implements IFuelHandler {
 
         GameRegistry.registerFuelHandler(this);
         MinecraftForge.EVENT_BUS.register(this);
+        pollutionManager.register();
         MinecraftForge.ORE_GEN_BUS.register(this);
         FMLCommonHandler.instance()
             .bus()
@@ -946,7 +947,7 @@ public class GTProxy implements IFuelHandler {
         PowerGogglesEventHandler.getInstance()
             .onServerStopped(event);
         GTChunkManager.instance.onServerStopped();
-        dimensionWisePollution.clear();
+        pollutionManager.onServerStopped();
 
         VacuumFactoryGrid.onServerClosed();
         BECFactoryGrid.onServerClosed();
@@ -1259,8 +1260,6 @@ public class GTProxy implements IFuelHandler {
                     .debug("CRAM: Time spent checking {} microseconds", (System.nanoTime() - startTime) / 1000);
             }
         }
-
-        Pollution.onWorldTick(aEvent);
     }
 
     @SubscribeEvent
