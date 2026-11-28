@@ -128,7 +128,7 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
         var mte = te.getMetaTileEntity();
         if (!(mte instanceof MTEHatchInputBus bus)) return false;
         bus.updateTexture(casingIndex);
-        bus.updateCraftingIcon(getMachineCraftingIcon());
+        bus.updateCraftingIcon(getMachineCraftingIcon(), getBaseMetaTileEntity());
         return mMaskInputBusses.add(bus);
     }
 
@@ -242,7 +242,7 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gtnhlanth.tt.tc.machinetype"))
-            .addMarkdown(new ResourceLocation("gregtech", "target-chamber"))
+            .addMarkdown(new ResourceLocation("gregtech", "beam/target-chamber"))
             .beginStructureBlock(5, 5, 6, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("34", LanthItemList.SHIELDED_ACCELERATOR_GLASS.getLocalizedName(), false)
@@ -520,6 +520,10 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
     @Override
     public void clearHatches() {
         super.clearHatches();
+        // Mask busses register outside addIfSmartInput, so they need their crafting icon dropped here.
+        for (MTEHatchInputBus bus : validMTEList(mMaskInputBusses)) {
+            bus.updateCraftingIcon(null, getBaseMetaTileEntity());
+        }
         mMaskInputBusses.clear();
     }
 

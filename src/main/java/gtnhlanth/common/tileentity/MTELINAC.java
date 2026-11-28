@@ -121,6 +121,7 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
                     { "ccccccc", "cvvvvvc", "kvvvvvk", "kvv-vvk", "kvvvvvk", "cvvvvvc", "ccccccc" },
                     { "ccccccc", "ccccccc", "ccccccc", "ccc-ccc", "ccccccc", "ccccccc", "ccccccc" },
                     { "ccccccc", "cbbbbbc", "cbbbbbc", "cbbobbc", "cbbbbbc", "cbbbbbc", "ccccccc" } })
+            .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 19, 83)
             .addElement('c', Casings.ShieldedAcceleratorCasing.asElement())
             .addElement('g', Casings.GrateMachineCasing.asElement())
             .addElement('b', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
@@ -178,7 +179,7 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gtnhlanth.tt.linac.machinetype"))
-            .addMarkdown(new ResourceLocation("gregtech", "linac"), tooltipVars)
+            .addMarkdown(new ResourceLocation("gregtech", "beam/linac"), tooltipVars)
             .beginVariableStructureBlock(7, 7, 7, 7, 19, 83, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("325-1285", Casings.ShieldedAcceleratorCasing.getLocalizedName(), false)
@@ -196,7 +197,7 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
             .addOutputHatch("1", StatCollector.translateToLocal("gtnhlanth.tt.linac.structure.output_hatch_pos"), 2)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.length"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         // spotless:on
@@ -344,10 +345,12 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, 3, 6, 0);
 
-        int lLength = Math.max(stackSize.stackSize + 7, 8); // !!
-        if (!(lLength % 2 == 0)) {
-            lLength++; // Otherwise you get gaps at the end
+        int channelValue = GTStructureChannels.STRUCTURE_LENGTH.getValueClamped(stackSize, 1, 83);
+        int totalLength = (channelValue <= 19) ? 19 : channelValue;
+        if ((totalLength & 1) == 0) {
+            totalLength++; // Otherwise you get gaps at the end
         }
+        int lLength = totalLength - 11;
 
         for (int i = -8; i > -lLength - 1; i -= 2) {
             buildPiece(STRUCTURE_PIECE_LAYER, stackSize, hintsOnly, 3, 6, i);
@@ -365,10 +368,12 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
         int build = survivalBuildPiece(STRUCTURE_PIECE_BASE, stackSize, 3, 6, 0, elementBudget, env, false, true);
         if (build >= 0) return build; // Incomplete
 
-        int lLength = Math.max(stackSize.stackSize + 7, 8); // !!
-        if (!(lLength % 2 == 0)) {
-            lLength++; // Otherwise you get gaps at the end
+        int channelValue = GTStructureChannels.STRUCTURE_LENGTH.getValueClamped(stackSize, 1, 83);
+        int totalLength = (channelValue <= 19) ? 19 : channelValue;
+        if ((totalLength & 1) == 0) {
+            totalLength++; // Otherwise you get gaps at the end
         }
+        int lLength = totalLength - 11;
 
         for (int i = -8; i > -lLength - 1; i -= 2) {
             build = survivalBuildPiece(STRUCTURE_PIECE_LAYER, stackSize, 3, 6, i, elementBudget, env, false, true);

@@ -29,7 +29,6 @@ import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Pellet_
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Pellet_RTG_PO210;
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Pellet_RTG_PU238;
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Pellet_RTG_SR90;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Shape_Extruder_WindmillShaft;
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_EV;
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_HV;
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_IV;
@@ -39,6 +38,8 @@ import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Transmi
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_UHV;
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_UV;
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_ZPM;
+
+import net.minecraft.util.EnumChatFormatting;
 
 import gregtech.api.covers.CoverRegistry;
 import gregtech.api.enums.GTValues;
@@ -72,13 +73,6 @@ public class MetaGeneratedGregtechItems extends GTMetaItemX32 {
     }
 
     public void generateMetaItems() {
-
-        // Extruder Shape
-        GregtechItemList.Shape_Extruder_WindmillShaft.set(
-            this.addItem(
-                Shape_Extruder_WindmillShaft.ID,
-                "Extruder Shape (Shaft)",
-                "Extruder Shape for making Windmill Shafts"));
 
         // Batteries
         GregtechItemList.Battery_RE_EV_Sodium.set(
@@ -297,7 +291,7 @@ public class MetaGeneratedGregtechItems extends GTMetaItemX32 {
                     IDs[tier - 1],
                     TRANSMISSION_COMPONENT_NAME_KEY,
                     new Object[] { GTValues.VN[tier] },
-                    "",
+                    EnumChatFormatting.RED + "DEPRECATED, Removal In Next Major Update",
                     new TC_AspectStack(TCAspects.ELECTRUM, tier),
                     new TC_AspectStack(TCAspects.MACHINA, tier),
                     new TC_AspectStack(TCAspects.MAGNETO, tier)));
