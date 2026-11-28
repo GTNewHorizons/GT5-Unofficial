@@ -240,6 +240,10 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     private static final int HEATER_RING_3_OFFSET = 11;
     private static final int HEATER_RING_4_OFFSET = 13;
     private static final int HEATER_RING_5_OFFSET = 15;
+    private static final String[] heaterRingPieces = { STRUCTURE_PIECE_HEATER_RING_1, STRUCTURE_PIECE_HEATER_RING_2,
+        STRUCTURE_PIECE_HEATER_RING_3, STRUCTURE_PIECE_HEATER_RING_4, STRUCTURE_PIECE_HEATER_RING_5 };
+    private static final int[] heaterRingOffsets = { HEATER_RING_1_OFFSET, HEATER_RING_2_OFFSET, HEATER_RING_3_OFFSET,
+        HEATER_RING_4_OFFSET, HEATER_RING_5_OFFSET };
 
     private int heatLevel = 0;
     private int casingAmount;
@@ -418,49 +422,14 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, BASE_OFFSET_X, BASE_OFFSET_Y, BASE_OFFSET_Z);
 
         // Solar Heaters
-        if (stackSize.stackSize >= 1) {
+        int ringCount = Math.min(stackSize.stackSize, heaterRingPieces.length);
+        for (int i = 0; i < ringCount; i++) {
             buildPiece(
-                STRUCTURE_PIECE_HEATER_RING_1,
+                heaterRingPieces[i],
                 stackSize,
                 hintsOnly,
-                HEATER_RING_1_OFFSET,
-                HEATER_RING_1_OFFSET,
-                HEATER_RING_OFFSET_Z);
-        }
-        if (stackSize.stackSize >= 2) {
-            buildPiece(
-                STRUCTURE_PIECE_HEATER_RING_2,
-                stackSize,
-                hintsOnly,
-                HEATER_RING_2_OFFSET,
-                HEATER_RING_2_OFFSET,
-                HEATER_RING_OFFSET_Z);
-        }
-        if (stackSize.stackSize >= 3) {
-            buildPiece(
-                STRUCTURE_PIECE_HEATER_RING_3,
-                stackSize,
-                hintsOnly,
-                HEATER_RING_3_OFFSET,
-                HEATER_RING_3_OFFSET,
-                HEATER_RING_OFFSET_Z);
-        }
-        if (stackSize.stackSize >= 4) {
-            buildPiece(
-                STRUCTURE_PIECE_HEATER_RING_4,
-                stackSize,
-                hintsOnly,
-                HEATER_RING_4_OFFSET,
-                HEATER_RING_4_OFFSET,
-                HEATER_RING_OFFSET_Z);
-        }
-        if (stackSize.stackSize >= 5) {
-            buildPiece(
-                STRUCTURE_PIECE_HEATER_RING_5,
-                stackSize,
-                hintsOnly,
-                HEATER_RING_5_OFFSET,
-                HEATER_RING_5_OFFSET,
+                heaterRingOffsets[i],
+                heaterRingOffsets[i],
                 HEATER_RING_OFFSET_Z);
         }
     }
@@ -506,64 +475,21 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
 
         // Solar Heaters
         if (stackSize.stackSize < 1) return -1;
-        built = survivalBuildPiece(
-            STRUCTURE_PIECE_HEATER_RING_1,
-            stackSize,
-            HEATER_RING_1_OFFSET,
-            HEATER_RING_1_OFFSET,
-            HEATER_RING_OFFSET_Z,
-            realBudget,
-            env,
-            false,
-            true);
-        if (built >= 0) return built;
-        if (stackSize.stackSize < 2) return -1;
-        built = survivalBuildPiece(
-            STRUCTURE_PIECE_HEATER_RING_2,
-            stackSize,
-            HEATER_RING_2_OFFSET,
-            HEATER_RING_2_OFFSET,
-            HEATER_RING_OFFSET_Z,
-            realBudget,
-            env,
-            false,
-            true);
-        if (built >= 0) return built;
-        if (stackSize.stackSize < 3) return -1;
-        built = survivalBuildPiece(
-            STRUCTURE_PIECE_HEATER_RING_3,
-            stackSize,
-            HEATER_RING_3_OFFSET,
-            HEATER_RING_3_OFFSET,
-            HEATER_RING_OFFSET_Z,
-            realBudget,
-            env,
-            false,
-            true);
-        if (built >= 0) return built;
-        if (stackSize.stackSize < 4) return -1;
-        built = survivalBuildPiece(
-            STRUCTURE_PIECE_HEATER_RING_4,
-            stackSize,
-            HEATER_RING_4_OFFSET,
-            HEATER_RING_4_OFFSET,
-            HEATER_RING_OFFSET_Z,
-            realBudget,
-            env,
-            false,
-            true);
-        if (built >= 0) return built;
-        if (stackSize.stackSize < 5) return -1;
-        return survivalBuildPiece(
-            STRUCTURE_PIECE_HEATER_RING_5,
-            stackSize,
-            HEATER_RING_5_OFFSET,
-            HEATER_RING_5_OFFSET,
-            HEATER_RING_OFFSET_Z,
-            realBudget,
-            env,
-            false,
-            true);
+        int ringCount = Math.min(stackSize.stackSize, heaterRingPieces.length);
+        for (int i = 0; i < ringCount; i++) {
+            built = survivalBuildPiece(
+                heaterRingPieces[i],
+                stackSize,
+                heaterRingOffsets[i],
+                heaterRingOffsets[i],
+                HEATER_RING_OFFSET_Z,
+                realBudget,
+                env,
+                false,
+                true);
+            if (built >= 0) return built;
+        }
+        return -1;
     }
 
     @Override
