@@ -224,6 +224,24 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
             "    G                     G    ",
             "     GGGGGGGGGGGGGGGGGGGGG     ", }};
     // spotless:on
+    private static final int TOP_OFFSET_X = 2;
+    private static final int TOP_OFFSET_Y = 2;
+    private static final int TOP_OFFSET_Z = 0;
+
+    private static final int TOWER_OFFSET_X = 1;
+    private static final int TOWER_OFFSET_Y = 1;
+    private static final int TOWER_OFFSET_Z = -7;
+
+    private static final int BASE_OFFSET_X = 5;
+    private static final int BASE_OFFSET_Y = 5;
+    private static final int BASE_OFFSET_Z = -22;
+
+    private static final int HEATER_RING_OFFSET_Z = -27;
+    private static final int HEATER_RING_1_OFFSET = 7;
+    private static final int HEATER_RING_2_OFFSET = 9;
+    private static final int HEATER_RING_3_OFFSET = 11;
+    private static final int HEATER_RING_4_OFFSET = 13;
+    private static final int HEATER_RING_5_OFFSET = 15;
 
     private int heatLevel = 0;
     private int casingAmount;
@@ -386,9 +404,9 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         this.mInputHatches.clear();
         this.mOutputHatches.clear();
         casingAmount = 0;
-        if (!checkPiece(STRUCTURE_PIECE_TOP, 2, 2, 0, errors)) return;
-        if (!checkPiece(STRUCTURE_PIECE_TOWER, 1, 1, -7, errors)) return;
-        if (!checkPiece(STRUCTURE_PIECE_BASE, 5, 5, -22, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_TOP, TOP_OFFSET_X, TOP_OFFSET_Y, TOP_OFFSET_Z, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_TOWER, TOWER_OFFSET_X, TOWER_OFFSET_Y, TOWER_OFFSET_Z, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_BASE, BASE_OFFSET_X, BASE_OFFSET_Y, BASE_OFFSET_Z, errors)) return;
         checkCasingMin(errors, casingAmount, 229);
         checkOneMaintenanceHatch(errors);
         checkHasInputHatch(errors);
@@ -398,25 +416,55 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         // Tower
-        buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, 2, 2, 0);
-        buildPiece(STRUCTURE_PIECE_TOWER, stackSize, hintsOnly, 1, 1, -7);
-        buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, 5, 5, -22);
+        buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, TOP_OFFSET_X, TOP_OFFSET_Y, TOP_OFFSET_Z);
+        buildPiece(STRUCTURE_PIECE_TOWER, stackSize, hintsOnly, TOWER_OFFSET_X, TOWER_OFFSET_Y, TOWER_OFFSET_Z);
+        buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, BASE_OFFSET_X, BASE_OFFSET_Y, BASE_OFFSET_Z);
 
         // Solar Heaters
         if (stackSize.stackSize >= 1) {
-            buildPiece(STRUCTURE_PIECE_HEATER_RING_1, stackSize, hintsOnly, 7, 7, -27);
+            buildPiece(
+                STRUCTURE_PIECE_HEATER_RING_1,
+                stackSize,
+                hintsOnly,
+                HEATER_RING_1_OFFSET,
+                HEATER_RING_1_OFFSET,
+                HEATER_RING_OFFSET_Z);
         }
         if (stackSize.stackSize >= 2) {
-            buildPiece(STRUCTURE_PIECE_HEATER_RING_2, stackSize, hintsOnly, 9, 9, -27);
+            buildPiece(
+                STRUCTURE_PIECE_HEATER_RING_2,
+                stackSize,
+                hintsOnly,
+                HEATER_RING_2_OFFSET,
+                HEATER_RING_2_OFFSET,
+                HEATER_RING_OFFSET_Z);
         }
         if (stackSize.stackSize >= 3) {
-            buildPiece(STRUCTURE_PIECE_HEATER_RING_3, stackSize, hintsOnly, 11, 11, -27);
+            buildPiece(
+                STRUCTURE_PIECE_HEATER_RING_3,
+                stackSize,
+                hintsOnly,
+                HEATER_RING_3_OFFSET,
+                HEATER_RING_3_OFFSET,
+                HEATER_RING_OFFSET_Z);
         }
         if (stackSize.stackSize >= 4) {
-            buildPiece(STRUCTURE_PIECE_HEATER_RING_4, stackSize, hintsOnly, 13, 13, -27);
+            buildPiece(
+                STRUCTURE_PIECE_HEATER_RING_4,
+                stackSize,
+                hintsOnly,
+                HEATER_RING_4_OFFSET,
+                HEATER_RING_4_OFFSET,
+                HEATER_RING_OFFSET_Z);
         }
         if (stackSize.stackSize >= 5) {
-            buildPiece(STRUCTURE_PIECE_HEATER_RING_5, stackSize, hintsOnly, 15, 15, -27);
+            buildPiece(
+                STRUCTURE_PIECE_HEATER_RING_5,
+                stackSize,
+                hintsOnly,
+                HEATER_RING_5_OFFSET,
+                HEATER_RING_5_OFFSET,
+                HEATER_RING_OFFSET_Z);
         }
     }
 
@@ -425,28 +473,100 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         int built;
         int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 2);
         // Tower
-        built = survivalBuildPiece(STRUCTURE_PIECE_TOP, stackSize, 2, 2, 0, realBudget, env, false, true);
+        built = survivalBuildPiece(
+            STRUCTURE_PIECE_TOP,
+            stackSize,
+            TOP_OFFSET_X,
+            TOP_OFFSET_Y,
+            TOP_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
         if (built >= 0) return built;
-        built = survivalBuildPiece(STRUCTURE_PIECE_TOWER, stackSize, 1, 1, -7, realBudget, env, false, true);
+        built = survivalBuildPiece(
+            STRUCTURE_PIECE_TOWER,
+            stackSize,
+            TOWER_OFFSET_X,
+            TOWER_OFFSET_Y,
+            TOWER_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
         if (built >= 0) return built;
-        built = survivalBuildPiece(STRUCTURE_PIECE_BASE, stackSize, 5, 5, -22, realBudget, env, false, true);
+        built = survivalBuildPiece(
+            STRUCTURE_PIECE_BASE,
+            stackSize,
+            BASE_OFFSET_X,
+            BASE_OFFSET_Y,
+            BASE_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
         if (built >= 0) return built;
 
         // Solar Heaters
         if (stackSize.stackSize < 1) return -1;
-        built = survivalBuildPiece(STRUCTURE_PIECE_HEATER_RING_1, stackSize, 7, 7, -27, realBudget, env, false, true);
+        built = survivalBuildPiece(
+            STRUCTURE_PIECE_HEATER_RING_1,
+            stackSize,
+            HEATER_RING_1_OFFSET,
+            HEATER_RING_1_OFFSET,
+            HEATER_RING_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
         if (built >= 0) return built;
         if (stackSize.stackSize < 2) return -1;
-        built = survivalBuildPiece(STRUCTURE_PIECE_HEATER_RING_2, stackSize, 9, 9, -27, realBudget, env, false, true);
+        built = survivalBuildPiece(
+            STRUCTURE_PIECE_HEATER_RING_2,
+            stackSize,
+            HEATER_RING_2_OFFSET,
+            HEATER_RING_2_OFFSET,
+            HEATER_RING_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
         if (built >= 0) return built;
         if (stackSize.stackSize < 3) return -1;
-        built = survivalBuildPiece(STRUCTURE_PIECE_HEATER_RING_3, stackSize, 11, 11, -27, realBudget, env, false, true);
+        built = survivalBuildPiece(
+            STRUCTURE_PIECE_HEATER_RING_3,
+            stackSize,
+            HEATER_RING_3_OFFSET,
+            HEATER_RING_3_OFFSET,
+            HEATER_RING_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
         if (built >= 0) return built;
         if (stackSize.stackSize < 4) return -1;
-        built = survivalBuildPiece(STRUCTURE_PIECE_HEATER_RING_4, stackSize, 13, 13, -27, realBudget, env, false, true);
+        built = survivalBuildPiece(
+            STRUCTURE_PIECE_HEATER_RING_4,
+            stackSize,
+            HEATER_RING_4_OFFSET,
+            HEATER_RING_4_OFFSET,
+            HEATER_RING_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
         if (built >= 0) return built;
         if (stackSize.stackSize < 5) return -1;
-        return survivalBuildPiece(STRUCTURE_PIECE_HEATER_RING_5, stackSize, 15, 15, -27, realBudget, env, false, true);
+        return survivalBuildPiece(
+            STRUCTURE_PIECE_HEATER_RING_5,
+            stackSize,
+            HEATER_RING_5_OFFSET,
+            HEATER_RING_5_OFFSET,
+            HEATER_RING_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
     }
 
     @Override
@@ -511,23 +631,48 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
 
         if (this.solarHeaters.size() < 36) {
             // 15x15
-            checkPiece(STRUCTURE_PIECE_HEATER_RING_1, 7, 7, -27, ignored);
+            checkPiece(
+                STRUCTURE_PIECE_HEATER_RING_1,
+                HEATER_RING_1_OFFSET,
+                HEATER_RING_1_OFFSET,
+                HEATER_RING_OFFSET_Z,
+                ignored);
         }
         if (this.solarHeaters.size() < 88) {
             // 17x17
-            checkPiece(STRUCTURE_PIECE_HEATER_RING_2, 9, 9, -27, ignored);
+            checkPiece(
+                STRUCTURE_PIECE_HEATER_RING_2,
+                HEATER_RING_2_OFFSET,
+                HEATER_RING_2_OFFSET,
+                HEATER_RING_OFFSET_Z,
+                ignored);
         }
         if (this.solarHeaters.size() < 156) {
             // 19x19
-            checkPiece(STRUCTURE_PIECE_HEATER_RING_3, 11, 11, -27, ignored);
+            checkPiece(
+                STRUCTURE_PIECE_HEATER_RING_3,
+                HEATER_RING_3_OFFSET,
+                HEATER_RING_3_OFFSET,
+                HEATER_RING_OFFSET_Z,
+                ignored);
         }
         if (this.solarHeaters.size() < 240) {
             // 21x21
-            checkPiece(STRUCTURE_PIECE_HEATER_RING_4, 13, 13, -27, ignored);
+            checkPiece(
+                STRUCTURE_PIECE_HEATER_RING_4,
+                HEATER_RING_4_OFFSET,
+                HEATER_RING_4_OFFSET,
+                HEATER_RING_OFFSET_Z,
+                ignored);
         }
         if (this.solarHeaters.size() < 340) {
             // 23x23
-            checkPiece(STRUCTURE_PIECE_HEATER_RING_5, 15, 15, -27, ignored);
+            checkPiece(
+                STRUCTURE_PIECE_HEATER_RING_5,
+                HEATER_RING_5_OFFSET,
+                HEATER_RING_5_OFFSET,
+                HEATER_RING_OFFSET_Z,
+                ignored);
         }
     }
 
@@ -606,7 +751,8 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
             }
             ArrayList<FluidStack> storedFluids = this.getStoredFluids();
             for (FluidStack fluidStack : storedFluids) {
-                if (fluidStack.getFluid().equals(coldSalt)) {
+                if (fluidStack.getFluid()
+                    .equals(coldSalt)) {
                     int amount = Math.min(fluidStack.amount, this.heatLevel);
 
                     this.heatLevel -= amount;
