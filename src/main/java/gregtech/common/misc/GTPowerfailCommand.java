@@ -52,12 +52,12 @@ public class GTPowerfailCommand extends GTBaseCommand {
         // spotless:off
         List<IChatComponent> messages = new ArrayList<>();
         messages.add(new ChatComponentTranslation("GT5U.chat.command.usage_with_subcommands", getCommandUsage(null), String.join(", ", SUBCOMMANDS)));
-        messages.add(new ChatComponentTranslation("GT5U.chat.powerfail.help.clear"));
-        messages.add(new ChatComponentTranslation("GT5U.chat.powerfail.help.clear_dim"));
-        messages.add(new ChatComponentTranslation("GT5U.chat.powerfail.help.list"));
-        messages.add(new ChatComponentTranslation("GT5U.chat.powerfail.help.show"));
-        messages.add(new ChatComponentTranslation("GT5U.chat.powerfail.help.hide"));
-        messages.add(new ChatComponentTranslation("GT5U.chat.powerfail.help.help"));
+        messages.add(new ChatComponentText(" ").appendSibling(new ChatComponentTranslation("GT5U.chat.powerfail.help.clear")));
+        messages.add(new ChatComponentText(" ").appendSibling(new ChatComponentTranslation("GT5U.chat.powerfail.help.clear_dim")));
+        messages.add(new ChatComponentText(" ").appendSibling(new ChatComponentTranslation("GT5U.chat.powerfail.help.list")));
+        messages.add(new ChatComponentText(" ").appendSibling(new ChatComponentTranslation("GT5U.chat.powerfail.help.show")));
+        messages.add(new ChatComponentText(" ").appendSibling(new ChatComponentTranslation("GT5U.chat.powerfail.help.hide")));
+        messages.add(new ChatComponentText(" ").appendSibling(new ChatComponentTranslation("GT5U.chat.powerfail.help.help")));
         messages.add(new ChatComponentText(""));
         messages.add(new ChatComponentTranslation("GT5U.chat.command.aliases", "powerfails, powerfail, pf"));
         return messages;
