@@ -3131,9 +3131,9 @@ public enum ItemList implements IItemContainer {
     IridiumAlloyItemCasing,
     MixedAlloyIngot,
     MixedAlloyPlate,
-    CarbonAlloyPlate,
-    RawCarbonFibre,
-    CarbonMesh,
+    CarbonFiberPlate,
+    RawCarbonFiber,
+    CarbonFiberMesh,
 
     CultureNullBioCulture,
     CultureSaccharomycesCerevisiae,

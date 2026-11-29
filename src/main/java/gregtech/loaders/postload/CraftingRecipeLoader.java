@@ -1352,7 +1352,7 @@ public class CraftingRecipeLoader implements Runnable {
             GTModHandler.addCraftingRecipe(
                 GTModHandler.getModItem(GraviSuite.ID, "advLappack", 1, WILDCARD),
                 bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { "CEC", "EJE", "WPW", 'C', "plateAlloyCarbon", 'J',
+                new Object[] { "CEC", "EJE", "WPW", 'C', "plateCarbonFiber", 'J',
                     GTModHandler.getModItem(IndustrialCraft2.ID, "itemArmorEnergypack", 1L, WILDCARD), 'E',
                     GTModHandler.getModItem(IndustrialCraft2.ID, "itemBatCrystal", 1L, WILDCARD), 'W',
                     "wireGt04Platinum", 'P', "circuitData" });
@@ -1361,7 +1361,7 @@ public class CraftingRecipeLoader implements Runnable {
             GTModHandler.addCraftingRecipe(
                 GTModHandler.getModItem(GraviSuite.ID, "advJetpack", 1, WILDCARD),
                 bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { "CJC", "EXE", "YZY", 'C', "plateAlloyCarbon", 'J',
+                new Object[] { "CJC", "EXE", "YZY", 'C', "plateCarbonFiber", 'J',
                     GTModHandler.getModItem(IndustrialCraft2.ID, "itemArmorJetpackElectric", 1, WILDCARD), 'E',
                     "plateTitanium", 'X', GTModHandler.getModItem(IndustrialCraft2.ID, "itemArmorAlloyChestplate", 1L),
                     'Z', "circuitData", 'Y', "wireGt02Platinum" });

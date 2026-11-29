@@ -125,8 +125,8 @@ public class CompressorRecipes implements Runnable {
             .addTo(compressorRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(GTModHandler.getIC2Item("carbonMesh", 1))
-            .itemOutputs(GTModHandler.getIC2Item("carbonPlate", 1))
+            .itemInputs(ItemList.CarbonFiberMesh.get(1))
+            .itemOutputs(ItemList.CarbonFiberPlate.get(1))
             .duration(15 * SECONDS)
             .eut(2)
             .addTo(compressorRecipes);

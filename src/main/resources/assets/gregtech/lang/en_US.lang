@@ -10185,13 +10185,13 @@ gt.item.realized_quantum_circuit_rack.name=Realized Quantum Mainframe Rack
 gt.item.realized_quantum_circuit_rack.tooltip=Realized potential!
 
 # IndustrialCraft 2 and NH Core part replacements
-gt.item.carbon_alloy_plate.name=Carbon Plate
-gt.item.carbon_mesh.name=Carbon Mesh
+gt.item.carbon_fiber_mesh.name=Carbon Fiber Mesh
+gt.item.carbon_fiber_plate.name=Carbon Fiber Plate
 gt.item.iridium_alloy_item_casing.name=Iridium Alloy Item Casing
 gt.item.iridium_alloy_plate.name=Iridium Alloy Plate
 gt.item.mixed_alloy_ingot.name=Mixed Alloy Ingot
 gt.item.mixed_alloy_plate.name=Mixed Alloy Plate
-gt.item.raw_carbon_fibre.name=Raw Carbon Fibre
+gt.item.raw_carbon_fiber.name=Raw Carbon Fibers
 
 # BEC Meta Materials
 gt.item.meta_material.energy_conduit.perfected.name=Perfected Energy Conduit

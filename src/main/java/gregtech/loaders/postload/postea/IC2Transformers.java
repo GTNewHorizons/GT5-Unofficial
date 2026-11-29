@@ -43,6 +43,9 @@ final class IC2Transformers {
         replaceItem("IC2:itemIngot", 4, ItemList.MixedAlloyIngot.get(1));
         replaceItem("IC2:itemPartAlloy", ItemList.MixedAlloyPlate.get(1));
         replaceItem("IC2:itemPartIridium", ItemList.IridiumAlloyPlate.get(1));
+        replaceItem("IC2:itemPartCarbonFibre", ItemList.RawCarbonFiber.get(1));
+        replaceItem("IC2:itemPartCarbonMesh", ItemList.CarbonFiberMesh.get(1));
+        replaceItem("IC2:itemPartCarbonPlate", ItemList.CarbonFiberPlate.get(1));
 
         // IC2's empty and filled cells share one id. The IC2 air cell holds 2000 mB and the MaterialLib cell 1000 mB,
         // and so does the meta-15 cell

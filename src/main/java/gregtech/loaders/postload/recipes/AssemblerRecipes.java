@@ -706,9 +706,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getIC2Item("carbonMesh", 4),
-                MaterialLibAPI.getStack(Materials.Zinc, Shapes.foil, 16))
+            .itemInputs(ItemList.CarbonFiberMesh.get(4), MaterialLibAPI.getStack(Materials.Zinc, Shapes.foil, 16))
             .circuit(1)
             .itemOutputs(ItemList.Component_Filter.get(1))
             .duration(1 * MINUTES + 20 * SECONDS)
@@ -1609,9 +1607,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(
-                MaterialLibAPI.getStack(Materials.Rubber, Shapes.plate, 3),
-                GTModHandler.getIC2Item("carbonMesh", 3))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Rubber, Shapes.plate, 3), ItemList.CarbonFiberMesh.get(3))
             .circuit(1)
             .itemOutputs(ItemList.Duct_Tape.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 300))
@@ -1622,7 +1618,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.StyreneButadieneRubber, Shapes.plate, 2),
-                GTModHandler.getIC2Item("carbonMesh", 2))
+                ItemList.CarbonFiberMesh.get(2))
             .circuit(2)
             .itemOutputs(ItemList.Duct_Tape.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 200))
@@ -1633,7 +1629,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.RubberSilicone, Shapes.plate, 1),
-                GTModHandler.getIC2Item("carbonMesh", 1))
+                ItemList.CarbonFiberMesh.get(1))
             .circuit(3)
             .itemOutputs(ItemList.Duct_Tape.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 100))
@@ -2917,9 +2913,9 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(GTModHandler.getIC2Item("carbonFiber", 2))
+            .itemInputs(ItemList.RawCarbonFiber.get(2))
             .circuit(2)
-            .itemOutputs(GTModHandler.getIC2Item("carbonMesh", 1))
+            .itemOutputs(ItemList.CarbonFiberMesh.get(1))
             .duration(8 * SECONDS)
             .eut(20)
             .addTo(assemblerRecipes);

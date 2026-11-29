@@ -32,7 +32,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gtPlusPlus.core.fluids.GTPPFluids;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
@@ -275,7 +274,7 @@ public class RecipeLoaderGlueLine {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Polybenzimidazole, Shapes.plate, 1),
-                GTModHandler.getIC2Item("carbonMesh", 1L))
+                ItemList.CarbonFiberMesh.get(1))
             .circuit(10)
             .itemOutputs(ItemList.Duct_Tape.get(16L))
             .fluidInputs(

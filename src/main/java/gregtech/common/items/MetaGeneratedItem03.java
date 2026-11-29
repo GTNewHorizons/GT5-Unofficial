@@ -32,8 +32,8 @@ import static gregtech.common.items.IDMetaItem03.Beryllium_Shielding_Plate;
 import static gregtech.common.items.IDMetaItem03.Blossoming_Manifold_Bud;
 import static gregtech.common.items.IDMetaItem03.Brittle_Netherite_Scrap;
 import static gregtech.common.items.IDMetaItem03.Calabi_Yau_Manifold;
-import static gregtech.common.items.IDMetaItem03.CarbonAlloyPlate;
-import static gregtech.common.items.IDMetaItem03.CarbonMesh;
+import static gregtech.common.items.IDMetaItem03.CarbonFiberMesh;
+import static gregtech.common.items.IDMetaItem03.CarbonFiberPlate;
 import static gregtech.common.items.IDMetaItem03.Circuit_AdvancedIntegrated;
 import static gregtech.common.items.IDMetaItem03.Circuit_BasicElectronic;
 import static gregtech.common.items.IDMetaItem03.Circuit_Biomainframe;
@@ -292,7 +292,7 @@ import static gregtech.common.items.IDMetaItem03.Quark_Creation_Catalyst_Top;
 import static gregtech.common.items.IDMetaItem03.Quark_Creation_Catalyst_Unaligned;
 import static gregtech.common.items.IDMetaItem03.Quark_Creation_Catalyst_Up;
 import static gregtech.common.items.IDMetaItem03.Radiation_Proof_Prismatic_Naquadah_Composite_Sheet;
-import static gregtech.common.items.IDMetaItem03.RawCarbonFibre;
+import static gregtech.common.items.IDMetaItem03.RawCarbonFiber;
 import static gregtech.common.items.IDMetaItem03.Raw_Manifold_Bud;
 import static gregtech.common.items.IDMetaItem03.Realized_Quantum_Circuit_Rack;
 import static gregtech.common.items.IDMetaItem03.Relativistic_Heat_Capacitor;
@@ -2040,20 +2040,18 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 {
                 "itemCasingIridiumAlloy"));
         ItemList.MixedAlloyPlate.set(
             addItemWithLocalizationKeys(MixedAlloyPlate.ID, "gt.item.mixed_alloy_plate.name", "", "plateMixedAlloy"));
-        ItemList.CarbonAlloyPlate.set(
+        ItemList.CarbonFiberPlate.set(
             addItemWithLocalizationKeys(
-                CarbonAlloyPlate.ID,
-                "gt.item.carbon_alloy_plate.name",
+                CarbonFiberPlate.ID,
+                "gt.item.carbon_fiber_plate.name",
                 "",
-                "plateAlloyCarbon"));
-        setBaseIconName(CarbonAlloyPlate.ID, "ic2:itemPartCarbonPlate");
+                "plateCarbonFiber"));
         ItemList.MixedAlloyIngot.set(
             addItemWithLocalizationKeys(MixedAlloyIngot.ID, "gt.item.mixed_alloy_ingot.name", "", "ingotMixedAlloy"));
-        ItemList.RawCarbonFibre
-            .set(addItemWithLocalizationKeys(RawCarbonFibre.ID, "gt.item.raw_carbon_fibre.name", ""));
-        setBaseIconName(RawCarbonFibre.ID, "ic2:itemPartCarbonFibre");
-        ItemList.CarbonMesh.set(addItemWithLocalizationKeys(CarbonMesh.ID, "gt.item.carbon_mesh.name", ""));
-        setBaseIconName(CarbonMesh.ID, "ic2:itemPartCarbonMesh");
+        ItemList.RawCarbonFiber
+            .set(addItemWithLocalizationKeys(RawCarbonFiber.ID, "gt.item.raw_carbon_fiber.name", ""));
+        ItemList.CarbonFiberMesh
+            .set(addItemWithLocalizationKeys(CarbonFiberMesh.ID, "gt.item.carbon_fiber_mesh.name", ""));
 
         registerMetaMaterials();
 

@@ -243,10 +243,10 @@ public enum IDMetaItem03 {
 
     IridiumAlloyPlate(287),
     MixedAlloyPlate(288),
-    CarbonAlloyPlate(289),
+    CarbonFiberPlate(289),
     MixedAlloyIngot(290),
-    RawCarbonFibre(291),
-    CarbonMesh(292),
+    RawCarbonFiber(291),
+    CarbonFiberMesh(292),
     IridiumAlloyItemCasing(293),
     IridiumAlloyIngot(294),
 

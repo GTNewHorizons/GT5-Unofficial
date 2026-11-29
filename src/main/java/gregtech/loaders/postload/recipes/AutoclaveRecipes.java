@@ -147,7 +147,7 @@ public class AutoclaveRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 8))
-            .itemOutputs(GTModHandler.getIC2Item("carbonFiber", 16L))
+            .itemOutputs(ItemList.RawCarbonFiber.get(16))
             .outputChances(10000)
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Polybenzimidazole, FluidShapes.fluidMolten, 9))
             .duration(1 * SECONDS + 17 * TICKS)
@@ -156,7 +156,7 @@ public class AutoclaveRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4))
-            .itemOutputs(GTModHandler.getIC2Item("carbonFiber", 4L))
+            .itemOutputs(ItemList.RawCarbonFiber.get(4))
             .outputChances(10000)
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Epoxid, FluidShapes.fluidMolten, 9))
             .duration(18 * TICKS)
@@ -165,7 +165,7 @@ public class AutoclaveRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4))
-            .itemOutputs(GTModHandler.getIC2Item("carbonFiber", 2L))
+            .itemOutputs(ItemList.RawCarbonFiber.get(2))
             .outputChances(10000)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(
@@ -178,7 +178,7 @@ public class AutoclaveRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4))
-            .itemOutputs(GTModHandler.getIC2Item("carbonFiber", 1L))
+            .itemOutputs(ItemList.RawCarbonFiber.get(1))
             .outputChances(10000)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Polyethylene, FluidShapes.fluidMolten, 1 * QUARTER_INGOTS))

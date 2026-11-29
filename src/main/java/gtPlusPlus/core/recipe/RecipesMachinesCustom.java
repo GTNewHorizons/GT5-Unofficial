@@ -1082,7 +1082,7 @@ public class RecipesMachinesCustom {
                 MaterialLibAPI.getStack(Materials.Steel, Shapes.wireFine, 32),
                 MaterialLibAPI.getStack(Materials.Tumbaga, Shapes.ring, 16),
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.foil, 4),
-                getModItem(Mods.IndustrialCraft2.ID, "itemPartCarbonMesh", 64, 0))
+                ItemList.CarbonFiberMesh.get(64))
             .circuit(18)
             .itemOutputs(GregtechItemList.LavaFilter.get(16))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.TantalumCarbide, FluidShapes.fluidMolten, 1 * INGOTS))
