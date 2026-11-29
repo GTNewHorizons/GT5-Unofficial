@@ -536,7 +536,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
             int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
             checkPiece(HEATER_RING_PIECES[i], offset, offset, HEATER_RING_OFFSET_Z, ignored);
 
-            if(solarHeaters.size() < HEATERS_PER_RING[i]) break;
+            if (solarHeaters.size() < HEATERS_PER_RING[i]) break;
         }
     }
 
