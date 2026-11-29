@@ -171,6 +171,10 @@ public class FieldPollutionType implements PollutionType {
 
         void emit(double strength, int radius, long now) {
             decay(now);
+            if (isWeak()) {
+                this.strength = 0;
+                lastDecayTick = now;
+            }
             this.strength += strength;
             this.radius = Math.min(radius, maxRadius);
         }
@@ -178,7 +182,9 @@ public class FieldPollutionType implements PollutionType {
         void decay(long now) {
             long updates = (now - lastDecayTick) / UPDATE_INTERVAL_TICKS;
             if (updates <= 0) return;
-            strength = strength * Math.pow(1 - DECAY_PER_UPDATE, updates) - FLAT_DECAY;
+            double retainedFraction = Math.pow(1 - DECAY_PER_UPDATE, updates);
+            double totalFlatLoss = FLAT_DECAY * (1 - retainedFraction) / DECAY_PER_UPDATE;
+            strength = strength * retainedFraction - totalFlatLoss;
             lastDecayTick += updates * UPDATE_INTERVAL_TICKS;
         }
 
