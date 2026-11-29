@@ -4,6 +4,11 @@ import static gregtech.api.recipe.RecipeMaps.millingRecipes;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
@@ -11,6 +16,7 @@ import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.StringUtils;
 import gtPlusPlus.core.material.Material;
 import gtPlusPlus.core.util.minecraft.ItemUtils;
@@ -28,6 +34,7 @@ public class BaseItemMilledOre extends BaseOreComponent {
         ItemStack millingBall_Alumina = GregtechItemList.Milling_Ball_Alumina.get(0);
         ItemStack millingBall_Soapstone = GregtechItemList.Milling_Ball_Soapstone.get(0);
 
+        Map<Integer, List<ItemStack>> oreInputsByAmount = new LinkedHashMap<>();
         for (OrePrefixes tPrefix : OrePrefixes.VALUES) {
             if ((tPrefix.getName()
                 .startsWith("ore")) && (tPrefix != OrePrefixes.orePoor)
@@ -44,23 +51,27 @@ public class BaseItemMilledOre extends BaseOreComponent {
                     tPrefix.getName() + StringUtils.sanitizeString(material.getUnlocalizedName()),
                     tIsRich ? 8 : 16);
 
-                if (oreStack == null) continue;
-
-                GTValues.RA.stdBuilder()
-                    .itemInputs(oreStack, millingBall_Soapstone)
-                    .circuit(11)
-                    .itemOutputs(material.getMilled(48))
-                    .duration(2 * MINUTES + 30 * SECONDS)
-                    .eut(materialEU)
-                    .addTo(millingRecipes);
-                GTValues.RA.stdBuilder()
-                    .itemInputs(oreStack, millingBall_Alumina)
-                    .circuit(10)
-                    .itemOutputs(material.getMilled(64))
-                    .duration(2 * MINUTES)
-                    .eut(materialEU)
-                    .addTo(millingRecipes);
+                if (oreStack != null) {
+                    oreInputsByAmount.computeIfAbsent(oreStack.stackSize, amount -> new ArrayList<>())
+                        .add(oreStack);
+                }
             }
+        }
+
+        for (List<ItemStack> oreInputs : oreInputsByAmount.values()) {
+            ItemStack[] alternatives = oreInputs.toArray(new ItemStack[0]);
+            GTValues.RA.stdBuilder()
+                .itemInputs(alternatives, millingBall_Soapstone, GTUtility.getIntegratedCircuit(11))
+                .itemOutputs(material.getMilled(48))
+                .duration(2 * MINUTES + 30 * SECONDS)
+                .eut(materialEU)
+                .addTo(millingRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(alternatives, millingBall_Alumina, GTUtility.getIntegratedCircuit(10))
+                .itemOutputs(material.getMilled(64))
+                .duration(2 * MINUTES)
+                .eut(materialEU)
+                .addTo(millingRecipes);
         }
 
         GTValues.RA.stdBuilder()
