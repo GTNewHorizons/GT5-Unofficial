@@ -254,10 +254,10 @@ public class MTEDataBank extends TTMultiblockBase implements ISurvivalConstructa
         if (getBaseMetaTileEntity().isServerSide()) {
             wirelessModeEnabled = !wirelessModeEnabled;
             if (wirelessModeEnabled) {
-                GTUtility.sendChatTrans(aPlayer, "gg.chat.antimatter_generator.wireless_mode.enable");
+                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.wireless_mode.enabled");
                 WirelessComputationPacket.enableWirelessNetWork(getBaseMetaTileEntity());
             } else {
-                GTUtility.sendChatTrans(aPlayer, "gg.chat.antimatter_generator.wireless_mode.disable");
+                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.wireless_mode.disabled");
                 WirelessComputationPacket.disableWirelessNetWork(getBaseMetaTileEntity());
             }
         }

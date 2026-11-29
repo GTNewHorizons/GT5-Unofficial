@@ -1383,7 +1383,7 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
         dataStick.setStackDisplayName(
             "Crafting Input Buffer Link Data Stick (" + aBaseMetaTileEntity
                 .getXCoord() + ", " + aBaseMetaTileEntity.getYCoord() + ", " + aBaseMetaTileEntity.getZCoord() + ")");
-        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.bec-saved-link-data"));
+        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.saved"));
     }
 
     @Override

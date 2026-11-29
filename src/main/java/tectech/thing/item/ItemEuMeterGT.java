@@ -57,10 +57,7 @@ public class ItemEuMeterGT extends Item {
                         aY,
                         aZ,
                         aWorld.provider.dimensionId).appendText(" ")
-                            .appendSibling(
-                                new ChatComponentTranslation(
-                                    "GT5U.chat.cover.fluid_storage_monitor.side",
-                                    ordinalSide)));
+                            .appendSibling(new ChatComponentTranslation("GT5U.chat.side", ordinalSide)));
                 GTUtility.sendChatComp(
                     aPlayer,
                     new ChatComponentTranslation("tt.keyphrase.Stored_energy").appendText(

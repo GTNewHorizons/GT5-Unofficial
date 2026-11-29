@@ -1110,8 +1110,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
             wireless_mode = !wireless_mode;
             GTUtility.sendChatTrans(
                 aPlayer,
-                wireless_mode ? "gg.chat.antimatter_generator.wireless_mode.enable"
-                    : "gg.chat.antimatter_generator.wireless_mode.disable");
+                wireless_mode ? "GT5U.chat.wireless_mode.enabled" : "GT5U.chat.wireless_mode.disabled");
         } else {
             GTUtility.sendChatTrans(
                 aPlayer,

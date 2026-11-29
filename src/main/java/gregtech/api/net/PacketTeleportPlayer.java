@@ -95,7 +95,7 @@ public class PacketTeleportPlayer extends GTPacket {
         if (this.dim == player.dimension) {
             player.playerNetServerHandler.setPlayerLocation(player.posX, player.posY, player.posZ, yaw, pitch);
         } else {
-            player.addChatMessage(new ChatComponentTranslation("gt.item.redstone_sniffer.wrong_dim_message"));
+            player.addChatMessage(new ChatComponentTranslation("GT5U.chat.highlight.wrong_dimension"));
         }
 
     }

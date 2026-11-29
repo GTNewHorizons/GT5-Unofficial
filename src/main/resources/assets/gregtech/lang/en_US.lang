@@ -4670,7 +4670,7 @@ GT5U.chat.cover.fluid_limiter=Threshold: %s
 GT5U.chat.cover.fluid_regulator.max=Pump speed limit reached!
 GT5U.chat.cover.fluid_regulator.rate_1=Pump speed: %sL/tick %sL/sec
 GT5U.chat.cover.fluid_regulator.speed=Pump speed: %sL every %s ticks, %s L/sec on average
-GT5U.chat.cover.fluid_storage_monitor.side=Side: %s
+GT5U.chat.side=Side: %s
 GT5U.chat.cover.slot=Slot: %s
 GT5U.chat.cover.slot.all=Slot: All
 GT5U.chat.cover.item_filter=Item Filter: %s
@@ -8440,7 +8440,7 @@ gt.item.redstone_sniffer.action=Action
 gt.item.redstone_sniffer.locate=Locate
 gt.item.redstone_sniffer.teleport=Teleport
 gt.item.redstone_sniffer.highlight_message=Highlighting cover at %d,%d,%d
-gt.item.redstone_sniffer.wrong_dim_message=Cannot highlight because you're not in the same dimension!
+GT5U.chat.highlight.wrong_dimension=Cannot highlight because you're not in the same dimension!
 gt.item.chaos_locator.warp=WARP
 gt.item.chaos_locator.coords=Enter Coordinates
 gt.item.chaos_locator.tooltip.01=Tracking works across dimensions
@@ -10557,7 +10557,7 @@ GT5U.gui.text.control-pause.tooltip=Control the I/O Node processing flow suspens
 GT5U.gui.text.control-parallel.tooltip=Control the I/O Node max parallel for recipes
 
 # BEC Chat Messages
-GT5U.chat.bec-saved-link-data=Saved Link Data to the Data Stick
+GT5U.chat.link.saved=Saved Link Data to the Data Stick
 GT5U.chat.bec-connected-assembler=Successfully connected to the Observation Array
 GT5U.chat.bec-no-connect-assembler=Could not connect to the Observation Array
 

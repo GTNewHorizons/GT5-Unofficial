@@ -4436,7 +4436,7 @@ GT5U.chat.cover.fluid_limiter=Порог: %s
 GT5U.chat.cover.fluid_regulator.max=Достигнут предел скорости насоса!
 GT5U.chat.cover.fluid_regulator.rate_1=Скорость насоса: %sЛ/тик %sЛ/сек
 GT5U.chat.cover.fluid_regulator.speed=Скорость насоса: %sЛ каждые %s тиков, в среднем %s Л/сек
-GT5U.chat.cover.fluid_storage_monitor.side=Сторона: %s
+GT5U.chat.side=Сторона: %s
 GT5U.chat.cover.slot=Слот: %s
 GT5U.chat.cover.slot.all=Слот: Все
 GT5U.chat.cover.item_filter=Предметный фильтр: %s
@@ -7886,7 +7886,7 @@ gt.item.redstone_sniffer.action=Действие
 gt.item.redstone_sniffer.locate=Найдено
 gt.item.redstone_sniffer.teleport=Телепорт
 gt.item.redstone_sniffer.highlight_message=Подсветка модуля в %d,%d,%d
-gt.item.redstone_sniffer.wrong_dim_message=Невозможно выделить, так как вы находитесь не в том же измерении!
+GT5U.chat.highlight.wrong_dimension=Невозможно выделить, так как вы находитесь не в том же измерении!
 gt.item.chaos_locator.warp=ТЕЛЕПОРТАЦИЯ
 gt.item.chaos_locator.coords=Введите координаты
 gt.item.chaos_locator.tooltip.01=Отслеживание работает в разных измерениях
@@ -9783,7 +9783,7 @@ GT5U.gui.text.pause-immediately.tooltip=Узел ввода-вывода пре�
 GT5U.gui.text.pause-next-step.tooltip=Узел ввода-вывода остановится при переходе к новому шагу ввода, если получит сигнал редстоуна
 
 # BEC Chat Messages
-GT5U.chat.bec-saved-link-data=Данные связи сохранены на флешку
+GT5U.chat.link.saved=Данные связи сохранены на флешку
 GT5U.chat.bec-connected-assembler=Успешно подключено к массиву наблюдения
 GT5U.chat.bec-no-connect-assembler=Не удалось подключиться к массиву наблюдения
 
