@@ -10196,6 +10196,7 @@ gt.item.mixed_alloy_ingot.name=Mixed Alloy Ingot
 gt.item.mixed_alloy_plate.name=Mixed Alloy Plate
 gt.item.raw_carbon_fiber.name=Raw Carbon Fibers
 gt.item.raw_lapotron_crystal.name=Raw Lapotron Crystal
+gt.item.universal_fluid_cell.name=Universal Fluid Cell
 
 # BEC Meta Materials
 gt.item.meta_material.energy_conduit.perfected.name=Perfected Energy Conduit

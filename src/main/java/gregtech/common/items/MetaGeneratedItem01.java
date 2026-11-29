@@ -96,6 +96,7 @@ import static gregtech.common.items.IDMetaItem01.Black_Hole_Stabilizer;
 import static gregtech.common.items.IDMetaItem01.Book_Written_01;
 import static gregtech.common.items.IDMetaItem01.Book_Written_02;
 import static gregtech.common.items.IDMetaItem01.Book_Written_03;
+import static gregtech.common.items.IDMetaItem01.Cell_Universal_Fluid;
 import static gregtech.common.items.IDMetaItem01.Circuit_Advanced;
 import static gregtech.common.items.IDMetaItem01.Circuit_Basic;
 import static gregtech.common.items.IDMetaItem01.Circuit_Board_Advanced;
@@ -1036,6 +1037,8 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                     new MaterialStack(Materials.Draconium, OrePrefixes.ring.getMaterialAmount() * 4L)),
                 new TCAspects.TC_AspectStack(TCAspects.VACUOS, 12L),
                 new TCAspects.TC_AspectStack(TCAspects.AQUA, 10L)));
+        ItemList.Cell_Universal_Fluid
+            .set(addItemWithLocalizationKeys(Cell_Universal_Fluid.ID, "gt.item.universal_fluid_cell.name", ""));
 
         for (byte i = 0; i < 16; i = (byte) (i + 1)) {
             ItemList.SPRAY_CAN_DYES[i].set(
@@ -3784,6 +3787,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
         setFluidContainerStats(32000 + Large_Fluid_Cell_Iridium.ID, 8_192_000L, 2L);
         setFluidContainerStats(32000 + Large_Fluid_Cell_Osmium.ID, 32_768_000L, 1L);
         setFluidContainerStats(32000 + Large_Fluid_Cell_Neutronium.ID, 131_072_000L, 1L);
+        setFluidContainerStats(32000 + Cell_Universal_Fluid.ID, 1_000L, 64L);
         setFluidContainerStats(32000 + Electromagnet_Iron.ID, 0L, 1L);
         setFluidContainerStats(32000 + Electromagnet_Steel.ID, 0L, 1L);
         setFluidContainerStats(32000 + Electromagnet_Neodymium.ID, 0L, 1L);

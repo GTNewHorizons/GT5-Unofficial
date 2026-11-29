@@ -196,6 +196,7 @@ public enum ItemList implements IItemContainer {
     Large_Fluid_Cell_Iridium,
     Large_Fluid_Cell_Osmium,
     Large_Fluid_Cell_Neutronium,
+    Cell_Universal_Fluid,
     ThermosCan_Empty,
     ThermosCan_Coffee,
     ThermosCan_Sweet_Coffee,

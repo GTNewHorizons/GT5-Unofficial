@@ -206,6 +206,14 @@ public class CraftingRecipeLoader implements Runnable {
             new ItemStack(Blocks.double_stone_slab, 1, 0),
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { new ItemStack(Blocks.double_stone_slab, 1, 8) });
+        GTModHandler.addShapelessCraftingRecipe(
+            ItemList.Cell_Universal_Fluid.get(1),
+            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { ItemList.Cell_Empty.get(1) });
+        GTModHandler.addShapelessCraftingRecipe(
+            ItemList.Cell_Empty.get(1),
+            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { ItemList.Cell_Universal_Fluid.get(1) });
         GTModHandler.addCraftingRecipe(
             new ItemStack(Blocks.double_stone_slab, 1, 0),
             bits_no_remove_buffered,

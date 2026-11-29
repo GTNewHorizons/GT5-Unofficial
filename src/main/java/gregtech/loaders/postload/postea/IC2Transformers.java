@@ -2,6 +2,7 @@ package gregtech.loaders.postload.postea;
 
 import static gregtech.loaders.postload.postea.Transformers.replaceBlock;
 import static gregtech.loaders.postload.postea.Transformers.replaceElectricItem;
+import static gregtech.loaders.postload.postea.Transformers.replaceFluidContainer;
 import static gregtech.loaders.postload.postea.Transformers.replaceItem;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
@@ -61,6 +62,7 @@ final class IC2Transformers {
         replaceItem("IC2:itemCellEmpty", 5, MaterialParts.cell(Materials.Air, 1));
         replaceItem("IC2:itemCellEmpty", 6, MaterialParts.cell(Materials.Biomass, 1));
         replaceItem("IC2:itemCellEmpty", 7, MaterialParts.cell(Materials.Biogas, 1));
+        replaceItem("IC2:itemCellEmpty", 8, MaterialParts.cell(Materials.Water, 1));
         replaceItem("IC2:itemCellEmpty", 9, MaterialParts.cell(Materials.Coolant, 1));
         replaceItem("IC2:itemCellEmpty", 10, MaterialParts.cell(Materials.HotCoolant, 1));
         replaceItem("IC2:itemCellEmpty", 11, MaterialParts.cell(Materials.PahoehoeLava, 1));
@@ -74,6 +76,7 @@ final class IC2Transformers {
         replaceItem("IC2:itemCellEmpty", 18, MaterialParts.cell(Materials.IndustrialStrengthHydrogenChloride, 1));
         replaceItem("IC2:itemCellEmpty", 19, MaterialParts.cell(Materials.SulfuricLithiumMix, 1));
         replaceItem("IC2:itemCellEmpty", 20, MaterialParts.cell(Materials.LithiumHydroxide, 1));
+        replaceFluidContainer("IC2:itemFluidCell", ItemList.Cell_Universal_Fluid.get(1));
 
         // IC2 still registers its casing item, so these run on the live id
         replaceItem("IC2:itemCasing", 0, MaterialLibAPI.getStack(Materials.Copper, Shapes.itemCasing, 1));
