@@ -1,5 +1,6 @@
 package gregtech.api.pollution;
 
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 public interface PollutionType {
@@ -7,6 +8,15 @@ public interface PollutionType {
     String getId();
 
     double getValue(World world, int x, int y, int z);
+
+    default String getUnlocalizedName() {
+        return "GT5U.pollution.type." + getId();
+    }
+
+    default String getLocalizedName() {
+        String key = getUnlocalizedName();
+        return StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : getId();
+    }
 
     default void onWorldTick(World world) {}
 

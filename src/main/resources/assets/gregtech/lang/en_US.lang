@@ -8490,6 +8490,8 @@ GT5U.tooltip.pollution.produces=Produces %d Pollution/Second
 GT5U.tooltip.pollution.produces.multiblock=A complete Multiblock produces %d Pollution/Second
 GT5U.tooltip.pollution.produces.firebox=Produces %d Pollution/Second per firebox
 GT5U.tooltip.pollution.produces.rocket.ignited=Produces %d Pollution/Second when ignited
+GT5U.pollution.type.air=Air
+GT5U.pollution.type.heat=Heat
 GT5U.tooltip.pollution.produces.rocket.flying=Produces %d Pollution/Second when flying
 
 # GT structure hints

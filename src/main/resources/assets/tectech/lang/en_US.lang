@@ -1085,7 +1085,7 @@ gt.blockmachines.machine.tt.tesla.desc.1=Lightning stoves for the rich
 #Debug blocks
 gt.blockmachines.debug.tt.pollutor.name=Debug Pollution Generator
 gt.blockmachines.debug.tt.pollutor.desc.0=Shit genny broke!
-gt.blockmachines.debug.tt.pollutor.desc.1=Infinite Producer/Consumer
+gt.blockmachines.debug.tt.pollutor.desc.1=Emits any pollution type, a negative value removes it
 gt.blockmachines.debug.tt.pollutor.desc.2=Since i wanted one?
 gt.blockmachines.debug.tt.data.name=Debug Data Hatch
 gt.blockmachines.debug.tt.data.desc.0=Debug Computation Input
@@ -1884,10 +1884,9 @@ tt.gui.text.debug_power.status.produce=Producing
 tt.gui.text.debug_power.status.consume=Consuming
 tt.gui.text.debug_power.toggle_laser=Toggle Laser Mode
 
-tt.gui.text.debug_pollutor.pollution=Pollution/tick
-tt.gui.text.debug_pollutor.status=Status: %s
-tt.gui.text.debug_pollutor.status.produce=Polluting
-tt.gui.text.debug_pollutor.status.consume=Cleaning
+tt.gui.text.debug_pollutor.rate=Rate/s
+tt.gui.text.debug_pollutor.strength=Strength
+tt.gui.text.debug_pollutor.radius=Radius
 
 tt.gui.text.hatch.uncertainty.status.ok=Status: OK
 tt.gui.text.hatch.uncertainty.status.ng=Status: NG

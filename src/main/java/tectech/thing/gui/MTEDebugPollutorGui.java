@@ -1,28 +1,31 @@
 package tectech.thing.gui;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
-import static net.minecraft.util.StatCollector.translateToLocalFormatted;
-
-import net.minecraft.util.EnumChatFormatting;
-
 import com.cleanroommc.modularui.api.drawable.IKey;
-import com.cleanroommc.modularui.drawable.GuiTextures;
+import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.utils.Alignment;
-import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
+import com.cleanroommc.modularui.value.sync.DoubleSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widget.ParentWidget;
-import com.cleanroommc.modularui.widgets.ToggleButton;
+import com.cleanroommc.modularui.widgets.ListWidget;
+import com.cleanroommc.modularui.widgets.PageButton;
+import com.cleanroommc.modularui.widgets.PagedWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 
+import gregtech.api.pollution.FieldPollutionType;
+import gregtech.api.pollution.LegacyChunkPollutionType;
+import gregtech.api.pollution.PollutionType;
+import gregtech.api.pollution.PollutionTypes;
 import gregtech.common.gui.modularui.singleblock.base.MTETieredMachineBlockBaseGui;
-import gregtech.common.modularui2.sync.LinkedBoolValue;
-import gregtech.common.modularui2.widget.SelectButton;
 import tectech.thing.metaTileEntity.single.MTEDebugPollutor;
 
 public class MTEDebugPollutorGui extends MTETieredMachineBlockBaseGui<MTEDebugPollutor> {
+
+    private static final int ROW_HEIGHT = 14;
+    private static final int TAB_WIDTH = 50;
+    private static final int CORNER_BUTTONS_WIDTH = 20;
 
     public MTEDebugPollutorGui(MTEDebugPollutor machine) {
         super(machine);
@@ -30,71 +33,113 @@ public class MTEDebugPollutorGui extends MTETieredMachineBlockBaseGui<MTEDebugPo
 
     @Override
     protected ParentWidget<?> createContentSection(ModularPanel panel, PanelSyncManager syncManager) {
-        IntSyncValue pollutionSyncer = new IntSyncValue(machine::getPollution, machine::setPollution).allowC2S();
-        BooleanSyncValue isPollutingSyncer = new BooleanSyncValue(machine::isPolluting, machine::setPolluting)
-            .allowC2S();
-        syncManager.syncValue("isPolluting", isPollutingSyncer); // needed for the label to function
+        PagedWidget.Controller controller = new PagedWidget.Controller();
+        ListWidget<IWidget, ?> tabs = new ListWidget<>().width(TAB_WIDTH)
+            .fullHeight();
+        @SuppressWarnings({ "rawtypes" })
+        PagedWidget<?> pages = new PagedWidget();
+        pages.controller(controller)
+            .expanded()
+            .fullHeight()
+            .marginRight(CORNER_BUTTONS_WIDTH);
 
-        Flow mainColumn = Flow.column()
+        int index = 0;
+        for (PollutionType type : PollutionTypes.all()) {
+            if (!MTEDebugPollutor.isSupported(type)) continue;
+            tabs.child(createTab(type, index++, controller));
+            pages.addPage(createPage(type, syncManager));
+        }
+        return super.createContentSection(panel, syncManager).child(
+            Flow.row()
+                .full()
+                .childPadding(4)
+                .child(tabs)
+                .child(pages));
+    }
+
+    private static PageButton createTab(PollutionType type, int index, PagedWidget.Controller controller) {
+        return new PageButton(index, controller).size(TAB_WIDTH, ROW_HEIGHT)
+            .marginBottom(1)
+            .overlay(IKey.dynamic(type::getLocalizedName));
+    }
+
+    private Flow createPage(PollutionType type, PanelSyncManager syncManager) {
+        InputForm form = new InputForm();
+        if (type instanceof FieldPollutionType field) {
+            addFieldInputs(form, field, syncManager);
+        } else if (type instanceof LegacyChunkPollutionType chunkType) {
+            addChunkInputs(form, chunkType, syncManager);
+        }
+        return Flow.column()
+            .full()
+            .childPadding(2)
+            .crossAxisAlignment(Alignment.CrossAxis.START)
+            .child(
+                IKey.dynamic(type::getLocalizedName)
+                    .asWidget()
+                    .height(ROW_HEIGHT))
+            .child(form.build());
+    }
+
+    private void addChunkInputs(InputForm form, LegacyChunkPollutionType type, PanelSyncManager syncManager) {
+        form.add("tt.gui.text.debug_pollutor.rate", createAmountInput(type, syncManager));
+    }
+
+    private void addFieldInputs(InputForm form, FieldPollutionType type, PanelSyncManager syncManager) {
+        IntSyncValue radiusSyncer = new IntSyncValue(
+            () -> machine.getRadius(type),
+            radius -> machine.setRadius(type, radius)).allowC2S();
+        syncManager.syncValue("radius_" + type.getId(), radiusSyncer);
+
+        form.add("tt.gui.text.debug_pollutor.strength", createAmountInput(type, syncManager))
+            .add(
+                "tt.gui.text.debug_pollutor.radius",
+                new TextFieldWidget().value(radiusSyncer)
+                    .formatAsInteger(true)
+                    .numbersInt(1, type.getMaxRadius())
+                    .defaultNumber(1));
+    }
+
+    private TextFieldWidget createAmountInput(PollutionType type, PanelSyncManager syncManager) {
+        DoubleSyncValue amountSyncer = new DoubleSyncValue(
+            () -> machine.getAmount(type),
+            amount -> machine.setAmount(type, amount)).allowC2S();
+        syncManager.syncValue("amount_" + type.getId(), amountSyncer);
+        return new TextFieldWidget().value(amountSyncer)
+            .numbersDouble()
+            .defaultNumber(0);
+    }
+
+    private static final class InputForm {
+
+        private final Flow labels = Flow.column()
             .coverChildren()
-            .childPadding(4)
+            .childPadding(2)
             .crossAxisAlignment(Alignment.CrossAxis.START);
-
-        Flow pollutionRow = Flow.row()
-            .coverChildren()
+        private final Flow fields = Flow.column()
+            .expanded()
+            .coverChildrenHeight()
             .childPadding(2);
 
-        // number input field for pollution
-        pollutionRow.child(
-            new TextFieldWidget().setTextAlignment(Alignment.CenterRight)
-                .size(80, 14)
-                .setMaxLength(10)
-                .value(pollutionSyncer)
-                .formatAsInteger(true)
-                .numbersInt(0, Integer.MAX_VALUE)
-                .defaultNumber(0));
+        InputForm add(String labelKey, TextFieldWidget field) {
+            labels.child(
+                IKey.lang(labelKey)
+                    .asWidget()
+                    .height(ROW_HEIGHT));
+            fields.child(
+                field.setTextAlignment(Alignment.CenterRight)
+                    .fullWidth()
+                    .height(ROW_HEIGHT));
+            return this;
+        }
 
-        // text widget for pollution
-        pollutionRow.child(
-            IKey.lang("tt.gui.text.debug_pollutor.pollution")
-                .asWidget());
-
-        Flow statusRow = Flow.row()
-            .coverChildren()
-            .childPadding(2);
-
-        statusRow.child(getModeSetterButton(true, isPollutingSyncer));
-        statusRow.child(getModeSetterButton(false, isPollutingSyncer));
-
-        // text widget for producing/consuming
-        statusRow.child(
-            IKey.dynamic(
-                () -> translateToLocalFormatted("tt.gui.text.debug_pollutor.status", getStatus(isPollutingSyncer)))
-                .asWidget());
-
-        mainColumn.child(pollutionRow);
-        mainColumn.child(statusRow);
-        return super.createContentSection(panel, syncManager).child(mainColumn);
-    }
-
-    private ToggleButton getModeSetterButton(boolean isPolluteButton, BooleanSyncValue isPollutingSyncer) {
-        return new SelectButton().value(LinkedBoolValue.of(isPollutingSyncer, isPolluteButton))
-            .overlay(isPolluteButton ? GuiTextures.MAXIMIZE : GuiTextures.MINIMIZE)
-            .tooltip(
-                t -> t.addLine(
-                    translateToLocalFormatted(
-                        "tt.gui.text.debug.set_mode",
-                        translateToLocal(getMode(isPolluteButton)))));
-    }
-
-    private String getStatus(BooleanSyncValue isPollutingSyncer) {
-        return !baseMetaTileEntity.isAllowedToWork() ? translateToLocal("tt.gui.text.debug.status.disabled")
-            : !baseMetaTileEntity.isActive() ? translateToLocal("tt.gui.text.debug.status.inactive")
-                : getMode(isPollutingSyncer.getBoolValue());
-    }
-
-    private String getMode(boolean isPolluting) {
-        return isPolluting ? (EnumChatFormatting.RED + translateToLocal("tt.gui.text.debug_pollutor.status.produce"))
-            : (EnumChatFormatting.GREEN + translateToLocal("tt.gui.text.debug_pollutor.status.consume"));
+        Flow build() {
+            return Flow.row()
+                .fullWidth()
+                .coverChildrenHeight()
+                .childPadding(4)
+                .child(labels)
+                .child(fields);
+        }
     }
 }
