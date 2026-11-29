@@ -943,9 +943,8 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         descriptions.add(
             StatCollector
                 .translateToLocalFormatted("gt.blockmachines.fluidpipe.heat.desc", formatNumber(mHeatResistance)));
-        if (!mGasProof) {
-            descriptions.add(StatCollector.translateToLocal("gt.blockmachines.fluidpipe.no_gas_proof.desc"));
-        }
+        descriptions.add(
+            StatCollector.translateToLocal(mGasProof ? "GT5U.item.pipe.gas_proof.yes" : "GT5U.item.pipe.gas_proof.no"));
         if (mPipeAmount > 1) {
             descriptions.add(
                 StatCollector.translateToLocalFormatted(
@@ -998,11 +997,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
                 .translateToLocalFormatted("gt.blockmachines.fluidpipe.heat.desc", formatNumber(mHeatResistance)));
         // Gas handling info
         currenttip.add(
-            StatCollector.translateToLocal("GT5U.item.pipe.gas_proof") + ": "
-                + (mGasProof ? EnumChatFormatting.GREEN : EnumChatFormatting.RED)
-                + StatCollector
-                    .translateToLocal(mGasProof ? "GT5U.item.pipe.gas_proof.yes" : "GT5U.item.pipe.gas_proof.no")
-                + EnumChatFormatting.RESET);
+            StatCollector.translateToLocal(mGasProof ? "GT5U.item.pipe.gas_proof.yes" : "GT5U.item.pipe.gas_proof.no"));
 
         // Multi-pipe info
         if (mPipeAmount > 1) {
