@@ -184,7 +184,8 @@ public class FieldPollutionType implements PollutionType {
             if (updates <= 0) return;
             double retainedFraction = Math.pow(1 - DECAY_PER_UPDATE, updates);
             double totalFlatLoss = FLAT_DECAY * (1 - retainedFraction) / DECAY_PER_UPDATE;
-            strength = strength * retainedFraction - totalFlatLoss;
+            double remainingMagnitude = Math.max(0, Math.abs(strength) * retainedFraction - totalFlatLoss);
+            strength = Math.copySign(remainingMagnitude, strength);
             lastDecayTick += updates * UPDATE_INTERVAL_TICKS;
         }
 
