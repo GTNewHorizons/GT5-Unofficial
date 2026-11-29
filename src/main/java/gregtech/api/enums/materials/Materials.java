@@ -12516,7 +12516,6 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "H₂O")
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Steam")
             .setLocalizationKey("Material.steam")
-            .addFluidOverride(FluidShapes.fluidGas, "Railcraft", "steam")
             .build();
         Materials.Water = MaterialLibAPI.newMaterial("gregtech", "Water", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0000FF)
@@ -12658,7 +12657,6 @@ public class Materials {
             .addToFamily(Families.liquids)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Creosote")
             .setLocalizationKey("Material.creosote")
-            .addFluidOverride(FluidShapes.fluidLiquid, "Railcraft", "creosote")
             .setProperty(GTMaterialProperties.FUEL_POWER, 8)
             .setProperty(GTMaterialProperties.FUEL_TYPE, 3)
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 712)

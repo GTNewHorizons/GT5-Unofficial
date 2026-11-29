@@ -461,7 +461,7 @@ public class GTPostLoad {
     }
 
     public static void identifyAnySteam() {
-        final String[] steamCandidates = { "steam", "ic2steam" };
+        final String[] steamCandidates = { "ic2steam" };
         final String[] superHeatedSteamCandidates = { "ic2superheatedsteam" };
 
         GTModHandler.sAnySteamFluidIDs = Arrays.stream(steamCandidates)
