@@ -498,17 +498,17 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     public ITexture[] getTexture(final IGregTechTileEntity aBaseMetaTileEntity, final ForgeDirection side,
         final ForgeDirection facing, final int aColorIndex, final boolean aActive, final boolean aRedstone) {
         if (side == ForgeDirection.DOWN || side == ForgeDirection.UP) {
-            if (aActive) return new ITexture[] { Casings.StructuralSolarCasing.getCasingTexture(),
+            if (aActive) return new ITexture[] { Casings.SaltContainmentCasing.getCasingTexture(),
                 TextureFactory.builder()
                     .addIcon(TexturesGtBlock.oMCDSolarTowerActive)
                     .extFacing()
                     .build() };
-            return new ITexture[] { Casings.StructuralSolarCasing.getCasingTexture(), TextureFactory.builder()
+            return new ITexture[] { Casings.SaltContainmentCasing.getCasingTexture(), TextureFactory.builder()
                 .addIcon(TexturesGtBlock.oMCDSolarTower)
                 .extFacing()
                 .build() };
         }
-        return new ITexture[] { Casings.StructuralSolarCasing.getCasingTexture() };
+        return new ITexture[] { Casings.SaltContainmentCasing.getCasingTexture() };
     }
 
     @Override
