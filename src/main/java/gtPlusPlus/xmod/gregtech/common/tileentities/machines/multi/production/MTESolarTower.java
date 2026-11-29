@@ -517,37 +517,26 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         return RecipeMaps.solarTowerRecipes;
     }
 
-    private int getHeaterTier() {
+    private int getHeaterTierIndex() {
         return switch (this.solarHeaters.size()) {
-            case 36 -> 1;
-            case 88 -> 2;
-            case 156 -> 4;
-            case 240 -> 8;
-            case 340 -> 16;
-            default -> 0;
+            case 36 -> 0;
+            case 88 -> 1;
+            case 156 -> 2;
+            case 240 -> 3;
+            case 340 -> 4;
+            default -> -1;
         };
     }
 
-    private int getHeaterCountForTier(int aTier) {
-        return switch (aTier) {
-            case 1 -> 36;
-            case 2 -> 88;
-            case 4 -> 156;
-            case 8 -> 240;
-            case 16 -> 340;
-            default -> 0;
-        };
-    }
-
-    public void connectSolarReflectors() {
+    public void connectSolarHeaters() {
         resetSolarHeaters();
         List<StructureError> ignored = new ArrayList<>();
 
         for (int i = 0; i < HEATERS_PER_RING.length; i++) {
-            if (this.solarHeaters.size() < HEATERS_PER_RING[i]) {
-                int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
-                checkPiece(HEATER_RING_PIECES[i], offset, offset, HEATER_RING_OFFSET_Z, ignored);
-            }
+            int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
+            checkPiece(HEATER_RING_PIECES[i], offset, offset, HEATER_RING_OFFSET_Z, ignored);
+
+            if(solarHeaters.size() < HEATERS_PER_RING[i]) break;
         }
     }
 
@@ -576,11 +565,12 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
 
         if (this.solarHeaters.isEmpty() || this.solarHeaters.size() < 340
             || this.getTotalRuntimeInTicks() % CYCLE_TICKS == 0) {
-            connectSolarReflectors();
+            connectSolarHeaters();
         }
 
-        int tier = getHeaterTier();
-        int heaterCount = getHeaterCountForTier(tier);
+        int tierIndex = getHeaterTierIndex();
+        int heaterCount = tierIndex == -1 ? 0 : HEATERS_PER_RING[tierIndex];
+        int tier = tierIndex == -1 ? 0 : (1 << tierIndex);
 
         // Original formula was (-Math.pow(this.heatLevel - 50000, 0.8) + 7000) / 7000
         // However, negative numbers to the power of a non-integer result in NaN, by default
