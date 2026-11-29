@@ -24,7 +24,6 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
 import com.gtnewhorizon.structurelib.StructureLib;
 
 import cpw.mods.fml.relauncher.FMLLaunchHandler;
@@ -286,16 +285,11 @@ public final class GTMiscCommand extends GTBaseCommand {
         }
     }
 
-    private static BlockPos getSenderBlockPos(ICommandSender sender) {
-        ChunkCoordinates pos = sender.getPlayerCoordinates();
-        return new BlockPos(pos.posX, pos.posY, pos.posZ);
-    }
-
     private void showPollutionHere(ICommandSender sender) {
-        BlockPos pos = getSenderBlockPos(sender);
+        ChunkCoordinates pos = sender.getPlayerCoordinates();
         World world = sender.getEntityWorld();
         for (PollutionType type : PollutionTypes.all()) {
-            double value = type.getValue(world, pos);
+            double value = type.getValue(world, pos.posX, pos.posY, pos.posZ);
             sendChatToPlayer(sender, type.getId() + ": " + String.format("%.1f", value));
         }
     }
@@ -305,10 +299,10 @@ public final class GTMiscCommand extends GTBaseCommand {
             sendChatToPlayer(sender, "Usage: gt pollution air <amount> | air set <amount>");
             return;
         }
-        BlockPos pos = getSenderBlockPos(sender);
+        ChunkCoordinates pos = sender.getPlayerCoordinates();
         World world = sender.getEntityWorld();
-        int chunkX = pos.getX() >> 4;
-        int chunkZ = pos.getZ() >> 4;
+        int chunkX = pos.posX >> 4;
+        int chunkZ = pos.posZ >> 4;
 
         boolean isSet = args[2].equals("set") && args.length >= 4;
         if (isSet) {
@@ -326,10 +320,10 @@ public final class GTMiscCommand extends GTBaseCommand {
             sendChatToPlayer(sender, "Usage: gt pollution heat <strength> <radius>, strength 0 removes it");
             return;
         }
-        BlockPos pos = getSenderBlockPos(sender);
+        ChunkCoordinates pos = sender.getPlayerCoordinates();
         double strength = parseDouble(sender, args[2]);
         int radius = Math.min(parseInt(sender, args[3]), PollutionTypes.HEAT.getMaxRadius());
-        PollutionTypes.HEAT.emit(sender.getEntityWorld(), pos, strength, radius);
+        PollutionTypes.HEAT.emit(sender.getEntityWorld(), pos.posX, pos.posY, pos.posZ, strength, radius);
 
         if (strength == 0) {
             sendChatToPlayer(sender, "Heat source removed");
@@ -340,9 +334,9 @@ public final class GTMiscCommand extends GTBaseCommand {
                     "Added %.1f K to heat source with radius %d at %d %d %d",
                     strength,
                     radius,
-                    pos.getX(),
-                    pos.getY(),
-                    pos.getZ()));
+                    pos.posX,
+                    pos.posY,
+                    pos.posZ));
         }
     }
 
@@ -353,14 +347,14 @@ public final class GTMiscCommand extends GTBaseCommand {
             return;
         }
         int step = args.length >= 4 ? parseIntWithMin(sender, args[3], 1) : defaultMapStep(type);
-        BlockPos pos = getSenderBlockPos(sender);
+        ChunkCoordinates pos = sender.getPlayerCoordinates();
         World world = sender.getEntityWorld();
 
         sendChatToPlayer(sender, type.getId() + " around you, " + step + " blocks per cell, north up:");
         for (int row = -MAP_RADIUS_IN_CELLS; row <= MAP_RADIUS_IN_CELLS; row++) {
             StringBuilder line = new StringBuilder();
             for (int column = -MAP_RADIUS_IN_CELLS; column <= MAP_RADIUS_IN_CELLS; column++) {
-                double value = type.getValue(world, pos.offset(column * step, 0, row * step));
+                double value = type.getValue(world, pos.posX + column * step, pos.posY, pos.posZ + row * step);
                 boolean isCenter = row == 0 && column == 0;
                 line.append(mapCellColor(value, isCenter))
                     .append(String.format("%6.0f", value));

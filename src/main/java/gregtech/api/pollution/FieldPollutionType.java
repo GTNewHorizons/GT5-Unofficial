@@ -9,8 +9,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import net.minecraft.world.World;
 
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
-
 import gregtech.GTMod;
 import gregtech.api.enums.TickTime;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -39,58 +37,58 @@ public class FieldPollutionType implements PollutionType {
         return maxRadius;
     }
 
-    public void emit(World world, BlockPos pos, double strength, int radius) {
+    public void emit(World world, int x, int y, int z, double strength, int radius) {
         if (world.isRemote || !GTMod.proxy.mPollution) return;
         if (strength == 0 || radius <= 0) {
-            remove(world, pos);
+            remove(world, x, y, z);
             return;
         }
 
         long now = world.getTotalWorldTime();
-        List<Source> sources = grid(world).sourcesInChunkOf(pos);
-        Source existing = findSourceAt(sources, pos);
+        List<Source> sources = grid(world).sourcesInChunkOf(x, z);
+        Source existing = findSourceAt(sources, x, y, z);
         if (existing != null) {
             existing.emit(strength, radius, now);
         } else {
-            sources.add(new Source(pos, strength, radius, now));
+            sources.add(new Source(x, y, z, strength, radius, now));
         }
     }
 
-    public void remove(World world, BlockPos pos) {
+    public void remove(World world, int x, int y, int z) {
         SourceGrid grid = dimensions.get(world.provider.dimensionId);
         if (grid == null) return;
-        grid.sourcesInChunk(ChunkPos.fromBlock(pos.getX()), ChunkPos.fromBlock(pos.getZ()))
-            .removeIf(source -> source.isAt(pos));
+        grid.sourcesInChunk(ChunkPos.fromBlock(x), ChunkPos.fromBlock(z))
+            .removeIf(source -> source.isAt(x, y, z));
     }
 
     @Override
-    public double getValue(World world, BlockPos pos) {
-        return sumAt(world, pos, false);
+    public double getValue(World world, int x, int y, int z) {
+        return sumAt(world, x, y, z, false);
     }
 
-    public double getValueFromOthers(World world, BlockPos pos) {
-        return sumAt(world, pos, true);
+    public double getValueFromOthers(World world, int x, int y, int z) {
+        return sumAt(world, x, y, z, true);
     }
 
     protected double contribution(double strength, int radius, double distance) {
         return strength * (1 - distance / radius);
     }
 
-    private double sumAt(World world, BlockPos pos, boolean skipSourceAtPosition) {
+    private double sumAt(World world, int x, int y, int z, boolean skipSourceAtPosition) {
         if (world.isRemote) return 0;
         SourceGrid grid = dimensions.get(world.provider.dimensionId);
         if (grid == null) return 0;
 
         int chunkRange = ChunkPos.chunksToCover(maxRadius);
-        int centerChunkX = ChunkPos.fromBlock(pos.getX());
-        int centerChunkZ = ChunkPos.fromBlock(pos.getZ());
+        int centerChunkX = ChunkPos.fromBlock(x);
+        int centerChunkZ = ChunkPos.fromBlock(z);
 
         double total = 0;
         for (int chunkX = centerChunkX - chunkRange; chunkX <= centerChunkX + chunkRange; chunkX++) {
             for (int chunkZ = centerChunkZ - chunkRange; chunkZ <= centerChunkZ + chunkRange; chunkZ++) {
                 for (Source source : grid.sourcesInChunk(chunkX, chunkZ)) {
-                    if (skipSourceAtPosition && source.isAt(pos)) continue;
-                    total += source.valueAt(pos);
+                    if (skipSourceAtPosition && source.isAt(x, y, z)) continue;
+                    total += source.valueAt(x, y, z);
                 }
             }
         }
@@ -98,9 +96,9 @@ public class FieldPollutionType implements PollutionType {
     }
 
     @Nullable
-    private static Source findSourceAt(List<Source> sources, BlockPos pos) {
+    private static Source findSourceAt(List<Source> sources, int x, int y, int z) {
         for (Source source : sources) {
-            if (source.isAt(pos)) return source;
+            if (source.isAt(x, y, z)) return source;
         }
         return null;
     }
@@ -131,8 +129,8 @@ public class FieldPollutionType implements PollutionType {
 
         private final Long2ObjectOpenHashMap<List<Source>> sourcesByChunk = new Long2ObjectOpenHashMap<>();
 
-        List<Source> sourcesInChunkOf(BlockPos pos) {
-            return sourcesByChunk.computeIfAbsent(ChunkPos.keyOfBlock(pos.getX(), pos.getZ()), key -> new ArrayList<>());
+        List<Source> sourcesInChunkOf(int blockX, int blockZ) {
+            return sourcesByChunk.computeIfAbsent(ChunkPos.keyOfBlock(blockX, blockZ), key -> new ArrayList<>());
         }
 
         List<Source> sourcesInChunk(int chunkX, int chunkZ) {
@@ -157,13 +155,15 @@ public class FieldPollutionType implements PollutionType {
         private static final double FLAT_DECAY = 10;
         private static final double MIN_SOURCE_STRENGTH = 0.01;
 
-        private final BlockPos position;
+        private final int x, y, z;
         private double strength;
         private int radius;
         private long lastDecayTick;
 
-        Source(BlockPos pos, double strength, int radius, long now) {
-            this.position = pos.copy();
+        Source(int x, int y, int z, double strength, int radius, long now) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
             this.strength = strength;
             this.radius = Math.min(radius, maxRadius);
             this.lastDecayTick = now;
@@ -188,16 +188,19 @@ public class FieldPollutionType implements PollutionType {
             lastDecayTick += updates * UPDATE_INTERVAL_TICKS;
         }
 
-        boolean isAt(BlockPos pos) {
-            return position.equals(pos.getX(), pos.getY(), pos.getZ());
+        boolean isAt(int x, int y, int z) {
+            return this.x == x && this.y == y && this.z == z;
         }
 
         boolean isWeak() {
-            return strength < MIN_SOURCE_STRENGTH;
+            return Math.abs(strength) < MIN_SOURCE_STRENGTH;
         }
 
-        double valueAt(BlockPos pos) {
-            double distance = position.distance(pos);
+        double valueAt(int x, int y, int z) {
+            double dx = (double) this.x - x;
+            double dy = (double) this.y - y;
+            double dz = (double) this.z - z;
+            double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (distance >= radius) return 0;
             return contribution(strength, radius, distance);
         }

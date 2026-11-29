@@ -3,13 +3,11 @@ package gregtech.api.pollution;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
-
 public interface PollutionType {
 
     String getId();
 
-    double getValue(World world, BlockPos pos);
+    double getValue(World world, int x, int y, int z);
 
     default String getUnlocalizedName() {
         return "GT5U.pollution.type." + getId();

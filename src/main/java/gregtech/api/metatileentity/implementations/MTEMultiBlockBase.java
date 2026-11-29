@@ -65,7 +65,6 @@ import com.cleanroommc.modularui.value.sync.GenericListSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizons.modularui.api.NumberFormatMUI;
 import com.gtnewhorizons.modularui.api.drawable.FluidDrawable;
@@ -690,10 +689,10 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     private void emitFieldPollution(IGregTechTileEntity base) {
-        emitFieldPollution(base.getWorld(), base.getBlockPos());
+        emitFieldPollution(base.getWorld(), base.getXCoord(), base.getYCoord(), base.getZCoord());
     }
 
-    protected void emitFieldPollution(World world, BlockPos pos) {}
+    protected void emitFieldPollution(World world, int x, int y, int z) {}
 
     // method to hook into for non-coil coilLeases.
     protected void tryActivateCoilLease() {

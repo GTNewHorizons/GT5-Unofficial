@@ -33,7 +33,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.common.collect.ImmutableMap;
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -182,8 +181,8 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
     }
 
     @Override
-    protected void emitFieldPollution(World world, BlockPos pos) {
-        PollutionTypes.HEAT.emit(world, pos, getEmittedHeat(), EMITTED_HEAT_RADIUS);
+    protected void emitFieldPollution(World world, int x, int y, int z) {
+        PollutionTypes.HEAT.emit(world, x, y, z, getEmittedHeat(), EMITTED_HEAT_RADIUS);
     }
 
     private double getEmittedHeat() {

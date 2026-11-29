@@ -17,7 +17,6 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -158,14 +157,16 @@ public class MTEDebugPollutor extends MTETieredMachineBlock {
 
     private void emit(IGregTechTileEntity base) {
         World world = base.getWorld();
-        BlockPos pos = base.getBlockPos();
+        int x = base.getXCoord();
+        int y = base.getYCoord();
+        int z = base.getZCoord();
         for (PollutionType type : PollutionTypes.all()) {
             Emission emission = emission(type);
             if (emission.amount == 0) continue;
             if (type instanceof FieldPollutionType field) {
-                field.emit(world, pos, emission.amount, emission.radius);
+                field.emit(world, x, y, z, emission.amount, emission.radius);
             } else if (type instanceof LegacyChunkPollutionType chunkType) {
-                chunkType.add(world, pos.getX() >> 4, pos.getZ() >> 4, GTUtility.safeInt(Math.round(emission.amount)));
+                chunkType.add(world, x >> 4, z >> 4, GTUtility.safeInt(Math.round(emission.amount)));
             }
         }
     }

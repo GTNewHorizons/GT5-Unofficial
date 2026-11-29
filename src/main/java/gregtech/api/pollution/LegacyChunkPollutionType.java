@@ -8,8 +8,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import net.minecraft.world.World;
 
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
-
 import gregtech.GTMod;
 import gregtech.api.enums.TickTime;
 import gregtech.api.util.GTChunkAssociatedData;
@@ -40,8 +38,8 @@ public class LegacyChunkPollutionType implements PollutionType {
     }
 
     @Override
-    public double getValue(World world, BlockPos pos) {
-        return get(world, ChunkPos.fromBlock(pos.getX()), ChunkPos.fromBlock(pos.getZ()));
+    public double getValue(World world, int x, int y, int z) {
+        return get(world, ChunkPos.fromBlock(x), ChunkPos.fromBlock(z));
     }
 
     public int get(World world, int chunkX, int chunkZ) {
