@@ -24,7 +24,7 @@ public final class MaterialFluidNames {
     private static final FluidRef RULE = new FluidRef("", "");
 
     /// Marks a molten slot that follows the legacy naming rule but draws GT++'s molten texture.
-    private static final FluidRef GTPP_MOLTEN = new FluidRef("", "");
+    private static final FluidRef GTPP_MOLTEN = new FluidRef("", FluidShapes.GTPP_MOLTEN_TEXTURE);
 
     private static final Map<String, FluidNames> LEGACY = buildLegacy();
 
@@ -44,7 +44,7 @@ public final class MaterialFluidNames {
 
     private static FluidRef molten(String name, FluidRef slot) {
         if (slot == RULE) return new FluidRef("molten." + name, FluidShapes.MOLTEN_TEXTURE);
-        if (slot == GTPP_MOLTEN) return new FluidRef("molten." + name, FluidShapes.GTPP_MOLTEN_TEXTURE);
+        if (slot == GTPP_MOLTEN) return new FluidRef("molten." + name, GTPP_MOLTEN.texture());
         return slot;
     }
 
