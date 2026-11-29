@@ -17,8 +17,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 @ParametersAreNonnullByDefault
 public class FieldPollutionType implements PollutionType {
 
-    private static final int LEASE_TICKS = 2 * TickTime.SECOND;
-    private static final int CLEANUP_INTERVAL_TICKS = TickTime.SECOND;
+    private static final int UPDATE_INTERVAL_TICKS = TickTime.SECOND;
 
     private final String id;
     private final int maxRadius;
@@ -39,24 +38,19 @@ public class FieldPollutionType implements PollutionType {
     }
 
     public void emit(World world, int x, int y, int z, double strength, int radius) {
-        emit(world, x, y, z, strength, radius, LEASE_TICKS);
-    }
-
-    public void emit(World world, int x, int y, int z, double strength, int radius, int leaseTicks) {
         if (world.isRemote || !GTMod.proxy.mPollution) return;
-        if (strength == 0 || radius <= 0 || leaseTicks <= 0) {
+        if (strength == 0 || radius <= 0) {
             remove(world, x, y, z);
             return;
         }
 
-        long expiresAt = world.getTotalWorldTime() + leaseTicks;
-        int clampedRadius = Math.min(radius, maxRadius);
+        long now = world.getTotalWorldTime();
         List<Source> sources = grid(world).sourcesInChunkOf(x, z);
         Source existing = findSourceAt(sources, x, y, z);
         if (existing != null) {
-            existing.renew(strength, clampedRadius, expiresAt);
+            existing.emit(strength, radius, now);
         } else {
-            sources.add(new Source(x, y, z, strength, clampedRadius, expiresAt));
+            sources.add(new Source(x, y, z, strength, radius, now));
         }
     }
 
@@ -85,7 +79,6 @@ public class FieldPollutionType implements PollutionType {
         SourceGrid grid = dimensions.get(world.provider.dimensionId);
         if (grid == null) return 0;
 
-        long now = world.getTotalWorldTime();
         int chunkRange = ChunkPos.chunksToCover(maxRadius);
         int centerChunkX = ChunkPos.fromBlock(x);
         int centerChunkZ = ChunkPos.fromBlock(z);
@@ -94,19 +87,12 @@ public class FieldPollutionType implements PollutionType {
         for (int chunkX = centerChunkX - chunkRange; chunkX <= centerChunkX + chunkRange; chunkX++) {
             for (int chunkZ = centerChunkZ - chunkRange; chunkZ <= centerChunkZ + chunkRange; chunkZ++) {
                 for (Source source : grid.sourcesInChunk(chunkX, chunkZ)) {
-                    if (source.isExpired(now)) continue;
                     if (skipSourceAtPosition && source.isAt(x, y, z)) continue;
-                    total += valueOf(source, x, y, z);
+                    total += source.valueAt(x, y, z);
                 }
             }
         }
         return total;
-    }
-
-    private double valueOf(Source source, int x, int y, int z) {
-        double distance = source.distanceTo(x, y, z);
-        if (distance >= source.radius) return 0;
-        return contribution(source.strength, source.radius, distance);
     }
 
     @Nullable
@@ -120,9 +106,9 @@ public class FieldPollutionType implements PollutionType {
     @Override
     public void onWorldTick(World world) {
         long now = world.getTotalWorldTime();
-        if (now % CLEANUP_INTERVAL_TICKS != 0) return;
+        if (now % UPDATE_INTERVAL_TICKS != 0) return;
         SourceGrid grid = dimensions.get(world.provider.dimensionId);
-        if (grid != null) grid.removeExpired(now);
+        if (grid != null) grid.updateSources(now);
     }
 
     @Override
@@ -152,48 +138,72 @@ public class FieldPollutionType implements PollutionType {
             return sources != null ? sources : Collections.emptyList();
         }
 
-        void removeExpired(long now) {
+        void updateSources(long now) {
             sourcesByChunk.values()
                 .removeIf(sources -> {
-                    sources.removeIf(source -> source.isExpired(now));
+                    sources.removeIf(source -> {
+                        source.decay(now);
+                        return source.isWeak();
+                    });
                     return sources.isEmpty();
                 });
         }
     }
 
-    private static final class Source {
+    private final class Source {
+        private static final double DECAY_PER_UPDATE = 0.0055;
+        private static final double FLAT_DECAY = 10;
+        private static final double MIN_SOURCE_STRENGTH = 0.01;
 
         private final int x, y, z;
         private double strength;
         private int radius;
-        private long expiresAt;
+        private long lastDecayTick;
 
-        Source(int x, int y, int z, double strength, int radius, long expiresAt) {
+        Source(int x, int y, int z, double strength, int radius, long now) {
             this.x = x;
             this.y = y;
             this.z = z;
-            renew(strength, radius, expiresAt);
+            this.strength = strength;
+            this.radius = Math.min(radius, maxRadius);
+            this.lastDecayTick = now;
         }
 
-        void renew(double strength, int radius, long expiresAt) {
-            this.strength = strength;
-            this.radius = radius;
-            this.expiresAt = expiresAt;
+        void emit(double strength, int radius, long now) {
+            decay(now);
+            if (isWeak()) {
+                this.strength = 0;
+                lastDecayTick = now;
+            }
+            this.strength += strength;
+            this.radius = Math.min(radius, maxRadius);
+        }
+
+        void decay(long now) {
+            long updates = (now - lastDecayTick) / UPDATE_INTERVAL_TICKS;
+            if (updates <= 0) return;
+            double retainedFraction = Math.pow(1 - DECAY_PER_UPDATE, updates);
+            double totalFlatLoss = FLAT_DECAY * (1 - retainedFraction) / DECAY_PER_UPDATE;
+            double remainingMagnitude = Math.max(0, Math.abs(strength) * retainedFraction - totalFlatLoss);
+            strength = Math.copySign(remainingMagnitude, strength);
+            lastDecayTick += updates * UPDATE_INTERVAL_TICKS;
         }
 
         boolean isAt(int x, int y, int z) {
             return this.x == x && this.y == y && this.z == z;
         }
 
-        boolean isExpired(long now) {
-            return expiresAt < now;
+        boolean isWeak() {
+            return Math.abs(strength) < MIN_SOURCE_STRENGTH;
         }
 
-        double distanceTo(int x, int y, int z) {
-            double dx = this.x - x;
-            double dy = this.y - y;
-            double dz = this.z - z;
-            return Math.sqrt(dx * dx + dy * dy + dz * dz);
+        double valueAt(int x, int y, int z) {
+            double dx = (double) this.x - x;
+            double dy = (double) this.y - y;
+            double dz = (double) this.z - z;
+            double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (distance >= radius) return 0;
+            return contribution(strength, radius, distance);
         }
     }
 }

@@ -29,7 +29,6 @@ import com.gtnewhorizon.structurelib.StructureLib;
 import cpw.mods.fml.relauncher.FMLLaunchHandler;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
-import gregtech.api.enums.TickTime;
 import gregtech.api.objects.GTChunkManager;
 import gregtech.api.pollution.LegacyChunkPollutionType;
 import gregtech.api.pollution.PollutionType;
@@ -46,7 +45,6 @@ public final class GTMiscCommand extends GTBaseCommand {
         .asList("global_energy_set", "global_energy_add", "global_energy_join", "global_energy_display");
 
     private static final int CHUNK_SIZE = 16;
-    private static final int DEFAULT_HEAT_SOURCE_SECONDS = 300;
     private static final int HEAT_MAP_STEP = 4;
     private static final int MAP_RADIUS_IN_CELLS = 4;
 
@@ -73,7 +71,7 @@ public final class GTMiscCommand extends GTBaseCommand {
         list.add(new ChatComponentText("\"cleanroom_bypass <on|off|status> <all|cleanroom|lowgrav>\" - Bypass cleanroom and/or low-grav requirements"));
         list.add(new ChatComponentText("\"dump_music_durations\" - dumps soundmeta/durations.json for all registered records in the game to the log. Client-only"));
         list.add(new ChatComponentText("\"oregenpattern [set <pattern> [confirm]]\" - show the ore vein pattern of this world, or override it"));
-        list.add(new ChatComponentText("\"pollution [here|air <amount>|air set <amount>|heat <strength> <radius> [seconds]|map [type] [step]]\" - read, add or map pollution around you"));
+        list.add(new ChatComponentText("\"pollution [here|air <amount>|air set <amount>|heat <strength> <radius>|map [type] [step]]\" - read, add or map pollution around you"));
         list.add(new ChatComponentText("\"toggle D1\" - toggles general.Debug (D1)"));
         list.add(new ChatComponentText("\"toggle D2\" - toggles general.Debug2 (D2)"));
         list.add(new ChatComponentText("\"toggle debugChunkloaders\" - toggles chunkloaders debug"));
@@ -318,17 +316,14 @@ public final class GTMiscCommand extends GTBaseCommand {
     }
 
     private void placeHeatSource(ICommandSender sender, String[] args) {
-        if (args.length < 4) {
-            sendChatToPlayer(sender, "Usage: gt pollution heat <strength> <radius> [seconds], strength 0 removes it");
+        if (args.length != 4) {
+            sendChatToPlayer(sender, "Usage: gt pollution heat <strength> <radius>, strength 0 removes it");
             return;
         }
         ChunkCoordinates pos = sender.getPlayerCoordinates();
         double strength = parseDouble(sender, args[2]);
         int radius = Math.min(parseInt(sender, args[3]), PollutionTypes.HEAT.getMaxRadius());
-        int seconds = args.length >= 5 ? parseInt(sender, args[4]) : DEFAULT_HEAT_SOURCE_SECONDS;
-
-        PollutionTypes.HEAT
-            .emit(sender.getEntityWorld(), pos.posX, pos.posY, pos.posZ, strength, radius, seconds * TickTime.SECOND);
+        PollutionTypes.HEAT.emit(sender.getEntityWorld(), pos.posX, pos.posY, pos.posZ, strength, radius);
 
         if (strength == 0) {
             sendChatToPlayer(sender, "Heat source removed");
@@ -336,10 +331,9 @@ public final class GTMiscCommand extends GTBaseCommand {
             sendChatToPlayer(
                 sender,
                 String.format(
-                    "Heat source %.1f K, radius %d, for %d s at %d %d %d",
+                    "Added %.1f K to heat source with radius %d at %d %d %d",
                     strength,
                     radius,
-                    seconds,
                     pos.posX,
                     pos.posY,
                     pos.posZ));
