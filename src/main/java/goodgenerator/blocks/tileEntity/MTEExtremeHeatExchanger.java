@@ -41,6 +41,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -306,8 +307,9 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
             boolean isDepleteSuccess = depleteInput(GTModHandler.getDistilledWater(waterAmount));
             endRecipeProcessing();
             if (isDepleteSuccess) {
-                if (tRunningRecipe.mFluidInputs[0].getUnlocalizedName()
-                    .contains("plasma")) {
+                Fluid hotFluid = tRunningRecipe.mFluidInputs[0].getFluid();
+                FluidStack plasma = MaterialUtils.plasma(MaterialUtils.materialOfFluid(hotFluid), 1);
+                if (plasma != null && plasma.getFluid() == hotFluid) {
                     steamToOutput = waterAmount * 160 / 1000;
                 } else {
                     steamToOutput = waterAmount * 160;

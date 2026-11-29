@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -101,10 +102,10 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
 
         storedFluid = 0;
         FluidStack tSCSteam = FluidRegistry.getFluidStack("supercriticalsteam", 1);
+        Fluid denseSCSteam = MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGas);
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
-            String fluidName = aFluids.get(i)
-                .getFluid()
-                .getUnlocalizedName(aFluids.get(i));
+            Fluid fluid = aFluids.get(i)
+                .getFluid();
             if (GTUtility.areFluidsEqual(aFluids.get(i), tSCSteam, true)) {
                 if (!hasConsumedSteam) {
                     hasConsumedSteam = true;
@@ -117,7 +118,7 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
                 storedFluid += flow;
                 remainingFlow -= flow;
                 totalFlow += flow;
-            } else if (fluidName.equals("fluid.densesupercriticalsteam")) {
+            } else if (fluid == denseSCSteam) {
                 if (!hasConsumedSteam) {
                     hasConsumedSteam = true;
                     isUsingDenseSteam = true;
