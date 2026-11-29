@@ -9,6 +9,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import net.minecraft.world.World;
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
+
 import gregtech.GTMod;
 import gregtech.api.enums.TickTime;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -17,8 +19,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 @ParametersAreNonnullByDefault
 public class FieldPollutionType implements PollutionType {
 
-    private static final int LEASE_TICKS = 2 * TickTime.SECOND;
-    private static final int CLEANUP_INTERVAL_TICKS = TickTime.SECOND;
+    private static final int UPDATE_INTERVAL_TICKS = TickTime.SECOND;
 
     private final String id;
     private final int maxRadius;
@@ -38,81 +39,68 @@ public class FieldPollutionType implements PollutionType {
         return maxRadius;
     }
 
-    public void emit(World world, int x, int y, int z, double strength, int radius) {
-        emit(world, x, y, z, strength, radius, LEASE_TICKS);
-    }
-
-    public void emit(World world, int x, int y, int z, double strength, int radius, int leaseTicks) {
+    public void emit(World world, BlockPos pos, double strength, int radius) {
         if (world.isRemote || !GTMod.proxy.mPollution) return;
-        if (strength == 0 || radius <= 0 || leaseTicks <= 0) {
-            remove(world, x, y, z);
+        if (strength == 0 || radius <= 0) {
+            remove(world, pos);
             return;
         }
 
-        long expiresAt = world.getTotalWorldTime() + leaseTicks;
-        int clampedRadius = Math.min(radius, maxRadius);
-        List<Source> sources = grid(world).sourcesInChunkOf(x, z);
-        Source existing = findSourceAt(sources, x, y, z);
+        long now = world.getTotalWorldTime();
+        List<Source> sources = grid(world).sourcesInChunkOf(pos);
+        Source existing = findSourceAt(sources, pos);
         if (existing != null) {
-            existing.renew(strength, clampedRadius, expiresAt);
+            existing.emit(strength, radius, now);
         } else {
-            sources.add(new Source(x, y, z, strength, clampedRadius, expiresAt));
+            sources.add(new Source(pos, strength, radius, now));
         }
     }
 
-    public void remove(World world, int x, int y, int z) {
+    public void remove(World world, BlockPos pos) {
         SourceGrid grid = dimensions.get(world.provider.dimensionId);
         if (grid == null) return;
-        grid.sourcesInChunk(ChunkPos.fromBlock(x), ChunkPos.fromBlock(z))
-            .removeIf(source -> source.isAt(x, y, z));
+        grid.sourcesInChunk(ChunkPos.fromBlock(pos.getX()), ChunkPos.fromBlock(pos.getZ()))
+            .removeIf(source -> source.isAt(pos));
     }
 
     @Override
-    public double getValue(World world, int x, int y, int z) {
-        return sumAt(world, x, y, z, false);
+    public double getValue(World world, BlockPos pos) {
+        return sumAt(world, pos, false);
     }
 
-    public double getValueFromOthers(World world, int x, int y, int z) {
-        return sumAt(world, x, y, z, true);
+    public double getValueFromOthers(World world, BlockPos pos) {
+        return sumAt(world, pos, true);
     }
 
     protected double contribution(double strength, int radius, double distance) {
         return strength * (1 - distance / radius);
     }
 
-    private double sumAt(World world, int x, int y, int z, boolean skipSourceAtPosition) {
+    private double sumAt(World world, BlockPos pos, boolean skipSourceAtPosition) {
         if (world.isRemote) return 0;
         SourceGrid grid = dimensions.get(world.provider.dimensionId);
         if (grid == null) return 0;
 
-        long now = world.getTotalWorldTime();
         int chunkRange = ChunkPos.chunksToCover(maxRadius);
-        int centerChunkX = ChunkPos.fromBlock(x);
-        int centerChunkZ = ChunkPos.fromBlock(z);
+        int centerChunkX = ChunkPos.fromBlock(pos.getX());
+        int centerChunkZ = ChunkPos.fromBlock(pos.getZ());
 
         double total = 0;
         for (int chunkX = centerChunkX - chunkRange; chunkX <= centerChunkX + chunkRange; chunkX++) {
             for (int chunkZ = centerChunkZ - chunkRange; chunkZ <= centerChunkZ + chunkRange; chunkZ++) {
                 for (Source source : grid.sourcesInChunk(chunkX, chunkZ)) {
-                    if (source.isExpired(now)) continue;
-                    if (skipSourceAtPosition && source.isAt(x, y, z)) continue;
-                    total += valueOf(source, x, y, z);
+                    if (skipSourceAtPosition && source.isAt(pos)) continue;
+                    total += source.valueAt(pos);
                 }
             }
         }
         return total;
     }
 
-    private double valueOf(Source source, int x, int y, int z) {
-        double distance = source.distanceTo(x, y, z);
-        if (distance >= source.radius) return 0;
-        return contribution(source.strength, source.radius, distance);
-    }
-
     @Nullable
-    private static Source findSourceAt(List<Source> sources, int x, int y, int z) {
+    private static Source findSourceAt(List<Source> sources, BlockPos pos) {
         for (Source source : sources) {
-            if (source.isAt(x, y, z)) return source;
+            if (source.isAt(pos)) return source;
         }
         return null;
     }
@@ -120,9 +108,9 @@ public class FieldPollutionType implements PollutionType {
     @Override
     public void onWorldTick(World world) {
         long now = world.getTotalWorldTime();
-        if (now % CLEANUP_INTERVAL_TICKS != 0) return;
+        if (now % UPDATE_INTERVAL_TICKS != 0) return;
         SourceGrid grid = dimensions.get(world.provider.dimensionId);
-        if (grid != null) grid.removeExpired(now);
+        if (grid != null) grid.updateSources(now);
     }
 
     @Override
@@ -143,8 +131,8 @@ public class FieldPollutionType implements PollutionType {
 
         private final Long2ObjectOpenHashMap<List<Source>> sourcesByChunk = new Long2ObjectOpenHashMap<>();
 
-        List<Source> sourcesInChunkOf(int blockX, int blockZ) {
-            return sourcesByChunk.computeIfAbsent(ChunkPos.keyOfBlock(blockX, blockZ), key -> new ArrayList<>());
+        List<Source> sourcesInChunkOf(BlockPos pos) {
+            return sourcesByChunk.computeIfAbsent(ChunkPos.keyOfBlock(pos.getX(), pos.getZ()), key -> new ArrayList<>());
         }
 
         List<Source> sourcesInChunk(int chunkX, int chunkZ) {
@@ -152,48 +140,60 @@ public class FieldPollutionType implements PollutionType {
             return sources != null ? sources : Collections.emptyList();
         }
 
-        void removeExpired(long now) {
+        void updateSources(long now) {
             sourcesByChunk.values()
                 .removeIf(sources -> {
-                    sources.removeIf(source -> source.isExpired(now));
+                    sources.removeIf(source -> {
+                        source.decay(now);
+                        return source.isWeak();
+                    });
                     return sources.isEmpty();
                 });
         }
     }
 
-    private static final class Source {
+    private final class Source {
+        private static final double DECAY_PER_UPDATE = 0.0055;
+        private static final double FLAT_DECAY = 10;
+        private static final double MIN_SOURCE_STRENGTH = 0.01;
 
-        private final int x, y, z;
+        private final BlockPos position;
         private double strength;
         private int radius;
-        private long expiresAt;
+        private long lastDecayTick;
 
-        Source(int x, int y, int z, double strength, int radius, long expiresAt) {
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            renew(strength, radius, expiresAt);
-        }
-
-        void renew(double strength, int radius, long expiresAt) {
+        Source(BlockPos pos, double strength, int radius, long now) {
+            this.position = pos.copy();
             this.strength = strength;
-            this.radius = radius;
-            this.expiresAt = expiresAt;
+            this.radius = Math.min(radius, maxRadius);
+            this.lastDecayTick = now;
         }
 
-        boolean isAt(int x, int y, int z) {
-            return this.x == x && this.y == y && this.z == z;
+        void emit(double strength, int radius, long now) {
+            decay(now);
+            this.strength += strength;
+            this.radius = Math.min(radius, maxRadius);
         }
 
-        boolean isExpired(long now) {
-            return expiresAt < now;
+        void decay(long now) {
+            long updates = (now - lastDecayTick) / UPDATE_INTERVAL_TICKS;
+            if (updates <= 0) return;
+            strength = strength * Math.pow(1 - DECAY_PER_UPDATE, updates) - FLAT_DECAY;
+            lastDecayTick += updates * UPDATE_INTERVAL_TICKS;
         }
 
-        double distanceTo(int x, int y, int z) {
-            double dx = this.x - x;
-            double dy = this.y - y;
-            double dz = this.z - z;
-            return Math.sqrt(dx * dx + dy * dy + dz * dz);
+        boolean isAt(BlockPos pos) {
+            return position.equals(pos.getX(), pos.getY(), pos.getZ());
+        }
+
+        boolean isWeak() {
+            return strength < MIN_SOURCE_STRENGTH;
+        }
+
+        double valueAt(BlockPos pos) {
+            double distance = position.distance(pos);
+            if (distance >= radius) return 0;
+            return contribution(strength, radius, distance);
         }
     }
 }
