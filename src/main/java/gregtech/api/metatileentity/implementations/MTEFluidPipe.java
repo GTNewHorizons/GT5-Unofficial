@@ -18,6 +18,7 @@ import static net.minecraftforge.common.util.ForgeDirection.UP;
 import static net.minecraftforge.common.util.ForgeDirection.WEST;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -937,20 +938,28 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
     @Override
     public String[] getDescription() {
         List<String> descriptions = new ArrayList<>();
+
+        // Basic pipe stats
         descriptions.add(
             StatCollector
                 .translateToLocalFormatted("gt.blockmachines.fluidpipe.capacity.desc", formatFluid(mCapacity * 20L)));
+
         descriptions.add(
             StatCollector
                 .translateToLocalFormatted("gt.blockmachines.fluidpipe.heat.desc", formatNumber(mHeatResistance)));
+
+        // Gas handling info
         descriptions.add(
             StatCollector.translateToLocal(mGasProof ? "GT5U.item.pipe.gas_proof.yes" : "GT5U.item.pipe.gas_proof.no"));
+
+        // Multi-pipe info
         if (mPipeAmount > 1) {
             descriptions.add(
                 StatCollector.translateToLocalFormatted(
                     "gt.blockmachines.fluidpipe.pipe_amount.desc",
                     formatNumber(mPipeAmount)));
         }
+
         return descriptions.toArray(new String[0]);
     }
 
@@ -987,25 +996,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
     @Override
     public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
-
-        // Basic pipe stats
-        currenttip.add(
-            StatCollector
-                .translateToLocalFormatted("gt.blockmachines.fluidpipe.capacity.desc", formatFluid(mCapacity * 20L)));
-        currenttip.add(
-            StatCollector
-                .translateToLocalFormatted("gt.blockmachines.fluidpipe.heat.desc", formatNumber(mHeatResistance)));
-        // Gas handling info
-        currenttip.add(
-            StatCollector.translateToLocal(mGasProof ? "GT5U.item.pipe.gas_proof.yes" : "GT5U.item.pipe.gas_proof.no"));
-
-        // Multi-pipe info
-        if (mPipeAmount > 1) {
-            currenttip.add(
-                StatCollector.translateToLocalFormatted(
-                    "gt.blockmachines.fluidpipe.pipe_amount.desc",
-                    formatNumber(mPipeAmount)));
-        }
+        Collections.addAll(currenttip, getDescription());
     }
 
     private static EnumMap<Border, ForgeDirection> borderMap(ForgeDirection topSide, ForgeDirection bottomSide,
