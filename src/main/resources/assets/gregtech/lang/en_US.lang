@@ -10187,11 +10187,15 @@ gt.item.realized_quantum_circuit_rack.tooltip=Realized potential!
 # IndustrialCraft 2 and NH Core part replacements
 gt.item.carbon_fiber_mesh.name=Carbon Fiber Mesh
 gt.item.carbon_fiber_plate.name=Carbon Fiber Plate
+gt.item.energy_crystal.name=Energy Crystal
+gt.item.engraved_energy_chip.name=Engraved Energy Chip
 gt.item.iridium_alloy_item_casing.name=Iridium Alloy Item Casing
 gt.item.iridium_alloy_plate.name=Iridium Alloy Plate
+gt.item.lapotron_crystal.name=Lapotron Crystal
 gt.item.mixed_alloy_ingot.name=Mixed Alloy Ingot
 gt.item.mixed_alloy_plate.name=Mixed Alloy Plate
 gt.item.raw_carbon_fiber.name=Raw Carbon Fibers
+gt.item.raw_lapotron_crystal.name=Raw Lapotron Crystal
 
 # BEC Meta Materials
 gt.item.meta_material.energy_conduit.perfected.name=Perfected Energy Conduit

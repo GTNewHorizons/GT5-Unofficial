@@ -4,7 +4,6 @@ import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
-import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
 
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -20,7 +19,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
-import gregtech.api.util.GTModHandler;
 import kekztech.Items;
 import kekztech.common.Blocks;
 import kekztech.common.TileEntities;
@@ -145,9 +143,7 @@ public class Assembler implements Runnable {
         // EV Capacitor alt recipe
 
         GTValues.RA.stdBuilder()
-            .itemInputs(
-                new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 6),
-                GTModHandler.getIC2Item("lapotronCrystal", 1L, WILDCARD))
+            .itemInputs(new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 6), ItemList.LapotronCrystal.get(1))
             .circuit(7)
             .itemOutputs(new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 7))
             .duration(10 * SECONDS)

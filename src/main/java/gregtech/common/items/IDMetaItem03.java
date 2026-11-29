@@ -249,6 +249,7 @@ public enum IDMetaItem03 {
     CarbonFiberMesh(292),
     IridiumAlloyItemCasing(293),
     IridiumAlloyIngot(294),
+    RawLapotronCrystal(297),
 
     StableBaryonContainmentUnit(300),
     StableLeptonContainmentUnit(301),

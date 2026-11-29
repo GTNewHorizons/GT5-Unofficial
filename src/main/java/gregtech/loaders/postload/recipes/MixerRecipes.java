@@ -515,7 +515,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Redstone, Shapes.dustTiny, 5),
                 MaterialLibAPI.getStack(Materials.Ruby, Shapes.dustTiny, 4))
-            .itemOutputs(ItemList.IC2_Energium_Dust.get(1))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 1))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
@@ -524,7 +524,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Redstone, Shapes.dust, 5),
                 MaterialLibAPI.getStack(Materials.Ruby, Shapes.dust, 4))
-            .itemOutputs(ItemList.IC2_Energium_Dust.get(9))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 9))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);

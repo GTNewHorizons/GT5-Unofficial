@@ -519,7 +519,6 @@ public class GTProxy implements IFuelHandler {
         ItemList.Cell_Air.set(MaterialLibAPI.getStack(Materials.Air, CellShapes.cellGas, 1));
 
         ItemList.IC2_Resin.set(GTModHandler.getIC2Item("resin", 1L));
-        ItemList.IC2_Energium_Dust.set(GTModHandler.getIC2Item("energiumDust", 1L));
         ItemList.IC2_Scrap.set(GTModHandler.getIC2Item("scrap", 1L));
         ItemList.IC2_Scrapbox.set(GTModHandler.getIC2Item("scrapBox", 1L));
         ItemList.IC2_Fuel_Rod_Empty.set(GTModHandler.getIC2Item("fuelRod", 1L));
@@ -537,8 +536,6 @@ public class GTProxy implements IFuelHandler {
         ItemList.IC2_SuBattery.set(GTModHandler.getIC2Item("suBattery", 1L));
         ItemList.IC2_ReBattery.set(GTModHandler.getIC2Item("reBattery", 1L));
         ItemList.IC2_AdvBattery.set(GTModHandler.getIC2Item("advBattery", 1L));
-        ItemList.IC2_EnergyCrystal.set(GTModHandler.getIC2Item("energyCrystal", 1L));
-        ItemList.IC2_LapotronCrystal.set(GTModHandler.getIC2Item("lapotronCrystal", 1L));
 
         ItemList.Tool_Sword_Bronze.set(GTModHandler.getIC2Item("bronzeSword", 1L));
         ItemList.Tool_Pickaxe_Bronze.set(GTModHandler.getIC2Item("bronzePickaxe", 1L));

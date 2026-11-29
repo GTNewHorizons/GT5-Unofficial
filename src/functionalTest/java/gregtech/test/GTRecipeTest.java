@@ -2,7 +2,7 @@ package gregtech.test;
 
 import static gregtech.api.enums.GTValues.RA;
 import static gregtech.api.enums.ItemList.Circuit_Parts_Crystal_Chip_Master;
-import static gregtech.api.enums.ItemList.IC2_LapotronCrystal;
+import static gregtech.api.enums.ItemList.LapotronCrystal;
 import static gregtech.api.util.GTUtility.copyAmount;
 import static net.minecraft.init.Blocks.chest;
 import static net.minecraft.init.Blocks.iron_ore;
@@ -77,14 +77,14 @@ class GTRecipeTest {
 
         RA.stdBuilder()
             .itemInputs(new ItemStack(lapis_block, 1), Circuits.HV.get(1))
-            .itemOutputs(IC2_LapotronCrystal.get(1))
+            .itemOutputs(LapotronCrystal.get(1))
             .duration(0)
             .eut(0)
             .addTo(recipeMap);
 
         lapotronChipRecipe = RA.stdBuilder()
             .itemInputs(
-                IC2_LapotronCrystal.getWildcard(1),
+                LapotronCrystal.get(1),
                 copyAmount(0, MaterialLibAPI.getStack(Materials.BlueTopaz, Shapes.lens, 1)))
             .itemOutputs(Circuit_Parts_Crystal_Chip_Master.get(3))
             .duration(0)
@@ -172,9 +172,7 @@ class GTRecipeTest {
         assertNotNull(chestRecipe);
 
         GTRecipe lapotronChipRecipe = recipeMap.findRecipeQuery()
-            .items(
-                IC2_LapotronCrystal.getWildcard(1),
-                copyAmount(0, MaterialLibAPI.getStack(Materials.BlueTopaz, Shapes.lens, 1)))
+            .items(LapotronCrystal.get(1), copyAmount(0, MaterialLibAPI.getStack(Materials.BlueTopaz, Shapes.lens, 1)))
             .find();
         assertNotNull(lapotronChipRecipe);
     }
@@ -238,7 +236,7 @@ class GTRecipeTest {
     void rejectWithoutNonConsumable() {
         // https://github.com/GTNewHorizons/GT5-Unofficial/pull/2364/commits/bfc93bff7ed34616021e8c5b6dbdc50dd7096af5
         GTRecipe recipe = recipeMap.findRecipeQuery()
-            .items(IC2_LapotronCrystal.get(1))
+            .items(LapotronCrystal.get(1))
             .cachedRecipe(lapotronChipRecipe)
             .find();
         assertNull(recipe);

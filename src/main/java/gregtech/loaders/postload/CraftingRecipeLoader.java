@@ -1354,8 +1354,7 @@ public class CraftingRecipeLoader implements Runnable {
                 bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
                 new Object[] { "CEC", "EJE", "WPW", 'C', "plateCarbonFiber", 'J',
                     GTModHandler.getModItem(IndustrialCraft2.ID, "itemArmorEnergypack", 1L, WILDCARD), 'E',
-                    GTModHandler.getModItem(IndustrialCraft2.ID, "itemBatCrystal", 1L, WILDCARD), 'W',
-                    "wireGt04Platinum", 'P', "circuitData" });
+                    ItemList.EnergyCrystal.get(1), 'W', "wireGt04Platinum", 'P', "circuitData" });
 
             GTModHandler.removeRecipeByOutputDelayed(GTModHandler.getModItem(GraviSuite.ID, "advJetpack", 1, WILDCARD));
             GTModHandler.addCraftingRecipe(

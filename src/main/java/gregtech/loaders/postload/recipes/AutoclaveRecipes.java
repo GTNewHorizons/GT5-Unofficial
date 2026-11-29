@@ -32,8 +32,8 @@ public class AutoclaveRecipes implements Runnable {
     @Override
     public void run() {
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_Energium_Dust.get(9L))
-            .itemOutputs(ItemList.IC2_EnergyCrystal.get(1L))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 9))
+            .itemOutputs(ItemList.EnergyCrystal.get(1))
             .outputChances(10000)
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.EnergeticAlloy, FluidShapes.fluidMolten, 2 * INGOTS))
             .duration(30 * SECONDS)
@@ -41,8 +41,8 @@ public class AutoclaveRecipes implements Runnable {
             .addTo(autoclaveRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_Energium_Dust.get(9L))
-            .itemOutputs(ItemList.IC2_EnergyCrystal.get(1L))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 9))
+            .itemOutputs(ItemList.EnergyCrystal.get(1))
             .outputChances(10000)
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.ConductiveIron, FluidShapes.fluidMolten, 4 * INGOTS))
             .duration(60 * SECONDS)

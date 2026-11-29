@@ -1096,7 +1096,7 @@ public class RecipeLoader2 {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemRefer.HiC_T3.get(2),
-                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EngravedEnergyChip", 8),
+                    ItemList.EngravedEnergyChip.get(8),
                     ItemList.Circuit_Chip_QuantumCPU.get(16),
                     GTModHandler.getIC2Item("reactorVentGold", 1L, 1))
                 .itemOutputs(ItemRefer.HiC_T4.get(1))
@@ -1112,7 +1112,7 @@ public class RecipeLoader2 {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemRefer.HiC_T3.get(2),
-                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EngravedEnergyChip", 8),
+                    ItemList.EngravedEnergyChip.get(8),
                     ItemList.Circuit_Chip_QuantumCPU.get(16),
                     MaterialLibAPI.getStack(Materials.EnergeticAlloy, Shapes.rotor, 2))
                 .itemOutputs(ItemRefer.HiC_T4.get(1))

@@ -253,15 +253,15 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
             196);
         addCentrifugeToItemStack(
             CombType.ENERGY,
-            new ItemStack[] { GTBees.drop.getStackForType(DropType.HOT_COOLANT), ItemList.IC2_Energium_Dust.get(1L),
-                ItemList.FR_RefractoryWax.get(1) },
+            new ItemStack[] { GTBees.drop.getStackForType(DropType.HOT_COOLANT),
+                MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 1), ItemList.FR_RefractoryWax.get(1) },
             new int[] { 20 * 100, 20 * 100, 50 * 100 },
             Voltage.HV,
             196);
         addCentrifugeToItemStack(
             CombType.LAPOTRON,
             new ItemStack[] { GTBees.drop.getStackForType(DropType.LAPIS),
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "LapotronDust", 1, 0),
+                MaterialLibAPI.getStack(Materials.Lapotron, Shapes.dust, 1),
                 GTModHandler.getModItem(MagicBees.ID, "wax", 1, 2) },
             new int[] { 20 * 100, 100 * 100, 40 * 100 },
             Voltage.HV,

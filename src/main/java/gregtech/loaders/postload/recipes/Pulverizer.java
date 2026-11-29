@@ -666,8 +666,8 @@ public class Pulverizer implements Runnable {
             .addTo(maceratorRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_EnergyCrystal.get(1))
-            .itemOutputs(ItemList.IC2_Energium_Dust.get(9L))
+            .itemInputs(ItemList.EnergyCrystal.get(1))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 9))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(maceratorRecipes);

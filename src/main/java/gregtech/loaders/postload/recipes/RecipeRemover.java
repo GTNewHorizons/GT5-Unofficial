@@ -48,10 +48,6 @@ public class RecipeRemover implements Runnable {
                 Recipes.metalformerExtruding.getRecipes(),
                 GTModHandler.getIC2Item("cell", 1L));
             GTUtility.removeSimpleIC2MachineRecipe(
-                GTModHandler.getIC2Item("energiumDust", 1L),
-                Recipes.compressor.getRecipes(),
-                GTValues.NI);
-            GTUtility.removeSimpleIC2MachineRecipe(
                 new ItemStack(Items.gunpowder),
                 Recipes.extractor.getRecipes(),
                 GTValues.NI);

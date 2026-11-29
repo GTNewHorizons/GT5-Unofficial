@@ -1438,6 +1438,8 @@ public class Materials {
     public static Material SuperconductorUEV;
     public static Material SuperconductorUIV;
     public static Material SuperconductorUMV;
+    public static Material Energium;
+    public static Material Lapotron;
     // spotless:on
 
     public static void init() {
@@ -29850,6 +29852,20 @@ public class Materials {
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor UMV")
             .setLocalizationKey("Material.superconductorumv")
+            .build();
+        Materials.Energium = MaterialLibAPI.newMaterial("gregtech", "Energium", TextureSet.of("gregtech", "CUSTOM/Energium"))
+            .setTint(0xFFFFFFFF)
+            .addToFamily(Families.all)
+            .generateShape(Shapes.dust)
+            .setProperty(GTMaterialProperties.LOCAL_NAME, "Energium")
+            .setLocalizationKey("Material.energium")
+            .build();
+        Materials.Lapotron = MaterialLibAPI.newMaterial("gregtech", "Lapotron", TextureSet.of("gregtech", "CUSTOM/Lapotron"))
+            .setTint(0xFFFFFFFF)
+            .addToFamily(Families.all)
+            .generateShape(Shapes.dust)
+            .setProperty(GTMaterialProperties.LOCAL_NAME, "Lapotron")
+            .setLocalizationKey("Material.lapotron")
             .build();
         // spotless:on
     }

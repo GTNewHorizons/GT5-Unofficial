@@ -116,9 +116,8 @@ public class LoaderGTOreDictionary implements Runnable {
             GTModHandler.getModItem(AppliedEnergistics2.ID, "item.ItemMultiMaterial", 1L, 11));
         OreDictUtils.registerOre("cropLemon", ItemList.FR_Lemon.get(1L));
         OreDictUtils.registerOre("cropPotato", ItemList.Food_Raw_Potato.get(1L));
-        for (TieredItems tier : TieredItems.values()) {
-            if (tier.hasBattery()) OreDictUtils.registerOre(tier.getBatteryIngredient(), tier.getBattery(1));
-        }
+        OreDictUtils.registerOre(TieredItems.LV.getBatteryIngredient(), TieredItems.LV.getBattery(1));
+        OreDictUtils.registerOre(TieredItems.MV.getBatteryIngredient(), TieredItems.MV.getBattery(1));
         OreDictUtils
             .registerOre(TieredItems.LV.getBatteryIngredient(), GTModHandler.getIC2Item("chargedReBattery", 1L, 32767));
 

@@ -293,6 +293,7 @@ import static gregtech.common.items.IDMetaItem03.Quark_Creation_Catalyst_Unalign
 import static gregtech.common.items.IDMetaItem03.Quark_Creation_Catalyst_Up;
 import static gregtech.common.items.IDMetaItem03.Radiation_Proof_Prismatic_Naquadah_Composite_Sheet;
 import static gregtech.common.items.IDMetaItem03.RawCarbonFiber;
+import static gregtech.common.items.IDMetaItem03.RawLapotronCrystal;
 import static gregtech.common.items.IDMetaItem03.Raw_Manifold_Bud;
 import static gregtech.common.items.IDMetaItem03.Realized_Quantum_Circuit_Rack;
 import static gregtech.common.items.IDMetaItem03.Relativistic_Heat_Capacitor;
@@ -2051,6 +2052,8 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 {
             .set(addItemWithLocalizationKeys(RawCarbonFiber.ID, "gt.item.raw_carbon_fiber.name", ""));
         ItemList.CarbonFiberMesh
             .set(addItemWithLocalizationKeys(CarbonFiberMesh.ID, "gt.item.carbon_fiber_mesh.name", ""));
+        ItemList.RawLapotronCrystal
+            .set(addItemWithLocalizationKeys(RawLapotronCrystal.ID, "gt.item.raw_lapotron_crystal.name", ""));
 
         registerMetaMaterials();
 
