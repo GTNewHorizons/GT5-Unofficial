@@ -453,7 +453,6 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         int damage = getMillingBallDamage(stack) + 1;
         if (damage >= getMaxBallDurability(stack)) {
             stack.stackSize -= 1;
-
         } else {
             setDamage(stack, damage);
         }
