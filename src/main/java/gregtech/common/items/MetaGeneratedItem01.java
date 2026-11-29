@@ -2907,7 +2907,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 Circuit_Basic.ID,
                 "gt.item.circuit.basic.name",
                 "gt.item.circuit.basic.tooltip",
-                Circuits.LV.getIngredient(),
                 SubTag.NO_UNIFICATION));
         ItemList.Circuit_Good.set(
             addItemWithLocalizationKeys(
@@ -2921,7 +2920,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 Circuit_Advanced.ID,
                 "gt.item.circuit.advanced.name",
                 "gt.item.circuit.advanced.tooltip",
-                Circuits.HV.getIngredient(),
                 SubTag.NO_UNIFICATION));
         ItemList.Circuit_Data.set(
             addItemWithLocalizationKeys(

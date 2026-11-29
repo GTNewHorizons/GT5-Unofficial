@@ -949,13 +949,28 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 {
                 SubTag.NO_UNIFICATION));
 
         // Vacuum Tube Item01
-        // Basic Circuit IC2
+        ItemList.Circuit_BasicElectronic.set(
+            addItemWithLocalizationKeys(
+                Circuit_BasicElectronic.ID,
+                "gt.item.circuit.basic_electronic.name",
+                "gt.item.circuit.basic_electronic.tooltip",
+                Circuits.LV.getIngredient(),
+                SubTag.NO_UNIFICATION));
         // Good Circuit Item01
 
         // Integrated Logic Circuit Item01
+        OreDictUtils.registerOre(Circuits.LV.getIngredient(), ItemList.Circuit_Basic.get(1));
 
         // Good Integrated Circuit Item01
-        // Advanced Circuit IC2
+        ItemList.Circuit_Integrated_Advanced.set(
+            addItemWithLocalizationKeys(
+                Circuit_AdvancedIntegrated.ID,
+                "gt.item.circuit.advanced_integrated.name",
+                "gt.item.circuit.advanced_integrated.tooltip",
+                Circuits.HV.getIngredient(),
+                SubTag.NO_UNIFICATION));
+        OreDictUtils.registerOre(Circuits.HV.getIngredient(), ItemList.Circuit_Advanced.get(1));
+
         ItemList.Circuit_Microprocessor.set(
             addItemWithLocalizationKeys(
                 Circuit_Microprocessor.ID,
@@ -1874,22 +1889,6 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 {
                 StableEmptyContainmentUnit.ID,
                 "gt.item.stable_empty_containment_unit.name",
                 "gt.item.stable_empty_containment_unit.tooltip"));
-
-        // IC2 Circuit Replacements
-        ItemList.Circuit_BasicElectronic.set(
-            addItemWithLocalizationKeys(
-                Circuit_BasicElectronic.ID,
-                "gt.item.circuit.basic_electronic.name",
-                "gt.item.circuit.basic_electronic.tooltip",
-                Circuits.LV.getIngredient(),
-                SubTag.NO_UNIFICATION));
-        ItemList.Circuit_Integrated_Advanced.set(
-            addItemWithLocalizationKeys(
-                Circuit_AdvancedIntegrated.ID,
-                "gt.item.circuit.advanced_integrated.name",
-                "gt.item.circuit.advanced_integrated.tooltip",
-                Circuits.HV.getIngredient(),
-                SubTag.NO_UNIFICATION));
 
         ItemList.Circuit_Wafer_FPIC.set(
             addItemWithLocalizationKeys(
