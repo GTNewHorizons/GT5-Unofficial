@@ -260,9 +260,14 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
     }
 
     @Override
+    public void clearHatches() {
+        super.clearHatches();
+        outputHatchesByLayer.forEach(List::clear);
+    }
+
+    @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         // reset
-        outputHatchesByLayer.forEach(List::clear);
         height = 1;
         topLayerFound = false;
         casingAmount = 0;
@@ -338,36 +343,6 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
             env,
             false,
             true);
-    }
-
-    @Override
-    public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
-        ItemStack heldItem = aPlayer.getHeldItem();
-        // Check if the player is holding a plunger
-        if (heldItem == null || heldItem.getItem() != MetaGeneratedTool01.INSTANCE
-            || heldItem.getItemDamage() != IDMetaTool01.PLUNGER.ID) {
-            return super.onRightclick(aBaseMetaTileEntity, aPlayer);
-        }
-
-        int layerIndex = 0;
-        GTUtility.sendChatTrans(aPlayer, "GT5U.chat.output_hatch.clear_layers", outputHatchesByLayer.size());
-        for (List<MTEHatchOutput> layer : this.outputHatchesByLayer) {
-            int hatchIndex = 0;
-            for (MTEHatchOutput hatch : layer) {
-                hatchIndex++;
-                if (hatch.mFluid == null) continue;
-                GTUtility.sendChatTrans(
-                    aPlayer,
-                    "GT5U.chat.output_hatch.clear_layer_fluid",
-                    hatch.mFluid.amount,
-                    hatch.mFluid.getLocalizedName(),
-                    hatchIndex,
-                    layerIndex);
-                hatch.mFluid = null;
-            }
-            layerIndex++;
-        }
-        return layerIndex > 0;
     }
 
     @Override
