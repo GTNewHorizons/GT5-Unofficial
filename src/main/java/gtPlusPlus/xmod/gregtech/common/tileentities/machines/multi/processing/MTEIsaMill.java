@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -100,7 +101,8 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
     protected final List<RenderOverlay.OverlayTicket> overlayTickets = new ArrayList<>();
 
     private final ArrayList<MTEHatchMillingBalls> millingBallBuses = new ArrayList<>();
-    private static final DamageSource IsaMillDamageSource = new DamageSource("gtpp.grinder").setDamageBypassesArmor();
+    private static final DamageSource ISA_MILL_DAMAGE_SOURCE = new DamageSource("gtpp.grinder")
+        .setDamageBypassesArmor();
     private final ArrayList<BlockPos> frontBlockPosCache = new ArrayList<>();
 
     public MTEIsaMill(int aID, String aName, String aNameRegional) {
@@ -327,10 +329,10 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
             if (foundEntity instanceof EntityPlayer player) {
                 if (player.capabilities.isCreativeMode || player.capabilities.disableDamage) continue;
                 final int damage = getPlayerDamageValue(player);
-                foundEntity.attackEntityFrom(IsaMillDamageSource, damage);
+                foundEntity.attackEntityFrom(ISA_MILL_DAMAGE_SOURCE, damage);
             } else {
                 final int damage = Math.max(1, (int) (foundEntity.getMaxHealth() / 3));
-                foundEntity.attackEntityFrom(IsaMillDamageSource, damage);
+                foundEntity.attackEntityFrom(ISA_MILL_DAMAGE_SOURCE, damage);
             }
 
             if (generateParticles) generateParticles(foundEntity);
@@ -361,16 +363,14 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         for (Chunk chunk : chunksToCheck) {
             if (!chunk.isChunkLoaded) continue;
 
-            List[] entityLists = chunk.entityLists;
-            for (List entitySubList : entityLists) {
-                for (Object entity : entitySubList) {
+            List<Entity>[] entityLists = chunk.entityLists;
+            for (List<Entity> entitySubList : entityLists) {
+                for (Entity entity : entitySubList) {
                     if (!(entity instanceof EntityLivingBase player)) continue;
 
                     BlockPos playerPos = EntityUtils.findBlockPosOfEntity(player);
-                    for (BlockPos blockSpaceToCheck : positionsToCheck) {
-                        if (blockSpaceToCheck.equals(playerPos)) {
-                            entities.add(player);
-                        }
+                    if (positionsToCheck.contains(playerPos)) {
+                        entities.add(player);
                     }
                 }
             }
