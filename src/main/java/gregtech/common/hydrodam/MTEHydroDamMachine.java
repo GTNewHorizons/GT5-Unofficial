@@ -14,6 +14,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +34,6 @@ import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -167,10 +167,16 @@ public abstract class MTEHydroDamMachine<T extends MTEHydroDamMachine<T>> extend
     protected double getDamEfficiency() {
         int problems = getIdealStatus() - getRepairStatus();
 
-        return Math.max(0, Math.min(getMaxDamEfficiency(), 1 - LOSS_PER_MAINTENANCE_PROBLEM * problems));
+        return Math.max(0, getMaxDamEfficiency() - LOSS_PER_MAINTENANCE_PROBLEM * problems);
     }
 
-    /// Sets up a one-tick cycle that produces energy. {@link #lEUt} is set to the whole EU produced this tick.
+    /// Outputs the energy for water that was just drained, and sets up a one-tick cycle. {@link #lEUt} is set to the
+    /// whole EU produced this tick.
+    ///
+    /// The energy is output right away rather than while the cycle runs, so that machines sharing a dynamo hatch see
+    /// each other's output when budgeting, and never drain water whose energy can't be stored.
+    ///
+    /// Assumption: the dynamo hatch has room for the energy.
     ///
     /// @param energy the exact EU produced, after efficiency
     protected void startGeneratingCycle(long litres, double energy) {
@@ -179,22 +185,32 @@ public abstract class MTEHydroDamMachine<T extends MTEHydroDamMachine<T>> extend
 
         energyRemainder = total - whole;
 
+        addEnergyOutput(whole);
         startCycle(litres, whole);
     }
 
-    /// Sets up a one-tick cycle that consumes energy. {@link #lEUt} is set to minus the whole EU consumed this tick.
+    /// Sets up a one-tick cycle that consumed energy. {@link #lEUt} is set to minus the whole EU consumed this tick.
+    ///
+    /// Assumption: the caller already drained {@link #getWholeEnergyToConsume}(energy) EU, in the same step as moving
+    /// the water, so that machines sharing an energy hatch can't both spend the same EU.
     ///
     /// @param energy the exact EU consumed, after efficiency
     protected void startConsumingCycle(long litres, double energy) {
-        double total = energy - energyRemainder;
-        long whole = (long) Math.ceil(total);
+        long whole = getWholeEnergyToConsume(energy);
 
-        energyRemainder = whole - total;
+        energyRemainder = whole - (energy - energyRemainder);
 
         startCycle(litres, -whole);
     }
 
-    /// The whole EU this cycle can consume without overrunning the given budget, given the prepaid remainder.
+    /// The whole EU a consuming cycle must drain for the given exact energy, given the prepaid remainder.
+    @Contract(pure = true)
+    protected long getWholeEnergyToConsume(double energy) {
+        return (long) Math.ceil(energy - energyRemainder);
+    }
+
+    /// The exact energy a consuming cycle can pay for with the given budget, given the prepaid remainder.
+    @Contract(pure = true)
     protected double getConsumableEnergy(long budget) {
         return budget + energyRemainder;
     }
@@ -207,16 +223,9 @@ public abstract class MTEHydroDamMachine<T extends MTEHydroDamMachine<T>> extend
         mMaxProgresstime = 1;
     }
 
-    /// Moves exactly {@link #lEUt}. Efficiency was already applied when the cycle started.
+    /// Moves no energy: it was already moved together with the water when the cycle started.
     @Override
     public boolean onRunningTick(ItemStack stack) {
-        if (lEUt > 0) {
-            addEnergyOutput(lEUt);
-        } else if (lEUt < 0 && !drainEnergyInput(-lEUt)) {
-            stopMachine(ShutDownReasonRegistry.POWER_LOSS);
-            return false;
-        }
-
         return true;
     }
 

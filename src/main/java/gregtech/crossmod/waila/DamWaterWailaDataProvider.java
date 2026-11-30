@@ -1,5 +1,7 @@
 package gregtech.crossmod.waila;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -8,6 +10,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
+
+import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
 
 import gregtech.common.hydrodam.ClientDamLevels;
 import gregtech.common.hydrodam.ClientDamStats;
@@ -51,7 +55,7 @@ public class DamWaterWailaDataProvider implements IWailaDataProvider {
             currentTip.add(
                 StatCollector.translateToLocalFormatted(
                     "GT5U.waila.hydrodam.level",
-                    String.format("%.2f", level.topY + level.topLayerFill)));
+                    formatNumber(level.topY + level.topLayerFill, new FormatOptions().setDecimalPlaces(2))));
         }
 
         ClientDamStats.request(

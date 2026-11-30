@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
+import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -335,10 +335,10 @@ public final class VolumeFill {
         if (block == GregTechAPI.sBlockDamWater) return false;
         if (block.isAir(world, x, y, z)) return true;
 
-        Material material = block.getMaterial();
-
-        if (material == Material.water) return true;
-        if (material.isLiquid()) return false;
+        // Only vanilla water: many modded fluids share its material, and would be overwritten.
+        if (block == Blocks.water || block == Blocks.flowing_water) return true;
+        if (block.getMaterial()
+            .isLiquid()) return false;
 
         return block.isReplaceable(world, x, y, z);
     }

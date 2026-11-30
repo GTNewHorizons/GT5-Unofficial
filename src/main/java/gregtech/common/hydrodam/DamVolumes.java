@@ -487,6 +487,8 @@ public final class DamVolumes extends WorldSavedData {
         WaterVolume kept = a.getId() < b.getId() ? a : b;
         WaterVolume absorbed = kept == a ? b : a;
 
+        queueSurfaceChecks(a.getTopY() < b.getTopY() ? a : b);
+
         absorbed.forEachCell((x, y, z) -> {
             kept.addCell(x, y, z);
             setVolumeMeta(x, y, z, kept.getId());
@@ -581,6 +583,17 @@ public final class DamVolumes extends WorldSavedData {
         }
 
         markDirty();
+    }
+
+    /// Queues neighbour checks on the volume's top layer. When a lower volume merges into a higher one, the air above
+    /// its old surface ends up below the merged level, and only these checks let the water flow into it.
+    ///
+    /// Assumption: the volume is not empty.
+    private void queueSurfaceChecks(WaterVolume volume) {
+        int topY = volume.getTopY();
+
+        volume.getLayer(topY)
+            .forEach((x, z) -> pendingNeighbourChecks.add(x, topY, z));
     }
 
     /// Gives each of the volume's leaks that no longer touch it to the piece it touches.
@@ -686,9 +699,11 @@ public final class DamVolumes extends WorldSavedData {
 
             boolean active = volume.isLeakActive(y);
 
-            if (active) activeLeaks++;
-
-            if (!world.blockExists(x, y, z)) continue;
+            // Leaks in unloaded chunks can't be checked, so they keep draining.
+            if (!world.blockExists(x, y, z)) {
+                if (active) activeLeaks++;
+                continue;
+            }
 
             if (!VolumeFill.canHoldWater(world, x, y, z) || !isNextToVolume(volume, x, y, z)) {
                 removeLeak(volume, x, y, z);
@@ -696,6 +711,7 @@ public final class DamVolumes extends WorldSavedData {
             }
 
             if (active) {
+                activeLeaks++;
                 showLeak(x, y, z);
             } else {
                 hideLeak(x, y, z);

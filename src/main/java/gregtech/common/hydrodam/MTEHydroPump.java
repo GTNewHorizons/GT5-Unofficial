@@ -87,24 +87,52 @@ public class MTEHydroPump extends MTEHydroDamMachine<MTEHydroPump> {
 
         if (efficiency <= 0) return NO_ENERGY;
 
-        double energy = getConsumableEnergy(getEnergyBudget());
-        long litres = Math.min(water, (long) Math.floor(energy * efficiency / EU_PER_LITRE));
+        long litres = Math.min(water, getAffordableLitres(getEnergyBudget(), efficiency));
 
         if (litres <= 0) return NO_ENERGY;
 
+        // The energy is drained before the water moves, so that machines sharing an energy hatch can't both spend the
+        // same EU. Whatever the dam doesn't take is refunded.
+        long reserved = getWholeEnergyToConsume(litres * EU_PER_LITRE / efficiency);
+
+        if (!drainEnergyInput(reserved)) return NO_ENERGY;
+
         double stored = pumpIntoDam(litres);
 
-        if (stored < 0) return BLOCKED;
-
         // The dam may store a fraction of a litre when it's nearly full. Round up so that water is never created.
-        long consumed = (long) Math.ceil(stored);
+        long consumed = stored < 0 ? 0 : (long) Math.ceil(stored);
+        double energy = consumed * EU_PER_LITRE / efficiency;
 
+        refundEnergy(reserved - getWholeEnergyToConsume(energy));
+
+        if (stored < 0) return BLOCKED;
         if (consumed == 0) return DAM_FULL;
 
         depleteInput(new FluidStack(FluidRegistry.WATER, (int) consumed));
-        startConsumingCycle(consumed, consumed * EU_PER_LITRE / efficiency);
+        startConsumingCycle(consumed, energy);
 
         return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    /// The most litres the budget pays for. Floating point rounding can make the naive count one litre too many, which
+    /// would overdraw the hatch.
+    private long getAffordableLitres(long budget, double efficiency) {
+        long litres = (long) Math.floor(getConsumableEnergy(budget) * efficiency / EU_PER_LITRE);
+
+        if (litres > 0 && getWholeEnergyToConsume(litres * EU_PER_LITRE / efficiency) > budget) litres--;
+
+        return litres;
+    }
+
+    /// Returns energy that was drained for water the dam didn't take.
+    ///
+    /// Assumption: the energy was drained from the energy hatch this tick, so it has room for it.
+    private void refundEnergy(long eu) {
+        if (eu <= 0) return;
+
+        mEnergyHatches.get(0)
+            .getBaseMetaTileEntity()
+            .increaseStoredEnergyUnits(eu, true);
     }
 
     /// The EU the energy hatch can supply this tick: its stored EU, capped by its voltage times its amperage.
