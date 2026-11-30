@@ -9,8 +9,8 @@ Can output {color_eu_usage:{var:max_output}}/cycle at maximum
 {color_danger:Voids all inputs each cycle, including invalid fluids and excess {EU} generated!}
 {hr}
 {color_eu_usage:Energy production =} {white:{green:{bold:{underline:A}}} * ({dark_aqua:Antimatter}^{gold:{bold:{underline:E}}})} {EU}/cycle
-{green:{bold:{underline:A}}}ntimatter energy base value = {color_eu_usage:{var:fuel_value}} {EU}/{L}
-{gold:{bold:{underline:E}}}nergy production boost:
+{green:{bold:{underline:A}}ntimatter energy base value} = {color_eu_usage:{var:fuel_value}} {EU}/{L}
+{gold:{bold:{underline:E}}nergy production boost:}
 1. {fluid:molten.copper} = {gold:1.00}
 2. {fluid:molten.superconductoruivbase} = {light_purple:1.02}
 3. {fluid:molten.superconductorumvbase} = {dark_purple:1.03}

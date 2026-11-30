@@ -1,11 +1,10 @@
-{color_speed:{var:speed}%} Speed
 {blue:No more than 7nm of error}
-{hr}
 {color_mode:Precise Mode}:
 - Unlocks precise component assembly
 - {color_name:Casing} Tier determines the maximum {color_name:Recipe} Tier
 {hr}
 {color_mode:Normal Mode}:
+- {color_speed:{var:speed}%} Speed
 - Supports standard assembler recipes
 - {color_name:Precise Casing} Tier determines the maximum {color_parallel:Parallels}
 {green:Imprecise} ({green:16}) | {blue:Mk-I} ({blue:32}) | {light_purple:Mk-II} ({light_purple:64}) | {gold:Mk-III} ({gold:128}) | {red:Mk-IV} ({red:256}) Parallels
