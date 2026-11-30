@@ -26,7 +26,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.ArrayUtils;
@@ -383,12 +382,9 @@ public class MTEExoticModule extends MTEBaseModule {
         List<FluidStack> plasmas = new ArrayList<>();
 
         for (FluidStack fluidStack : fluids) {
-            String[] fluidName = fluidStack.getUnlocalizedName()
-                .split("\\.");
             plasmas.add(
-                FluidRegistry.getFluidStack(
-                    "plasma." + fluidName[fluidName.length - 1],
-                    (int) (multiplier * fluidStack.amount)));
+                MaterialUtils
+                    .plasma(MaterialUtils.materialOfFluid(fluidStack.getFluid()), multiplier * fluidStack.amount));
         }
 
         return plasmas.toArray(new FluidStack[0]);

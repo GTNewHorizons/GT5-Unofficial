@@ -21,7 +21,6 @@ import com.gtnewhorizon.gtnhlib.api.OutlineShape;
 import com.ruling_0.materiallib.api.Material;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.ShapeBlock;
-import com.ruling_0.materiallib.api.StandardProperties;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
@@ -75,7 +74,7 @@ public class PipeShapeBlock extends ShapeBlock implements IBlockWithOutlineShape
         float thickness, String iconName, String... oreDicts) {
         super(new MaterialMachines(), "gregtech", name, oreDicts);
         this.prefixKey = prefixKey;
-        setProperty(StandardProperties.DISPLAY_NAME_FORMAT_KEY, prefixKey);
+        setLocalizationFormatKey(prefixKey);
         this.iconName = iconName;
         this.mteId = mteId;
         this.family = family;

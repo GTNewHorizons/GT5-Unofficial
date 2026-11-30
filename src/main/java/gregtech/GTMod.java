@@ -135,10 +135,10 @@ import gregtech.loaders.postload.ItemMaxStacksizeLoader;
 import gregtech.loaders.postload.MachineRecipeLoader;
 import gregtech.loaders.postload.MachineTooltipsLoader;
 import gregtech.loaders.postload.MissingMappingsHandler;
-import gregtech.loaders.postload.PosteaTransformers;
 import gregtech.loaders.postload.RecyclerBlacklistLoader;
 import gregtech.loaders.postload.ScannerHandlerLoader;
 import gregtech.loaders.postload.ScrapboxDropLoader;
+import gregtech.loaders.postload.postea.PosteaTransformers;
 import gregtech.loaders.postload.recipes.BECRecipes;
 import gregtech.loaders.preload.GTPreLoad;
 import gregtech.loaders.preload.LoaderCircuitBehaviors;
@@ -159,7 +159,7 @@ import ic2.api.recipe.RecipeOutput;
     dependencies = "required-after:IC2;" + "required-after:structurelib;"
         + "required-after:gtnhlib@[0.12.4,);"
         + "required-after:endlessids@[1.7.3,);"
-        + "required-after:postea@[1.2.7,);"
+        + "required-after:postea@[1.4.0,);"
         + "required-after:modularui@[1.1.12,);"
         + "required-after:appliedenergistics2;"
         + "required-after:materiallib;"
@@ -604,7 +604,7 @@ public class GTMod {
         GTPostLoad.changeWoodenVanillaTools();
 
         // Register postea transformers
-        new PosteaTransformers().run();
+        PosteaTransformers.register();
 
         /*
          * Until this point most crafting recipe additions, and removals, have been buffered. Go through, execute the

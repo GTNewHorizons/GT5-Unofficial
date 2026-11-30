@@ -162,9 +162,7 @@ public class Godforge implements Runnable {
 
     @Nullable
     private static FluidStack plasmaOfFluid(FluidStack fluid, int amount) {
-        String[] fluidName = fluid.getUnlocalizedName()
-            .split("\\.");
-        return FluidRegistry.getFluidStack("plasma." + fluidName[fluidName.length - 1], amount);
+        return MaterialUtils.plasma(MaterialUtils.materialOfFluid(fluid.getFluid()), amount);
     }
 
     @Override

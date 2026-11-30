@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -521,9 +522,7 @@ public class EyeOfHarmonyRecipe {
         for (FluidStackLong plasma : plasmas) {
             FluidStack plasmaFluid = plasma.getRegularFluidStack(plasma, 1);
             try {
-                String plasmaName = plasmaFluid.getFluid()
-                    .getUnlocalizedName();
-                total += plasmaEnergyMap.getOrDefault(plasmaName, 0L) * plasma.amount;
+                total += plasmaEnergyMap.getOrDefault(plasmaFluid.getFluid(), 0L) * plasma.amount;
             } catch (Exception e) {
                 TecTech.LOGGER.error(e);
             }
@@ -557,7 +556,7 @@ public class EyeOfHarmonyRecipe {
             Materials.Tin)
         .toList();
 
-    private static final HashMap<String, Long> plasmaEnergyMap = new HashMap<>() {
+    private static final HashMap<Fluid, Long> plasmaEnergyMap = new HashMap<>() {
 
         private static final long serialVersionUID = 7933945171103801933L;
 
@@ -565,8 +564,7 @@ public class EyeOfHarmonyRecipe {
             VALID_PLASMAS.forEach(
                 (material -> put(
                     MaterialUtils.plasma(material, 1)
-                        .getFluid()
-                        .getUnlocalizedName(),
+                        .getFluid(),
                     (long) (getPlasmaFuelValueInEUPerLiterFromFluid(MaterialUtils.plasma(material, 1))
                         * getMaxPlasmaTurbineEfficiency()))));
         }
