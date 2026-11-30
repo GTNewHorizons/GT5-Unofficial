@@ -15,7 +15,6 @@ import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.StringUtils;
 import gtPlusPlus.core.material.Material;
 import gtPlusPlus.core.util.minecraft.ItemUtils;
@@ -62,13 +61,15 @@ public class BaseItemMilledOre extends BaseOreComponent {
 
             ItemStack[] alternatives = oreInputs.toArray(new ItemStack[0]);
             GTValues.RA.stdBuilder()
-                .itemInputs(alternatives, millingBall_Soapstone, GTUtility.getIntegratedCircuit(11))
+                .itemInputs(alternatives, millingBall_Soapstone)
+                .circuit(11)
                 .itemOutputs(material.getMilled(48))
                 .duration(2 * MINUTES + 30 * SECONDS)
                 .eut(materialEU)
                 .addTo(millingRecipes);
             GTValues.RA.stdBuilder()
-                .itemInputs(alternatives, millingBall_Alumina, GTUtility.getIntegratedCircuit(10))
+                .itemInputs(alternatives, millingBall_Alumina)
+                .circuit(10)
                 .itemOutputs(material.getMilled(64))
                 .duration(2 * MINUTES)
                 .eut(materialEU)
