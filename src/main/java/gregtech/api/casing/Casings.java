@@ -888,9 +888,9 @@ public enum Casings implements ICasing {
     TeslaContainmentCasing
         (() -> ModBlocks.blockSpecialMultiCasings, 5, gtpp(1, 5)),
     StructuralSolarCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 6, gtpp(1, 6)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 6, gtpp(3, 9)),
     SaltContainmentCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 7, gtpp(1, 7)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 7, gtpp(0, 12)),
     ThermallyInsulatedCasing
         (() -> ModBlocks.blockSpecialMultiCasings, 8, gtpp(1, 8)),
     FlotationCellCasings

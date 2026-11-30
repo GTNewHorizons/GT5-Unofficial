@@ -374,7 +374,7 @@ public class CoverFluidStorageMonitor extends Cover {
                 .setSlot(0);
             GTUtility.sendChatTrans(
                 aPlayer,
-                "GT5U.chat.cover.fluid_storage_monitor.side",
+                "GT5U.chat.side",
                 new ChatComponentTranslation(GTUtility.getForgeDirectionNameKey(fluidLookupSide)));
             return;
         }
