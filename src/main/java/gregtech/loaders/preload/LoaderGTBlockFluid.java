@@ -2702,7 +2702,7 @@ public class LoaderGTBlockFluid implements Runnable {
             .set(OrePrefixes.gem, Materials.Mercury, GTModHandler.getModItem(Thaumcraft.ID, "ItemResource", 1L, 3));
         GTOreDictUnificator
             .set(OrePrefixes.gem, Materials.Amber, GTModHandler.getModItem(Thaumcraft.ID, "ItemResource", 1L, 6));
-        GTOreDictUnificator
+        if (Railcraft.isModLoaded()) GTOreDictUnificator
             .set(OrePrefixes.gem, Materials.Firestone, GTModHandler.getModItem(Railcraft.ID, "firestone.raw", 1L));
 
         GTOreDictUnificator

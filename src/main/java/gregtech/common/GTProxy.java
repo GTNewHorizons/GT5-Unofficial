@@ -474,25 +474,30 @@ public class GTProxy implements IFuelHandler {
         }
         GT_FML_LOGGER.debug("GTMod: Getting required Items of other Mods.");
 
-        ItemList.RC_ShuntingWire.set(GTModHandler.getModItem(Railcraft.ID, "machine.delta", 1L, 0));
-        ItemList.RC_ShuntingWireFrame.set(GTModHandler.getModItem(Railcraft.ID, "frame", 1L, 0));
-        ItemList.RC_Rail_Standard.set(GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 0));
-        ItemList.RC_Rail_Adv.set(GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 1));
-        ItemList.RC_Rail_Wooden.set(GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 2));
-        ItemList.RC_Rail_HS.set(GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 3));
-        ItemList.RC_Rail_Reinforced.set(GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 4));
-        ItemList.RC_Rail_Electric.set(GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 5));
-        ItemList.RC_Tie_Wood.set(GTModHandler.getModItem(Railcraft.ID, "part.tie", 1L, 0));
-        ItemList.RC_Tie_Stone.set(GTModHandler.getModItem(Railcraft.ID, "part.tie", 1L, 1));
-        ItemList.RC_Bed_Wood.set(GTModHandler.getModItem(Railcraft.ID, "part.railbed", 1L, 0));
-        ItemList.RC_Bed_Stone.set(GTModHandler.getModItem(Railcraft.ID, "part.railbed", 1L, 1));
-        ItemList.RC_Rebar.set(GTModHandler.getModItem(Railcraft.ID, "part.rebar", 1L));
+        // Used to reduce calling Railcraft.isModLoaded()
+        boolean railcraftLoaded = Railcraft.isModLoaded();
+
+        ItemList.RC_ShuntingWire.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "machine.delta", 1L, 0) : null);
+        ItemList.RC_ShuntingWireFrame.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "frame", 1L, 0) : null);
+        ItemList.RC_Rail_Standard.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 0) : null);
+        ItemList.RC_Rail_Adv.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 1) : null);
+        ItemList.RC_Rail_Wooden.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 2) : null);
+        ItemList.RC_Rail_HS.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 3) : null);
+        ItemList.RC_Rail_Reinforced.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 4) : null);
+        ItemList.RC_Rail_Electric.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.rail", 1L, 5) : null);
+        ItemList.RC_Tie_Wood.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.tie", 1L, 0) : null);
+        ItemList.RC_Tie_Stone.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.tie", 1L, 1) : null);
+        ItemList.RC_Bed_Wood.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.railbed", 1L, 0) : null);
+        ItemList.RC_Bed_Stone.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.railbed", 1L, 1) : null);
+        ItemList.RC_Rebar.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.rebar", 1L) : null);
+
         ItemList.TC_Thaumometer.set(GTModHandler.getModItem(Thaumcraft.ID, "ItemThaumometer", 1L, 0));
-        ItemList.Tool_Sword_Steel.set(GTModHandler.getModItem(Railcraft.ID, "tool.steel.sword", 1L));
-        ItemList.Tool_Pickaxe_Steel.set(GTModHandler.getModItem(Railcraft.ID, "tool.steel.pickaxe", 1L));
-        ItemList.Tool_Shovel_Steel.set(GTModHandler.getModItem(Railcraft.ID, "tool.steel.shovel", 1L));
-        ItemList.Tool_Axe_Steel.set(GTModHandler.getModItem(Railcraft.ID, "tool.steel.axe", 1L));
-        ItemList.Tool_Hoe_Steel.set(GTModHandler.getModItem(Railcraft.ID, "tool.steel.hoe", 1L));
+
+        ItemList.Tool_Sword_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.sword", 1L) : null);
+        ItemList.Tool_Pickaxe_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.pickaxe", 1L) : null);
+        ItemList.Tool_Shovel_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.shovel", 1L) : null);
+        ItemList.Tool_Axe_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.axe", 1L) : null);
+        ItemList.Tool_Hoe_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.hoe", 1L) : null);
 
         ItemList.TF_LiveRoot.set(GTModHandler.getModItem(TwilightForest.ID, "item.liveRoot", 1L, 0));
         ItemList.TF_Vial_FieryBlood.set(GTModHandler.getModItem(TwilightForest.ID, "item.fieryBlood", 1L));
@@ -622,12 +627,14 @@ public class GTProxy implements IFuelHandler {
         GTModHandler.sNonReplaceableItems.add(GTModHandler.getIC2Item("hazmatChestplate", 1L, 32767));
         GTModHandler.sNonReplaceableItems.add(GTModHandler.getIC2Item("hazmatLeggings", 1L, 32767));
         GTModHandler.sNonReplaceableItems.add(GTModHandler.getIC2Item("hazmatBoots", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "part.turbine.disk", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "part.turbine.blade", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "part.turbine.rotor", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "borehead.diamond", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "borehead.steel", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "borehead.iron", 1L, 32767));
+        if (railcraftLoaded) {
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "part.turbine.disk", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "part.turbine.blade", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "part.turbine.rotor", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "borehead.diamond", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "borehead.steel", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "borehead.iron", 1L, 32767));
+        }
         GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.plateNaga", 1L, 32767));
         GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.legsNaga", 1L, 32767));
         GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.arcticHelm", 1L, 32767));

@@ -29,10 +29,15 @@ public class LoaderGTOreDictionary implements Runnable {
     @Override
     public void run() {
         GT_FML_LOGGER.debug("GTMod: Register OreDict Entries of Non-GT-Items.");
+
+        // Used to reduce calling Railcraft.isModLoaded()
+        boolean railcraftLoaded = Railcraft.isModLoaded();
+
         GTOreDictUnificator.set(OrePrefixes.cell, Materials.Empty, ItemList.Cell_Empty.get(1L));
         GTOreDictUnificator.set(OrePrefixes.cell, Materials.Lava, ItemList.Cell_Lava.get(1L));
         GTOreDictUnificator.set(OrePrefixes.cell, Materials.Water, ItemList.Cell_Water.get(1L));
-        GTOreDictUnificator.set(
+
+        if (railcraftLoaded) GTOreDictUnificator.set(
             OrePrefixes.cell,
             Materials.Creosote,
             GTModHandler.getModItem(Railcraft.ID, "fluid.creosote.cell", 1L));
@@ -97,7 +102,7 @@ public class LoaderGTOreDictionary implements Runnable {
             GTOreDictUnificator.registerOre(OreDictNames.enderChest, new ItemStack(Blocks.ender_chest, 1));
         }
         GTOreDictUnificator.registerOre(OreDictNames.craftingAnvil, new ItemStack(Blocks.anvil, 1));
-        GTOreDictUnificator
+        if (railcraftLoaded) GTOreDictUnificator
             .registerOre(OreDictNames.craftingAnvil, GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 0));
 
         // We need to somehow blacklist the stack first, but .get() returns the unificated vanilla diamond instead
@@ -106,18 +111,20 @@ public class LoaderGTOreDictionary implements Runnable {
         GTOreDictUnificator.addToBlacklist(industrialDiamond);
         GTOreDictUnificator.registerOre(OreDictNames.craftingIndustrialDiamond, industrialDiamond);
 
-        GTOreDictUnificator
-            .registerOre(OrePrefixes.stone, Materials.Basalt, GTModHandler.getModItem(Railcraft.ID, "cube", 1L, 6));
-        GTOreDictUnificator
-            .registerOre(OrePrefixes.stone, Materials.Marble, GTModHandler.getModItem(Railcraft.ID, "cube", 1L, 7));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.stone,
-            Materials.Basalt,
-            GTModHandler.getModItem(Railcraft.ID, "brick.abyssal", 1L, 32767));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.stone,
-            Materials.Marble,
-            GTModHandler.getModItem(Railcraft.ID, "brick.quarried", 1L, 32767));
+        if (railcraftLoaded) {
+            GTOreDictUnificator
+                .registerOre(OrePrefixes.stone, Materials.Basalt, GTModHandler.getModItem(Railcraft.ID, "cube", 1L, 6));
+            GTOreDictUnificator
+                .registerOre(OrePrefixes.stone, Materials.Marble, GTModHandler.getModItem(Railcraft.ID, "cube", 1L, 7));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.stone,
+                Materials.Basalt,
+                GTModHandler.getModItem(Railcraft.ID, "brick.abyssal", 1L, 32767));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.stone,
+                Materials.Marble,
+                GTModHandler.getModItem(Railcraft.ID, "brick.quarried", 1L, 32767));
+        }
         GTOreDictUnificator
             .registerOre(OrePrefixes.stone, Materials.Obsidian, new ItemStack(Blocks.obsidian, 1, 32767));
         GTOreDictUnificator.registerOre(OrePrefixes.stone, Materials.Stone, new ItemStack(Blocks.stone, 1, 0));
