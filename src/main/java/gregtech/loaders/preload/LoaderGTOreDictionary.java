@@ -384,7 +384,7 @@ public class LoaderGTOreDictionary implements Runnable {
             Materials.Dragonstone,
             GTModHandler.getModItem(Botania.ID, "storage", 1L, 4));
 
-        GTOreDictUnificator.registerOre(
+        if (GalacticraftMars.isModLoaded()) GTOreDictUnificator.registerOre(
             OrePrefixes.ore,
             Materials.Desh,
             GTModHandler.getModItem(GalacticraftMars.ID, "item.null", 1L, 0));
