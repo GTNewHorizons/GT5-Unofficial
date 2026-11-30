@@ -151,6 +151,7 @@ public class FieldPollutionType implements PollutionType {
     }
 
     private final class Source {
+
         private static final double DECAY_PER_UPDATE = 0.0055;
         private static final double FLAT_DECAY = 10;
         private static final double MIN_SOURCE_STRENGTH = 0.01;

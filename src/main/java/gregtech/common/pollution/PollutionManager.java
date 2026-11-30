@@ -9,6 +9,7 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import gregtech.GTMod;
 import gregtech.api.pollution.PollutionType;
 import gregtech.api.pollution.PollutionTypes;
+import gregtech.api.pollution.effect.DimensionProfiles;
 
 public final class PollutionManager {
 
@@ -35,6 +36,10 @@ public final class PollutionManager {
     public void onWorldTick(TickEvent.WorldTickEvent event) {
         if (!GTMod.proxy.mPollution || event.phase != TickEvent.Phase.END || event.world.isRemote) return;
         for (PollutionType type : PollutionTypes.all()) type.onWorldTick(event.world);
+    }
+
+    public void onServerAboutToStart() {
+        DimensionProfiles.loadBaselines(PollutionConfig.dimensionBaselines);
     }
 
     public void onServerStopped() {

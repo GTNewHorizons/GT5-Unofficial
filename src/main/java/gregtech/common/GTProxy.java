@@ -835,6 +835,7 @@ public class GTProxy implements IFuelHandler {
         // spotless:off
         GT_FML_LOGGER.debug("GTMod: firing FMLServerAboutToStartEvent !");
         GTChunkAssociatedData.clearAll();
+        pollutionManager.onServerAboutToStart();
         PLAYERS_BY_UUID = new HashMap<>();
         UUID_BY_NAME = new HashMap<>();
         isFirstWorldTick = true;

@@ -54,6 +54,10 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.pollution.PollutionTypes;
+import gregtech.api.pollution.effect.EffectProfile;
+import gregtech.api.pollution.effect.MachineStats;
+import gregtech.api.pollution.effect.Response;
+import gregtech.api.pollution.effect.Sampler;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -77,8 +81,15 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
     /** Voltage tier above which the per-tier heat bonus starts */
     public static final int BASE_TIER_FOR_HEAT_INCREASE = VoltageIndex.MV;
 
-    private static final double EMITTED_HEAT_PER_COIL_KELVIN = 0.01;
+    private static final double EMITTED_HEAT_PER_SECOND = 21;
     private static final int EMITTED_HEAT_RADIUS = 16;
+    private static final EffectProfile EFFECT_PROFILE = EffectProfile.builder()
+        .stat(
+            PollutionTypes.HEAT,
+            Sampler.FROM_OTHERS,
+            MachineStats.ENERGY,
+            Response.points(0, 1, 10_000, 0.95, 20_000, 1, 32_000, 1.05))
+        .build();
 
     private int mHeatingCapacity = 0;
 
@@ -182,16 +193,17 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
 
     @Override
     protected void emitFieldPollution(World world, int x, int y, int z) {
-        PollutionTypes.HEAT.emit(world, x, y, z, getEmittedHeat(), EMITTED_HEAT_RADIUS);
-    }
-
-    private double getEmittedHeat() {
-        return mHeatingCapacity * EMITTED_HEAT_PER_COIL_KELVIN;
+        PollutionTypes.HEAT.emit(world, x, y, z, EMITTED_HEAT_PER_SECOND, EMITTED_HEAT_RADIUS);
     }
 
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.blastFurnaceRecipes;
+    }
+
+    @Override
+    public EffectProfile getEffectProfile() {
+        return EFFECT_PROFILE;
     }
 
     @Override

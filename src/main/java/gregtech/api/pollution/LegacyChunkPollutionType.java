@@ -43,12 +43,11 @@ public class LegacyChunkPollutionType implements PollutionType {
     }
 
     public int get(World world, int chunkX, int chunkZ) {
-        if (world.isRemote) return 0;
+        if (world.isRemote || !storage.exists(world, chunkX, chunkZ)) return 0;
         return storage.get(world, chunkX, chunkZ).amount;
     }
 
     public boolean has(World world, int chunkX, int chunkZ) {
-        if (world.isRemote || !storage.exists(world, chunkX, chunkZ)) return false;
         return get(world, chunkX, chunkZ) > 0;
     }
 

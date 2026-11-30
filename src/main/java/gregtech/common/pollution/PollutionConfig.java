@@ -16,6 +16,11 @@ public class PollutionConfig {
     @Config.RequiresMcRestart
     public static boolean pollution;
 
+    @Config.Comment("Pollution every point of a dimension starts from, as dimension:type=value, e.g. -31:air=500000.")
+    @Config.DefaultStringList({})
+    @Config.RequiresMcRestart
+    public static String[] dimensionBaselines;
+
     @Config.Comment("Controls the pollution released by an explosion.")
     @Config.DefaultInt(100_000)
     @Config.RequiresMcRestart

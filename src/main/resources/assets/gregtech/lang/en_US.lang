@@ -4820,6 +4820,7 @@ GT5U.multiblock.problems.efficiency.fmt=Problems: §c%s§r  Efficiency: §e%s
 GT5U.multiblock.scanner.pollution=Pollution reduced to: §a%s§r%%
 GT5U.multiblock.scanner.energy=Stored Energy: §a%s §rEU / §e%s §rEU
 GT5U.multiblock.scanner.Progress=Progress: §a%s §rs / §e%s §rs
+GT5U.multiblock.scanner.pollution_effect=Pollution effect: %s %s
 GT5U.multiblock.scanner.efficiency=Efficiency: §e%s§r%%
 GT5U.large_boiler.scanner.steam_output=Steam Output: §e%s§r %s/t
 GT5U.large_boiler.scanner.water_consumption=Water Consumption: §e%s§r %s/t
@@ -8490,9 +8491,11 @@ GT5U.tooltip.pollution.produces=Produces %d Pollution/Second
 GT5U.tooltip.pollution.produces.multiblock=A complete Multiblock produces %d Pollution/Second
 GT5U.tooltip.pollution.produces.firebox=Produces %d Pollution/Second per firebox
 GT5U.tooltip.pollution.produces.rocket.ignited=Produces %d Pollution/Second when ignited
+GT5U.tooltip.pollution.produces.rocket.flying=Produces %d Pollution/Second when flying
 GT5U.pollution.type.air=Air
 GT5U.pollution.type.heat=Heat
-GT5U.tooltip.pollution.produces.rocket.flying=Produces %d Pollution/Second when flying
+GT5U.pollution.stat.speed=Speed
+GT5U.pollution.stat.energy=EU/t
 
 # GT structure hints
 GT5U.tooltip.structure.data_access_hatch=Data Access Hatch

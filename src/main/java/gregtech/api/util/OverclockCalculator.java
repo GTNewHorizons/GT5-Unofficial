@@ -27,6 +27,8 @@ public class OverclockCalculator {
     protected double eutModifier = 1.00;
     /** Duration modifier that is applied at the start of calculating overclocks, like GT++ machines */
     protected double durationModifier = 1.00;
+    /** Energy modifier that is applied to the consumption after overclocks are calculated */
+    protected double consumptionModifier = 1.00;
 
     // Overclock parameters
     /** How much the energy would be multiplied by per overclock available */
@@ -185,6 +187,20 @@ public class OverclockCalculator {
         return this;
     }
 
+    @Nonnull
+    public OverclockCalculator setConsumptionModifier(double consumptionModifier) {
+        this.consumptionModifier = consumptionModifier;
+        return this;
+    }
+
+    public double getConsumptionModifier() {
+        return consumptionModifier;
+    }
+
+    public double getDurationModifier() {
+        return durationModifier;
+    }
+
     /** Sets the parallel that the multiblock uses */
     @Nonnull
     public OverclockCalculator setParallel(int aParallel) {
@@ -303,7 +319,8 @@ public class OverclockCalculator {
         if (!calculated) {
             throw new IllegalStateException("Tried to get consumption before calculating");
         }
-        return calculatedConsumption;
+        if (consumptionModifier == 1 || calculatedConsumption == Long.MAX_VALUE) return calculatedConsumption;
+        return (long) Math.ceil(calculatedConsumption * consumptionModifier);
     }
 
     /** @return The duration of the recipe after overclock has been calculated */

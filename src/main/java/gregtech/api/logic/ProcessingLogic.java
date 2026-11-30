@@ -18,6 +18,9 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.tileentity.IRecipeLockable;
 import gregtech.api.interfaces.tileentity.IVoidable;
 import gregtech.api.objects.GTDualInputPattern;
+import gregtech.api.pollution.effect.MachineStat;
+import gregtech.api.pollution.effect.Modifiers;
+import gregtech.api.pollution.effect.Stat;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -26,6 +29,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
+import it.unimi.dsi.fastutil.objects.Reference2DoubleMap;
 
 /**
  * Logic class to calculate result of recipe check from inputs, based on recipemap.
@@ -48,6 +52,7 @@ public class ProcessingLogic {
     protected Supplier<RecipeMap<?>> recipeMapSupplier;
     protected double euModifier = 1.0;
     protected double speedBoost = 1.0;
+    protected Modifiers pollutionModifiers = Modifiers.NONE;
     protected long availableVoltage;
     protected long availableAmperage;
     protected int maxTierSkips = 1;
@@ -224,6 +229,11 @@ public class ProcessingLogic {
 
     public ProcessingLogic setSpeedBonus(double speedModifier) {
         this.speedBoost = speedModifier;
+        return this;
+    }
+
+    public ProcessingLogic setPollutionModifiers(@Nonnull Modifiers modifiers) {
+        this.pollutionModifiers = modifiers;
         return this;
     }
 
@@ -465,6 +475,7 @@ public class ProcessingLogic {
 
         ParallelHelper helper = createParallelHelper(recipe);
         OverclockCalculator calculator = createOverclockCalculator(recipe);
+        applyPollutionModifiers(helper, calculator);
         helper.setCalculator(calculator);
         helper.build();
 
@@ -474,6 +485,14 @@ public class ProcessingLogic {
         }
 
         return CalculationResult.ofSuccess(applyRecipe(recipe, helper, calculator, result));
+    }
+
+    private void applyPollutionModifiers(ParallelHelper helper, OverclockCalculator calculator) {
+        if (pollutionModifiers.isNone()) return;
+        for (Reference2DoubleMap.Entry<Stat> entry : pollutionModifiers.asMap()
+            .reference2DoubleEntrySet()) {
+            if (entry.getKey() instanceof MachineStat stat) stat.apply(helper, calculator, entry.getDoubleValue());
+        }
     }
 
     /**

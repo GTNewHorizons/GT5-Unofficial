@@ -5,6 +5,7 @@ import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.encode;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.translatable;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.recipe.check.SingleRecipeCheck.getDisplayString;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
@@ -111,6 +112,10 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.pollution.effect.EffectProfile;
+import gregtech.api.pollution.effect.IPollutionAffected;
+import gregtech.api.pollution.effect.Modifiers;
+import gregtech.api.pollution.effect.Stat;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -169,6 +174,7 @@ import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTESteam
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -177,8 +183,8 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoTunnel;
 import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
 
-public abstract class MTEMultiBlockBase extends MetaTileEntity
-    implements IControllerWithOptionalFeatures, IAddGregtechLogo, IAddUIWidgets, IBindPlayerInventoryUI, IHatchWatcher {
+public abstract class MTEMultiBlockBase extends MetaTileEntity implements IControllerWithOptionalFeatures,
+    IAddGregtechLogo, IAddUIWidgets, IBindPlayerInventoryUI, IHatchWatcher, IPollutionAffected {
 
     public static boolean disableMaintenance;
     public boolean hasMaintenanceChecks = getDefaultHasMaintenanceChecks();
@@ -267,6 +273,9 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     protected long mLastWorkingTick = 0, mTotalRunTime = 0;
     private static final int CHECK_INTERVAL = 100; // How often should we check for a new recipe on an idle machine?
     private static final int FIELD_POLLUTION_INTERVAL_TICKS = TickTime.SECOND;
+    private static final int POLLUTION_MODIFIERS_REFRESH_TICKS = 5 * TickTime.SECOND;
+    private Modifiers pollutionModifiers = Modifiers.NONE;
+    private long pollutionModifiersValidUntil;
     private final int randomTickOffset = (int) (Math.random() * CHECK_INTERVAL + 1);
 
     /**
@@ -1177,7 +1186,28 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         logic.setVoidProtection(protectsExcessItem(), protectsExcessFluid());
         logic.setBatchSize(isBatchModeEnabled() ? getMaxBatchSize() : 1);
         logic.setRecipeLocking(this, isRecipeLockingEnabled());
+        logic.setPollutionModifiers(getPollutionModifiers());
         setProcessingLogicPower(logic);
+    }
+
+    @Override
+    public EffectProfile getEffectProfile() {
+        return EffectProfile.EMPTY;
+    }
+
+    @Override
+    public Modifiers getPollutionModifiers() {
+        EffectProfile profile = getEffectProfile();
+        if (profile.isEmpty() || !GTMod.proxy.mPollution) return Modifiers.NONE;
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || base.getWorld() == null) return Modifiers.NONE;
+        World world = base.getWorld();
+        long now = world.getTotalWorldTime();
+        if (now >= pollutionModifiersValidUntil) {
+            pollutionModifiers = profile.evaluate(world, base.getXCoord(), base.getYCoord(), base.getZCoord());
+            pollutionModifiersValidUntil = now + POLLUTION_MODIFIERS_REFRESH_TICKS;
+        }
+        return pollutionModifiers;
     }
 
     /**
@@ -2712,6 +2742,19 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         }
 
         // spotless:on
+
+        for (Reference2DoubleMap.Entry<Stat> entry : getPollutionModifiers().asMap()
+            .reference2DoubleEntrySet()) {
+            Stat stat = entry.getKey();
+            double multiplier = entry.getDoubleValue();
+            EnumChatFormatting color = stat.isBeneficial(multiplier) ? EnumChatFormatting.GREEN
+                : EnumChatFormatting.RED;
+            info.add(
+                encode(
+                    "GT5U.multiblock.scanner.pollution_effect",
+                    translatable(stat.getUnlocalizedName()),
+                    color + "x" + formatNumber(multiplier) + EnumChatFormatting.RESET));
+        }
 
         if (mProgresstime > 0) {
             info.add(

@@ -295,7 +295,8 @@ public final class GTMiscCommand extends GTBaseCommand {
     }
 
     private void changeAirPollution(ICommandSender sender, String[] args) {
-        if (args.length < 3) {
+        boolean isSet = args.length >= 3 && args[2].equals("set");
+        if (args.length < (isSet ? 4 : 3)) {
             sendChatToPlayer(sender, "Usage: gt pollution air <amount> | air set <amount>");
             return;
         }
@@ -304,7 +305,6 @@ public final class GTMiscCommand extends GTBaseCommand {
         int chunkX = pos.posX >> 4;
         int chunkZ = pos.posZ >> 4;
 
-        boolean isSet = args[2].equals("set") && args.length >= 4;
         if (isSet) {
             PollutionTypes.AIR.set(world, chunkX, chunkZ, parseInt(sender, args[3]));
         } else {
