@@ -5,9 +5,8 @@ import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -34,7 +33,8 @@ public class BaseItemMilledOre extends BaseOreComponent {
         ItemStack millingBall_Alumina = GregtechItemList.Milling_Ball_Alumina.get(0);
         ItemStack millingBall_Soapstone = GregtechItemList.Milling_Ball_Soapstone.get(0);
 
-        Map<Integer, List<ItemStack>> oreInputsByAmount = new LinkedHashMap<>();
+        List<ItemStack> regularOreInputs = new ArrayList<>();
+        List<ItemStack> richOreInputs = new ArrayList<>();
         for (OrePrefixes tPrefix : OrePrefixes.VALUES) {
             if ((tPrefix.getName()
                 .startsWith("ore")) && (tPrefix != OrePrefixes.orePoor)
@@ -52,13 +52,14 @@ public class BaseItemMilledOre extends BaseOreComponent {
                     tIsRich ? 8 : 16);
 
                 if (oreStack != null) {
-                    oreInputsByAmount.computeIfAbsent(oreStack.stackSize, amount -> new ArrayList<>())
-                        .add(oreStack);
+                    (tIsRich ? richOreInputs : regularOreInputs).add(oreStack);
                 }
             }
         }
 
-        for (List<ItemStack> oreInputs : oreInputsByAmount.values()) {
+        for (List<ItemStack> oreInputs : Arrays.asList(regularOreInputs, richOreInputs)) {
+            if (oreInputs.isEmpty()) continue;
+
             ItemStack[] alternatives = oreInputs.toArray(new ItemStack[0]);
             GTValues.RA.stdBuilder()
                 .itemInputs(alternatives, millingBall_Soapstone, GTUtility.getIntegratedCircuit(11))
