@@ -18,6 +18,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.hatch.AntimatterOutputHatchGui;
@@ -159,7 +160,7 @@ public class AntimatterOutputHatch extends MTEHatchOutput {
 
     @Override
     protected void setDataStickName(ItemStack dataStick) {
-        dataStick.setStackDisplayName("Antimatter Output Hatch Configuration");
+        DataStickDisplay.setName(dataStick, "antimatter_output_hatch");
     }
 
     @Override
