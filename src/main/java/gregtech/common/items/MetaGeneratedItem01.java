@@ -482,6 +482,7 @@ import gregtech.api.objects.ItemData;
 import gregtech.api.objects.MaterialStack;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTFoodStat;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
@@ -3004,10 +3005,10 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 new BehaviourDataOrb()));
 
         ItemList.Tool_DataStick.set(
-            addItemWithLocalizationKeys(
+            addItem(
                 Tool_DataStick.ID,
-                "gt.item.tool.data_stick.name",
-                "gt.item.tool.data_stick.tooltip",
+                DataStickDisplay::getName,
+                stack -> StatCollector.translateToLocal("gt.item.tool.data_stick.tooltip"),
                 SubTag.NO_UNIFICATION,
                 new BehaviourDataStick()));
 
