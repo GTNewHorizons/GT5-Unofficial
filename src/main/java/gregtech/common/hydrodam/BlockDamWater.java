@@ -19,9 +19,12 @@ import net.minecraftforge.fluids.IFluidBlock;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 
+import com.gtnewhorizons.angelica.api.shaders.ShaderPacks;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.enums.Mods;
 
 /// The water inside a dam. Its metadata is laid out by {@link DamWaterMeta}, and its contents are managed by
 /// {@link DamVolumes}. It never ticks or flows.
@@ -38,6 +41,10 @@ public class BlockDamWater extends Block implements IFluidBlock {
         setLightOpacity(DamWaterHeights.FULL_LIGHT_OPACITY);
         disableStats();
         GameRegistry.registerBlock(this, getUnlocalizedName());
+
+        if (Mods.Angelica.isModLoaded()) {
+            ShaderPacks.registerBlockAlias(this, Blocks.water);
+        }
     }
 
     @Override
