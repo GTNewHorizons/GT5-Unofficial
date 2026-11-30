@@ -1,7 +1,6 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -17,12 +16,6 @@ import static gregtech.api.util.GTStructureUtility.ofHatchAdder;
 import java.util.ArrayList;
 import java.util.List;
 
-import gregtech.api.enums.Textures;
-import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
-import gregtech.common.items.IDMetaTool01;
-import gregtech.common.items.MetaGeneratedTool01;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -41,11 +34,15 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.casing.Casings;
+import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IOutputHatch;
+import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -55,11 +52,14 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.ParallelHelper;
+import gregtech.common.items.IDMetaTool01;
+import gregtech.common.items.MetaGeneratedTool01;
 import gtPlusPlus.core.util.math.MathUtils;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTower> implements ISurvivalConstructable, ICasingTextureProvider {
+public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTower>
+    implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final int TOWER_HEIGHT = 8;
     protected static final String STRUCTURE_PIECE_BASE = "base";
@@ -83,8 +83,7 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
                     .disallowOnly(ForgeDirection.UP)
                     .casingIndex(Casings.SpargeTowerExteriorCasing.textureId)
                     .hint(1)
-                    .buildAndChain(
-                        onElementPass(t ->  ++t.casingAmount, Casings.SpargeTowerExteriorCasing.asElement())))
+                    .buildAndChain(onElementPass(t -> ++t.casingAmount, Casings.SpargeTowerExteriorCasing.asElement())))
             .addElement(
                 'l',
                 ofChain(
@@ -93,18 +92,30 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
                         .casingIndex(Casings.SpargeTowerExteriorCasing.textureId)
                         .hint(2)
                         .build(),
-                    ofHatchAdder(MTESpargeTower::addEnergyInputToMachineList, Casings.SpargeTowerExteriorCasing.textureId, 2),
-                    ofHatchAdder(MTESpargeTower::addMaintenanceToMachineList, Casings.SpargeTowerExteriorCasing.textureId, 2),
-                    onElementPass(t ->  ++t.casingAmount, Casings.SpargeTowerExteriorCasing.asElement())))
+                    ofHatchAdder(
+                        MTESpargeTower::addEnergyInputToMachineList,
+                        Casings.SpargeTowerExteriorCasing.textureId,
+                        2),
+                    ofHatchAdder(
+                        MTESpargeTower::addMaintenanceToMachineList,
+                        Casings.SpargeTowerExteriorCasing.textureId,
+                        2),
+                    onElementPass(t -> ++t.casingAmount, Casings.SpargeTowerExteriorCasing.asElement())))
             .addElement(
                 'c',
                 ofChain(
                     onElementPass(
                         t -> t.onTopLayerFound(false),
-                        ofHatchAdder(MTESpargeTower::addOutputToMachineList, Casings.SpargeTowerExteriorCasing.textureId, 3)),
+                        ofHatchAdder(
+                            MTESpargeTower::addOutputToMachineList,
+                            Casings.SpargeTowerExteriorCasing.textureId,
+                            3)),
                     onElementPass(
                         t -> t.onTopLayerFound(false),
-                        ofHatchAdder(MTESpargeTower::addMaintenanceToMachineList, Casings.SpargeTowerExteriorCasing.textureId, 3)),
+                        ofHatchAdder(
+                            MTESpargeTower::addMaintenanceToMachineList,
+                            Casings.SpargeTowerExteriorCasing.textureId,
+                            3)),
                     onElementPass(t -> t.onTopLayerFound(true), Casings.SpargeTowerExteriorCasing.asElement()),
                     isAir()))
             .build();
@@ -146,7 +157,8 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
     }
 
     @Override
-    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing, int colorIndex, boolean active, boolean redstoneLevel) {
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
+        int colorIndex, boolean active, boolean redstoneLevel) {
         return Textures.BlockIcons.createTextureWithCasing(
             this,
             side,
@@ -155,8 +167,7 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
             TexturesGtBlock.oMCASpargeTower,
             TexturesGtBlock.oMCASpargeTowerGlow,
             TexturesGtBlock.oMCASpargeTowerActive,
-            TexturesGtBlock.oMCASpargeTowerActiveGlow
-        );
+            TexturesGtBlock.oMCASpargeTowerActiveGlow);
     }
 
     @Override
@@ -215,12 +226,12 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
         if (outputHatchesByLayer.size() < height || height <= 0) {
             return 0;
         }
-        return outputHatchesByLayer.get(height - 1).size();
+        return outputHatchesByLayer.get(height - 1)
+            .size();
     }
 
     protected boolean addLayerOutputHatch(IGregTechTileEntity igte, int baseCasingIndex) {
-        if (igte == null || igte.isDead()
-            || !(igte.getMetaTileEntity() instanceof MTEHatchOutput hatch)) {
+        if (igte == null || igte.isDead() || !(igte.getMetaTileEntity() instanceof MTEHatchOutput hatch)) {
             return false;
         }
         while (outputHatchesByLayer.size() < height) {
@@ -228,7 +239,8 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
         }
         hatch.updateTexture(baseCasingIndex);
         addIfSmartInput(hatch);
-        return outputHatchesByLayer.get(height - 1).add(hatch);
+        return outputHatchesByLayer.get(height - 1)
+            .add(hatch);
     }
 
     @Override
