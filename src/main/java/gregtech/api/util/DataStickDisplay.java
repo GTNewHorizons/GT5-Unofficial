@@ -5,8 +5,11 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.common.util.Constants.NBT;
 
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
+
+import cpw.mods.fml.common.registry.LanguageRegistry;
 
 public final class DataStickDisplay {
 
@@ -67,21 +70,15 @@ public final class DataStickDisplay {
             return StatCollector.translateToLocalFormatted(PREFIX + key, tag.getString("key"));
         }
         if ("machine_config".equals(key)) {
-            String machine = switch (tag.getString("type")) {
-                case "nanite-detector" -> "nanite-detector";
-                case "bec-ionode-controller" -> "io-node-controller";
-                case "condensate-detector" -> "condensate-detector";
-                default -> throw new IllegalStateException("Unknown machine configuration");
-            };
             return StatCollector.translateToLocalFormatted(
                 PREFIX + key,
-                StatCollector.translateToLocal("gt.blockmachines.hatch." + machine + ".name"));
+                StatCollector.translateToLocal(getLegacyHatchKey(tag.getString("type"))));
         }
         return StatCollector.translateToLocal(PREFIX + key);
     }
 
     private static String getLegacyNameKey(NBTTagCompound tag, String customName) {
-        if (tag == null || tag.hasKey(NAME_KEY, 8) || customName == null) return null;
+        if (tag == null || tag.hasKey(NAME_KEY, NBT.TAG_STRING) || customName == null) return null;
         if (customName.equals(getLegacyLinkName(tag))) {
             return switch (tag.getString("type")) {
                 case "CraftingInputBuffer" -> "crafting_link";
@@ -102,7 +99,12 @@ public final class DataStickDisplay {
             case "condensate-detector" -> "Bose-Einstein Condensate Detector Hatch";
             default -> null;
         };
-        if (machine != null && customName.equals(EnumChatFormatting.RESET + machine + " Config")) {
+        if (machine != null && matchesLegacyTranslation(
+            customName,
+            getLegacyHatchKey(type),
+            machine,
+            EnumChatFormatting.RESET.toString(),
+            " Config")) {
             return "machine_config";
         }
         return switch (type) {
@@ -119,10 +121,30 @@ public final class DataStickDisplay {
             case "stockingBus" -> customName.equals("Stocking Input Bus Configuration") ? "stocking_bus" : null;
             case "exofoundry" -> customName.equals("Exo-Foundry Data") ? "exo_foundry" : null;
             case "nacSplitter" -> customName.equals("Splitter Rule Data") ? "splitter" : null;
-            case "droneDownLink" -> customName.equals("Set connection key: " + tag.getString("key")) ? "drone_key"
-                : null;
+            case "droneDownLink" -> matchesLegacyTranslation(
+                customName,
+                "GT5U.gui.text.drone_key",
+                "Set connection key",
+                "",
+                ": " + tag.getString("key")) ? "drone_key" : null;
             default -> null;
         };
+    }
+
+    private static String getLegacyHatchKey(String type) {
+        String hatch = "bec-ionode-controller".equals(type) ? "io-node-controller" : type;
+        return "gt.blockmachines.hatch." + hatch + ".name";
+    }
+
+    private static boolean matchesLegacyTranslation(String name, String key, String english, String prefix,
+        String suffix) {
+        if (name.equals(prefix + english + suffix)) return true;
+        if (StatCollector.canTranslate(key) && name.equals(prefix + StatCollector.translateToLocal(key) + suffix)) {
+            return true;
+        }
+        String russian = LanguageRegistry.instance()
+            .getStringLocalization(key, "ru_RU");
+        return !russian.isEmpty() && name.equals(prefix + russian + suffix);
     }
 
     public static String getName(ItemStack stack) {
@@ -130,11 +152,13 @@ public final class DataStickDisplay {
             NBTTagCompound tag = stack.getTagCompound();
             String key = PREFIX + tag.getString(NAME_KEY);
             if (StatCollector.canTranslate(key)) {
-                NBTTagList arguments = tag.getTagList(NAME_ARGS, 10);
+                NBTTagList arguments = tag.getTagList(NAME_ARGS, NBT.TAG_COMPOUND);
                 Object[] args = new Object[arguments.tagCount()];
                 for (int i = 0; i < args.length; i++) {
                     NBTTagCompound argument = arguments.getCompoundTagAt(i);
-                    ItemStack item = ItemStack.loadItemStackFromNBT(argument.getCompoundTag("item"));
+                    ItemStack item = argument.hasKey("item", NBT.TAG_COMPOUND)
+                        ? ItemStack.loadItemStackFromNBT(argument.getCompoundTag("item"))
+                        : null;
                     args[i] = item == null ? argument.getString("text") : item.getDisplayName();
                 }
                 return StatCollector.translateToLocalFormatted(key, args);
@@ -144,18 +168,20 @@ public final class DataStickDisplay {
     }
 
     static void copyName(NBTTagCompound from, NBTTagCompound to) {
-        if (from == null || !from.hasKey(NAME_KEY, 8)) return;
+        if (from == null || !from.hasKey(NAME_KEY, NBT.TAG_STRING)) return;
         to.setString(NAME_KEY, from.getString(NAME_KEY));
-        if (from.hasKey(NAME_ARGS, 9)) {
+        if (from.hasKey(NAME_ARGS, NBT.TAG_LIST)) {
             to.setTag(
                 NAME_ARGS,
-                from.getTagList(NAME_ARGS, 10)
+                from.getTagList(NAME_ARGS, NBT.TAG_COMPOUND)
                     .copy());
         }
     }
 
     private static String getLegacyLinkName(NBTTagCompound tag) {
-        if (tag == null || !tag.hasKey("x", 3) || !tag.hasKey("y", 3) || !tag.hasKey("z", 3)) return null;
+        if (tag == null || !tag.hasKey("x", NBT.TAG_INT)
+            || !tag.hasKey("y", NBT.TAG_INT)
+            || !tag.hasKey("z", NBT.TAG_INT)) return null;
         String machine = switch (tag.getString("type")) {
             case "CraftingInputBuffer" -> "Crafting Input Buffer";
             case "PCBFactory" -> "PCB Factory";

@@ -5,7 +5,9 @@ import java.util.Locale;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.common.util.Constants.NBT;
 
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
@@ -25,8 +27,9 @@ public class BehaviourDataStick extends BehaviourNone {
                     "gt.item.tool.data_stick.construction_data",
                     recipeOutput.getDisplayName()));
         } else if (GTUtility.isStringValid(tString)) {
-            if (aStack.hasTagCompound() && aStack.getTagCompound()
-                .hasKey("prospection_tier", 1)) {
+            NBTTagCompound tag = aStack.getTagCompound();
+            if (tag != null
+                && (tag.hasKey("prospection_tier", NBT.TAG_BYTE) || tag.hasKey("prospection", NBT.TAG_STRING))) {
                 if (GTUtility.ItemNBT.getRawProspectionDataName()
                     .equals(tString)) {
                     tString = StatCollector.translateToLocal("gt.item.tool.data_stick.prospection_raw");
