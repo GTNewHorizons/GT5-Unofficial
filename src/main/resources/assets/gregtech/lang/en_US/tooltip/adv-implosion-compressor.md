@@ -1,2 +1,2 @@
 Factory Grade Advanced Implosion Compressor
-{color_parallel:1 + (Tier/2)} Parallels per {color_tier:Voltage} Tier
+{color_parallel:1 + (Voltage Tier/2)} Parallels
