@@ -37,7 +37,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -125,6 +124,7 @@ import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.modularui2.ProxiedMteGui.ProxiedMteGuiData;
 import gregtech.api.objects.GTDualInputPattern;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTWaila;
@@ -1380,11 +1380,9 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
         tag.setInteger("y", aBaseMetaTileEntity.getYCoord());
         tag.setInteger("z", aBaseMetaTileEntity.getZCoord());
 
-        dataStick.stackTagCompound = tag;
-        dataStick.setStackDisplayName(
-            "Crafting Input Buffer Link Data Stick (" + aBaseMetaTileEntity
-                .getXCoord() + ", " + aBaseMetaTileEntity.getYCoord() + ", " + aBaseMetaTileEntity.getZCoord() + ")");
-        aPlayer.addChatMessage(new ChatComponentText("Saved Link Data to Data Stick"));
+        DataStickDisplay
+            .write(dataStick, tag, "crafting_link", tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
+        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.saved"));
     }
 
     @Override
