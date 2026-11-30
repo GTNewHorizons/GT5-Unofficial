@@ -91,6 +91,7 @@ import gregtech.api.net.cape.GTPacketSetCape;
 import gregtech.api.render.RenderOverlay;
 import gregtech.api.util.ColorsMetadataSection;
 import gregtech.api.util.ColorsMetadataSectionSerializer;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTClientPreference;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTMusicSystem;
@@ -462,6 +463,18 @@ public class GTClient extends GTProxy {
 
     @SubscribeEvent
     public void onItemTooltip(ItemTooltipEvent event) {
+        if (!event.toolTip.isEmpty() && ItemList.Tool_DataStick.isStackEqual(event.itemStack, false, true)) {
+            String customName = GTUtility.getStackCustomName(event.itemStack);
+            String translated = DataStickDisplay.getLocalizedLegacyName(event.itemStack, customName);
+            if (translated != null) {
+                String title = event.toolTip.get(0);
+                int start = title.indexOf(customName);
+                if (start >= 0) {
+                    event.toolTip
+                        .set(0, title.substring(0, start) + translated + title.substring(start + customName.length()));
+                }
+            }
+        }
         if (HazardProtection.providesFullHazmatProtection(event.itemStack)) {
             addHazmatTooltip(event, HazardProtectionTooltip.FULL_PROTECTION_TRANSLATION_KEY);
             return;
