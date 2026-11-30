@@ -1,5 +1,6 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing;
 
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -77,9 +78,9 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
     private int casingAmount;
     // spotless:off
     private static final String[][] structure = {
-        { "DDD", "CCC", "CCC", "CCC", "CCC", "CCC", "CCC" },
-        { "D~D", "CGC", "CGC", "CGC", "CGC", "CGC", "CCC" },
-        { "DDD", "CCC", "CCC", "CCC", "CCC", "CCC", "CCC" }, };
+        { "---", "DDD", "CCC", "CCC", "CCC", "CCC", "CCC", "CCC" },
+        { "---", "D~D", "CGC", "CGC", "CGC", "CGC", "CGC", "CCC" },
+        { "---", "DDD", "CCC", "CCC", "CCC", "CCC", "CCC", "CCC" }, };
     // spotless:on
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static IStructureDefinition<MTEIsaMill> STRUCTURE_DEFINITION = null;
@@ -120,7 +121,7 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
             .addMarkdown(new ResourceLocation("gregtech", "isamill"))
             .addPerfectOCInfo()
             .addPollutionAmount(getPollutionPerSecond(null))
-            .beginStructureBlock(3, 3, 7, false)
+            .beginStructureBlock(3, 3, 8, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
             .addCasing("40-43", Casings.IsaMillExteriorCasing.getLocalizedName(), false)
             .addCasing("8", Casings.IsaMillPiping.getLocalizedName(), false)
@@ -136,6 +137,7 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
             .addMufflerHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addAir(StatCollector.translateToLocal("gt.mbtt.structure.area_3x3_in_front_of_controller"))
             .toolTipFinisher();
         return tt;
     }
@@ -183,13 +185,13 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 1, 0);
+        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 1, 1);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 1, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 1, 1, elementBudget, env, false, true);
     }
 
     @Override
@@ -198,10 +200,32 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         millingBallBuses.clear();
     }
 
+    public void updateFrontBlockPosCache(IGregTechTileEntity igte) {
+        if (frontBlockPosCache.isEmpty()) {
+            ForgeDirection side = igte.getBackFacing();
+            int tileX = igte.getXCoord();
+            int tileY = igte.getYCoord();
+            int tileZ = igte.getZCoord();
+            boolean xFacing = side.offsetX != 0;
+            boolean zFacing = side.offsetZ != 0;
+
+            // Check Casings
+            int depthOffset = (side == ForgeDirection.NORTH || side == ForgeDirection.WEST) ? 1 : -1;
+            for (int horizontalOffset = -1; horizontalOffset < 2; horizontalOffset++) {
+                for (int verticalOffset = -1; verticalOffset < 2; verticalOffset++) {
+                    int X = !xFacing ? (tileX + horizontalOffset) : (tileX + depthOffset);
+                    int Y = tileY + verticalOffset;
+                    int Z = !zFacing ? (tileZ + horizontalOffset) : (tileZ + depthOffset);
+                    frontBlockPosCache.add(new BlockPos(X, Y, Z, igte.getWorld()));
+                }
+            }
+        }
+    }
+
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
-        if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 1, 0, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 1, 1, errors)) return;
         if (millingBallBuses.size() != 1) {
             errors.add(
                 StructureErrors.hatchCount(
@@ -216,6 +240,7 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         checkHasMufflerHatch(errors);
         checkHasInputBus(errors);
         checkHasOutputBus(errors);
+        updateFrontBlockPosCache(aBaseMetaTileEntity);
     }
 
     @Override
@@ -296,30 +321,6 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
     }
 
     public void checkForEntities(IGregTechTileEntity igte, long time) {
-
-        if (time % 100 == 0) {
-            frontBlockPosCache.clear();
-        }
-        if (frontBlockPosCache.isEmpty()) {
-            ForgeDirection side = igte.getBackFacing();
-            int tileX = igte.getXCoord();
-            int tileY = igte.getYCoord();
-            int tileZ = igte.getZCoord();
-            boolean xFacing = side.offsetX != 0;
-            boolean zFacing = side.offsetZ != 0;
-
-            // Check Casings
-            int depthOffset = (side == ForgeDirection.NORTH || side == ForgeDirection.WEST) ? 1 : -1;
-            for (int horizontalOffset = -1; horizontalOffset < 2; horizontalOffset++) {
-                for (int verticalOffset = -1; verticalOffset < 2; verticalOffset++) {
-                    int X = !xFacing ? (tileX + horizontalOffset) : (tileX + depthOffset);
-                    int Y = tileY + verticalOffset;
-                    int Z = !zFacing ? (tileZ + horizontalOffset) : (tileZ + depthOffset);
-                    frontBlockPosCache.add(new BlockPos(X, Y, Z, igte.getWorld()));
-                }
-            }
-        }
-
         final ArrayList<EntityLivingBase> entities = getEntities(frontBlockPosCache, igte.getWorld());
         final boolean generateParticles = igte.isClientSide() && igte.isActive();
 
