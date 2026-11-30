@@ -95,7 +95,6 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
 
     private static final int CYCLE_TICKS = 20;
     private static final int TICKS_PER_SECOND = 20;
-    private static final int CYCLE_SECONDS = CYCLE_TICKS / TICKS_PER_SECOND;
     private static final int HATCH_COUNT = 16;
 
     private static final int DECAY_PERCENT = 1;
@@ -229,7 +228,6 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
                     .put("passive_exponent", PASSIVE_BASE_EXP)
                     .put("active_exponent", ACTIVE_BASE_EXP)
                     .put("decay_percent", DECAY_PERCENT)
-                    .put("cycle_seconds", CYCLE_SECONDS)
                     .put("hatch_count", HATCH_COUNT)
                     .put("excess_loss_percent", EXCESS_LOSS_PERCENT)
                     .put("failure_void_percent", FAILURE_VOID_PERCENT)
