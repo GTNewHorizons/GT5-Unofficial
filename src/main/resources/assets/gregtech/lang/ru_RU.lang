@@ -5204,6 +5204,12 @@ gt.shape_extruder.turbine_blade.name=Форма для экструдера (Л�
 gt.shape_extruder.turbine_blade.tooltip=Форма для производства лопастей турбин
 gt.shape_extruder.drill.name=Форма для экструдера (Головка бура)
 gt.shape_extruder.drill.tooltip=Форма для производства головок бура
+gt.shape_extruder.boat.name=Форма для экструдера (Лодка)
+gt.shape_extruder.boat.tooltip=Форма для производства лодок
+gt.shape_extruder.pellet.name=Форма для экструдера (Гранула)
+gt.shape_extruder.pellet.tooltip=Форма для производства гранул
+gt.shape_extruder.shaft.name=Форма для экструдера (Вал)
+gt.shape_extruder.shaft.tooltip=Форма для производства валов
 
 ### Shape Slicer
 gt.item.shape_slicer.flat.name=Режущие лезвия (Полосы)

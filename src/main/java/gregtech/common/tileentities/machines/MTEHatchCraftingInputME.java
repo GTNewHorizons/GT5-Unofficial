@@ -1188,23 +1188,21 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
             StatCollector.translateToLocal(
                 "GT5U.infodata.hatch.crafting_input_me.show_pattern."
                     + (tag.getBoolean("showPattern") ? "enable" : "disabled")));
-        Map<String, Long> amountsByName = new HashMap<>();
         NBTTagList inventory = tag.getTagList("craftingInventory", Constants.NBT.TAG_COMPOUND);
         for (int i = 0; i < inventory.tagCount(); i++) {
             NBTTagCompound stackTag = inventory.getCompoundTagAt(i);
             if (stackTag.hasKey("FluidName", Constants.NBT.TAG_STRING)) {
                 FluidStack fluid = FluidStack.loadFluidStackFromNBT(stackTag);
                 if (fluid != null) {
-                    amountsByName.merge(fluid.getLocalizedName(), stackTag.getLong("amount"), GTUtility::addSafe);
+                    currenttip.add(GTWaila.getStackListLine(fluid.getLocalizedName(), stackTag.getLong("amount")));
                 }
             } else {
                 ItemStack stack = ItemStack.loadItemStackFromNBT(stackTag);
                 if (stack != null) {
-                    amountsByName.merge(stack.getDisplayName(), stackTag.getLong("amount"), GTUtility::addSafe);
+                    currenttip.add(GTWaila.getStackListLine(stack.getDisplayName(), stackTag.getLong("amount")));
                 }
             }
         }
-        amountsByName.forEach((name, amount) -> currenttip.add(GTWaila.getStackListLine(name, amount)));
         super.getWailaBody(itemStack, currenttip, accessor, config);
     }
 
@@ -1266,6 +1264,7 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
                 }
             }
             for (FluidStack fluid : i.fluidInventory) {
+                if (fluid == null) continue;
                 long amount = GTUtility.getFluidAmount(fluid);
                 if (amount > 0) {
                     fluidAmounts.merge(
