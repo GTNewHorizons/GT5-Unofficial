@@ -148,8 +148,7 @@ public final class GTGuiThemes {
                     String.format(GTTextureIds.OVERLAY_SLOT_BLOCK_STEAM, variant))
                 .themedOverlayFluidSlot(
                     GTWidgetThemes.OVERLAY_FLUID_SLOT_IN.getFullName(),
-                    variant == TieredVariant.PRIMITIVE
-                        ? GTTextureIds.OVERLAY_SLOT_IN_STANDARD
+                    variant == TieredVariant.PRIMITIVE ? GTTextureIds.OVERLAY_SLOT_IN_STANDARD
                         : String.format(GTTextureIds.OVERLAY_SLOT_IN_STEAM, variant))
                 .progressbar(
                     GTWidgetThemes.PROGRESSBAR_BOILER_HEAT.getFullName(),
