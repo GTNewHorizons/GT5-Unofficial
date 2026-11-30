@@ -415,7 +415,7 @@ public class MTEPurificationPlant extends MTEExtendedPowerMultiBlockBase<MTEPuri
 
         DataStickDisplay
             .write(dataStick, tag, "purification_link", tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
-        aPlayer.addChatMessage(new ChatComponentText("Saved Link Data to Data Stick"));
+        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.saved"));
     }
 
     @Override
