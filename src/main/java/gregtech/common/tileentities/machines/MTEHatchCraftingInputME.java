@@ -1382,7 +1382,7 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
 
         DataStickDisplay
             .write(dataStick, tag, "crafting_link", tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
-        aPlayer.addChatMessage(new ChatComponentText("Saved Link Data to Data Stick"));
+        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.saved"));
     }
 
     @Override
