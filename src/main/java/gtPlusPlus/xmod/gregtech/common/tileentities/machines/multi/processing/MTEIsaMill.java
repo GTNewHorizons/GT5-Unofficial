@@ -209,15 +209,15 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         int tileZ = igte.getZCoord();
 
         // Check Casings
-        int[] in = new int[3];
+        int[] in = { -1, -1, -1 };
         int[] out = new int[3];
         for (int horizontalOffset = -1; horizontalOffset < 2; horizontalOffset++) {
             for (int verticalOffset = -1; verticalOffset < 2; verticalOffset++) {
                 in[0] = horizontalOffset;
                 in[1] = verticalOffset;
-                in[2] = -1;
 
-                this.getExtendedFacing().getWorldOffset(in, out);
+                this.getExtendedFacing()
+                    .getWorldOffset(in, out);
 
                 frontBlockPosCache.add(new BlockPos(tileX + out[0], tileY + out[1], tileZ + out[2], igte.getWorld()));
             }
