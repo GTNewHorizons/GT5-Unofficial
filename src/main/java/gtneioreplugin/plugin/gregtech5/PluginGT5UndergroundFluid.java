@@ -88,7 +88,7 @@ public class PluginGT5UndergroundFluid extends PluginBase {
         drawTitle(recipe.title);
 
         int xChance = 85;
-        int xAmount = 140;
+        int xAmount = 134;
         int yHeader = HEADER_Y_POS + recipe.titleHeight;
 
         GuiDraw.drawStringC(
@@ -118,8 +118,13 @@ public class PluginGT5UndergroundFluid extends PluginBase {
                 y,
                 LINE_VALUE_COLOR,
                 false);
+            // Same unit as the prospecting map: litres per operation of a drilling rig at its minimum voltage tier,
+            // which is half of the configured amount
             GuiDraw.drawStringC(
-                I18n.format("gtnop.gui.nei.fluidAmount.value", recipe.minAmounts.get(i), recipe.maxAmounts.get(i)),
+                I18n.format(
+                    "gtnop.gui.nei.fluidAmountPerOperation.value",
+                    recipe.minAmounts.get(i) / 2,
+                    recipe.maxAmounts.get(i) / 2),
                 xAmount,
                 y,
                 LINE_VALUE_COLOR,
