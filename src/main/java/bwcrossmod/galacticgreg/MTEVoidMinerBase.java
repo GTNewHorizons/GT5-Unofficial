@@ -68,6 +68,7 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
@@ -376,8 +377,7 @@ public abstract class MTEVoidMinerBase<T extends MTEVoidMinerBase<T>> extends MT
             super.onLeftclick(baseMetaTileEntity, player);
             return;
         }
-        dataStick.stackTagCompound = getCopiedData(player);
-        dataStick.setStackDisplayName("Void Miner Filter Data");
+        DataStickDisplay.write(dataStick, getCopiedData(player), "void_miner");
         player.addChatMessage(new ChatComponentTranslation("GT5U.gui.text.data_stick.saved"));
     }
 
