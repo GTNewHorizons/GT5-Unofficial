@@ -96,10 +96,7 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
     private static final int OFFSET_Y = 6;
     private static final int OFFSET_Z = 1;
 
-    /**
-     * Mode N is {@link ProcessingMode} constant N. In each mode, the factory runs the recipes of several machines in a
-     * chain, so each mode's recipe map is null.
-     */
+    /** Mode N is {@link ProcessingMode} constant N. */
     private static final List<MachineMode> MODES = List.of(
         createOreFactoryMode(0, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_MACERATOR),
         createOreFactoryMode(1, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_WASHER),

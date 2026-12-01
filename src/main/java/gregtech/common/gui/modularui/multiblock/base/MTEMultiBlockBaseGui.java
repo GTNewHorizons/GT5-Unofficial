@@ -108,7 +108,6 @@ public class MTEMultiBlockBaseGui<T extends MTEMultiBlockBase> {
         this.baseMetaTileEntity = multiblock.getBaseMetaTileEntity();
         if (multiblock.supportsMachineModeSwitch()) {
             for (MachineMode mode : multiblock.getMachineModes()) {
-                // entry N of machineModeIcons is the icon of mode N. Keep a null icon in the list
                 this.machineModeIcons.add(mode.guiIcon());
             }
         }
@@ -1350,7 +1349,6 @@ public class MTEMultiBlockBaseGui<T extends MTEMultiBlockBase> {
 
     private void selectMachineMode(int index) {
         multiblock.setMachineMode(index);
-        // the index from the client is the current index plus one. isMachineModeAvailable() isn't checked on the client
         if (multiblock.getMachineMode() != index) multiblock.setMachineMode(multiblock.nextMachineMode());
     }
 

@@ -2324,7 +2324,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return mode == null ? null : mode.recipeMap();
     }
 
-    /** Null when the machine doesn't have modes. Returns the first mode when {@code machineMode} is out of range. */
     @Nullable
     public final MachineMode getCurrentMachineMode() {
         List<MachineMode> modes = getMachineModes();
@@ -3585,10 +3584,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         else return 0;
     }
 
-    /**
-     * Returns false for a mode that can't be selected now. {@code index} is in range of {@link #getMachineModes}. An
-     * unavailable current mode stays selected.
-     */
+    /** {@code index} is in range of {@link #getMachineModes}. */
     public boolean isMachineModeAvailable(int index) {
         return true;
     }
