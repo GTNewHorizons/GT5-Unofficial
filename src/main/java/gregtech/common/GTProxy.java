@@ -1455,7 +1455,7 @@ public class GTProxy implements IFuelHandler {
             .registerContainers(
                 GTOreDictUnificator.get(OrePrefixes.cellPlasma, aMaterial, 1L),
                 ItemList.Cell_Empty.get(1L),
-                aMaterial.getMolten(1) != null ? INGOTS : 1_000)
+                aMaterial.getMolten(1) != null ? 1 * INGOTS : 1_000)
             .asFluid();
     }
 
@@ -1478,7 +1478,7 @@ public class GTProxy implements IFuelHandler {
             .registerContainers(
                 GTOreDictUnificator.get(OrePrefixes.cellMolten, aMaterial, 1L),
                 ItemList.Cell_Empty.get(1L),
-                INGOTS)
+                1 * INGOTS)
             .asFluid();
     }
 
