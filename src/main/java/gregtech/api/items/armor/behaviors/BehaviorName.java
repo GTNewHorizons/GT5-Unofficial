@@ -36,6 +36,7 @@ public enum BehaviorName {
     Levitation(EnumRarity.epic),
     Cloak(EnumRarity.uncommon),
     Magnet(EnumRarity.uncommon)
+
     //
     ;
 

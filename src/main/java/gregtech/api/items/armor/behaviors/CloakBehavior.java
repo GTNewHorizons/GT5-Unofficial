@@ -1,7 +1,10 @@
 package gregtech.api.items.armor.behaviors;
 
+import java.util.List;
 import java.util.Set;
 
+import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -19,6 +22,9 @@ public class CloakBehavior implements IArmorBehavior {
 
     private static final double EU_PER_TICK = 8;
     private static final int INVISIBILITY_DURATION_TICKS = 40;
+    private static final int INVISIBILITY_REFRESH_TICKS = 20;
+    private static final int TARGET_CHECK_INTERVAL = 10;
+    private static final double TARGET_CHECK_RANGE = 32;
 
     protected CloakBehavior() {}
 
@@ -48,6 +54,7 @@ public class CloakBehavior implements IArmorBehavior {
 
         if (cloaked) {
             applyInvisibility(player);
+            if (player.ticksExisted % TARGET_CHECK_INTERVAL == 0) loseNearbyMobs(player);
         } else {
             removeCloakInvisibility(player);
         }
@@ -59,7 +66,26 @@ public class CloakBehavior implements IArmorBehavior {
     }
 
     private static void applyInvisibility(EntityPlayer player) {
+        PotionEffect effect = player.getActivePotionEffect(Potion.invisibility);
+        if (effect != null && effect.getDuration() > INVISIBILITY_REFRESH_TICKS) return;
         player.addPotionEffect(new PotionEffect(Potion.invisibility.id, INVISIBILITY_DURATION_TICKS, 0, true));
+    }
+
+    private static void loseNearbyMobs(EntityPlayer player) {
+        List<EntityLiving> mobs = player.worldObj.getEntitiesWithinAABB(
+            EntityLiving.class,
+            player.boundingBox.expand(TARGET_CHECK_RANGE, TARGET_CHECK_RANGE / 2, TARGET_CHECK_RANGE));
+        for (EntityLiving mob : mobs) {
+            forgetPlayer(mob, player);
+        }
+    }
+
+    public static void forgetPlayer(EntityLiving mob, EntityPlayer player) {
+        if (mob.getAITarget() == player) return;
+        if (mob.getAttackTarget() == player) mob.setAttackTarget(null);
+        if (mob instanceof EntityCreature creature && creature.getEntityToAttack() == player) {
+            creature.setTarget(null);
+        }
     }
 
     private static void removeCloakInvisibility(EntityPlayer player) {
