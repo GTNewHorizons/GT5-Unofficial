@@ -278,15 +278,24 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
      * @return {@code false} if the stack is not a valid queen
      */
     public boolean addQueen(ItemStack queen) {
-        if (beeRoot.getType(queen) != EnumBeeType.QUEEN) return false;
+        return addQueens(queen, 1);
+    }
+
+    /**
+     * Stores {@code count} bees of the given queen. The stack itself is not modified.
+     *
+     * @return {@code false} if the stack is not a valid queen or {@code count <= 0}
+     */
+    public boolean addQueens(ItemStack queen, int count) {
+        if (count <= 0 || beeRoot.getType(queen) != EnumBeeType.QUEEN) return false;
         BeeGroup group = beeGroups.get(ItemId.createNoCopy(queen));
         if (group == null) {
             group = new BeeGroup(queen);
             if (!group.generate()) return false;
             beeGroups.put(ItemId.createNoCopy(group.queen), group);
         }
-        group.count++;
-        beeCount++;
+        group.count += count;
+        beeCount += count;
         storageVersion++;
         return true;
     }
@@ -612,8 +621,9 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
                 ArrayList<ItemStack> inputs = getStoredInputs();
                 boolean storageChanged = false;
                 for (ItemStack input : inputs) {
-                    if (addQueen(input)) {
-                        input.stackSize--;
+                    int toAdd = Math.min(input.stackSize, mMaxSlots - beeCount);
+                    if (addQueens(input, toAdd)) {
+                        input.stackSize -= toAdd;
                         storageChanged = true;
                     }
                     if (beeCount >= mMaxSlots) break;
