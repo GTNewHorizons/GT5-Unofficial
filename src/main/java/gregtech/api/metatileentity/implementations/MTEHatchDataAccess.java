@@ -132,6 +132,25 @@ public class MTEHatchDataAccess extends MTEHatch implements ISmartInputHatch {
         notifyWatchers();
     }
 
+    @Override
+    public List<ItemStack> getItemsForHoloGlasses() {
+        int size = getSizeInventory();
+        List<ItemStack> items = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            ItemStack stack = getStackInSlot(i);
+            if (stack == null) continue;
+
+            ItemStack output = AssemblyLineUtils.getDataStickOutput(stack);
+            if (output != null) {
+                output.stackSize = stack.stackSize;
+                items.add(output);
+            } else {
+                items.add(stack);
+            }
+        }
+        return items;
+    }
+
     public List<RecipeAssemblyLine> getAssemblyLineRecipes() {
         if (cachedRecipes == null) {
             cachedRecipes = new ArrayList<>();
