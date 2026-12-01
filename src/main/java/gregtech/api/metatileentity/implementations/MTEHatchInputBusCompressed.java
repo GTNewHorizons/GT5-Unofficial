@@ -56,6 +56,7 @@ import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTDataUtils;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.extensions.ArrayExt;
@@ -473,8 +474,7 @@ public class MTEHatchInputBusCompressed extends MTEHatchInputBus
             return;
         }
 
-        held.stackTagCompound = getCopiedData(player);
-        held.setStackDisplayName("Output Bus Configuration");
+        DataStickDisplay.write(held, getCopiedData(player), "output_bus");
         player.addChatMessage(new ChatComponentTranslation("GT5U.machines.output_bus.saved"));
     }
 
