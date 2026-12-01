@@ -2,6 +2,7 @@ package gregtech.common.tileentities.machines.multi;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static goodgenerator.loader.Loaders.supercriticalFluidTurbineCasing;
@@ -15,7 +16,6 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.structure.error.StructureErrorRegistry.UNKNOWN_TIER;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
-import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.ArrayList;
@@ -35,10 +35,12 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.cleanroommc.modularui.utils.item.LimitingItemStackHandler;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -73,6 +75,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.recipe.metadata.CentrifugeRecipeKey;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
@@ -119,13 +122,8 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
     private final int depthOffset = 2;
     private int amountToDrain = 1; // drain amount.
     private int tier;
-    private int lastCheckedTierIndex = 0;
-    private List<StructureData> tierCheckOrderList = Arrays.asList(StructureData.values());
     public final LimitingItemStackHandler turbineHolder = new LimitingItemStackHandler(8, 1);
-    private static final String STRUCTURE_TIER_1 = "t1";
-    private static final String STRUCTURE_TIER_2 = "t2";
-    private static final String STRUCTURE_TIER_3 = "t3";
-    private static final String STRUCTURE_TIER_4 = "t4";
+    private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final IIconContainer TEXTURE_CONTROLLER = Textures.BlockIcons
         .custom(Mods.GregTech.resourceDomain, "iconsets/TFFT");
     private static final IIconContainer TEXTURE_CONTROLLER_GLOW = Textures.BlockIcons
@@ -134,6 +132,8 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
         .custom(Mods.GregTech.resourceDomain, "iconsets/TFFT_ACTIVE");
     private static final IIconContainer TEXTURE_CONTROLLER_ACTIVE_GLOW = Textures.BlockIcons
         .customOptional(Mods.GregTech.resourceDomain, "iconsets/TFFT_ACTIVE_GLOW");
+    private static List<Pair<Block, Integer>> tieredBlocks;
+    private static List<Pair<Block, Integer>> tieredFrames;
     public ArrayList<MTEHatchTurbine> turbineRotorHatchList = new ArrayList<>();
 
     private int ticker = 1; // just increments and drains (amountToDrain) of the given
@@ -143,7 +143,7 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
 
     private static final IStructureDefinition<MTESpinmatron> STRUCTURE_DEFINITION = StructureDefinition.<MTESpinmatron>builder()
         .addShape(
-            STRUCTURE_TIER_1,
+            STRUCTURE_PIECE_MAIN,
             transpose(
                 new String[][] {
                     { "      AAAAA      ", "    AAAAAAAAA    ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", "    AAAAAAAAA    ", "      AAAAA      " },
@@ -163,70 +163,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
                     { "                 ", "       GHG       ", "      AG GA      ", "    BA G G AB    ", "   B   GGG   B   ", "   A    F    A   ", "  A    BFB    A  ", " GGGG BEFEB GGGG ", " H  GFFFEFFFG  H ", " GGGG BEFEB GGGG ", "  A    BFB    A  ", "   A    F    A   ", "   B   GGG   B   ", "    BA G G AB    ", "      AG GA      ", "       GHG       ", "                 " },
                     { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A    B    A   ", "  A    BEB    A  ", " GGGG BEEEB GGGG ", " GGGGBEEEEEBGGGG ", " GGGG BEEEB GGGG ", "  A    BEB    A  ", "   A    B    A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
                     { "      AAAAA      ", "    AAAAAAAAA    ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", "    AAAAAAAAA    ", "      AAAAA      " } }))
-        .addShape(
-            STRUCTURE_TIER_2,
-            transpose(
-                new String[][] {
-                    { "      AAAAA      ", "    AAAAAAAAA    ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", "    AAAAAAAAA    ", "      AAAAA      " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A    B    A   ", "  A    BEB    A  ", " GGGG BEEEB GGGG ", " GGGGBEEEEEBGGGG ", " GGGG BEEEB GGGG ", "  A    BEB    A  ", "   A    B    A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "                 ", "       GHG       ", "      AG GA      ", "    BA G G AB    ", "   B   GGG   B   ", "   A    F    A   ", "  A    BFB    A  ", " GGGG BEFEB GGGG ", " H  GFFFEFFFG  H ", " GGGG BEFEB GGGG ", "  A    BFB    A  ", "   A    F    A   ", "   B   GGG   B   ", "    BA G G AB    ", "      AG GA      ", "       GHG       ", "                 " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A   ccc   A   ", "  A   ccccc   A  ", " GGGGccEEEccGGGG ", " GGGGccEEEccGGGG ", " GGGGccEEEccGGGG ", "  A   ccccc   A  ", "   A   ccc   A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "                 ", "                 ", "      AAAAA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  A  C     C  A  ", "  A  C  d  C  A  ", "  A  C     C  A  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      AAAAA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  d  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  d  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  d  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      AA~AA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  d  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  d  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  d  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  d  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      AAAAA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  A  C     C  A  ", "  A  C  d  C  A  ", "  A  C     C  A  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      AAAAA      ", "                 ", "                 " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A   ccc   A   ", "  A   ccccc   A  ", " GGGGccEEEccGGGG ", " GGGGccEEEccGGGG ", " GGGGccEEEccGGGG ", "  A   ccccc   A  ", "   A   ccc   A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "                 ", "       GHG       ", "      AG GA      ", "    BA G G AB    ", "   B   GGG   B   ", "   A    F    A   ", "  A    BFB    A  ", " GGGG BEFEB GGGG ", " H  GFFFEFFFG  H ", " GGGG BEFEB GGGG ", "  A    BFB    A  ", "   A    F    A   ", "   B   GGG   B   ", "    BA G G AB    ", "      AG GA      ", "       GHG       ", "                 " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A    B    A   ", "  A    BEB    A  ", " GGGG BEEEB GGGG ", " GGGGBEEEEEBGGGG ", " GGGG BEEEB GGGG ", "  A    BEB    A  ", "   A    B    A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "      AAAAA      ", "    AAAAAAAAA    ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", "    AAAAAAAAA    ", "      AAAAA      " } }))
-        .addShape(
-            STRUCTURE_TIER_3,
-            transpose(
-                new String[][] {
-
-                    { "      AAAAA      ", "    AAAAAAAAA    ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", "    AAAAAAAAA    ", "      AAAAA      " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A    B    A   ", "  A    BEB    A  ", " GGGG BEEEB GGGG ", " GGGGBEEEEEBGGGG ", " GGGG BEEEB GGGG ", "  A    BEB    A  ", "   A    B    A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "                 ", "       GHG       ", "      AG GA      ", "    BA G G AB    ", "   B   GGG   B   ", "   A    F    A   ", "  A    BFB    A  ", " GGGG BEFEB GGGG ", " H  GFFFEFFFG  H ", " GGGG BEFEB GGGG ", "  A    BFB    A  ", "   A    F    A   ", "   B   GGG   B   ", "    BA G G AB    ", "      AG GA      ", "       GHG       ", "                 " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A   eee   A   ", "  A   eeeee   A  ", " GGGGeeEEEeeGGGG ", " GGGGeeEEEeeGGGG ", " GGGGeeEEEeeGGGG ", "  A   eeeee   A  ", "   A   eee   A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "                 ", "                 ", "      AAAAA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  A  C     C  A  ", "  A  C  f  C  A  ", "  A  C     C  A  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      AAAAA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  f  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  f  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  f  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      AA~AA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  f  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  f  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  f  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  f  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      AAAAA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  A  C     C  A  ", "  A  C  f  C  A  ", "  A  C     C  A  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      AAAAA      ", "                 ", "                 " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A   eee   A   ", "  A   eeeee   A  ", " GGGGeeEEEeeGGGG ", " GGGGeeEEEeeGGGG ", " GGGGeeEEEeeGGGG ", "  A   eeeee   A  ", "   A   eee   A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "                 ", "       GHG       ", "      AG GA      ", "    BA G G AB    ", "   B   GGG   B   ", "   A    F    A   ", "  A    BFB    A  ", " GGGG BEFEB GGGG ", " H  GFFFEFFFG  H ", " GGGG BEFEB GGGG ", "  A    BFB    A  ", "   A    F    A   ", "   B   GGG   B   ", "    BA G G AB    ", "      AG GA      ", "       GHG       ", "                 " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A    B    A   ", "  A    BEB    A  ", " GGGG BEEEB GGGG ", " GGGGBEEEEEBGGGG ", " GGGG BEEEB GGGG ", "  A    BEB    A  ", "   A    B    A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "      AAAAA      ", "    AAAAAAAAA    ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", "    AAAAAAAAA    ", "      AAAAA      " } }))
-        .addShape(
-            STRUCTURE_TIER_4,
-            transpose(
-                new String[][] {
-                    { "      AAAAA      ", "    AAAAAAAAA    ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", "    AAAAAAAAA    ", "      AAAAA      " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A    B    A   ", "  A    BEB    A  ", " GGGG BEEEB GGGG ", " GGGGBEEEEEBGGGG ", " GGGG BEEEB GGGG ", "  A    BEB    A  ", "   A    B    A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "                 ", "       GHG       ", "      AG GA      ", "    BA G G AB    ", "   B   GGG   B   ", "   A    F    A   ", "  A    BFB    A  ", " GGGG BEFEB GGGG ", " H  GFFFEFFFG  H ", " GGGG BEFEB GGGG ", "  A    BFB    A  ", "   A    F    A   ", "   B   GGG   B   ", "    BA G G AB    ", "      AG GA      ", "       GHG       ", "                 " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A   ggg   A   ", "  A   ggggg   A  ", " GGGGggEEEggGGGG ", " GGGGggEEEggGGGG ", " GGGGggEEEggGGGG ", "  A   ggggg   A  ", "   A   ggg   A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "                 ", "                 ", "      AAAAA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  A  C     C  A  ", "  A  C  h  C  A  ", "  A  C     C  A  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      AAAAA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  h  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  h  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  h  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      AA~AA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  h  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  h  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  h  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      ADDDA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  D  C     C  D  ", "  D  C  h  C  D  ", "  D  C     C  D  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      ADDDA      ", "                 ", "                 " },
-                    { "                 ", "                 ", "      AAAAA      ", "    BA     AB    ", "   B         B   ", "   A   CCC   A   ", "  A   C   C   A  ", "  A  C     C  A  ", "  A  C  h  C  A  ", "  A  C     C  A  ", "  A   C   C   A  ", "   A   CCC   A   ", "   B         B   ", "    BA     AB    ", "      AAAAA      ", "                 ", "                 " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A   ggg   A   ", "  A   ggggg   A  ", " GGGGggEEEggGGGG ", " GGGGggEEEggGGGG ", " GGGGggEEEggGGGG ", "  A   ggggg   A  ", "   A   ggg   A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "                 ", "       GHG       ", "      AG GA      ", "    BA G G AB    ", "   B   GGG   B   ", "   A    F    A   ", "  A    BFB    A  ", " GGGG BEFEB GGGG ", " H  GFFFEFFFG  H ", " GGGG BEFEB GGGG ", "  A    BFB    A  ", "   A    F    A   ", "   B   GGG   B   ", "    BA G G AB    ", "      AG GA      ", "       GHG       ", "                 " },
-                    { "                 ", "       GGG       ", "      AGGGA      ", "    BA GGG AB    ", "   B   GGG   B   ", "   A    B    A   ", "  A    BEB    A  ", " GGGG BEEEB GGGG ", " GGGGBEEEEEBGGGG ", " GGGG BEEEB GGGG ", "  A    BEB    A  ", "   A    B    A   ", "   B   GGG   B   ", "    BA GGG AB    ", "      AGGGA      ", "       GGG       ", "                 " },
-                    { "      AAAAA      ", "    AAAAAAAAA    ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAA", " AAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAA ", "  AAAAAAAAAAAAA  ", "  AAAAAAAAAAAAA  ", "    AAAAAAAAA    ", "      AAAAA      " } }))
         //spotless:on
         .addElement(
             'A',
@@ -242,29 +178,27 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
         .addElement('F', Casings.TurbineShaft.asElement()) // Turbine Central Casing
         .addElement('G', ofBlock(supercriticalFluidTurbineCasing, 0)) // Turbine External Casing
         .addElement('H', CentrifugeHatchElement.ROTOR_ASSEMBLY.newAny(1538, 2)) // turbine hatches
-        .addElement('a', ofBlock(GregTechAPI.sBlockMetal4, 13)) // t1 block, Naq Alloy
+        .addElement(
+            'a',
+            GTStructureChannels.STRUCTURE_TIER.use(
+                lazy(
+                    _ -> ofBlocksTiered(
+                        MTESpinmatron::getBlockTierFromBlock,
+                        getTieredBlocks(),
+                        0,
+                        MTESpinmatron::setStructureTier,
+                        MTESpinmatron::getStructureTier))))
         .addElement(
             'b',
-            lazy(
-                t -> ofBlock(
-                    Block.getBlockFromItem(
-                        MaterialsAlloy.PIKYONIUM.getFrameBox(1)
-                            .getItem()),
-                    0))) // t1 frame, Pikyonium
-        .addElement(
-            'c',
-            lazy(
-                t -> Mods.Avaritia.isModLoaded() ? ofBlock(LudicrousBlocks.resource_block, 0)
-                    : ofBlock(GregTechAPI.sBlockMetal5, 2))) // t2 block, Cosmic Neutronium. fallback included for dev
-        .addElement('d', ofFrame(Materials.Neutronium)) // t2 frame, Neutronium
-        .addElement(
-            'e',
-            lazy(
-                t -> Mods.Avaritia.isModLoaded() ? ofBlock(LudicrousBlocks.resource_block, 1)
-                    : ofBlock(GregTechAPI.sBlockMetal5, 3))) // t3 block, Infinity. fallback included for dev
-        .addElement('f', ofFrame(Materials.Infinity)) // t3 frame, Infinity
-        .addElement('g', ofBlock(GregTechAPI.sBlockMetal9, 6)) // t4 block, WDM.
-        .addElement('h', lazy(t -> ofFrame(Materials.SpaceTime))) // t4 frame
+            GTStructureChannels.STRUCTURE_TIER.use(
+                lazy(
+                    _ -> ofBlocksTiered(
+                        MTESpinmatron::getFrameTierFromBlock,
+                        getTieredFrames(),
+                        0,
+                        MTESpinmatron::setStructureTier,
+                        MTESpinmatron::getStructureTier))))
+        // .addChannel(GTStructureChannels.STRUCTURE_TIER.get(), 1, 4)
         .build();
 
     public MTESpinmatron(final int aID, final String aName, final String aNameRegional) {
@@ -282,7 +216,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
 
     @Override
     public void onBlockDestroyed() {
-
         final IGregTechTileEntity meta = getBaseMetaTileEntity();
         World w = getBaseMetaTileEntity().getWorld();
         final int aX = meta.getXCoord(), aY = meta.getYCoord(), aZ = meta.getZCoord();
@@ -297,6 +230,58 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
         this.setTurbineInactive();
         this.turbineRotorHatchList.clear();
         super.onBlockDestroyed();
+    }
+
+    private static List<Pair<Block, Integer>> getTieredBlocks() {
+        if (tieredBlocks == null) {
+            boolean av = Mods.Avaritia.isModLoaded();
+            tieredBlocks = ImmutableList.of(
+                Pair.of(GregTechAPI.sBlockMetal4, 13), // t1 Naquadah Alloy
+                av ? Pair.of(LudicrousBlocks.resource_block, 0) : Pair.of(GregTechAPI.sBlockMetal5, 2), // t2 Cosmic
+                                                                                                        // Neutronium
+                av ? Pair.of(LudicrousBlocks.resource_block, 1) : Pair.of(GregTechAPI.sBlockMetal5, 3), // t3 Infinity
+                Pair.of(GregTechAPI.sBlockMetal9, 6)); // t4 White Dwarf Matter
+        }
+        return tieredBlocks;
+    }
+
+    private static List<Pair<Block, Integer>> getTieredFrames() {
+        if (tieredFrames == null) {
+            tieredFrames = ImmutableList.of(
+                frameOf(MaterialsAlloy.PIKYONIUM.getFrameBox(1)), // t1
+                frameOf(GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 1)), // t2
+                frameOf(GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Infinity, 1)), // t3
+                frameOf(GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.SpaceTime, 1))); // t4
+        }
+        return tieredFrames;
+    }
+
+    private static Pair<Block, Integer> frameOf(ItemStack stack) {
+        return Pair.of(Block.getBlockFromItem(stack.getItem()), stack.getItemDamage());
+    }
+
+    private static Integer indexToTier(List<Pair<Block, Integer>> list, Block block, int meta) {
+        for (int i = 0; i < list.size(); i++) {
+            Pair<Block, Integer> p = list.get(i);
+            if (p.getLeft() == block && p.getRight() == meta) return i + 1;
+        }
+        return null; // not a valid tier block
+    }
+
+    private static Integer getBlockTierFromBlock(Block block, int meta) {
+        return indexToTier(getTieredBlocks(), block, meta);
+    }
+
+    private static Integer getFrameTierFromBlock(Block block, int meta) {
+        return indexToTier(getTieredFrames(), block, meta);
+    }
+
+    private void setStructureTier(int t) {
+        tier = t;
+    }
+
+    private int getStructureTier() {
+        return tier;
     }
 
     public boolean addTurbineHatch(final IGregTechTileEntity aTileEntity, final int aBaseCasingIndex) {
@@ -340,7 +325,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
         RP = aNBT.getInteger("RP");
         staticAnimations = aNBT.getBoolean("turbineAnimationsStatic");
         tier2Fluid = aNBT.getBoolean("tier2FluidOn");
-        lastCheckedTierIndex = aNBT.getInteger("lastCheckedTierIndex");
         if (turbineHolder != null) {
             turbineHolder.deserializeNBT(aNBT.getCompoundTag("inventory"));
         }
@@ -354,7 +338,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
         aNBT.setBoolean("tier2FluidOn", tier2Fluid);
         aNBT.setInteger("RP", RP);
         aNBT.setBoolean("turbineAnimationsStatic", staticAnimations);
-        aNBT.setInteger("lastCheckedTierIndex", lastCheckedTierIndex);
         if (turbineHolder != null) {
             aNBT.setTag("inventory", turbineHolder.serializeNBT());
         }
@@ -444,7 +427,7 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
             .addCasing("9", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.SpaceTime), false)
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.rotors_go_in_controller"))
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_TIER)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         // spotless:on
@@ -453,77 +436,23 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
 
     @Override
     public void construct(ItemStack holoStack, boolean hintsOnly) {
-        if (holoStack.stackSize == 1) {
-            buildPiece(STRUCTURE_TIER_1, holoStack, hintsOnly, horizontalOffset, verticalOffset, depthOffset);
-        }
-        if (holoStack.stackSize == 2) {
-            buildPiece(STRUCTURE_TIER_2, holoStack, hintsOnly, horizontalOffset, verticalOffset, depthOffset);
-        }
-
-        if (holoStack.stackSize == 3) {
-            buildPiece(STRUCTURE_TIER_3, holoStack, hintsOnly, horizontalOffset, verticalOffset, depthOffset);
-        }
-
-        if (holoStack.stackSize >= 4) {
-            buildPiece(STRUCTURE_TIER_4, holoStack, hintsOnly, horizontalOffset, verticalOffset, depthOffset);
-        }
-
+        buildPiece(STRUCTURE_PIECE_MAIN, holoStack, hintsOnly, horizontalOffset, verticalOffset, depthOffset);
     }
 
     @Override
     public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
-        int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 5);
-
         if (mMachine) return -1;
-        if (holoStack.stackSize == 1) {
-            return survivalBuildPiece(
-                STRUCTURE_TIER_1,
-                holoStack,
-                horizontalOffset,
-                verticalOffset,
-                depthOffset,
-                realBudget,
-                env,
-                false,
-                true);
-        }
-        if (holoStack.stackSize == 2) {
-            return survivalBuildPiece(
-                STRUCTURE_TIER_2,
-                holoStack,
-                horizontalOffset,
-                verticalOffset,
-                depthOffset,
-                realBudget,
-                env,
-                false,
-                true);
-        }
-        if (holoStack.stackSize == 3) {
-            return survivalBuildPiece(
-                STRUCTURE_TIER_3,
-                holoStack,
-                horizontalOffset,
-                verticalOffset,
-                depthOffset,
-                realBudget,
-                env,
-                false,
-                true);
-        }
-        if (holoStack.stackSize >= 4) {
-            return survivalBuildPiece(
-                STRUCTURE_TIER_4,
-                holoStack,
-                horizontalOffset,
-                verticalOffset,
-                depthOffset,
-                realBudget,
-                env,
-                false,
-                true);
-        }
-        return 0;
+        int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 5);
+        return survivalBuildPiece(
+            STRUCTURE_PIECE_MAIN,
+            holoStack,
+            horizontalOffset,
+            verticalOffset,
+            depthOffset,
+            realBudget,
+            env,
+            false,
+            true);
     }
 
     private int casingAmount;
@@ -535,24 +464,18 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         tier = 0;
-        if (lastCheckedTierIndex != 0) Collections.swap(tierCheckOrderList, 0, lastCheckedTierIndex);
-        for (int i = 0; i < tierCheckOrderList.size(); i++) {
-            StructureData piece = tierCheckOrderList.get(i);
-            resetParameters();
-            errors.clear();
-            if (checkPiece(piece.structurePiece, horizontalOffset, verticalOffset, depthOffset, errors)) {
-                tier = piece.machineTier;
-                lastCheckedTierIndex = i;
-                rotateTurbines();
-                checkCasingMin(errors, casingAmount, 550);
-                checkHasAnyEnergy(errors);
-                checkHasMaintenanceHatch(errors);
-                checkHasAnyInput(errors);
-                checkHasAnyOutput(errors);
-                return;
-            }
+        resetParameters();
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffset, verticalOffset, depthOffset, errors)) return;
+        if (tier == 0) {
+            errors.add(UNKNOWN_TIER);
+            return;
         }
-        errors.add(UNKNOWN_TIER);
+        rotateTurbines();
+        checkCasingMin(errors, casingAmount, 550);
+        checkHasAnyEnergy(errors);
+        checkHasMaintenanceHatch(errors);
+        checkHasAnyInput(errors);
+        checkHasAnyOutput(errors);
     }
 
     private void resetParameters() {
@@ -920,22 +843,4 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
             return name;
         }
     }
-}
-
-// struct for packaging data for structure piece so i don't have to do String manipulation
-enum StructureData {
-
-    tier1(1, "t1"),
-    tier2(2, "t2"),
-    tier3(3, "t3"),
-    tier4(4, "t4");
-
-    public final int machineTier;
-    public final String structurePiece;
-
-    StructureData(int machineTier, String structurePiece) {
-        this.machineTier = machineTier;
-        this.structurePiece = structurePiece;
-    }
-
 }
