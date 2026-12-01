@@ -436,6 +436,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             checkRecipeResult = result;
         }
 
+        migrateMachineModeNBT(aNBT);
         if (aNBT.hasKey("machineMode")) {
             machineMode = aNBT.getInteger("machineMode");
         }
@@ -484,6 +485,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             mCrowbar = aNBT.getBoolean("mCrowbar");
         } else fixAllIssues();
     }
+
+    protected void migrateMachineModeNBT(NBTTagCompound aNBT) {}
 
     protected SingleRecipeCheck loadSingleRecipeChecker(NBTTagCompound aNBT) {
         return SingleRecipeCheck.tryLoad(getRecipeMap(), aNBT);
@@ -2321,10 +2324,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return mode == null ? null : mode.recipeMap();
     }
 
-    /**
-     * Returns the mode the machine is in, or null if {@link #getMachineModes} is empty. When {@code machineMode} is out
-     * of range, this method returns the first mode.
-     */
+    /** Null when the machine doesn't have modes. Returns the first mode when {@code machineMode} is out of range. */
     @Nullable
     public final MachineMode getCurrentMachineMode() {
         List<MachineMode> modes = getMachineModes();
@@ -2346,11 +2346,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return found;
     }
 
-    /**
-     * Returns the machine's modes in mode button order. {@link #getRecipeMap}, {@link #getMachineModeKey}, the mode
-     * count and the mode button icons come from this list. Return a static constant. A machine's modes don't change
-     * while the game runs.
-     */
+    /** An override returns a static constant in mode button order. */
     @Nonnull
     public List<MachineMode> getMachineModes() {
         return Collections.emptyList();
@@ -3548,10 +3544,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return new Pos2d(26, 91);
     }
 
-    /**
-     * Returns true when the machine's GUI has a mode button and a mode line, and the machine saves {@code machineMode}.
-     * The base method returns true for two or more {@link #getMachineModes}.
-     */
     @Override
     public boolean supportsMachineModeSwitch() {
         return getMachineModes().size() > 1;
@@ -3570,7 +3562,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     @Override
     public void setMachineMode(int index) {
-        // the index can come from a client. Ignore an index out of range or of an unavailable mode
+        // the index can come from the client
         List<MachineMode> modes = getMachineModes();
         if (!modes.isEmpty() && (index < 0 || index >= modes.size() || !isMachineModeAvailable(index))) return;
         machineMode = index;
@@ -3595,9 +3587,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     /**
-     * Returns true when mode {@code index} of {@link #getMachineModes} can be selected now. {@code index} is in range.
-     * When this method returns false, {@link #nextMachineMode} and {@link #setMachineMode} don't select the mode. When
-     * the current mode becomes unavailable, the machine stays in the current mode.
+     * Returns false for a mode that can't be selected now. {@code index} is in range of {@link #getMachineModes}. An
+     * unavailable current mode stays selected.
      */
     public boolean isMachineModeAvailable(int index) {
         return true;

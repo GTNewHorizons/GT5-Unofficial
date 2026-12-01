@@ -302,13 +302,12 @@ public class MTEIndustrialElectromagneticSeparator
         return -10;
     }
 
+    // TODO remove after 2.10
     @Override
-    public void loadNBTData(NBTTagCompound aNBT) {
-        if (aNBT.hasKey("polarizerMode")) {
-            machineMode = MODES.indexOf(aNBT.getBoolean("polarizerMode") ? POLARIZER : SEPARATOR);
-            aNBT.removeTag("polarizerMode");
-        }
-        super.loadNBTData(aNBT);
+    protected void migrateMachineModeNBT(NBTTagCompound aNBT) {
+        if (!aNBT.hasKey("polarizerMode")) return;
+        aNBT.setInteger("machineMode", MODES.indexOf(aNBT.getBoolean("polarizerMode") ? POLARIZER : SEPARATOR));
+        aNBT.removeTag("polarizerMode");
     }
 
     @Override

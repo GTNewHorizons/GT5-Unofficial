@@ -406,9 +406,15 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
     public void loadNBTData(final NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         tierMachine = aNBT.getInteger("tierMachine");
-        // older saves have the mode index in "mMode"
-        if (aNBT.hasKey("mMode")) machineMode = aNBT.getInteger("mMode");
         tierMachineCasing = aNBT.getInteger("tierMachineCasing");
+    }
+
+    // TODO remove after 2.10
+    @Override
+    protected void migrateMachineModeNBT(NBTTagCompound aNBT) {
+        if (!aNBT.hasKey("mMode")) return;
+        aNBT.setInteger("machineMode", aNBT.getInteger("mMode"));
+        aNBT.removeTag("mMode");
     }
 
     @Override

@@ -320,8 +320,6 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        // older saves have the mode index in "mode" and 0 in "machineMode"
-        if (aNBT.hasKey("mode")) machineMode = aNBT.getInteger("mode");
         phase = ArcFurnacePhase.values[aNBT.getInteger("phase")];
         lastCompletedStartupTick = aNBT.hasKey("lastCompletedStartupTick") ? aNBT.getLong("lastCompletedStartupTick")
             : -1;
@@ -342,6 +340,14 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                 oreOutputs.put(fluid, amount);
             }
         }
+    }
+
+    // TODO remove after 2.10
+    @Override
+    protected void migrateMachineModeNBT(NBTTagCompound aNBT) {
+        if (!aNBT.hasKey("mode")) return;
+        aNBT.setInteger("machineMode", aNBT.getInteger("mode"));
+        aNBT.removeTag("mode");
     }
 
     @Override

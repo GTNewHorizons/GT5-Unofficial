@@ -8,7 +8,7 @@ import com.cleanroommc.modularui.drawable.UITexture;
 import gregtech.api.recipe.RecipeMap;
 
 /**
- * {@link gregtech.api.metatileentity.implementations.MTEMultiBlockBase#getMachineModes} returns a multiblock's modes as
- * {@code MachineMode} records. {@code recipeMap} is null for a mode without a recipe map.
+ * Each mode that a player can select on a multiblock is a {@code MachineMode}. The Electromagnetic Separator has a
+ * separator mode and a polarizer mode.
  */
 public record MachineMode(@Nullable RecipeMap<?> recipeMap, @Nonnull String nameKey, @Nullable UITexture guiIcon) {}

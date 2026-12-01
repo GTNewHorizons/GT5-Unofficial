@@ -108,7 +108,6 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
         RecipeMaps.efrSmokingRecipes,
         "GT5U.GTPP_MULTI_STEAM_FURNACE.mode.2",
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM);
-    // Blasting and Smoking recipes come from Et Futurum Requiem
     private static final List<MachineMode> MODES = EtFuturumRequiem.isModLoaded() ? List.of(FURNACE, BLASTING, SMOKER)
         : List.of(FURNACE);
     private static final SoundResource startSound = Railcraft.isModLoaded() ? SoundResource.RAILCRAFT_STEAM_BURST
