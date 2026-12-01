@@ -200,24 +200,27 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         millingBallBuses.clear();
     }
 
-    public void updateFrontBlockPosCache(IGregTechTileEntity igte) {
-        if (frontBlockPosCache.isEmpty()) {
-            ForgeDirection side = igte.getBackFacing();
-            int tileX = igte.getXCoord();
-            int tileY = igte.getYCoord();
-            int tileZ = igte.getZCoord();
-            boolean xFacing = side.offsetX != 0;
-            boolean zFacing = side.offsetZ != 0;
+    public void updateFrontBlockPosCache() {
+        if (!frontBlockPosCache.isEmpty()) return;
+        IGregTechTileEntity igte = this.getBaseMetaTileEntity();
+        if (igte == null) return;
 
-            // Check Casings
-            int depthOffset = (side == ForgeDirection.NORTH || side == ForgeDirection.WEST) ? 1 : -1;
-            for (int horizontalOffset = -1; horizontalOffset < 2; horizontalOffset++) {
-                for (int verticalOffset = -1; verticalOffset < 2; verticalOffset++) {
-                    int X = !xFacing ? (tileX + horizontalOffset) : (tileX + depthOffset);
-                    int Y = tileY + verticalOffset;
-                    int Z = !zFacing ? (tileZ + horizontalOffset) : (tileZ + depthOffset);
-                    frontBlockPosCache.add(new BlockPos(X, Y, Z, igte.getWorld()));
-                }
+        int tileX = igte.getXCoord();
+        int tileY = igte.getYCoord();
+        int tileZ = igte.getZCoord();
+
+        // Check Casings
+        int[] in = new int[3];
+        int[] out = new int[3];
+        for (int horizontalOffset = -1; horizontalOffset < 2; horizontalOffset++) {
+            for (int verticalOffset = -1; verticalOffset < 2; verticalOffset++) {
+                in[0] = horizontalOffset;
+                in[1] = verticalOffset;
+                in[2] = -1;
+
+                this.getExtendedFacing().getWorldOffset(in, out);
+
+                frontBlockPosCache.add(new BlockPos(tileX + out[0], tileY + out[1], tileZ + out[2], igte.getWorld()));
             }
         }
     }
@@ -225,6 +228,7 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
+        frontBlockPosCache.clear();
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 1, 1, errors)) return;
         if (millingBallBuses.size() != 1) {
             errors.add(
@@ -240,7 +244,7 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         checkHasMufflerHatch(errors);
         checkHasInputBus(errors);
         checkHasOutputBus(errors);
-        updateFrontBlockPosCache(aBaseMetaTileEntity);
+        updateFrontBlockPosCache();
     }
 
     @Override
