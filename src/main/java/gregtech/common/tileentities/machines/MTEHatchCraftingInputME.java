@@ -766,7 +766,7 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
     private List<ItemStack> getManualConfigItems() {
         List<ItemStack> manualSlots = new ArrayList<>();
         for (int i = SLOT_MANUAL_START; i < SLOT_MANUAL_START + SLOT_MANUAL_SIZE; i++) {
-            if (mInventory[i] != null) {
+            if (mInventory[i] != null && !GTUtility.isAnyIntegratedCircuit(mInventory[i])) {
                 manualSlots.add(mInventory[i]);
             }
         }
@@ -1217,10 +1217,8 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
         for (ItemStack item : getNonConsumedInputDisplayItems()) {
             lines.appendTag(new NBTTagString(CommonBaseMetaTileEntity.getShortItemDisplayName(item)));
         }
-        for (int i = SLOT_MANUAL_START; i < SLOT_MANUAL_START + SLOT_MANUAL_SIZE; i++) {
-            if (mInventory[i] != null) {
-                lines.appendTag(new NBTTagString(CommonBaseMetaTileEntity.getShortItemDisplayName(mInventory[i])));
-            }
+        for (ItemStack item : getManualConfigItems()) {
+            lines.appendTag(new NBTTagString(CommonBaseMetaTileEntity.getShortItemDisplayName(item)));
         }
         return lines;
     }
