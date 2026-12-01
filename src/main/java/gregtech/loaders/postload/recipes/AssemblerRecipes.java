@@ -6552,7 +6552,7 @@ public class AssemblerRecipes implements Runnable {
 
         // RC Tank Gauges, Valves and Walls
         GTValues.RA.stdBuilder()
-            .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.AnyIron, 2))
+            .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Iron, 2))
             .circuit(20)
             .itemOutputs(getModItem(Railcraft.ID, "machine.beta", 1L, 0))
             .duration(30 * SECONDS)
@@ -6561,7 +6561,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.AnyIron, 2),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Iron, 2),
                 new OreDictItemStack("paneGlass", 2))
             .circuit(21)
             .itemOutputs(getModItem(Railcraft.ID, "machine.beta", 2L, 1))
