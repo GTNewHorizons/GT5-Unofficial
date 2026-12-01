@@ -3562,7 +3562,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     @Override
     public void setMachineMode(int index) {
-        // the index can come from the client
         List<MachineMode> modes = getMachineModes();
         if (!modes.isEmpty() && (index < 0 || index >= modes.size() || !isMachineModeAvailable(index))) return;
         machineMode = index;
