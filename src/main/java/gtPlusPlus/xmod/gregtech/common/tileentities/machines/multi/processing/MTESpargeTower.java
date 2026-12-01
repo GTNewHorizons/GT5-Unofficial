@@ -122,16 +122,16 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
     protected int casingAmount;
     protected boolean topLayerFound;
 
-    public MTESpargeTower(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MTESpargeTower(int id, String langKey, String regionalName) {
+        super(id, langKey, regionalName);
     }
 
-    public MTESpargeTower(String aName) {
-        super(aName);
+    public MTESpargeTower(String langKey) {
+        super(langKey);
     }
 
     @Override
-    public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
+    public IMetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
         return new MTESpargeTower(this.mName);
     }
 
@@ -262,7 +262,7 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
     }
 
     @Override
-    public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+    public void checkMachine(IGregTechTileEntity controllerTile, ItemStack stackSize, List<StructureError> errors) {
         // reset
         height = 1;
         topLayerFound = false;
@@ -342,8 +342,8 @@ public class MTESpargeTower extends MTEExtendedPowerMultiBlockBase<MTESpargeTowe
     }
 
     @Override
-    public void loadNBTData(NBTTagCompound aNBT) {
-        super.loadNBTData(aNBT);
+    public void loadNBTData(NBTTagCompound nbt) {
+        super.loadNBTData(nbt);
         // Ensure that lEUt is negative from loaded NBT data, since this multi consumes EU
         if (lEUt > 0) {
             lEUt = (-lEUt);
