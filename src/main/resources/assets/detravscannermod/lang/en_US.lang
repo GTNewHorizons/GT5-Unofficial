@@ -20,6 +20,7 @@ detrav.scanner.found.texts.4= §elarge sample§r.
 detrav.scanner.found.texts.5= §dvery large sample§r.
 detrav.scanner.found.texts.6=Found %s
 detrav.scanner.found.fluid=Fluid
+detrav.scanner.found.fluid_per_operation=Found %s %s/Op
 
 detrav.scanner.success=All chunks scanned successfully!
 detrav.scanner.fail.chunks=Failed on %s chunks. Better luck next time!
@@ -43,7 +44,7 @@ gui.detrav.scanner.gibbl=gibbl
 gui.detrav.scanner.unknown_fluid=Unknown Fluid name!
 
 gui.detrav.scanner.tooltip.fluid_name=Fluid Name: %s
-gui.detrav.scanner.tooltip.fluid_amount=Fluid Amount: %s
+gui.detrav.scanner.tooltip.fluid_amount_per_operation=Fluid Amount: %s/Op
 gui.detrav.scanner.tooltip.no_fluid=Empty
 gui.detrav.scanner.tooltip.ore_pos=X: %d, Z: %d
 gui.detrav.scanner.tooltip.ore_depth=Y: %d

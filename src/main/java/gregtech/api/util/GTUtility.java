@@ -138,6 +138,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
+import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
@@ -3049,10 +3050,13 @@ public class GTUtility {
             ArrayList<String> tOilsTransformed = new ArrayList<>(aOils.size());
             for (String aStr : aOils) {
                 String[] aStats = aStr.split(",");
-                tOilsTransformed.add(aStats[0] + ": " + aStats[1] + "L " + aStats[2]);
+                tOilsTransformed.add(aStats[0] + ": " + aStats[1] + " " + aStats[2]);
             }
 
             tNBT.setString("prospection_oils", joinListToString(tOilsTransformed));
+            // The unit goes in the page header, the lines are too long for a book page with it. Data written before
+            // the amounts were per operation has no unit stored and keeps it in the lines.
+            tNBT.setString("prospection_oils_unit", NumberFormatUtil.getFluidUnit() + "/Op");
 
             String tOilsPosStr = getProspectionOilPosStr(aX, aZ);
 
@@ -3152,7 +3156,9 @@ public class GTUtility {
 
                 if (tOres != null) fillBookWithList(tNBTList, "Ores Found %s\n\n", "\n", 7, tOres);
 
-                if (tOils != null) fillBookWithList(tNBTList, "Oils%s\n\n", "\n", 9, tOils);
+                String tOilsUnit = tNBT.getString("prospection_oils_unit");
+                String tOilsHeader = tOilsUnit.isEmpty() ? "Oils%s\n\n" : "Oils (" + tOilsUnit + ")%s\n\n";
+                if (tOils != null) fillBookWithList(tNBTList, tOilsHeader, "\n", 9, tOils);
 
                 tNBTList.appendTag(new NBTTagString(getProspectionGridPage()));
                 tNBTList.appendTag(new NBTTagString(getProspectionOilLocationPage(tOilsPosStr)));
