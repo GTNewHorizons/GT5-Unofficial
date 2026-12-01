@@ -5,14 +5,14 @@ import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
-import cpw.mods.fml.common.registry.GameRegistry;
+import gregtech.api.enums.Mods;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMapBackend;
 import gregtech.api.recipe.RecipeMapBuilder;
+import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe.GTRecipe_WithAlt;
 import gregtech.api.util.GTUtility;
 
@@ -133,8 +133,11 @@ public class IndustrialCrucibleRecipes {
 
     private static void loadRecipesFromThaumcraft() {
         CRUCIBLE_RECIPES.clear();
-        Item aspectItem = GameRegistry.findItem("aspectrecipeindex", "itemAspect");
-        if (aspectItem == null) aspectItem = GameRegistry.findItem("aspectrecipeindex", "aspect");
+        ItemStack aspectItem = null;
+        if (Mods.AspectRecipeIndex.isModLoaded()) {
+            aspectItem = GTModHandler.getModItem(Mods.AspectRecipeIndex.ID, "itemAspect", 1);
+            if (aspectItem == null) aspectItem = GTModHandler.getModItem(Mods.AspectRecipeIndex.ID, "aspect", 1);
+        }
 
         for (Object obj : thaumcraft.api.ThaumcraftApi.getCraftingRecipes()) {
             if (!(obj instanceof thaumcraft.api.crafting.CrucibleRecipe recipe) || recipe.getRecipeOutput() == null) {
@@ -177,7 +180,7 @@ public class IndustrialCrucibleRecipes {
 
             for (Map.Entry<thaumcraft.api.aspects.Aspect, Integer> entry : info.aspects.aspects.entrySet()) {
                 if (aspectItem != null && entry.getKey() != null) {
-                    ItemStack s = new ItemStack(aspectItem, entry.getValue(), 0);
+                    ItemStack s = new ItemStack(aspectItem.getItem(), entry.getValue(), 0);
                     NBTTagCompound nbt = new NBTTagCompound();
                     nbt.setString(
                         "Aspect",

@@ -57,8 +57,7 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
         for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
             TileEntity te = this.worldObj
                 .getTileEntity(this.xCoord + dir.offsetX, this.yCoord + dir.offsetY, this.zCoord + dir.offsetZ);
-            if (te instanceof IEssentiaTransport) {
-                IEssentiaTransport ic = (IEssentiaTransport) te;
+            if (te instanceof IEssentiaTransport ic) {
                 if (!ic.canOutputTo(dir.getOpposite())) continue;
 
                 Aspect ta = ic.getEssentiaType(dir.getOpposite());

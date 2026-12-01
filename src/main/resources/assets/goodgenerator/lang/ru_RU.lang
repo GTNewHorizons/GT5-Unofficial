@@ -521,3 +521,22 @@ gt.blockmachines.preciseassembler.name=Прецизионный авто-сбо�
 gt.blockmachines.yottafluidtank.name=YOTТанк
 gt.blockmachines.neutron_accelerator.name=%s Ускоритель нейтронов
 gt.blockmachines.neutron_accelerator.desc=Введите энергию для ускорения нейтронов!\nМакс. потребление: §e%s§f EU/t\nEU преобразуется в 10-20 eV кинетическую энергию нейтронов.
+
+gg.tooltip.industrial_crucible.type=Промышленный тигель
+gg.tooltip.industrial_crucible.recipes=Автоматизирует рецепты тигля Thaumcraft.
+gg.tooltip.industrial_crucible.tome=В слот контроллера нужно положить Том обмена знаниями.
+gg.tooltip.industrial_crucible.hatches=Люки эссенции можно ставить вместо магических корпусов.
+gg.tooltip.industrial_crucible.height=Дополнительные слои увеличивают число параллельных операций.
+gg.tooltip.industrial_crucible.parallel=Максимум параллелей = число средних слоёв × 2^(уровень + 1)
+gg.tooltip.industrial_crucible.duration=Базовое время обработки: 6 секунд.
+gg.tooltip.industrial_crucible.pollution=Загрязнение: 2200 за цикл. Сверху требуется один люк-глушитель.
+gg.tooltip.industrial_crucible.controller=Спереди по центру, на втором слое
+gg.tooltip.industrial_crucible.magic_casing=Магический корпус
+gg.tooltip.industrial_crucible.minimum=28 (минимум)
+gg.tooltip.industrial_crucible.filter_casing=Фильтрующий корпус для эссенции
+gg.tooltip.industrial_crucible.filter_location=Внутренние кольца первого и верхнего слоёв
+gg.tooltip.industrial_crucible.cell=Ячейка эссенции
+gg.tooltip.industrial_crucible.cell_location=Центральная колонна (уровни 0–3)
+gg.tooltip.industrial_crucible.any_casing=Любой корпус
+gg.tooltip.industrial_crucible.input_hatch=Входной люк эссенции
+gg.tooltip.industrial_crucible.muffler=Сверху по центру

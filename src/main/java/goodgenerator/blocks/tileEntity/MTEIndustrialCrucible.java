@@ -15,6 +15,7 @@ import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.VoltageIndex.HV;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -97,25 +98,33 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Industrial Crucible")
-            .addInfo("Automates Thaumcraft Crucible recipes.")
-            .addInfo("Requires Tome of Knowledge Sharing in the Controller slot.")
-            .addInfo("Essentia Hatches can be placed instead of Magic Casings.")
-            .addInfo("Grows vertically. Height adds parallel processing.")
-            .addInfo("Max Parallels = (Height Layers) * 2^(Tier + 1)")
-            .addInfo("Base Crafting Time: 6 seconds.")
-            .addInfo("Pollution: 2200 per cycle. Requires 1 Muffler Hatch on Top.")
+        tt.addMachineType(translateToLocal("gg.tooltip.industrial_crucible.type"))
+            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.recipes"))
+            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.tome"))
+            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.hatches"))
+            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.height"))
+            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.parallel"))
+            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.duration"))
+            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.pollution"))
             .beginVariableStructureBlock(5, 5, 5, 5, 9, 5, false)
-            .addController("Front center, 2nd layer")
-            .addOtherStructurePart("Magic Casing", "28 (minimum)")
-            .addOtherStructurePart("Essentia Filter Casing", "Inner rings on the 1st and top layers")
-            .addOtherStructurePart("Essentia Cell", "Center pillar (T0-T3)")
-            .addEnergyHatch("Any Casing", 1)
-            .addMaintenanceHatch("Any Casing", 1)
-            .addInputBus("Any Casing", 1)
-            .addOutputBus("Any Casing", 1)
-            .addOtherStructurePart("Essentia Input Hatch", "Any Casing")
-            .addMufflerHatch("Top Center", 1)
+            .addController(translateToLocal("gg.tooltip.industrial_crucible.controller"))
+            .addOtherStructurePart(
+                translateToLocal("gg.tooltip.industrial_crucible.magic_casing"),
+                translateToLocal("gg.tooltip.industrial_crucible.minimum"))
+            .addOtherStructurePart(
+                translateToLocal("gg.tooltip.industrial_crucible.filter_casing"),
+                translateToLocal("gg.tooltip.industrial_crucible.filter_location"))
+            .addOtherStructurePart(
+                translateToLocal("gg.tooltip.industrial_crucible.cell"),
+                translateToLocal("gg.tooltip.industrial_crucible.cell_location"))
+            .addEnergyHatch(translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
+            .addMaintenanceHatch(translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
+            .addInputBus(translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
+            .addOutputBus(translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
+            .addOtherStructurePart(
+                translateToLocal("gg.tooltip.industrial_crucible.input_hatch"),
+                translateToLocal("gg.tooltip.industrial_crucible.any_casing"))
+            .addMufflerHatch(translateToLocal("gg.tooltip.industrial_crucible.muffler"), 1)
             .toolTipFinisher("Роберт-_P0ZA_");
         return tt;
     }
@@ -402,9 +411,6 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
         aNBT.setInteger("mIgnis", mIgnisCentiVis);
         aNBT.setInteger("mOrdo", mOrdoCentiVis);
         aNBT.setInteger("mAqua", mAquaCentiVis);
-        aNBT.setInteger("pTier", pTier);
-        aNBT.setInteger("mCurrentLength", mCurrentLength);
-        aNBT.setInteger("mParallel", mParallel);
     }
 
     @Override
@@ -413,9 +419,6 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
         mIgnisCentiVis = aNBT.getInteger("mIgnis");
         mOrdoCentiVis = aNBT.getInteger("mOrdo");
         mAquaCentiVis = aNBT.getInteger("mAqua");
-        pTier = aNBT.getInteger("pTier");
-        mCurrentLength = aNBT.getInteger("mCurrentLength");
-        mParallel = aNBT.getInteger("mParallel");
     }
 
     // ?
