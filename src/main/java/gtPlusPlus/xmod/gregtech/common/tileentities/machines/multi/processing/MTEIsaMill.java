@@ -217,7 +217,8 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
                 in[1] = verticalOffset;
                 in[2] = -1;
 
-                this.getExtendedFacing().getWorldOffset(in, out);
+                this.getExtendedFacing()
+                    .getWorldOffset(in, out);
 
                 frontBlockPosCache.add(new BlockPos(tileX + out[0], tileY + out[1], tileZ + out[2], igte.getWorld()));
             }
