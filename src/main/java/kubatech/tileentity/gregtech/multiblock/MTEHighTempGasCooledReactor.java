@@ -735,7 +735,9 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
             int takeWater = this.watertaking;
             int drainedAmount = 0;
 
-            FluidStack tLiquid = getInputFromHatch(waterInputHatch, GTModHandler.getDistilledWater(1));
+            FluidStack tLiquid = getInputFromHatch(
+                waterInputHatch,
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1));
             if (tLiquid != null) {
                 int toDrain = Math.min(takeWater, tLiquid.amount);
                 FluidStack drained = waterInputHatch.drain(ForgeDirection.UNKNOWN, tLiquid, toDrain, true);

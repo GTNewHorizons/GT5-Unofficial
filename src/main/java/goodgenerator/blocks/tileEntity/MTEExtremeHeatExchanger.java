@@ -29,6 +29,7 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import goodgenerator.api.recipe.ExtremeHeatExchangerRecipe;
 import goodgenerator.api.recipe.GoodGeneratorRecipeMaps;
@@ -36,6 +37,8 @@ import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -51,7 +54,6 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTLog;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.items.ItemIntegratedCircuit;
@@ -304,7 +306,8 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
             if (waterAmount < 0) return false;
             int steamToOutput;
             startRecipeProcessing();
-            boolean isDepleteSuccess = depleteInput(GTModHandler.getDistilledWater(waterAmount));
+            boolean isDepleteSuccess = depleteInput(
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, waterAmount));
             endRecipeProcessing();
             if (isDepleteSuccess) {
                 Fluid hotFluid = tRunningRecipe.mFluidInputs[0].getFluid();

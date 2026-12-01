@@ -12661,7 +12661,6 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, "dyeBrown")
             .build();
-        // IC2's own fluids, reused by name (see MaterialFluidNames), so their cells are MaterialLib cells.
         Materials.DistilledWater = MaterialLibAPI.newMaterial("gregtech", "DistilledWater", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF4775FF)
             .addToFamily(Families.all)
@@ -12677,6 +12676,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "H₂O")
             .setProperty(GTMaterialProperties.LIQUID_TEMPERATURE, 300)
             .build();
+        // IC2's own fluids, reused by name (see MaterialFluidNames), so their cells are MaterialLib cells.
         Materials.Coolant = MaterialLibAPI.newMaterial("gregtech", "Coolant", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0D9FB0)
             .addToFamily(Families.all)

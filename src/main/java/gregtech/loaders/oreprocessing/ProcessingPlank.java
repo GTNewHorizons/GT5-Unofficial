@@ -228,7 +228,7 @@ public class ProcessingPlank implements ForeignPartRule {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.copyAmount(1, plankInput))
             .itemOutputs(slabOutput)
-            .fluidInputs(GTModHandler.getDistilledWater(3))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 3))
             .duration(2 * 25 * TICKS)
             .eut(4)
             .addTo(cutterRecipes);

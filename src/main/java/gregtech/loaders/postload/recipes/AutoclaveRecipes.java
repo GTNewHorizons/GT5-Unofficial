@@ -95,7 +95,7 @@ public class AutoclaveRecipes implements Runnable {
             .itemInputs(certusQuartzSeed)
             .itemOutputs(getModItem(AppliedEnergistics2.ID, "item.ItemMultiMaterial", 1L, 10))
             .outputChances(9000)
-            .fluidInputs(GTModHandler.getDistilledWater(100L))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 100))
             .duration(50 * SECONDS)
             .eut(24)
             .addTo(autoclaveRecipes);
@@ -104,7 +104,7 @@ public class AutoclaveRecipes implements Runnable {
             .itemInputs(netherQuartzSeed)
             .itemOutputs(getModItem(AppliedEnergistics2.ID, "item.ItemMultiMaterial", 1L, 11))
             .outputChances(9000)
-            .fluidInputs(GTModHandler.getDistilledWater(100L))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 100))
             .duration(50 * SECONDS)
             .eut(24)
             .addTo(autoclaveRecipes);
@@ -113,7 +113,7 @@ public class AutoclaveRecipes implements Runnable {
             .itemInputs(fluixSeed)
             .itemOutputs(getModItem(AppliedEnergistics2.ID, "item.ItemMultiMaterial", 1L, 12))
             .outputChances(9000)
-            .fluidInputs(GTModHandler.getDistilledWater(100L))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 100))
             .duration(50 * SECONDS)
             .eut(24)
             .addTo(autoclaveRecipes);
@@ -234,7 +234,7 @@ public class AutoclaveRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Quartzite, Shapes.gem, 1))
             .outputChances(1000)
-            .fluidInputs(GTModHandler.getDistilledWater(100L))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 100))
             .duration(1 * MINUTES + 15 * SECONDS)
             .eut(24)
             .addTo(autoclaveRecipes);
@@ -263,7 +263,7 @@ public class AutoclaveRecipes implements Runnable {
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
             .outputChances(9000)
-            .fluidInputs(GTModHandler.getDistilledWater(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(autoclaveRecipes);
@@ -273,7 +273,7 @@ public class AutoclaveRecipes implements Runnable {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Asbestos, Shapes.dust, 18),
                 MaterialLibAPI.getStack(Materials.Magnetite, Shapes.dust, 7))
-            .fluidInputs(GTModHandler.getDistilledWater(9_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 9_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 14_000))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_MV)
@@ -290,7 +290,7 @@ public class AutoclaveRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Calcite, Shapes.dust, 1))
             .itemOutputs(GTModHandler.getModItem(Railcraft.ID, "cube", 1, 7))
-            .fluidInputs(GTModHandler.getDistilledWater(500L))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 500))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(autoclaveRecipes);

@@ -485,7 +485,7 @@ public class RecipesMachinesCustom {
                 new OreDictItemStack("plankWood", 8))
             .circuit(2)
             .itemOutputs(GregtechItemList.Casing_PLACEHOLDER_TreeFarmer.get(1))
-            .fluidInputs(GTModHandler.getDistilledWater(2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 2_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(assemblerRecipes);

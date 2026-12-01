@@ -34,12 +34,14 @@ import org.jetbrains.annotations.NotNull;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizons.modularui.api.math.Pos2d;
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import bartworks.MainMod;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -179,8 +181,7 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
 
     private long getWaterFromHatches(boolean onlyDistilled) {
         Fluid toConsume1 = FluidRegistry.WATER;
-        Fluid toConsume2 = GTModHandler.getDistilledWater(1L)
-            .getFluid();
+        Fluid toConsume2 = MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid);
         if (onlyDistilled) toConsume1 = toConsume2;
         long ret = 0;
         for (MTEHatchInput ih : this.mInputHatches) {
@@ -228,8 +229,7 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
 
             if (this.getWaterFromHatches(true) - waterConsume > 0) {
                 this.consumeFluid(
-                    GTModHandler.getDistilledWater(1)
-                        .getFluid(),
+                    MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid),
                     waterConsume);
                 this.addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", (int) steamProduced));
             } else {
@@ -256,8 +256,7 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
     }
 
     private boolean consumeFluid(Fluid fluid, long ammount) {
-        Fluid distilledWater = GTModHandler.getDistilledWater(1)
-            .getFluid();
+        Fluid distilledWater = MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid);
         if (ammount > Integer.MAX_VALUE) {
             int[] tmp = new int[(int) (ammount / Integer.MAX_VALUE)];
             Arrays.fill(tmp, (int) (ammount / Integer.MAX_VALUE));

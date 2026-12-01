@@ -51,7 +51,6 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.registries.LHECoolantRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTLog;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.items.ItemIntegratedCircuit;
@@ -294,7 +293,8 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
                 // tGeneratedEU = distilledConsumed * 160; // EXACTLY how much steam to generate, producing a perfect
                 // 1:160 ratio with distilled water consumption
 
-                FluidStack distilledStack = GTModHandler.getDistilledWater(distilledConsumed);
+                FluidStack distilledStack = MaterialLibAPI
+                    .getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, distilledConsumed);
                 startRecipeProcessing();
                 if (depleteInput(distilledStack)) // Consume the distilled water
                 {

@@ -13,6 +13,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import org.jetbrains.annotations.Nullable;
 
 import com.gtnewhorizons.postea.api.BlockReplacementManager;
+import com.gtnewhorizons.postea.api.FluidStackReplacementManager;
 import com.gtnewhorizons.postea.api.IBlockTransformationHandler;
 import com.gtnewhorizons.postea.api.IDExtenderCompat;
 import com.gtnewhorizons.postea.api.IItemStackTransformationHandler;
@@ -104,6 +105,10 @@ final class Transformers {
     /// `target` returns null, the block isn't changed.
     static void remapBlock(String legacyId, IntFunction<ItemStack> target) {
         transformBlock(legacyId, info -> setBlock(info, target.apply(info.metadata)));
+    }
+
+    static void renameFluid(String oldName, String newName) {
+        FluidStackReplacementManager.addSimpleReplacement(oldName, newName);
     }
 
     private static ItemStack requireStack(String legacyId, @Nullable ItemStack replacement) {

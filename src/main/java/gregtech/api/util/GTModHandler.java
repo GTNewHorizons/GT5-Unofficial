@@ -203,7 +203,8 @@ public class GTModHandler {
      */
     public static boolean isWater(FluidStack aFluid) {
         if (aFluid == null) return false;
-        return aFluid.isFluidEqual(GTUtility.getWater(1)) || aFluid.isFluidEqual(getDistilledWater(1));
+        return aFluid.isFluidEqual(GTUtility.getWater(1))
+            || aFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1));
     }
 
     /**
@@ -214,14 +215,6 @@ public class GTModHandler {
     @Deprecated
     public static FluidStack getWater(long aAmount) {
         return GTUtility.getWater(aAmount);
-    }
-
-    /**
-     * Returns a Liquid Stack with given amount of distilled Water.
-     */
-    public static FluidStack getDistilledWater(long aAmount) {
-        return GTUtility
-            .createFluidStack(MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid), aAmount);
     }
 
     /**

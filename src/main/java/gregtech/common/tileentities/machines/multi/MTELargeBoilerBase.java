@@ -479,9 +479,10 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
     }
 
     private boolean consumeWater(int amount) {
-        if (amount <= 0)
-            return depleteInput(GTUtility.getWater(1), true) || depleteInput(GTModHandler.getDistilledWater(1), true);
-        return depleteInput(GTUtility.getWater(amount)) || depleteInput(GTModHandler.getDistilledWater(amount));
+        if (amount <= 0) return depleteInput(GTUtility.getWater(1), true)
+            || depleteInput(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1), true);
+        return depleteInput(GTUtility.getWater(amount))
+            || depleteInput(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, amount));
     }
 
     private int getSuperheatedSteam(long steamEquivalent) {

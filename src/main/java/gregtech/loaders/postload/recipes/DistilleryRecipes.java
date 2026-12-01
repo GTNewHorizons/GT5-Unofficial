@@ -99,7 +99,7 @@ public class DistilleryRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(GTUtility.getWater(10))
-            .fluidOutputs(GTModHandler.getDistilledWater(10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 10))
             .duration(1 * SECONDS + 5 * TICKS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(distilleryRecipes);
@@ -167,7 +167,7 @@ public class DistilleryRecipes implements Runnable {
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 2))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(GTModHandler.getDistilledWater(1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .duration(1 * MINUTES + 20 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(distilleryRecipes);
@@ -376,7 +376,7 @@ public class DistilleryRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(GTUtility.getWater(1_000))
-            .fluidOutputs(GTModHandler.getDistilledWater(1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .duration(1 * SECONDS + 12 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);

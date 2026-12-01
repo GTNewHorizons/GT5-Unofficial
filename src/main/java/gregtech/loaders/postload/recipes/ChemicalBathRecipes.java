@@ -89,7 +89,7 @@ public class ChemicalBathRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .itemInputs(paperSource)
                 .itemOutputs(new ItemStack(Items.paper, 1, 0))
-                .fluidInputs(GTModHandler.getDistilledWater(100))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 100))
                 .duration(10 * SECONDS)
                 .eut(4)
                 .addTo(chemicalBathRecipes);
@@ -98,7 +98,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Coal, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.HydratedCoal, Shapes.dust, 1))
-            .fluidInputs(GTModHandler.getDistilledWater(125))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 125))
             .duration(12 * TICKS)
             .eut(4)
             .addTo(chemicalBathRecipes);
@@ -163,7 +163,7 @@ public class ChemicalBathRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(GregTechAPI.sBlockConcretes, 1, i + 8))
                 .itemOutputs(new ItemStack(GregTechAPI.sBlockConcretes, 1, i))
-                .fluidInputs(GTModHandler.getDistilledWater(250))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 250))
                 .duration(10 * SECONDS)
                 .eut(4)
                 .addTo(chemicalBathRecipes);

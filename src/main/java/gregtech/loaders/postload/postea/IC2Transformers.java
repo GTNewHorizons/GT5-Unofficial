@@ -1,5 +1,6 @@
 package gregtech.loaders.postload.postea;
 
+import static gregtech.loaders.postload.postea.Transformers.renameFluid;
 import static gregtech.loaders.postload.postea.Transformers.replaceBlock;
 import static gregtech.loaders.postload.postea.Transformers.replaceElectricItem;
 import static gregtech.loaders.postload.postea.Transformers.replaceFluidContainer;
@@ -22,6 +23,8 @@ final class IC2Transformers {
 
     static void register() {
         registerItems();
+        // TODO: Activate when IC2 is removed to convert existing fluids
+        // registerFluids();
         registerBlocks();
     }
 
@@ -88,6 +91,13 @@ final class IC2Transformers {
         replaceItem("IC2:itemCasing", 6, MaterialLibAPI.getStack(Materials.Lead, Shapes.itemCasing, 1));
     }
     // spotless:on
+
+    // spotless:off
+    static void registerFluids() {
+        renameFluid("ic2distilledwater", "fluidliquid.distilledwater");
+    }
+    // spotless: on
+
 
     // spotless:off
     private static void registerBlocks() {

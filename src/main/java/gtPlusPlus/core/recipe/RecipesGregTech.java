@@ -196,7 +196,7 @@ public class RecipesGregTech {
             .circuit(16)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGas, 3_000),
-                GTModHandler.getDistilledWater(1_000))
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 2_000),
                 MaterialLibAPI.getFluidStack(Materials.NitricOxide, FluidShapes.fluidGas, 1_000))
@@ -224,7 +224,9 @@ public class RecipesGregTech {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Thorianite, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.Thorium232, Shapes.dust, 1))
-            .fluidInputs(GTModHandler.getDistilledWater(2_000), new FluidStack(GTPPFluids.BoricAcid, 500))
+            .fluidInputs(
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 2_000),
+                new FluidStack(GTPPFluids.BoricAcid, 500))
             .duration(100 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .metadata(CHEMPLANT_CASING_TIER, 4)
@@ -235,7 +237,9 @@ public class RecipesGregTech {
             .itemInputs(new ItemStack(Blocks.sapling, 32))
             .circuit(6)
             .itemOutputs(new ItemStack(BOPBlockRegistrator.sapling_Pine, 16))
-            .fluidInputs(new FluidStack(GTPPFluids.GeneticMutagen, 2_000), GTModHandler.getDistilledWater(8_000))
+            .fluidInputs(
+                new FluidStack(GTPPFluids.GeneticMutagen, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 8_000))
             .duration(120 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .metadata(CHEMPLANT_CASING_TIER, 2)

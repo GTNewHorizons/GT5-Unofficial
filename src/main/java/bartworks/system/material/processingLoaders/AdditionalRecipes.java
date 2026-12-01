@@ -91,7 +91,7 @@ public class AdditionalRecipes {
                 .itemInputs(BioCultureEnum.getPetriDish(culture.bioCulture), DNAFlask, Detergent, EthanolCell)
                 .itemOutputs(BioDataEnum.getDNASampleFlask(DNA), GTUtility.getEmptyCell(1L))
                 .outputChances(DNA.getChance(), 100_00)
-                .fluidInputs(GTModHandler.getDistilledWater(1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
                 .special(BioItemList.mBioLabParts[0])
                 .duration(25 * SECONDS)
                 .eut(GTValues.VP[DNA.getTier()])
@@ -174,7 +174,7 @@ public class AdditionalRecipes {
                         FluidLoader.BioLabFluidCells[2])
                     .itemOutputs(BioCultureEnum.getPetriDish(culture.bioCulture), ItemList.Cell_Empty.get(1L))
                     .outputChances(Plasmid.getChance(), 100_00)
-                    .fluidInputs(GTModHandler.getDistilledWater(1_000))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
                     .special(BioItemList.mBioLabParts[3])
                     .duration(25 * SECONDS)
                     .eut(energyUsageWithTransformModule)
@@ -207,7 +207,8 @@ public class AdditionalRecipes {
             .fake()
             .addTo(bioLabRecipes);
 
-        FluidStack[] easyFluids = { GTUtility.getWater(1_000), GTModHandler.getDistilledWater(1_000) };
+        FluidStack[] easyFluids = { GTUtility.getWater(1_000),
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000) };
         for (FluidStack fluidStack : easyFluids) {
             for (BioCulture bioCulture : BioCultureEnum.BIO_CULTURES) {
                 if (bioCulture.isBreedable() && bioCulture.getTier() == 0) {
