@@ -279,7 +279,7 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
             if (aTick % 20 == 0 && aBaseMetaTileEntity.isActive()) {
-                checkForEntities(aBaseMetaTileEntity, aTick);
+                checkForEntities(aBaseMetaTileEntity);
             }
         }
         super.onPostTick(aBaseMetaTileEntity, aTick);
@@ -323,7 +323,7 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         if (getBaseMetaTileEntity().isClientSide()) GTUtilityClient.clearTurbineOverlay(overlayTickets);
     }
 
-    public void checkForEntities(IGregTechTileEntity igte, long time) {
+    public void checkForEntities(IGregTechTileEntity igte) {
         final ArrayList<EntityLivingBase> entities = getEntities(frontBlockPosCache, igte.getWorld());
         final boolean generateParticles = igte.isClientSide() && igte.isActive();
 
@@ -367,14 +367,15 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         for (Chunk chunk : chunksToCheck) {
             if (!chunk.isChunkLoaded) continue;
 
+            // noinspection unchecked
             List<Entity>[] entityLists = chunk.entityLists;
             for (List<Entity> entitySubList : entityLists) {
                 for (Entity entity : entitySubList) {
-                    if (!(entity instanceof EntityLivingBase player)) continue;
+                    if (!(entity instanceof EntityLivingBase livingBase)) continue;
 
-                    BlockPos playerPos = EntityUtils.findBlockPosOfEntity(player);
+                    BlockPos playerPos = EntityUtils.findBlockPosOfEntity(livingBase);
                     if (positionsToCheck.contains(playerPos)) {
-                        entities.add(player);
+                        entities.add(livingBase);
                     }
                 }
             }
