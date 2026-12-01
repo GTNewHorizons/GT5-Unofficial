@@ -198,7 +198,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
                         0,
                         MTESpinmatron::setStructureTier,
                         MTESpinmatron::getStructureTier))))
-        // .addChannel(GTStructureChannels.STRUCTURE_TIER.get(), 1, 4)
         .build();
 
     public MTESpinmatron(final int aID, final String aName, final String aNameRegional) {
