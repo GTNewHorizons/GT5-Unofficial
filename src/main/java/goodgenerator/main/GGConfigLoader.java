@@ -9,7 +9,8 @@ import cpw.mods.fml.relauncher.FMLInjectionData;
 
 public class GGConfigLoader {
 
-    private static final String CONFIG_VERSION = "1";
+    private static final String CONFIG_VERSION = "2";
+    private static final int DEFAULT_TACHYON_EFFICIENCY = 325;
     private static final int DEFAULT_CRYOTHEUM_EFFICIENCY = 175;
 
     public static final Configuration GG_Config = new Configuration(
@@ -20,7 +21,8 @@ public class GGConfigLoader {
     public static int[] NaquadahFuelVoltage = new int[] { 12960, 2200, 32400, 975000, 2300000, 9511000, 88540000,
         399576000, 2077795200 };
     public static int[] NaquadahFuelTime = new int[] { 100, 500, 150, 60, 70, 80, 100, 160, 240 };
-    public static int[] CoolantEfficiency = new int[] { 500, DEFAULT_CRYOTHEUM_EFFICIENCY, 150, 105 };
+    public static int[] CoolantEfficiency = new int[] { DEFAULT_TACHYON_EFFICIENCY, DEFAULT_CRYOTHEUM_EFFICIENCY, 150,
+        105 };
     public static int[] ExcitedLiquidCoe = new int[] { 64, 16, 4, 3, 2 };
 
     public static void run() {
@@ -83,14 +85,21 @@ public class GGConfigLoader {
         NaquadahFuelTime[8] = GG_Config
             .get("LargeNaquadahReactor", "Naquadah Fuel MkVI Burning Time", NaquadahFuelTime[8])
             .getInt();
-        CoolantEfficiency[0] = GG_Config.get("LargeNaquadahReactor", "Tachyon Fluid Efficiency", CoolantEfficiency[0])
-            .getInt();
+        String loadedConfigVersion = GG_Config.getLoadedConfigVersion();
+        boolean unversioned = loadedConfigVersion == null;
+        boolean migrateTachyonEfficiency = unversioned || "1".equals(loadedConfigVersion);
+        Property tachyonEfficiency = GG_Config
+            .get("LargeNaquadahReactor", "Tachyon Fluid Efficiency", DEFAULT_TACHYON_EFFICIENCY);
         Property cryotheumEfficiency = GG_Config
             .get("LargeNaquadahReactor", "Cryotheum Efficiency", DEFAULT_CRYOTHEUM_EFFICIENCY);
-        // Update the old generated default once. Other configured values carry forward.
-        if (GG_Config.getLoadedConfigVersion() == null && cryotheumEfficiency.getInt() == 275) {
+        // Migrate each old generated default once while preserving other configured values.
+        if (migrateTachyonEfficiency && tachyonEfficiency.getInt() == 500) {
+            tachyonEfficiency.set(DEFAULT_TACHYON_EFFICIENCY);
+        }
+        if (unversioned && cryotheumEfficiency.getInt() == 275) {
             cryotheumEfficiency.set(DEFAULT_CRYOTHEUM_EFFICIENCY);
         }
+        CoolantEfficiency[0] = tachyonEfficiency.getInt();
         CoolantEfficiency[1] = cryotheumEfficiency.getInt();
         CoolantEfficiency[2] = GG_Config.get("LargeNaquadahReactor", "Super Coolant Efficiency", CoolantEfficiency[2])
             .getInt();
@@ -113,7 +122,7 @@ public class GGConfigLoader {
                 .getInt(),
             0);
 
-        if (GG_Config.hasChanged() || GG_Config.getLoadedConfigVersion() == null) GG_Config.save();
+        if (GG_Config.hasChanged() || migrateTachyonEfficiency) GG_Config.save();
     }
 
     private static void loadCategory() {
