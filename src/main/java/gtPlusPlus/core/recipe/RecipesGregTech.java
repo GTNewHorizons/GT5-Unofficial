@@ -17,7 +17,6 @@ import static gregtech.api.recipe.RecipeMaps.electrolyzerRecipes;
 import static gregtech.api.recipe.RecipeMaps.extractorRecipes;
 import static gregtech.api.recipe.RecipeMaps.extruderRecipes;
 import static gregtech.api.recipe.RecipeMaps.fluidExtractionRecipes;
-import static gregtech.api.recipe.RecipeMaps.fluidHeaterRecipes;
 import static gregtech.api.recipe.RecipeMaps.fusionRecipes;
 import static gregtech.api.recipe.RecipeMaps.laserEngraverRecipes;
 import static gregtech.api.recipe.RecipeMaps.maceratorRecipes;
@@ -112,7 +111,6 @@ public class RecipesGregTech {
         laserEngraverRecipes();
         unpackagerRecipes();
         assemblyLineRecipes();
-        fluidHeaterRecipes();
         chemplantRecipes();
         alloySmelterRecipes();
         thermalBoilerRecipes();
@@ -300,16 +298,6 @@ public class RecipesGregTech {
             .eut(TierEU.RECIPE_HV)
             .metadata(CHEMPLANT_CASING_TIER, 3)
             .addTo(chemicalPlantRecipes);
-    }
-
-    private static void fluidHeaterRecipes() {
-        GTValues.RA.stdBuilder()
-            .circuit(20)
-            .fluidInputs(GTUtility.getWater(1_000))
-            .fluidOutputs(GTModHandler.getHotWater(1_000))
-            .duration(1 * SECONDS + 10 * TICKS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(fluidHeaterRecipes);
     }
 
     private static void fusionRecipes() {

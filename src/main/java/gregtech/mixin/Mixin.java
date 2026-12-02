@@ -39,7 +39,6 @@ public enum Mixin implements IMixins {
             "minecraft.accessors.EntityPlayerMPMixin",
             "minecraft.accessors.WeightedRandomFishableMixin",
             "minecraft.accessors.EntityMixin",
-            "minecraft.accessors.LanguageRegistryMixin",
             "minecraft.accessors.EntityItemMixin")
         .addClientMixins(
             "minecraft.accessors.GuiTextFieldMixin",

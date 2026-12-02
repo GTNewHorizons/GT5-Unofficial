@@ -277,13 +277,6 @@ public class GTModHandler {
     }
 
     /**
-     * Returns a Liquid Stack with given amount of IC2 Hot Water
-     */
-    public static FluidStack getHotWater(final int amount) {
-        return FluidRegistry.getFluidStack("ic2hotwater", amount);
-    }
-
-    /**
      * Returns a Liquid Stack with given amount of IC2 Pahoehoe Lava
      */
     public static FluidStack getPahoehoeLava(final int amount) {

@@ -100,6 +100,7 @@ final class IC2Transformers {
         renameFluid("ic2steam", "steam");
         renameFluid("ic2superheatedsteam", "fluidgas.superheatedsteam");
         renameFluid("ic2biogas", "fluidgas.biogas");
+        renameFluid("ic2hotwater", "fluidliquid.distilledwater");
     }
     // spotless: on
 

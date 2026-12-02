@@ -16,7 +16,6 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
-import gregtech.api.util.GTModHandler;
 import gtPlusPlus.core.util.minecraft.ItemUtils;
 
 public class RecipesSeleniumProcessing {
@@ -38,7 +37,7 @@ public class RecipesSeleniumProcessing {
         // Produce Selenious Acid
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                GTModHandler.getHotWater(4_000),
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 4_000),
                 MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 1_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniousAcid, FluidShapes.fluidLiquid, 1_000))
             .duration(24 * SECONDS)
@@ -70,7 +69,7 @@ public class RecipesSeleniumProcessing {
                 ItemUtils.getOrePrefixStack(OrePrefixes.crushedCentrifuged, Materials.Copper, 1),
                 MaterialLibAPI.getStack(Materials.SeleniumDioxide, Shapes.dust, 1))
             .outputChances(100_00, 3_00)
-            .fluidInputs(GTModHandler.getHotWater(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 20))
             .eut(TierEU.RECIPE_EV / 2)
             .duration(40 * SECONDS)
@@ -83,7 +82,7 @@ public class RecipesSeleniumProcessing {
                 ItemUtils.getOrePrefixStack(OrePrefixes.crushedCentrifuged, Materials.Tetrahedrite, 1),
                 MaterialLibAPI.getStack(Materials.SeleniumDioxide, Shapes.dust, 1))
             .outputChances(100_00, 2_50)
-            .fluidInputs(GTModHandler.getHotWater(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 10))
             .eut(TierEU.RECIPE_EV / 2)
             .duration(40 * SECONDS)
@@ -96,7 +95,7 @@ public class RecipesSeleniumProcessing {
                 ItemUtils.getOrePrefixStack(OrePrefixes.crushedCentrifuged, Materials.Chalcopyrite, 1),
                 MaterialLibAPI.getStack(Materials.SeleniumDioxide, Shapes.dust, 1))
             .outputChances(100_00, 2_50)
-            .fluidInputs(GTModHandler.getHotWater(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 10))
             .eut(TierEU.RECIPE_EV / 2)
             .duration(40 * SECONDS)
@@ -109,7 +108,7 @@ public class RecipesSeleniumProcessing {
                 ItemUtils.getOrePrefixStack(OrePrefixes.crushedCentrifuged, Materials.Malachite, 1),
                 MaterialLibAPI.getStack(Materials.SeleniumDioxide, Shapes.dust, 1))
             .outputChances(100_00, 2_50)
-            .fluidInputs(GTModHandler.getHotWater(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 10))
             .eut(TierEU.RECIPE_EV / 2)
             .duration(40 * SECONDS)

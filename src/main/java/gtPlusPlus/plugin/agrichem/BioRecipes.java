@@ -26,7 +26,6 @@ import static gregtech.api.util.GTRecipeConstants.UniversalChemical;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -601,7 +600,7 @@ public class BioRecipes {
                 MaterialLibAPI.getStack(Materials.Ash, Shapes.dust, 2),
                 MaterialLibAPI.getStack(Materials.Ash, Shapes.dust, 2))
             .outputChances(7500, 8000, 8500, 9000, 9000, 9000)
-            .fluidInputs(FluidRegistry.getFluidStack("ic2hotwater", 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 2_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 250))
             .duration(1 * MINUTES)
             .eut(TierEU.RECIPE_MV)

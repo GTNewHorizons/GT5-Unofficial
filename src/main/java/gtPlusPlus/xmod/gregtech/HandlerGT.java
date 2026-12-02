@@ -3,7 +3,6 @@ package gtPlusPlus.xmod.gregtech;
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent;
 import gregtech.loaders.postload.recipes.CokeAndPyrolyseOven;
 import gtPlusPlus.core.handler.CompatHandler;
-import gtPlusPlus.xmod.gregtech.common.MetaGTProxy;
 import gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedGregtechTools;
 import gtPlusPlus.xmod.gregtech.loaders.GTPPBlocks;
 import gtPlusPlus.xmod.gregtech.loaders.recipe.RecipeLoaderMolecularTransformer;
@@ -29,7 +28,6 @@ public class HandlerGT {
     }
 
     public static void onLoadComplete(FMLLoadCompleteEvent event) {
-        MetaGTProxy.fixIC2FluidNames();
         RecipeLoaderTreeFarm.generateRecipes();
         RecipeLoaderMolecularTransformer.run();
     }
