@@ -23,6 +23,7 @@ import java.util.Map;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -55,6 +56,7 @@ import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumic.tinkerer.common.item.ItemShareBook;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvivalConstructable {
 
     public ArrayList<MTEEssentiaInputHatch> mEssentiaHatches = new ArrayList<>();
@@ -65,6 +67,8 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
     private static final int MIN_MIDDLE_LENGTH = 1;
     private static final int MAX_MIDDLE_LENGTH = 5;
     private static final int CASING_INDEX = 1536;
+    private static final int BASE_DURATION_TICKS = 120;
+    private static final int POLLUTION_PER_CYCLE = 2200;
 
     private IStructureDefinition<MTEIndustrialCrucible> STRUCTURE_DEFINITION = null;
 
@@ -99,13 +103,9 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
     public MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(translateToLocal("gg.tooltip.industrial_crucible.type"))
-            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.recipes"))
-            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.tome"))
-            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.hatches"))
-            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.height"))
-            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.parallel"))
-            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.duration"))
-            .addInfo(translateToLocal("gg.tooltip.industrial_crucible.pollution"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "industrial-crucible"),
+                Map.of("duration", BASE_DURATION_TICKS / 20.0, "pollution", POLLUTION_PER_CYCLE))
             .beginVariableStructureBlock(5, 5, 5, 5, 9, 5, false)
             .addController(translateToLocal("gg.tooltip.industrial_crucible.controller"))
             .addOtherStructurePart(
@@ -345,11 +345,11 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
             this.mOutputItems[i] = GTUtility.copyAmount(stackSize, info.output);
             outputCount -= stackSize;
         }
-        this.mPollution = 2200;
+        this.mPollution = POLLUTION_PER_CYCLE;
 
         OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(VP[HV])
             .setEUt(getMaxInputEu())
-            .setDuration(120)
+            .setDuration(BASE_DURATION_TICKS)
             .calculate();
 
         this.lEUt = -calculator.getConsumption();

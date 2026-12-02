@@ -533,13 +533,6 @@ gt.blockmachines.neutron_accelerator.name=%s Neutron Accelerator
 gt.blockmachines.neutron_accelerator.desc=Uses Energy to Accelerate the Neutrons!\nMax consumption: §e%s§f EU/t\nEvery EU gets converted into 10-20 eV Neutron Kinetic Energy.
 
 gg.tooltip.industrial_crucible.type=Industrial Crucible
-gg.tooltip.industrial_crucible.recipes=Automates Thaumcraft Crucible recipes.
-gg.tooltip.industrial_crucible.tome=Requires Tome of Knowledge Sharing in the Controller slot.
-gg.tooltip.industrial_crucible.hatches=Essentia Hatches can be placed instead of Magic Casings.
-gg.tooltip.industrial_crucible.height=Grows vertically. Height adds parallel processing.
-gg.tooltip.industrial_crucible.parallel=Max Parallels = (Height Layers) * 2^(Tier + 1)
-gg.tooltip.industrial_crucible.duration=Base Crafting Time: 6 seconds.
-gg.tooltip.industrial_crucible.pollution=Pollution: 2200 per cycle. Requires 1 Muffler Hatch on Top.
 gg.tooltip.industrial_crucible.controller=Front center, 2nd layer
 gg.tooltip.industrial_crucible.magic_casing=Magic Casing
 gg.tooltip.industrial_crucible.minimum=28 (minimum)
