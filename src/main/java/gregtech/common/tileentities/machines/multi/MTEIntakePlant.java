@@ -219,7 +219,8 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
                 // check recipe dimension
                 DimensionDef recipeDimDef = recipe
                     .getMetadataOrDefault(AirIntakePlantRecipeKey.INSTANCE, DimensionDef.Overworld);
-                DimensionHelper.Dimension recipeDim = DimensionHelper.REGISTRY.get(recipeDimDef.name());
+                String recipeName = recipeDimDef.modDimensionDef.getDimensionName();
+                DimensionHelper.Dimension recipeDim = DimensionHelper.REGISTRY.get(recipeName);
 
                 // update the machines dimension. this should be moved to not happen every recipe TODO
                 updateDimension();

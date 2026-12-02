@@ -10449,7 +10449,7 @@ gt.item.realized_quantum_circuit_rack.name=Realized Quantum Mainframe Rack
 gt.item.realized_quantum_circuit_rack.tooltip=Realized potential!
 
 gt.item.intake_plant_driver.name=Intake Plant Driver
-gt.item.intake_plant_driver.tooltip=Sustaining a whole plant is busy work...
+gt.item.intake_plant_driver.tooltip=Operating a whole plant is busy work...
 
 # BEC Meta Materials
 gt.item.meta_material.energy_conduit.perfected.name=Perfected Energy Conduit

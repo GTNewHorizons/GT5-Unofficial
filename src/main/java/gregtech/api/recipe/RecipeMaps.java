@@ -2238,7 +2238,7 @@ public final class RecipeMaps {
     public static final RecipeMap<RecipeMapBackend> airIntakePlantRecipes = RecipeMapBuilder
         .of("gt.recipe.airintakeplant")
         .maxIO(2, 1, 2, 2)
-        .minInputs(1,0)
+        .minInputs(1, 0)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW)
         .build();
 

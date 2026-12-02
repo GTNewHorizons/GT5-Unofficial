@@ -2027,10 +2027,11 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.realized_quantum_circuit_rack.name",
                 "gt.item.realized_quantum_circuit_rack.tooltip"));
 
-        ItemList.IntakePlantDriver.set( addItemWithLocalizationKeys(
-            IntakePlantDriver.ID,
-            "gt.item.intake_plant_driver.name",
-            "gt.item.intake_plant_driver.tooltip"));
+        ItemList.IntakePlantDriver.set(
+            addItemWithLocalizationKeys(
+                IntakePlantDriver.ID,
+                "gt.item.intake_plant_driver.name",
+                "gt.item.intake_plant_driver.tooltip"));
 
         registerMetaMaterials();
 

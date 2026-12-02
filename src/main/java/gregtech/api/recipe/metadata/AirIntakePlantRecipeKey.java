@@ -20,8 +20,9 @@ public class AirIntakePlantRecipeKey extends RecipeMetadataKey<DimensionDef> {
     @Override
     public void drawInfo(RecipeDisplayInfo recipeInfo, @Nullable Object value) {
         DimensionDef def = cast(value, DimensionDef.Overworld);
+        String defName = def.modDimensionDef.getDimensionName();
         DimensionHelper.Dimension dim = DimensionHelper.REGISTRY
-            .getOrDefault(def.name(), DimensionHelper.REGISTRY.get(DimensionDef.Overworld.name()));
+            .getOrDefault(defName, DimensionHelper.REGISTRY.get(DimensionDef.Overworld.name()));
         recipeInfo.drawText(
             (StatCollector.translateToLocalFormatted("GT5U.nei.display.air_intake_plant_dim", dim.trimmedName())));
     }
