@@ -232,7 +232,6 @@ gt.blockmachines.multimachine.ig.elevator.gui.notConnected=Not connected to Spac
 
 # Module Base
 gt.blockmachines.module.name=Space Elevator Module
-gt.blockmachines.multimachine.project.ig.desc2=Doesn't use an energy hatch, instead receives energy from the Space Elevator
 gt.blockmachines.multimachine.project.ig.motorT1=Needs at least §aMotor Mk-I§7 to work
 gt.blockmachines.multimachine.project.ig.motorT2=Needs at least §9Motor Mk-II§7 to work
 gt.blockmachines.multimachine.project.ig.motorT3=Needs at least §dMotor Mk-III§7 to work
