@@ -3,19 +3,24 @@ package goodgenerator.main;
 import java.io.File;
 
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 
 import cpw.mods.fml.relauncher.FMLInjectionData;
 
 public class GGConfigLoader {
 
+    private static final String CONFIG_VERSION = "1";
+    private static final int DEFAULT_CRYOTHEUM_EFFICIENCY = 175;
+
     public static final Configuration GG_Config = new Configuration(
-        new File(new File((File) FMLInjectionData.data()[6], "config"), "GoodGenerator.cfg"));
+        new File(new File((File) FMLInjectionData.data()[6], "config"), "GoodGenerator.cfg"),
+        CONFIG_VERSION);
 
     public static int LiquidAirConsumptionPerSecond = 2400;
     public static int[] NaquadahFuelVoltage = new int[] { 12960, 2200, 32400, 975000, 2300000, 9511000, 88540000,
         399576000, 2077795200 };
     public static int[] NaquadahFuelTime = new int[] { 100, 500, 150, 60, 70, 80, 100, 160, 240 };
-    public static int[] CoolantEfficiency = new int[] { 500, 275, 150, 105 };
+    public static int[] CoolantEfficiency = new int[] { 500, DEFAULT_CRYOTHEUM_EFFICIENCY, 150, 105 };
     public static int[] ExcitedLiquidCoe = new int[] { 64, 16, 4, 3, 2 };
 
     public static void run() {
@@ -80,8 +85,13 @@ public class GGConfigLoader {
             .getInt();
         CoolantEfficiency[0] = GG_Config.get("LargeNaquadahReactor", "Tachyon Fluid Efficiency", CoolantEfficiency[0])
             .getInt();
-        CoolantEfficiency[1] = GG_Config.get("LargeNaquadahReactor", "Cryotheum Efficiency", CoolantEfficiency[1])
-            .getInt();
+        Property cryotheumEfficiency = GG_Config
+            .get("LargeNaquadahReactor", "Cryotheum Efficiency", DEFAULT_CRYOTHEUM_EFFICIENCY);
+        // Update the old generated default once. Other configured values carry forward.
+        if (GG_Config.getLoadedConfigVersion() == null && cryotheumEfficiency.getInt() == 275) {
+            cryotheumEfficiency.set(DEFAULT_CRYOTHEUM_EFFICIENCY);
+        }
+        CoolantEfficiency[1] = cryotheumEfficiency.getInt();
         CoolantEfficiency[2] = GG_Config.get("LargeNaquadahReactor", "Super Coolant Efficiency", CoolantEfficiency[2])
             .getInt();
         CoolantEfficiency[3] = GG_Config.get("LargeNaquadahReactor", "IC2 Coolant Efficiency", CoolantEfficiency[3])
@@ -103,7 +113,7 @@ public class GGConfigLoader {
                 .getInt(),
             0);
 
-        if (GG_Config.hasChanged()) GG_Config.save();
+        if (GG_Config.hasChanged() || GG_Config.getLoadedConfigVersion() == null) GG_Config.save();
     }
 
     private static void loadCategory() {
