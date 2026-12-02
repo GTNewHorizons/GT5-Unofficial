@@ -139,7 +139,7 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        //spotless:off
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
             .addMarkdown(new ResourceLocation("gregtech", "nanochip-splitter"))
             .beginStructureBlock(7, 5, 7, false)
