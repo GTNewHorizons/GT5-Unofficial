@@ -225,7 +225,6 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_refinery_casing"), 1)
             .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_refinery_casing"), 1)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.coiltier"))
             .addSubChannel(GTStructureChannels.FIELD_RESTRICTION_COIL)
             .toolTipFinisher();
         return tt;
