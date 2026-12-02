@@ -692,7 +692,6 @@ public class Materials {
     public static Material GraniteRed;
     public static Material Blizz;
     public static Material CobaltHexahydrate;
-    public static Material ConstructionFoam;
     public static Material Chalcopyrite;
     public static Material SiliconSG;
     public static Material CrudeOil;
@@ -14991,21 +14990,6 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, "dyeBlue")
             .generateShape(CellShapes.cellSolid)
-            .build();
-        Materials.ConstructionFoam = MaterialLibAPI.newMaterial("gregtech", "ConstructionFoam", TextureSet.of("gregtech", "DULL"))
-            .setTint(0xFF808080)
-            .addToFamily(Families.all)
-            .addToFamily(Families.dusts)
-            .addToFamily(Families.gears)
-            .addToFamily(Families.liquids)
-            .generateShape(Shapes.toolHeadHammer)
-            .removeShape(Shapes.rotor)
-            .setProperty(GTMaterialProperties.LOCAL_NAME, "Construction Foam")
-            .setLocalizationKey("Material.constructionfoam")
-            .setProperty(GTMaterialProperties.OLD_SUB_ID, 854)
-            .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.EXPLOSIVE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
-            .setProperty(GTMaterialProperties.DYE, "dyeGray")
             .build();
         Materials.Chalcopyrite = MaterialLibAPI.newMaterial("gregtech", "Chalcopyrite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA07828)
