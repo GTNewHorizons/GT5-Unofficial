@@ -71,6 +71,7 @@ public enum IDMetaItem01 {
     ItemFilter_Export(270),
     ItemFilter_Import(271),
     Cover_FluidLimiter(272),
+    ItemFilterCover(273),
     Shape_Empty(300),
     Shape_Mold_Plate(301),
     Shape_Mold_Casing(302),
