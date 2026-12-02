@@ -491,7 +491,7 @@ public class GTProxy implements IFuelHandler {
         ItemList.RC_Bed_Stone.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.railbed", 1L, 1) : null);
         ItemList.RC_Rebar.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.rebar", 1L) : null);
 
-        ItemList.TC_Thaumometer.set(GTModHandler.getModItem(Thaumcraft.ID, "ItemThaumometer", 1L, 0));
+        if (Thaumcraft.isModLoaded()) ItemList.TC_Thaumometer.set(GTModHandler.getModItem(Thaumcraft.ID, "ItemThaumometer", 1L, 0));
 
         ItemList.Tool_Sword_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.sword", 1L) : null);
         ItemList.Tool_Pickaxe_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.pickaxe", 1L) : null);

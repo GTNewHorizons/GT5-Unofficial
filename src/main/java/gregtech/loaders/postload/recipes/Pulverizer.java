@@ -139,7 +139,7 @@ public class Pulverizer implements Runnable {
             .eut(4)
             .addTo(maceratorRecipes);
 
-        GTValues.RA.stdBuilder()
+        if (Thaumcraft.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(getModItem(Thaumcraft.ID, "ItemResource", 1, 18))
             .itemOutputs(GTOreDictUnificator.get(OrePrefixes.dustTiny, Materials.Gold, 1))
             .duration(1 * SECONDS + 1 * TICKS)
