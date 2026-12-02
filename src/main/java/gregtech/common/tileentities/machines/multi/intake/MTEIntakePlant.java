@@ -15,7 +15,6 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,7 +47,8 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
-import gregtech.api.recipe.metadata.AirIntakePlantRecipeKey;
+import gregtech.api.recipe.metadata.AirIntakeFilterRecipeKey;
+import gregtech.api.recipe.metadata.DimensionRecipeKey;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
@@ -179,10 +179,11 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
         checkHasEnergyHatch(errors);
         checkHasOutputHatch(errors);
         checkHasMaintenanceHatch(errors);
-        // checkHasAnyInput(errors);
     }
 
     int dimIndex = 0;
+    boolean cryoFilter = false;
+    boolean multiAmpFilter = false;
 
     public void updateDimension() {
         this.dimIndex = 0;
@@ -201,15 +202,6 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
         return RecipeMaps.airIntakePlantRecipes;
     }
 
-    // hack so that an item is always in the input array, every recipe checks for this. i hate this.
-    // recipes with no inputs will not check.
-    @Override
-    public ArrayList<ItemStack> getAllStoredInputs() {
-        ArrayList<ItemStack> inputs = super.getAllStoredInputs();
-        inputs.add(GTUtility.getIntegratedCircuit(0));
-        return inputs;
-    }
-
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -218,7 +210,7 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
             protected @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 // check recipe dimension
                 DimensionDef recipeDimDef = recipe
-                    .getMetadataOrDefault(AirIntakePlantRecipeKey.INSTANCE, DimensionDef.Overworld);
+                    .getMetadataOrDefault(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld);
                 String recipeName = recipeDimDef.modDimensionDef.getDimensionName();
                 DimensionHelper.Dimension recipeDim = DimensionHelper.REGISTRY.get(recipeName);
 
@@ -235,6 +227,13 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
                 if (!recipeDim.fullName()
                     .equals(thisDim.fullName())) return CheckRecipeResultRegistry.NO_RECIPE;
 
+                IntakeFilterType recipeFilterReq = recipe
+                    .getMetadataOrDefault(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.None);
+
+                // if the recipe doesn't require any filter, good to process recipe
+                if (recipeFilterReq == IntakeFilterType.None) return CheckRecipeResultRegistry.SUCCESSFUL;
+
+                // otherwise, check if the required filter is in the filter list. TODO
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
         }.setSpeedBonus(1.0D)

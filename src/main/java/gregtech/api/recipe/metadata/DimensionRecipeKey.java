@@ -9,12 +9,12 @@ import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.nei.RecipeDisplayInfo;
 import gtneioreplugin.util.DimensionHelper;
 
-public class AirIntakePlantRecipeKey extends RecipeMetadataKey<DimensionDef> {
+public class DimensionRecipeKey extends RecipeMetadataKey<DimensionDef> {
 
-    public static final AirIntakePlantRecipeKey INSTANCE = new AirIntakePlantRecipeKey();
+    public static final DimensionRecipeKey INSTANCE = new DimensionRecipeKey();
 
-    private AirIntakePlantRecipeKey() {
-        super(DimensionDef.class, "air_intake_plant_dimension");
+    private DimensionRecipeKey() {
+        super(DimensionDef.class, "dimension_key");
     }
 
     @Override
@@ -23,7 +23,6 @@ public class AirIntakePlantRecipeKey extends RecipeMetadataKey<DimensionDef> {
         String defName = def.modDimensionDef.getDimensionName();
         DimensionHelper.Dimension dim = DimensionHelper.REGISTRY
             .getOrDefault(defName, DimensionHelper.REGISTRY.get(DimensionDef.Overworld.name()));
-        recipeInfo.drawText(
-            (StatCollector.translateToLocalFormatted("GT5U.nei.display.air_intake_plant_dim", dim.trimmedName())));
+        recipeInfo.drawText((StatCollector.translateToLocalFormatted("GT5U.nei.display.dimension", dim.trimmedName())));
     }
 }

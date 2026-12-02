@@ -225,7 +225,6 @@ import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_STABIL
 import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_TERRITORY;
 import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_UNLIGHT;
 import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_WINTER;
-import static gregtech.common.items.IDMetaItem03.IntakePlant_Driver;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Base;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Breadth;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Causal;
@@ -2036,12 +2035,6 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 implements IItemFi
                 Realized_Quantum_Circuit_Rack.ID,
                 "gt.item.realized_quantum_circuit_rack.name",
                 "gt.item.realized_quantum_circuit_rack.tooltip"));
-
-        ItemList.IntakePlant_Driver.set(
-            addItemWithLocalizationKeys(
-                IntakePlant_Driver.ID,
-                "gt.item.intake_plant_driver.name",
-                "gt.item.intake_plant_driver.tooltip"));
 
         ItemList.IntakePlant_Filter_Base.set(
             addItemWithLocalizationKeys(

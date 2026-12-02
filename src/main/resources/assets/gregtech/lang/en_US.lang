@@ -7211,7 +7211,8 @@ GT5U.nei.display.average=Average: %s EU/t %s
 GT5U.nei.display.windmill=Windmill
 GT5U.nei.display.require_heavy_mode=Requires Heavy Mode
 GT5U.nei.display.casing_tier=Casing Tier: %s
-GT5U.nei.display.air_intake_plant_dim=Dimension: %s
+GT5U.nei.display.dimension=Dimension: %s
+GT5U.nei.display.intake_filter_type=Filter required: %s
 GT5U.biomes.humidity=Humidity:
 
 # NEI options
@@ -10461,8 +10462,6 @@ gt.item.lost_quantum_circuit_rack.tooltip=
 gt.item.realized_quantum_circuit_rack.name=Realized Quantum Mainframe Rack
 gt.item.realized_quantum_circuit_rack.tooltip=Realized potential!
 
-gt.item.intake_plant_driver.name=Intake Plant Driver
-gt.item.intake_plant_driver.tooltip=Operating a whole plant is busy work...
 gt.item.intake_plant_filter.base.name=Intake Plant Base Filter
 gt.item.intake_plant_filter.base.tooltip=
 gt.item.intake_plant_filter.sulfurous.name=Intake Plant Filter: Sulfurous
@@ -10475,6 +10474,16 @@ gt.item.intake_plant_filter.scope.name=Intake Plant Filter: Scope
 gt.item.intake_plant_filter.breadth.name=Intake Plant Filter: Breadth
 gt.item.intake_plant_filter.causal.name=Intake Plant Filter: Causal
 gt.item.intake_plant_filter.voltage.name=Intake Plant Filter: Voltage
+gt.item.intake_plant_filter.sulfurous.sh.name=Sulfurous
+gt.item.intake_plant_filter.chronic.sh.name=Chronic
+gt.item.intake_plant_filter.cosmos.sh.name=Cosmos
+gt.item.intake_plant_filter.freezing.sh.name=Cryo
+gt.item.intake_plant_filter.caustic.sh.name=Caustic
+gt.item.intake_plant_filter.clean.sh.name=Clean
+gt.item.intake_plant_filter.scope.sh.name=Scope
+gt.item.intake_plant_filter.breadth.sh.name=Breadth
+gt.item.intake_plant_filter.causal.sh.name=Causal
+gt.item.intake_plant_filter.voltage.sh.name=Voltage
 
 # BEC Meta Materials
 gt.item.meta_material.energy_conduit.perfected.name=Perfected Energy Conduit

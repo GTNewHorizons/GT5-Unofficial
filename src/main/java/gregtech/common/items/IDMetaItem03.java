@@ -279,7 +279,6 @@ public enum IDMetaItem03 {
     MetaMaterial_FieldManipulator3(333),
     MetaMaterial_FieldManipulator4(334),
 
-    IntakePlant_Driver(335),
     // 336 - 360 reserved for Air Intake Filters
     IntakePlant_Filter_Base(336),
     IntakePlant_Filter_Sulfurous(337),

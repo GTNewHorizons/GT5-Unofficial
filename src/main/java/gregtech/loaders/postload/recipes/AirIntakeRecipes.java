@@ -5,35 +5,46 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import galacticgreg.api.enums.DimensionDef;
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
-import gregtech.api.recipe.metadata.AirIntakePlantRecipeKey;
+import gregtech.api.recipe.metadata.AirIntakeFilterRecipeKey;
+import gregtech.api.recipe.metadata.DimensionRecipeKey;
+import gregtech.common.tileentities.machines.multi.intake.IntakeFilterType;
 
 public class AirIntakeRecipes implements Runnable {
 
     @Override
     public void run() {
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IntakePlant_Driver.get(0))
+            .circuit(0)
             .fluidOutputs(Materials.Air.getGas(1000))
-            .metadata(AirIntakePlantRecipeKey.INSTANCE, DimensionDef.Overworld)
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IntakePlant_Driver.get(0))
+            .circuit(0)
             .fluidOutputs(Materials.NetherAir.getFluid(1000))
-            .metadata(AirIntakePlantRecipeKey.INSTANCE, DimensionDef.Nether)
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Nether)
+            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Sulfurous)
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IntakePlant_Driver.get(0))
+            .circuit(0)
             .fluidOutputs(Materials.ToxicAir.getGas(1000))
-            .metadata(AirIntakePlantRecipeKey.INSTANCE, DimensionDef.Everglades)
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Everglades)
+            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Caustic)
+            .duration(1 * SECONDS)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(airIntakePlantRecipes);
+
+        GTValues.RA.stdBuilder()
+            .circuit(1)
+            .fluidOutputs(Materials.LiquidAir.getFluid(1000))
+            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Freezing)
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(airIntakePlantRecipes);
