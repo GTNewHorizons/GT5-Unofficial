@@ -39,6 +39,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTESplitterModuleGui;
@@ -150,7 +151,7 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
             .addCasing("10", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Kevlar), false)
             .addMiscHatch(
                 "0+",
-                translateToLocal("gt.blockmachines.hatch.splitter.redstone.name"),
+                translateToLocal("GT5U.MBTT.SplitterRedstoneHatch"),
                 translateToLocal("GT5U.tooltip.nac.module.splitter.redstone_hatch"),
                 4)
             .addMiscHatch(
@@ -358,8 +359,7 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
             super.onLeftclick(baseMetaTileEntity, player);
             return;
         }
-        dataStick.stackTagCompound = getCopiedData(player);
-        dataStick.setStackDisplayName("Splitter Rule Data");
+        DataStickDisplay.write(dataStick, getCopiedData(player), "splitter");
         player.addChatMessage(new ChatComponentTranslation("GT5U.gui.text.data_stick.saved"));
     }
 
