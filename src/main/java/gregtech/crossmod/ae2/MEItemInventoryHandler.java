@@ -226,10 +226,14 @@ public class MEItemInventoryHandler<T extends IMetaTileEntity & IMEAwareItemInve
         AEItemStack s = AEItemStack.create(stack);
         s.setStackSize(count);
         change.add(s);
-        listeners.forEach((l, o) -> {
-            if (l.isValid(o)) l.postChange(this, change, null);
-            else removeListener(l);
-        });
+        var iterator = listeners.entrySet()
+            .iterator();
+        while (iterator.hasNext()) {
+            var entry = iterator.next();
+            var listener = entry.getKey();
+            if (listener.isValid(entry.getValue())) listener.postChange(this, change, null);
+            else iterator.remove();
+        }
     }
 
     public boolean hasActiveMEConnection() {
