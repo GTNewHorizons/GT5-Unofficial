@@ -311,7 +311,7 @@ gt.blockmachines.output_bus_void.desc=Voids items from Multiblocks\nMust be conf
 gt.blockmachines.output_bus_super.desc=Item Output for Multiblocks\n%s Slots\nLeft click with data stick to save filter config\nRight click with data stick to load filter config
 gt.blockmachines.muffler.desc=Outputs the Pollution (Might cause ... things)\nDO NOT OBSTRUCT THE OUTPUT!\nReduces Pollution to %s%%
 gt.blockmachines.boiler.solar.desc=Steam Power by the Sun\nProduces %s of Steam per second\nCalcifies over time, reducing Steam output to %s/s\nBreak and replace to descale
-gt.blockmachines.fluidpipe.capacity.desc=Fluid Capacity: §9%s/s§r
+gt.blockmachines.fluidpipe.throughput.desc=Fluid Capacity: §9%s/s§r
 gt.blockmachines.fluidpipe.heat.desc=Heat Limit: §c%sK§r
 gt.blockmachines.fluidpipe.pipe_amount.desc=Pipe Amount: §b%s§r
 gt.blockmachines.itempipe.stack.singular=Stack
@@ -4743,8 +4743,8 @@ GT5U.item.cable.multi.success=Found %d cables, connected %d cables and %d blocks
 
 GT5U.item.tank.locked_to=Content locked to §e%s
 
-GT5U.item.pipe.gas_proof.yes=Handles Gas: §aYes§r
-GT5U.item.pipe.gas_proof.no=Handles Gas: §cNo§r
+GT5U.item.pipe.handles_gas.yes=Handles Gas: %sYes%s
+GT5U.item.pipe.handles_gas.no=Handles Gas: %sNo%s
 GT5U.item.pipe.empty=Empty
 GT5U.item.pipe.swap.s=Pipe swapped: %s
 GT5U.item.pipe.swap.items=items
@@ -5765,6 +5765,8 @@ gt.item.fluid_filter.name=Fluid Filter Cover
 gt.item.fluid_filter.tooltip=Set with Fluid Container to only accept one Fluid Type
 
 ## Item Filters
+gt.item.item_filter_cover.name=Item Filter Cover
+gt.item.item_filter_cover.tooltip=Set with an item to only accept one Item Type
 gt.item.item_filter.export.name=Filtered Conveyor Cover (Export)
 gt.item.item_filter.export.tooltip=Right click with an item to set filter (Only supports Export Mode)
 gt.item.item_filter.import.name=Filtered Conveyor Cover (Import)
@@ -7281,6 +7283,8 @@ GT5U.waila.multiblock.status.has_problem=** HAS PROBLEMS **
 GT5U.waila.multiblock.status.running_fine=Running Fine
 GT5U.waila.multiblock.status.cpu_load=Average CPU load of ~%s ns
 GT5U.waila.multiblock.status.locked_recipe=Locked Recipe:
+GT5U.waila.multiblock.locked_recipe.fluid_outputs=Fluid Outputs:
+GT5U.waila.multiblock.locked_recipe.item_outputs=Item Outputs:
 
 GT5U.waila.network=Network: %s
 GT5U.waila.mode=Mode: %s

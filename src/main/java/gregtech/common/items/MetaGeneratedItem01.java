@@ -277,6 +277,7 @@ import static gregtech.common.items.IDMetaItem01.Ingot_Heavy1;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy2;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy3;
 import static gregtech.common.items.IDMetaItem01.Ingot_Iridium_Alloy;
+import static gregtech.common.items.IDMetaItem01.ItemFilterCover;
 import static gregtech.common.items.IDMetaItem01.ItemFilter_Export;
 import static gregtech.common.items.IDMetaItem01.ItemFilter_Import;
 import static gregtech.common.items.IDMetaItem01.Large_Fluid_Cell_Aluminium;
@@ -509,6 +510,7 @@ import gregtech.common.covers.CoverFluidRegulator;
 import gregtech.common.covers.CoverFluidStorageMonitor;
 import gregtech.common.covers.CoverFluidfilter;
 import gregtech.common.covers.CoverItemFilter;
+import gregtech.common.covers.CoverItemFilterCover;
 import gregtech.common.covers.CoverItemMeter;
 import gregtech.common.covers.CoverLiquidMeter;
 import gregtech.common.covers.CoverNeedMaintainance;
@@ -2291,6 +2293,12 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 ItemFilter_Import.ID,
                 "gt.item.item_filter.import.name",
                 "gt.item.item_filter.import.tooltip"));
+
+        ItemList.ItemFilterCover.set(
+            addItemWithLocalizationKeys(
+                ItemFilterCover.ID,
+                "gt.item.item_filter_cover.name",
+                "gt.item.item_filter_cover.tooltip"));
 
         ItemList.Cover_FluidLimiter.set(
             addItemWithLocalizationKeys(
@@ -4188,6 +4196,11 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
             ItemList.ItemFilter_Import.get(1L),
             TextureFactory.of(MACHINE_CASINGS[5][0], TextureFactory.of(OVERLAY_CONVEYOR)),
             context -> new CoverItemFilter(context, false, TextureFactory.of(OVERLAY_CONVEYOR)));
+
+        CoverRegistry.registerCover(
+            ItemList.ItemFilterCover.get(1L),
+            TextureFactory.of(MACHINE_CASINGS[1][0], TextureFactory.of(OVERLAY_SHUTTER)),
+            context -> new CoverItemFilterCover(context, TextureFactory.of(OVERLAY_SHUTTER)));
 
         CoverRegistry.registerCover(
             ItemList.Cover_FluidLimiter.get(1L),
