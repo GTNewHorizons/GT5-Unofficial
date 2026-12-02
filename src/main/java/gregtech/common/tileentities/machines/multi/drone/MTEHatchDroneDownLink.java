@@ -45,6 +45,7 @@ import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchMaintenance;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTUtility;
 import gregtech.common.entity.EntityDrone;
 import gregtech.common.gui.modularui.hatch.MTEHatchDroneDownLinkGui;
@@ -170,8 +171,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         if (!(player instanceof EntityPlayerMP)) return;
         ItemStack heldItem = player.getHeldItem();
         if (!ItemList.Tool_DataStick.isStackEqual(heldItem, false, true)) return;
-        heldItem.setTagCompound(getCopiedData(player));
-        heldItem.setStackDisplayName(StatCollector.translateToLocal("GT5U.gui.text.drone_key") + ": " + this.key);
+        DataStickDisplay.write(heldItem, getCopiedData(player), "drone_key", this.key);
         player.addChatComponentMessage(new ChatComponentTranslation("GT5U.machines.controller_hatch.saved"));
     }
 
