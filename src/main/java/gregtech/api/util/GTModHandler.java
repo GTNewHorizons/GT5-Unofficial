@@ -11,7 +11,6 @@ import static gregtech.api.enums.GTValues.M;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.Mods.Gendustry;
-import static gregtech.api.enums.Mods.IndustrialCraft2;
 import static gregtech.api.recipe.RecipeMaps.alloySmelterRecipes;
 import static gregtech.api.util.GTRecipeBuilder.PANIC_MODE_NULL;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
@@ -218,14 +217,6 @@ public class GTModHandler {
     }
 
     /**
-     * Returns a Liquid Stack with given amount of IC2 Coolant, falling back to water if not available.
-     */
-    public static FluidStack getIC2Coolant(long aAmount) {
-        if (IndustrialCraft2.isModLoaded()) return FluidRegistry.getFluidStack("ic2coolant", (int) aAmount);
-        else return GTUtility.getWater(aAmount);
-    }
-
-    /**
      * Returns a Liquid Stack with given amount of Liquid DNA, falling back to Biomass if not available.
      */
     public static FluidStack getLiquidDNA(long aAmount) {
@@ -312,13 +303,6 @@ public class GTModHandler {
      */
     public static FluidStack getSuperHeatedSteam(final int amount) {
         return FluidRegistry.getFluidStack("ic2superheatedsteam", amount);
-    }
-
-    /**
-     * Returns a Liquid Stack with given amount of IC2 Hot Coolant
-     */
-    public static FluidStack getHotCoolant(final int amount) {
-        return FluidRegistry.getFluidStack("ic2hotcoolant", amount);
     }
 
     /**

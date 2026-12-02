@@ -136,7 +136,7 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
             .put("steam_penalty", 100.0 * penalty_per_config)
             .put("min_circuit", MIN_CIRCUIT_CONFIG);
         putCoolantVars(vars, "lava", "lava");
-        putCoolantVars(vars, "coolant", "ic2hotcoolant");
+        putCoolantVars(vars, "coolant", "fluidliquid.hotcoolant");
         putCoolantVars(vars, "salt", "molten.solarsalthot");
         tt.addMachineType(getMachineType())
             .addMarkdown(new ResourceLocation("gregtech", "advanced-heat-exchanger"), vars.build())

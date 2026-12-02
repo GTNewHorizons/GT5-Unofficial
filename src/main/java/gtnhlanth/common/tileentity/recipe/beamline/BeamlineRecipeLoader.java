@@ -12,7 +12,6 @@ import java.util.HashMap;
 
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
@@ -53,7 +52,10 @@ public class BeamlineRecipeLoader {
                 .getName(),
             MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1)
                 .getFluid());
-        coolantMap.put("ic2coolant", FluidRegistry.getFluid("ic2hotcoolant"));
+        coolantMap.put(
+            MaterialLibAPI.getFluid(Materials.Coolant, FluidShapes.fluidLiquid)
+                .getName(),
+            MaterialLibAPI.getFluid(Materials.HotCoolant, FluidShapes.fluidLiquid));
         coolantMap.put(
             MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, 1)
                 .getFluid()

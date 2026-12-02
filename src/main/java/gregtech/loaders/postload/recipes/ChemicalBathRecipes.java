@@ -14,7 +14,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
@@ -334,7 +333,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.CubicZirconia, Shapes.gemExquisite, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Firestone, Shapes.gem, 1))
-            .fluidInputs(new FluidStack(FluidRegistry.getFluid("ic2hotcoolant"), 250))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HotCoolant, FluidShapes.fluidLiquid, 250))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_ZPM)
             .addTo(chemicalBathRecipes);

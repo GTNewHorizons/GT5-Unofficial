@@ -1634,8 +1634,12 @@ public class RecipesGregTech {
 
         // Hot Coolant
         GTValues.RA.stdBuilder()
-            .fluidInputs(GTModHandler.getHotCoolant(500), GTUtility.getWater(100_000 / GTValues.STEAM_PER_WATER))
-            .fluidOutputs(GTModHandler.getIC2Coolant(500), GTModHandler.getSuperHeatedSteam(100_000))
+            .fluidInputs(
+                MaterialLibAPI.getFluidStack(Materials.HotCoolant, FluidShapes.fluidLiquid, 500),
+                GTUtility.getWater(100_000 / GTValues.STEAM_PER_WATER))
+            .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 500),
+                GTModHandler.getSuperHeatedSteam(100_000))
             .duration(1 * SECONDS)
             .eut(0)
             .addTo(thermalBoilerRecipes);

@@ -208,7 +208,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         new ItemStack[] { ItemList.Reactor_Coolant_He_6.get(1L), ItemList.Reactor_Coolant_NaK_6.get(1L),
                             ItemList.Reactor_Coolant_Sp_2.get(1L) },
                         ItemList.Electric_Pump_UHV.get(1L) },
-                    new FluidStack[] { GTModHandler.getIC2Coolant(16_000),
+                    new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 16_000),
                         MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 40 * INGOTS) },
                     ItemList.Hatch_Energy_UHV.get(1L),
                     1000,
@@ -226,7 +226,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         ItemList.Circuit_Chip_FPIC.get(2L), new Object[] { Circuits.UEV.getIngredient(), 2L },
                         ItemList.UEV_Coil.get(2L), ItemList.Reactor_Coolant_Sp_6.get(1L),
                         ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Electric_Pump_UEV.get(1L) },
-                    new FluidStack[] { GTModHandler.getIC2Coolant(32_000),
+                    new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 32_000),
                         MaterialLibAPI
                             .getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 20 * INGOTS),
                         MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 8_000) },
@@ -336,7 +336,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         new ItemStack[] { ItemList.Reactor_Coolant_He_6.get(1L), ItemList.Reactor_Coolant_NaK_6.get(1L),
                             ItemList.Reactor_Coolant_Sp_2.get(1L) },
                         ItemList.Electric_Pump_UHV.get(1L) },
-                    new FluidStack[] { GTModHandler.getIC2Coolant(16_000),
+                    new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 16_000),
                         MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 40 * INGOTS) },
                     ItemList.Hatch_Dynamo_UHV.get(1L),
                     1000,
@@ -354,7 +354,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         ItemList.Circuit_Chip_FPIC.get(2L), new Object[] { Circuits.UEV.getIngredient(), 2L },
                         ItemList.UEV_Coil.get(2L), ItemList.Reactor_Coolant_Sp_6.get(1L),
                         ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Electric_Pump_UEV.get(1L) },
-                    new FluidStack[] { GTModHandler.getIC2Coolant(32_000),
+                    new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 32_000),
                         MaterialLibAPI
                             .getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 20 * INGOTS),
                         MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 8_000) },
@@ -463,7 +463,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                 new Object[] { Wildcard.AnySyntheticRubber.ingredient(OrePrefixes.foil), 64L }, },
             new FluidStack[] {
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 20 * INGOTS),
-                GTModHandler.getIC2Coolant(10_000),
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 10_000),
                 MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGas, 2_500), },
             ItemList.Circuit_Wetwaremainframe.get(1L),
             2000,
@@ -770,7 +770,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                     MaterialLibAPI.getStack(Materials.SuperconductorUHV, TEBlockShapes.wireGt01, 32), },
                 new FluidStack[] {
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 20 * INGOTS),
-                    GTModHandler.getIC2Coolant(16_000) },
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 16_000) },
                 ItemList.ZPM2.get(1),
                 3000,
                 400000);
@@ -791,7 +791,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                 new FluidStack[] {
                     MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 1 * STACKS),
-                    GTModHandler.getIC2Coolant(32_000) },
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 32_000) },
                 ItemList.ZPM3.get(1),
                 4000,
                 1600000);

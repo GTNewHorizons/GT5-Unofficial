@@ -138,7 +138,7 @@ public class ChemicalRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.InfusedGold, Shapes.dust, 8),
                 MaterialLibAPI.getStack(Materials.Iron, Shapes.dust, 8))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Thaumium, Shapes.dust, 16))
-            .fluidInputs(GTModHandler.getIC2Coolant(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 1_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);

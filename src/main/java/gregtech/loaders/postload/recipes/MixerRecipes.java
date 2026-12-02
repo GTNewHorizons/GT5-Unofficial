@@ -39,7 +39,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.XModMaterials;
 import gregtech.api.objects.OreDictItemStack;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import mods.railcraft.common.blocks.aesthetics.cube.EnumCube;
 
@@ -645,7 +644,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Lapis, Shapes.dust, 1))
             .circuit(4)
             .fluidInputs(GTUtility.getWater(125))
-            .fluidOutputs(GTModHandler.getIC2Coolant(125))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 125))
             .duration(12 * SECONDS + 16 * TICKS)
             .eut(48)
             .addTo(mixerRecipes);
@@ -654,7 +653,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Lapis, Shapes.dust, 1))
             .circuit(4)
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(GTModHandler.getIC2Coolant(1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 1_000))
             .duration(12 * SECONDS + 16 * TICKS)
             .eut(48)
             .addTo(mixerRecipes);

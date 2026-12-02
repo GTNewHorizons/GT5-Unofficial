@@ -95,6 +95,8 @@ final class IC2Transformers {
     // spotless:off
     static void registerFluids() {
         renameFluid("ic2distilledwater", "fluidliquid.distilledwater");
+        renameFluid("ic2coolant", "fluidliquid.coolant");
+        renameFluid("ic2hotcoolant", "fluidliquid.hotcoolant");
     }
     // spotless: on
 

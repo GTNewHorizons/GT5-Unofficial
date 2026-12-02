@@ -51,8 +51,8 @@ public class LHECoolantRegistry {
         );
 
         registerCoolant(
-            "ic2coolant",
-            "ic2hotcoolant",
+            "fluidliquid.coolant",
+            "fluidliquid.hotcoolant",
             1.0 / 2.0, // was boosted x2 on top of x5 -> total x10 -> nerf with this code back to 5x
             1.0 / 5.0 // 10x smaller since the Hot Things production in reactor is the same
         );

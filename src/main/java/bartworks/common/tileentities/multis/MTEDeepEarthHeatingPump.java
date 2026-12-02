@@ -50,7 +50,6 @@ import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTEDrillerBaseGui;
@@ -238,15 +237,14 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
             }
         } else if (this.machineMode == 1) {
             long coolantConverted = 192L * this.mEfficiency / 10_000L;
-            if (this.getFluidFromHatches(
-                GTModHandler.getIC2Coolant(0)
-                    .getFluid())
+            if (this.getFluidFromHatches(MaterialLibAPI.getFluid(Materials.Coolant, FluidShapes.fluidLiquid))
                 - coolantConverted > 0) {
                 this.consumeFluid(
-                    GTModHandler.getIC2Coolant(0)
-                        .getFluid(),
+                    MaterialLibAPI.getFluid(Materials.Coolant, FluidShapes.fluidLiquid),
                     coolantConverted);
-                this.addOutputPartial(FluidRegistry.getFluidStack("ic2hotcoolant", (int) coolantConverted));
+                this.addOutputPartial(
+                    MaterialLibAPI
+                        .getFluidStack(Materials.HotCoolant, FluidShapes.fluidLiquid, (int) coolantConverted));
             } else {
                 this.explodeMultiblock();
                 return false;

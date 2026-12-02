@@ -12676,7 +12676,6 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "H₂O")
             .setProperty(GTMaterialProperties.LIQUID_TEMPERATURE, 300)
             .build();
-        // IC2's own fluids, reused by name (see MaterialFluidNames), so their cells are MaterialLib cells.
         Materials.Coolant = MaterialLibAPI.newMaterial("gregtech", "Coolant", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0D9FB0)
             .addToFamily(Families.all)
@@ -12692,6 +12691,7 @@ public class Materials {
             .setLocalizationKey("Material.hotcoolant")
             .setProperty(GTMaterialProperties.LIQUID_TEMPERATURE, 1200)
             .build();
+        // IC2's own fluids, reused by name (see MaterialFluidNames), so their cells are MaterialLib cells.
         Materials.Biogas = MaterialLibAPI.newMaterial("gregtech", "Biogas", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF988D4D)
             .addToFamily(Families.all)

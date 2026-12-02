@@ -134,7 +134,7 @@ public class MTEHeatExchanger extends MTEEnhancedMultiBlockBase<MTEHeatExchanger
             .put("steam_penalty", 100.0 * penalty_per_config)
             .put("min_circuit", MIN_CIRCUIT_CONFIG);
         putCoolantVars(vars, "lava", "lava");
-        putCoolantVars(vars, "coolant", "ic2hotcoolant");
+        putCoolantVars(vars, "coolant", "fluidliquid.hotcoolant");
         putCoolantVars(vars, "salt", "molten.solarsalthot");
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.large_heat_exchanger"))

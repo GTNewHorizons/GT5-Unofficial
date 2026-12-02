@@ -7,8 +7,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizons.modularui.api.math.Pos2d;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
-import gregtech.api.util.GTModHandler;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 
 public class Util {
 
@@ -50,14 +52,15 @@ public class Util {
 
     public static boolean coolantFluidCheck(FluidStack inStack, int fluidToConsume) {
         return (inStack.amount < fluidToConsume
-            || (!inStack.isFluidEqual(GTModHandler.getIC2Coolant(1)) && inStack.getFluid()
-                .getTemperature() > 200));
+            || (!inStack.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 1))
+                && inStack.getFluid()
+                    .getTemperature() > 200));
     }
 
     public static int coolantFluidTemperature(FluidStack inStack) {
         int fluidTemperature = 300;
 
-        if (inStack.isFluidEqual(GTModHandler.getIC2Coolant(1))) {
+        if (inStack.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 1))) {
             fluidTemperature = 60; // Default temp of 300 is unreasonable
         } else {
             fluidTemperature = inStack.getFluid()
