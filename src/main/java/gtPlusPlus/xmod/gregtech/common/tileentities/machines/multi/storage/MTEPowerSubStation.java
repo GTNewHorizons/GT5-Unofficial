@@ -480,7 +480,7 @@ public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerS
             case MTEHatchEnergy ignored -> addToMachineList(igte, baseCasingIndex);
             case MTEHatchDynamo ignored -> addToMachineList(igte, baseCasingIndex);
             case MTEHatchMaintenance ignored -> addToMachineList(igte, baseCasingIndex);
-            case MTEHatchEnergyMulti ignored -> addToMachineList(igte, baseCasingIndex);
+            case MTEHatchEnergyMulti ignored -> addExoticEnergyInputToMachineList(igte, baseCasingIndex);
             case null, default -> false;
         };
     }
