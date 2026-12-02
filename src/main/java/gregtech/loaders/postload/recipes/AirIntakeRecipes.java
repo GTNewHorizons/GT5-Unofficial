@@ -15,7 +15,7 @@ public class AirIntakeRecipes implements Runnable {
     @Override
     public void run() {
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IntakePlantDriver.get(0))
+            .itemInputs(ItemList.IntakePlant_Driver.get(0))
             .fluidOutputs(Materials.Air.getGas(1000))
             .metadata(AirIntakePlantRecipeKey.INSTANCE, DimensionDef.Overworld)
             .duration(1 * SECONDS)
@@ -23,7 +23,7 @@ public class AirIntakeRecipes implements Runnable {
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IntakePlantDriver.get(0))
+            .itemInputs(ItemList.IntakePlant_Driver.get(0))
             .fluidOutputs(Materials.NetherAir.getFluid(1000))
             .metadata(AirIntakePlantRecipeKey.INSTANCE, DimensionDef.Nether)
             .duration(1 * SECONDS)
@@ -31,7 +31,7 @@ public class AirIntakeRecipes implements Runnable {
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IntakePlantDriver.get(0))
+            .itemInputs(ItemList.IntakePlant_Driver.get(0))
             .fluidOutputs(Materials.ToxicAir.getGas(1000))
             .metadata(AirIntakePlantRecipeKey.INSTANCE, DimensionDef.Everglades)
             .duration(1 * SECONDS)
