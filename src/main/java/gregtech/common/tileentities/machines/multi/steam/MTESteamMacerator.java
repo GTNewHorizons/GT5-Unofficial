@@ -5,6 +5,7 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static gregtech.api.GregTechAPI.sBlockCasings1;
 import static gregtech.api.GregTechAPI.sBlockCasings2;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.common.misc.GTStructureChannels.STEAM_PRESSURE_TIER;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -192,30 +193,33 @@ public class MTESteamMacerator extends MTESteamMultiBlockBase<MTESteamMacerator>
                             .hint(1)
                             .allowOnly(ForgeDirection.NORTH)
                             .buildAndChain(),
-                        ofBlocksTiered(
-                            this::getTierMachineCasing,
-                            ImmutableList.of(Pair.of(sBlockCasings1, 10), Pair.of(sBlockCasings2, 0)),
-                            -1,
-                            (t, m) -> t.tierMachineCasing = m,
-                            t -> t.tierMachineCasing)))
+                        STEAM_PRESSURE_TIER.use(
+                            ofBlocksTiered(
+                                this::getTierMachineCasing,
+                                ImmutableList.of(Pair.of(sBlockCasings1, 10), Pair.of(sBlockCasings2, 0)),
+                                -1,
+                                (t, m) -> t.tierMachineCasing = m,
+                                t -> t.tierMachineCasing))))
                 .addElement(
                     'B',
-                    ofBlocksTiered(
-                        this::getTierGearboxCasing,
-                        ImmutableList.of(Pair.of(sBlockCasings2, 2), Pair.of(sBlockCasings2, 3)),
-                        -1,
-                        (t, m) -> t.tierGearboxCasing = m,
-                        t -> t.tierGearboxCasing))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            this::getTierGearboxCasing,
+                            ImmutableList.of(Pair.of(sBlockCasings2, 2), Pair.of(sBlockCasings2, 3)),
+                            -1,
+                            (t, m) -> t.tierGearboxCasing = m,
+                            t -> t.tierGearboxCasing)))
                 .addElement(
                     'C',
-                    ofBlocksTiered(
-                        MTESteamMacerator::getTierFrame,
-                        ImmutableList.of(
-                            Pair.of(GregTechAPI.sBlockFrames, Materials.Bronze.mMetaItemSubID),
-                            Pair.of(GregTechAPI.sBlockFrames, Materials.Steel.mMetaItemSubID)),
-                        -1,
-                        (t, m) -> t.tierFrame = m,
-                        t -> t.tierFrame))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            MTESteamMacerator::getTierFrame,
+                            ImmutableList.of(
+                                Pair.of(GregTechAPI.sBlockFrames, Materials.Bronze.mMetaItemSubID),
+                                Pair.of(GregTechAPI.sBlockFrames, Materials.Steel.mMetaItemSubID)),
+                            -1,
+                            (t, m) -> t.tierFrame = m,
+                            t -> t.tierFrame)))
 
                 .build();
         }
@@ -333,7 +337,7 @@ public class MTESteamMacerator extends MTESteamMultiBlockBase<MTESteamMacerator>
             .addCasing("8", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Steel), false)
             .addCasing("1", Casings.SteelGearBoxCasing.getLocalizedName(), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(STEAM_PRESSURE_TIER)
             .toolTipFinisher();
         return tt;
     }

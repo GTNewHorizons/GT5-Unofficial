@@ -4,6 +4,7 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.common.misc.GTStructureChannels.STEAM_PRESSURE_TIER;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -175,28 +176,31 @@ public class MTESteamCentrifuge extends MTESteamMultiBlockBase<MTESteamCentrifug
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shape))
                 .addElement(
                     'B',
-                    ofBlocksTiered(
-                        MTESteamCentrifuge::getTierGearBoxCasing,
-                        ImmutableList.of(Pair.of(sBlockCasings2, 2), Pair.of(sBlockCasings2, 3)),
-                        -1,
-                        (t, m) -> t.tierGearBoxCasing = m,
-                        t -> t.tierGearBoxCasing))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            MTESteamCentrifuge::getTierGearBoxCasing,
+                            ImmutableList.of(Pair.of(sBlockCasings2, 2), Pair.of(sBlockCasings2, 3)),
+                            -1,
+                            (t, m) -> t.tierGearBoxCasing = m,
+                            t -> t.tierGearBoxCasing)))
                 .addElement(
                     'C',
-                    ofBlocksTiered(
-                        MTESteamCentrifuge::getTierPipeCasing,
-                        ImmutableList.of(Pair.of(sBlockCasings2, 12), Pair.of(sBlockCasings2, 13)),
-                        -1,
-                        (t, m) -> t.tierPipeCasing = m,
-                        t -> t.tierPipeCasing))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            MTESteamCentrifuge::getTierPipeCasing,
+                            ImmutableList.of(Pair.of(sBlockCasings2, 12), Pair.of(sBlockCasings2, 13)),
+                            -1,
+                            (t, m) -> t.tierPipeCasing = m,
+                            t -> t.tierPipeCasing)))
                 .addElement(
                     'D',
-                    ofBlocksTiered(
-                        MTESteamCentrifuge::getTierFireBoxCasing,
-                        ImmutableList.of(Pair.of(sBlockCasings3, 13), Pair.of(sBlockCasings3, 14)),
-                        -1,
-                        (t, m) -> t.tierFireBoxCasing = m,
-                        t -> t.tierFireBoxCasing))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            MTESteamCentrifuge::getTierFireBoxCasing,
+                            ImmutableList.of(Pair.of(sBlockCasings3, 13), Pair.of(sBlockCasings3, 14)),
+                            -1,
+                            (t, m) -> t.tierFireBoxCasing = m,
+                            t -> t.tierFireBoxCasing)))
                 .addElement(
                     'A',
                     ofChain(
@@ -208,12 +212,13 @@ public class MTESteamCentrifuge extends MTESteamMultiBlockBase<MTESteamCentrifug
                             .casingIndex(10)
                             .hint(1)
                             .buildAndChain(),
-                        ofBlocksTiered(
-                            this::getTierMachineCasing,
-                            ImmutableList.of(Pair.of(sBlockCasings1, 10), Pair.of(sBlockCasings2, 0)),
-                            -1,
-                            (t, m) -> t.tierMachineCasing = m,
-                            t -> t.tierMachineCasing)))
+                        STEAM_PRESSURE_TIER.use(
+                            ofBlocksTiered(
+                                this::getTierMachineCasing,
+                                ImmutableList.of(Pair.of(sBlockCasings1, 10), Pair.of(sBlockCasings2, 0)),
+                                -1,
+                                (t, m) -> t.tierMachineCasing = m,
+                                t -> t.tierMachineCasing))))
                 .build();
 
         }
@@ -334,7 +339,7 @@ public class MTESteamCentrifuge extends MTESteamMultiBlockBase<MTESteamCentrifug
             .addCasing("4", Casings.SteelPipeCasing.getLocalizedName(), false)
             .addCasing("3", Casings.SteelFireboxCasing.getLocalizedName(), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(STEAM_PRESSURE_TIER)
             .toolTipFinisher();
         // spotless:on
         return tt;

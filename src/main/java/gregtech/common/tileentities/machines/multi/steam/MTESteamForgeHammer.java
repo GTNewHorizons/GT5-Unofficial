@@ -7,6 +7,7 @@ import static gregtech.api.GregTechAPI.sBlockCasings1;
 import static gregtech.api.GregTechAPI.sBlockCasings2;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.common.misc.GTStructureChannels.STEAM_PRESSURE_TIER;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -187,20 +188,22 @@ public class MTESteamForgeHammer extends MTESteamMultiBlockBase<MTESteamForgeHam
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shape))
                 .addElement(
                     'B',
-                    ofBlocksTiered(
-                        MTESteamForgeHammer::getTierPipeCasing,
-                        ImmutableList.of(Pair.of(sBlockCasings2, 12), Pair.of(sBlockCasings2, 13)),
-                        -1,
-                        (t, m) -> t.tierPipeCasing = m,
-                        t -> t.tierPipeCasing))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            MTESteamForgeHammer::getTierPipeCasing,
+                            ImmutableList.of(Pair.of(sBlockCasings2, 12), Pair.of(sBlockCasings2, 13)),
+                            -1,
+                            (t, m) -> t.tierPipeCasing = m,
+                            t -> t.tierPipeCasing)))
                 .addElement(
                     'C',
-                    ofBlocksTiered(
-                        MTESteamForgeHammer::getTierSimpleBlock,
-                        ImmutableList.of(Pair.of(Blocks.iron_block, 0), Pair.of(GregTechAPI.sBlockMetal6, 13)),
-                        -1,
-                        (t, m) -> t.tierSimpleBlock = m,
-                        t -> t.tierSimpleBlock))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            MTESteamForgeHammer::getTierSimpleBlock,
+                            ImmutableList.of(Pair.of(Blocks.iron_block, 0), Pair.of(GregTechAPI.sBlockMetal6, 13)),
+                            -1,
+                            (t, m) -> t.tierSimpleBlock = m,
+                            t -> t.tierSimpleBlock)))
                 .addElement(
                     'A',
                     ofChain(
@@ -212,12 +215,13 @@ public class MTESteamForgeHammer extends MTESteamMultiBlockBase<MTESteamForgeHam
                             .casingIndex(10)
                             .hint(1)
                             .buildAndChain(),
-                        ofBlocksTiered(
-                            this::getTierMachineCasing,
-                            ImmutableList.of(Pair.of(sBlockCasings1, 10), Pair.of(sBlockCasings2, 0)),
-                            -1,
-                            (t, m) -> t.tierMachineCasing = m,
-                            t -> t.tierMachineCasing)))
+                        STEAM_PRESSURE_TIER.use(
+                            ofBlocksTiered(
+                                this::getTierMachineCasing,
+                                ImmutableList.of(Pair.of(sBlockCasings1, 10), Pair.of(sBlockCasings2, 0)),
+                                -1,
+                                (t, m) -> t.tierMachineCasing = m,
+                                t -> t.tierMachineCasing))))
                 .build();
 
         }
@@ -339,7 +343,7 @@ public class MTESteamForgeHammer extends MTESteamMultiBlockBase<MTESteamForgeHam
             .addCasing("2", Casings.SteelPipeCasing.getLocalizedName(), false)
             .addCasing("2", OrePrefixes.block.getLocalizedNameForItem(Materials.Steel), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(STEAM_PRESSURE_TIER)
             .toolTipFinisher();
         return tt;
     }

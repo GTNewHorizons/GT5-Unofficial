@@ -6,6 +6,7 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
+import static gregtech.common.misc.GTStructureChannels.STEAM_PRESSURE_TIER;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.ArrayList;
@@ -200,20 +201,22 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
                 .addShape(STRUCTURE_PIECE_MAIN, transpose(shape))
                 .addElement(
                     'B',
-                    ofBlocksTiered(
-                        MTESteamWasher::getTierGearBoxCasing,
-                        ImmutableList.of(Pair.of(sBlockCasings2, 2), Pair.of(sBlockCasings2, 3)),
-                        -1,
-                        (t, m) -> t.tierGearBoxCasing = m,
-                        t -> t.tierGearBoxCasing))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            MTESteamWasher::getTierGearBoxCasing,
+                            ImmutableList.of(Pair.of(sBlockCasings2, 2), Pair.of(sBlockCasings2, 3)),
+                            -1,
+                            (t, m) -> t.tierGearBoxCasing = m,
+                            t -> t.tierGearBoxCasing)))
                 .addElement(
                     'C',
-                    ofBlocksTiered(
-                        MTESteamWasher::getTierPipeCasing,
-                        ImmutableList.of(Pair.of(sBlockCasings2, 12), Pair.of(sBlockCasings2, 13)),
-                        -1,
-                        (t, m) -> t.tierPipeCasing = m,
-                        t -> t.tierPipeCasing))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            MTESteamWasher::getTierPipeCasing,
+                            ImmutableList.of(Pair.of(sBlockCasings2, 12), Pair.of(sBlockCasings2, 13)),
+                            -1,
+                            (t, m) -> t.tierPipeCasing = m,
+                            t -> t.tierPipeCasing)))
                 .addElement('D', chainAllGlasses())
                 .addElement('E', ofChain(ofAnyWater(false), isAir()))
                 .addElement(
@@ -229,12 +232,13 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
                             .hint(1)
                             .allowOnly(ForgeDirection.NORTH)
                             .buildAndChain(),
-                        ofBlocksTiered(
-                            this::getTierMachineCasing,
-                            ImmutableList.of(Pair.of(sBlockCasings1, 10), Pair.of(sBlockCasings2, 0)),
-                            -1,
-                            (t, m) -> t.tierMachineCasing = m,
-                            t -> t.tierMachineCasing)))
+                        STEAM_PRESSURE_TIER.use(
+                            ofBlocksTiered(
+                                this::getTierMachineCasing,
+                                ImmutableList.of(Pair.of(sBlockCasings1, 10), Pair.of(sBlockCasings2, 0)),
+                                -1,
+                                (t, m) -> t.tierMachineCasing = m,
+                                t -> t.tierMachineCasing))))
                 .build();
 
         }
@@ -368,7 +372,7 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
             .addCasing("12", Casings.SteelPipeCasing.getLocalizedName(), false)
             .addCasing("8", Casings.SteelGearBoxCasing.getLocalizedName(), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(STEAM_PRESSURE_TIER)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         return tt;

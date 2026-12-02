@@ -7,6 +7,7 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElement
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.common.misc.GTStructureChannels.STEAM_PRESSURE_TIER;
 
 import java.util.List;
 
@@ -141,8 +142,17 @@ public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump>
                             { " A ", " A ", "AAA", " A " },
                             { " A ", "   ", "A A", " A " },
                             { "C~C", "CCC", "CCC", "CCC" } }))
-                .addElement('A', ofBlocksTiered(MTESteamWaterPump::getFrameTier, ImmutableList.of(Pair.of(GregTechAPI.sBlockFrames, Materials.Bronze.mMetaItemSubID),
-                    Pair.of(GregTechAPI.sBlockFrames, Materials.Steel.mMetaItemSubID)), -1, (pump, tier) -> pump.mSetTier = tier , pump -> pump.mSetTier))
+                .addElement('A',
+                    STEAM_PRESSURE_TIER.use(
+                    ofBlocksTiered(
+                        MTESteamWaterPump::getFrameTier,
+                        ImmutableList.of(
+                            Pair.of(GregTechAPI.sBlockFrames, Materials.Bronze.mMetaItemSubID),
+                            Pair.of(GregTechAPI.sBlockFrames, Materials.Steel.mMetaItemSubID)
+                        ),
+                        -1,
+                        (pump, tier) -> pump.mSetTier = tier ,
+                        pump -> pump.mSetTier)))
                 .addElement(
                     'C',
                         ofChain(
@@ -258,7 +268,7 @@ public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump>
             .addCasing("10", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Steel), false)
             .addCasing("9", Casings.PrimitiveWoodenCasing.getLocalizedName(), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(STEAM_PRESSURE_TIER)
             .toolTipFinisher();
         return tt;
     }
