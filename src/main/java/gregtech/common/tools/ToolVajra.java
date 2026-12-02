@@ -229,7 +229,8 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
         TileEntity tileEntity = world.getTileEntity(x, y, z);
         int metaData = world.getBlockMetadata(x, y, z);
 
-        if (target.blockHardness < 0) return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
+        if (target.getBlockHardness(world, x, y, z) < 0)
+            return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
         if (!ElectricItem.manager.canUse(stack, baseCost))
             return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
         if (blockThaumcraftHarvest(tileEntity, player))

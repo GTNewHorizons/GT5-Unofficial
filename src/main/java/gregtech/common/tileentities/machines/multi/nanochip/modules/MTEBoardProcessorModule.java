@@ -1,5 +1,6 @@
 package gregtech.common.tileentities.machines.multi.nanochip.modules;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_BOARD_PROCESSOR;
@@ -40,6 +41,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.metadata.BoardProcessingModuleFluidKey;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTEBoardProcessorModuleGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -132,7 +134,8 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
             .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.action", TOOLTIP_CCs))
             .addSeparator()
             .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.1"))
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.2"))
+            .addInfo(
+                translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.2", formatFluid(getCapacity())))
             .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.3"))
             .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.4"))
             .addInfo(translateToLocal("GT5U.tooltip.nac.module.board_processor.body.5"))
@@ -359,14 +362,18 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
         ArrayList<FluidStack> inputFluid = getStoredFluids();
         for (FluidStack fluid : inputFluid) {
             if (LEGAL_FLUIDS.contains(fluid.getFluid())) {
+                // Safe cast long amount to int
+                // Because the amount requested is 1M L at max
+                // based on getCapacity()
                 if (storedFluidStack == null) {
-                    int depleted = depleteInputQuantity(new FluidStack(fluid, getCapacity()), false);
+                    int depleted = GTUtility
+                        .longToInt(depleteInputQuantity(new FluidStack(fluid, getCapacity()), false));
                     storedFluidStack = new FluidStack(fluid, Math.min(getCapacity(), depleted));
                 } else if (storedFluidStack.isFluidEqual(fluid)) {
                     int max = getCapacity() - storedFluidStack.amount;
                     // If we're already full don't cause a 0L drain.
                     if (max == 0) return;
-                    int depleted = depleteInputQuantity(new FluidStack(fluid, max), false);
+                    int depleted = GTUtility.longToInt(depleteInputQuantity(new FluidStack(fluid, max), false));
                     storedFluidStack.amount += Math.min(max, depleted);
                 }
 
