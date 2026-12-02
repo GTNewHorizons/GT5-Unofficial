@@ -911,7 +911,7 @@ public class RecipeLoader2 {
 
         MyRecipeAdder.instance.addExtremeHeatExchangerRecipe(
             GTUtility.getLava(160_000),
-            FluidRegistry.getFluidStack("ic2pahoehoelava", 160_000),
+            null,
             MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 80_000),
             MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 12_800_000),
             FluidRegistry.getFluidStack("supercriticalsteam", 12_800_000),

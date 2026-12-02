@@ -277,13 +277,6 @@ public class GTModHandler {
     }
 
     /**
-     * Returns a Liquid Stack with given amount of IC2 Pahoehoe Lava
-     */
-    public static FluidStack getPahoehoeLava(final int amount) {
-        return FluidRegistry.getFluidStack("ic2pahoehoelava", amount);
-    }
-
-    /**
      * @return the Value of this Stack, when burning inside a Furnace (200 = 1 Burn Process = 500 EU, max = 32767 (that
      *         is 81917.5 EU)), limited to Short because the vanilla Furnace otherwise can't handle it properly, stupid
      *         Mojang...

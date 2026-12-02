@@ -256,7 +256,8 @@ public class MTEHeatExchanger extends MTEEnhancedMultiBlockBase<MTEHeatExchanger
         // the 3-arg drain will work on both normal hatch and ME hatch
         mInputHotFluidHatch
             .drain(ForgeDirection.UNKNOWN, new FluidStack(hotFluid.getFluid(), fluidAmountToConsume), true);
-        mOutputColdFluidHatch.fill(coolant.getColdFluid(fluidAmountToConsume), true);
+        FluidStack coldFluid = coolant.getColdFluid(fluidAmountToConsume);
+        if (coldFluid != null) mOutputColdFluidHatch.fill(coldFluid, true);
 
         this.mMaxProgresstime = 20;
         this.mEUt = (int) (fluidAmountToConsume * steam_output_multiplier * efficiency);

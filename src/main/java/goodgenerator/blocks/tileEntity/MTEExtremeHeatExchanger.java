@@ -292,7 +292,8 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
         this.mEUt = (int) (tRecipe.getEUt() * efficiency * ((double) tRealConsume / (double) tMaxConsume));
         // the 3-arg drain will work on both normal hatch and ME hatch
         mHotFluidHatch.drain(ForgeDirection.UNKNOWN, new FluidStack(hotFluid.getFluid(), tRealConsume), true);
-        mCooledFluidHatch.fill(new FluidStack(tRecipe.getCooledFluid(), tRealConsume), true);
+        Fluid cooledFluid = tRecipe.getCooledFluid();
+        if (cooledFluid != null) mCooledFluidHatch.fill(new FluidStack(cooledFluid, tRealConsume), true);
         this.mEfficiencyIncrease = 160;
 
         return CheckRecipeResultRegistry.SUCCESSFUL;

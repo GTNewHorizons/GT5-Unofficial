@@ -29,7 +29,7 @@ public class ExtremeHeatExchangerRecipe extends GTRecipe {
     }
 
     public @Nullable Fluid getCooledFluid() {
-        if (this.mFluidOutputs == null) return null;
+        if (this.mFluidOutputs == null || this.mFluidOutputs.length < 3) return null;
         return this.mFluidOutputs[2].getFluid();
     }
 

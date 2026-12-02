@@ -1,6 +1,6 @@
 Equivalent to 32 Large Heat Exchangers
 Inputs are {color_hot:Lava}, {color_hot:Hot Coolant}, or {color_hot:Hot Solar Salt}
-Outputs are {color_cold:Pahoehoe Lava}, {color_cold:IC2 Coolant}, or {color_cold:Cold Solar Salt}
+Outputs are {color_cold:Coolant} or {color_cold:Cold Solar Salt}; {color_hot:Lava} is used up
 Converts distilled water into {color_steam:Steam} or {color_steam:SH Steam} in the process
 Outputs {color_steam:SH Steam} if the input rate of hot fluid is above a certain {light_purple:threshold}
 Explodes immediately if it runs out of distilled water

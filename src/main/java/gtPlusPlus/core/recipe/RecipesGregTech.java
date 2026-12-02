@@ -1588,10 +1588,8 @@ public class RecipesGregTech {
     private static void thermalBoilerRecipes() {
         // Lava
         GTValues.RA.stdBuilder()
-            .fluidInputs(GTUtility.getLava(1_000), GTUtility.getWater(16_000 / GTValues.STEAM_PER_WATER))
-            .fluidOutputs(
-                GTModHandler.getPahoehoeLava(1_000),
-                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 16_000))
+            .fluidInputs(GTUtility.getLava(1_000), GTUtility.getWater(32_000 / GTValues.STEAM_PER_WATER))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 32_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.ingot, 1),
                 MaterialLibAPI.getStack(Materials.Tin, Shapes.ingot, 1),
@@ -1601,21 +1599,6 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Tungstate, Shapes.dust, 1),
                 new ItemStack(Blocks.obsidian, 1))
             .outputChances(444, 222, 56, 56, 56, 125, 1000)
-            .duration(1 * SECONDS)
-            .eut(0)
-            .addTo(thermalBoilerRecipes);
-
-        // Pahoehoe Lava
-        GTValues.RA.stdBuilder()
-            .fluidInputs(GTModHandler.getPahoehoeLava(1_000), GTUtility.getWater(16_000 / GTValues.STEAM_PER_WATER))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 16_000))
-            .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Bronze, Shapes.ingot, 1),
-                MaterialLibAPI.getStack(Materials.Electrum, Shapes.ingot, 1),
-                MaterialLibAPI.getStack(Materials.Tantalum, Shapes.ingot, 1),
-                MaterialLibAPI.getStack(Materials.Tungstate, Shapes.dust, 1),
-                new ItemStack(Blocks.obsidian, 1))
-            .outputChances(167, 56, 56, 125, 3700)
             .duration(1 * SECONDS)
             .eut(0)
             .addTo(thermalBoilerRecipes);

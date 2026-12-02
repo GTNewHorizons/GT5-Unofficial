@@ -263,7 +263,8 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
         // the 3-arg drain will work on both normal hatch and ME hatch
         mInputHotFluidHatch
             .drain(ForgeDirection.UNKNOWN, new FluidStack(hotFluid.getFluid(), fluidAmountToConsume), true);
-        mOutputColdFluidHatch.fill(coolant.getColdFluid(fluidAmountToConsume), true);
+        FluidStack coldFluid = coolant.getColdFluid(fluidAmountToConsume);
+        if (coldFluid != null) mOutputColdFluidHatch.fill(coldFluid, true);
 
         this.mMaxProgresstime = 20;
         this.lEUt = (long) (fluidAmountToConsume * steam_output_multiplier * efficiency);

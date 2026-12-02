@@ -1,5 +1,5 @@
 Hot fluids: {color_hot:{fluid:lava}}, {color_hot:{fluid:fluidliquid.hotcoolant}}, {color_hot:{fluid:molten.solarsalthot}}
-Cooled into: {color_cold:{fluid:ic2pahoehoelava}}, {color_cold:{fluid:fluidliquid.coolant}}, {color_cold:{fluid:molten.solarsaltcold}}
+Cooled into: {color_cold:{fluid:fluidliquid.coolant}}, {color_cold:{fluid:molten.solarsaltcold}}; {color_hot:{fluid:lava}} is used up
 Turns {color_name:Distilled Water} into {color_steam:Steam}
 Makes half as much {color_steam:Superheated Steam} instead when the hot fluid input reaches the {color_note:SH threshold}
 {color_danger:Explodes after {var:explode_seconds} seconds without distilled water}

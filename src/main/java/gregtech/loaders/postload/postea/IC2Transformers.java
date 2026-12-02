@@ -67,7 +67,6 @@ final class IC2Transformers {
         replaceItem("IC2:itemCellEmpty", 8, MaterialParts.cell(Materials.Water, 1));
         replaceItem("IC2:itemCellEmpty", 9, MaterialParts.cell(Materials.Coolant, 1));
         replaceItem("IC2:itemCellEmpty", 10, MaterialParts.cell(Materials.HotCoolant, 1));
-        replaceItem("IC2:itemCellEmpty", 11, MaterialParts.cell(Materials.PahoehoeLava, 1));
         replaceItem("IC2:itemCellEmpty", 12, MaterialParts.cell(Materials.DistilledWater, 1));
         replaceItem("IC2:itemCellEmpty", 13, MaterialParts.cell(Materials.SuperheatedSteam, 1));
         replaceItem("IC2:itemCellEmpty", 14, MetaGeneratedItem98.FluidCell.STEAM.get());

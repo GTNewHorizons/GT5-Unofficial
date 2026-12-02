@@ -7,6 +7,8 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import org.jetbrains.annotations.Nullable;
+
 import gregtech.common.tileentities.machines.multi.MTEHeatExchanger;
 
 public class LHECoolantRegistry {
@@ -18,13 +20,13 @@ public class LHECoolantRegistry {
      * {@link #registerBaseCoolants()} as a reference for what the multipliers should be. The multipliers are used in
      * {@link MTEHeatExchanger#checkProcessing()} and {@link MTEHeatExchanger#onRunningTick()}.
      *
-     * @param coldFluidName        The fluid name of the resulting cold coolant
+     * @param coldFluidName        The fluid name of the resulting cold coolant, or null for none
      * @param hotFluidName         The fluid name of the input hot coolant
      * @param steamMultiplier      The steam multiplier
      * @param superheatedThreshold The super heated threshold multiplier - see the constants in
      *                             {@link #registerBaseCoolants()} for a reference
      */
-    public static void registerCoolant(String coldFluidName, String hotFluidName, double steamMultiplier,
+    public static void registerCoolant(@Nullable String coldFluidName, String hotFluidName, double steamMultiplier,
         double superheatedThreshold) {
         var coolant = new LHECoolantInfo(coldFluidName, hotFluidName, steamMultiplier, superheatedThreshold);
 
@@ -44,7 +46,7 @@ public class LHECoolantRegistry {
         // MTEHeatExchanger
 
         registerCoolant(
-            "ic2pahoehoelava",
+            null,
             "lava",
             1.0 / 5.0, // lava is not boosted
             1.0 / 4.0 // unchanged
@@ -80,8 +82,8 @@ public class LHECoolantRegistry {
             this.superheatedThreshold = superheatedThreshold;
         }
 
-        public Fluid getColdFluid() {
-            if (coldFluid == null) {
+        public @Nullable Fluid getColdFluid() {
+            if (coldFluid == null && coldFluidName != null) {
                 coldFluid = FluidRegistry.getFluid(coldFluidName);
             }
 
@@ -96,8 +98,9 @@ public class LHECoolantRegistry {
             return hotFluid;
         }
 
-        public FluidStack getColdFluid(int amount) {
-            return new FluidStack(getColdFluid(), amount);
+        public @Nullable FluidStack getColdFluid(int amount) {
+            Fluid fluid = getColdFluid();
+            return fluid == null ? null : new FluidStack(fluid, amount);
         }
 
         public FluidStack getHotFluid(int amount) {

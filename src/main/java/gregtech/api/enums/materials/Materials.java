@@ -550,7 +550,6 @@ public class Materials {
     public static Material Coolant;
     public static Material HotCoolant;
     public static Material Biogas;
-    public static Material PahoehoeLava;
     public static Material SuperheatedSteam;
     public static Material SeedOil;
     public static Material Glyceryl;
@@ -12701,17 +12700,6 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 245)
             .setProperty(GTMaterialProperties.DYE, "dyeYellow")
             .setProperty(GTMaterialProperties.GAS_TEMPERATURE, 300)
-            .build();
-        // IC2's own fluid, reused by name (see MaterialFluidNames), so its cell is a MaterialLib cell.
-        Materials.PahoehoeLava = MaterialLibAPI.newMaterial("gregtech", "PahoehoeLava", TextureSet.of("gregtech", "FLUID"))
-            .setTint(0xFF8C3B12)
-            .addToFamily(Families.all)
-            .addToFamily(Families.liquids)
-            .setProperty(GTMaterialProperties.LOCAL_NAME, "Pahoehoe Lava")
-            .setLocalizationKey("Material.pahoehoelava")
-            .setProperty(GTMaterialProperties.FUEL_POWER, 24)
-            .setProperty(GTMaterialProperties.FUEL_TYPE, 2)
-            .setProperty(GTMaterialProperties.LIQUID_TEMPERATURE, 1200)
             .build();
         Materials.SuperheatedSteam = MaterialLibAPI.newMaterial("gregtech", "SuperheatedSteam", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE8E8E8)
