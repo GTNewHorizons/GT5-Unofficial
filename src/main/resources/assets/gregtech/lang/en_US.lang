@@ -5766,7 +5766,7 @@ gt.item.fluid_filter.tooltip=Set with Fluid Container to only accept one Fluid T
 
 ## Item Filters
 gt.item.item_filter_cover.name=Item Filter Cover
-gt.item.item_filter_cover.tooltip=Set with an item to only accept one Item TYPE
+gt.item.item_filter_cover.tooltip=Set with an item to only accept one Item Type
 gt.item.item_filter.export.name=Filtered Conveyor Cover (Export)
 gt.item.item_filter.export.tooltip=Right click with an item to set filter (Only supports Export Mode)
 gt.item.item_filter.import.name=Filtered Conveyor Cover (Import)
