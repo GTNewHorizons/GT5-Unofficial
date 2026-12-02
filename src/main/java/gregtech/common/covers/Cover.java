@@ -413,11 +413,17 @@ public class Cover implements IGuiHolder<CoverGuiData> {
         return false;
     }
 
-    public boolean letsItemIn(ItemStack stack) {
+    /**
+     * Check's if a cover allows an given itemstack to be inserted through it.
+     */
+    public boolean allowsItemInsert(ItemStack stack) {
         return true;
     }
 
-    public boolean letsItemOut(ItemStack stack) {
+    /**
+     * check's if a cover allows an given itemstack to be extracted through it.
+     */
+    public boolean allowsItemExtract(ItemStack stack) {
         return true;
     }
 

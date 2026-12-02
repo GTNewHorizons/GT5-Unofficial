@@ -31,7 +31,7 @@ import io.netty.buffer.ByteBuf;
 public class CoverItemFilterCover extends Cover {
 
     private int mFilterMode;
-    private ItemStackHandler filter = new LimitingItemStackHandler(1, 1);
+    private final ItemStackHandler filter = new LimitingItemStackHandler(1, 1);
 
     public CoverItemFilterCover(CoverContext context, ITexture coverTexture) {
         super(context, coverTexture);
@@ -103,18 +103,18 @@ public class CoverItemFilterCover extends Cover {
 
     private boolean matchesFilter(ItemStack stack) {
         ItemStack filterStack = filter.getStackInSlot(0);
-        boolean matches = filterStack != null && GTUtility.areStacksEqual(filterStack, stack);
-        return getFilterType() == FilterType.WHITELIST ? matches : !matches;
+        boolean matches = GTUtility.areStacksEqual(filterStack, stack);
+        return (getFilterType() == FilterType.WHITELIST) == matches;
     }
 
     @Override
-    public boolean letsItemIn(ItemStack stack) {
+    public boolean allowsItemInsert(ItemStack stack) {
         if (getFilterDirection() == FilterDirectionMode.INPUT) return matchesFilter(stack);
         return getBlockMode() == BlockMode.ALLOW;
     }
 
     @Override
-    public boolean letsItemOut(ItemStack stack) {
+    public boolean allowsItemExtract(ItemStack stack) {
         if (getFilterDirection() == FilterDirectionMode.OUTPUT) return matchesFilter(stack);
         return getBlockMode() == BlockMode.ALLOW;
     }

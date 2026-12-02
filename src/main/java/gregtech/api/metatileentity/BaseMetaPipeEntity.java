@@ -1140,7 +1140,7 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     public boolean canInsertItem(int aIndex, ItemStack aStack, int ordinalSide) {
         final Cover cover = getCoverAtSide(ForgeDirection.getOrientation(ordinalSide));
         return canAccessData() && cover.letsItemsIn(aIndex)
-            && cover.letsItemIn(aStack)
+            && cover.allowsItemInsert(aStack)
             && mMetaTileEntity.canInsertItem(aIndex, aStack, ordinalSide);
     }
 
@@ -1152,7 +1152,7 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
         final ForgeDirection side = ForgeDirection.getOrientation(ordinalSide);
         final Cover cover = getCoverAtSide(side);
         return canAccessData() && cover.letsItemsOut(aIndex)
-            && cover.letsItemOut(aStack)
+            && cover.allowsItemExtract(aStack)
             && mMetaTileEntity.canExtractItem(aIndex, aStack, ordinalSide);
     }
 

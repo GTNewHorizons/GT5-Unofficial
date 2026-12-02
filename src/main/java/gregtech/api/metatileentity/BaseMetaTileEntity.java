@@ -1761,7 +1761,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         final Cover cover = getCoverAtSide(ForgeDirection.getOrientation(ordinalSide));
         return canAccessData() && (mRunningThroughTick || !mInputDisabled)
             && cover.letsItemsIn(slotIndex)
-            && cover.letsItemIn(stack)
+            && cover.allowsItemInsert(stack)
             && mMetaTileEntity.canInsertItem(slotIndex, stack, ordinalSide);
     }
 
@@ -1774,7 +1774,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         final Cover cover = getCoverAtSide(side);
         return canAccessData() && (mRunningThroughTick || !mOutputDisabled)
             && cover.letsItemsOut(slotIndex)
-            && cover.letsItemOut(stack)
+            && cover.allowsItemExtract(stack)
             && mMetaTileEntity.canExtractItem(slotIndex, stack, ordinalSide);
     }
 
