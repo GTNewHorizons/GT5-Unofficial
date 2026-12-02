@@ -956,10 +956,8 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 "multimachine.quadcell_plasma_collider",
                 "Quad-Cell Plasma Collider").getStackForm(1));
 
-
-        ItemList.IntakePlant.set(
-            new MTEIntakePlant(IntakePlant.ID, "multimachine.intake_plant", "Air Intake Plant")
-                .getStackForm(1));
+        ItemList.IntakePlant
+            .set(new MTEIntakePlant(IntakePlant.ID, "multimachine.intake_plant", "Air Intake Plant").getStackForm(1));
     }
 
     private static void registerSteamMachines() {

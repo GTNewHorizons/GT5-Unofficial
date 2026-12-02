@@ -2858,6 +2858,7 @@ gt.recipe.treefarm=Tree Growth Simulator
 gt.recipe.algae_pond=Algae Pond
 gt.recipe.multiblockrockbreaker=Boldarnator
 gt.recipe.voidminer=Void Miner
+gt.recipe.airintakeplant=Air Intake Plant
 gt.recipe.category.abs_non_alloy_recipes=ABS Non-Alloy Recipes
 
 # NEI keys
@@ -7197,6 +7198,7 @@ GT5U.nei.display.average=Average: %s EU/t %s
 GT5U.nei.display.windmill=Windmill
 GT5U.nei.display.require_heavy_mode=Requires Heavy Mode
 GT5U.nei.display.casing_tier=Casing Tier: %s
+GT5U.nei.display.air_intake_plant_dim=Dimension: %s
 GT5U.biomes.humidity=Humidity:
 
 # NEI options
@@ -10445,6 +10447,9 @@ gt.item.lost_quantum_circuit_rack.name=Lost Quantum Mainframe Rack
 gt.item.lost_quantum_circuit_rack.tooltip=
 gt.item.realized_quantum_circuit_rack.name=Realized Quantum Mainframe Rack
 gt.item.realized_quantum_circuit_rack.tooltip=Realized potential!
+
+gt.item.intake_plant_driver.name=Intake Plant Driver
+gt.item.intake_plant_driver.tooltip=Sustaining a whole plant is busy work...
 
 # BEC Meta Materials
 gt.item.meta_material.energy_conduit.perfected.name=Perfected Energy Conduit

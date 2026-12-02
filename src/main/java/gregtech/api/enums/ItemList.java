@@ -3344,6 +3344,7 @@ public enum ItemList implements IItemContainer {
     Ice_Cream_Trophy,
     QuadcellPlasmaCollider,
     IntakePlant,
+    IntakePlantDriver,
     // semicolon after the comment to reduce merge conflicts
     ;
 

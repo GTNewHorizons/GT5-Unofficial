@@ -225,6 +225,7 @@ import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_STABIL
 import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_TERRITORY;
 import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_UNLIGHT;
 import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_WINTER;
+import static gregtech.common.items.IDMetaItem03.IntakePlantDriver;
 import static gregtech.common.items.IDMetaItem03.Intensely_Bonded_Netherite_Nanoparticles;
 import static gregtech.common.items.IDMetaItem03.Isolated_BDM_Strands;
 import static gregtech.common.items.IDMetaItem03.KevlarFiber;
@@ -2025,6 +2026,11 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 implements IItemFi
                 Realized_Quantum_Circuit_Rack.ID,
                 "gt.item.realized_quantum_circuit_rack.name",
                 "gt.item.realized_quantum_circuit_rack.tooltip"));
+
+        ItemList.IntakePlantDriver.set( addItemWithLocalizationKeys(
+            IntakePlantDriver.ID,
+            "gt.item.intake_plant_driver.name",
+            "gt.item.intake_plant_driver.tooltip"));
 
         registerMetaMaterials();
 

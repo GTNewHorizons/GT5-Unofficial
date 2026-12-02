@@ -15,17 +15,24 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldProvider;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
+import galacticgreg.api.enums.DimensionDef;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
@@ -39,15 +46,73 @@ import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.recipe.metadata.AirIntakePlantRecipeKey;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.misc.GTStructureChannels;
+import gtneioreplugin.util.DimensionHelper;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlant>
     implements ISurvivalConstructable, ICasingTextureProvider {
+
+    @Override
+    protected MultiblockTooltipBuilder createTooltip() {
+        MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.intake_plant"))
+            .beginStructureBlock(3, 5, 3, true)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
+            .addCasing("14-22", Casings.ReinforcedWoodenCasing.getLocalizedName(), false)
+            .addCasing("6", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
+            .addCasing("4", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Steel), false)
+            .addEnergyHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addStructureInfo("")
+            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .toolTipFinisher();
+        return tt;
+    }
+
+    public MTEIntakePlant(final int aID, final String aName, final String aNameRegional) {
+        super(aID, aName, aNameRegional);
+    }
+
+    public MTEIntakePlant(String aName) {
+        super(aName);
+    }
+
+    @Override
+    public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
+        return new MTEIntakePlant(this.mName);
+    }
+
+    @Override
+    public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
+        int colorIndex, boolean aActive, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            aFacing,
+            aActive,
+            OVERLAY_FRONT_MULTI_BREWERY,
+            OVERLAY_FRONT_MULTI_BREWERY_GLOW,
+            OVERLAY_FRONT_MULTI_BREWERY_ACTIVE,
+            OVERLAY_FRONT_MULTI_BREWERY_ACTIVE_GLOW);
+    }
+
+    @Override
+    public ITexture getCasingTexture() {
+        return Textures.BlockIcons
+            .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings10, 15));
+    }
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final IStructureDefinition<MTEIntakePlant> STRUCTURE_DEFINITION = StructureDefinition
@@ -80,68 +145,14 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
             buildHatchAdder(MTEIntakePlant.class).atLeast(InputBus, InputHatch, OutputHatch, Maintenance, Energy)
                 .casingIndex(((BlockCasings10) GregTechAPI.sBlockCasings10).getTextureIndex(15))
                 .hint(1)
-                .buildAndChain(
-                    onElementPass(MTEIntakePlant::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings10, 15))))
+                .buildAndChain(onElementPass(MTEIntakePlant::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings10, 15))))
         .addElement('A', chainAllGlasses())
         .addElement('C', ofFrame(Materials.Steel))
         .build();
 
-    public MTEIntakePlant(final int aID, final String aName, final String aNameRegional) {
-        super(aID, aName, aNameRegional);
-    }
-
-    public MTEIntakePlant(String aName) {
-        super(aName);
-    }
-
     @Override
     public IStructureDefinition<MTEIntakePlant> getStructureDefinition() {
         return STRUCTURE_DEFINITION;
-    }
-
-    @Override
-    public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
-        return new MTEIntakePlant(this.mName);
-    }
-
-    @Override
-    public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
-        int colorIndex, boolean aActive, boolean redstoneLevel) {
-        return Textures.BlockIcons.createTextureWithCasing(
-            this,
-            side,
-            aFacing,
-            aActive,
-            OVERLAY_FRONT_MULTI_BREWERY,
-            OVERLAY_FRONT_MULTI_BREWERY_GLOW,
-            OVERLAY_FRONT_MULTI_BREWERY_ACTIVE,
-            OVERLAY_FRONT_MULTI_BREWERY_ACTIVE_GLOW);
-    }
-
-    @Override
-    public ITexture getCasingTexture() {
-        return Textures.BlockIcons
-            .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings10, 15));
-    }
-
-    @Override
-    protected MultiblockTooltipBuilder createTooltip() {
-        MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.intake_plant"))
-            .beginStructureBlock(3, 5, 3, true)
-            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
-            .addCasing("14-22", Casings.ReinforcedWoodenCasing.getLocalizedName(), false)
-            .addCasing("6", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
-            .addCasing("4", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Steel), false)
-            .addEnergyHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .toolTipFinisher();
-        return tt;
     }
 
     @Override
@@ -164,16 +175,74 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 2, 0, errors)) return;
+
+        checkHasEnergyHatch(errors);
+        checkHasOutputHatch(errors);
+        checkHasMaintenanceHatch(errors);
+        // checkHasAnyInput(errors);
+    }
+
+    int dimIndex = 0;
+
+    public void updateDimension() {
+        this.dimIndex = 0;
+        World world = this.getBaseMetaTileEntity()
+            .getWorld();
+        if (world == null) return;
+        String dimName = Optional.ofNullable(world.provider)
+            .map(WorldProvider::getDimensionName)
+            .orElse(null);
+        if (dimName == null) return;
+        this.dimIndex = DimensionHelper.getIndex(dimName);
+    }
+
+    @Override
+    public RecipeMap<?> getRecipeMap() {
+        return RecipeMaps.airIntakePlantRecipes;
+    }
+
+    // hack so that an item is always in the input array, every recipe checks for this. i hate this.
+    // recipes with no inputs will not check.
+    @Override
+    public ArrayList<ItemStack> getAllStoredInputs() {
+        ArrayList<ItemStack> inputs = super.getAllStoredInputs();
+        inputs.add(GTUtility.getIntegratedCircuit(0));
+        return inputs;
     }
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic();
+        return new ProcessingLogic() {
+
+            @Override
+            protected @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
+                // check recipe dimension
+                DimensionDef recipeDimDef = recipe
+                    .getMetadataOrDefault(AirIntakePlantRecipeKey.INSTANCE, DimensionDef.Overworld);
+                DimensionHelper.Dimension recipeDim = DimensionHelper.REGISTRY.get(recipeDimDef.name());
+
+                // update the machines dimension. this should be moved to not happen every recipe TODO
+                updateDimension();
+
+                // get the machines dimension
+                DimensionHelper.Dimension thisDim = DimensionHelper.getByIndex(dimIndex);
+
+                // if either dimension is null, crash
+                if (thisDim == null || recipeDim == null) return CheckRecipeResultRegistry.INTERNAL_ERROR;
+
+                // if the names dont match. recipes dont match.
+                if (!recipeDim.fullName()
+                    .equals(thisDim.fullName())) return CheckRecipeResultRegistry.NO_RECIPE;
+
+                return CheckRecipeResultRegistry.SUCCESSFUL;
+            }
+        }.setSpeedBonus(1.0D)
+            .setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Override
     public int getMaxParallelRecipes() {
-        return 1;
+        return 4;
     }
 
     @Override
