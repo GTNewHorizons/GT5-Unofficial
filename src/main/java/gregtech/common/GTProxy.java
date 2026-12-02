@@ -534,8 +534,6 @@ public class GTProxy implements IFuelHandler {
         ItemList.IC2_ShaftSteel.set(GTModHandler.getIC2Item("steelshaft", 1L));
 
         ItemList.IC2_SuBattery.set(GTModHandler.getIC2Item("suBattery", 1L));
-        ItemList.IC2_ReBattery.set(GTModHandler.getIC2Item("reBattery", 1L));
-        ItemList.IC2_AdvBattery.set(GTModHandler.getIC2Item("advBattery", 1L));
 
         ItemList.Tool_Sword_Bronze.set(GTModHandler.getIC2Item("bronzeSword", 1L));
         ItemList.Tool_Pickaxe_Bronze.set(GTModHandler.getIC2Item("bronzePickaxe", 1L));

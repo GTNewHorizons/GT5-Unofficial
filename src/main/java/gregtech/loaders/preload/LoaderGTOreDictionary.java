@@ -19,7 +19,6 @@ import gregtech.api.enums.Circuits;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OreDictNames;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.TieredItems;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.util.GTModHandler;
@@ -116,10 +115,6 @@ public class LoaderGTOreDictionary implements Runnable {
             GTModHandler.getModItem(AppliedEnergistics2.ID, "item.ItemMultiMaterial", 1L, 11));
         OreDictUtils.registerOre("cropLemon", ItemList.FR_Lemon.get(1L));
         OreDictUtils.registerOre("cropPotato", ItemList.Food_Raw_Potato.get(1L));
-        OreDictUtils.registerOre(TieredItems.LV.getBatteryIngredient(), TieredItems.LV.getBattery(1));
-        OreDictUtils.registerOre(TieredItems.MV.getBatteryIngredient(), TieredItems.MV.getBattery(1));
-        OreDictUtils
-            .registerOre(TieredItems.LV.getBatteryIngredient(), GTModHandler.getIC2Item("chargedReBattery", 1L, 32767));
 
         OreDictUtils
             .registerOre(OreDictNames.craftingWireCopper, GTModHandler.getIC2Item("insulatedCopperCableItem", 1L));

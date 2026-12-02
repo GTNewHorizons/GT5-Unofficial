@@ -1420,7 +1420,8 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.METALLUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.POTENTIA, 1L),
-                "batteryLV"));
+                "batteryLV",
+                TieredItems.LV.getBatteryIngredient()));
 
         // MV Batteries
         ItemList.Battery_SU_MV_SulfuricAcid.set(
@@ -1469,6 +1470,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.battery.re.mv.sodium.name",
                 "gt.item.battery.re.tooltip",
                 "batteryMV",
+                TieredItems.MV.getBatteryIngredient(),
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.METALLUM, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.POTENTIA, 2L)));

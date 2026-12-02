@@ -2905,14 +2905,6 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(GTModHandler.getIC2Item("batPack", 1L, 32767))
-            .circuit(1)
-            .itemOutputs(ItemList.IC2_ReBattery.get(6))
-            .duration(40 * SECONDS)
-            .eut(4)
-            .addTo(assemblerRecipes);
-
-        GTValues.RA.stdBuilder()
             .itemInputs(ItemList.RawCarbonFiber.get(2))
             .circuit(2)
             .itemOutputs(ItemList.CarbonFiberMesh.get(1))

@@ -54,6 +54,9 @@ final class IC2Transformers {
         replaceItem("IC2:itemDust2", 2, MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 1));
         replaceElectricItem("IC2:itemBatCrystal", ItemList.EnergyCrystal.get(1));
         replaceElectricItem("IC2:itemBatLamaCrystal", ItemList.LapotronCrystal.get(1));
+        replaceElectricItem("IC2:itemBatRE", ItemList.Battery_RE_LV_Sodium.get(1));
+        replaceElectricItem("IC2:itemBatREDischarged", ItemList.Battery_RE_LV_Sodium.get(1));
+        replaceElectricItem("IC2:itemAdvBat", ItemList.Battery_RE_MV_Sodium.get(1));
 
         // IC2's empty and filled cells share one id. The IC2 air cell holds 2000 mB and the MaterialLib cell 1000 mB,
         // and so does the meta-15 cell

@@ -89,8 +89,6 @@ public enum ItemList implements IItemContainer {
     IC2_ForgeHammer,
     IC2_WireCutter,
     IC2_SuBattery,
-    IC2_ReBattery,
-    IC2_AdvBattery,
     Tool_Vajra,
     Vajra_Core,
     NetworkAnalyzer,
