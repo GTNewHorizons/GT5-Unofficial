@@ -65,10 +65,10 @@ public interface IIconContainer {
 
     /**
      * @return Whether this Icon carries its own colors and is drawn untinted. See
-     *         {@link com.ruling_0.materiallib.api.ShapeItem#drawsUncolored}.
+     *         {@link com.ruling_0.materiallib.api.ShapeItem#drawsUntinted}.
      */
     @SideOnly(Side.CLIENT)
-    default boolean drawsUncolored() {
+    default boolean drawsUntinted() {
         return false;
     }
 

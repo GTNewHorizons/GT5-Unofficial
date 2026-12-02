@@ -63,10 +63,10 @@ public interface IGT_ItemWithMaterialRenderer {
 
     /**
      * @return Whether {@code stack}'s icon carries its own colors and is drawn untinted. See
-     *         {@link ShapeItem#drawsUncolored}.
+     *         {@link ShapeItem#drawsUntinted}.
      */
     @SideOnly(Side.CLIENT)
-    default boolean drawsUncolored(ItemStack stack) {
+    default boolean drawsUntinted(ItemStack stack) {
         return false;
     }
 

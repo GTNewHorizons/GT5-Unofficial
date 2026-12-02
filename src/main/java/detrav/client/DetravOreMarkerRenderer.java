@@ -161,10 +161,10 @@ public class DetravOreMarkerRenderer {
         return true;
     }
 
-    /// Returns the RGB color `layer` of `ore` draws with: `color` for layer 0 (white for an uncolored icon), the
+    /// Returns the RGB color `layer` of `ore` draws with: `color` for layer 0 (white for an untinted icon), the
     /// container's own layer color after that.
     private static int layerColor(IIconContainer ore, int color, int layer) {
-        if (layer == 0) return ore.drawsUncolored() ? 0xFFFFFF : color;
+        if (layer == 0) return ore.drawsUntinted() ? 0xFFFFFF : color;
         short[] rgba = ore.getIconColor(layer);
         return (rgba[0] & 0xFF) << 16 | (rgba[1] & 0xFF) << 8 | (rgba[2] & 0xFF);
     }

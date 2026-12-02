@@ -26,7 +26,7 @@ public class RainbowOverlayRenderer extends GeneratedMaterialRenderer {
 
     @Override
     protected void renderRegularItem(ItemRenderType type, ItemStack aStack, IIcon icon, boolean shouldModulateColor) {
-        if (drawsUncolored(aStack)) {
+        if (drawsUntinted(aStack)) {
             super.renderRegularItem(type, aStack, icon, shouldModulateColor);
             return;
         }

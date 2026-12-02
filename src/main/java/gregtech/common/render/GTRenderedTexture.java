@@ -59,7 +59,7 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
      *         the builder opted into {@link ITextureBuilder#untintUncoloredIcon}.
      */
     private short[] drawRGBa() {
-        return untintUncoloredIcon && mIconContainer.drawsUncolored() ? UNCOLORED_RGBA : mRGBa;
+        return untintUncoloredIcon && mIconContainer.drawsUntinted() ? UNCOLORED_RGBA : mRGBa;
     }
 
     @Override

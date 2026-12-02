@@ -114,7 +114,7 @@ public class GeneratedMaterialRenderer implements IItemRenderer {
         for (int layer = 1; layer < passes; layer++) {
             IIcon icon = container.getLayerIcon(layer);
             if (icon == null || icon == INVISIBLE_ICON) continue;
-            short[] color = container.drawsUncolored() ? UNCOLORED_RGBA
+            short[] color = container.drawsUntinted() ? UNCOLORED_RGBA
                 : container.isUsingColorModulation(layer) ? aItem.getRGBa(aStack) : container.getIconColor(layer);
             GL11.glColor3f(color[0] / 255.0F, color[1] / 255.0F, color[2] / 255.0F);
             renderItemOverlay(type, icon);
@@ -140,11 +140,11 @@ public class GeneratedMaterialRenderer implements IItemRenderer {
 
     /**
      * @return Whether {@code stack}'s icon carries its own colors. See
-     *         {@link IGT_ItemWithMaterialRenderer#drawsUncolored}.
+     *         {@link IGT_ItemWithMaterialRenderer#drawsUntinted}.
      */
-    protected static boolean drawsUncolored(ItemStack stack) {
+    protected static boolean drawsUntinted(ItemStack stack) {
         IGT_ItemWithMaterialRenderer item = IGT_ItemWithMaterialRenderer.resolve(stack);
-        return item != null && item.drawsUncolored(stack);
+        return item != null && item.drawsUntinted(stack);
     }
 
     /**

@@ -293,7 +293,7 @@ public class GTStructureUtility {
                     IIconContainer icon = GTMaterialIcons.block(iconName, material);
                     icons = new IIcon[6];
                     Arrays.fill(icons, icon.getIcon());
-                    if (icon.drawsUncolored()) rgba = UNCOLORED_RGBA;
+                    if (icon.drawsUntinted()) rgba = UNCOLORED_RGBA;
                 }
                 StructureLibAPI.hintParticleTinted(world, x, y, z, icons, rgba);
                 return true;
@@ -391,7 +391,7 @@ public class GTStructureUtility {
                     IIconContainer frame = GTMaterialIcons.block("frameGt", material);
                     icons = new IIcon[6];
                     Arrays.fill(icons, frame.getIcon());
-                    if (frame.drawsUncolored()) rgba = UNCOLORED_RGBA;
+                    if (frame.drawsUntinted()) rgba = UNCOLORED_RGBA;
                 }
                 StructureLibAPI.hintParticleTinted(world, x, y, z, icons, rgba);
                 return true;

@@ -72,7 +72,7 @@ public class MTEFrame extends MetaPipeEntity implements ILocalizedMetaPipeEntity
         final short[] materialRgba = MaterialUtils.rgba(material);
         if (material == null || materialRgba == null) return Textures.BlockIcons.ERROR_RENDERING;
         final IIconContainer frame = GTMaterialIcons.block("frameGt", material);
-        final short[] rgba = frame.drawsUncolored() ? UNCOLORED_RGBA : materialRgba;
+        final short[] rgba = frame.drawsUntinted() ? UNCOLORED_RGBA : materialRgba;
         return new ITexture[] { GTMaterialTextures.of(frame, Dyes.getModulation(colorIndex, rgba), false, false) };
     }
 

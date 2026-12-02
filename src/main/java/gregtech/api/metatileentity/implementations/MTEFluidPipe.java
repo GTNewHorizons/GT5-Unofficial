@@ -187,7 +187,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         if (material == null || materialRgba == null) return Textures.BlockIcons.ERROR_RENDERING[0];
         String iconName = connected ? getShapeHost().getName() : "pipeSide";
         IIconContainer body = GTMaterialIcons.block(iconName, material);
-        short[] rgba = body.drawsUncolored() ? UNCOLORED_RGBA : materialRgba;
+        short[] rgba = body.drawsUntinted() ? UNCOLORED_RGBA : materialRgba;
         return TextureFactory.of(body, Dyes.getModulation(colorIndex, rgba));
     }
 

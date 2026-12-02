@@ -54,7 +54,7 @@ public interface ITextureBuilder {
 
     /**
      * Texture drops its RGBA tint on any draw where the icon carries its own colors. Evaluated per draw, so the built
-     * {@link ITexture} may be cached across resource reloads. See {@link IIconContainer#drawsUncolored}.
+     * {@link ITexture} may be cached across resource reloads. See {@link IIconContainer#drawsUntinted}.
      *
      * @return {@link ITextureBuilder} for chaining
      *

@@ -17,7 +17,7 @@ public final class GTMaterialTextures {
 
     /// Returns a texture drawing `container`'s whole icon layer stack. Layer 0 is tinted with `rgba`, every further
     /// layer with the color the container reports for it, and `glow` applies to all of them. Art that
-    /// [IIconContainer#drawsUncolored] draws untinted unless `untintUncoloredArt` is false, as for a painted frame
+    /// [IIconContainer#drawsUntinted] draws untinted unless `untintUncoloredArt` is false, as for a painted frame
     /// that keeps its dye.
     public static ITexture of(IIconContainer container, short[] rgba, boolean glow, boolean untintUncoloredArt) {
         ITextureBuilder builder = TextureFactory.builder()
@@ -28,7 +28,7 @@ public final class GTMaterialTextures {
         return builder.build();
     }
 
-    /// As [#of(IIconContainer, short[], boolean, boolean)] with uncolored art drawing untinted.
+    /// As [#of(IIconContainer, short[], boolean, boolean)] with `untintUncoloredArt` set.
     public static ITexture of(IIconContainer container, short[] rgba, boolean glow) {
         return of(container, rgba, glow, true);
     }
