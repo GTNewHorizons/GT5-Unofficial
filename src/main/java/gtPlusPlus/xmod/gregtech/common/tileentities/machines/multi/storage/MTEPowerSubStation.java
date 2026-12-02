@@ -1,6 +1,5 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.storage;
 
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
@@ -8,17 +7,15 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.onlyIf;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.Energy;
+import static gregtech.api.enums.HatchElement.ExoticDynamo;
+import static gregtech.api.enums.HatchElement.ExoticEnergy;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofHatchAdderOptional;
 import static gregtech.api.util.GTUtility.validMTEList;
-import static gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase.GTPPHatchElement.TTDynamo;
-import static gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase.GTPPHatchElement.TTEnergy;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
@@ -58,14 +55,15 @@ import com.gtnewhorizons.modularui.common.widget.TextWidget;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.TAE;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
@@ -84,10 +82,10 @@ import gtPlusPlus.core.util.MovingAverageLong;
 import gtPlusPlus.core.util.Utils;
 import gtPlusPlus.core.util.math.MathUtils;
 import gtPlusPlus.xmod.gregtech.api.gui.GTPPUITextures;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> implements ISurvivalConstructable {
+public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerSubStation>
+    implements ISurvivalConstructable, ICasingTextureProvider {
 
     private enum TopState {
         MayBeTop,
@@ -95,39 +93,39 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
         NotTop
     }
 
-    protected long mAverageEuUsage = 0;
-    protected final MovingAverageLong mAverageEuAdded = new MovingAverageLong(20);
-    protected final MovingAverageLong mAverageEuConsumed = new MovingAverageLong(20);
-    protected long mTotalEnergyAdded = 0;
-    protected long mTotalEnergyConsumed = 0;
-    protected long mTotalEnergyLost = 0;
-    protected boolean mIsOutputtingPower = false;
-    protected long mBatteryCapacity = 0;
+    protected long averageEuUsage = 0;
+    protected final MovingAverageLong averageEuAdded = new MovingAverageLong(20);
+    protected final MovingAverageLong averageEuConsumed = new MovingAverageLong(20);
+    protected long totalEnergyAdded = 0;
+    protected long totalEnergyConsumed = 0;
+    protected long totalEnergyLost = 0;
+    protected boolean isOutputtingPower = false;
+    protected long batteryCapacity = 0;
 
     private final int ENERGY_TAX = 5;
 
-    private int mCasing;
+    private int casingAmount;
     private final int[] cellCount = new int[6];
     private TopState topState = TopState.MayBeTop;
+
     private static IStructureDefinition<MTEPowerSubStation> STRUCTURE_DEFINITION = null;
+    private static final String STRUCTURE_PIECE_TOP = "top";
+    private static final String STRUCTURE_PIECE_MID = "mid";
+    private static final String STRUCTURE_PIECE_LAYER = "layer";
+    private static final String STRUCTURE_PIECE_BOTTOM = "bottom";
 
-    public MTEPowerSubStation(final int aID, final String aName, final String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MTEPowerSubStation(final int id, final String langKey, final String regionalName) {
+        super(id, langKey, regionalName);
     }
 
-    public MTEPowerSubStation(final String aName) {
-        super(aName);
-    }
-
-    @Override
-    public String getMachineType() {
-        return StatCollector.translateToLocal("gt.mbtt.machine_type.energy_buffer");
+    public MTEPowerSubStation(final String langKey) {
+        super(langKey);
     }
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(getMachineType())
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.energy_buffer"))
             .addMarkdown(
                 new ResourceLocation("gregtech", "power-sub-station"),
                 ImmutableMap.<String, Object>builder()
@@ -139,9 +137,9 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
                     .put("max_tier", VoltageIndex.MAX)
                     .build())
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
-            .addCasingInfoMin(Casings.SubStationExternalCasing.getLocalizedName(), 10, false)
-            .addDynamoHatch(StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addEnergyHatch(StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addCasing("10", Casings.SubStationExternalCasing.getLocalizedName(), false)
+            .addDynamoHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addEnergyHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addSubChannel(GTStructureChannels.PSS_CELL)
             .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
             .toolTipFinisher();
@@ -149,49 +147,43 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
     }
 
     @Override
-    public ITexture[] getTexture(final IGregTechTileEntity aBaseMetaTileEntity, final ForgeDirection side,
-        final ForgeDirection facing, final int aColorIndex, final boolean aActive, final boolean aRedstone) {
+    public ITexture[] getTexture(final IGregTechTileEntity igte, final ForgeDirection side, final ForgeDirection facing,
+        final int colorIndex, final boolean active, final boolean redstoneLevel) {
         if (side == facing) {
-            return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(24)),
-                TextureFactory.builder()
-                    .addIcon(
-                        aActive ? Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER_ACTIVE
-                            : Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER)
-                    .extFacing()
-                    .build() };
+            return new ITexture[] { Casings.SubStationExternalCasing.getCasingTexture(), TextureFactory.builder()
+                .addIcon(
+                    active ? Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER_ACTIVE
+                        : Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER)
+                .extFacing()
+                .build() };
         }
         if (side == this.getBaseMetaTileEntity()
             .getBackFacing()) {
-            return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(24)),
-                mIsOutputtingPower ? Textures.BlockIcons.OVERLAYS_ENERGY_OUT_MULTI_2A[(int) this.getOutputTier() + 1]
+            return new ITexture[] { Casings.SubStationExternalCasing.getCasingTexture(),
+                isOutputtingPower ? Textures.BlockIcons.OVERLAYS_ENERGY_OUT_MULTI_2A[(int) this.getOutputTier() + 1]
                     : Textures.BlockIcons.OVERLAYS_ENERGY_IN_MULTI_2A[(int) this.getInputTier() + 1] };
         }
-        return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(23)) };
+        return new ITexture[] { Casings.VanadiumRedoxPowerCellEV.getCasingTexture() };
     }
 
     @Override
-    public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
-        // if (mBatteryCapacity <= 0) return false;
-        openGui(aPlayer);
+    public ITexture getCasingTexture() {
+        return Casings.SubStationExternalCasing.getCasingTexture();
+    }
+
+    @Override
+    public boolean onRightclick(IGregTechTileEntity igte, EntityPlayer player) {
+        openGui(player);
         return true;
     }
 
-    public static int getCellTier(Block aBlock, int aMeta) {
-        if (aBlock == ModBlocks.blockCasings2Misc && aMeta == 7) {
+    public static int getCellTier(Block cell, int meta) {
+        if (cell == ModBlocks.blockCasings2Misc && meta == 7) {
             return 4;
-        } else if (aBlock == ModBlocks.blockCasings3Misc && aMeta == 4) {
-            return 5;
-        } else if (aBlock == ModBlocks.blockCasings3Misc && aMeta == 5) {
-            return 6;
-        } else if (aBlock == ModBlocks.blockCasings3Misc && aMeta == 6) {
-            return 7;
-        } else if (aBlock == ModBlocks.blockCasings3Misc && aMeta == 7) {
-            return 8;
-        } else if (aBlock == ModBlocks.blockCasings3Misc && aMeta == 8) {
-            return 9;
-        } else {
-            return -1;
+        } else if (cell == ModBlocks.blockCasings3Misc && meta >= 4 && meta <= 8) {
+            return meta + 1;
         }
+        return -1;
     }
 
     public static int getMetaFromTier(int tier) {
@@ -208,15 +200,14 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
         };
     }
 
-    public static int getMaxHatchTier(int aCellTier) {
-        if (aCellTier == 9) {
+    public static int getMaxHatchTier(int cellTier) {
+        if (cellTier == 9) {
             return GTValues.VOLTAGE_NAMES[9].equals("Ultimate High Voltage") ? 15 : 9;
         }
-        if (aCellTier < 4) {
+        if (cellTier < 4) {
             return 0;
-        } else {
-            return aCellTier;
         }
+        return cellTier;
     }
 
     public static final int CELL_HEIGHT_MAX = 16;
@@ -227,37 +218,44 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
         if (STRUCTURE_DEFINITION == null) {
             STRUCTURE_DEFINITION = StructureDefinition.<MTEPowerSubStation>builder()
                 .addShape(
-                    mName + "bottom",
+                    STRUCTURE_PIECE_BOTTOM,
                     transpose(new String[][] { { "BB~BB", "BBBBB", "BBBBB", "BBBBB", "BBBBB" } }))
                 .addShape(
-                    mName + "layer",
+                    STRUCTURE_PIECE_LAYER,
                     transpose(new String[][] { { "CCCCC", "CIIIC", "CIIIC", "CIIIC", "CCCCC" } }))
-                .addShape(mName + "mid", transpose(new String[][] { { "CCCCC", "CHHHC", "CHHHC", "CHHHC", "CCCCC" } }))
-                .addShape(mName + "top", transpose(new String[][] { { "TTTTT", "TTTTT", "TTTTT", "TTTTT", "TTTTT" } }))
+                .addShape(
+                    STRUCTURE_PIECE_MID,
+                    transpose(new String[][] { { "CCCCC", "CHHHC", "CHHHC", "CHHHC", "CCCCC" } }))
+                .addShape(
+                    STRUCTURE_PIECE_TOP,
+                    transpose(new String[][] { { "TTTTT", "TTTTT", "TTTTT", "TTTTT", "TTTTT" } }))
                 .addElement(
                     'C',
                     buildHatchAdder(MTEPowerSubStation.class)
-                        .atLeast(Energy.or(TTEnergy), Dynamo.or(TTDynamo), Maintenance)
+                        .atLeast(Energy.or(ExoticEnergy), Dynamo.or(ExoticDynamo), Maintenance)
                         .disallowOnly(ForgeDirection.UP, ForgeDirection.DOWN)
-                        .casingIndex(TAE.GTPP_INDEX(24))
+                        .casingIndex(Casings.SubStationExternalCasing.textureId)
                         .hint(1)
-                        .buildAndChain(onElementPass(x -> ++x.mCasing, ofBlock(ModBlocks.blockCasings2Misc, 8))))
+                        .buildAndChain(
+                            onElementPass(x -> ++x.casingAmount, Casings.SubStationExternalCasing.asElement())))
                 .addElement(
                     'B',
                     buildHatchAdder(MTEPowerSubStation.class)
-                        .atLeast(Energy.or(TTEnergy), Dynamo.or(TTDynamo), Maintenance)
+                        .atLeast(Energy.or(ExoticEnergy), Dynamo.or(ExoticDynamo), Maintenance)
                         .disallowOnly(ForgeDirection.UP)
-                        .casingIndex(TAE.GTPP_INDEX(24))
+                        .casingIndex(Casings.SubStationExternalCasing.textureId)
                         .hint(1)
-                        .buildAndChain(onElementPass(x -> ++x.mCasing, ofBlock(ModBlocks.blockCasings2Misc, 8))))
+                        .buildAndChain(
+                            onElementPass(x -> ++x.casingAmount, Casings.SubStationExternalCasing.asElement())))
                 .addElement(
                     'T',
                     buildHatchAdder(MTEPowerSubStation.class)
-                        .atLeast(Energy.or(TTEnergy), Dynamo.or(TTDynamo), Maintenance)
+                        .atLeast(Energy.or(ExoticEnergy), Dynamo.or(ExoticDynamo), Maintenance)
                         .disallowOnly(ForgeDirection.DOWN)
-                        .casingIndex(TAE.GTPP_INDEX(24))
+                        .casingIndex(Casings.SubStationExternalCasing.textureId)
                         .hint(1)
-                        .buildAndChain(onElementPass(x -> ++x.mCasing, ofBlock(ModBlocks.blockCasings2Misc, 8))))
+                        .buildAndChain(
+                            onElementPass(x -> ++x.casingAmount, Casings.SubStationExternalCasing.asElement())))
                 .addElement(
                     'I',
                     GTStructureChannels.PSS_CELL.use(
@@ -268,10 +266,10 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
                                     x -> x.topState = TopState.Top,
                                     ofHatchAdderOptional(
                                         MTEPowerSubStation::addPowerSubStationList,
-                                        TAE.GTPP_INDEX(24),
+                                        Casings.SubStationExternalCasing.textureId,
                                         1,
-                                        ModBlocks.blockCasings2Misc,
-                                        8))),
+                                        Casings.SubStationExternalCasing.getBlock(),
+                                        Casings.SubStationExternalCasing.meta))),
                             onlyIf(
                                 x -> x.topState != TopState.Top,
                                 onElementPass(
@@ -312,7 +310,7 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
         return tiers;
     }
 
-    public static <T> IStructureElement<T> ofCell(int aIndex) {
+    public static <T> IStructureElement<T> ofCell(int index) {
         return new IStructureElement<T>() {
 
             @Override
@@ -320,7 +318,7 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
                 Block block = world.getBlock(x, y, z);
                 int meta = world.getBlockMetadata(x, y, z);
                 int tier = getCellTier(block, meta);
-                return aIndex == tier;
+                return index == tier;
             }
 
             public int getIndex(int size) {
@@ -351,7 +349,6 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
                     3);
             }
 
-            @Nullable
             @Override
             public BlocksToPlace getBlocksToPlace(T t, World world, int x, int y, int z, ItemStack trigger,
                 AutoPlaceEnvironment env) {
@@ -382,11 +379,11 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         int layer = GTStructureChannels.STRUCTURE_HEIGHT.getValueClamped(stackSize, 4, 18);
-        buildPiece(mName + "bottom", stackSize, hintsOnly, 2, 0, 0);
+        buildPiece(STRUCTURE_PIECE_BOTTOM, stackSize, hintsOnly, 2, 0, 0);
         for (int i = 1; i < layer - 1; i++) {
-            buildPiece(mName + "mid", stackSize, hintsOnly, 2, i, 0);
+            buildPiece(STRUCTURE_PIECE_MID, stackSize, hintsOnly, 2, i, 0);
         }
-        buildPiece(mName + "top", stackSize, hintsOnly, 2, layer - 1, 0);
+        buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, 2, layer - 1, 0);
     }
 
     @Override
@@ -394,34 +391,28 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
         if (mMachine) return -1;
         int layer = GTStructureChannels.STRUCTURE_HEIGHT.getValueClamped(stackSize, 4, 18);
         int built;
-        built = survivalBuildPiece(mName + "bottom", stackSize, 2, 0, 0, elementBudget, env, false, true);
+        built = survivalBuildPiece(STRUCTURE_PIECE_BOTTOM, stackSize, 2, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
         for (int i = 1; i < layer - 1; i++) {
-            built = survivalBuildPiece(mName + "mid", stackSize, 2, i, 0, elementBudget, env, false, true);
+            built = survivalBuildPiece(STRUCTURE_PIECE_MID, stackSize, 2, i, 0, elementBudget, env, false, true);
             if (built >= 0) return built;
         }
-        return survivalBuildPiece(mName + "top", stackSize, 2, layer - 1, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_TOP, stackSize, 2, layer - 1, 0, elementBudget, env, false, true);
     }
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        mCasing = 0;
-        mEnergyHatches.clear();
-        mDynamoHatches.clear();
-        mTecTechEnergyHatches.clear();
-        mTecTechDynamoHatches.clear();
-        mAllEnergyHatches.clear();
-        mAllDynamoHatches.clear();
+        casingAmount = 0;
         for (int i = 0; i < 6; i++) {
             cellCount[i] = 0;
         }
-        if (!checkPiece(mName + "bottom", 2, 0, 0, errors)) {
+        if (!checkPiece(STRUCTURE_PIECE_BOTTOM, 2, 0, 0, errors)) {
             return;
         }
         int layer = 1;
         topState = TopState.MayBeTop;
         while (true) {
-            if (!checkPiece(mName + "layer", 2, layer, 0, errors)) return;
+            if (!checkPiece(STRUCTURE_PIECE_LAYER, 2, layer, 0, errors)) return;
             layer++;
             if (topState == TopState.Top) break; // top found, break out
             topState = TopState.MayBeTop;
@@ -443,117 +434,116 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
         }
         int tier = getMaxHatchTier(level);
         long volSum = 0;
-        for (MTEHatch hatch : mAllDynamoHatches) {
+
+        for (MTEHatch hatch : mDynamoHatches) {
             if (hatch.mTier > tier || hatch.mTier < 3) {
                 errors.add(StructureErrors.of("GT5U.gui.text.structure_error.pss_dynamo"));
                 return;
             }
             volSum += (8L << (hatch.mTier * 2));
         }
-        for (MTEHatch hatch : mAllEnergyHatches) {
+        for (MTEHatch hatch : mExoticDynamoHatches) {
+            if (hatch.mTier > tier || hatch.mTier < 3) {
+                errors.add(StructureErrors.of("GT5U.gui.text.structure_error.pss_dynamo"));
+                return;
+            }
+            volSum += (8L << (hatch.mTier * 2));
+        }
+        for (MTEHatch hatch : mEnergyHatches) {
             if (hatch.mTier > tier || hatch.mTier < 3) {
                 errors.add(StructureErrors.of("GT5U.gui.text.structure_error.pss_energy"));
                 return;
             }
             volSum += (8L << (hatch.mTier * 2));
         }
-        checkHatch(errors);
-        mBatteryCapacity = getCapacityFromCellTier(level) * cellCount[level - 4];
-        if (mAllEnergyHatches.size() + mAllDynamoHatches.size() > 0) {
-            mAverageEuUsage = volSum / (mAllEnergyHatches.size() + mAllDynamoHatches.size());
-        } else mAverageEuUsage = 0;
+        for (MTEHatch hatch : mExoticEnergyHatches) {
+            if (hatch.mTier > tier || hatch.mTier < 3) {
+                errors.add(StructureErrors.of("GT5U.gui.text.structure_error.pss_energy"));
+                return;
+            }
+            volSum += (8L << (hatch.mTier * 2));
+        }
+        batteryCapacity = getCapacityFromCellTier(level) * cellCount[level - 4];
+        int hatchSum = mDynamoHatches.size() + mExoticDynamoHatches.size()
+            + mEnergyHatches.size()
+            + mExoticEnergyHatches.size();
+        if (hatchSum > 0) {
+            averageEuUsage = volSum / (hatchSum);
+        } else averageEuUsage = 0;
     }
 
-    public final boolean addPowerSubStationList(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
-        if (aTileEntity == null) {
-            return false;
-        } else {
-            IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-            switch (aMetaTileEntity) {
-                case MTEHatchEnergy mteHatchEnergy -> {
-                    return addToMachineList(aTileEntity, aBaseCasingIndex);
-                }
-                case MTEHatchDynamo mteHatchDynamo -> {
-                    return addToMachineList(aTileEntity, aBaseCasingIndex);
-                }
-                case MTEHatchMaintenance mteHatchMaintenance -> {
-                    return addToMachineList(aTileEntity, aBaseCasingIndex);
-                }
-                case null, default -> {
-                    if (isThisHatchMultiDynamo(aMetaTileEntity)) {
-                        return addToMachineList(aTileEntity, aBaseCasingIndex);
-                    } else if (isThisHatchMultiEnergy(aMetaTileEntity)) {
-                        return addToMachineList(aTileEntity, aBaseCasingIndex);
-                    }
-                }
-            }
-        }
-        return false;
+    public final boolean addPowerSubStationList(IGregTechTileEntity igte, int baseCasingIndex) {
+        if (igte == null) return false;
+        IMetaTileEntity imte = igte.getMetaTileEntity();
+        return switch (imte) {
+            case MTEHatchEnergy ignored -> addToMachineList(igte, baseCasingIndex);
+            case MTEHatchDynamo ignored -> addToMachineList(igte, baseCasingIndex);
+            case MTEHatchMaintenance ignored -> addToMachineList(igte, baseCasingIndex);
+            case null, default -> false;
+        };
     }
 
     // Define storage capacity of smallest cell tier (EV) and compute higher tiers from it
     private static final long CELL_TIER_EV_CAPACITY = 100 * 1000 * 1000;
     private static final long CELL_TIER_MULTIPLIER = 4; // each tier's capacity is this many times the previous tier
 
-    public static long getCapacityFromCellTier(int aOverallCellTier) {
+    public static long getCapacityFromCellTier(int overallCellTier) {
         // Use integer math instead of `Math.pow` to avoid range/precision errors
-        if (aOverallCellTier < 4) return 0;
-        aOverallCellTier -= 4;
+        if (overallCellTier < 4) return 0;
+        overallCellTier -= 4;
         long capacity = CELL_TIER_EV_CAPACITY;
-        while (aOverallCellTier > 0) {
+        while (overallCellTier > 0) {
             capacity *= CELL_TIER_MULTIPLIER;
-            aOverallCellTier--;
+            overallCellTier--;
         }
         return capacity;
     }
 
     @Override
-    public IMetaTileEntity newMetaEntity(final IGregTechTileEntity aTileEntity) {
+    public IMetaTileEntity newMetaEntity(final IGregTechTileEntity tileEntity) {
         return new MTEPowerSubStation(this.mName);
     }
 
-    // mTotalEnergyAdded
     @Override
-    public void saveNBTData(NBTTagCompound aNBT) {
-        aNBT.setLong("mAverageEuUsage", this.mAverageEuUsage);
-        this.mAverageEuAdded.write(aNBT, "mAverageEuAdded");
-        this.mAverageEuConsumed.write(aNBT, "mAverageEuConsumed");
+    public void saveNBTData(NBTTagCompound nbt) {
+        nbt.setLong("mAverageEuUsage", this.averageEuUsage);
+        this.averageEuAdded.write(nbt, "mAverageEuAdded");
+        this.averageEuConsumed.write(nbt, "mAverageEuConsumed");
 
         // Usage Stats
-        aNBT.setLong("mTotalEnergyAdded", this.mTotalEnergyAdded);
-        aNBT.setLong("mTotalEnergyLost", this.mTotalEnergyLost);
-        aNBT.setLong("mTotalEnergyConsumed", this.mTotalEnergyConsumed);
-        aNBT.setBoolean("mIsOutputtingPower", this.mIsOutputtingPower);
-        aNBT.setLong("mBatteryCapacity", this.mBatteryCapacity);
-        super.saveNBTData(aNBT);
+        nbt.setLong("mTotalEnergyAdded", this.totalEnergyAdded);
+        nbt.setLong("mTotalEnergyLost", this.totalEnergyLost);
+        nbt.setLong("mTotalEnergyConsumed", this.totalEnergyConsumed);
+        nbt.setBoolean("mIsOutputtingPower", this.isOutputtingPower);
+        nbt.setLong("mBatteryCapacity", this.batteryCapacity);
+        super.saveNBTData(nbt);
     }
 
     @Override
-    public void loadNBTData(NBTTagCompound aNBT) {
-
+    public void loadNBTData(NBTTagCompound nbt) {
         // Best not to get a long if the Tag Map is holding an int
-        if (aNBT.hasKey("mAverageEuUsage")) {
-            this.mAverageEuUsage = aNBT.getLong("mAverageEuUsage");
+        if (nbt.hasKey("mAverageEuUsage")) {
+            this.averageEuUsage = nbt.getLong("mAverageEuUsage");
         }
-        switch (aNBT.func_150299_b("mAverageEuAdded")) {
-            case NBT.TAG_BYTE_ARRAY -> this.mAverageEuAdded.read(aNBT, "mAverageEuAdded");
-            case NBT.TAG_LONG -> this.mAverageEuAdded.set(aNBT.getLong("mAverageEuAdded"));
+        switch (nbt.func_150299_b("mAverageEuAdded")) {
+            case NBT.TAG_BYTE_ARRAY -> this.averageEuAdded.read(nbt, "mAverageEuAdded");
+            case NBT.TAG_LONG -> this.averageEuAdded.set(nbt.getLong("mAverageEuAdded"));
         }
-        switch (aNBT.func_150299_b("mAverageEuConsumed")) {
-            case NBT.TAG_BYTE_ARRAY -> this.mAverageEuConsumed.read(aNBT, "mAverageEuConsumed");
-            case NBT.TAG_LONG -> this.mAverageEuConsumed.set(aNBT.getLong("mAverageEuConsumed"));
+        switch (nbt.func_150299_b("mAverageEuConsumed")) {
+            case NBT.TAG_BYTE_ARRAY -> this.averageEuConsumed.read(nbt, "mAverageEuConsumed");
+            case NBT.TAG_LONG -> this.averageEuConsumed.set(nbt.getLong("mAverageEuConsumed"));
         }
 
         // Usage Stats
-        this.mTotalEnergyAdded = aNBT.getLong("mTotalEnergyAdded");
-        this.mTotalEnergyLost = aNBT.getLong("mTotalEnergyLost");
-        this.mTotalEnergyConsumed = aNBT.getLong("mTotalEnergyConsumed");
+        this.totalEnergyAdded = nbt.getLong("mTotalEnergyAdded");
+        this.totalEnergyLost = nbt.getLong("mTotalEnergyLost");
+        this.totalEnergyConsumed = nbt.getLong("mTotalEnergyConsumed");
 
-        this.mIsOutputtingPower = aNBT.getBoolean("mIsOutputtingPower");
+        this.isOutputtingPower = nbt.getBoolean("mIsOutputtingPower");
 
-        this.mBatteryCapacity = aNBT.getLong("mBatteryCapacity");
+        this.batteryCapacity = nbt.getLong("mBatteryCapacity");
 
-        super.loadNBTData(aNBT);
+        super.loadNBTData(nbt);
     }
 
     @Override
@@ -565,18 +555,18 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
         return SimpleCheckRecipeResult.ofSuccess("managing_power");
     }
 
-    private long drawEnergyFromHatch(MetaTileEntity aHatch) {
-        long stored = aHatch.getEUVar();
-        long voltage = aHatch.maxEUInput() * aHatch.maxAmperesIn();
+    private long drawEnergyFromHatch(MetaTileEntity hatch) {
+        long stored = hatch.getEUVar();
+        long voltage = hatch.maxEUInput() * hatch.maxAmperesIn();
 
-        if (voltage > stored || (voltage + this.getEUVar() > this.mBatteryCapacity)) {
+        if (voltage > stored || (voltage + this.getEUVar() > this.batteryCapacity)) {
             return 0;
         }
 
         if (this.getBaseMetaTileEntity()
             .increaseStoredEnergyUnits(voltage, false)) {
-            aHatch.setEUVar((stored - voltage));
-            this.mTotalEnergyAdded += voltage;
+            hatch.setEUVar((stored - voltage));
+            this.totalEnergyAdded += voltage;
             return voltage;
         }
         return 0;
@@ -593,57 +583,57 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
             .decreaseStoredEnergyUnits(voltage, false)) {
             aHatch.getBaseMetaTileEntity()
                 .increaseStoredEnergyUnits(voltage, false);
-            this.mTotalEnergyConsumed += voltage;
+            this.totalEnergyConsumed += voltage;
             return voltage;
         }
         return 0;
     }
 
     private long computeEnergyTax() {
-        float mTax = mAverageEuUsage * (ENERGY_TAX / 100f);
+        float tax = averageEuUsage * (ENERGY_TAX / 100f);
 
         // Increase tax up to 2x if machine is not fully repaired (does not actually work at the moment, mEfficiency is
         // always 0)
-        // mTax = mTax * (1f + (10000f - mEfficiency) / 10000f);
+        // tax = tax * (1f + (10000f - mEfficiency) / 10000f);
 
-        return MathUtils.roundToClosestLong(mTax);
+        return MathUtils.roundToClosestLong(tax);
     }
 
     @Override
-    public boolean onRunningTick(ItemStack aStack) {
+    public boolean onRunningTick(ItemStack stack) {
         // First, decay overcharge (1% of stored energy plus 1000 EU per tick)
-        if (this.getEUVar() > this.mBatteryCapacity) {
+        if (this.getEUVar() > this.batteryCapacity) {
             long energy = (long) (this.getEUVar() * 0.990f) - 1000;
             this.setEUVar(energy);
         }
 
         // Pay Tax
-        long mDecrease = computeEnergyTax();
-        this.mTotalEnergyLost += Math.min(mDecrease, this.getEUVar());
-        this.setEUVar(Math.max(0, this.getEUVar() - mDecrease));
+        long decrease = computeEnergyTax();
+        this.totalEnergyLost += Math.min(decrease, this.getEUVar());
+        this.setEUVar(Math.max(0, this.getEUVar() - decrease));
 
-        long aInputAverage = 0;
-        long aOutputAverage = 0;
+        long inputAverage = 0;
+        long outputAverage = 0;
         // Input Power
-        for (MTEHatch THatch : validMTEList(this.mDischargeHatches)) {
-            aInputAverage += drawEnergyFromHatch(THatch);
+        for (MTEHatch hatch : validMTEList(this.mEnergyHatches)) {
+            inputAverage += drawEnergyFromHatch(hatch);
         }
-        for (MTEHatch tHatch : validMTEList(this.mAllEnergyHatches)) {
-            aInputAverage += drawEnergyFromHatch(tHatch);
+        for (MTEHatch hatch : validMTEList(this.mExoticEnergyHatches)) {
+            inputAverage += drawEnergyFromHatch(hatch);
         }
 
         // Output Power
-        for (MTEHatch THatch : validMTEList(this.mChargeHatches)) {
-            aOutputAverage += addEnergyToHatch(THatch);
+        for (MTEHatch hatch : validMTEList(this.mDynamoHatches)) {
+            outputAverage += addEnergyToHatch(hatch);
         }
-        for (MTEHatch tHatch : validMTEList(this.mAllDynamoHatches)) {
-            aOutputAverage += addEnergyToHatch(tHatch);
+        for (MTEHatch hatch : validMTEList(this.mExoticDynamoHatches)) {
+            outputAverage += addEnergyToHatch(hatch);
         }
         // reset progress time
         mProgresstime = 0;
 
-        this.mAverageEuAdded.sample(aInputAverage);
-        this.mAverageEuConsumed.sample(aOutputAverage);
+        this.averageEuAdded.sample(inputAverage);
+        this.averageEuConsumed.sample(outputAverage);
 
         return true;
     }
@@ -662,7 +652,7 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
 
     @Override
     public long maxEUStore() {
-        return mBatteryCapacity;
+        return batteryCapacity;
     }
 
     @Override
@@ -677,24 +667,24 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
 
     @Override
     public boolean isEnetInput() {
-        return !mIsOutputtingPower;
+        return !isOutputtingPower;
     }
 
     @Override
     public boolean isEnetOutput() {
-        return mIsOutputtingPower;
+        return isOutputtingPower;
     }
 
     @Override
     public boolean isInputFacing(ForgeDirection side) {
         return (side == this.getBaseMetaTileEntity()
-            .getBackFacing() && !mIsOutputtingPower);
+            .getBackFacing() && !isOutputtingPower);
     }
 
     @Override
     public boolean isOutputFacing(ForgeDirection side) {
         return (side == this.getBaseMetaTileEntity()
-            .getBackFacing() && mIsOutputtingPower);
+            .getBackFacing() && isOutputtingPower);
     }
 
     @Override
@@ -718,17 +708,18 @@ public class MTEPowerSubStation extends GTPPMultiBlockBase<MTEPowerSubStation> i
     }
 
     public final long getAverageEuAdded() {
-        return this.mAverageEuAdded.get();
+        return this.averageEuAdded.get();
     }
 
     public final long getAverageEuConsumed() {
-        return this.mAverageEuConsumed.get();
+        return this.averageEuConsumed.get();
     }
 
     @Override
-    public void onModeChangeByScrewdriver(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ) {
-        mIsOutputtingPower = !mIsOutputtingPower;
-        if (mIsOutputtingPower) {
+    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
+        ItemStack aTool) {
+        isOutputtingPower = !isOutputtingPower;
+        if (isOutputtingPower) {
             GTUtility.sendChatTrans(aPlayer, "GT5U.chat.substation.output");
         } else {
             GTUtility.sendChatTrans(aPlayer, "GT5U.chat.substation.input");
