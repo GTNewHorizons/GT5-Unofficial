@@ -29,7 +29,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
@@ -433,7 +432,9 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
                         int superheatedSteam = getSuperheatedSteam(tGeneratedEU);
                         if (superheatedSteam > 0) {
                             tickBurnTime();
-                            addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", superheatedSteam));
+                            addOutputPartial(
+                                MaterialLibAPI
+                                    .getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, superheatedSteam));
                         }
                     } else {
                         GTLog.writeExplosionLog(this, "Boiler had no water");

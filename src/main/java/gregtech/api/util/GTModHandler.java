@@ -151,8 +151,6 @@ public class GTModHandler {
     public static List<Integer> sSingleNonBlockDamagableRecipeList_list = new ArrayList<>(100);
     public static List<Integer> sSingleNonBlockDamagableRecipeList_warntOutput = new ArrayList<>(50);
     public static List<Integer> sVanillaRecipeList_warntOutput = new ArrayList<>(50);
-    public static List<Integer> sAnySteamFluidIDs = new ArrayList<>();
-    public static List<Integer> sSuperHeatedSteamFluidIDs = new ArrayList<>();
 
     static {
         sNativeRecipeClasses.add(ShapedRecipes.class.getName());
@@ -251,17 +249,11 @@ public class GTModHandler {
     }
 
     /**
-     * Returns if that Liquid is Any Steam (including other mods)
-     */
-    public static boolean isAnySteam(FluidStack aFluid) {
-        return (aFluid != null && (isSteam(aFluid) || sAnySteamFluidIDs.contains(aFluid.getFluidID())));
-    }
-
-    /**
-     * Returns if that Liquid is Super Heated Steam (including other mods)
+     * Returns if that Liquid is Super Heated Steam
      */
     public static boolean isSuperHeatedSteam(FluidStack aFluid) {
-        return (aFluid != null && sSuperHeatedSteamFluidIDs.contains(aFluid.getFluidID()));
+        return aFluid != null
+            && aFluid.getFluid() == MaterialLibAPI.getFluid(Materials.SuperheatedSteam, FluidShapes.fluidGas);
     }
 
     /**
@@ -296,13 +288,6 @@ public class GTModHandler {
      */
     public static FluidStack getPahoehoeLava(final int amount) {
         return FluidRegistry.getFluidStack("ic2pahoehoelava", amount);
-    }
-
-    /**
-     * Returns a Liquid Stack with given amount of IC2 Superheated Steam
-     */
-    public static FluidStack getSuperHeatedSteam(final int amount) {
-        return FluidRegistry.getFluidStack("ic2superheatedsteam", amount);
     }
 
     /**

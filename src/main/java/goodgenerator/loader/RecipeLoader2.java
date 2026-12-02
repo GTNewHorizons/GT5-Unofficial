@@ -913,7 +913,7 @@ public class RecipeLoader2 {
             GTUtility.getLava(160_000),
             FluidRegistry.getFluidStack("ic2pahoehoelava", 160_000),
             MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 80_000),
-            FluidRegistry.getFluidStack("ic2superheatedsteam", 12_800_000),
+            MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 12_800_000),
             FluidRegistry.getFluidStack("supercriticalsteam", 12_800_000),
             80000);
 
@@ -921,7 +921,7 @@ public class RecipeLoader2 {
             MaterialLibAPI.getFluidStack(Materials.HotCoolant, FluidShapes.fluidLiquid, 128_000),
             MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 128_000),
             MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 160_000),
-            FluidRegistry.getFluidStack("ic2superheatedsteam", 25_600_000),
+            MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 25_600_000),
             FluidRegistry.getFluidStack("supercriticalsteam", 25_600_000),
             8000);
 
@@ -929,7 +929,7 @@ public class RecipeLoader2 {
             FluidRegistry.getFluidStack("molten.solarsalthot", 3_200),
             FluidRegistry.getFluidStack("molten.solarsaltcold", 3_200),
             MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 20_000),
-            FluidRegistry.getFluidStack("ic2superheatedsteam", 3_200_000),
+            MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 3_200_000),
             FluidRegistry.getFluidStack("supercriticalsteam", 3_200_000),
             1600);
 
@@ -1586,7 +1586,8 @@ public class RecipeLoader2 {
                         GTUtility.createFluidStack(
                             MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid),
                             waterAmount),
-                        FluidRegistry.getFluidStack("ic2superheatedsteam", 0), // Plasma always outputs SC steam.
+                        // Plasma always outputs SC steam.
+                        MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 0),
                         MaterialLibAPI.getFluidStack(
                             Materials.DenseSupercriticalSteam,
                             FluidShapes.fluidGas,

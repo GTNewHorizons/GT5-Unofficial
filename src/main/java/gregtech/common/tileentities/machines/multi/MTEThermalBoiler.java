@@ -55,7 +55,6 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTLog;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -86,8 +85,7 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
         .getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid);
     private static final Fluid fluidSteam = MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1)
         .getFluid();
-    private static final Fluid fluidSHSteam = GTModHandler.getSuperHeatedSteam(1)
-        .getFluid();
+    private static final Fluid fluidSHSteam = MaterialLibAPI.getFluid(Materials.SuperheatedSteam, FluidShapes.fluidGas);
 
     public MTEThermalBoiler(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);

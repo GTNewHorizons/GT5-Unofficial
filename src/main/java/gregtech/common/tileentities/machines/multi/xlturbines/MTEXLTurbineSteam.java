@@ -98,7 +98,7 @@ public class MTEXLTurbineSteam extends MTEXLTurbineBase {
         Fluid denseSteam = MaterialLibAPI.getFluid(Materials.DenseSteam, FluidShapes.fluidGas);
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
             FluidStack fluid = aFluids.get(i);
-            if (GTModHandler.isAnySteam(fluid)) {
+            if (GTModHandler.isSteam(fluid)) {
                 if (!hasConsumedSteam) {
                     hasConsumedSteam = true;
                     isUsingDenseSteam = false;

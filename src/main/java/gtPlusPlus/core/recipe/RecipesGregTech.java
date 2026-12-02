@@ -1639,7 +1639,7 @@ public class RecipesGregTech {
                 GTUtility.getWater(100_000 / GTValues.STEAM_PER_WATER))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 500),
-                GTModHandler.getSuperHeatedSteam(100_000))
+                MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 100_000))
             .duration(1 * SECONDS)
             .eut(0)
             .addTo(thermalBoilerRecipes);
@@ -1651,7 +1651,7 @@ public class RecipesGregTech {
                 GTUtility.getWater(100_000 / GTValues.STEAM_PER_WATER))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.SolarSaltCold, FluidShapes.fluidLiquid, 100),
-                GTModHandler.getSuperHeatedSteam(100_000))
+                MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 100_000))
             .duration(1 * SECONDS)
             .eut(0)
             .addTo(thermalBoilerRecipes);

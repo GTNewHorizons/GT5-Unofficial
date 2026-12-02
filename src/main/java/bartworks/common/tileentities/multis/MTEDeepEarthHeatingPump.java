@@ -230,7 +230,9 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
                 this.consumeFluid(
                     MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid),
                     waterConsume);
-                this.addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", (int) steamProduced));
+                this.addOutputPartial(
+                    MaterialLibAPI
+                        .getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, (int) steamProduced));
             } else {
                 this.explodeMultiblock();
                 return false;

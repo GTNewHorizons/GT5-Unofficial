@@ -2,7 +2,6 @@ package gregtech.loaders.materialrecipes;
 
 import static gregtech.api.recipe.RecipeMaps.crackingRecipes;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
-import static net.minecraftforge.fluids.FluidRegistry.getFluidStack;
 
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -131,16 +130,6 @@ public final class CrackingRecipes {
                 .circuit(i + 1)
                 .itemOutputs(GTUtility.getEmptyCell(1L))
                 .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1_000))
-                .fluidOutputs(new FluidStack(crackedFluid, 800))
-                .duration((8 + 4 * i) * SECONDS)
-                .eut(TierEU.RECIPE_LV)
-                .addTo(RecipeMaps.chemicalReactorRecipes);
-
-            GTValues.RA.stdBuilder()
-                .itemInputs(MaterialParts.requireCell(material, 1))
-                .circuit(i + 1)
-                .itemOutputs(GTUtility.getEmptyCell(1L))
-                .fluidInputs(getFluidStack("ic2steam", 1000))
                 .fluidOutputs(new FluidStack(crackedFluid, 800))
                 .duration((8 + 4 * i) * SECONDS)
                 .eut(TierEU.RECIPE_LV)

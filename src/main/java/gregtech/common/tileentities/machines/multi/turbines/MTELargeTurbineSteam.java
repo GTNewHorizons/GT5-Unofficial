@@ -126,7 +126,7 @@ public class MTELargeTurbineSteam extends MTELargeTurbineBase {
         storedFluid = 0;
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
             final FluidStack aFluidStack = aFluids.get(i);
-            if (GTModHandler.isAnySteam(aFluidStack)) {
+            if (GTModHandler.isSteam(aFluidStack)) {
                 flow = Math.min(aFluidStack.amount, remainingFlow);
                 depleteInput(new FluidStack(aFluidStack, flow));
                 this.storedFluid += aFluidStack.amount;

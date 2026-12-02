@@ -65,7 +65,8 @@ public class MTELargeBoilerGui extends MTEMultiBlockBaseGui<MTELargeBoilerBase> 
 
     private IWidget createSteamProductionTextWidget(PanelSyncManager syncManager) {
         BooleanSyncValue superheatedSync = syncManager.findSyncHandler("superheated", BooleanSyncValue.class);
-        FluidStack fluidStack = superheatedSync.getBoolValue() ? FluidRegistry.getFluidStack("ic2superheatedsteam", 1)
+        FluidStack fluidStack = superheatedSync.getBoolValue()
+            ? MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 1)
             : MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1);
         Flow column = Flow.column()
             .coverChildren(0);
