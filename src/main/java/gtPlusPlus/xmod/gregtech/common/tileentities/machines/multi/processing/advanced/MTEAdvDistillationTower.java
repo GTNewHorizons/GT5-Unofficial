@@ -1,7 +1,6 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing.advanced;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -42,15 +41,16 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
-import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IHatchElement;
-import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.IOutputHatch;
+import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
@@ -63,11 +63,10 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEAdvDistillationTower extends GTPPMultiBlockBase<MTEAdvDistillationTower>
-    implements ISurvivalConstructable {
+public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEAdvDistillationTower>
+    implements ISurvivalConstructable, ICasingTextureProvider {
 
     protected static final String STRUCTURE_PIECE_BASE = "base";
     protected static final String STRUCTURE_PIECE_LAYER = "layer";
@@ -78,23 +77,23 @@ public class MTEAdvDistillationTower extends GTPPMultiBlockBase<MTEAdvDistillati
     private static final int MACHINEMODE_TOWER = 0;
     private static final int MACHINEMODE_DISTILLERY = 1;
 
-    protected final List<List<MTEHatchOutput>> mOutputHatchesByLayer = new ArrayList<>();
-    protected int mCasing;
-    protected int mHeight;
-    protected boolean mTopLayerFound;
+    protected final List<List<MTEHatchOutput>> outputHatchesByLayer = new ArrayList<>();
+    protected int casingAmount;
+    protected int height;
+    protected boolean topLayerFound;
 
     private static IStructureDefinition<MTEAdvDistillationTower> STRUCTURE_DEFINITION = null;
 
-    public MTEAdvDistillationTower(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MTEAdvDistillationTower(int id, String langKey, String regionalName) {
+        super(id, langKey, regionalName);
     }
 
-    public MTEAdvDistillationTower(String aName) {
-        super(aName);
+    public MTEAdvDistillationTower(String langKey) {
+        super(langKey);
     }
 
     @Override
-    public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
+    public IMetaTileEntity newMetaEntity(IGregTechTileEntity igte) {
         return new MTEAdvDistillationTower(this.mName);
     }
 
@@ -116,80 +115,87 @@ public class MTEAdvDistillationTower extends GTPPMultiBlockBase<MTEAdvDistillati
                         buildHatchAdder(MTEAdvDistillationTower.class)
                             .atLeast(Energy, OutputBus, InputHatch, InputBus, Maintenance)
                             .disallowOnly(ForgeDirection.UP)
-                            .casingIndex(getCasingTextureId())
+                            .casingIndex(Casings.CleanStainlessSteelMachineCasing.textureId)
                             .hint(1)
                             .build(),
-                        onElementPass(MTEAdvDistillationTower::onCasingFound, ofBlock(GregTechAPI.sBlockCasings4, 1))))
+                        onElementPass((t) -> t.casingAmount++, Casings.CleanStainlessSteelMachineCasing.asElement())))
                 .addElement(
                     'l',
                     ofChain(
                         buildHatchAdder(MTEAdvDistillationTower.class).atLeast(layeredOutputHatch, Energy, Maintenance)
                             .disallowOnly(ForgeDirection.UP, ForgeDirection.DOWN)
-                            .casingIndex(getCasingTextureId())
+                            .casingIndex(Casings.CleanStainlessSteelMachineCasing.textureId)
                             .hint(2)
                             .build(),
-                        ofHatchAdder(MTEAdvDistillationTower::addMufflerToMachineList, getCasingTextureId(), 3),
-                        onElementPass(MTEAdvDistillationTower::onCasingFound, ofBlock(GregTechAPI.sBlockCasings4, 1))))
+                        ofHatchAdder(
+                            MTEAdvDistillationTower::addMufflerToMachineList,
+                            Casings.CleanStainlessSteelMachineCasing.textureId,
+                            3),
+                        onElementPass((t) -> t.casingAmount++, Casings.CleanStainlessSteelMachineCasing.asElement())))
                 .addElement(
                     'c',
                     ofChain(
                         onElementPass(
                             t -> t.onTopLayerFound(false),
-                            ofHatchAdder(MTEAdvDistillationTower::addMufflerToMachineList, getCasingTextureId(), 3)),
+                            ofHatchAdder(
+                                MTEAdvDistillationTower::addMufflerToMachineList,
+                                Casings.CleanStainlessSteelMachineCasing.textureId,
+                                3)),
                         onElementPass(
                             t -> t.onTopLayerFound(false),
-                            ofHatchAdder(MTEAdvDistillationTower::addOutputToMachineList, getCasingTextureId(), 3)),
+                            ofHatchAdder(
+                                MTEAdvDistillationTower::addOutputToMachineList,
+                                Casings.CleanStainlessSteelMachineCasing.textureId,
+                                3)),
                         onElementPass(
                             t -> t.onTopLayerFound(false),
                             ofHatchAdder(
                                 MTEAdvDistillationTower::addMaintenanceToMachineList,
-                                getCasingTextureId(),
+                                Casings.CleanStainlessSteelMachineCasing.textureId,
                                 3)),
-                        onElementPass(t -> t.onTopLayerFound(true), ofBlock(GregTechAPI.sBlockCasings4, 1)),
+                        onElementPass(
+                            t -> t.onTopLayerFound(true),
+                            Casings.CleanStainlessSteelMachineCasing.asElement()),
                         isAir()))
                 .addElement(
                     't',
                     ofChain(
                         buildHatchAdder(MTEAdvDistillationTower.class).atLeast(layeredOutputHatch, Muffler)
                             .disallowOnly(ForgeDirection.DOWN)
-                            .casingIndex(getCasingTextureId())
+                            .casingIndex(Casings.CleanStainlessSteelMachineCasing.textureId)
                             .hint(2)
                             .build(),
-                        onElementPass(MTEAdvDistillationTower::onCasingFound, ofBlock(GregTechAPI.sBlockCasings4, 1))))
+                        onElementPass((t) -> t.casingAmount++, Casings.CleanStainlessSteelMachineCasing.asElement())))
                 .build();
         }
         return STRUCTURE_DEFINITION;
     }
 
     protected int getCurrentLayerOutputHatchCount() {
-        return mOutputHatchesByLayer.size() < mHeight || mHeight <= 0 ? 0
-            : mOutputHatchesByLayer.get(mHeight - 1)
+        return outputHatchesByLayer.size() < height || height <= 0 ? 0
+            : outputHatchesByLayer.get(height - 1)
                 .size();
     }
 
-    protected boolean addLayerOutputHatch(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
-        if (aTileEntity == null || aTileEntity.isDead()
-            || !(aTileEntity.getMetaTileEntity() instanceof MTEHatchOutput tHatch)) return false;
-        while (mOutputHatchesByLayer.size() < mHeight) mOutputHatchesByLayer.add(new ArrayList<>());
-        tHatch.updateTexture(aBaseCasingIndex);
-        addIfSmartInput(tHatch);
-        return mOutputHatchesByLayer.get(mHeight - 1)
-            .add(tHatch) && mOutputHatches.add(tHatch);
+    protected boolean addLayerOutputHatch(IGregTechTileEntity igte, int baseCasingIndex) {
+        if (igte == null || igte.isDead() || !(igte.getMetaTileEntity() instanceof MTEHatchOutput hatch)) return false;
+        while (outputHatchesByLayer.size() < height) outputHatchesByLayer.add(new ArrayList<>());
+        hatch.updateTexture(baseCasingIndex);
+        addIfSmartInput(hatch);
+        outputHatchesByLayer.get(height - 1)
+            .add(hatch);
+        return mOutputHatches.add(hatch);
     }
 
-    protected void onCasingFound() {
-        mCasing++;
-    }
-
-    protected void onTopLayerFound(boolean aIsCasing) {
-        mTopLayerFound = true;
-        if (aIsCasing) onCasingFound();
+    protected void onTopLayerFound(boolean isCasing) {
+        topLayerFound = true;
+        if (isCasing) casingAmount++;
     }
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(getMachineType())
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.distillery"))
             .addMarkdown(new ResourceLocation("gregtech", "advanced-distillation-tower-distillery"))
             .addStaticSpeedInfo(2f)
             .addStaticEuEffInfo(0.15f)
@@ -219,31 +225,40 @@ public class MTEAdvDistillationTower extends GTPPMultiBlockBase<MTEAdvDistillati
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, 1, 0, 0);
         // min 2 output layer, so at least 1 + 2 height
-        int tTotalHeight = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(stackSize, 3, 12);
-        for (int i = 1; i < tTotalHeight - 1; i++) {
-            buildPiece(STRUCTURE_PIECE_LAYER_HINT, stackSize, hintsOnly, 1, i, 0);
+        int totalHeight = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(stackSize, 3, 12);
+        for (int verticalOffset = 1; verticalOffset < totalHeight - 1; verticalOffset++) {
+            buildPiece(STRUCTURE_PIECE_LAYER_HINT, stackSize, hintsOnly, 1, verticalOffset, 0);
         }
-        buildPiece(STRUCTURE_PIECE_TOP_HINT, stackSize, hintsOnly, 1, tTotalHeight - 1, 0);
+        buildPiece(STRUCTURE_PIECE_TOP_HINT, stackSize, hintsOnly, 1, totalHeight - 1, 0);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
-        mHeight = 0;
+        height = 0;
         int built = survivalBuildPiece(STRUCTURE_PIECE_BASE, stackSize, 1, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
         // min 2 output layer, so at least 1 + 2 height
-        int tTotalHeight = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(stackSize, 3, 12);
-        for (int i = 1; i < tTotalHeight - 1; i++) {
-            mHeight = i;
-            built = survivalBuildPiece(STRUCTURE_PIECE_LAYER_HINT, stackSize, 1, i, 0, elementBudget, env, false, true);
+        int totalHeight = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(stackSize, 3, 12);
+        for (int verticalOffset = 1; verticalOffset < totalHeight - 1; verticalOffset++) {
+            height = verticalOffset;
+            built = survivalBuildPiece(
+                STRUCTURE_PIECE_LAYER_HINT,
+                stackSize,
+                1,
+                verticalOffset,
+                0,
+                elementBudget,
+                env,
+                false,
+                true);
             if (built >= 0) return built;
         }
-        mHeight = tTotalHeight - 1;
+        height = totalHeight - 1;
         return survivalBuildPiece(
             STRUCTURE_PIECE_TOP_HINT,
             stackSize,
             1,
-            tTotalHeight - 1,
+            totalHeight - 1,
             0,
             elementBudget,
             env,
@@ -252,12 +267,17 @@ public class MTEAdvDistillationTower extends GTPPMultiBlockBase<MTEAdvDistillati
     }
 
     @Override
-    public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+    public void clearHatches() {
+        super.clearHatches();
+        outputHatchesByLayer.forEach(List::clear);
+    }
+
+    @Override
+    public void checkMachine(IGregTechTileEntity igte, ItemStack stack, List<StructureError> errors) {
         // reset
-        mOutputHatchesByLayer.forEach(List::clear);
-        mHeight = 1;
-        mCasing = 0;
-        mTopLayerFound = false;
+        height = 1;
+        casingAmount = 0;
+        topLayerFound = false;
 
         // check base
         if (!checkPiece(STRUCTURE_PIECE_BASE, 1, 0, 0, errors)) return;
@@ -265,36 +285,34 @@ public class MTEAdvDistillationTower extends GTPPMultiBlockBase<MTEAdvDistillati
         List<Integer> missingLayers = new ArrayList<>();
 
         // check each layer
-        while (mHeight < 12) {
-            if (!checkPiece(STRUCTURE_PIECE_LAYER, 1, mHeight, 0, errors)) return;
-            if (mOutputHatchesByLayer.size() < mHeight || mOutputHatchesByLayer.get(mHeight - 1)
+        while (height < 12) {
+            if (!checkPiece(STRUCTURE_PIECE_LAYER, 1, height, 0, errors)) return;
+            if (outputHatchesByLayer.size() < height || outputHatchesByLayer.get(height - 1)
                 .isEmpty()) {
-                missingLayers.add(mHeight + 1);
+                missingLayers.add(height + 1);
             }
-            if (mTopLayerFound || !mMufflerHatches.isEmpty()) {
+            if (topLayerFound || !mMufflerHatches.isEmpty()) {
                 break;
             }
             // not top
-            mHeight++;
+            height++;
         }
 
         if (!missingLayers.isEmpty()) {
             errors.add(StructureErrors.missingOutputHatchDT(missingLayers));
         }
 
-        if (!mTopLayerFound) {
+        if (!topLayerFound) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.dangote_missing_top"));
         }
-        if (mHeight == 1) {
+        if (height == 1) {
             errors.add(StructureErrorRegistry.TOO_SHORT_HEIGHT);
         }
-        checkCasingMin(errors, mCasing, 7);
+        checkCasingMin(errors, casingAmount, 7);
         checkHasEnergyHatch(errors);
         checkHasMaintenanceHatch(errors);
         checkHasMufflerHatch(errors);
         checkHasInputHatch(errors);
-        if (!errors.isEmpty()) return;
-        // check success
     }
 
     @Override
@@ -322,26 +340,26 @@ public class MTEAdvDistillationTower extends GTPPMultiBlockBase<MTEAdvDistillati
     }
 
     @Override
-    public void loadNBTData(NBTTagCompound aNBT) {
-        if (aNBT.hasKey("mMode")) {
-            machineMode = aNBT.getInteger("mMode");
-            aNBT.removeTag("mMode");
+    public void loadNBTData(NBTTagCompound nbt) {
+        if (nbt.hasKey("mMode")) {
+            machineMode = nbt.getInteger("mMode");
+            nbt.removeTag("mMode");
         }
-        super.loadNBTData(aNBT);
+        super.loadNBTData(nbt);
     }
 
     @Override
-    public void onModeChangeByScrewdriver(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ) {
+    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float x, float y, float z,
+        ItemStack screwdriver) {
         setMachineMode(nextMachineMode());
-        GTUtility
-            .sendChatTrans(aPlayer, "GT5U.MULTI_MACHINE_CHANGE", new ChatComponentTranslation(getMachineModeKey()));
+        GTUtility.sendChatTrans(player, "GT5U.MULTI_MACHINE_CHANGE", new ChatComponentTranslation(getMachineModeKey()));
     }
 
     @Override
-    public boolean addOutput(FluidStack aLiquid) {
-        if (aLiquid == null) return false;
-        FluidStack stack = aLiquid.copy();
-        for (List<MTEHatchOutput> hatches : mOutputHatchesByLayer) {
+    public boolean addOutput(FluidStack fluid) {
+        if (fluid == null) return false;
+        FluidStack stack = fluid.copy();
+        for (List<MTEHatchOutput> hatches : outputHatchesByLayer) {
             addOutputPartial(stack, hatches);
             if (stack.amount == 0) return true;
         }
@@ -353,10 +371,10 @@ public class MTEAdvDistillationTower extends GTPPMultiBlockBase<MTEAdvDistillati
         boolean succeed = true;
         if (machineMode == MACHINEMODE_TOWER) {
             // dt mode
-            for (int i = 0; i < outputFluids.length && i < mOutputHatchesByLayer.size(); i++) {
-                FluidStack tStack = outputFluids[i].copy();
-                addOutputPartial(tStack, mOutputHatchesByLayer.get(i));
-                if (tStack.amount > 0) {
+            for (int i = 0; i < outputFluids.length && i < outputHatchesByLayer.size(); i++) {
+                FluidStack stack = outputFluids[i].copy();
+                addOutputPartial(stack, outputHatchesByLayer.get(i));
+                if (stack.amount > 0) {
                     succeed = false;
                 }
             }
@@ -373,12 +391,7 @@ public class MTEAdvDistillationTower extends GTPPMultiBlockBase<MTEAdvDistillati
 
     @Override
     public List<IOutputHatch> getOutputHatches(FluidStack[] toOutput) {
-        return getOutputHatchesByLayers(toOutput, mOutputHatchesByLayer);
-    }
-
-    @Override
-    public String getMachineType() {
-        return StatCollector.translateToLocal("gt.mbtt.machine_type.distillery");
+        return getOutputHatchesByLayers(toOutput, outputHatchesByLayer);
     }
 
     @Override
@@ -396,37 +409,31 @@ public class MTEAdvDistillationTower extends GTPPMultiBlockBase<MTEAdvDistillati
     @Override
     public int getMaxParallelRecipes() {
         return machineMode == MACHINEMODE_TOWER ? DT_MODE_MAX_PARALLELS
-            : (int) (2 * Math.floor((mHeight + 1) / 3f)) * GTUtility.getTier(this.getMaxInputVoltage());
+            : (int) (2 * Math.floor((height + 1) / 3f)) * GTUtility.getTier(this.getMaxInputVoltage());
     }
 
     @Override
-    protected IIconContainer getActiveOverlay() {
-        return Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE;
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
+        int colorIndex, boolean active, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            facing,
+            active,
+            Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER,
+            Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW,
+            Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE,
+            Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW);
     }
 
     @Override
-    protected IIconContainer getActiveGlowOverlay() {
-        return Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW;
-    }
-
-    @Override
-    protected IIconContainer getInactiveOverlay() {
-        return Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER;
-    }
-
-    @Override
-    protected IIconContainer getInactiveGlowOverlay() {
-        return Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW;
-    }
-
-    @Override
-    protected int getCasingTextureId() {
-        return 49;
+    public ITexture getCasingTexture() {
+        return Casings.CleanStainlessSteelMachineCasing.getCasingTexture();
     }
 
     @Override
     public boolean canDumpFluidToME(List<GTUtility.FluidId> outputs) {
-        return canDumpFluidToMEByLayer(outputs, mOutputHatchesByLayer);
+        return canDumpFluidToMEByLayer(outputs, outputHatchesByLayer);
     }
 
     @Override
