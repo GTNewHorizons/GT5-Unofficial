@@ -284,12 +284,12 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     }
 
     private boolean drainPyrotheum() {
-        FluidStack toDrain = new FluidStack(TFFluids.fluidPyrotheum, MTEAdvEBF.PYROTHEUM_PER_SECOND);
+        FluidStack toDrain = new FluidStack(TFFluids.fluidPyrotheum, PYROTHEUM_PER_SECOND);
         for (MTEHatch hatch : validMTEList(mPyrotheumHatches)) {
             if (!(hatch instanceof MTEHatchCustomFluidBase pyroHatch)) continue;
             if (pyroHatch.getBaseMetaTileEntity() == null) continue;
             FluidStack drained = pyroHatch.drain(ForgeDirection.UNKNOWN, toDrain, true);
-            if (drained != null && drained.amount >= MTEAdvEBF.PYROTHEUM_PER_SECOND) {
+            if (drained != null && drained.amount >= PYROTHEUM_PER_SECOND) {
                 return true;
             }
         }
