@@ -220,12 +220,21 @@ public class MEItemInventoryHandler<T extends IMetaTileEntity & IMEAwareItemInve
         return StorageChannel.ITEMS;
     }
 
+    public boolean hasListeners() {
+        return !listeners.isEmpty();
+    }
+
     public void notifyListeners(int count, ItemStack stack) {
         if (count == 0 || stack == null || listeners.isEmpty()) return;
         ItemList change = new ItemList();
         AEItemStack s = AEItemStack.create(stack);
         s.setStackSize(count);
         change.add(s);
+        notifyListeners(change);
+    }
+
+    public void notifyListeners(IItemList<IAEItemStack> change) {
+        if (listeners.isEmpty() || change.isEmpty()) return;
         var iterator = listeners.entrySet()
             .iterator();
         while (iterator.hasNext()) {
