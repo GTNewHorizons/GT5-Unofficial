@@ -65,6 +65,7 @@ import gregtech.api.interfaces.metatileentity.IItemLockable;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTItemTransfer;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.singleblock.base.MTEDigitalChestBaseGui;
@@ -877,8 +878,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
             super.onLeftclick(baseMetaTileEntity, player);
             return;
         }
-        dataStick.stackTagCompound = getCopiedData(player);
-        dataStick.setStackDisplayName(translateToLocal("GT5U.machines.digitalchest.data_stick.name"));
+        DataStickDisplay.write(dataStick, getCopiedData(player), "digital_chest");
         player.addChatMessage(new ChatComponentTranslation("GT5U.gui.text.data_stick.saved"));
     }
 
@@ -1071,20 +1071,12 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     @Override
     public String[] getInfoData() {
 
-        if (getItemStack() == null) {
-            return new String[] { EnumChatFormatting.BLUE + localizedChestName() + EnumChatFormatting.RESET,
-                "GT5U.infodata.digital_chest.stored_items", "GT5U.infodata.digital_chest.stored_items.empty",
-                EnumChatFormatting.GREEN + "0"
-                    + EnumChatFormatting.RESET
-                    + " "
-                    + EnumChatFormatting.YELLOW
-                    + formatNumber(getMaxItemCount())
-                    + EnumChatFormatting.RESET };
-        }
+        ItemStack stored = getStoredItemType();
         return new String[] { EnumChatFormatting.BLUE + localizedChestName() + EnumChatFormatting.RESET,
             "GT5U.infodata.digital_chest.stored_items",
-            EnumChatFormatting.GOLD + getItemStack().getDisplayName() + EnumChatFormatting.RESET,
-            EnumChatFormatting.GREEN + formatNumber(getItemCount())
+            stored == null ? "GT5U.infodata.digital_chest.stored_items.empty"
+                : EnumChatFormatting.GOLD + stored.getDisplayName() + EnumChatFormatting.RESET,
+            EnumChatFormatting.GREEN + formatNumber(getTrueItemCount())
                 + EnumChatFormatting.RESET
                 + " "
                 + EnumChatFormatting.YELLOW

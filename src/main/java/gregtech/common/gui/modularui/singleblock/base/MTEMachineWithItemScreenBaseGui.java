@@ -56,16 +56,16 @@ public abstract class MTEMachineWithItemScreenBaseGui<T extends MTETieredMachine
 
     @Override
     protected TextWidget<?> createFilterScreenAmountLabel(ModularPanel panel, PanelSyncManager syncManager) {
-        return null; // TODO in super chest port
+        return null;
     }
 
     @Override
     protected TextWidget<?> createFilterScreenAmount(ModularPanel panel, PanelSyncManager syncManager) {
-        return null; // TODO in super chest port
+        return null;
     }
 
     @Override
     protected Widget<?> createFilterSlot(ModularPanel panel, PanelSyncManager syncManager) {
-        return null; // TODO in super chest port
+        return null;
     }
 }

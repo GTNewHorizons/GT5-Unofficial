@@ -6,6 +6,7 @@ import static net.minecraft.util.StatCollector.translateToLocal;
 import net.minecraft.item.ItemStack;
 
 import com.cleanroommc.modularui.api.drawable.IKey;
+import com.cleanroommc.modularui.drawable.UITexture;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.utils.item.ItemStackHandler;
 import com.cleanroommc.modularui.utils.serialization.ByteBufAdapters;
@@ -32,6 +33,9 @@ public class MTEDigitalChestBaseGui extends MTEMachineWithItemScreenBaseGui<MTED
 
     private static final String LANG_PREFIX = "GT5U.machines.digitalchest.";
     private static final int STORED_SCREEN_WIDTH = SCREEN_WIDTH + SLOT_SIZE;
+
+    // The fluid slot texture blends into the dark display panels of the chest GUI
+    private static final UITexture DISPLAY_SLOT_BACKGROUND = GTGuiTextures.SLOT_FLUID_TANK;
 
     private final LongSyncValue storedCount;
     private final BooleanSyncValue itemLock;
@@ -119,7 +123,7 @@ public class MTEDigitalChestBaseGui extends MTEMachineWithItemScreenBaseGui<MTED
             .displayAmount(false)
             .bottomRel(0)
             .rightRel(0)
-            .background(GTGuiTextures.SLOT_FLUID_TANK);
+            .background(DISPLAY_SLOT_BACKGROUND);
     }
 
     @Override
@@ -182,7 +186,7 @@ public class MTEDigitalChestBaseGui extends MTEMachineWithItemScreenBaseGui<MTED
         return new PhantomItemSlot().syncHandler(lockSyncer)
             .bottomRel(0)
             .rightRel(0)
-            .background(GTGuiTextures.SLOT_FLUID_TANK);
+            .background(DISPLAY_SLOT_BACKGROUND);
     }
 
     @Override
@@ -240,7 +244,7 @@ public class MTEDigitalChestBaseGui extends MTEMachineWithItemScreenBaseGui<MTED
                     .value(new BooleanSyncValue(machine::isOutputToSlot, machine::setOutputToSlot).allowC2S())
                     .overlay(GTGuiTextures.OVERLAY_BUTTON_ALLOW_OUTPUT)
                     .tooltip(t -> {
-                        t.addLine(translateToLocal(LANG_PREFIX + "outputslot.tooltip"));
+                        t.addLine(translateToLocal(LANG_PREFIX + "outputslot.tooltip.0"));
                         t.addLine(translateToLocal(LANG_PREFIX + "outputslot.tooltip.1"));
                     }));
     }
