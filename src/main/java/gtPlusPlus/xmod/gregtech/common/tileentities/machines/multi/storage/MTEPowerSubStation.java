@@ -450,14 +450,7 @@ public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerS
             }
             volSum += (8L << (hatch.mTier * 2));
         }
-        for (MTEHatch hatch : mEnergyHatches) {
-            if (hatch.mTier > tier || hatch.mTier < 3) {
-                errors.add(StructureErrors.of("GT5U.gui.text.structure_error.pss_energy"));
-                return;
-            }
-            volSum += (8L << (hatch.mTier * 2));
-        }
-        for (MTEHatch hatch : mExoticEnergyHatches) {
+        for (MTEHatch hatch : getExoticAndNormalEnergyHatchList()) {
             if (hatch.mTier > tier || hatch.mTier < 3) {
                 errors.add(StructureErrors.of("GT5U.gui.text.structure_error.pss_energy"));
                 return;
