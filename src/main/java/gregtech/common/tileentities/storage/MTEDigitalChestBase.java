@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.storage;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.enums.ItemList.Tool_DataStick;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_SCHEST;
@@ -54,10 +55,10 @@ import appeng.api.storage.StorageChannel;
 import appeng.api.storage.data.IAEItemStack;
 import appeng.api.storage.data.IItemList;
 import appeng.util.item.AEItemStack;
+import appeng.util.item.ItemList;
 import cpw.mods.fml.common.Optional;
 import fox.spiteful.avaritia.items.ItemMatterCluster;
 import fox.spiteful.avaritia.items.ItemStackWrapper;
-import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.ITexture;
@@ -101,6 +102,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     private ItemStack lastExtraItem;
     private ItemStack lastInputItem;
     private boolean deferInventoryChanges;
+    private ItemList pendingExternalChanges;
 
     private final InsertionState liveInsertionState = new InsertionState(false);
 
@@ -374,11 +376,13 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     @Override
     public IAEItemStack injectItems(final IAEItemStack input, final Actionable mode, final BaseActionSource src) {
         if (input == null || input.getStackSize() <= 0 || getBaseMetaTileEntity() == null) return input;
+        if (mode == Actionable.MODULATE) collectInventoryChanges(true);
         ItemStack item = input.getItemStack();
         InsertionState state = mode == Actionable.SIMULATE ? new InsertionState(true) : liveInsertionState;
         long remaining;
         if (isMatterCluster(item)) {
-            if (!inputFilterDisabled && !passThroughOtherItems
+            if (!mVoidFull && !inputFilterDisabled
+                && !passThroughOtherItems
                 && getMatterClusterEntry(item, state.getTargetItemType()) == null) return input;
             // AE accepts the original item identity, then normal ticking unpacks the cluster
             remaining = bufferInputItems(item, input.getStackSize(), state);
@@ -394,7 +398,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
             }
             remaining = insertExternalItems(item, input.getStackSize(), state, false);
         }
-        return remaining == 0 ? null
+        return mVoidFull || remaining == 0 ? null
             : input.copy()
                 .setStackSize(remaining);
     }
@@ -542,6 +546,11 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     }
 
     private void notifyInventoryChanges() {
+        collectInventoryChanges(false);
+    }
+
+    // AE suppresses nested notifications during a transfer. Keep earlier slot changes for the next tick
+    private void collectInventoryChanges(boolean deferUntilTick) {
         if (deferInventoryChanges) return;
         ItemStack stored = getItemCount() > 0 ? getItemStack() : null;
         long count = getItemCount();
@@ -573,26 +582,34 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
         extra = lastExtraItem;
         input = lastInputItem;
         if (sameItemType(previousStored, stored)) {
-            notifyItemDelta(count - previousCount, stored);
+            itemDelta(count - previousCount, stored, deferUntilTick);
         } else {
-            notifyItemDelta(-previousCount, previousStored);
-            notifyItemDelta(count, stored);
+            itemDelta(-previousCount, previousStored, deferUntilTick);
+            itemDelta(count, stored, deferUntilTick);
         }
-        notifyStackChange(previousExtra, extra);
-        notifyStackChange(previousInput, input);
+        stackChange(previousExtra, extra, deferUntilTick);
+        stackChange(previousInput, input, deferUntilTick);
     }
 
-    private void notifyStackChange(@Nullable ItemStack previous, @Nullable ItemStack current) {
+    private void stackChange(@Nullable ItemStack previous, @Nullable ItemStack current, boolean deferUntilTick) {
         if (sameItemType(previous, current)) {
-            notifyItemDelta((long) current.stackSize - previous.stackSize, current);
+            itemDelta((long) current.stackSize - previous.stackSize, current, deferUntilTick);
         } else {
-            if (previous != null) notifyItemDelta(-previous.stackSize, previous);
-            if (current != null) notifyItemDelta(current.stackSize, current);
+            if (previous != null) itemDelta(-previous.stackSize, previous, deferUntilTick);
+            if (current != null) itemDelta(current.stackSize, current, deferUntilTick);
         }
     }
 
-    private void notifyItemDelta(long amount, @Nullable ItemStack item) {
-        while (amount != 0 && item != null) {
+    private void itemDelta(long amount, @Nullable ItemStack item, boolean deferUntilTick) {
+        if (amount == 0 || item == null) return;
+        if (deferUntilTick) {
+            if (pendingExternalChanges == null) pendingExternalChanges = new ItemList();
+            pendingExternalChanges.add(
+                AEItemStack.create(item)
+                    .setStackSize(amount));
+            return;
+        }
+        while (amount != 0) {
             int delta = Ints.saturatedCast(amount);
             meInventoryHandler.notifyListeners(delta, item);
             amount -= delta;
@@ -629,6 +646,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
         long extracted = Math.min(request.getStackSize(), (long) stored + output + input);
         if (extracted <= 0) return null;
         if (mode == Actionable.MODULATE) {
+            collectInventoryChanges(true);
             int fromStorage = (int) Math.min(stored, extracted);
             setItemCount(getItemCount() - fromStorage);
             int fromOutput = (int) Math.min(output, extracted - fromStorage);
@@ -678,6 +696,11 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTimer) {
         if (!aBaseMetaTileEntity.isServerSide()) return;
+        if (pendingExternalChanges != null) {
+            ItemList changes = pendingExternalChanges;
+            pendingExternalChanges = null;
+            for (IAEItemStack change : changes) itemDelta(change.getStackSize(), change.getItemStack(), false);
+        }
         if (mVoidFull) {
             if (getItemCount() != 0 || getItemStack() != null
                 || mInventory[0] != null
@@ -844,7 +867,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     @Override
     public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
         ItemStack dataStick = aPlayer.inventory.getCurrentItem();
-        if (ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) {
+        if (Tool_DataStick.isStackEqual(dataStick, false, true)) {
             if (aBaseMetaTileEntity.isServerSide()) {
                 boolean pasted = pasteCopiedData(aPlayer, dataStick.stackTagCompound);
                 aPlayer.addChatMessage(
@@ -861,7 +884,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     public void onLeftclick(IGregTechTileEntity baseMetaTileEntity, EntityPlayer player) {
         if (!baseMetaTileEntity.isServerSide()) return;
         ItemStack dataStick = player.inventory.getCurrentItem();
-        if (!ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) {
+        if (!Tool_DataStick.isStackEqual(dataStick, false, true)) {
             super.onLeftclick(baseMetaTileEntity, player);
             return;
         }
@@ -1172,11 +1195,15 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
         ItemStack aStack) {
         if (isExternalAccessBlocked()) return false;
         if (aIndex != 0 || !isItemInputSide(side)) return false;
-        if (isMatterCluster(aStack)) return mInventory[0] == null && (inputFilterDisabled || passThroughOtherItems
+        if (isMatterCluster(aStack)) return mInventory[0] == null && (mVoidFull || inputFilterDisabled
+            || passThroughOtherItems
             || getMatterClusterEntry(aStack, getMatterClusterTargetItem()) != null);
         if ((mInventory[0] != null && !sameItemType(mInventory[0], aStack))) return false;
         ItemStack target = getTargetItemType();
-        return inputFilterDisabled || passThroughOtherItems || target == null || sameItemType(target, aStack);
+        return mVoidFull || inputFilterDisabled
+            || passThroughOtherItems
+            || target == null
+            || sameItemType(target, aStack);
     }
 
     @Override
@@ -1364,7 +1391,8 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
                     item = GTUtility.copyMetaData(stack.getItemMeta(), item);
                 }
                 if (getCurrentSlot() == 0) {
-                    return (int) insertExternalItems(item, stack.getStackSize(), insertionState, forced);
+                    int remaining = (int) insertExternalItems(item, stack.getStackSize(), insertionState, forced);
+                    return mVoidFull && !forced ? 0 : remaining;
                 }
                 if (getCurrentSlot() != 1) return stack.getStackSize();
                 ItemStack target = insertionState.getTargetItemType();
