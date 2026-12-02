@@ -256,6 +256,7 @@ public class MTENanochipAssemblyComplex extends MTEExtendedPowerMultiBlockBase<M
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(translateToLocal("GT5U.tooltip.nac.main.machine_type"))
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-assembly-complex"),
@@ -274,17 +275,14 @@ public class MTENanochipAssemblyComplex extends MTEExtendedPowerMultiBlockBase<M
             .addCasing("53", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Naquadah), false)
             // Nanochip Firewall Projection Casing
             .addCasing("32", translateToLocal("gt.blockcasings12.4.name"), false)
-            .addMiscHatch(
-                "0-12",
-                translateToLocal("GT5U.tooltip.nac.interface.nac_module"),
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"),
-                1)
+            .addMiscHatch("0-12", translateToLocal("GT5U.tooltip.nac.interface.nac_module"), translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"), 1)
             .addEnergyHatch("1", TOOLTIP_STRUCTURE_CONTROL_ROOM_BASE_CASING, 2)
             .addInputBus("1+", TOOLTIP_STRUCTURE_CONTROL_ROOM_BASE_CASING, 2)
             .addOutputBus("1+", TOOLTIP_STRUCTURE_CONTROL_ROOM_BASE_CASING, 2)
             .addMiscHatch("0+", TOOLTIP_VCI_LONG, TOOLTIP_STRUCTURE_CONTROL_ROOM_BASE_CASING, 2, 3)
             .addMiscHatch("0+", TOOLTIP_VCO_LONG, TOOLTIP_STRUCTURE_CONTROL_ROOM_BASE_CASING, 2, 3)
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override

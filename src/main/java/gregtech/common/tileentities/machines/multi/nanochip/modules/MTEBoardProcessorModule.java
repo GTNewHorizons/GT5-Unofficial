@@ -129,6 +129,7 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-board-processor"),
@@ -147,34 +148,18 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
             // Nanochip Reinforcement Casing
             .addCasing("27", translateToLocal("gt.blockcasings12.2.name"), false)
             // Octiron Frame Box
-            .addCasing(
-                "19",
-                MaterialsAlloy.OCTIRON.getFrameBox(1)
-                    .getDisplayName(),
-                false)
+            .addCasing("19", MaterialsAlloy.OCTIRON.getFrameBox(1).getDisplayName(), false)
             // Nanochip Mesh Interface Casing
             .addCasing("10", translateToLocal("gt.blockcasings12.1.name"), false)
             .addInputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
-            .addOutputHatch(
-                "1+",
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches") + " ("
-                    + translateToLocal("GT5U.tooltip.nac.module.board_processor.structure.output_hatch")
-                    + ")",
-                3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCI_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCO_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
+            .addOutputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch( "0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override

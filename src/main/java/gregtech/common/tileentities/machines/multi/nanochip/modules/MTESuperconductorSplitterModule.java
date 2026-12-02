@@ -190,6 +190,7 @@ public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBa
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-superconductor-splitter"),
@@ -210,20 +211,13 @@ public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBa
             // UHV Solenoid Superconductor Coil
             .addCasing("6", translateToLocal("gt.blockcasings.cyclotron_coils.7.name"), false)
             .addInputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCI_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCO_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
+            .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override

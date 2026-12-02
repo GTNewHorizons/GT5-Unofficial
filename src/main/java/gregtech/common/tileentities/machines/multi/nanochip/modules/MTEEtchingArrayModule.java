@@ -168,6 +168,7 @@ public class MTEEtchingArrayModule extends MTENanochipAssemblyModuleBase<MTEEtch
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
             .addMarkdown(new ResourceLocation("gregtech", "nanochip-etching-array"))
             .beginStructureBlock(7, 7, 7, false)
@@ -185,25 +186,14 @@ public class MTEEtchingArrayModule extends MTENanochipAssemblyModuleBase<MTEEtch
             // Non-Photonic Matter Exclusion Glass
             .addCasing("4", translateToLocal("gt.blockglass1.3.name"), false)
             // Laser Source Hatch
-            .addMiscHatch(
-                "1",
-                translateToLocal("GT5U.tooltip.structure.laser_source_hatch"),
-                translateToLocal("gt.mbtt.structure.front_center_casing"),
-                4)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCI_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCO_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
+            .addMiscHatch("1", translateToLocal("GT5U.tooltip.structure.laser_source_hatch"), translateToLocal("gt.mbtt.structure.front_center_casing"), 4)
+            .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override

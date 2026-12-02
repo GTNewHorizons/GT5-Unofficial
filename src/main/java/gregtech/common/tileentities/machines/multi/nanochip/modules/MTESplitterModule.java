@@ -138,6 +138,7 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        //spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
             .addMarkdown(new ResourceLocation("gregtech", "nanochip-splitter"))
             .beginStructureBlock(7, 5, 7, false)
@@ -148,25 +149,14 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
             .addCasing("18", translateToLocal("gt.blockcasings12.1.name"), false)
             // Kevlar Frame Box
             .addCasing("10", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Kevlar), false)
-            .addMiscHatch(
-                "0+",
-                translateToLocal("gt.blockmachines.hatch.splitter.redstone.name"),
-                translateToLocal("GT5U.tooltip.nac.module.splitter.redstone_hatch"),
-                4)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCI_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCO_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
+            .addMiscHatch("0+", translateToLocal("gt.blockmachines.hatch.splitter.redstone.name"), translateToLocal("GT5U.tooltip.nac.module.splitter.redstone_hatch"), 4)
+            .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override

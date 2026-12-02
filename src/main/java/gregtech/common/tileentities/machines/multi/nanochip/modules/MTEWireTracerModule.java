@@ -103,6 +103,7 @@ public class MTEWireTracerModule extends MTENanochipAssemblyModuleBase<MTEWireTr
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
             .addMarkdown(new ResourceLocation("gregtech", "nanochip-wire-tracer"))
             .beginStructureBlock(7, 8, 7, false)
@@ -117,20 +118,13 @@ public class MTEWireTracerModule extends MTENanochipAssemblyModuleBase<MTEWireTr
             .addCasing("20", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.SuperconductorUHVBase), false)
             // Superconductor Base UEV Sheetmetal
             .addCasing("1", OrePrefixes.sheetmetal.getLocalizedNameForItem(Materials.SuperconductorUEVBase), false)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCI_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCO_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
+            .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override

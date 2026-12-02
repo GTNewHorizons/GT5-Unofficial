@@ -210,14 +210,13 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-assembly-matrix"),
                 ImmutableMap.of(
-                    "casing",
-                    TooltipTier.COMPONENT_ASSEMBLY_LINE_CASING.getValue(),
-                    "discount",
-                    Math.round((1 - EU_DISCOUNT_PER_TIER) * 100)))
+                    "casing", TooltipTier.COMPONENT_ASSEMBLY_LINE_CASING.getValue(),
+                    "discount", Math.round((1 - EU_DISCOUNT_PER_TIER) * 100)))
             .beginStructureBlock(7, 7, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))
             // Nanochip Reinforcement Casing
@@ -233,21 +232,14 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
             // Naquadah Alloy Sheetmetal
             .addCasing("3", OrePrefixes.sheetmetal.getLocalizedNameForItem(Materials.NaquadahAlloy), false)
             .addInputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCI_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCO_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
+            .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
             .addSubChannel(GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING)
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override

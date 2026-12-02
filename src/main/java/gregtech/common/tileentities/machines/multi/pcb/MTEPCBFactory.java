@@ -742,6 +742,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         String lowerBackCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_lower_back_casing");
         String photolithographicCasing = StatCollector
@@ -751,12 +752,9 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             .addMarkdown(
                 new ResourceLocation("gregtech", "pcb-factory"),
                 ImmutableMap.of(
-                    "exponent",
-                    NANITE_PARALLEL_EXPONENT,
-                    "max_parallel",
-                    MAX_PARALLEL,
-                    "coolant",
-                    COOLANT_CONSUMED_PER_SEC))
+                    "exponent", NANITE_PARALLEL_EXPONENT,
+                    "max_parallel", MAX_PARALLEL,
+                    "coolant", COOLANT_CONSUMED_PER_SEC))
             .addSupportAny()
             .beginStructureBlock(7, 6, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -767,42 +765,22 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             .addOutputBus("1+", lowerBackCasing, 1)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.One"))
-            .addStructureInfo(
-                EnumChatFormatting.ITALIC
-                    + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes", 1))
+            .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes", 1))
             .addCasing("67-72", Casings.BasicPhotolithographicFrameworkCasing.getLocalizedName(), false)
             .addCasing("40", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.DamascusSteel), false)
-            .addCasing(
-                "25",
-                ItemList.Block_Plascrete.get(1)
-                    .getDisplayName(),
-                false)
+            .addCasing("25", ItemList.Block_Plascrete.get(1).getDisplayName(), false)
             .addCasing("25", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
             .addCasing("12", Casings.GrateMachineCasing.getLocalizedName(), false)
             .addCasing("9", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.VibrantAlloy), false)
             .addStructureInfo("")
-            .addStructureInfo(
-                StatCollector.translateToLocal("GT5U.MBTT.Tiers.Two") + " "
-                    + EnumChatFormatting.BLUE
-                    + StatCollector.translateToLocalFormatted("gt.mbtt.structure.adds_to_tier", 1))
-            .addStructureInfo(
-                EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted(
-                    "gt.mbtt.structure.unlocks_tier_recipes_and_parallels",
-                    2,
-                    OrePrefixes.nanite.getLocalizedNameForItem(Materials.Silver)))
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Two") + " " + EnumChatFormatting.BLUE + StatCollector.translateToLocalFormatted("gt.mbtt.structure.adds_to_tier", 1))
+            .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes_and_parallels", 2, OrePrefixes.nanite.getLocalizedNameForItem(Materials.Silver)))
             .addCasing("158", Casings.ReinforcedPhotolithographicFrameworkCasing.getLocalizedName(), false)
             .addCasing("34", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Duranium), false)
             .addMiscHatch("0-1", naniteBus, lowerBackCasing, 1)
             .addStructureInfo("")
-            .addStructureInfo(
-                StatCollector.translateToLocal("GT5U.MBTT.Tiers.Three") + " "
-                    + EnumChatFormatting.BLUE
-                    + StatCollector.translateToLocal("gt.mbtt.structure.new_structure"))
-            .addStructureInfo(
-                EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted(
-                    "gt.mbtt.structure.unlocks_tier_recipes_and_parallels",
-                    3,
-                    OrePrefixes.nanite.getLocalizedNameForItem(Materials.Gold)))
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Three") + " " + EnumChatFormatting.BLUE + StatCollector.translateToLocal("gt.mbtt.structure.new_structure"))
+            .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes_and_parallels", 3, OrePrefixes.nanite.getLocalizedNameForItem(Materials.Gold)))
             .addCasing("256-292", Casings.RadiationProofPhotolithographicFrameworkCasing.getLocalizedName(), false)
             .addCasing("76", Casings.RadiantNaquadahAlloyCasing.getLocalizedName(), false)
             .addMiscHatch("0-1", naniteBus, photolithographicCasing, 1)
@@ -815,6 +793,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 

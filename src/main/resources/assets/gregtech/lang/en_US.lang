@@ -3846,7 +3846,6 @@ GT5U.tooltip.nac.main.machine_type=NAC, Nanochip Assembly Complex
 GT5U.tooltip.nac.module.assembly_matrix.name=Assembly Matrix
 GT5U.tooltip.nac.module.biological_coordinator.name=Biological Coordinator
 GT5U.tooltip.nac.module.board_processor.name=Board Processor
-GT5U.tooltip.nac.module.board_processor.structure.output_hatch=Required for manual and automatic flushing
 GT5U.tooltip.nac.module.cutting_chamber.name=Cutting Chamber
 GT5U.tooltip.nac.module.encasement_wrapper.name=Encasement Wrapper
 GT5U.tooltip.nac.module.etching_array.name=Etching Array
