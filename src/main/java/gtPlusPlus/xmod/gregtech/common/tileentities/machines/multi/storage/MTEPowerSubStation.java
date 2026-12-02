@@ -82,6 +82,8 @@ import gtPlusPlus.core.util.MovingAverageLong;
 import gtPlusPlus.core.util.Utils;
 import gtPlusPlus.core.util.math.MathUtils;
 import gtPlusPlus.xmod.gregtech.api.gui.GTPPUITextures;
+import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
+import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerSubStation>
@@ -479,6 +481,7 @@ public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerS
             case MTEHatchEnergy ignored -> addToMachineList(igte, baseCasingIndex);
             case MTEHatchDynamo ignored -> addToMachineList(igte, baseCasingIndex);
             case MTEHatchMaintenance ignored -> addToMachineList(igte, baseCasingIndex);
+            case MTEHatchEnergyMulti ignored -> addToMachineList(igte, baseCasingIndex);
             case null, default -> false;
         };
     }
