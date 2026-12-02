@@ -3346,15 +3346,16 @@ public enum ItemList implements IItemContainer {
     IntakePlant,
     IntakePlant_Driver,
     IntakePlant_Filter_Base,
-    IntakePlant_Filter_Clean,
-    IntakePlant_Filter_Scope,
-    IntakePlant_Filter_Breadth,
-    IntakePlant_Filter_Causal,
     IntakePlant_Filter_Sulfurous,
     IntakePlant_Filter_Chronic, // Ender Air
     IntakePlant_Filter_Cosmos, // Early Space Air
     IntakePlant_Filter_Freezing,
     IntakePlant_Filter_Caustic,
+    IntakePlant_Filter_Clean,
+    IntakePlant_Filter_Scope,
+    IntakePlant_Filter_Breadth,
+    IntakePlant_Filter_Causal,
+    IntakePlant_Filter_Voltage,
 
     // semicolon after the comment to reduce merge conflicts
     ;

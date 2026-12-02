@@ -281,6 +281,17 @@ public enum IDMetaItem03 {
 
     IntakePlant_Driver(335),
     // 336 - 360 reserved for Air Intake Filters
+    IntakePlant_Filter_Base(336),
+    IntakePlant_Filter_Sulfurous(337),
+    IntakePlant_Filter_Chronic(338), // Ender Air
+    IntakePlant_Filter_Cosmos(339), // Early Space Air
+    IntakePlant_Filter_Freezing(340),
+    IntakePlant_Filter_Caustic(341),
+    IntakePlant_Filter_Clean(342),
+    IntakePlant_Filter_Scope(343),
+    IntakePlant_Filter_Breadth(344),
+    IntakePlant_Filter_Causal(345),
+    IntakePlant_Filter_Voltage(346),
 
     Circuit_Silicon_Ingot6(721),
     Circuit_Silicon_Wafer6(722),

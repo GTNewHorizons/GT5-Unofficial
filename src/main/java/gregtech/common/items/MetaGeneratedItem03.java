@@ -226,6 +226,15 @@ import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_TERRIT
 import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_UNLIGHT;
 import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_WINTER;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Driver;
+import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Base;
+import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Breadth;
+import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Causal;
+import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Caustic;
+import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Clean;
+import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Freezing;
+import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Scope;
+import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Sulfurous;
+import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Voltage;
 import static gregtech.common.items.IDMetaItem03.Intensely_Bonded_Netherite_Nanoparticles;
 import static gregtech.common.items.IDMetaItem03.Isolated_BDM_Strands;
 import static gregtech.common.items.IDMetaItem03.KevlarFiber;
@@ -339,6 +348,7 @@ import gregtech.common.render.items.GlitchEffectMetaItemRenderer;
 import gregtech.common.render.items.InfinityMetaItemRenderer;
 import gregtech.common.render.items.RainbowOverlayMetaItemRenderer;
 import gregtech.common.render.items.UniversiumMetaItemRenderer;
+import gregtech.common.tileentities.machines.multi.intake.IntakeFilterType;
 import mods.railcraft.common.items.firestone.IItemFirestoneBurning;
 
 @Optional.Interface(
@@ -2032,6 +2042,71 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 implements IItemFi
                 IntakePlant_Driver.ID,
                 "gt.item.intake_plant_driver.name",
                 "gt.item.intake_plant_driver.tooltip"));
+
+        ItemList.IntakePlant_Filter_Base.set(
+            addItemWithLocalizationKeys(
+                IntakePlant_Filter_Base.ID,
+                "gt.item.intake_plant_filter.base.name",
+                "gt.item.intake_plant_filter.base.tooltip"));
+
+        ItemList.IntakePlant_Filter_Sulfurous.set(
+            addItem(
+                IntakePlant_Filter_Sulfurous.ID,
+                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.sulfurous.name"),
+                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Sulfurous)));
+
+        // uncomment when Ender Air and any Space air is to be added.
+        // ItemList.IntakePlant_Filter_Chronic.set(
+        // addItem(IntakePlant_Filter_Chronic.ID,
+        // _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.chronic.name"),
+        // _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Chronic)));
+        //
+        // ItemList.IntakePlant_Filter_Cosmic.set(
+        // addItem(IntakePlant_Filter_Cosmic.ID,
+        // _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.cosmic.name"),
+        // _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Cosmic)));
+
+        ItemList.IntakePlant_Filter_Caustic.set(
+            addItem(
+                IntakePlant_Filter_Caustic.ID,
+                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.caustic.name"),
+                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Caustic)));
+
+        ItemList.IntakePlant_Filter_Freezing.set(
+            addItem(
+                IntakePlant_Filter_Freezing.ID,
+                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.freezing.name"),
+                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Freezing)));
+
+        ItemList.IntakePlant_Filter_Clean.set(
+            addItem(
+                IntakePlant_Filter_Clean.ID,
+                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.clean.name"),
+                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Clean)));
+
+        ItemList.IntakePlant_Filter_Scope.set(
+            addItem(
+                IntakePlant_Filter_Scope.ID,
+                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.scope.name"),
+                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Scope)));
+
+        ItemList.IntakePlant_Filter_Breadth.set(
+            addItem(
+                IntakePlant_Filter_Breadth.ID,
+                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.breadth.name"),
+                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Breadth)));
+
+        ItemList.IntakePlant_Filter_Causal.set(
+            addItem(
+                IntakePlant_Filter_Causal.ID,
+                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.causal.name"),
+                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Causal)));
+
+        ItemList.IntakePlant_Filter_Voltage.set(
+            addItem(
+                IntakePlant_Filter_Voltage.ID,
+                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.voltage.name"),
+                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Voltage)));
 
         registerMetaMaterials();
 
