@@ -1,6 +1,9 @@
 package gregtech.common.items;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluidCompact;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static gregtech.api.enums.Textures.BlockIcons.COVER_WOOD_PLATE;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ACTIVITYDETECTOR;
@@ -333,34 +336,6 @@ import static gregtech.common.items.IDMetaItem01.Sensor_UV;
 import static gregtech.common.items.IDMetaItem01.Sensor_UXV;
 import static gregtech.common.items.IDMetaItem01.Sensor_ZPM;
 import static gregtech.common.items.IDMetaItem01.Shape_Empty;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Axe;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Block;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Bolt;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Bottle;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Casing;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Cell;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_File;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Gear;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Hammer;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Hoe;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Ingot;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Pickaxe;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Pipe_Huge;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Pipe_Large;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Pipe_Medium;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Pipe_Small;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Pipe_Tiny;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Plate;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Ring;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Rod;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Rotor;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Saw;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Shovel;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Small_Gear;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Sword;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Tool_Head_Drill;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Turbine_Blade;
-import static gregtech.common.items.IDMetaItem01.Shape_Extruder_Wire;
 import static gregtech.common.items.IDMetaItem01.Shape_Mold_Anvil;
 import static gregtech.common.items.IDMetaItem01.Shape_Mold_Arrow;
 import static gregtech.common.items.IDMetaItem01.Shape_Mold_Baguette;
@@ -443,6 +418,7 @@ import static gregtech.common.items.IDMetaItem01.Steam_Valve_IV;
 import static gregtech.common.items.IDMetaItem01.Steam_Valve_LV;
 import static gregtech.common.items.IDMetaItem01.Steam_Valve_MV;
 import static gregtech.common.items.IDMetaItem01.SuperconductorComposite;
+import static gregtech.common.items.IDMetaItem01.Supermassive_Black_Hole_Opener;
 import static gregtech.common.items.IDMetaItem01.T1Sawblade;
 import static gregtech.common.items.IDMetaItem01.T2Sawblade;
 import static gregtech.common.items.IDMetaItem01.T3Sawblade;
@@ -510,6 +486,7 @@ import gregtech.api.objects.ItemData;
 import gregtech.api.objects.MaterialStack;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTFoodStat;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
@@ -939,147 +916,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 Shape_Mold_Tool_Head_Drill.ID,
                 "gt.item.shape_mold.tool_head_drill.name",
                 "gt.item.shape_mold.tool_head_drill.tooltip"));
-
-        ItemList.Shape_Extruder_Plate.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Plate.ID,
-                "gt.item.shape_extruder.plate.name",
-                "gt.item.shape_extruder.plate.tooltip"));
-        ItemList.Shape_Extruder_Rod.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Rod.ID,
-                "gt.item.shape_extruder.rod.name",
-                "gt.item.shape_extruder.rod.tooltip"));
-        ItemList.Shape_Extruder_Bolt.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Bolt.ID,
-                "gt.item.shape_extruder.bolt.name",
-                "gt.item.shape_extruder.bolt.tooltip"));
-        ItemList.Shape_Extruder_Ring.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Ring.ID,
-                "gt.item.shape_extruder.ring.name",
-                "gt.item.shape_extruder.ring.tooltip"));
-        ItemList.Shape_Extruder_Cell.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Cell.ID,
-                "gt.item.shape_extruder.cell.name",
-                "gt.item.shape_extruder.cell.tooltip"));
-        ItemList.Shape_Extruder_Ingot.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Ingot.ID,
-                "gt.item.shape_extruder.ingot.name",
-                "gt.item.shape_extruder.ingot.tooltip"));
-        ItemList.Shape_Extruder_Wire.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Wire.ID,
-                "gt.item.shape_extruder.wire.name",
-                "gt.item.shape_extruder.wire.tooltip"));
-        ItemList.Shape_Extruder_Casing.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Casing.ID,
-                "gt.item.shape_extruder.casing.name",
-                "gt.item.shape_extruder.casing.tooltip"));
-        ItemList.Shape_Extruder_Pipe_Tiny.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Pipe_Tiny.ID,
-                "gt.item.shape_extruder.pipe_tiny.name",
-                "gt.item.shape_extruder.pipe_tiny.tooltip"));
-        ItemList.Shape_Extruder_Pipe_Small.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Pipe_Small.ID,
-                "gt.item.shape_extruder.pipe_small.name",
-                "gt.item.shape_extruder.pipe_small.tooltip"));
-        ItemList.Shape_Extruder_Pipe_Medium.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Pipe_Medium.ID,
-                "gt.item.shape_extruder.pipe_medium.name",
-                "gt.item.shape_extruder.pipe_medium.tooltip"));
-        ItemList.Shape_Extruder_Pipe_Large.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Pipe_Large.ID,
-                "gt.item.shape_extruder.pipe_large.name",
-                "gt.item.shape_extruder.pipe_large.tooltip"));
-        ItemList.Shape_Extruder_Pipe_Huge.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Pipe_Huge.ID,
-                "gt.item.shape_extruder.pipe_huge.name",
-                "gt.item.shape_extruder.pipe_huge.tooltip"));
-        ItemList.Shape_Extruder_Block.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Block.ID,
-                "gt.item.shape_extruder.block.name",
-                "gt.item.shape_extruder.block.tooltip"));
-        ItemList.Shape_Extruder_Sword.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Sword.ID,
-                "gt.item.shape_extruder.sword.name",
-                "gt.item.shape_extruder.sword.tooltip"));
-        ItemList.Shape_Extruder_Pickaxe.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Pickaxe.ID,
-                "gt.item.shape_extruder.pickaxe.name",
-                "gt.item.shape_extruder.pickaxe.tooltip"));
-        ItemList.Shape_Extruder_Shovel.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Shovel.ID,
-                "gt.item.shape_extruder.shovel.name",
-                "gt.item.shape_extruder.shovel.tooltip"));
-        ItemList.Shape_Extruder_Axe.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Axe.ID,
-                "gt.item.shape_extruder.axe.name",
-                "gt.item.shape_extruder.axe.tooltip"));
-        ItemList.Shape_Extruder_Hoe.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Hoe.ID,
-                "gt.item.shape_extruder.hoe.name",
-                "gt.item.shape_extruder.hoe.tooltip"));
-        ItemList.Shape_Extruder_Hammer.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Hammer.ID,
-                "gt.item.shape_extruder.hammer.name",
-                "gt.item.shape_extruder.hammer.tooltip"));
-        ItemList.Shape_Extruder_File.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_File.ID,
-                "gt.item.shape_extruder.file.name",
-                "gt.item.shape_extruder.file.tooltip"));
-        ItemList.Shape_Extruder_Saw.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Saw.ID,
-                "gt.item.shape_extruder.saw.name",
-                "gt.item.shape_extruder.saw.tooltip"));
-        ItemList.Shape_Extruder_Gear.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Gear.ID,
-                "gt.item.shape_extruder.gear.name",
-                "gt.item.shape_extruder.gear.tooltip"));
-        ItemList.Shape_Extruder_Bottle.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Bottle.ID,
-                "gt.item.shape_extruder.bottle.name",
-                "gt.item.shape_extruder.bottle.tooltip"));
-        ItemList.Shape_Extruder_Rotor.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Rotor.ID,
-                "gt.item.shape_extruder.rotor.name",
-                "gt.item.shape_extruder.rotor.tooltip"));
-        ItemList.Shape_Extruder_Small_Gear.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Small_Gear.ID,
-                "gt.item.shape_extruder.small_gear.name",
-                "gt.item.shape_extruder.small_gear.tooltip"));
-        ItemList.Shape_Extruder_Turbine_Blade.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Turbine_Blade.ID,
-                "gt.item.shape_extruder.turbine_blade.name",
-                "gt.item.shape_extruder.turbine_blade.tooltip"));
-        ItemList.Shape_Extruder_ToolHeadDrill.set(
-            addItemWithLocalizationKeys(
-                Shape_Extruder_Tool_Head_Drill.ID,
-                "gt.item.shape_extruder.tool_head_drill.name",
-                "gt.item.shape_extruder.tool_head_drill.tooltip"));
 
         ItemList.Shape_Slicer_Flat.set(
             addItemWithLocalizationKeys(
@@ -2127,7 +1963,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.lv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(32), formatNumber(32 * 20) },
+                new Object[] { formatFluid(32), formatFluid(32 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 1L),
@@ -2138,7 +1974,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.mv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(128), formatNumber(128 * 20) },
+                new Object[] { formatFluid(128), formatFluid(128 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 2L),
@@ -2149,7 +1985,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.hv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(512), formatNumber(512 * 20) },
+                new Object[] { formatFluid(512), formatFluid(512 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 4L),
@@ -2160,7 +1996,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.ev.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(2048), formatNumber(2048 * 20) },
+                new Object[] { formatFluid(2048), formatFluid(2048 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 8L),
@@ -2171,7 +2007,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.iv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(8192), formatNumber(8192 * 20) },
+                new Object[] { formatFluid(8192), formatFluid(8192 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 16L),
@@ -2182,7 +2018,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.luv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(32768), formatNumber(32768 * 20) },
+                new Object[] { formatFluid(32768), formatFluid(32768 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 32L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 32L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 32L),
@@ -2193,7 +2029,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.zpm.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(131072), formatNumber(131072 * 20) },
+                new Object[] { formatFluid(131072), formatFluid(131072 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 64L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 64L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 64L),
@@ -2204,7 +2040,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.uv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(524288), formatNumber(524288 * 20) },
+                new Object[] { formatFluid(524288), formatFluid(524288 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 128L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 128L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 128L),
@@ -2216,7 +2052,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                     "gt.item.electric_pump.uhv.name",
                     null,
                     "gt.item.electric_pump.tooltip",
-                    new Object[] { formatNumber(8388608), formatNumber(8388608 * 20) },
+                    new Object[] { formatFluid(2097152), formatFluid(2097152 * 20) },
                     new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 256L),
                     new TCAspects.TC_AspectStack(TCAspects.MACHINA, 256L),
                     new TCAspects.TC_AspectStack(TCAspects.ITER, 256L),
@@ -2229,7 +2065,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                     "gt.item.electric_pump.uev.name",
                     null,
                     "gt.item.electric_pump.tooltip",
-                    new Object[] { formatNumber(16777216), formatNumber(16777216 * 20) },
+                    new Object[] { formatFluid(8388608), formatFluid(8388608 * 20) },
                     new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 512L),
                     new TCAspects.TC_AspectStack(TCAspects.MACHINA, 512L),
                     new TCAspects.TC_AspectStack(TCAspects.ITER, 512L),
@@ -2242,7 +2078,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                     "gt.item.electric_pump.uiv.name",
                     null,
                     "gt.item.electric_pump.tooltip",
-                    new Object[] { formatNumber(33554432), formatNumber(33554432 * 20) },
+                    new Object[] { formatFluid(33554432), formatFluid(33554432 * 20) },
                     new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 512L),
                     new TCAspects.TC_AspectStack(TCAspects.MACHINA, 512L),
                     new TCAspects.TC_AspectStack(TCAspects.ITER, 512L),
@@ -2254,7 +2090,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.umv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(67108864), formatNumber(67108864 * 20) },
+                new Object[] { formatFluid(134217728), formatFluid(134217728 * 20L) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 512L),
@@ -2265,7 +2101,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.uxv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(134217728), formatNumber(134217728 * 20L) },
+                new Object[] { formatFluid(536870912), formatFluid(536870912 * 20L) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 512L),
@@ -2276,7 +2112,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.electric_pump.max.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(268435456), formatNumber(268435456 * 20L) },
+                new Object[] { formatFluid(Integer.MAX_VALUE), formatFluid(Integer.MAX_VALUE * 20L) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 512L),
@@ -2288,7 +2124,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.steam_valve.lv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(1024), formatNumber(1024 * 20) },
+                new Object[] { formatFluid(1024), formatFluid(1024 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 1L),
@@ -2299,7 +2135,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.steam_valve.mv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(2048), formatNumber(2048 * 20) },
+                new Object[] { formatFluid(2048), formatFluid(2048 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 2L),
@@ -2310,7 +2146,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.steam_valve.hv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(4096), formatNumber(4096 * 20) },
+                new Object[] { formatFluid(4096), formatFluid(4096 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 4L),
@@ -2321,7 +2157,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.steam_valve.ev.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(8192), formatNumber(8192 * 20) },
+                new Object[] { formatFluid(8192), formatFluid(8192 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 8L),
@@ -2332,7 +2168,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.steam_valve.iv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(16384), formatNumber(16384 * 20) },
+                new Object[] { formatFluid(16384), formatFluid(16384 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 16L),
@@ -2344,56 +2180,56 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.fluid_regulator.lv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(32 * 20) }));
+                fluidRegulatorTooltipArgs(32 * 20)));
         ItemList.FluidRegulator_MV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_MV.ID,
                 "gt.item.fluid_regulator.mv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(128 * 20) }));
+                fluidRegulatorTooltipArgs(128 * 20)));
         ItemList.FluidRegulator_HV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_HV.ID,
                 "gt.item.fluid_regulator.hv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(512 * 20) }));
+                fluidRegulatorTooltipArgs(512 * 20)));
         ItemList.FluidRegulator_EV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_EV.ID,
                 "gt.item.fluid_regulator.ev.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(2048 * 20) }));
+                fluidRegulatorTooltipArgs(2048 * 20)));
         ItemList.FluidRegulator_IV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_IV.ID,
                 "gt.item.fluid_regulator.iv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(8192 * 20) }));
+                fluidRegulatorTooltipArgs(8192 * 20)));
         ItemList.FluidRegulator_LuV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_LuV.ID,
                 "gt.item.fluid_regulator.luv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(32768 * 20) }));
+                fluidRegulatorTooltipArgs(32768 * 20)));
         ItemList.FluidRegulator_ZPM.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_ZPM.ID,
                 "gt.item.fluid_regulator.zpm.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(131072 * 20) }));
+                fluidRegulatorTooltipArgs(131072 * 20)));
         ItemList.FluidRegulator_UV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_UV.ID,
                 "gt.item.fluid_regulator.uv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(524288 * 20) }));
+                fluidRegulatorTooltipArgs(524288 * 20)));
         ItemList.FluidRegulator_UHV
             .set(
                 addItemWithLocalizationKeysAndArgs(
@@ -2401,7 +2237,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                     "gt.item.fluid_regulator.uhv.name",
                     null,
                     "gt.item.fluid_regulator.tooltip",
-                    new Object[] { formatNumber(8388608 * 20) }))
+                    fluidRegulatorTooltipArgs(2097152 * 20)))
             .setRender(new CosmicNeutroniumMetaItemRenderer());
         ItemList.FluidRegulator_UEV
             .set(
@@ -2410,7 +2246,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                     "gt.item.fluid_regulator.uev.name",
                     null,
                     "gt.item.fluid_regulator.tooltip",
-                    new Object[] { formatNumber(16777216 * 20) }))
+                    fluidRegulatorTooltipArgs(8388608 * 20)))
             .setRender(new InfinityMetaItemRenderer());
         ItemList.FluidRegulator_UIV
             .set(
@@ -2419,7 +2255,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                     "gt.item.fluid_regulator.uiv.name",
                     null,
                     "gt.item.fluid_regulator.tooltip",
-                    new Object[] { formatNumber(33554432 * 20) }))
+                    fluidRegulatorTooltipArgs(33554432 * 20)))
             .setRender(new TranscendentalMetaItemRenderer());
         ItemList.FluidRegulator_UMV.set(
             addItemWithLocalizationKeysAndArgs(
@@ -2427,21 +2263,21 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.fluid_regulator.umv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(67108864 * 20) }));
+                fluidRegulatorTooltipArgs(134217728 * 20L)));
         ItemList.FluidRegulator_UXV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_UXV.ID,
                 "gt.item.fluid_regulator.uxv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(134217728 * 20L) }));
+                fluidRegulatorTooltipArgs(536870912 * 20L)));
         ItemList.FluidRegulator_MAX.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_MAX.ID,
                 "gt.item.fluid_regulator.max.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(268435456 * 20L) }));
+                fluidRegulatorTooltipArgs(Integer.MAX_VALUE * 20L)));
 
         ItemList.FluidFilter.set(
             addItemWithLocalizationKeys(FluidFilter.ID, "gt.item.fluid_filter.name", "gt.item.fluid_filter.tooltip"));
@@ -3180,10 +3016,10 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 new BehaviourDataOrb()));
 
         ItemList.Tool_DataStick.set(
-            addItemWithLocalizationKeys(
+            addItem(
                 Tool_DataStick.ID,
-                "gt.item.tool.data_stick.name",
-                "gt.item.tool.data_stick.tooltip",
+                DataStickDisplay::getName,
+                stack -> StatCollector.translateToLocal("gt.item.tool.data_stick.tooltip"),
                 SubTag.NO_UNIFICATION,
                 new BehaviourDataStick()));
 
@@ -3642,7 +3478,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.steam_regulator.lv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(1024), formatNumber(1024 * 20) },
+                new Object[] { formatFluid(1024), formatFluid(1024 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 1L),
@@ -3653,7 +3489,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.steam_regulator.mv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(2048), formatNumber(2048 * 20) },
+                new Object[] { formatFluid(2048), formatFluid(2048 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 2L),
@@ -3664,7 +3500,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.steam_regulator.hv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(4096), formatNumber(4096 * 20) },
+                new Object[] { formatFluid(4096), formatFluid(4096 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 4L),
@@ -3675,7 +3511,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.steam_regulator.ev.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(8192), formatNumber(8192 * 20) },
+                new Object[] { formatFluid(8192), formatFluid(8192 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 8L),
@@ -3686,7 +3522,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.steam_regulator.iv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(16384), formatNumber(16384 * 20) },
+                new Object[] { formatFluid(16384), formatFluid(16384 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 16L),
@@ -3743,6 +3579,15 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.black_hole.stabilizer.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.ALIENIS, 32),
                 new TCAspects.TC_AspectStack(TCAspects.ORDO, 128)));
+        ItemList.Supermassive_Black_Hole_Opener.set(
+            addItemWithLocalizationKeysAndArgs(
+                Supermassive_Black_Hole_Opener.ID,
+                "gt.item.black_hole.supermassive_seed.name",
+                null,
+                "gt.item.black_hole.supermassive_seed.tooltip",
+                new Object[] { formatNumber(4), formatFluid(64), formatFluid(1) },
+                new TCAspects.TC_AspectStack(TCAspects.ALIENIS, 32),
+                new TCAspects.TC_AspectStack(TCAspects.ORDO, 64)));
 
         // Empty battery hulls
         ItemList.BatteryHull_EV.set(
@@ -4033,7 +3878,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
             }
         }
 
-        return false;
+        return super.onItemUse(oldItemStack, player, world, x, y, z, ordinalSide, hitX, hitY, hitZ);
     }
 
     /**
@@ -4237,11 +4082,11 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
         CoverRegistry.registerCover(
             ItemList.Electric_Pump_UHV.get(1L),
             TextureFactory.of(MACHINE_CASINGS[9][0], TextureFactory.of(OVERLAY_PUMP)),
-            context -> new CoverPump(context, 8388608, TextureFactory.of(OVERLAY_PUMP)));
+            context -> new CoverPump(context, 2097152, TextureFactory.of(OVERLAY_PUMP)));
         CoverRegistry.registerCover(
             ItemList.Electric_Pump_UEV.get(1L),
             TextureFactory.of(MACHINE_CASINGS[10][0], TextureFactory.of(OVERLAY_PUMP)),
-            context -> new CoverPump(context, 16777216, TextureFactory.of(OVERLAY_PUMP)));
+            context -> new CoverPump(context, 8388608, TextureFactory.of(OVERLAY_PUMP)));
         CoverRegistry.registerCover(
             ItemList.Electric_Pump_UIV.get(1L),
             TextureFactory.of(MACHINE_CASINGS[11][0], TextureFactory.of(OVERLAY_PUMP)),
@@ -4249,15 +4094,15 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
         CoverRegistry.registerCover(
             ItemList.Electric_Pump_UMV.get(1L),
             TextureFactory.of(MACHINE_CASINGS[12][0], TextureFactory.of(OVERLAY_PUMP)),
-            context -> new CoverPump(context, 67108864, TextureFactory.of(OVERLAY_PUMP)));
+            context -> new CoverPump(context, 134217728, TextureFactory.of(OVERLAY_PUMP)));
         CoverRegistry.registerCover(
             ItemList.Electric_Pump_UXV.get(1L),
             TextureFactory.of(MACHINE_CASINGS[13][0], TextureFactory.of(OVERLAY_PUMP)),
-            context -> new CoverPump(context, 134217728, TextureFactory.of(OVERLAY_PUMP)));
+            context -> new CoverPump(context, 536870912, TextureFactory.of(OVERLAY_PUMP)));
         CoverRegistry.registerCover(
             ItemList.Electric_Pump_MAX.get(1L),
             TextureFactory.of(MACHINE_CASINGS[14][0], TextureFactory.of(OVERLAY_PUMP)),
-            context -> new CoverPump(context, 268435456, TextureFactory.of(OVERLAY_PUMP)));
+            context -> new CoverPump(context, Integer.MAX_VALUE, TextureFactory.of(OVERLAY_PUMP)));
 
         CoverRegistry.registerCover(
             ItemList.Steam_Valve_LV.get(1L),
@@ -4315,11 +4160,11 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
         CoverRegistry.registerCover(
             ItemList.FluidRegulator_UHV.get(1L),
             TextureFactory.of(MACHINE_CASINGS[9][0], TextureFactory.of(OVERLAY_PUMP)),
-            context -> new CoverFluidRegulator(context, 8388608, TextureFactory.of(OVERLAY_PUMP)));
+            context -> new CoverFluidRegulator(context, 2097152, TextureFactory.of(OVERLAY_PUMP)));
         CoverRegistry.registerCover(
             ItemList.FluidRegulator_UEV.get(1L),
             TextureFactory.of(MACHINE_CASINGS[10][0], TextureFactory.of(OVERLAY_PUMP)),
-            context -> new CoverFluidRegulator(context, 16777216, TextureFactory.of(OVERLAY_PUMP)));
+            context -> new CoverFluidRegulator(context, 8388608, TextureFactory.of(OVERLAY_PUMP)));
         CoverRegistry.registerCover(
             ItemList.FluidRegulator_UIV.get(1L),
             TextureFactory.of(MACHINE_CASINGS[11][0], TextureFactory.of(OVERLAY_PUMP)),
@@ -4327,15 +4172,15 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
         CoverRegistry.registerCover(
             ItemList.FluidRegulator_UMV.get(1L),
             TextureFactory.of(MACHINE_CASINGS[12][0], TextureFactory.of(OVERLAY_PUMP)),
-            context -> new CoverFluidRegulator(context, 67108864, TextureFactory.of(OVERLAY_PUMP)));
+            context -> new CoverFluidRegulator(context, 134217728, TextureFactory.of(OVERLAY_PUMP)));
         CoverRegistry.registerCover(
             ItemList.FluidRegulator_UXV.get(1L),
             TextureFactory.of(MACHINE_CASINGS[12][0], TextureFactory.of(OVERLAY_PUMP)),
-            context -> new CoverFluidRegulator(context, 134217728, TextureFactory.of(OVERLAY_PUMP)));
+            context -> new CoverFluidRegulator(context, 536870912, TextureFactory.of(OVERLAY_PUMP)));
         CoverRegistry.registerCover(
             ItemList.FluidRegulator_MAX.get(1L),
             TextureFactory.of(MACHINE_CASINGS[13][0], TextureFactory.of(OVERLAY_PUMP)),
-            context -> new CoverFluidRegulator(context, 268435456, TextureFactory.of(OVERLAY_PUMP)));
+            context -> new CoverFluidRegulator(context, Integer.MAX_VALUE, TextureFactory.of(OVERLAY_PUMP)));
 
         CoverRegistry.registerCover(
             ItemList.FluidFilter.get(1L),
@@ -4650,23 +4495,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
             GTModHandler.RecipeBits.NOT_REMOVABLE,
             new Object[] { "XXX", "XDX", "XXX", 'X', OrePrefixes.gem.get(Materials.NetherStar), 'D',
                 new ItemStack(Blocks.dragon_egg, 1, 32767) });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.Shape_Slicer_Flat.get(1L),
-            GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.NOT_REMOVABLE
-                | GTModHandler.RecipeBits.REVERSIBLE
-                | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "hXS", aTextShape, "fXd", 'P', ItemList.Shape_Extruder_Block, 'X',
-                OrePrefixes.plate.get(Materials.StainlessSteel), 'S',
-                OrePrefixes.screw.get(Materials.StainlessSteel) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Shape_Slicer_Stripes.get(1L),
-            GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.NOT_REMOVABLE
-                | GTModHandler.RecipeBits.REVERSIBLE
-                | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "hXS", "XPX", "fXd", 'P', ItemList.Shape_Extruder_Block, 'X',
-                OrePrefixes.plate.get(Materials.StainlessSteel), 'S',
-                OrePrefixes.screw.get(Materials.StainlessSteel) });
 
         GTModHandler.addCraftingRecipe(
             ItemList.Fuel_Can_Plastic_Empty.get(7L),
@@ -5360,5 +5188,10 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 return false;
             });
         }
+    }
+
+    private static Object[] fluidRegulatorTooltipArgs(long maxPerSecond) {
+        return new Object[] { formatFluid(maxPerSecond), formatNumber(1), formatNumber(16), formatNumber(256),
+            getFluidUnit(), formatFluidCompact(Integer.MAX_VALUE) };
     }
 }

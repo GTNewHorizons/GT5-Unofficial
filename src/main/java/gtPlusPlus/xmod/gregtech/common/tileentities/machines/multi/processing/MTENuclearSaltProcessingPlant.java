@@ -1,6 +1,5 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing;
 
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -15,32 +14,50 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
+import net.minecraftforge.common.util.ForgeDirection;
 
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
-import gregtech.api.GregTechAPI;
-import gregtech.api.enums.TAE;
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.Textures;
-import gregtech.api.interfaces.IIconContainer;
+import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.pollution.PollutionConfig;
-import gtPlusPlus.core.block.ModBlocks;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase;
 
-public class MTENuclearSaltProcessingPlant extends GTPPMultiBlockBase<MTENuclearSaltProcessingPlant>
-    implements ISurvivalConstructable {
+@IMetaTileEntity.SkipGenerateDescription
+public class MTENuclearSaltProcessingPlant extends MTEExtendedPowerMultiBlockBase<MTENuclearSaltProcessingPlant>
+    implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private int casing;
+    private static final int BASE_PARALLEL = 2;
+    private static final double DURATION_MULTIPLIER = 2.5D;
+    private static final double EU_MULTIPLIER = 1.0D;
+
+    private int casingAmount;
+    // spotless:off
+    private static final String[][] structure = {
+        { "AAA   AAA", "ADA   ADA", "AAA   AAA" },
+        { "ABBA ACCA", "B  AAA  C", "ABBA ACCA" },
+        { "ABBB~CCCA", "B       C", "ABBBFCCCA" },
+        { "ABBA ACCA", "B  AAA  C", "ABBA ACCA" },
+        { "AAA   AAA", "AEA   AEA", "AAA   AAA" } };
+    // spotless:on
+    private static final String STRUCTURE_PIECE_MAIN = "main";
     private static IStructureDefinition<MTENuclearSaltProcessingPlant> STRUCTURE_DEFINITION = null;
 
     public MTENuclearSaltProcessingPlant(int aID, String aName, String aNameRegional) {
@@ -49,11 +66,6 @@ public class MTENuclearSaltProcessingPlant extends GTPPMultiBlockBase<MTENuclear
 
     public MTENuclearSaltProcessingPlant(String mName) {
         super(mName);
-    }
-
-    @Override
-    public String getMachineType() {
-        return "Reactor Processing Unit, Cold Trap, NSPP";
     }
 
     @Override
@@ -69,94 +81,89 @@ public class MTENuclearSaltProcessingPlant extends GTPPMultiBlockBase<MTENuclear
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(getMachineType())
-            .addBulkMachineInfo(2, 2.5f, 1f)
-            .addInfo("Processes depleted nuclear salts that come from the LFTR")
-            .addInfo("Handles the recipes of the Reactor Processor Unit and Cold Trap")
-            .addInfo("Only Thermally Insulated Casings can be replaced with hatches")
-            .addInfo("Mufflers on top, Energy Hatches on bottom, exactly 2 of each are required")
-            .addInfo("Maintenance Hatch goes on the back, opposite of the controller block")
-            .addInfo("Inputs go on the left side of the multi, outputs on the right side")
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.nuclear_salt_processing_plant"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "nuclear-salt-processing-plant"),
+                ImmutableMap.<String, Object>builder()
+                    .put("parallels", BASE_PARALLEL)
+                    .put("speed", Math.round(DURATION_MULTIPLIER * 100))
+                    .put("eu_eff", Math.round(EU_MULTIPLIER * 100))
+                    .build())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(9, 5, 3, true)
-            .addController("Front center, 3rd layer")
-            .addCasing("58", "IV Machine Casing", false)
-            .addCasing("0-32", "Thermally Insulated Casing", false)
-            .addEnergyHatch("2", "Bottom insulated casings", 5)
-            .addMaintenanceHatch("1", "Casing behind controller", 1)
-            .addMufflerHatch("2", "Top insulated casings", 4)
-            .addInputBus("0+", "Any left side insulated casing", 2)
-            .addInputHatch("0+", "Any left side insulated casing", 2)
-            .addOutputBus("0+", "Any right side insulated casing", 3)
-            .addOutputHatch("0+", "Any right side insulated casing", 3)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
+            .addCasing("58", Casings.IVMachineCasing.getLocalizedName(), false)
+            .addCasing("0-32", Casings.ThermallyInsulatedCasing.getLocalizedName(), false)
+            .addEnergyHatch("2", StatCollector.translateToLocal("gt.mbtt.structure.bottom_insulated_casings"), 5)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.casing_behind_controller"), 1)
+            .addMufflerHatch("2", StatCollector.translateToLocal("gt.mbtt.structure.top_insulated_casings"), 4)
+            .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_left_side_insulated_casing"), 2)
+            .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_left_side_insulated_casing"), 2)
+            .addOutputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_right_side_insulated_casing"), 3)
+            .addOutputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_right_side_insulated_casing"), 3)
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
     @Override
-    protected IIconContainer getActiveOverlay() {
-        return Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER_ACTIVE;
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
+        int colorIndex, boolean active, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            facing,
+            active,
+            Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER,
+            Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER_GLOW,
+            Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER_ACTIVE,
+            Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER_ACTIVE_GLOW);
     }
 
     @Override
-    protected IIconContainer getActiveGlowOverlay() {
-        return Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER_ACTIVE_GLOW;
-    }
-
-    @Override
-    protected IIconContainer getInactiveOverlay() {
-        return Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER;
-    }
-
-    @Override
-    protected IIconContainer getInactiveGlowOverlay() {
-        return Textures.BlockIcons.OVERLAY_FRONT_DISASSEMBLER_GLOW;
-    }
-
-    @Override
-    protected int getCasingTextureId() {
-        return TAE.getIndexFromPage(0, 10);
+    public ITexture getCasingTexture() {
+        return Casings.ThermallyInsulatedCasing.getCasingTexture();
     }
 
     @Override
     public IStructureDefinition<MTENuclearSaltProcessingPlant> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
             STRUCTURE_DEFINITION = StructureDefinition.<MTENuclearSaltProcessingPlant>builder()
-                .addShape(
-                    mName,
-                    transpose(
-                        new String[][] { { "AAA   AAA", "ADA   ADA", "AAA   AAA" },
-                            { "ABBA ACCA", "B  AAA  C", "ABBA ACCA" }, { "ABBB~CCCA", "B       C", "ABBBFCCCA" },
-                            { "ABBA ACCA", "B  AAA  C", "ABBA ACCA" }, { "AAA   AAA", "AEA   AEA", "AAA   AAA" } }))
-                .addElement('A', ofBlock(GregTechAPI.sBlockCasings1, 5))
+                .addShape(STRUCTURE_PIECE_MAIN, transpose(structure))
+                .addElement('A', Casings.IVMachineCasing.asElement())
                 .addElement(
                     'B',
                     buildHatchAdder(MTENuclearSaltProcessingPlant.class).atLeast(InputBus, InputHatch)
-                        .casingIndex(TAE.getIndexFromPage(0, 10))
+                        .casingIndex(Casings.ThermallyInsulatedCasing.textureId)
                         .hint(2)
-                        .buildAndChain(onElementPass(x -> ++x.casing, ofBlock(ModBlocks.blockSpecialMultiCasings, 8))))
+                        .buildAndChain(
+                            onElementPass(x -> ++x.casingAmount, Casings.ThermallyInsulatedCasing.asElement())))
                 .addElement(
                     'C',
                     buildHatchAdder(MTENuclearSaltProcessingPlant.class).atLeast(OutputBus, OutputHatch)
-                        .casingIndex(TAE.getIndexFromPage(0, 10))
+                        .casingIndex(Casings.ThermallyInsulatedCasing.textureId)
                         .hint(3)
-                        .buildAndChain(onElementPass(x -> ++x.casing, ofBlock(ModBlocks.blockSpecialMultiCasings, 8))))
+                        .buildAndChain(
+                            onElementPass(x -> ++x.casingAmount, Casings.ThermallyInsulatedCasing.asElement())))
                 .addElement(
                     'D',
                     buildHatchAdder(MTENuclearSaltProcessingPlant.class).atLeast(Muffler)
-                        .casingIndex(TAE.getIndexFromPage(0, 10))
+                        .casingIndex(Casings.ThermallyInsulatedCasing.textureId)
                         .hint(4)
-                        .buildAndChain(onElementPass(x -> ++x.casing, ofBlock(ModBlocks.blockSpecialMultiCasings, 8))))
+                        .buildAndChain(
+                            onElementPass(x -> ++x.casingAmount, Casings.ThermallyInsulatedCasing.asElement())))
                 .addElement(
                     'E',
                     buildHatchAdder(MTENuclearSaltProcessingPlant.class).atLeast(Energy)
-                        .casingIndex(TAE.getIndexFromPage(0, 10))
+                        .casingIndex(Casings.ThermallyInsulatedCasing.textureId)
                         .hint(5)
-                        .buildAndChain(onElementPass(x -> ++x.casing, ofBlock(ModBlocks.blockSpecialMultiCasings, 8))))
+                        .buildAndChain(
+                            onElementPass(x -> ++x.casingAmount, Casings.ThermallyInsulatedCasing.asElement())))
                 .addElement(
                     'F', // This is the only position maintenance is allowed, and we force a maintenance hatch here
                     buildHatchAdder(MTENuclearSaltProcessingPlant.class).atLeast(Maintenance)
-                        .casingIndex(TAE.getIndexFromPage(0, 10))
+                        .casingIndex(Casings.ThermallyInsulatedCasing.textureId)
                         .hint(1)
                         .build())
                 .build();
@@ -166,20 +173,20 @@ public class MTENuclearSaltProcessingPlant extends GTPPMultiBlockBase<MTENuclear
 
     @Override
     public void construct(ItemStack itemStack, boolean hintsOnly) {
-        buildPiece(mName, itemStack, hintsOnly, 4, 2, 0);
+        buildPiece(STRUCTURE_PIECE_MAIN, itemStack, hintsOnly, 4, 2, 0);
     }
 
     @Override
     public int survivalConstruct(ItemStack itemStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        return survivalBuildPiece(mName, itemStack, 4, 2, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, itemStack, 4, 2, 0, elementBudget, env, false, true);
     }
 
     @Override
     public void checkMachine(IGregTechTileEntity baseMetaTileEntity, ItemStack itemStack, List<StructureError> errors) {
-        casing = 0;
-        if (!checkPiece(mName, 4, 2, 0, errors)) return;
-        checkCasingMin(errors, casing, 1);
+        casingAmount = 0;
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, 4, 2, 0, errors)) return;
+        checkCasingMin(errors, casingAmount, 1);
         checkHatchExact(errors, Energy, 2);
         checkHatchExact(errors, Muffler, 2);
         checkHasInputHatch(errors);
@@ -193,17 +200,27 @@ public class MTENuclearSaltProcessingPlant extends GTPPMultiBlockBase<MTENuclear
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setSpeedBonus(1F / 2.5F)
+        return new ProcessingLogic().setSpeedBonus(1.0D / DURATION_MULTIPLIER)
             .setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Override
     public int getMaxParallelRecipes() {
-        return 2 * (Math.max(1, GTUtility.getTier(getMaxInputVoltage())));
+        return BASE_PARALLEL * (Math.max(1, GTUtility.getTier(getMaxInputVoltage())));
     }
 
     @Override
     public boolean supportsInputSeparation() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsBatchMode() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsVoidProtection() {
         return true;
     }
 }

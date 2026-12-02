@@ -1,7 +1,6 @@
 package gregtech.common.tileentities.machines.outputme.base;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static gregtech.common.covers.modes.FilterType.BLACKLIST;
 import static gregtech.common.covers.modes.FilterType.WHITELIST;
 
@@ -27,7 +26,6 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -122,19 +120,28 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
         String getEnableKey();
 
         String getDisableKey();
+
+        @NotNull
+        String getTypePrefix();
+
+        @NotNull
+        String getUnitSuffix();
+
+        @Nullable
+        String getLocalizedName(NBTTagCompound nbt);
+
+        long getDefaultCapacity();
     }
 
     private final Environment<T> env;
     protected AENetworkProxy proxy;
     protected final AECacheCounter<T> cache = new AECacheCounter<>();
-    public static long DEFAULT_CAPACITY;
     protected long baseCapacity;
     protected long cacheCapacity;
 
-    public MTEHatchOutputMEBase(Environment<T> env, final long baseCapacity) {
+    public MTEHatchOutputMEBase(Environment<T> env) {
         this.env = env;
-        DEFAULT_CAPACITY = baseCapacity;
-        this.baseCapacity = baseCapacity;
+        this.baseCapacity = env.getDefaultCapacity();
         updateState();
     }
 
@@ -178,6 +185,14 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
         env.dispatchMarkDirty();
     }
 
+    public int getRefreshTime() {
+        return refreshTime;
+    }
+
+    public void setRefreshTime(int ticks) {
+        refreshTime = Math.max(MIN_REFRESH_TIME, ticks);
+    }
+
     @Nullable
     OutputMonitorHandler<T> cell;
     @Nullable
@@ -186,6 +201,14 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
     CellInventoryHandler<T> handler;
     private ItemStack oldCellStack = null;
     private int myPriority = 0;
+
+    /**
+     * Ticks between pushes of the cached contents into the ME network. Players set this in the GUI in seconds, the
+     * minimum is the interval these hatches used before the setting existed.
+     */
+    public static final int MIN_REFRESH_TIME = 40;
+    public static final int TICKS_PER_SECOND = 20;
+    private int refreshTime = MIN_REFRESH_TIME;
 
     boolean cacheMode = false;
     boolean isCached = false;
@@ -469,7 +492,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
             tickCounter = aTick;
-            if (tickCounter > (lastOutputTick + 40)) flushCachedStack();
+            if (tickCounter > (lastOutputTick + refreshTime)) flushCachedStack();
             if (tickCounter % 20 == 0) {
                 updateCell();
                 aBaseMetaTileEntity.setActive(wasActive);
@@ -486,12 +509,22 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
     }
 
     public void setItemNBT(NBTTagCompound aNBT) {
-        if (baseCapacity != DEFAULT_CAPACITY) aNBT.setLong("baseCapacity", baseCapacity);
+        if (baseCapacity != env.getDefaultCapacity()) aNBT.setLong("baseCapacity", baseCapacity);
     }
 
     public void flushCachedStack() {
         var proxy = getProxy();
-        if (cache.isEmpty() || !proxy.isActive()) return;
+        final boolean empty = cache.isEmpty();
+        if (empty) {
+            // Nothing is waiting, so restart the interval here. If the clock only advanced on a real flush, idle time
+            // would bank up as an overdue flush and the first stack to arrive would go out immediately, so the setting
+            // would not actually space the flushes out.
+            lastOutputTick = tickCounter;
+        }
+        if (empty || !proxy.isActive()) {
+            // A pending cache on an offline grid keeps the clock untouched, so it flushes as soon as the grid is back.
+            return;
+        }
         try {
             final IEnergySource energy = proxy.getEnergy();
             IMEInventory<T> sg = (cacheMode && cell != null) ? cell : env.getNetworkInvtory();
@@ -631,6 +664,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
         aNBT.setBoolean("cacheMode", cacheMode);
         aNBT.setBoolean("checkMode", checkMode);
         aNBT.setInteger("myPriority", myPriority);
+        aNBT.setInteger("refreshTime", refreshTime);
         getProxy().writeToNBT(aNBT);
     }
 
@@ -647,10 +681,12 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
 
         additionalConnection = aNBT.getBoolean("additionalConnection");
         baseCapacity = aNBT.getLong("baseCapacity");
-        if (baseCapacity == 0) baseCapacity = DEFAULT_CAPACITY;
+        if (baseCapacity == 0) baseCapacity = env.getDefaultCapacity();
         cacheMode = aNBT.getBoolean("cacheMode");
         checkMode = aNBT.getBoolean("checkMode");
         myPriority = aNBT.getInteger("myPriority");
+        // Saves without the key, and data sticks written before the setting existed, keep the old fixed interval.
+        refreshTime = Math.max(MIN_REFRESH_TIME, aNBT.getInteger("refreshTime"));
         this.isCached = false;
         if (aNBT.hasKey("proxy")) getProxy().readFromNBT(aNBT);
         oldCellStack = env.getCellStack();
@@ -688,6 +724,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
         tag.setBoolean("cacheMode", getCacheMode());
         tag.setBoolean("checkMode", getCheckMode());
         tag.setInteger("myPriority", getPriority());
+        tag.setInteger("refreshTime", refreshTime);
         return tag;
     }
 
@@ -701,6 +738,10 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
         setCacheMode(nbt.getBoolean("cacheMode"));
         setCheckMode(nbt.getBoolean("checkMode"));
         setPriority(nbt.getInteger("myPriority"));
+        // Sticks created before the setting existed must not reset the interval.
+        if (nbt.hasKey("refreshTime")) {
+            setRefreshTime(nbt.getInteger("refreshTime"));
+        }
         return true;
     }
 
@@ -750,6 +791,8 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
     public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
         tag.setLong("cacheCapacity", getCacheCapacity());
+        tag.setInteger("refreshTime", refreshTime);
+        tag.setInteger("ticksToFlush", (int) Math.max(0, lastOutputTick + refreshTime - tickCounter));
         processWailaNBTData(tag, "stacks", "stackCount", getCacheList());
 
         if (cacheMode && cell != null) {
@@ -775,8 +818,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
                         nameGetter.apply(s) + ": "
                             + EnumChatFormatting.GOLD
                             + formatNumber(s.getStackSize())
-                            + " "
-                            + getFluidUnit()
+                            + env.getUnitSuffix()
                             + EnumChatFormatting.RESET);
                 });
         }
@@ -792,8 +834,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
             IGregTechDeviceInformation.encode(
                 "GT5U.infodata.hatch.output_me.cache_capacity",
                 EnumChatFormatting.GOLD + formatNumber(getCacheCapacity())
-                    + " "
-                    + getFluidUnit()
+                    + env.getUnitSuffix()
                     + EnumChatFormatting.RESET));
         processInfoData(langBaseKey, nameGetter, getCacheList(), ss);
         if (cacheMode && cell != null) {
@@ -810,63 +851,83 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
     }
 
     @SideOnly(Side.CLIENT)
-    public static class WailaHelper {
+    private int processWailaCache(List<String> ss, String listKey, String countKey, NBTTagCompound tag,
+        boolean showStackCount) {
+        NBTTagList stacks = tag.getTagList(listKey, 10);
+        int stackCount = tag.getInteger(countKey);
+        String prefix = env.getTypePrefix();
 
-        @Nullable
-        private static String getLocalizedName(String prefix, NBTTagCompound stackTag) {
-            if ("fluid".equals(prefix)) {
-                FluidStack fluid = FluidStack.loadFluidStackFromNBT(stackTag);
-                return fluid == null ? null : fluid.getLocalizedName();
-            }
-            ItemStack stack = ItemStack.loadItemStackFromNBT(stackTag);
-            return stack == null ? null : stack.getDisplayName();
+        if (stackCount == 0) {
+            ss.add(StatCollector.translateToLocal("GT5U.waila.hatch.outputme." + prefix + "_cache_empty"));
+            return 0;
+        }
+        if (showStackCount) {
+            String detailKey = "GT5U.waila.hatch.outputme." + prefix + "_cache_detail" + (stackCount > 1 ? "s" : "");
+            ss.add(StatCollector.translateToLocalFormatted(detailKey, stackCount));
+        }
+        for (int i = 0; i < stacks.tagCount(); i++) {
+            NBTTagCompound stackTag = stacks.getCompoundTagAt(i);
+            // Names must be resolved client-side, otherwise a dedicated server sends its own localization
+            String name = env.getLocalizedName(stackTag);
+            if (name == null) continue;
+
+            ss.add(
+                String.format(
+                    "%s: %s%s%s",
+                    name,
+                    EnumChatFormatting.GOLD,
+                    formatNumber(stackTag.getLong("Amount")),
+                    env.getUnitSuffix() + EnumChatFormatting.RESET));
         }
 
-        private static void processWailaAdvancedBody(String prefix, List<String> ss, String listKey, String countKey,
-            NBTTagCompound tag) {
-            NBTTagList stacks = tag.getTagList(listKey, 10);
-            int stackCount = tag.getInteger(countKey);
-
-            if (stackCount == 0) {
-                ss.add(StatCollector.translateToLocal("GT5U.waila.hatch.outputme." + prefix + "_cache_empty"));
-                return;
-            }
+        if (stackCount > stacks.tagCount()) {
             ss.add(
                 StatCollector.translateToLocalFormatted(
-                    "GT5U.waila.hatch.outputme." + prefix + "_cache_detail",
-                    stackCount,
-                    stackCount > 1 ? "s" : ""));
+                    "GT5U.waila.hatch.outputme." + prefix + "_cache_detail.more",
+                    stackCount - stacks.tagCount()));
+        }
+        return stackCount;
+    }
 
-            for (int i = 0; i < stacks.tagCount(); i++) {
-                NBTTagCompound stackTag = stacks.getCompoundTagAt(i);
-                // Names must be resolved client-side, otherwise a dedicated server sends its own localization
-                String name = getLocalizedName(prefix, stackTag);
-                if (name == null) continue;
+    /**
+     * Whether the shift view has anything to show, so WAILA only offers it while cache mode is on with a cell.
+     */
+    public static boolean hasWailaAdvancedBody(IWailaDataAccessor accessor) {
+        return accessor.getNBTData()
+            .hasKey("cacheCount");
+    }
 
-                ss.add(
-                    String.format(
-                        "%s: %s%s%s",
-                        name,
-                        EnumChatFormatting.GOLD,
-                        formatNumber(stackTag.getLong("Amount")),
-                        EnumChatFormatting.RESET));
-            }
+    @SideOnly(Side.CLIENT)
+    public void getWailaAdvancedBody(List<String> ss, IWailaDataAccessor accessor) {
+        NBTTagCompound tag = accessor.getNBTData();
+        if (tag.hasKey("cacheCount")) {
+            ss.add(StatCollector.translateToLocal("GT5U.waila.hatch.outputme.storage_cache"));
+            processWailaCache(ss, "cacheStacks", "cacheCount", tag, true);
+        }
+    }
 
-            if (stackCount > stacks.tagCount()) {
-                ss.add(
-                    StatCollector.translateToLocalFormatted(
-                        "GT5U.waila.hatch.outputme." + prefix + "_cache_detail.more",
-                        stackCount - stacks.tagCount()));
-            }
+    /**
+     * Lists the stacks actually sitting in the cache, the way the crafting input hatch lists its contents,
+     * followed by how soon they are pushed to the network.
+     */
+    @SideOnly(Side.CLIENT)
+    public void getWailaCacheBody(List<String> ss, IWailaDataAccessor accessor) {
+        NBTTagCompound tag = accessor.getNBTData();
+        final int stackCount = processWailaCache(ss, "stacks", "stackCount", tag, false);
+        final int intervalSeconds = tag.getInteger("refreshTime") / TICKS_PER_SECOND;
+
+        if (stackCount == 0) {
+            // Nothing is waiting, so there is no next flush to count down to.
+            ss.add(
+                StatCollector
+                    .translateToLocalFormatted("GT5U.waila.hatch.outputme.flush_interval.idle", intervalSeconds));
+            return;
         }
 
-        public static void getWailaAdvancedBody(String prefix, List<String> ss, IWailaDataAccessor accessor) {
-            NBTTagCompound tag = accessor.getNBTData();
-            processWailaAdvancedBody(prefix, ss, "stacks", "stackCount", tag);
-            if (tag.hasKey("cacheCount")) {
-                ss.add(StatCollector.translateToLocal("GT5U.waila.hatch.outputme.storage_cache"));
-                processWailaAdvancedBody(prefix, ss, "cacheStacks", "cacheCount", tag);
-            }
-        }
+        ss.add(
+            StatCollector.translateToLocalFormatted(
+                "GT5U.waila.hatch.outputme.flush_interval",
+                intervalSeconds,
+                tag.getInteger("ticksToFlush") / TICKS_PER_SECOND));
     }
 }

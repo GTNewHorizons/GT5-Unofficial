@@ -15,7 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagIntArray;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -215,11 +215,11 @@ public abstract class MTEPCBUpgradeBase<T extends MTEEnhancedMultiBlockBase<T>> 
         // Try to link, and report the result back to the player.
         LinkResult result = trySetControllerFromCoord(x, y, z);
         if (result == LinkResult.SUCCESS) {
-            aPlayer.addChatMessage(new ChatComponentText("Link successful"));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.success"));
         } else if (result == LinkResult.TOO_FAR) {
-            aPlayer.addChatMessage(new ChatComponentText("Link failed: Out of range."));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.out_of_range"));
         } else if (result == LinkResult.NO_VALID_FACTORY) {
-            aPlayer.addChatMessage(new ChatComponentText("Link failed: No PCB Factory found at link location"));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.no_pcb_factory"));
         }
         if (result == LinkResult.SUCCESS) {
             controllerCoords.add(new Vec3Impl(x, y, z));
@@ -301,41 +301,11 @@ public abstract class MTEPCBUpgradeBase<T extends MTEEnhancedMultiBlockBase<T>> 
             list.add(EnumChatFormatting.AQUA + StatCollector.translateToLocal("GT5U.waila.base.unlinked"));
         }
 
-        boolean isActive = tag.getBoolean("isActive");
-        if (isActive) {
-            int progresstime = tag.getInteger("mProgressTime");
-            int maxProgresstime = tag.getInteger("mMaxProgressTime");
-            list.add(
-                StatCollector.translateToLocalFormatted(
-                    "GT5U.waila.machine.in_progress",
-                    (double) progresstime / 20,
-                    (double) maxProgresstime / 20,
-                    (Math.round((double) progresstime / maxProgresstime * 1000) / 10.0)));
-        } else {
-            list.add(StatCollector.translateToLocalFormatted("GT5U.waila.machine.idle"));
-        }
-
-        list.add(
-            StatCollector.translateToLocalFormatted(
-                "GT5U.waila.facing",
-                getFacingNameLocalized(
-                    this.getBaseMetaTileEntity()
-                        .getFrontFacing()
-                        .ordinal())));
-
     }
 
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        boolean isActive = this.getBaseMetaTileEntity()
-            .isActive();
-        tag.setBoolean("isActive", isActive);
-
-        if (isActive) {
-            tag.setInteger("mProgressTime", mProgresstime);
-            tag.setInteger("mMaxProgressTime", mMaxProgresstime);
-        }
         if (!controllerCoords.isEmpty()) {
             tag.setTag("controllers", saveLinkDataToNBT());
         } else tag.removeTag("controllers");

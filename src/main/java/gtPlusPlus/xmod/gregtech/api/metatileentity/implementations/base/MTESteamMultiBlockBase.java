@@ -1,5 +1,6 @@
 package gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -16,7 +17,6 @@ import java.util.Optional;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -74,13 +74,6 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
 
     public static final Casings bronzeCasing = Casings.BronzePlatedBricks;
     public static final Casings steelCasing = Casings.SolidSteelMachineCasing;
-
-    protected static final String HIGH_PRESSURE_TOOLTIP_NOTICE = "High-Pressure Doubles " + EnumChatFormatting.GREEN
-        + "Speed"
-        + EnumChatFormatting.GRAY
-        + " and "
-        + EnumChatFormatting.AQUA
-        + "Steam Usage";
 
     public MTESteamMultiBlockBase(String aName) {
         super(aName);
@@ -261,7 +254,7 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
 
         if (aTileEntity instanceof MTEHatch mteHatch) {
             mteHatch.updateTexture(aBaseCasingIndex);
-            mteHatch.updateCraftingIcon(this.getMachineCraftingIcon());
+            mteHatch.updateCraftingIcon(this.getMachineCraftingIcon(), getBaseMetaTileEntity());
         }
 
         // Set recipe map for input hatches.
@@ -549,7 +542,7 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
             if (actualEnergyUsage > 0) {
                 currentTip.add(
                     StatCollector
-                        .translateToLocalFormatted("GTPP.waila.steam.use", formatNumber(actualEnergyUsage * 20)));
+                        .translateToLocalFormatted("GTPP.waila.steam.use", formatFluid(actualEnergyUsage * 20)));
             }
         }
         currentTip.add(

@@ -1,5 +1,7 @@
 package gregtech.common.tileentities.boilers;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Textures.BlockIcons.BOILER_LAVA_FRONT;
 import static gregtech.api.enums.Textures.BlockIcons.BOILER_LAVA_FRONT_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.BOILER_LAVA_FRONT_ACTIVE_GLOW;
@@ -13,14 +15,17 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DRAIN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE_OUT;
 import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
 
+import java.util.List;
+
 import net.minecraft.block.Block;
-import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
@@ -47,6 +52,8 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.WorldSpawnedEventBuilder.ParticleEventBuilder;
+import mcp.mobius.waila.api.IWailaConfigHandler;
+import mcp.mobius.waila.api.IWailaDataAccessor;
 
 public class MTEBoilerLava extends MTEBoiler {
 
@@ -62,12 +69,14 @@ public class MTEBoilerLava extends MTEBoiler {
             aID,
             aName,
             aNameRegional,
-            new String[] { "A Boiler running off Lava", "Produces " + PRODUCTION_PER_SECOND + "L of Steam per second",
-                "Causes " + GTMod.proxy.mPollutionHighPressureLavaBoilerPerSecond + " Pollution per second",
-                "Consumes " + ((double) CONSUMPTION_PER_HEATUP / ENERGY_PER_LAVA)
-                    + "L of Lava every "
-                    + COOLDOWN_INTERVAL
-                    + " ticks when fully heat up" });
+            new String[] { "A Boiler running off Lava",
+                "Produces %%%" + formatFluid(PRODUCTION_PER_SECOND) + "%%% of Steam per second",
+                "Causes %%%" + formatNumber(GTMod.proxy.mPollutionHighPressureLavaBoilerPerSecond)
+                    + "%%% Pollution per second",
+                "Consumes %%%" + formatFluid((double) CONSUMPTION_PER_HEATUP / ENERGY_PER_LAVA)
+                    + "%%% of Lava every %%%"
+                    + formatNumber(COOLDOWN_INTERVAL)
+                    + "%%% ticks when fully heat up" });
     }
 
     public MTEBoilerLava(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {
@@ -160,31 +169,34 @@ public class MTEBoilerLava extends MTEBoiler {
         return COOLDOWN_INTERVAL;
     }
 
-    /**
-     * Attempts to fill an {@link IFluidTank} from the {@link FluidStack} content of an {@link ItemStack}
-     *
-     * @param destinationIFluidTank The destination {@link IFluidTank} to fill
-     * @param SourceItemStack       The source {@link ItemStack} containing the Fluid
-     * @return The {@link ItemStack} of the Empty version of the source {@link ItemStack} or {@code null} if none
-     */
-    public static ItemStack fillIFluidTankFromItemStack(IFluidTank destinationIFluidTank, ItemStack SourceItemStack) {
-        if (destinationIFluidTank == null || SourceItemStack == null) return null;
+    protected void fillFluid(ItemStack equippedItemStack, FluidStack equippedFluidStack, IFluidTank tank,
+        EntityPlayer aPlayer) {
+        int freeSpace = tank.fill(equippedFluidStack, false);
+        ItemStack returnedContainer;
+        FluidStack drained;
 
-        final FluidStack containedFluidStack = GTUtility.getFluidForFilledItem(SourceItemStack, true);
-        if (containedFluidStack == null || containedFluidStack.amount == 0) return null;
-
-        final int fillableAmount = destinationIFluidTank.fill(containedFluidStack, false);
-        if (fillableAmount <= 0) return null;
-
-        final Item containerItem = SourceItemStack.getItem();
-        if (containerItem instanceof IFluidContainerItem equippedIFluidContainerItem) {
-            destinationIFluidTank.fill(equippedIFluidContainerItem.drain(SourceItemStack, fillableAmount, true), true);
-            return null;
-        } else {
-            final ItemStack emptyContainerItemStack = GTUtility.getContainerForFilledItem(SourceItemStack, false);
-            destinationIFluidTank.fill(containedFluidStack, true);
-            return emptyContainerItemStack;
+        if (freeSpace <= 0) {
+            return;
         }
+
+        // Check if IFluidContainerItem
+        if (equippedItemStack.getItem() instanceof IFluidContainerItem container) {
+            returnedContainer = equippedItemStack.copy();
+            returnedContainer.stackSize = 1;
+            drained = container.drain(returnedContainer, freeSpace, true);
+        } else {
+            // Else, treat as a bucket
+            drained = GTUtility.getFluidForFilledItem(equippedItemStack, false);
+            if (drained == null || drained.amount > freeSpace) return;
+            returnedContainer = GTUtility.getContainerForFilledItem(equippedItemStack, false);
+        }
+
+        // If container drain was successful, fill the boiler tank
+        if (drained != null && drained.amount > 0) {
+            tank.fill(drained, true);
+        }
+
+        replaceEquippedItemStack(equippedItemStack, returnedContainer, aPlayer);
     }
 
     @Override
@@ -193,38 +205,42 @@ public class MTEBoilerLava extends MTEBoiler {
 
         final ItemStack equippedItemStack = aPlayer.getCurrentEquippedItem();
         final FluidStack equippedContainerFluidStack = GTUtility.getFluidForFilledItem(equippedItemStack, true);
-        final ItemStack returnedItemStack;
-        final IFluidTank tank;
 
         if (GTModHandler.isWater(equippedContainerFluidStack)) {
-            tank = this;
+            fillFluid(equippedItemStack, equippedContainerFluidStack, this, aPlayer);
         } else if (GTModHandler.isLava(equippedContainerFluidStack)) {
-            tank = lavaTank;
+            fillFluid(equippedItemStack, equippedContainerFluidStack, lavaTank, aPlayer);
         } else {
             openGui(aPlayer);
-            return true;
-        }
-        returnedItemStack = fillIFluidTankFromItemStack(tank, equippedItemStack);
-        if (returnedItemStack != null && !aPlayer.capabilities.isCreativeMode) {
-            if (equippedItemStack.stackSize > 1) {
-                if (!aPlayer.inventory.addItemStackToInventory(returnedItemStack)) {
-                    aBaseMetaTileEntity.getWorld()
-                        .spawnEntityInWorld(
-                            new EntityItem(
-                                aBaseMetaTileEntity.getWorld(),
-                                (double) aBaseMetaTileEntity.getXCoord() + 0.5D,
-                                (double) aBaseMetaTileEntity.getYCoord() + 1.5D,
-                                (double) aBaseMetaTileEntity.getZCoord() + 0.5D,
-                                returnedItemStack));
-                } else if (aPlayer instanceof EntityPlayerMP) {
-                    ((EntityPlayerMP) aPlayer).sendContainerToPlayer(aPlayer.inventoryContainer);
-                }
-                aPlayer.inventory.decrStackSize(aPlayer.inventory.currentItem, 1);
-            } else {
-                aPlayer.inventory.setInventorySlotContents(aPlayer.inventory.currentItem, returnedItemStack);
-            }
         }
         return true;
+    }
+
+    protected static void replaceEquippedItemStack(ItemStack heldItemStack, ItemStack returnedContainer,
+        EntityPlayer aPlayer) {
+
+        if (!aPlayer.capabilities.isCreativeMode) {
+            heldItemStack.stackSize -= 1;
+            if (heldItemStack.stackSize <= 0) {
+                aPlayer.setCurrentItemOrArmor(0, returnedContainer);
+                aPlayer.inventoryContainer.detectAndSendChanges();
+            } else {
+                addItemToPlayerInventory(aPlayer, returnedContainer);
+            }
+        }
+    }
+
+    protected static void addItemToPlayerInventory(EntityPlayer player, ItemStack stack) {
+
+        if (stack == null) {
+            return;
+        }
+
+        if (!player.inventory.addItemStackToInventory(stack)) {
+            player.dropPlayerItemWithRandomChoice(stack, false);
+        }
+
+        player.inventoryContainer.detectAndSendChanges();
     }
 
     @Override
@@ -458,5 +474,26 @@ public class MTEBoilerLava extends MTEBoiler {
         public int fill(FluidStack resource, boolean doFill) {
             return GTModHandler.isLava(resource) ? super.fill(resource, doFill) : 0;
         }
+    }
+
+    @Override
+    public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
+        IWailaConfigHandler config) {
+        super.getWailaBody(itemStack, currenttip, accessor, config);
+        final NBTTagCompound tag = accessor.getNBTData();
+        boolean isProducingSteam = tag.getBoolean("isProducingSteam");
+        int power = tag.getInteger("power");
+        if (isProducingSteam) {
+            currenttip
+                .add(StatCollector.translateToLocalFormatted("GT5U.waila.boiler.steam_producing", formatFluid(power)));
+        }
+    }
+
+    @Override
+    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+        int z) {
+        super.getWailaNBTData(player, tile, tag, world, x, y, z);
+        tag.setBoolean("isProducingSteam", this.isProducingSteam());
+        tag.setInteger("power", this.getProductionPerSecond());
     }
 }

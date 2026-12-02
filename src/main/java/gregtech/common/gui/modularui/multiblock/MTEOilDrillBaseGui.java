@@ -1,5 +1,6 @@
 package gregtech.common.gui.modularui.multiblock;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 
@@ -62,26 +63,22 @@ public class MTEOilDrillBaseGui extends MTEDrillerBaseGui<MTEOilDrillBase> {
                         w -> baseMetaTileEntity.isActive() && workStateSync.getValue() == WorkState.AT_BOTTOM))
             .child(
                 IKey.dynamic(
-                    () -> EnumChatFormatting.GRAY
-                        + StatCollector.translateToLocalFormatted(
-                            "GT5U.gui.text.pump_rate.1",
-                            EnumChatFormatting.AQUA + formatNumber(flowPerTickSync.getValue()))
-                        + EnumChatFormatting.GRAY
-                        + StatCollector.translateToLocal("GT5U.gui.text.pump_rate.2"))
+                    () -> StatCollector
+                        .translateToLocalFormatted("GT5U.gui.text.pump_rate", formatFluid(flowPerTickSync.getValue())))
                     .asWidget()
+                    // Widget color instead of a GRAY prefix, so the lang's §r falls back to gray.
+                    .color(0xFFAAAAAA)
                     .fullWidth()
                     .marginBottom(2)
                     .setEnabledIf(
                         w -> baseMetaTileEntity.isActive() && workStateSync.getValue() == WorkState.AT_BOTTOM))
             .child(
                 IKey.dynamic(
-                    () -> EnumChatFormatting.GRAY
-                        + StatCollector.translateToLocalFormatted(
-                            "GT5U.gui.text.pump_recovery.1",
-                            EnumChatFormatting.AQUA + formatNumber(flowPerOpSync.getValue()))
-                        + EnumChatFormatting.GRAY
-                        + StatCollector.translateToLocal("GT5U.gui.text.pump_recovery.2"))
+                    () -> StatCollector.translateToLocalFormatted(
+                        "GT5U.gui.text.pump_recovery",
+                        formatFluid(flowPerOpSync.getValue())))
                     .asWidget()
+                    .color(0xFFAAAAAA)
                     .fullWidth()
                     .marginBottom(2)
                     .setEnabledIf(

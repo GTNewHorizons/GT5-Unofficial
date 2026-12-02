@@ -32,11 +32,13 @@ import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.IOutputBus;
 import gregtech.api.interfaces.IOutputBusTransaction;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.OCMethod;
 import gregtech.api.interfaces.metatileentity.IItemLockable;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTDataUtils;
 import gregtech.api.util.GTItemTransfer;
 import gregtech.api.util.GTSplit;
@@ -115,7 +117,7 @@ public class MTEHatchOutputBus extends MTEHatch implements IItemLockable, IDataC
 
     @Override
     public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
-        if (!acceptsItemLock() || !(aPlayer instanceof EntityPlayerMP)) {
+        if (!acceptsConfigCopy() || !(aPlayer instanceof EntityPlayerMP)) {
             openGui(aPlayer);
             return true;
         }
@@ -138,7 +140,7 @@ public class MTEHatchOutputBus extends MTEHatch implements IItemLockable, IDataC
 
     @Override
     public void onLeftclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
-        if (!acceptsItemLock() || !(aPlayer instanceof EntityPlayerMP)) {
+        if (!acceptsConfigCopy() || !(aPlayer instanceof EntityPlayerMP)) {
             return;
         }
         final ItemStack dataStick = aPlayer.inventory.getCurrentItem();
@@ -146,13 +148,17 @@ public class MTEHatchOutputBus extends MTEHatch implements IItemLockable, IDataC
             return;
         }
 
+        String customName = DataStickDisplay.getUserName(dataStick);
         dataStick.stackTagCompound = getCopiedData(aPlayer);
         setDataStickName(dataStick);
+        if (customName != null) {
+            dataStick.setStackDisplayName(customName);
+        }
         aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.machines.output_bus.saved"));
     }
 
     protected void setDataStickName(ItemStack dataStick) {
-        dataStick.setStackDisplayName("Output Bus Configuration");
+        DataStickDisplay.setName(dataStick, "output_bus");
     }
 
     @Override
@@ -309,8 +315,18 @@ public class MTEHatchOutputBus extends MTEHatch implements IItemLockable, IDataC
     }
 
     @Override
-    public boolean acceptsItemLock() {
+    public boolean acceptsConfigCopy() {
         return true;
+    }
+
+    @OCMethod
+    public ItemStack getFilter() {
+        return lockedItem == null ? null : lockedItem.copy();
+    }
+
+    @OCMethod
+    public void setFilter(@Nullable ItemStack aStack) {
+        setLockedItem(aStack);
     }
 
     @Override
@@ -343,17 +359,6 @@ public class MTEHatchOutputBus extends MTEHatch implements IItemLockable, IDataC
     @Override
     public OutputBusType getBusType() {
         return lockedItem == null ? OutputBusType.StandardUnfiltered : OutputBusType.StandardFiltered;
-    }
-
-    /**
-     * Gets the max stack size limit for a slot and a stack.
-     *
-     * @param slot  The slot, or -1 for a general 'lowest slot' query.
-     * @param stack The stack, or null for a general 'any standard stack' query (getMaxStackSize() == 64).
-     */
-    @Override
-    public int getStackSizeLimit(int slot, @Nullable ItemStack stack) {
-        return Math.min(getInventoryStackLimit(), stack == null ? 64 : stack.getMaxStackSize());
     }
 
     class StandardOutputBusTransaction implements IOutputBusTransaction {

@@ -91,6 +91,7 @@ import gregtech.api.net.cape.GTPacketSetCape;
 import gregtech.api.render.RenderOverlay;
 import gregtech.api.util.ColorsMetadataSection;
 import gregtech.api.util.ColorsMetadataSectionSerializer;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTClientPreference;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTMusicSystem;
@@ -128,6 +129,7 @@ import gregtech.common.render.GTRendererBlock;
 import gregtech.common.render.GTRendererCasing;
 import gregtech.common.render.LaserRenderer;
 import gregtech.common.render.MetaGeneratedToolRenderer;
+import gregtech.common.render.NEIFluidRenderer;
 import gregtech.common.render.NanoForgeRenderer;
 import gregtech.common.render.RenderInit;
 import gregtech.common.render.WormholeRenderer;
@@ -305,6 +307,7 @@ public class GTClient extends GTProxy {
             });
         RenderInit.register();
         Pollution.onPostInitClient();
+        NEIFluidRenderer.register();
 
         ModuleRegistrar.instance()
             .registerTooltipRenderer("waila.gt.progress", new TTRenderGTProgressBar());
@@ -460,6 +463,18 @@ public class GTClient extends GTProxy {
 
     @SubscribeEvent
     public void onItemTooltip(ItemTooltipEvent event) {
+        if (!event.toolTip.isEmpty() && ItemList.Tool_DataStick.isStackEqual(event.itemStack, false, true)) {
+            String customName = GTUtility.getStackCustomName(event.itemStack);
+            String translated = DataStickDisplay.getLocalizedLegacyName(event.itemStack, customName);
+            if (translated != null) {
+                String title = event.toolTip.get(0);
+                int start = title.indexOf(customName);
+                if (start >= 0) {
+                    event.toolTip
+                        .set(0, title.substring(0, start) + translated + title.substring(start + customName.length()));
+                }
+            }
+        }
         if (HazardProtection.providesFullHazmatProtection(event.itemStack)) {
             addHazmatTooltip(event, HazardProtectionTooltip.FULL_PROTECTION_TRANSLATION_KEY);
             return;
@@ -631,9 +646,7 @@ public class GTClient extends GTProxy {
             || GTUtility.isStackInList(stack, GregTechAPI.sSolderingToolList)
             || GTUtility.isStackInList(stack, GregTechAPI.sCrowbarList)
             || CoverRegistry.isCover(stack)
-            || (stack.getItem() instanceof ItemMachines
-                && GregTechAPI.METATILEENTITIES[stack.getItemDamage()] instanceof MetaPipeEntity
-                && player.isSneaking());
+            || (ItemMachines.getMetaTileEntity(stack) instanceof MetaPipeEntity && player.isSneaking());
     }
 
     public void processChunkPollutionPacket(ChunkCoordIntPair chunk, int pollution) {

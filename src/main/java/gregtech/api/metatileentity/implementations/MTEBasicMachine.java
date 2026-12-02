@@ -1,5 +1,6 @@
 package gregtech.api.metatileentity.implementations;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.V;
@@ -30,6 +31,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 
@@ -64,6 +66,7 @@ import com.gtnewhorizons.modularui.common.widget.FluidSlotWidget;
 import com.gtnewhorizons.modularui.common.widget.ProgressBar;
 import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 
+import appeng.api.crafting.IPatternTargetKey;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
@@ -103,6 +106,7 @@ import gregtech.client.GTSoundLoop;
 import gregtech.common.config.Client;
 import gregtech.common.gui.modularui.UIHelper;
 import gregtech.common.items.ItemIntegratedCircuit;
+import gregtech.crossmod.ae2.PatternTargetKey;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import mcp.mobius.waila.overlay.tooltiprenderers.TTRenderBar;
@@ -1044,6 +1048,26 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         return null;
     }
 
+    private static final Predicate<GTRecipe> PATTERN_RECIPE_FILTER = recipe -> recipe
+        .getMetadataOrDefault(COMPRESSION_TIER, 0) <= 0;
+
+    @Override
+    public IPatternTargetKey getTargetKey() {
+        final RecipeMap<?> map = getRecipeMap();
+        if (map == null) return null;
+        final List<ItemStack> items = new ArrayList<>(getNonConsumedInputDisplayItems());
+        for (int i = getInputSlot(); i < getInputSlot() + mInputSlotCount; i++) {
+            final ItemStack stack = getStackInSlot(i);
+            if (i != getCircuitSlot() && GTUtility.isAnyIntegratedCircuit(stack)) items.add(stack);
+        }
+        return PatternTargetKey.of(
+            map,
+            V[mTier],
+            Arrays.asList(appendSelectedCircuit(items.toArray(new ItemStack[0]))),
+            getSpecialSlot(),
+            PATTERN_RECIPE_FILTER);
+    }
+
     /**
      * Override this to check the Recipes yourself, super calls to this could be useful if you just want to add a
      * special case
@@ -1114,7 +1138,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
             getBaseMetaTileEntity().setOnFire();
             return DID_NOT_FIND_RECIPE;
         }
-        if (tRecipe.getMetadataOrDefault(COMPRESSION_TIER, 0) > 0) return FOUND_RECIPE_BUT_DID_NOT_MEET_REQUIREMENTS;
+        if (!PATTERN_RECIPE_FILTER.test(tRecipe)) return FOUND_RECIPE_BUT_DID_NOT_MEET_REQUIREMENTS;
         if (GTMod.proxy.mLowGravProcessing && (tRecipe.mSpecialValue == -100 || tRecipe.mSpecialValue == -300)
             && !isValidForLowGravity(tRecipe, getBaseMetaTileEntity().getWorld().provider.dimensionId))
             return FOUND_RECIPE_BUT_DID_NOT_MEET_REQUIREMENTS;
@@ -1250,6 +1274,15 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
             Comparator.<ItemStack, Boolean>comparing(stack -> !(stack.getItem() instanceof ItemIntegratedCircuit))
                 .thenComparingInt(ItemStack::getItemDamage));
 
+        if (isElectric() && !isSteampowered()) {
+            currenttip.add(
+                TTRenderBar.create(
+                    euText,
+                    ColorUtils.euBarTop.getColor(),
+                    ColorUtils.euBarBottom.getColor(),
+                    (double) eu / maxEu));
+        }
+
         if (tag.getBoolean("stutteringSingleBlock")) {
             currenttip.add(translateToLocal(getWailaStutteringLine(tag)));
         } else {
@@ -1262,17 +1295,8 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
                         tag.getInteger("progressSingleBlock")));
             }
 
-            if (!isSteampowered()) {
-                currenttip.add(
-                    TTRenderBar.create(
-                        euText,
-                        ColorUtils.euBarTop.getColor(),
-                        ColorUtils.euBarBottom.getColor(),
-                        (double) eu / maxEu));
-            }
-
             if (isActive) {
-                if (!isSteampowered()) {
+                if (isElectric() && !isSteampowered()) {
                     if (euT > 0) {
                         double exactAmps = GTUtility.getExactAmperageForTier(euT, (byte) getInputTier());
 
@@ -1295,7 +1319,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
                         currenttip.add(
                             translateToLocalFormatted(
                                 "GT5U.waila.machine.use_steam",
-                                formatNumber(Math.abs(euT) * 40L)));
+                                formatFluid(Math.abs(euT) * 40L)));
                     }
                 }
             }
@@ -1372,8 +1396,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         NBTTagCompound tag) {
         for (int i = 0; i < itemStacks.length; i++) {
             if (tag.hasKey(nameTag + i)) {
-                ItemStack inputStack = ItemStack.loadItemStackFromNBT(tag.getCompoundTag(nameTag + i));
-
+                ItemStack inputStack = GTUtility.loadItem(tag.getCompoundTag(nameTag + i));
                 if (inputStack == null) {
                     continue;
                 }
@@ -1387,12 +1410,11 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         }
     }
 
-    private void getWailaNBTTagWithItems(ItemStack[] itemStacks, String nameTag, NBTTagCompound tag) {
+    protected void getWailaNBTTagWithItems(ItemStack[] itemStacks, String nameTag, NBTTagCompound tag) {
         for (int i = 0; i < itemStacks.length; i++) {
             ItemStack itemStack = itemStacks[i];
             if (itemStack != null) {
-                NBTTagCompound itemTag = new NBTTagCompound();
-                itemStack.writeToNBT(itemTag);
+                NBTTagCompound itemTag = GTUtility.saveItem(itemStack);
                 tag.setTag(nameTag + i, itemTag);
             }
         }

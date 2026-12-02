@@ -3,6 +3,7 @@ package gtPlusPlus.core.item;
 import static gregtech.api.enums.Mods.GTPlusPlus;
 import static gregtech.api.enums.Mods.GregTech;
 import static gregtech.client.GTTooltipHandler.registerTieredTooltip;
+import static gtPlusPlus.core.item.base.BaseItemComponent.ComponentTypes.BOLT;
 import static gtPlusPlus.core.item.base.BaseItemComponent.ComponentTypes.FINEWIRE;
 import static gtPlusPlus.core.item.base.BaseItemComponent.ComponentTypes.FOIL;
 import static gtPlusPlus.core.item.base.BaseItemComponent.ComponentTypes.GEAR;
@@ -72,6 +73,7 @@ import gtPlusPlus.plugin.agrichem.item.algae.ItemAgrichemBase;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.common.helpers.VolumetricFlaskHelper;
 import gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedGregtechItems;
+import gtPlusPlus.xmod.gregtech.loaders.RecipeGenPlasma;
 import toxiceverglades.GTPPEverglades;
 
 public final class ModItems {
@@ -149,12 +151,11 @@ public final class ModItems {
         GregtechItemList.ExpandableHandPump.set(new ItemStack(toolHandPump, 1, 1004));
 
         // Volumetric Flasks
-        GregtechItemList.VOLUMETRIC_FLASK_8k
-            .set(VolumetricFlaskHelper.generateNewFlask("Volumetric_Flask_8k", "Large Volumetric Flask", 16000));
+        GregtechItemList.VOLUMETRIC_FLASK_8k.set(VolumetricFlaskHelper.generateNewFlask("Volumetric_Flask_8k", 16000));
         GregtechItemList.VOLUMETRIC_FLASK_32k
-            .set(VolumetricFlaskHelper.generateNewFlask("Volumetric_Flask_32k", "Gigantic Volumetric Flask", 256000));
-        GregtechItemList.KLEIN_BOTTLE.set(
-            VolumetricFlaskHelper.generateNewFlask("Volumetric_Flask_Infinite", "Klein Bottle", Integer.MAX_VALUE));
+            .set(VolumetricFlaskHelper.generateNewFlask("Volumetric_Flask_32k", 256000));
+        GregtechItemList.KLEIN_BOTTLE
+            .set(VolumetricFlaskHelper.generateNewFlask("Volumetric_Flask_Infinite", Integer.MAX_VALUE));
 
         Item boilerChassis = new ItemBoilerChassis();
         GregtechItemList.BoilerChassis_Tier0.set(new ItemStack(boilerChassis, 1, 0));
@@ -216,8 +217,8 @@ public final class ModItems {
         // metadata 16 no longer used
         GregtechItemList.AluminiumPellet.set(new ItemStack(agrichemItem, 1, 17))
             .registerOre("pelletAluminium");
-        // metadata 18-21 no longer used
-        GregtechItemList.Pellet_Mold.set(new ItemStack(agrichemItem, 1, 22));
+        // metadata 18-22 no longer used
+        // 22 deprecated during 2.10.0 development cycle (#8771)
         GregtechItemList.CleanAluminiumMix.set(new ItemStack(agrichemItem, 1, 23));
 
         GregtechItemList.Pinecone.set(new ItemStack(agrichemItem, 1, 24))
@@ -422,6 +423,9 @@ public final class ModItems {
         // Small Gear
         MaterialUtils.generateComponentAndAssignToAMaterial(SMALLGEAR, MaterialsElements.STANDALONE.HYPOGEN);
 
+        // Bolt
+        MaterialUtils.generateComponentAndAssignToAMaterial(BOLT, MaterialsElements.STANDALONE.RHUGNOR);
+
         // Special Sillyness
         new BaseItemPlate(MaterialsElements.getInstance().SODIUM);
 
@@ -437,11 +441,15 @@ public final class ModItems {
         MaterialGenerator.generate(MaterialsElements.getInstance().SELENIUM);
         MaterialGenerator.generate(MaterialsElements.getInstance().BROMINE);
         MaterialGenerator.generate(MaterialsElements.getInstance().KRYPTON);
-        MaterialGenerator.generate(MaterialsElements.getInstance().IODINE);
         MaterialGenerator.generate(MaterialsElements.getInstance().RHENIUM);
         MaterialGenerator.generate(MaterialsElements.getInstance().THALLIUM);
         MaterialGenerator.generate(MaterialsElements.getInstance().GERMANIUM);
         MaterialGenerator.generate(MaterialsElements.getInstance().TECHNETIUM);
+
+        // Special (Only Plasma)
+        Material materialIodine = MaterialsElements.getInstance().IODINE;
+        materialIodine.mPlasma = materialIodine.generatePlasma();
+        new RecipeGenPlasma(materialIodine);
 
         // RADIOACTIVE ELEMENTS
         MaterialGenerator.generateNuclearMaterial(MaterialsElements.getInstance().POLONIUM, false);
@@ -591,7 +599,6 @@ public final class ModItems {
         MaterialsElements.getInstance().THORIUM232.setWerkstoffID((short) 30);
         MaterialsElements.getInstance().RUTHENIUM.setWerkstoffID((short) 64);
         MaterialsElements.getInstance().HAFNIUM.setWerkstoffID((short) 11000);
-        MaterialsElements.getInstance().IODINE.setWerkstoffID((short) 11012);
 
         // Custom fluids
 
@@ -741,8 +748,8 @@ public final class ModItems {
                 "dustNeptunium238",
                 0xAFF04B,
                 50000,
-                new String[] { StringUtils.superscript("238Np"),
-                    "Result: Plutonium 238 (" + StringUtils.superscript("238Pu") + ")" },
+                StringUtils.superscript("238Np"),
+                StringUtils.superscript("238Pu"),
                 MaterialsElements.getInstance().PLUTONIUM238.getDust(1),
                 5,
                 GTRecipeConstants.DecayType.BetaMinus));
@@ -752,8 +759,8 @@ public final class ModItems {
                 "dustNeptunium239",
                 0x71F045,
                 25000,
-                new String[] { StringUtils.superscript("238Np"),
-                    "Result: Plutonium 239 (" + StringUtils.superscript("239Pu") + ")" },
+                StringUtils.superscript("239Np"),
+                StringUtils.superscript("239Pu"),
                 Materials.Plutonium.getDust(1),
                 5,
                 GTRecipeConstants.DecayType.BetaMinus));
@@ -770,8 +777,8 @@ public final class ModItems {
                 "dustRadium226",
                 MaterialsElements.getInstance().RADIUM.getRgbAsHex(),
                 90000,
-                new String[] { StringUtils.superscript("226Ra"),
-                    "Result: Radon (" + StringUtils.superscript("222Rn") + ")" },
+                StringUtils.superscript("226Ra"),
+                StringUtils.superscript("222Rn"),
                 GregtechItemList.DecayedRadium226Dust.get(1),
                 5,
                 GTRecipeConstants.DecayType.Alpha));
@@ -781,8 +788,8 @@ public final class ModItems {
                 "dustProtactinium233",
                 MaterialsElements.getInstance().PROTACTINIUM.getRgbAsHex(),
                 32000,
-                new String[] { StringUtils.superscript("233Pa"),
-                    "Result: Uranium 233 (" + StringUtils.superscript("233U") + ")" },
+                StringUtils.superscript("233Pa"),
+                StringUtils.superscript("233U"),
                 MaterialsElements.getInstance().URANIUM233.getDust(1),
                 6,
                 GTRecipeConstants.DecayType.BetaMinus));
