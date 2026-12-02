@@ -53,15 +53,14 @@ public interface ITextureBuilder {
     }
 
     /**
-     * Texture drops its RGBA tint on any draw where the icon comes from a resource pack override location, which
-     * carries its own colors. Evaluated per draw, so the built {@link ITexture} may be cached across resource
-     * reloads. See {@link IIconContainer#hasOverrideIcon}.
+     * Texture drops its RGBA tint on any draw where the icon carries its own colors. Evaluated per draw, so the built
+     * {@link ITexture} may be cached across resource reloads. See {@link IIconContainer#drawsUncolored}.
      *
      * @return {@link ITextureBuilder} for chaining
      *
      * @implSpec Must be overridden to actually do something
      */
-    default ITextureBuilder untintOverrideIcon() {
+    default ITextureBuilder untintUncoloredIcon() {
         return this;
     }
 

@@ -16,7 +16,7 @@ public class GaiaSpiritRenderer extends GeneratedMaterialRenderer {
 
     @Override
     protected void renderRegularItem(ItemRenderType type, ItemStack aStack, IIcon icon, boolean shouldModulateColor) {
-        if (hasOverrideIcon(aStack)) {
+        if (drawsUncolored(aStack)) {
             super.renderRegularItem(type, aStack, icon, shouldModulateColor);
             return;
         }

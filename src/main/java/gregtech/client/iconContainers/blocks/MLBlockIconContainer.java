@@ -81,10 +81,10 @@ public final class MLBlockIconContainer extends AbstractBlockIconContainer {
     }
 
     @Override
-    public boolean hasOverrideIcon() {
+    public boolean drawsUncolored() {
         resolve();
-        if (shape != null) return shape.hasOverrideIcon(material);
-        return iconSet != null && iconSet.hasOverrideIcon(material);
+        if (shape != null) return shape.drawsUncolored(material);
+        return iconSet != null && iconSet.drawsUncolored(material);
     }
 
     private void resolve() {

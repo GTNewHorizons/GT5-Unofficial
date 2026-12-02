@@ -103,8 +103,8 @@ public class GeneratedMaterialRenderer implements IItemRenderer {
 
     /**
      * Draws every icon layer of {@code container} above layer 0 through {@link #renderItemOverlay}, tinted with the
-     * layer's color, or with the stack's color for a color-modulated layer. Override icons draw untinted. Binds the
-     * item atlas ahead of them.
+     * layer's color, or with the stack's color for a color-modulated layer. Icons that carry their own colors draw
+     * untinted. Binds the item atlas ahead of them.
      */
     protected void renderUpperLayers(ItemRenderType type, ItemStack aStack, IGT_ItemWithMaterialRenderer aItem,
         IIconContainer container) {
@@ -114,7 +114,7 @@ public class GeneratedMaterialRenderer implements IItemRenderer {
         for (int layer = 1; layer < passes; layer++) {
             IIcon icon = container.getLayerIcon(layer);
             if (icon == null || icon == INVISIBLE_ICON) continue;
-            short[] color = container.hasOverrideIcon() ? UNCOLORED_RGBA
+            short[] color = container.drawsUncolored() ? UNCOLORED_RGBA
                 : container.isUsingColorModulation(layer) ? aItem.getRGBa(aStack) : container.getIconColor(layer);
             GL11.glColor3f(color[0] / 255.0F, color[1] / 255.0F, color[2] / 255.0F);
             renderItemOverlay(type, icon);
@@ -139,12 +139,12 @@ public class GeneratedMaterialRenderer implements IItemRenderer {
     }
 
     /**
-     * @return Whether {@code stack} renders from a resource pack override icon, which carries its own colors. See
-     *         {@link IGT_ItemWithMaterialRenderer#hasOverrideIcon}.
+     * @return Whether {@code stack}'s icon carries its own colors. See
+     *         {@link IGT_ItemWithMaterialRenderer#drawsUncolored}.
      */
-    protected static boolean hasOverrideIcon(ItemStack stack) {
+    protected static boolean drawsUncolored(ItemStack stack) {
         IGT_ItemWithMaterialRenderer item = IGT_ItemWithMaterialRenderer.resolve(stack);
-        return item != null && item.hasOverrideIcon(stack);
+        return item != null && item.drawsUncolored(stack);
     }
 
     /**

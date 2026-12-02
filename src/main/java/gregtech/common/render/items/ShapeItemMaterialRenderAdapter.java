@@ -76,9 +76,9 @@ public final class ShapeItemMaterialRenderAdapter implements IGT_ItemWithMateria
     }
 
     @Override
-    public boolean hasOverrideIcon(ItemStack stack) {
+    public boolean drawsUncolored(ItemStack stack) {
         Material material = materialForDamage(stack.getItemDamage());
-        return material != null && item.hasOverrideIcon(material);
+        return material != null && item.drawsUncolored(material);
     }
 
     @Override
@@ -140,8 +140,8 @@ public final class ShapeItemMaterialRenderAdapter implements IGT_ItemWithMateria
         }
 
         @Override
-        public boolean hasOverrideIcon() {
-            return item.hasOverrideIcon(material);
+        public boolean drawsUncolored() {
+            return item.drawsUncolored(material);
         }
 
         @Override
