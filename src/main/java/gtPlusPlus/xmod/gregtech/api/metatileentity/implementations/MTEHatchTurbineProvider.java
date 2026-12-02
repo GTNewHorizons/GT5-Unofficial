@@ -23,7 +23,6 @@ import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.hatch.MTETurbineHousingGui;
-import gregtech.common.tileentities.machines.multi.MTELargeTurbineLegacy;
 import gregtech.common.tileentities.machines.multi.turbines.MTELargeTurbineBase;
 import gtPlusPlus.core.lib.GTPPCore;
 
@@ -74,9 +73,7 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
                 if (aMetaTileEntity == null) {
                     continue;
                 }
-                if (aMetaTileEntity instanceof MTEMultiBlockBase aTurb
-                    && (aMetaTileEntity instanceof MTELargeTurbineLegacy
-                        || aMetaTileEntity instanceof MTELargeTurbineBase)) {
+                if (aMetaTileEntity instanceof MTELargeTurbineBase aTurb) {
                     for (MTEHatchInputBus ee : aTurb.mInputBusses) {
                         if (ee.equals(this)) {
                             mParent = aTurb;
@@ -162,7 +159,9 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
         if (aPlayer != null) {
             if (GTMod.proxy.CTRL_KEYBIND.isKeyDown(aPlayer)) {
                 mDescending = !mDescending;
-                GTUtility.sendChatToPlayer(aPlayer, "Direction: " + (mDescending ? "DOWN" : "UP"));
+                GTUtility.sendChatTrans(
+                    aPlayer,
+                    mDescending ? "GT5U.chat.turbine.direction.down" : "GT5U.chat.turbine.direction.up");
             } else {
                 int aAmount = 0;
                 if (aPlayer.isSneaking()) {
@@ -181,7 +180,7 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
                         mRefreshTime = 0;
                     }
                 }
-                GTUtility.sendChatToPlayer(aPlayer, "Set check time to be every " + mRefreshTime + " ticks.");
+                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.check_interval.set", mRefreshTime);
             }
         }
     }
@@ -194,7 +193,7 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
                 if (isItemStackScrewdriver(aPlayer.getHeldItem())) {
                     aDidScrewdriver = true;
                     mRefreshTime = 1200;
-                    GTUtility.sendChatToPlayer(aPlayer, "Reset check time to " + mRefreshTime + " ticks.");
+                    GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.check_interval.reset", mRefreshTime);
                 }
             }
         }
