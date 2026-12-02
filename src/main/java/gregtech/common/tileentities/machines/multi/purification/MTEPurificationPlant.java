@@ -26,7 +26,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -55,6 +55,7 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -138,7 +139,10 @@ public class MTEPurificationPlant extends MTEExtendedPowerMultiBlockBase<MTEPuri
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
-        if (mMachine) return -1;
+        if (mMachine) {
+            needsWaterFill = true;
+            return -1;
+        }
         return survivialBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 3, 6, 0, elementBudget, env, false, true);
     }
 
@@ -152,7 +156,7 @@ public class MTEPurificationPlant extends MTEExtendedPowerMultiBlockBase<MTEPuri
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.purification_plant"))
             .addMarkdown(
-                new ResourceLocation("gregtech", "purification-plant"),
+                new ResourceLocation("gregtech", "purification/purification-plant"),
                 ImmutableMap.of(
                     "distance",
                     MAX_UNIT_DISTANCE,
@@ -409,11 +413,9 @@ public class MTEPurificationPlant extends MTEExtendedPowerMultiBlockBase<MTEPuri
         tag.setInteger("y", aBaseMetaTileEntity.getYCoord());
         tag.setInteger("z", aBaseMetaTileEntity.getZCoord());
 
-        dataStick.stackTagCompound = tag;
-        dataStick.setStackDisplayName(
-            "Purification Plant Link Data Stick (" + aBaseMetaTileEntity
-                .getXCoord() + ", " + aBaseMetaTileEntity.getYCoord() + ", " + aBaseMetaTileEntity.getZCoord() + ")");
-        aPlayer.addChatMessage(new ChatComponentText("Saved Link Data to Data Stick"));
+        DataStickDisplay
+            .write(dataStick, tag, "purification_link", tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
+        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.saved"));
     }
 
     @Override

@@ -3524,7 +3524,6 @@ item.CarbonMonoxide.name=Carbon Monoxide Cell
 item.itemCellCarbonMonoxide.name=Carbon Monoxide Cell
 item.acetone.name=Acetone Cell
 item.saltwater.name=Salt Water Cell
-item.BasicAgrichemItem.22.name=Extruder Shape (Pellet)
 item.BasicAgrichemItem.23.name=Clean Aluminium Mix
 
 # Added 12/12/19
@@ -3938,9 +3937,9 @@ gtpp.infodata.energy_buffer.eu_capacity=%s EU capacity
 gtpp.infodata.tiered_chest.name=Super Storage Chest
 gtpp.tiered_tank.desc.capacity=Stores %s of fluid
 gtpp.tiered_tank.desc.portable=A portable tank.
-gtpp.tiered_tank.desc.fluid=Fluid: %s %s L
+gtpp.tiered_tank.desc.fluid=Fluid: %s %s
 gtpp.tiered_tank.tooltip.contains=Contains Fluid: §e%s§7
-gtpp.tiered_tank.tooltip.amount=Fluid Amount: §a%s§7 L
+gtpp.tiered_tank.tooltip.amount=Fluid Amount: §a%s§7
 gtpp.infodata.tiered_tank.name=%s Tank
 gtpp.tiered_tank.infodata.amount=%s L
 gtpp.tiered_tank.infodata.capacity=%s L
@@ -4239,13 +4238,11 @@ gt.blockmachines.advancedgenerator.geothermalfuel.desc=Requires Pahoehoe Lava or
 gt.blockmachines.advancedgenerator.rocketfuel.desc=Requires GT++ Rocket Fuels\nFuel Efficiency: %1$s%%\nCauses between %2$s and %3$s Pollution per second
 gt.blockmachines.hatch.extrusion.machine=Extrusion Machine
 gt.blockmachines.hatch.extrusion.desc=Input Bus with Mold for %1$s\nCapacity: %2$s Slots
-gt.blockmachines.hatch.custom_fluid.desc=Fluid Input for Multiblocks\nCapacity: %1$sL\nAccepted Fluid: %2$s
-gt.blockmachines.hatch.custom_fluid.steam.desc=Fluid Input for Steam Multiblocks\nCapacity: %1$sL\nAccepted Fluid: %2$s
+gt.blockmachines.hatch.custom_fluid.desc=Fluid Input for Multiblocks\nCapacity: %1$s\nAccepted Fluid: %2$s
+gt.blockmachines.hatch.custom_fluid.steam.desc=Fluid Input for Steam Multiblocks\nCapacity: %1$s\nAccepted Fluid: %2$s
 gt.blockmachines.hatch.custom_fluid.empty=Empty
 
 # GT++ items
-MU-metaitem.01.32040.name=Extruder Shape (Shaft)
-MU-metaitem.01.32040.tooltip=Extruder Shape for making Windmill Shafts
 MU-metaitem.01.rtg_pellet_pu238.name=%sPu Pellet
 MU-metaitem.01.rtg_pellet_sr90.name=%sSr Pellet
 MU-metaitem.01.rtg_pellet_po210.name=%sPo Pellet
