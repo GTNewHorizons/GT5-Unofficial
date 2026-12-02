@@ -56,6 +56,7 @@ public class MTEDataBank extends TTMultiblockBase implements ISurvivalConstructa
 
     private final ArrayList<IALRecipeInputHatch> recipeInputHatches = new ArrayList<>();
     private final ArrayList<IALRecipeOutputHatch> recipeOutputHatches = new ArrayList<>();
+    private ALRecipeDataPacket lastPacket = ALRecipeDataPacket.EMPTY_PACKET;
     private boolean slave = false;
     private boolean dirty = false;
 
@@ -187,6 +188,11 @@ public class MTEDataBank extends TTMultiblockBase implements ISurvivalConstructa
     }
 
     private void updateDataOutputs(ALRecipeDataPacket dataPacket) {
+        if (lastPacket.equals(dataPacket)) {
+            dirty = false;
+            return;
+        }
+        lastPacket = dataPacket;
         for (IALRecipeOutputHatch roh : recipeOutputHatches) {
             if (!roh.isValid()) continue;
 
