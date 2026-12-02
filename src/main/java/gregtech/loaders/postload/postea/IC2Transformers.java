@@ -61,7 +61,6 @@ final class IC2Transformers {
         replaceItem("IC2:itemCellEmpty", 1, MaterialParts.cell(Materials.Water, 1));
         replaceItem("IC2:itemCellEmpty", 2, MaterialParts.cell(Materials.Lava, 1));
         replaceItem("IC2:itemCellEmpty", 3, MaterialParts.cell(Materials.UUMatter, 1));
-        replaceItem("IC2:itemCellEmpty", 4, MaterialParts.cell(Materials.ConstructionFoam, 1));
         replaceItem("IC2:itemCellEmpty", 5, MaterialParts.cell(Materials.Air, 1));
         replaceItem("IC2:itemCellEmpty", 6, MaterialParts.cell(Materials.Biomass, 1));
         replaceItem("IC2:itemCellEmpty", 7, MaterialParts.cell(Materials.Biogas, 1));
@@ -102,6 +101,7 @@ final class IC2Transformers {
         renameFluid("ic2biogas", "fluidgas.biogas");
         renameFluid("ic2hotwater", "fluidliquid.distilledwater");
         renameFluid("ic2uumatter", "fluidliquid.uumatter");
+        renameFluid("ic2biomass", "biomass");
     }
     // spotless: on
 
