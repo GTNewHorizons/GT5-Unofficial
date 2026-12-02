@@ -413,6 +413,14 @@ public class Cover implements IGuiHolder<CoverGuiData> {
         return false;
     }
 
+    public boolean letsItemIn(ItemStack stack) {
+        return true;
+    }
+
+    public boolean letsItemOut(ItemStack stack) {
+        return true;
+    }
+
     /**
      * if this Cover should let Pipe Connections look connected even if it is not the case.
      */

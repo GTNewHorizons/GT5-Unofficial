@@ -1701,8 +1701,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
      */
     @Override
     public boolean canInsertItem(int slotIndex, ItemStack stack, int ordinalSide) {
+        final Cover cover = getCoverAtSide(ForgeDirection.getOrientation(ordinalSide));
         return canAccessData() && (mRunningThroughTick || !mInputDisabled)
-            && getCoverAtSide(ForgeDirection.getOrientation(ordinalSide)).letsItemsIn(slotIndex)
+            && cover.letsItemsIn(slotIndex)
+            && cover.letsItemIn(stack)
             && mMetaTileEntity.canInsertItem(slotIndex, stack, ordinalSide);
     }
 
@@ -1712,8 +1714,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     @Override
     public boolean canExtractItem(int slotIndex, ItemStack stack, int ordinalSide) {
         final ForgeDirection side = ForgeDirection.getOrientation(ordinalSide);
+        final Cover cover = getCoverAtSide(side);
         return canAccessData() && (mRunningThroughTick || !mOutputDisabled)
-            && getCoverAtSide(side).letsItemsOut(slotIndex)
+            && cover.letsItemsOut(slotIndex)
+            && cover.letsItemOut(stack)
             && mMetaTileEntity.canExtractItem(slotIndex, stack, ordinalSide);
     }
 
