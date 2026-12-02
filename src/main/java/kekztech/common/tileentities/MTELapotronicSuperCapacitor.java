@@ -79,7 +79,6 @@ import gregtech.common.gui.modularui.multiblock.MTELapotronicSuperCapacitorGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.misc.WirelessNetworkManager;
-import gregtech.common.misc.spaceprojects.SpaceProjectManager;
 import gregtech.common.tileentities.machines.multi.drone.MTEHatchDroneDownLink;
 import kekztech.common.Blocks;
 import kekztech.common.itemBlocks.ItemBlockLapotronicEnergyUnit;
@@ -484,8 +483,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
 
         if (!tileEntity.isServerSide()) return;
 
-        global_energy_user_uuid = tileEntity.getOwnerUuid();
-        SpaceProjectManager.checkOrCreateTeam(global_energy_user_uuid);
+        global_energy_user_uuid = WirelessNetworkManager.processInitialSettings(tileEntity);
     }
 
     @Override
@@ -1110,14 +1108,14 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         ItemStack aTool) {
         if (canUseWireless()) {
             wireless_mode = !wireless_mode;
-            GTUtility.sendChatToPlayer(aPlayer, "Wireless network mode " + (wireless_mode ? "enabled." : "disabled."));
-        } else {
-            GTUtility.sendChatToPlayer(
+            GTUtility.sendChatTrans(
                 aPlayer,
-                "Wireless mode cannot be enabled without at least 1 " + GTValues.TIER_COLORS[9]
-                    + GTValues.VN[9]
-                    + EnumChatFormatting.RESET
-                    + "+ capacitor.");
+                wireless_mode ? "GT5U.chat.wireless_mode.enabled" : "GT5U.chat.wireless_mode.disabled");
+        } else {
+            GTUtility.sendChatTrans(
+                aPlayer,
+                "GT5U.chat.supercapacitor.wireless_requirement",
+                GTValues.TIER_COLORS[9] + GTValues.VN[9] + EnumChatFormatting.RESET);
             wireless_mode = false;
         }
     }
