@@ -186,6 +186,7 @@ import gregtech.common.tileentities.machines.multi.MTEIndustrialRockBreaker;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialSifter;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialThermalCentrifuge;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialWireMill;
+import gregtech.common.tileentities.machines.multi.MTEIntakePlant;
 import gregtech.common.tileentities.machines.multi.MTEIntegratedOreFactory;
 import gregtech.common.tileentities.machines.multi.MTELargeBoilerBronze;
 import gregtech.common.tileentities.machines.multi.MTELargeBoilerSteel;
@@ -954,6 +955,11 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 QuadcellPlasmaCollider.ID,
                 "multimachine.quadcell_plasma_collider",
                 "Quad-Cell Plasma Collider").getStackForm(1));
+
+
+        ItemList.IntakePlant.set(
+            new MTEIntakePlant(IntakePlant.ID, "multimachine.intake_plant", "Air Intake Plant")
+                .getStackForm(1));
     }
 
     private static void registerSteamMachines() {

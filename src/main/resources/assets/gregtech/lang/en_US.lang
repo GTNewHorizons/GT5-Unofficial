@@ -2450,6 +2450,7 @@ gt.mbtt.machine_type.quantum_force_transformer=Quantum Force Transformer, QFT
 gt.mbtt.machine_type.steam_turbine=Steam Turbine, %s
 gt.mbtt.machine_type.gas_turbine=Gas Turbine, %s
 gt.mbtt.machine_type.plasma_turbine=Plasma Turbine, %s
+gt.mbtt.machine_type.intake_plant=Air Intake Plant
 
 # BartWorks multiblock structure text
 GT5U.tooltip.manual_trafo.winding_layers=1 Layer for each tier transformed

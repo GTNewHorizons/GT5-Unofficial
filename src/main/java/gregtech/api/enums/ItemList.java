@@ -3343,6 +3343,7 @@ public enum ItemList implements IItemContainer {
     // Reserved for Ice creams, don't you dare (to 700)
     Ice_Cream_Trophy,
     QuadcellPlasmaCollider,
+    IntakePlant,
     // semicolon after the comment to reduce merge conflicts
     ;
 
