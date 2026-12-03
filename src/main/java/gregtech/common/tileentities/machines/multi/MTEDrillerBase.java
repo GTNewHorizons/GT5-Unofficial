@@ -31,6 +31,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -46,10 +47,13 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IChunkLoader;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -59,7 +63,6 @@ import gregtech.api.objects.GTChunkManager;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
-import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTModHandler;
@@ -71,7 +74,7 @@ import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrillerBase>
-    implements IChunkLoader, ISurvivalConstructable {
+    implements IChunkLoader, ISurvivalConstructable, ICasingTextureProvider {
 
     private static final ItemStack MINING_PIPE = GTModHandler.getIC2Item("miningPipe", 0);
     private static final ItemStack MINING_PIPE_TIP = GTModHandler.getIC2Item("miningPipeTip", 0);
@@ -192,29 +195,22 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
     }
 
     @Override
-    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection,
-        ForgeDirection facingDirection, int colorIndex, boolean active, boolean redstoneLevel) {
-        if (sideDirection == facingDirection) {
-            if (active) return new ITexture[] { getCasingTextureForId(casingTextureIndex), TextureFactory.builder()
-                .addIcon(OVERLAY_FRONT_ORE_DRILL_ACTIVE)
-                .extFacing()
-                .build(),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_ORE_DRILL_ACTIVE_GLOW)
-                    .extFacing()
-                    .glow()
-                    .build() };
-            return new ITexture[] { getCasingTextureForId(casingTextureIndex), TextureFactory.builder()
-                .addIcon(OVERLAY_FRONT_ORE_DRILL)
-                .extFacing()
-                .build(),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_ORE_DRILL_GLOW)
-                    .extFacing()
-                    .glow()
-                    .build() };
-        }
-        return new ITexture[] { getCasingTextureForId(casingTextureIndex) };
+    public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
+        int colorIndex, boolean aActive, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            aFacing,
+            aActive,
+            OVERLAY_FRONT_ORE_DRILL,
+            OVERLAY_FRONT_ORE_DRILL_GLOW,
+            OVERLAY_FRONT_ORE_DRILL_ACTIVE,
+            OVERLAY_FRONT_ORE_DRILL_ACTIVE_GLOW);
+    }
+
+    @Override
+    public ITexture getCasingTexture() {
+        return getCasingTextureForId(casingTextureIndex);
     }
 
     @Override
@@ -583,30 +579,30 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
         runtimeFailure = newFailureReason;
     }
 
-    /**
-     * Gets a reason for why the drill turned off, for use in UIs and such.
-     *
-     * @return A reason, or empty if the machine is active or there is no message set yet.
-     */
+    /** Returns why the drill is off as an {@link IGregTechDeviceInformation#encode} argument, or empty if active. */
     @NotNull
-    protected Optional<String> getFailureReason() {
+    protected Optional<String> getEncodedFailureReason() {
         if (getBaseMetaTileEntity().isActive()) {
             return Optional.empty();
         }
 
         if (!shutdownReason.isEmpty()) {
-            return Optional.of(shutdownReason);
+            return Optional.of(IGregTechDeviceInformation.translatable(shutdownReason));
         }
 
+        // Other result types have no single lang key, so they stay in the server language.
         return Optional.ofNullable(lastRuntimeFailure)
-            .map(CheckRecipeResult::getDisplayString);
+            .map(
+                failure -> failure instanceof SimpleCheckRecipeResult simple
+                    ? IGregTechDeviceInformation.translatable(simple.getTranslationKey())
+                    : failure.getDisplayString());
     }
 
     /**
      * Sets a line in the UI to explain why the drill shut down. E.g.: operation finished. Should be used when the
      * machine has been turned off due to an operating issue or completion.
      *
-     * @param newReason The reason for the machine shutdown
+     * @param newReason Translation key of the reason for the machine shutdown, localized when it is displayed
      */
     public void setShutdownReason(@NotNull String newReason) {
         shutdownReason = newReason;
@@ -792,7 +788,13 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
 
     protected enum DataHatchElement implements IHatchElement<MTEDrillerBase> {
 
-        DataAccess;
+        DataAccess("GT5U.MBTT.DataAccessHatch");
+
+        private final String name;
+
+        DataHatchElement(String name) {
+            this.name = name;
+        }
 
         @Override
         public List<? extends Class<? extends IMetaTileEntity>> mteClasses() {
@@ -807,6 +809,16 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
         @Override
         public long count(MTEDrillerBase t) {
             return t.mDataAccessHatches.size();
+        }
+
+        @Override
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
         }
     }
 

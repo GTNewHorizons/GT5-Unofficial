@@ -1,5 +1,6 @@
 package gregtech.api.metatileentity.implementations;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.ALL_VALID_SIDES;
 import static gregtech.api.enums.Mods.TinkerConstruct;
@@ -17,6 +18,7 @@ import static net.minecraftforge.common.util.ForgeDirection.UP;
 import static net.minecraftforge.common.util.ForgeDirection.WEST;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -29,7 +31,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -38,6 +44,8 @@ import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
 
 import org.apache.commons.lang3.tuple.MutableTriple;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
 
 import cpw.mods.fml.common.Optional;
 import gregtech.GTMod;
@@ -305,6 +313,11 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
     }
 
     @Override
+    public boolean needsClientTick() {
+        return false;
+    }
+
+    @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
         if (aBaseMetaTileEntity.isServerSide() && aTick % 5 == 0) {
@@ -518,46 +531,51 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         newPipe.setBaseMetaTileEntity(aBaseMetaTileEntity);
 
         // Construct a change message if needed
-        StringBuilder message = new StringBuilder();
+        IChatComponent message = new ChatComponentText("");
+        boolean hasContent = false;
 
         // Compare capacity changes
         if (oldCapacity != newPipe.mCapacity) {
-            message.append(oldCapacity * 20)
-                .append("L/seconds → ");
-            message.append(newPipe.mCapacity > oldCapacity ? EnumChatFormatting.GREEN : EnumChatFormatting.RED)
-                .append(newPipe.mCapacity * 20)
-                .append("L/secs")
-                .append(EnumChatFormatting.RESET);
+            EnumChatFormatting capacityColor = newPipe.mCapacity > oldCapacity ? EnumChatFormatting.GREEN
+                : EnumChatFormatting.RED;
+            message.appendSibling(
+                new ChatComponentTranslation("gt.unit.fluid_per_second", new ChatComponentFluid(oldCapacity * 20)));
+            message.appendText(" → ");
+            message.appendSibling(
+                new ChatComponentTranslation(
+                    "gt.unit.fluid_per_second",
+                    new ChatComponentFluid(newPipe.mCapacity * 20L))
+                        .setChatStyle(new ChatStyle().setColor(capacityColor)));
+            hasContent = true;
         }
 
         // Compare heat resistance
         if (oldHeatResistance != newPipe.mHeatResistance) {
-            if (message.length() > 0) message.append(" | ");
-            message.append(oldHeatResistance)
-                .append("K → ");
-            message
-                .append(newPipe.mHeatResistance > oldHeatResistance ? EnumChatFormatting.GREEN : EnumChatFormatting.RED)
-                .append(newPipe.mHeatResistance)
-                .append("K")
-                .append(EnumChatFormatting.RESET);
+            if (hasContent) message.appendText(" | ");
+            EnumChatFormatting heatColor = newPipe.mHeatResistance > oldHeatResistance ? EnumChatFormatting.GREEN
+                : EnumChatFormatting.RED;
+            message.appendText(formatNumber(oldHeatResistance) + "K → ");
+            message.appendSibling(
+                new ChatComponentText(formatNumber(newPipe.mHeatResistance) + "K")
+                    .setChatStyle(new ChatStyle().setColor(heatColor)));
+            hasContent = true;
         }
 
         // Compare gas handling
         if (oldGasProof != newPipe.mGasProof) {
-            if (message.length() > 0) message.append(" | ");
-            if (newPipe.mGasProof) {
-                message.append(EnumChatFormatting.GREEN)
-                    .append("Now Gas-Proof");
-            } else {
-                message.append(EnumChatFormatting.RED)
-                    .append("No Longer Gas-Proof");
-            }
-            message.append(EnumChatFormatting.RESET);
+            if (hasContent) message.appendText(" | ");
+            EnumChatFormatting gasProofColor = newPipe.mGasProof ? EnumChatFormatting.GREEN : EnumChatFormatting.RED;
+            message.appendSibling(
+                new ChatComponentTranslation(
+                    newPipe.mGasProof ? "GT5U.item.pipe.swap.now_gas_proof" : "GT5U.item.pipe.swap.no_longer_gas_proof")
+                        .setChatStyle(new ChatStyle().setColor(gasProofColor)));
+            hasContent = true;
         }
 
-        // Send a chat message if anything changed
-        if (message.length() > 0) {
-            GTUtility.sendChatTrans(aPlayer, "GT5U.item.pipe.swap.s", message.toString());
+        // Send a chat message if anything changed. Only send server-side, since this method also runs
+        // client-side for responsive placement and would otherwise send the message twice.
+        if (hasContent && aBaseMetaTileEntity.isServerSide()) {
+            GTUtility.sendChatTrans(aPlayer, "GT5U.item.pipe.swap.s", message);
         }
 
         // Force updates to sync changes
@@ -661,6 +679,8 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
                             if (!mFluids[i].isFluidEqual(nextPipe.mFluids[i])) {
                                 return wasActionPerformed;
                             }
+                        } else if (mFluids[i] == null || nextPipe.mFluids[i] == null) {
+                            // one pipe is empty, so it doesn't matter if the other has fluid.
                         } else if (mFluids[i] != nextPipe.mFluids[i]) {
                             return wasActionPerformed;
                         }
@@ -919,19 +939,31 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
     @Override
     public String[] getDescription() {
         List<String> descriptions = new ArrayList<>();
+
+        // Basic pipe stats
         descriptions.add(
             StatCollector
-                .translateToLocalFormatted("gt.blockmachines.fluidpipe.capacity.desc", formatNumber(mCapacity * 20L)));
+                .translateToLocalFormatted("gt.blockmachines.fluidpipe.throughput.desc", formatFluid(mCapacity * 20L)));
+
         descriptions.add(
             StatCollector
                 .translateToLocalFormatted("gt.blockmachines.fluidpipe.heat.desc", formatNumber(mHeatResistance)));
-        if (!mGasProof) {
-            descriptions.add(StatCollector.translateToLocal("gt.blockmachines.fluidpipe.no_gas_proof.desc"));
-        }
-        if (mPipeAmount != 1) {
+
+        // Gas handling info
+        descriptions.add(
+            StatCollector.translateToLocalFormatted(
+                mGasProof ? "GT5U.item.pipe.handles_gas.yes" : "GT5U.item.pipe.handles_gas.no",
+                mGasProof ? EnumChatFormatting.GREEN : EnumChatFormatting.RED,
+                EnumChatFormatting.RESET));
+
+        // Multi-pipe info
+        if (mPipeAmount > 1) {
             descriptions.add(
-                StatCollector.translateToLocalFormatted("gt.blockmachines.fluidpipe.pipe_amount.desc", mPipeAmount));
+                StatCollector.translateToLocalFormatted(
+                    "gt.blockmachines.fluidpipe.pipe_amount.desc",
+                    formatNumber(mPipeAmount)));
         }
+
         return descriptions.toArray(new String[0]);
     }
 
@@ -968,38 +1000,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
     @Override
     public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
-
-        // Basic pipe stats
-        currenttip.add(
-            StatCollector.translateToLocal("GT5U.item.pipe.capacity") + ": "
-                + EnumChatFormatting.BLUE
-                + formatNumber(mCapacity * 20L)
-                + " L/s");
-
-        currenttip.add(
-            StatCollector.translateToLocal("GT5U.item.pipe.heat_resistance") + ": "
-                + EnumChatFormatting.RED
-                + formatNumber(mHeatResistance)
-                + "K");
-
-        // Gas handling info
-        if (mGasProof) {
-            currenttip.add(
-                StatCollector.translateToLocal("GT5U.item.pipe.gas_proof") + ": "
-                    + EnumChatFormatting.GREEN
-                    + StatCollector.translateToLocal("GT5U.item.pipe.gas_proof.yes"));
-        } else {
-            currenttip.add(
-                StatCollector.translateToLocal("GT5U.item.pipe.gas_proof") + ": "
-                    + EnumChatFormatting.RED
-                    + StatCollector.translateToLocal("GT5U.item.pipe.gas_proof.no"));
-        }
-
-        // Multi-pipe info
-        if (mPipeAmount > 1) {
-            currenttip.add(
-                StatCollector.translateToLocal("GT5U.item.pipe.amount") + ": " + EnumChatFormatting.AQUA + mPipeAmount);
-        }
+        Collections.addAll(currenttip, getDescription());
     }
 
     private static EnumMap<Border, ForgeDirection> borderMap(ForgeDirection topSide, ForgeDirection bottomSide,

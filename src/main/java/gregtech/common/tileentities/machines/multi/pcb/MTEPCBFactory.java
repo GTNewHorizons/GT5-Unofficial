@@ -4,7 +4,6 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
-import static gregtech.api.enums.GTAuthors.AuthorBlueWeabo;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.ExoticEnergy;
@@ -33,8 +32,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -42,6 +42,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
@@ -50,16 +51,21 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
+import gregtech.api.enums.Textures;
 import gregtech.api.enums.Textures.BlockIcons;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
@@ -75,9 +81,9 @@ import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.recipe.metadata.PCBFactoryTierKey;
 import gregtech.api.recipe.metadata.PCBFactoryUpgrade;
 import gregtech.api.recipe.metadata.PCBFactoryUpgradeKey;
-import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeConstants;
@@ -88,7 +94,6 @@ import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
-import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.blocks.BlockCasings8;
 import gregtech.common.gui.modularui.multiblock.MTEPCBFactoryGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -97,14 +102,17 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @SuppressWarnings("SpellCheckingInspection")
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
-    implements ISurvivalConstructable, INEIPreviewModifier {
+    implements ISurvivalConstructable, INEIPreviewModifier, ICasingTextureProvider {
 
     public static final int UPGRADE_RANGE = 16;
     private static final String tier1 = "tier1";
     private static final String tier2 = "tier2";
     private static final String tier3 = "tier3";
     private static final int COOLANT_CONSUMED_PER_SEC = 10;
+    private static final double NANITE_PARALLEL_EXPONENT = 0.75;
+    private static final int MAX_PARALLEL = 256;
     private float mRoughnessMultiplier = 1;
     private byte mTier = 1;
     private int mMaxParallel = 0;
@@ -284,39 +292,23 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     }
 
     @Override
-    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection,
-        ForgeDirection facingDirection, int colorIndex, boolean active, boolean redstoneLevel) {
-        if (sideDirection == facingDirection) {
-            if (active) return new ITexture[] {
-                BlockIcons.getCasingTextureForId(
-                    getTier() < 3 ? GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings8, 11)
-                        : GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings8, 13)),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE)
-                    .extFacing()
-                    .build(),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE_GLOW)
-                    .extFacing()
-                    .glow()
-                    .build() };
-            return new ITexture[] {
-                BlockIcons.getCasingTextureForId(
-                    getTier() < 3 ? GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings8, 11)
-                        : GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings8, 13)),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_ASSEMBLY_LINE)
-                    .extFacing()
-                    .build(),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_ASSEMBLY_LINE_GLOW)
-                    .extFacing()
-                    .glow()
-                    .build() };
-        }
-        return new ITexture[] { BlockIcons.getCasingTextureForId(
-            mTier < 3 ? ((BlockCasings8) GregTechAPI.sBlockCasings8).getTextureIndex(11)
-                : ((BlockCasings8) GregTechAPI.sBlockCasings8).getTextureIndex(13)) };
+    public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
+        int colorIndex, boolean aActive, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            aFacing,
+            aActive,
+            OVERLAY_FRONT_ASSEMBLY_LINE,
+            OVERLAY_FRONT_ASSEMBLY_LINE_GLOW,
+            OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE,
+            OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE_GLOW);
+    }
+
+    @Override
+    public ITexture getCasingTexture() {
+        return BlockIcons
+            .getCasingTextureForId(((BlockCasings8) GregTechAPI.sBlockCasings8).getTextureIndex(mTier < 3 ? 11 : 13));
     }
 
     @Override
@@ -351,8 +343,9 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             if (!checkPiece(OCUpgradeCompat, compatMode.OCX, 0, compatMode.OCZ, errors)) return;
         }
         if (newTier == 3) checkCasingMin(errors, casingAmount, 256); // 292 - 36
-        checkOneMaintenanceHatch(errors);
+
         checkExoticAndNormalEnergyHatches(errors);
+        checkOneMaintenanceHatch(errors);
         checkHasInputBus(errors);
         checkHasInputHatch(errors);
         checkHasOutputBus(errors);
@@ -421,7 +414,8 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                         return SimpleCheckRecipeResult.ofFailure("nanites_missing");
                     }
                 }
-                maxParallel = (int) Math.min(Math.max(Math.ceil(Math.pow(numberOfNanites, 0.75)), 1), 256);
+                maxParallel = (int) Math
+                    .min(Math.max(Math.ceil(Math.pow(numberOfNanites, NANITE_PARALLEL_EXPONENT)), 1), MAX_PARALLEL);
                 mMaxParallel = maxParallel;
 
                 PCBFactoryUpgrade requiredUpgrade = recipe.getMetadata(PCBFactoryUpgradeKey.INSTANCE);
@@ -575,11 +569,9 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         tag.setInteger("y", aBaseMetaTileEntity.getYCoord());
         tag.setInteger("z", aBaseMetaTileEntity.getZCoord());
 
-        dataStick.stackTagCompound = tag;
-        dataStick.setStackDisplayName(
-            "PCB Factory Link Data Stick (" + aBaseMetaTileEntity
-                .getXCoord() + ", " + aBaseMetaTileEntity.getYCoord() + ", " + aBaseMetaTileEntity.getZCoord() + ")");
-        aPlayer.addChatMessage(new ChatComponentText("Saved Link Data to Data Stick"));
+        DataStickDisplay
+            .write(dataStick, tag, "pcb_link", tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
+        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.saved"));
     }
 
     @Override
@@ -743,154 +735,64 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                 + (mCoolingTower == null ? ""
                     : " Cooling Tower Tier " + EnumChatFormatting.GOLD + (mCoolingTower.isTier1 ? "1" : "2"))
                 + (mBioChamber == null && mCoolingTower == null ? EnumChatFormatting.RED + "None" : ""),
-            /* 8 */ translateToLocal("GT5U.multiblock.recipesDone") + ": "
-                + EnumChatFormatting.GREEN
-                + formatNumber(recipesDone)
-                + EnumChatFormatting.RESET };
+            /* 8 */ StatCollector
+                .translateToLocalFormatted("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
     }
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Circuit Board Fabricator")
-            .addInfo("Tier of the machine determines the available recipes")
-            .addInfo("Each tier and upgrade requires additional structures")
-            .addInfo("Power consumption is multiplied by Sqrt(structures)")
-            .addInfo("Tier 2 and 3 allow parallel by using extra nanites")
-            .addInfo("Nanites have to be placed in a Nanite Containment Bus")
-            .addInfo(
-                "The formula for parallels is the " + TooltipHelper.parallelText("amount of nanites^0.75")
-                    + ", rounded up")
-            .addInfo("Maximum parallel is " + TooltipHelper.parallelText("256"))
-            .addInfo("Recipes require a cooling upgrade to be overclocked")
-            .addInfo(
-                "Liquid Cooling uses " + EnumChatFormatting.BLUE
-                    + "10 L/s"
-                    + EnumChatFormatting.GRAY
-                    + " of "
-                    + EnumChatFormatting.BLUE
-                    + "distilled water"
-                    + EnumChatFormatting.GRAY
-                    + " and enables default overclocks")
-            .addInfo(
-                "Thermosink uses " + EnumChatFormatting.AQUA
-                    + "10 L/s"
-                    + EnumChatFormatting.GRAY
-                    + " of "
-                    + EnumChatFormatting.AQUA
-                    + "Super Coolant"
-                    + EnumChatFormatting.GRAY
-                    + " and enables "
-                    + EnumChatFormatting.LIGHT_PURPLE
-                    + "perfect overclocks")
-            .addInfo("Trace size can be changed to modify the material usage and machine speed")
-            .addInfo("Configure Trace Size in UI")
-            .addTecTechHatchInfo()
-            .beginStructureBlock(30, 38, 13, false)
-            .addController("Front bottom center")
-            .addMaintenanceHatch(EnumChatFormatting.GOLD + "1", 1)
-            .addEnergyHatch(
-                EnumChatFormatting.GOLD + "1"
-                    + EnumChatFormatting.GRAY
-                    + "-"
-                    + EnumChatFormatting.GOLD
-                    + "2"
-                    + EnumChatFormatting.GRAY
-                    + " or "
-                    + EnumChatFormatting.GOLD
-                    + "1"
-                    + EnumChatFormatting.GRAY
-                    + " TT energy hatch",
-                1)
-            .addInputBus(EnumChatFormatting.GOLD + "0" + EnumChatFormatting.GRAY + "+", 1)
-            .addOutputBus(EnumChatFormatting.GOLD + "0" + EnumChatFormatting.GRAY + "+", 1)
-            .addInputHatch(EnumChatFormatting.GOLD + "0" + EnumChatFormatting.GRAY + "+", 1)
-            .addStructureInfo(
-                EnumChatFormatting.WHITE + "Nanite Containment Bus: "
-                    + EnumChatFormatting.GOLD
-                    + "0"
-                    + EnumChatFormatting.GRAY
-                    + "+")
-            .addStructureInfo(
-                EnumChatFormatting.WHITE + "Coolant Hatch (Input Hatch): "
-                    + EnumChatFormatting.GOLD
-                    + "1"
-                    + EnumChatFormatting.GRAY
-                    + " Bottom Center of the Cooling Tower")
-            .addStructureInfo(
-                EnumChatFormatting.BLUE + "Base Multi (Tier "
-                    + EnumChatFormatting.DARK_PURPLE
-                    + 1
-                    + EnumChatFormatting.BLUE
-                    + "):")
-            .addStructureInfo(EnumChatFormatting.GOLD + "40" + EnumChatFormatting.GRAY + " Damascus Steel Frame Box")
-            .addStructureInfo(EnumChatFormatting.GOLD + "9" + EnumChatFormatting.GRAY + " Vibrant Alloy Frame Box")
-            .addStructureInfo(EnumChatFormatting.GOLD + "25" + EnumChatFormatting.GRAY + " Any Tiered Glass")
-            .addStructureInfo(
-                EnumChatFormatting.GOLD + "77" + EnumChatFormatting.GRAY + " Basic Photolithographic Framework Casing")
-            .addStructureInfo(EnumChatFormatting.GOLD + "12" + EnumChatFormatting.GRAY + " Grate Machine Casing")
-            .addStructureInfo(EnumChatFormatting.GOLD + "25" + EnumChatFormatting.GRAY + " Plascrete Block")
-            .addStructureInfo(
-                EnumChatFormatting.BLUE + "Tier "
-                    + EnumChatFormatting.DARK_PURPLE
-                    + 2
-                    + EnumChatFormatting.BLUE
-                    + " (Adds to Tier "
-                    + EnumChatFormatting.DARK_PURPLE
-                    + 1
-                    + EnumChatFormatting.BLUE
-                    + "):")
-            .addStructureInfo(EnumChatFormatting.GOLD + "34" + EnumChatFormatting.GRAY + " Duranium Frame Box")
-            .addStructureInfo(
-                EnumChatFormatting.GOLD + "158"
-                    + EnumChatFormatting.GRAY
-                    + " Reinforced Photolithographic Framework Casing")
-            .addStructureInfo(
-                EnumChatFormatting.BLUE + "Tier " + EnumChatFormatting.DARK_PURPLE + 3 + EnumChatFormatting.BLUE + ":")
-            .addStructureInfo(
-                EnumChatFormatting.GOLD + "292"
-                    + EnumChatFormatting.GRAY
-                    + " Radiation Proof Photolithographic Framework Casing")
-            .addStructureInfo(
-                EnumChatFormatting.GOLD + "76" + EnumChatFormatting.GRAY + " Radiant Naquadah Alloy Casing")
-            .addStructureInfo(EnumChatFormatting.BLUE + "Bio Chamber:")
-            .addStructureInfo(
-                EnumChatFormatting.GOLD + "68" + EnumChatFormatting.GRAY + " Clean Stainless Steel Machine Casing")
-            .addStructureInfo(EnumChatFormatting.GOLD + "40" + EnumChatFormatting.GRAY + " Damascus Steel Frame Box")
-            .addStructureInfo(EnumChatFormatting.GOLD + "72" + EnumChatFormatting.GRAY + " Any Tiered Glass")
-            .addStructureInfo(
-                EnumChatFormatting.BLUE + "Cooling Tower (Tier "
-                    + EnumChatFormatting.DARK_PURPLE
-                    + 1
-                    + EnumChatFormatting.BLUE
-                    + "):")
-            .addStructureInfo(EnumChatFormatting.GOLD + "40" + EnumChatFormatting.GRAY + " Damascus Steel Frame Box")
-            .addStructureInfo(
-                EnumChatFormatting.GOLD + "68" + EnumChatFormatting.GRAY + " Radiant Naquadah Alloy Casing")
-            .addStructureInfo(
-                EnumChatFormatting.GOLD + "12" + EnumChatFormatting.GRAY + " Extreme Engine Intake Casing")
-            .addStructureInfo(EnumChatFormatting.GOLD + "20" + EnumChatFormatting.GRAY + " Tungstensteel Pipe Casing")
-            .addStructureInfo(
-                EnumChatFormatting.GOLD + "19"
-                    + EnumChatFormatting.GRAY
-                    + " Reinforced Photolithographic Framework Casing")
-            .addStructureInfo(
-                EnumChatFormatting.BLUE + "Cooling Tower (Tier "
-                    + EnumChatFormatting.DARK_PURPLE
-                    + 2
-                    + EnumChatFormatting.BLUE
-                    + "):")
-            .addStructureInfo(EnumChatFormatting.GOLD + "40" + EnumChatFormatting.GRAY + " Americium Frame Box")
-            .addStructureInfo(
-                EnumChatFormatting.GOLD + "39"
-                    + EnumChatFormatting.GRAY
-                    + " Reinforced Photolithographic Framework Casing")
-            .addStructureInfo(EnumChatFormatting.GOLD + "8" + EnumChatFormatting.GRAY + " Superconducting Coil Block")
-            .addStructureInfo(EnumChatFormatting.GOLD + "20" + EnumChatFormatting.GRAY + " Tungstensteel Pipe Casing")
-            .addStructureInfo(EnumChatFormatting.GOLD + "48" + EnumChatFormatting.GRAY + " Infinity Cooled Casing")
+        String lowerBackCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_lower_back_casing");
+        String photolithographicCasing = StatCollector
+            .translateToLocal("gt.mbtt.structure.any_photolithographic_casing");
+        String naniteBus = StatCollector.translateToLocal("GT5U.MBTT.NaniteContainmentBus");
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.circuit_board_fabricator"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "pcb-factory"),
+                ImmutableMap.of(
+                    "exponent", NANITE_PARALLEL_EXPONENT,
+                    "max_parallel", MAX_PARALLEL,
+                    "coolant", COOLANT_CONSUMED_PER_SEC))
+            .addSupportAny()
+            .beginStructureBlock(7, 6, 7, true)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
+            .addEnergyHatch("1-2", lowerBackCasing, 1)
+            .addMaintenanceHatch("1", lowerBackCasing, 1)
+            .addInputBus("1+", lowerBackCasing, 1)
+            .addInputHatch("1+", lowerBackCasing, 1)
+            .addOutputBus("1+", lowerBackCasing, 1)
             .addStructureInfo("")
-            .addSubChannelUsage(GTStructureChannels.BOROGLASS)
-            .toolTipFinisher(AuthorBlueWeabo);
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.One"))
+            .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes", 1))
+            .addCasing("67-72", Casings.BasicPhotolithographicFrameworkCasing.getLocalizedName(), false)
+            .addCasing("40", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.DamascusSteel), false)
+            .addCasing("25", ItemList.Block_Plascrete.get(1).getDisplayName(), false)
+            .addCasing("25", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
+            .addCasing("12", Casings.GrateMachineCasing.getLocalizedName(), false)
+            .addCasing("9", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.VibrantAlloy), false)
+            .addStructureInfo("")
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Two") + " " + EnumChatFormatting.BLUE + StatCollector.translateToLocalFormatted("gt.mbtt.structure.adds_to_tier", 1))
+            .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes_and_parallels", 2, OrePrefixes.nanite.getLocalizedNameForItem(Materials.Silver)))
+            .addCasing("158", Casings.ReinforcedPhotolithographicFrameworkCasing.getLocalizedName(), false)
+            .addCasing("34", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Duranium), false)
+            .addMiscHatch("0-1", naniteBus, lowerBackCasing, 1)
+            .addStructureInfo("")
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Three") + " " + EnumChatFormatting.BLUE + StatCollector.translateToLocal("gt.mbtt.structure.new_structure"))
+            .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes_and_parallels", 3, OrePrefixes.nanite.getLocalizedNameForItem(Materials.Gold)))
+            .addCasing("256-292", Casings.RadiationProofPhotolithographicFrameworkCasing.getLocalizedName(), false)
+            .addCasing("76", Casings.RadiantNaquadahAlloyCasing.getLocalizedName(), false)
+            .addMiscHatch("0-1", naniteBus, photolithographicCasing, 1)
+            .addEnergyHatch("1-2", photolithographicCasing, 1)
+            .addMaintenanceHatch("1", photolithographicCasing, 1)
+            .addInputBus("1+", photolithographicCasing, 1)
+            .addInputHatch("1+", photolithographicCasing, 1)
+            .addOutputBus("1+", photolithographicCasing, 1)
+            .addStructureInfo("")
+            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
@@ -986,6 +888,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
             if (aMetaTileEntity == null) return false;
             if (aMetaTileEntity instanceof MTEHatchInput) {
+                addIfSmartInput(aMetaTileEntity);
                 ((MTEHatch) aMetaTileEntity).updateTexture(aBaseCasingIndex);
                 ((MTEHatchInput) aMetaTileEntity).mRecipeMap = null;
                 compatMode.coolantHatch = (MTEHatchInput) aMetaTileEntity;
@@ -995,8 +898,9 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         return false;
     }
 
+    @SideOnly(Side.CLIENT)
     @Override
-    protected SoundResource getProcessStartSound() {
+    protected SoundResource getActivitySoundLoop() {
         return SoundResource.GTCEU_LOOP_ASSEMBLER;
     }
 
@@ -1004,6 +908,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         if (tileEntity == null) return false;
         IMetaTileEntity metaTileEntity = tileEntity.getMetaTileEntity();
         if (metaTileEntity instanceof MTEHatchNanite naniteBus) {
+            addIfSmartInput(naniteBus);
             naniteBus.updateTexture(baseCasingIndex);
             this.naniteBuses.add(naniteBus);
             return true;
@@ -1059,7 +964,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
 
     private enum SpecialHatchElement implements IHatchElement<MTEPCBFactory> {
 
-        NaniteBus(MTEPCBFactory::addNaniteBusToMachineList, MTEHatchNanite.class) {
+        NaniteBus("GT5U.MBTT.NaniteContainmentBus", MTEPCBFactory::addNaniteBusToMachineList, MTEHatchNanite.class) {
 
             @Override
             public long count(MTEPCBFactory gtMetaTileEntityPCBFactory) {
@@ -1067,11 +972,14 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             }
         };
 
+        private final String name;
         private final List<Class<? extends IMetaTileEntity>> mteClasses;
         private final IGTHatchAdder<MTEPCBFactory> adder;
 
         @SafeVarargs
-        SpecialHatchElement(IGTHatchAdder<MTEPCBFactory> adder, Class<? extends IMetaTileEntity>... mteClasses) {
+        SpecialHatchElement(String name, IGTHatchAdder<MTEPCBFactory> adder,
+            Class<? extends IMetaTileEntity>... mteClasses) {
+            this.name = name;
             this.mteClasses = Collections.unmodifiableList(Arrays.asList(mteClasses));
             this.adder = adder;
         }
@@ -1085,17 +993,26 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         public IGTHatchAdder<? super MTEPCBFactory> adder() {
             return adder;
         }
+
+        @Override
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
+        }
     }
 
     @Override
-    public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
-        IWailaConfigHandler config) {
-        NBTTagCompound tag = accessor.getNBTData();
+    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
+        IWailaDataAccessor accessor, IWailaConfigHandler config) {
 
         // Display linked controller in Waila.
         if (tag.hasKey("mBioChamber")) {
             NBTTagCompound bioChamber = tag.getCompoundTag("mBioChamber");
-            currenttip.add(
+            list.add(
                 EnumChatFormatting.AQUA + StatCollector.translateToLocalFormatted(
                     "GT5U.waila.pcb.linked_to_bio_chamber_at",
                     bioChamber.getInteger("x"),
@@ -1104,7 +1021,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         }
         if (tag.hasKey("mCoolingTower")) {
             NBTTagCompound coolingTower = tag.getCompoundTag("mCoolingTower");
-            currenttip.add(
+            list.add(
                 EnumChatFormatting.AQUA + StatCollector.translateToLocalFormatted(
                     "GT5U.waila.pcb.linked_to_colling_tower_at",
                     coolingTower.getInteger("x"),
@@ -1114,14 +1031,13 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         if (tag.hasKey("compatMode")) {
             CompatMode compat = new CompatMode(tag);
             if (compat.isSet) {
-                currenttip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("GT5U.waila.pcb.compat_mode"));
+                list.add(EnumChatFormatting.RED + StatCollector.translateToLocal("GT5U.waila.pcb.compat_mode"));
             }
         }
-        super.getWailaBody(itemStack, currenttip, accessor, config);
     }
 
     @Override
-    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
         if (mBioChamber != null) {
             NBTTagCompound bioChamber = new NBTTagCompound();
@@ -1140,7 +1056,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         if (compatMode.isSet) {
             compatMode.saveNBTData(tag);
         }
-        super.getWailaNBTData(player, tile, tag, world, x, y, z);
     }
 
     @Override

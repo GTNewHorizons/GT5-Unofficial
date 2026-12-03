@@ -1,6 +1,6 @@
 package gregtech.common.tileentities.storage;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_QTANK;
@@ -17,7 +17,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -51,6 +50,7 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
     protected boolean mOutputFluid = false, mVoidFluidPart = false, mVoidFluidFull = false, mLockFluid = false;
     protected Fluid lockedFluid = null;
     protected boolean mAllowInputFromOutputSide = false;
+    protected boolean mDisableFilter = true;
 
     public MTEDigitalTankBase(int aID, String aName, String aNameRegional, int aTier) {
         super(
@@ -60,7 +60,10 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             aTier,
             3,
             new String[] {
-                translateToLocalFormatted("GT5U.machines.digitaltank.tooltip", formatNumber(commonSizeCompute(aTier))),
+                translateToLocalFormatted("GT5U.machines.digitaltank.tooltip", formatFluid(commonSizeCompute(aTier))),
+                translateToLocalFormatted(
+                    "GT5U.machines.digitaltank.autooutput.rate",
+                    formatFluid(autoOutputLimit(aTier))),
                 translateToLocal("GT5U.machines.digitaltank.tooltip1"), });
     }
 
@@ -112,16 +115,13 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
                     StatCollector.translateToLocalFormatted("gt.tileentity.tank_info", tContents.getLocalizedName()));
                 tooltip.add(
                     StatCollector
-                        .translateToLocalFormatted("gt.tileentity.tank_amount", formatNumber(tContents.amount)));
+                        .translateToLocalFormatted("gt.tileentity.tank_amount", formatFluid(tContents.amount)));
             } else if (ItemStackNBT.hasKey(stack, "lockedFluidName")) {
                 String fluidName = stack.stackTagCompound.getString("lockedFluidName");
                 Fluid fluid = FluidRegistry.getFluid(fluidName);
                 if (fluid == null) return;
                 // noinspection deprecation
-                tooltip.add(
-                    translateToLocalFormatted(
-                        "GT5U.item.tank.locked_to",
-                        EnumChatFormatting.YELLOW + fluid.getLocalizedName()));
+                tooltip.add(translateToLocalFormatted("GT5U.item.tank.locked_to", fluid.getLocalizedName()));
             }
         }
     }
@@ -151,6 +151,7 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
         if (mLockFluid && lockedFluid != null) aNBT.setString("lockedFluidName", lockedFluid.getName());
         else aNBT.removeTag("lockedFluidName");
         aNBT.setBoolean("mAllowInputFromOutputSide", this.mAllowInputFromOutputSide);
+        aNBT.setBoolean("mDisableFilter", this.mDisableFilter);
     }
 
     @Override
@@ -166,6 +167,7 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             setLockedFluid(null);
         }
         mAllowInputFromOutputSide = aNBT.getBoolean("mAllowInputFromOutputSide");
+        mDisableFilter = !aNBT.hasKey("mDisableFilter") || aNBT.getBoolean("mDisableFilter");
     }
 
     @Override
@@ -261,6 +263,12 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             .equals(fluid);
     }
 
+    public void resetFluidLockOnShiftBreak() {
+        if (mLockFluid && getFluidAmount() == 0) {
+            lockFluid(false);
+        }
+    }
+
     public boolean isOutputFluid() {
         return mOutputFluid;
     }
@@ -325,7 +333,11 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
     @Override
     public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
         ItemStack aTool) {
-        if (side == getBaseMetaTileEntity().getFrontFacing()) {
+        if (side != getBaseMetaTileEntity().getFrontFacing()) return;
+        if (aPlayer.isSneaking()) {
+            mDisableFilter = !mDisableFilter;
+            GTUtility.sendChatTrans(aPlayer, "GT5U.hatch.disableFilter." + mDisableFilter);
+        } else {
             mAllowInputFromOutputSide = !mAllowInputFromOutputSide;
             GTUtility.sendChatTrans(
                 aPlayer,
@@ -446,7 +458,7 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             IFluidHandler tTank = aBaseMetaTileEntity.getITankContainerAtSide(aBaseMetaTileEntity.getFrontFacing());
             if (tTank == null) return;
 
-            FluidStack tDrained = drain(20 * (1 << (3 + 2 * tierPump(mTier))), false);
+            FluidStack tDrained = drain(autoOutputLimit(mTier), false);
             if (tDrained == null) return;
 
             int tFilledAmount = tTank.fill(aBaseMetaTileEntity.getBackFacing(), tDrained, false);
@@ -454,6 +466,10 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
                 tTank.fill(aBaseMetaTileEntity.getBackFacing(), drain(tFilledAmount, true), true);
             }
         }
+    }
+
+    private static int autoOutputLimit(int tier) {
+        return 20 * (1 << (3 + 2 * tierPump(tier)));
     }
 
     @Override
@@ -469,6 +485,15 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
     @Override
     public boolean isLiquidInput(ForgeDirection side) {
         return mAllowInputFromOutputSide || side != getBaseMetaTileEntity().getFrontFacing();
+    }
+
+    @Override
+    public boolean allowPutStack(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
+        ItemStack aStack) {
+        if (!super.allowPutStack(aBaseMetaTileEntity, aIndex, side, aStack)) return false;
+        if (mDisableFilter) return true;
+        FluidStack tFluid = GTUtility.getFluidForFilledItem(aStack, true);
+        return tFluid == null || isFluidInputAllowed(tFluid);
     }
 
     public boolean allowOverflow() {

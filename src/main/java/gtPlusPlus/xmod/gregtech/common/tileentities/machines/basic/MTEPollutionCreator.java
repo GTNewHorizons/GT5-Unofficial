@@ -3,7 +3,6 @@ package gtPlusPlus.xmod.gregtech.common.tileentities.machines.basic;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.ArrayUtils;
@@ -13,6 +12,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.render.TextureFactory;
@@ -133,7 +133,7 @@ public class MTEPollutionCreator extends MTETieredMachineBlock {
         } else {
             pollutionMultiplier++;
         }
-        GTUtility.sendChatToPlayer(aPlayer, "Pollution Mutliplier is now " + pollutionMultiplier + ".");
+        GTUtility.sendChatTrans(aPlayer, "GT5U.chat.pollution.multiplier", pollutionMultiplier);
         super.onScrewdriverRightClick(side, aPlayer, aX, aY, aZ, aTool);
     }
 
@@ -214,11 +214,10 @@ public class MTEPollutionCreator extends MTETieredMachineBlock {
 
     private void showPollution(final EntityPlayer playerIn) {
         if (!GTMod.proxy.mPollution) {
-            GTUtility.sendChatToPlayer(playerIn, "This block is useless, Pollution is disabled.");
+            GTUtility.sendChatTrans(playerIn, "GT5U.chat.pollution.disabled");
         } else {
             addPollution();
-            GTUtility
-                .sendChatToPlayer(playerIn, "This chunk now contains " + getCurrentChunkPollution() + " pollution.");
+            GTUtility.sendChatTrans(playerIn, "GT5U.chat.pollution.chunk_updated", getCurrentChunkPollution());
         }
     }
 
@@ -250,11 +249,9 @@ public class MTEPollutionCreator extends MTETieredMachineBlock {
     @Override
     public String[] getInfoData() {
         return new String[] { this.getLocalName(),
-            StatCollector
-                .translateToLocalFormatted("gtpp.infodata.pollution_creator.pollution", this.mCurrentPollution),
-            StatCollector.translateToLocalFormatted(
-                "gtpp.infodata.pollution_creator.pollution.avg",
-                getAveragePollutionOverLastTen()) };
+            IGregTechDeviceInformation.encode("gtpp.infodata.pollution_creator.pollution", this.mCurrentPollution),
+            IGregTechDeviceInformation
+                .encode("gtpp.infodata.pollution_creator.pollution.avg", getAveragePollutionOverLastTen()) };
     }
 
     @Override

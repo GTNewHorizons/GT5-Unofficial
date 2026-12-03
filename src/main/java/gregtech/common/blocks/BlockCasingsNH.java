@@ -1,5 +1,7 @@
 package gregtech.common.blocks;
 
+import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.translatedText;
+
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 
@@ -26,6 +28,9 @@ public class BlockCasingsNH extends BlockCasingsAbstract {
         register(4, ItemList.Casing_AirFilter_Vent_T2);
         register(5, ItemList.Casing_AirFilter_Turbine_T3);
         register(6, ItemList.Casing_AirFilter_Vent_T3);
+        register(7, ItemList.Casing_Vat_T1, translatedText("gt.casing.hazard-shielded"));
+        register(8, ItemList.Casing_Vat_T2, translatedText("gt.casing.dynamic-bio-regulation"));
+        register(9, ItemList.Casing_Vat_T3, translatedText("gt.casing.symbiotic-vat"));
 
         register(10, ItemList.Casing_UEV);
         register(11, ItemList.Casing_UIV);
@@ -50,6 +55,9 @@ public class BlockCasingsNH extends BlockCasingsAbstract {
             case 4 -> Textures.BlockIcons.MACHINE_CASING_PIPE_TITANIUM.getIcon();
             case 5 -> Textures.BlockIcons.MACHINE_CASING_ROBUST_TUNGSTENSTEEL.getIcon();
             case 6 -> Textures.BlockIcons.MACHINE_CASING_PIPE_TUNGSTENSTEEL.getIcon();
+            case 7 -> Textures.BlockIcons.STERILE_VAT_CASING_T1.getIcon();
+            case 8 -> Textures.BlockIcons.STERILE_VAT_CASING_T2.getIcon();
+            case 9 -> Textures.BlockIcons.STERILE_VAT_CASING_T3.getIcon();
             default -> {
                 if (aSide == 0) {
                     yield Textures.BlockIcons.MACHINECASINGS_BOTTOM[aMeta].getIcon();

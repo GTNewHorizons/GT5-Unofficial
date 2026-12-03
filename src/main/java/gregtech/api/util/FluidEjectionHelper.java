@@ -32,13 +32,23 @@ public class FluidEjectionHelper {
     }
 
     public FluidEjectionHelper(List<? extends IOutputHatch> hatches, boolean protectFluids) {
+        this(hatches, protectFluids, false);
+    }
+
+    public FluidEjectionHelper(List<? extends IOutputHatch> hatches, boolean protectFluids, boolean isRecipeCheck) {
         fluidProtectionEnabled = protectFluids;
 
         for (int i = 0, hatchesSize = hatches.size(); i < hatchesSize; i++) {
             IOutputHatch hatch = hatches.get(i);
-
+            IOutputHatchTransaction transaction = hatch.createTransaction();
+            if (transaction instanceof IOutputHatchTransaction.IRecipeCheckAware tran) {
+                tran.setRecipeCheck(isRecipeCheck);
+            }
+            if (transaction instanceof IOutputHatchTransaction.IProtectOutputAware tran) {
+                tran.setProtectOutput(protectFluids);
+            }
             transactionsByType.computeIfAbsent(hatch.getHatchType(), x -> new ArrayList<>())
-                .add(hatch.createTransaction());
+                .add(transaction);
         }
     }
 
@@ -49,12 +59,12 @@ public class FluidEjectionHelper {
      * @param stack The stack to eject. Ejected fluids are subtracted from this stack.
      * @return The number of fluids that were ejected.
      */
-    public int ejectStack(FluidStack stack) {
+    public long ejectStack(FluidStack stack) {
         List<FluidStack> list = Collections.singletonList(GTUtility.copyAmount(1, stack));
 
-        int ejected = ejectFluids(list, stack.amount);
+        long ejected = ejectFluids(list, GTUtility.getFluidAmount(stack));
 
-        stack.amount -= ejected;
+        GTUtility.decFluidAmount(stack, ejected);
         return ejected;
     }
 
@@ -67,7 +77,7 @@ public class FluidEjectionHelper {
      * @param startingParallels The number of parallels to calculate. Must be an integer >= 0.
      * @return The number of parallels that can be safely ran without voiding fluids.
      */
-    public int ejectFluids(List<FluidStack> outputs, int startingParallels) {
+    public long ejectFluids(List<FluidStack> outputs, long startingParallels) {
         if (outputs == null || outputs.isEmpty()) return 0;
         if (!active)
             throw new IllegalStateException("Cannot eject additional fluids after committing an FluidEjectionHelper");
@@ -81,9 +91,9 @@ public class FluidEjectionHelper {
             if (e.getLongValue() <= 0) continue;
 
             GTUtility.FluidId id = e.getKey();
-            int amount = GTUtility.longToInt(e.getLongValue());
+            long amount = e.getLongValue();
 
-            FluidParallelData parallelData = new FluidParallelData(id, amount * (long) startingParallels, amount);
+            FluidParallelData parallelData = new FluidParallelData(id, amount * startingParallels, amount);
 
             outputParallels.add(parallelData);
 
@@ -96,11 +106,8 @@ public class FluidEjectionHelper {
 
                 if (ofType == null) continue;
 
-                if (hatchType.isFiltered()) {
-                    GTDataUtils.addAllFiltered(ofType, transactions, t -> t.isFilteredToFluid(parallelData.id));
-                } else {
-                    transactions.addAll(ofType);
-                }
+                GTDataUtils
+                    .addAllFiltered(ofType, transactions, t -> !t.isFiltered() || t.isFilteredTo(parallelData.id));
             }
 
             parallelData.outputs = Iterators.peekingIterator(transactions.iterator());
@@ -122,24 +129,13 @@ public class FluidEjectionHelper {
 
                 // If this hatch is completely full, don't bother checking it.
                 if (!transaction.hasAvailableSpace()) {
-                    transaction.completeFluid(output.id);
+                    transaction.complete(output.id);
                     outputHatches.next();
                     continue;
                 }
 
-                boolean insertAnything = false;
-                while (output.remainingAmount > 0) {
-                    int amount = (int) Math.min(output.remainingAmount, Integer.MAX_VALUE);
-                    FluidStack tmp = output.id.getFluidStack(amount);
-                    transaction.storePartial(output.id, tmp);
-                    long actuallyInsert = amount - tmp.amount;
-                    output.remainingAmount -= actuallyInsert;
-                    if (actuallyInsert > 0) insertAnything = true;
-                    if (tmp.amount > 0) break;
-                }
-
                 // Fill at most one slot with the remaining fluids
-                if (insertAnything) {
+                if (output.storePartial(transaction, pendingOutputs)) {
                     break;
                 } else {
                     // If we couldn't insert anything into the hatch, go to the next one
@@ -162,11 +158,15 @@ public class FluidEjectionHelper {
             for (FluidParallelData parallelData : outputParallels) {
                 long ejected = parallelData.initialAmount - parallelData.remainingAmount;
 
-                startingParallels = (int) Math.min(startingParallels, ejected / parallelData.perParallel);
+                startingParallels = Math.min(startingParallels, ejected / parallelData.perParallel);
             }
         }
 
         return startingParallels;
+    }
+
+    public int ejectFluids(List<FluidStack> outputs, int startingParallels) {
+        return GTUtility.longToInt(ejectFluids(outputs, (long) startingParallels));
     }
 
     public void commit() {
@@ -179,14 +179,32 @@ public class FluidEjectionHelper {
 
         public final GTUtility.FluidId id;
         public long initialAmount, remainingAmount;
-        public int perParallel;
+        public long perParallel;
         public PeekingIterator<IOutputHatchTransaction> outputs;
+        private final FluidStack tmpStack;
 
-        private FluidParallelData(GTUtility.FluidId id, long amount, int perParallel) {
+        private FluidParallelData(GTUtility.FluidId id, long amount, long perParallel) {
             this.id = id;
             this.remainingAmount = amount;
             this.perParallel = perParallel;
             this.initialAmount = amount;
+            this.tmpStack = id.getFluidStack();
+        }
+
+        public boolean storePartial(IOutputHatchTransaction transaction, Iterable<FluidParallelData> pendingOutputs) {
+            long totalPerParallel = perParallel;
+            if (transaction.needsTotalParallelData()) {
+                for (FluidParallelData other : pendingOutputs) {
+                    if (!transaction.isFiltered() || transaction.isFilteredTo(other.id)) {
+                        totalPerParallel += other.perParallel;
+                    }
+                }
+            }
+            GTUtility.setFluidAmount(tmpStack, remainingAmount);
+            transaction.storePartial(id, tmpStack, totalPerParallel, perParallel);
+            long actuallyInsert = remainingAmount - GTUtility.getFluidAmount(tmpStack);
+            remainingAmount -= actuallyInsert;
+            return actuallyInsert > 0;
         }
     }
 }

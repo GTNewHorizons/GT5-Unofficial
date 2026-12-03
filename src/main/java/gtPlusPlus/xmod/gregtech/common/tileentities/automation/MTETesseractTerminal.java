@@ -5,8 +5,9 @@ import java.util.UUID;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -19,6 +20,7 @@ import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicTank;
@@ -148,7 +150,7 @@ public class MTETesseractTerminal extends MTEBasicTank {
                         try {
                             GTPPCore.sTesseractTerminalOwnershipMap.get(mOwner)
                                 .remove(this.mFrequency);
-                        } catch (Exception t) {}
+                        } catch (Exception ignored) {}
                         this.mFrequency -= 1;
                         break;
                     case 1:
@@ -156,24 +158,26 @@ public class MTETesseractTerminal extends MTEBasicTank {
                         try {
                             GTPPCore.sTesseractTerminalOwnershipMap.get(mOwner)
                                 .remove(this.mFrequency);
-                        } catch (Exception t) {}
+                        } catch (Exception ignored) {}
                         this.mFrequency += 1;
                     default:
                         // Utils.LOG_WARNING("Did not click the correct place.");
                         try {
                             GTPPCore.sTesseractTerminalOwnershipMap.get(mOwner)
                                 .remove(this.mFrequency);
-                        } catch (Exception t) {}
+                        } catch (Exception ignored) {}
                         break;
                 }
-                GTUtility.sendChatToPlayer(aPlayer, "Frequency: " + this.mFrequency);
+                GTUtility.sendChatTrans(aPlayer, "gtpp.infodata.tesseract_generator.frequency", this.mFrequency);
                 if (this.getTesseract(this.mFrequency, false) != null) {
-                    GTUtility.sendChatToPlayer(aPlayer, EnumChatFormatting.GREEN + " (Connected)");
+                    aPlayer.addChatMessage(
+                        new ChatComponentTranslation("GT5U.chat.connected")
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));
                 }
             }
         } else if (aPlayer.getUniqueID()
             .compareTo(this.mOwner) != 0) {
-                GTUtility.sendChatToPlayer(aPlayer, "This is not your Tesseract Terminal to configure.");
+                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.tesseract.terminal.not_owner");
             }
         return true;
     }
@@ -191,40 +195,45 @@ public class MTETesseractTerminal extends MTEBasicTank {
                         try {
                             GTPPCore.sTesseractTerminalOwnershipMap.get(mOwner)
                                 .remove(this.mFrequency);
-                        } catch (Exception t) {}
+                        } catch (Exception ignored) {}
                         this.mFrequency -= 64;
                     }
                     case 1 -> {
                         try {
                             GTPPCore.sTesseractTerminalOwnershipMap.get(mOwner)
                                 .remove(this.mFrequency);
-                        } catch (Exception t) {}
+                        } catch (Exception ignored) {}
                         this.mFrequency += 64;
                     }
                     case 2 -> {
                         try {
                             GTPPCore.sTesseractTerminalOwnershipMap.get(mOwner)
                                 .remove(this.mFrequency);
-                        } catch (Exception t) {}
+                        } catch (Exception ignored) {}
                         this.mFrequency -= 512;
                     }
                     case 3 -> {
                         try {
                             GTPPCore.sTesseractTerminalOwnershipMap.get(mOwner)
                                 .remove(this.mFrequency);
-                        } catch (Exception t) {}
+                        } catch (Exception ignored) {}
                         this.mFrequency += 512;
                     }
                 }
-                GTUtility.sendChatToPlayer(
-                    aPlayer,
-                    "Frequency: " + this.mFrequency
-                        + (this.getTesseract(this.mFrequency, false) == null ? ""
-                            : EnumChatFormatting.GREEN + " (Connected)"));
+                ChatComponentTranslation message = new ChatComponentTranslation(
+                    "gtpp.infodata.tesseract_generator.frequency",
+                    this.mFrequency);
+                if (this.getTesseract(this.mFrequency, false) != null) {
+                    message.appendText(" ")
+                        .appendSibling(
+                            new ChatComponentTranslation("GT5U.chat.connected")
+                                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));
+                }
+                aPlayer.addChatMessage(message);
             }
         } else if (aPlayer.getUniqueID()
             .compareTo(this.mOwner) != 0) {
-                GTUtility.sendChatToPlayer(aPlayer, "This is not your Tesseract Terminal to configure.");
+                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.tesseract.terminal.not_owner");
             }
     }
 
@@ -263,11 +272,10 @@ public class MTETesseractTerminal extends MTEBasicTank {
             .isAllowedToWork()) && (tTileEntity.isSendingInformation())) {
             return tTileEntity.getInfoData();
         }
-        return new String[] { StatCollector.translateToLocal("gtpp.infodata.tesseract_generator.name"),
-            StatCollector.translateToLocalFormatted("gtpp.infodata.tesseract_generator.frequency", this.mFrequency),
-            this.getTesseract(this.mFrequency, false) != null
-                ? StatCollector.translateToLocal("gtpp.infodata.tesseract_generator.status.active")
-                : StatCollector.translateToLocal("gtpp.infodata.tesseract_generator.status.inactive") };
+        return new String[] { "gtpp.infodata.tesseract_generator.name",
+            IGregTechDeviceInformation.encode("gtpp.infodata.tesseract_generator.frequency", this.mFrequency),
+            this.getTesseract(this.mFrequency, false) != null ? "gtpp.infodata.tesseract_generator.status.active"
+                : "gtpp.infodata.tesseract_generator.status.inactive" };
     }
 
     @Override
@@ -589,7 +597,7 @@ public class MTETesseractTerminal extends MTEBasicTank {
         try {
             GTPPCore.sTesseractTerminalOwnershipMap.get(mOwner)
                 .remove(this.mFrequency);
-        } catch (Exception t) {}
+        } catch (Exception ignored) {}
         super.onRemoval();
     }
 

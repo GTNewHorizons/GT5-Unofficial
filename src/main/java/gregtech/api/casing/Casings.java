@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 import net.minecraft.block.Block;
+import net.minecraft.util.StatCollector;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
@@ -386,7 +387,7 @@ public enum Casings implements ICasing {
     AlchemicalCasing(() -> GregTechAPI.sBlockCasings12, 10, gt(16, 5, 10)) {
         @Override
         public String getLocalizedName() {
-            return GTUtility.translate("GT5U.MBTT.AlchemyCasingAny");
+            return StatCollector.translateToLocal("GT5U.MBTT.AlchemyCasingAny");
         }
 
         @Override
@@ -438,7 +439,7 @@ public enum Casings implements ICasing {
     AlchemicalConstructTiered(() -> GameRegistry.findBlock(Mods.Thaumcraft.ID, "blockMetalDevice"), 9, -1) {
         @Override
         public String getLocalizedName() {
-            return GTUtility.translate("GT5U.MBTT.AlchemicalConstructAny");
+            return StatCollector.translateToLocal("GT5U.MBTT.AlchemicalConstructAny");
         }
 
         @Override
@@ -519,9 +520,25 @@ public enum Casings implements ICasing {
 
 
     // Block Casings 14
-    HearthCasing(() -> GregTechAPI.sBlockCasings14,3,gt(16,7,3)),
-    FridgeCasing(()->GregTechAPI.sBlockCasings14,4,gt(16,7,4)),
-    NaquadahReinforcedDistillationCasing(()->GregTechAPI.sBlockCasings14,5,gt(16,7,5)),
+    HearthCasing
+        (() -> GregTechAPI.sBlockCasings14,3, gt(16,7,3)),
+    FridgeCasing
+        (() -> GregTechAPI.sBlockCasings14,4, gt(16,7,4)),
+    NaquadahReinforcedDistillationCasing
+        (() -> GregTechAPI.sBlockCasings14,5, gt(16,7,5)),
+    ExtruderMachineCasing
+        (() -> GregTechAPI.sBlockCasings14,6, gt(16,7,6)),
+    TensionResistantMachineCasing
+        (() -> GregTechAPI.sBlockCasings14,7, gt(16,7,7)),
+    PlasmaColliderCasing(() -> GregTechAPI.sBlockCasings14, 8, gt(16, 7, 8)),
+    QuadcellDrivingCasing(() -> GregTechAPI.sBlockCasings14, 9, gt(16, 7, 9)),
+    NiobiumTitaniumPipeCasing(() -> GregTechAPI.sBlockCasings14, 10, gt(16, 7, 10)),
+    MysteriousCrystalPipeCasing(() -> GregTechAPI.sBlockCasings14, 11, gt(16, 7, 11)),
+    NeutroniumPipeCasing(() -> GregTechAPI.sBlockCasings14, 12, gt(16, 7, 12)),
+    InfinityPipeCasing(() -> GregTechAPI.sBlockCasings14, 13, gt(16, 7, 13)),
+    TranscendentMetalPipeCasing(() -> GregTechAPI.sBlockCasings14, 14, gt(16, 7, 14)),
+    SpaceTimePipeCasing(() -> GregTechAPI.sBlockCasings14, 15, gt(16, 7, 15)),
+
     // Block Reinforced
     TungstenSteelReinforcedBlock
         (() -> GregTechAPI.sBlockReinforced,3,211),
@@ -607,7 +624,7 @@ public enum Casings implements ICasing {
         (() -> GregTechAPI.sSolenoidCoilCasings, 10, gt(2, 0, 10)),
 
     // BEC
-    SuperconductivePlasmaEnergyConduit
+    CoherencePreservingPlasmaConduit
         (() -> GregTechAPI.sBlockCasingsBEC, 0, gt(17, 0, 0)),
     ElectromagneticallyIsolatedCasing
         (() -> GregTechAPI.sBlockCasingsBEC, 1, gt(17, 0, 1)),
@@ -643,6 +660,15 @@ public enum Casings implements ICasing {
         (() -> GregTechAPI.sBlockGlass1, 8,  gt(16, 0, 8)),
     ElectromagneticWaveguide
         (() -> GregTechAPI.sBlockGlass1, 9, -1),
+    ReinforcedGlass
+        (() -> GregTechAPI.sBlockGlass1, 10, -1),
+    PlasmaColliderGlass
+        (() -> GregTechAPI.sBlockGlass1, 11, gt(16, 0, 11)),
+
+    // Fences
+
+    IronFence
+        (()-> GregTechAPI.sBlockFenceMetal, 0, -1),
 
     // ------------------ Bartworks Casings -----------------
 
@@ -728,7 +754,7 @@ public enum Casings implements ICasing {
     ThermalContainmentCasing
         (() -> ModBlocks.blockCasings2Misc, 11,  gtpp(0,1)),
     BulkProductionFrame
-        (() -> ModBlocks.blockCasings2Misc, 12, -1),
+        (() -> ModBlocks.blockCasings2Misc, 12, gtpp(0, 10)),
     CuttingFactoryFrame
         (() -> ModBlocks.blockCasings2Misc, 13, gtpp(1, 13)),
     SterileFarmCasing
@@ -862,11 +888,11 @@ public enum Casings implements ICasing {
     TeslaContainmentCasing
         (() -> ModBlocks.blockSpecialMultiCasings, 5, gtpp(1, 5)),
     StructuralSolarCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 6, gtpp(1, 6)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 6, gtpp(3, 9)),
     SaltContainmentCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 7, gtpp(1, 7)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 7, gtpp(0, 12)),
     ThermallyInsulatedCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 8, gtpp(1, 8)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 8, gtpp(0, 10)),
     FlotationCellCasings
         (() -> ModBlocks.blockSpecialMultiCasings, 9, gtpp(1, 9)),
     ReinforcedEngineCasing
@@ -878,27 +904,27 @@ public enum Casings implements ICasing {
     ParticleContainmentCasing
         (() -> ModBlocks.blockSpecialMultiCasings, 13, gtpp(1, 13)),
     ReinforcedHeatExchangerCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 14, gtpp(1, 14)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 14, gtpp(1, 12)),
     ReinforcedSCTurbineCasing
         (() -> ModBlocks.blockSpecialMultiCasings, 15, 1538),
 
     // GregtechMetaSpecialMultiCasings2
     ResonanceChamber1
-        (() -> ModBlocks.blockSpecialMultiCasings, 0, -1),
+        (() -> ModBlocks.blockSpecialMultiCasings2, 0, -1),
     ResonanceChamber2
-        (() -> ModBlocks.blockSpecialMultiCasings, 1, -1),
+        (() -> ModBlocks.blockSpecialMultiCasings2, 1, -1),
     ResonanceChamber3
-        (() -> ModBlocks.blockSpecialMultiCasings, 2, -1),
+        (() -> ModBlocks.blockSpecialMultiCasings2, 2, -1),
     ResonanceChamber4
-        (() -> ModBlocks.blockSpecialMultiCasings, 3, -1),
+        (() -> ModBlocks.blockSpecialMultiCasings2, 3, -1),
     Modulator1
-        (() -> ModBlocks.blockSpecialMultiCasings, 4, -1),
+        (() -> ModBlocks.blockSpecialMultiCasings2, 4, -1),
     Modulator2
-        (() -> ModBlocks.blockSpecialMultiCasings, 5, -1),
+        (() -> ModBlocks.blockSpecialMultiCasings2, 5, -1),
     Modulator3
-        (() -> ModBlocks.blockSpecialMultiCasings, 6, -1),
+        (() -> ModBlocks.blockSpecialMultiCasings2, 6, -1),
     Modulator4
-        (() -> ModBlocks.blockSpecialMultiCasings, 7, -1),
+        (() -> ModBlocks.blockSpecialMultiCasings2, 7, -1),
 
     // GregtechMetaSpecialMachineCasings
     StrongBronzeMachineCasing
@@ -909,8 +935,6 @@ public enum Casings implements ICasing {
         (() -> ModBlocks.blockCustomMachineCasings, 2, gtpp(2,4)),
     RuggedBotmiumMachineCasing
         (() -> ModBlocks.blockCustomMachineCasings, 3, gtpp(3,4)),
-
-    // GregtechMetaCasingBlocksPipeGearbox - skipped, unused, uncraftable
 
     // ------------------ Tectech Casings -----------------
 
@@ -1037,23 +1061,23 @@ public enum Casings implements ICasing {
 
     // Godforge Casings
     SingularityReinforcedStellarShieldingCasing
-        (() -> TTCasingsContainer.TimeAccelerationFieldGenerator, 0, gt(7,64)),
+        (() -> TTCasingsContainer.GodforgeCasings, 0, gt(7,64)),
     CelestialMatterGuidanceCasing
-        (() -> TTCasingsContainer.TimeAccelerationFieldGenerator, 1, gt(7,65)),
+        (() -> TTCasingsContainer.GodforgeCasings, 1, gt(7,65)),
     BoundlessGravitationallySeveredStructureCasing
-        (() -> TTCasingsContainer.TimeAccelerationFieldGenerator, 2, gt(7,66)),
+        (() -> TTCasingsContainer.GodforgeCasings, 2, gt(7,66)),
     TranscendentallyAmplifiedMagneticConfinementCasing
-        (() -> TTCasingsContainer.TimeAccelerationFieldGenerator, 3, gt(7,67)),
+        (() -> TTCasingsContainer.GodforgeCasings, 3, gt(7,67)),
     StellarEnergySiphonCasing
-        (() -> TTCasingsContainer.TimeAccelerationFieldGenerator, 4, gt(7,68)),
+        (() -> TTCasingsContainer.GodforgeCasings, 4, gt(7,68)),
     RemoteGravitonFlowModulator
-        (() -> TTCasingsContainer.TimeAccelerationFieldGenerator, 5, gt(7,69)),
+        (() -> TTCasingsContainer.GodforgeCasings, 5, gt(7,69)),
     MedialGravitonFlowModulator
-        (() -> TTCasingsContainer.TimeAccelerationFieldGenerator, 6, gt(7,70)),
+        (() -> TTCasingsContainer.GodforgeCasings, 6, gt(7,70)),
     CentralGravitonFlowModulator
-        (() -> TTCasingsContainer.TimeAccelerationFieldGenerator, 7, gt(7,71)),
+        (() -> TTCasingsContainer.GodforgeCasings, 7, gt(7,71)),
     HarmonicPhononTransmissionConduit
-        (() -> TTCasingsContainer.TimeAccelerationFieldGenerator, 8, gt(7,72)),
+        (() -> TTCasingsContainer.GodforgeCasings, 8, gt(7,72)),
 
     QuantumGlass
         (() -> BlockQuantumGlass.INSTANCE, 0, -1),
@@ -1085,7 +1109,7 @@ public enum Casings implements ICasing {
     BorosilicateGlassAny(BorosilicateGlass::getGlassBlock, 0, -1) {
         @Override
         public String getLocalizedName() {
-            return GTUtility.translate("GT5U.MBTT.BoroGlassAny");
+            return StatCollector.translateToLocal("GT5U.MBTT.BoroGlassAny");
         }
 
         @Override
@@ -1097,7 +1121,7 @@ public enum Casings implements ICasing {
     BorosilicateGlassTiered(BorosilicateGlass::getGlassBlock, 0, -1) {
         @Override
         public String getLocalizedName() {
-            return GTUtility.translate("GT5U.MBTT.BoroGlassTiered");
+            return StatCollector.translateToLocal("GT5U.MBTT.BoroGlassTiered");
         }
 
         @Override
@@ -1120,7 +1144,7 @@ public enum Casings implements ICasing {
     SuperChest(() -> GregTechAPI.sBlockMachines, 0, -1) {
         @Override
         public String getLocalizedName() {
-            return GTUtility.translate("GT5U.MBTT.SuperChest");
+            return StatCollector.translateToLocal("GT5U.MBTT.SuperChest");
         }
 
         @Override

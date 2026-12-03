@@ -16,7 +16,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -32,6 +32,7 @@ import com.gtnewhorizons.modularui.common.widget.MultiChildWidget;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.VoidingMode;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -41,6 +42,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.metadata.PurificationPlantBaseChanceKey;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTUtility;
 import gregtech.common.blocks.BlockCasingsAbstract;
 import gregtech.common.gui.modularui.multiblock.MTEPurificationUnitBaseGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -225,7 +227,7 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
             long amountAvailable = 0;
             for (FluidStack fluid : this.storedFluids) {
                 if (fluid.isFluidEqual(waterInput)) {
-                    amountAvailable += fluid.amount;
+                    amountAvailable += GTUtility.getFluidAmount(fluid);
                 }
             }
 
@@ -290,8 +292,9 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
     public FluidStack getWaterBoostAmount(GTRecipe recipe) {
         // Recipes should always be constructed so that output water is always the first fluid output
         FluidStack outputWater = recipe.mFluidOutputs[0];
-        int amount = Math.round(outputWater.amount * WATER_BOOST_NEEDED_FLUID * this.effectiveParallel);
-        return new FluidStack(outputWater.getFluid(), amount);
+        long outputWaterAmount = GTUtility.getFluidAmount(outputWater);
+        long amount = Math.round(outputWaterAmount * WATER_BOOST_NEEDED_FLUID * this.effectiveParallel);
+        return GTUtility.createFluidStack(outputWater.getFluid(), amount);
     }
 
     /**
@@ -313,9 +316,11 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
     public void depleteRecipeInputs() {
         for (int i = 0; i < this.currentRecipe.mFluidInputs.length; ++i) {
             FluidStack input = this.currentRecipe.mFluidInputs[i];
-            FluidStack copyWithParallel = input.copy();
+            long inputAmount = GTUtility.getFluidAmount(input);
+            FluidStack copyWithParallel = GTUtility.createFluidStack(input.getFluid(), inputAmount);
             if (i == 0) {
-                copyWithParallel.amount = input.amount * effectiveParallel;
+                long waterAmount = effectiveParallel * GTUtility.getFluidAmount(input);
+                GTUtility.setFluidAmount(copyWithParallel, waterAmount);
             }
             this.depleteInput(copyWithParallel);
         }
@@ -355,9 +360,8 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
         FluidStack[] fluidOutputs = new FluidStack[this.currentRecipe.mFluidOutputs.length];
         for (int i = 0; i < this.currentRecipe.mFluidOutputs.length; ++i) {
             fluidOutputs[i] = this.currentRecipe.mFluidOutputs[i].copy();
-            // Clamp the fluid output to max int to avoid overflow at extreme parallels
-            fluidOutputs[i].amount = (int) Math
-                .min((long) effectiveParallel * fluidOutputs[i].amount, Integer.MAX_VALUE);
+            long outputAmount = (long) effectiveParallel * GTUtility.getFluidAmount(fluidOutputs[i]);
+            GTUtility.setFluidAmount(fluidOutputs[i], outputAmount);
         }
 
         ItemStack[] recipeOutputs = this.currentRecipe.mOutputs;
@@ -450,10 +454,13 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
             roll = random.nextInt(0, 2);
             if (roll == 1) {
                 // Rolled good, stop the loop and output water below current tier
-                int amount = mOutputFluids[0].amount;
+                long amount = GTUtility.getFluidAmount(mOutputFluids[0]);
                 // For tier 1, this is distilled water, so we cannot use the helper function!
                 if (waterTier == 1) {
-                    return GTModHandler.getDistilledWater(amount);
+                    FluidStack waterStack = GTUtility.createFluidStack(GTModHandler.getDistilledWater(1));
+                    GTUtility.setFluidAmount(waterStack, amount);
+
+                    return waterStack;
                 }
                 Materials water = PurifiedWaterHelpers.getPurifiedWaterTier(waterTier - 1);
                 return water.getFluid(amount);
@@ -575,11 +582,11 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
         // Try to link, and report the result back to the player.
         LinkResult result = trySetControllerFromCoord(x, y, z);
         if (result == LinkResult.SUCCESS) {
-            aPlayer.addChatMessage(new ChatComponentText("Link successful"));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.success"));
         } else if (result == LinkResult.TOO_FAR) {
-            aPlayer.addChatMessage(new ChatComponentText("Link failed: Out of range."));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.out_of_range"));
         } else if (result == LinkResult.NO_VALID_PLANT) {
-            aPlayer.addChatMessage(new ChatComponentText("Link failed: No Purification Plant found at link location"));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.no_purification_plant"));
         }
 
         return true;
@@ -632,52 +639,46 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
         // If this purification unit is linked to a controller, add this info to the scanner output.
         if (getController() != null) {
             ret.add(
-                StatCollector.translateToLocalFormatted(
-                    "GT5U.infodata.purification_unit_base.linked_at",
-                    controllerX,
-                    controllerY,
-                    controllerZ));
+                IGregTechDeviceInformation
+                    .encode("GT5U.infodata.purification_unit_base.linked_at", controllerX, controllerY, controllerZ));
 
             // If recipe is running, display success chance
             if (this.mMaxProgresstime != 0) {
                 ret.add(
-                    StatCollector.translateToLocalFormatted(
+                    IGregTechDeviceInformation.encode(
                         "GT5U.infodata.purification_unit_base.success_chance",
                         EnumChatFormatting.YELLOW + formatNumber(this.calculateFinalSuccessChance())
                             + "%"
                             + EnumChatFormatting.RESET));
             }
 
-        } else ret.add(StatCollector.translateToLocal("GT5U.infodata.purification_unit_base.not_linked"));
+        } else ret.add("GT5U.infodata.purification_unit_base.not_linked");
         ret.add(
-            StatCollector.translateToLocalFormatted(
-                "GT5U.infodata.parallel.current",
-                "" + EnumChatFormatting.YELLOW + this.effectiveParallel));
+            IGregTechDeviceInformation
+                .encode("GT5U.infodata.parallel.current", "" + EnumChatFormatting.YELLOW + this.effectiveParallel));
         return ret.toArray(new String[0]);
     }
 
     @Override
-    public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
-        IWailaConfigHandler config) {
-        NBTTagCompound tag = accessor.getNBTData();
+    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
+        IWailaDataAccessor accessor, IWailaConfigHandler config) {
 
         // Display linked controller in Waila.
         if (tag.getBoolean("linked")) {
-            currenttip.add(
+            list.add(
                 EnumChatFormatting.AQUA + StatCollector.translateToLocalFormatted(
                     "GT5U.waila.purification_unit_base.linked_to",
                     tag.getInteger("controllerX"),
                     tag.getInteger("controllerY"),
                     tag.getInteger("controllerZ")));
         } else {
-            currenttip.add(EnumChatFormatting.AQUA + StatCollector.translateToLocal("GT5U.waila.base.unlinked"));
+            list.add(EnumChatFormatting.AQUA + StatCollector.translateToLocal("GT5U.waila.base.unlinked"));
         }
 
-        super.getWailaBody(itemStack, currenttip, accessor, config);
     }
 
     @Override
-    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
 
         tag.setBoolean("linked", getController() != null);
@@ -686,8 +687,6 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
             tag.setInteger("controllerY", controllerY);
             tag.setInteger("controllerZ", controllerZ);
         }
-
-        super.getWailaNBTData(player, tile, tag, world, x, y, z);
     }
 
     public PurificationUnitStatus status() {

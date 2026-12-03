@@ -16,10 +16,16 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 
 import com.cleanroommc.modularui.utils.item.ItemStackHandler;
 import com.cleanroommc.modularui.utils.item.LimitingItemStackHandler;
@@ -40,7 +46,6 @@ import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import tectech.thing.metaTileEntity.multi.base.parameter.CompositeParameter;
 import tectech.thing.metaTileEntity.multi.base.parameter.IParametrized;
 import tectech.thing.metaTileEntity.multi.base.parameter.Parameter;
-import tectech.util.CommonValues;
 
 /**
  * Created by Tec on 15.03.2017.
@@ -68,21 +73,21 @@ public final class ItemParametrizerMemoryCard extends Item {
         IMetaTileEntity metaTE = ((IGregTechTileEntity) tTileEntity).getMetaTileEntity();
         if (metaTE instanceof TTMultiblockBase controller && controller instanceof IParametrized parametrized) {
             NBTTagCompound tNBT = ItemStackNBT.get(aStack);
-            List<Parameter<?>> parameterList = parametrized.getParameters();
+            List<Parameter<?, ?>> parameterList = parametrized.getParameters();
 
             if (aStack.getItemDamage() == 1) {
                 // Prevent pasting configuration from a different multiblock
                 if (!hasIdenticalParameterList("paramList", parameterList, tNBT)) {
-                    String reason;
-                    if (!tNBT.hasKey("controller")) {
-                        reason = translateToLocal("item.em.parametrizerMemoryCard.noConfig");
+                    IChatComponent reason;
+                    if (!tNBT.hasKey("controllerKey") && !tNBT.hasKey("controller")) {
+                        reason = new ChatComponentTranslation("item.em.parametrizerMemoryCard.noConfig");
                     } else {
-                        reason = translateToLocalFormatted(
+                        reason = new ChatComponentTranslation(
                             "item.em.parametrizerMemoryCard.controllerMismatch",
-                            tNBT.getString("controller"),
-                            controller.getLocalName());
+                            getCopiedControllerName(tNBT),
+                            new ChatComponentTranslation(controller.getLocalNameKey()));
                     }
-                    GTUtility.sendChatToPlayer(aPlayer, reason);
+                    GTUtility.sendChatComp(aPlayer, reason);
 
                     return true;
                 }
@@ -103,12 +108,12 @@ public final class ItemParametrizerMemoryCard extends Item {
                 // read from controller
                 NBTTagCompound newTag = new NBTTagCompound();
                 NBTTagList tagList = new NBTTagList();
-                for (Parameter<?> parameter : parameterList) {
+                for (Parameter<?, ?> parameter : parameterList) {
                     NBTTagCompound parameterTag = new NBTTagCompound();
                     parameter.saveToParameterCard(parameterTag);
                     tagList.appendTag(parameterTag);
                 }
-                newTag.setString("controller", controller.getLocalName());
+                newTag.setString("controllerKey", controller.getLocalNameKey());
                 newTag.setString("coords", aX + ", " + aY + ", " + aZ);
                 newTag.setTag("paramList", tagList);
                 if (metaTE instanceof TileEntityModuleMiner miner) {
@@ -125,7 +130,12 @@ public final class ItemParametrizerMemoryCard extends Item {
         return false;
     }
 
-    private boolean hasIdenticalParameterList(String key, List<Parameter<?>> controllerParameters,
+    private static IChatComponent getCopiedControllerName(NBTTagCompound tag) {
+        return tag.hasKey("controllerKey") ? new ChatComponentTranslation(tag.getString("controllerKey"))
+            : new ChatComponentText(tag.getString("controller"));
+    }
+
+    private boolean hasIdenticalParameterList(String key, List<Parameter<?, ?>> controllerParameters,
         NBTTagCompound tNBT) {
         if (tNBT.hasKey(key, Constants.NBT.TAG_LIST)) {
             NBTTagList tagList = tNBT.getTagList(key, Constants.NBT.TAG_COMPOUND);
@@ -134,7 +144,7 @@ public final class ItemParametrizerMemoryCard extends Item {
 
             for (int i = 0; i < tagList.tagList.size(); i++) {
                 NBTTagCompound tag = tagList.getCompoundTagAt(i);
-                Parameter<?> parameter = controllerParameters.get(i);
+                Parameter<?, ?> parameter = controllerParameters.get(i);
                 if (!tag.getString("langKey")
                     .equals(parameter.getLangKey())) return false;
                 if (parameter instanceof CompositeParameter compositeParameter
@@ -172,7 +182,6 @@ public final class ItemParametrizerMemoryCard extends Item {
     @Override
     public void addInformation(ItemStack aStack, EntityPlayer ep, List<String> aList, boolean boo) {
         NBTTagCompound tNBT = aStack.getTagCompound();
-        aList.add(CommonValues.THETA_MOVEMENT);
         aList.add(translateToLocal("item.em.parametrizerMemoryCard.desc.0")); // Stores Parameters
 
         if (aStack.getItemDamage() == 1) {
@@ -185,11 +194,12 @@ public final class ItemParametrizerMemoryCard extends Item {
         // Sneak right click to lock/unlock
         aList.add(EnumChatFormatting.BLUE + translateToLocal("item.em.parametrizerMemoryCard.desc.3"));
         if (tNBT == null) return;
-        if (tNBT.hasKey("controller")) {
+        if (tNBT.hasKey("controllerKey") || tNBT.hasKey("controller")) {
             aList.add(
                 translateToLocalFormatted(
                     "item.em.parametrizerMemoryCard.desc.copied_controller",
-                    EnumChatFormatting.RED + tNBT.getString("controller") + EnumChatFormatting.RESET,
+                    EnumChatFormatting.RED + getCopiedControllerName(tNBT).getUnformattedText()
+                        + EnumChatFormatting.RESET,
                     EnumChatFormatting.GREEN + tNBT.getString("coords")));
         }
         if (tNBT.hasKey("paramList", Constants.NBT.TAG_LIST)) {
@@ -235,6 +245,15 @@ public final class ItemParametrizerMemoryCard extends Item {
                 for (int i = 0; i < parameters.tagCount(); i++)
                     infoLines.addAll(getInfoLines(parameters.getCompoundTagAt(i), offset + 2));
             }
+            case "enum" -> infoLines.add(getInfoLine(tag, offset, tag.getString("displayName")));
+            case "fluid" -> {
+                String fluidName = tag.getString("value");
+                Fluid fluid = FluidRegistry.getFluid(fluidName);
+                String name = fluid != null ? fluid.getLocalizedName()
+                    : tag.hasKey("displayName") ? tag.getString("displayName") : fluidName;
+                infoLines.add(getInfoLine(tag, offset, name));
+            }
+            case "long" -> infoLines.add(getInfoLine(tag, offset, String.valueOf(tag.getLong("value"))));
             default -> {}
         }
 
@@ -250,7 +269,7 @@ public final class ItemParametrizerMemoryCard extends Item {
             .toArray(Object[]::new);
 
         return Strings.repeat(" ", offset) + EnumChatFormatting.AQUA
-            + GTUtility.translate(tag.getString("langKey"), args)
+            + StatCollector.translateToLocalFormatted(tag.getString("langKey"), args)
             + ": "
             + EnumChatFormatting.GRAY
             + value;

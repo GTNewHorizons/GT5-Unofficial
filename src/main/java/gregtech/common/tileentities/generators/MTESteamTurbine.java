@@ -1,5 +1,7 @@
 package gregtech.common.tileentities.generators;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAYS_ENERGY_OUT;
 import static gregtech.api.enums.Textures.BlockIcons.STEAM_TURBINE_BACK;
 import static gregtech.api.enums.Textures.BlockIcons.STEAM_TURBINE_BACK_ACTIVE;
@@ -26,14 +28,17 @@ import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTESteamTurbine extends MTEBasicGenerator {
 
     public MTESteamTurbine(int aID, String aName, String aNameRegional, int aTier) {
@@ -61,13 +66,14 @@ public class MTESteamTurbine extends MTEBasicGenerator {
 
     @Override
     public String[] getDescription() {
-        return new String[] { "Converts Steam into EU", "Base rate: 2L of Steam -> 1 EU",
-            "Fuel Efficiency: " + addFormattedString(String.valueOf(600 / getEfficiency())) + "%%",
-            "Consumes up to " + addFormattedString(
-                String.valueOf(
-                    (int) (4000 * (8 * GTUtility.powInt(4, mTier) + GTUtility.powInt(2, Math.max(mTier - 1, 0)))
-                        / (600 / getEfficiency()))))
-                + "L of Steam per second" };
+        return GTSplit.splitLocalizedFormatted(
+            "gt.blockmachines.basicgenerator.steamturbine.tooltip",
+            formatNumber(600 / getEfficiency()),
+            formatFluid(
+                (int) (4000 * (8 * GTUtility.powInt(4, mTier) + GTUtility.powInt(2, Math.max(mTier - 1, 0)))
+                    / (600 / getEfficiency()))),
+            formatFluid(2),
+            formatNumber(1));
     }
 
     @Override

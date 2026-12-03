@@ -2,6 +2,7 @@ package gregtech.loaders.postload.recipes;
 
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
 import static gregtech.api.enums.Mods.BuildCraftSilicon;
+import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.recipe.RecipeMaps.formingPressRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
@@ -203,11 +204,11 @@ public class FormingPressRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.MagMatter, 1L),
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Eternity, 1L),
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.WhiteDwarfMatter, 1L),
+                GTOreDictUnificator.get(OrePrefixes.nanite, Materials.Gold, 16L),
                 GTOreDictUnificator.get(OrePrefixes.nanite, Materials.TranscendentMetal, 4L),
                 GTOreDictUnificator.get(OrePrefixes.nanite, Materials.SixPhasedCopper, 4L),
-                GTOreDictUnificator.get(OrePrefixes.nanite, Materials.Eternity, 4L),
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackDwarfMatter, 1L))
             .fluidInputs(Materials.UUMatter.getFluid(4_096_000L))
             .itemOutputs(ItemList.NaniteFramework.get(1))
@@ -286,6 +287,18 @@ public class FormingPressRecipes implements Runnable {
             .eut(TierEU.RECIPE_UIV)
             .addTo(formingPressRecipes);
 
+        // Hexanite Borosilicate Glass
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                new ItemStack(ItemRegistry.bw_glasses[0], 1, 0),
+                GTOreDictUnificator.get(OrePrefixes.stick, Materials.Netherite, 12),
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Netherite, 1))
+            .itemOutputs(new ItemStack(ItemRegistry.bw_glasses[0], 1, 9))
+            .fluidInputs(Materials.UnformedHexanite.getFluid(8 * INGOTS))
+            .duration(40 * SECONDS)
+            .eut(TierEU.RECIPE_UIV)
+            .addTo(formingPressRecipes);
+
         // Peace Enforcement Casing
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -306,6 +319,18 @@ public class FormingPressRecipes implements Runnable {
             .fluidInputs(GGMaterial.tairitsu.getMolten(2 * INGOTS))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_UEV)
+            .addTo(formingPressRecipes);
+
+        // Plasma Collider Glass
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.ReinforcedGlass.get(8),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Osmiridium, 8),
+                getModItem(NewHorizonsCoreMod.ID, "IridiumBars", 3))
+            .fluidInputs(Materials.Strontium.getMolten(576))
+            .itemOutputs(ItemList.GlassPlasmaCollider.get(8))
+            .duration(20 * SECONDS)
+            .eut(TierEU.RECIPE_ZPM)
             .addTo(formingPressRecipes);
     }
 }

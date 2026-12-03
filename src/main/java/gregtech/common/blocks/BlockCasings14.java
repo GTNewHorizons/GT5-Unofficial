@@ -1,16 +1,13 @@
 package gregtech.common.blocks;
 
-import java.util.List;
-
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
-import net.minecraft.util.StatCollector;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Textures;
+import gregtech.common.misc.GTStructureChannels;
 
 /**
  * The casings are split into separate files because they are registered as regular blocks, and a regular block can have
@@ -26,9 +23,20 @@ public class BlockCasings14 extends BlockCasingsAbstract {
         register(3, ItemList.CasingHearth);
         register(4, ItemList.CasingFridge);
         register(5, ItemList.CasingNaquadahReinforcedDistillation);
-        register(6, ItemList.Casing_Vat_T1);
-        register(7, ItemList.Casing_Vat_T2);
-        register(8, ItemList.Casing_Vat_T3);
+        register(6, ItemList.ExtruderMachineCasing);
+        register(7, ItemList.TensionResistantMachineCasing);
+        register(8, ItemList.CasingPlasmaCollider);
+        register(9, ItemList.CasingQuadcellDriving);
+        register(10, ItemList.Casing_Pipe_NiobiumTitanium);
+        register(11, ItemList.Casing_Pipe_MysteriousCrystal);
+        register(12, ItemList.Casing_Pipe_Neutronium);
+        register(13, ItemList.Casing_Pipe_Infinity);
+        register(14, ItemList.Casing_Pipe_TranscendentMetal);
+        register(15, ItemList.Casing_Pipe_SpaceTime);
+
+        for (int i = 0; i < 6; i++) {
+            GTStructureChannels.PIPE_CASING.registerAsIndicator(new ItemStack(this, 1, i + 10), i + 5);
+        }
     }
 
     @Override
@@ -46,22 +54,19 @@ public class BlockCasings14 extends BlockCasingsAbstract {
                 yield Textures.BlockIcons.MACHINE_CASING_FRIDGE_SIDE.getIcon();
             }
             case 5 -> Textures.BlockIcons.MACHINE_CASING_NAQUADAH_REINFORCED_DISTILLATION.getIcon();
-            case 6 -> Textures.BlockIcons.STERILE_VAT_CASING_T1.getIcon();
-            case 7 -> Textures.BlockIcons.STERILE_VAT_CASING_T2.getIcon();
-            case 8 -> Textures.BlockIcons.STERILE_VAT_CASING_T3.getIcon();
+            case 6 -> Textures.BlockIcons.EXTRUDER_MACHINE_CASING.getIcon();
+            case 7 -> Textures.BlockIcons.TENSION_RESISTANT_MACHINE_CASING.getIcon();
+            case 8 -> Textures.BlockIcons.MACHINE_CASING_PLASMA_COLLIDER.getIcon();
+            case 9 -> Textures.BlockIcons.MACHINE_CASING_QUADCELL_DRIVING.getIcon();
+            case 10 -> Textures.BlockIcons.MACHINE_CASING_PIPE_NIOBIUMTITANIUM.getIcon();
+            case 11 -> Textures.BlockIcons.MACHINE_CASING_PIPE_MYSTERIOUSCRYSTAL.getIcon();
+            case 12 -> Textures.BlockIcons.MACHINE_CASING_PIPE_NEUTRONIUM.getIcon();
+            case 13 -> Textures.BlockIcons.MACHINE_CASING_PIPE_INFINITY.getIcon();
+            case 14 -> Textures.BlockIcons.MACHINE_CASING_PIPE_TRANSCENDENTMETAL.getIcon();
+            case 15 -> Textures.BlockIcons.MACHINE_CASING_PIPE_SPACETIME.getIcon();
+
             default -> Textures.BlockIcons.MACHINE_CASING_ROBUST_TUNGSTENSTEEL.getIcon();
         };
-    }
-
-    @Override
-    public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean advancedTooltips) {
-        super.addInformation(stack, player, tooltip, advancedTooltips);
-
-        switch (stack.getItemDamage()) {
-            case 6 -> tooltip.add(StatCollector.translateToLocal("gt.casing.hazard-shielded"));
-            case 7 -> tooltip.add(StatCollector.translateToLocal("gt.casing.dynamic-bio-regulation"));
-            case 8 -> tooltip.add(StatCollector.translateToLocal("gt.casing.symbiotic-vat"));
-        }
     }
 
     @Override

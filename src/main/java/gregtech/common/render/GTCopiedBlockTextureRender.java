@@ -2,6 +2,8 @@ package gregtech.common.render;
 
 import static gregtech.api.enums.Mods.Angelica;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.util.IIcon;
@@ -11,11 +13,10 @@ import com.prupe.mcpatcher.ctm.CTMUtils;
 
 import gregtech.api.interfaces.IBlockContainer;
 import gregtech.api.render.ISBRContext;
+import gregtech.api.render.ISBRInventoryContext;
 import gregtech.api.render.ISBRWorldContext;
 
-public class GTCopiedBlockTextureRender extends GTTextureBase implements IBlockContainer {
-
-    private static final double COMPACT_CTM_LAYER_OFFSET = 0.001D;
+public class GTCopiedBlockTextureRender extends GTTextureBase implements IBlockContainer, IIconTexture {
 
     private final Block mBlock;
     private final byte mSide;
@@ -29,7 +30,8 @@ public class GTCopiedBlockTextureRender extends GTTextureBase implements IBlockC
         mMeta = aMeta;
     }
 
-    public IIcon getIcon(int ordinalSide, ISBRContext ctx) {
+    @Override
+    public IIcon getIcon(int ordinalSide, @Nullable ISBRContext ctx) {
         final IIcon icon;
         if (mSide == 6) icon = mBlock.getIcon(ordinalSide, mMeta);
         else icon = mBlock.getIcon(mSide, mMeta);
@@ -42,100 +44,87 @@ public class GTCopiedBlockTextureRender extends GTTextureBase implements IBlockC
 
     @Override
     public void renderXPos(ISBRContext ctx) {
-        if (!ctx.canRenderInPass(mBlock::canRenderInPass)) return;
+        if (!canRenderInPass(ctx)) return;
         final IIcon aIcon = getIcon(ForgeDirection.EAST.ordinal(), ctx);
-        boolean usesCompactCtm = usesCompactCtm(ctx);
         final RenderBlocks renderBlocks = ctx.getRenderBlocks();
         renderBlocks.field_152631_f = true;
-        startDrawingQuads(renderBlocks, 1.0f, 0.0f, 0.0f);
-        ctx.reset()
-            .setupColor(ForgeDirection.EAST, 0xffffff);
+        ctx.reset();
+        final boolean startedDrawing = beginDrawingQuads(ctx, 1.0f, 0.0f, 0.0f);
+        ctx.setupColor(ForgeDirection.EAST, 0xffffff);
         renderBlocks.renderFaceXPos(ctx.getBlock(), ctx.getX(), ctx.getY(), ctx.getZ(), aIcon);
-        draw(renderBlocks);
-        if (usesCompactCtm) renderBlocks.renderMaxX += COMPACT_CTM_LAYER_OFFSET;
+        endDrawingQuads(renderBlocks, startedDrawing);
         renderBlocks.field_152631_f = false;
     }
 
     @Override
     public void renderXNeg(ISBRContext ctx) {
-        if (!ctx.canRenderInPass(mBlock::canRenderInPass)) return;
+        if (!canRenderInPass(ctx)) return;
         final RenderBlocks renderBlocks = ctx.getRenderBlocks();
-        startDrawingQuads(renderBlocks, -1.0f, 0.0f, 0.0f);
+        ctx.reset();
+        final boolean startedDrawing = beginDrawingQuads(ctx, -1.0f, 0.0f, 0.0f);
         final IIcon aIcon = getIcon(ForgeDirection.WEST.ordinal(), ctx);
-        boolean usesCompactCtm = usesCompactCtm(ctx);
-        ctx.reset()
-            .setupColor(ForgeDirection.WEST, 0xffffff);
+        ctx.setupColor(ForgeDirection.WEST, 0xffffff);
         renderBlocks.renderFaceXNeg(ctx.getBlock(), ctx.getX(), ctx.getY(), ctx.getZ(), aIcon);
-        draw(renderBlocks);
-        if (usesCompactCtm) renderBlocks.renderMinX -= COMPACT_CTM_LAYER_OFFSET;
+        endDrawingQuads(renderBlocks, startedDrawing);
     }
 
     @Override
     public void renderYPos(ISBRContext ctx) {
-        if (!ctx.canRenderInPass(mBlock::canRenderInPass)) return;
+        if (!canRenderInPass(ctx)) return;
         final RenderBlocks renderBlocks = ctx.getRenderBlocks();
-        startDrawingQuads(renderBlocks, 0.0f, 1.0f, 0.0f);
+        ctx.reset();
+        final boolean startedDrawing = beginDrawingQuads(ctx, 0.0f, 1.0f, 0.0f);
         final IIcon aIcon = getIcon(ForgeDirection.UP.ordinal(), ctx);
-        boolean usesCompactCtm = usesCompactCtm(ctx);
-        ctx.reset()
-            .setupColor(ForgeDirection.UP, 0xffffff);
+        ctx.setupColor(ForgeDirection.UP, 0xffffff);
         renderBlocks.renderFaceYPos(ctx.getBlock(), ctx.getX(), ctx.getY(), ctx.getZ(), aIcon);
-        draw(renderBlocks);
-        if (usesCompactCtm) renderBlocks.renderMaxY += COMPACT_CTM_LAYER_OFFSET;
+        endDrawingQuads(renderBlocks, startedDrawing);
     }
 
     @Override
     public void renderYNeg(ISBRContext ctx) {
-        if (!ctx.canRenderInPass(mBlock::canRenderInPass)) return;
+        if (!canRenderInPass(ctx)) return;
         final RenderBlocks renderBlocks = ctx.getRenderBlocks();
-        startDrawingQuads(renderBlocks, 0.0f, -1.0f, 0.0f);
+        ctx.reset();
+        final boolean startedDrawing = beginDrawingQuads(ctx, 0.0f, -1.0f, 0.0f);
         final IIcon aIcon = getIcon(ForgeDirection.DOWN.ordinal(), ctx);
-        boolean usesCompactCtm = usesCompactCtm(ctx);
-        ctx.reset()
-            .setupColor(ForgeDirection.DOWN, 0xffffff);
+        ctx.setupColor(ForgeDirection.DOWN, 0xffffff);
         renderBlocks.renderFaceYNeg(ctx.getBlock(), ctx.getX(), ctx.getY(), ctx.getZ(), aIcon);
-        draw(renderBlocks);
-        if (usesCompactCtm) renderBlocks.renderMinY -= COMPACT_CTM_LAYER_OFFSET;
+        endDrawingQuads(renderBlocks, startedDrawing);
     }
 
     @Override
     public void renderZPos(ISBRContext ctx) {
-        if (!ctx.canRenderInPass(mBlock::canRenderInPass)) return;
+        if (!canRenderInPass(ctx)) return;
         final RenderBlocks renderBlocks = ctx.getRenderBlocks();
-        startDrawingQuads(renderBlocks, 0.0f, 0.0f, 1.0f);
+        ctx.reset();
+        final boolean startedDrawing = beginDrawingQuads(ctx, 0.0f, 0.0f, 1.0f);
         final IIcon aIcon = getIcon(ForgeDirection.SOUTH.ordinal(), ctx);
-        boolean usesCompactCtm = usesCompactCtm(ctx);
-        ctx.reset()
-            .setupColor(ForgeDirection.SOUTH, 0xffffff);
+        ctx.setupColor(ForgeDirection.SOUTH, 0xffffff);
         renderBlocks.renderFaceZPos(ctx.getBlock(), ctx.getX(), ctx.getY(), ctx.getZ(), aIcon);
-        draw(renderBlocks);
-        if (usesCompactCtm) renderBlocks.renderMaxZ += COMPACT_CTM_LAYER_OFFSET;
+        endDrawingQuads(renderBlocks, startedDrawing);
     }
 
     @Override
     public void renderZNeg(ISBRContext ctx) {
-        if (!ctx.canRenderInPass(mBlock::canRenderInPass)) return;
+        if (!canRenderInPass(ctx)) return;
         final RenderBlocks renderBlocks = ctx.getRenderBlocks();
-        startDrawingQuads(renderBlocks, 0.0f, 0.0f, -1.0f);
+        ctx.reset();
+        final boolean startedDrawing = beginDrawingQuads(ctx, 0.0f, 0.0f, -1.0f);
         final IIcon aIcon = getIcon(ForgeDirection.NORTH.ordinal(), ctx);
-        boolean usesCompactCtm = usesCompactCtm(ctx);
         renderBlocks.field_152631_f = true;
-        ctx.reset()
-            .setupColor(ForgeDirection.NORTH, 0xffffff);
+        ctx.setupColor(ForgeDirection.NORTH, 0xffffff);
         renderBlocks.renderFaceZNeg(ctx.getBlock(), ctx.getX(), ctx.getY(), ctx.getZ(), aIcon);
-        draw(renderBlocks);
+        endDrawingQuads(renderBlocks, startedDrawing);
         renderBlocks.field_152631_f = false;
-        if (usesCompactCtm) renderBlocks.renderMinZ -= COMPACT_CTM_LAYER_OFFSET;
-    }
-
-    private static boolean usesCompactCtm(ISBRContext ctx) {
-        if (!Angelica.isModLoaded()) return false;
-        return ctx instanceof ISBRWorldContext && CTMUtils.getCurrentCompact() != null;
     }
 
     @Override
     public boolean isValidTexture() {
         return mBlock != null;
+    }
+
+    private boolean canRenderInPass(ISBRContext ctx) {
+        return ctx instanceof ISBRInventoryContext || ctx.canRenderInPass(mBlock::canRenderInPass);
     }
 
     @Override

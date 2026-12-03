@@ -69,7 +69,7 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.blocks.BlockCasings12;
+import gregtech.common.blocks.BlockCasingsNH;
 import gregtech.common.gui.modularui.multiblock.MTEEvolutionChamberGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.render.IMTERenderer;
@@ -114,7 +114,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
             ofChain(
                 buildHatchAdder(MTEEvolutionChamber.class)
                     .atLeast(InputBus, Maintenance, Energy, InputHatch, SpecialHatchElement.BioOutput)
-                    .casingIndex(((BlockCasings12) GregTechAPI.sBlockCasings12).getTextureIndex(61))
+                    .casingIndex(((BlockCasingsNH) GregTechAPI.sBlockCasingsNH).getTextureIndex(7))
                     .hint(1)
                     .build(),
                 onElementPass(
@@ -122,9 +122,9 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
                     StructureUtility.ofBlocksTiered(
                         MTEEvolutionChamber::getTierFromMeta,
                         ImmutableList.of(
-                            Pair.of(GregTechAPI.sBlockCasings12, 6),
-                            Pair.of(GregTechAPI.sBlockCasings12, 7),
-                            Pair.of(GregTechAPI.sBlockCasings12, 8)),
+                            Pair.of(GregTechAPI.sBlockCasingsNH, 7),
+                            Pair.of(GregTechAPI.sBlockCasingsNH, 8),
+                            Pair.of(GregTechAPI.sBlockCasingsNH, 9)),
                         -1,
                         MTEEvolutionChamber::setCasingTier,
                         MTEEvolutionChamber::getCasingTier))))
@@ -191,9 +191,9 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     }
 
     private static Integer getTierFromMeta(Block block, Integer metaID) {
-        if (block != GregTechAPI.sBlockCasings12) return null;
-        if (metaID < 6 || metaID > 8) return null;
-        return metaID - 5;
+        if (block != GregTechAPI.sBlockCasingsNH) return null;
+        if (metaID < 7 || metaID > 9) return null;
+        return metaID - 6;
     }
 
     @Override
@@ -238,12 +238,12 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
         int colorIndex, boolean aActive, boolean redstoneLevel) {
         ITexture[] rTexture;
-        int casingMeta = mMachine ? Math.max(6, getCasingTier() + 5) : 6;
+        int casingMeta = mMachine ? Math.max(7, getCasingTier() + 6) : 7;
         if (side == aFacing) {
             if (currentSpecies != null && currentSpecies.getFinalized()) {
                 rTexture = new ITexture[] {
                     Textures.BlockIcons.getCasingTextureForId(
-                        GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings12, casingMeta)),
+                        GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasingsNH, casingMeta)),
                     TextureFactory.builder()
                         .addIcon(OVERLAY_FRONT_BIOVAT)
                         .extFacing()
@@ -256,7 +256,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
             } else {
                 rTexture = new ITexture[] {
                     Textures.BlockIcons.getCasingTextureForId(
-                        GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings12, casingMeta)),
+                        GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasingsNH, casingMeta)),
                     TextureFactory.builder()
                         .addIcon(OVERLAY_FRONT_BIOVAT_EMPTY)
                         .extFacing()
@@ -269,7 +269,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
             }
         } else {
             rTexture = new ITexture[] { Textures.BlockIcons
-                .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings12, casingMeta)) };
+                .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasingsNH, casingMeta)) };
         }
         return rTexture;
     }
@@ -299,7 +299,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     private void updateTextures() {
         getBaseMetaTileEntity().issueTextureUpdate();
 
-        int textureID = GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings12, Math.max(6, casingTier));
+        int textureID = GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasingsNH, Math.max(7, casingTier + 6));
         for (MTEHatch h : mInputBusses) h.updateTexture(textureID);
         for (MTEHatch h : mInputHatches) h.updateTexture(textureID);
         for (IDualInputHatch h : mDualInputHatches) h.updateTexture(textureID);

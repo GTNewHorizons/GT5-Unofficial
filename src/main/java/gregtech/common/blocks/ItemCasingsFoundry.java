@@ -1,5 +1,7 @@
 package gregtech.common.blocks;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.common.tileentities.machines.multi.foundry.FoundryTooltipValues.coolingStrOrder;
 import static gregtech.common.tileentities.machines.multi.foundry.FoundryTooltipValues.createFoundryFlavorText;
 import static gregtech.common.tileentities.machines.multi.foundry.FoundryTooltipValues.createModuleBaseText;
@@ -52,11 +54,14 @@ public class ItemCasingsFoundry extends ItemCasings {
                         "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip3"));
                 tooltip.add(
                     StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip4",
+                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip4"));
+                tooltip.add(
+                    StatCollector.translateToLocalFormatted(
+                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip5",
                         TooltipHelper.SPEED_COLOR));
                 tooltip.add(
                     StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip5"));
+                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip6"));
                 tooltip.add(createTierLine(13));
                 tooltip.add(createFoundryFlavorText("gt.blockmachines.multimachine.foundry.universalcollapser.flavor"));
             }
@@ -113,29 +118,32 @@ public class ItemCasingsFoundry extends ItemCasings {
                         "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip3"));
                 tooltip.add(
                     StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip4",
+                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip4"));
+                tooltip.add(
+                    StatCollector.translateToLocalFormatted(
+                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip5"));
+                tooltip.add(
+                    StatCollector.translateToLocalFormatted(
+                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip6",
                         TooltipHelper.SPEED_COLOR));
                 tooltip.add(
                     StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip5",
+                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip7",
                         TooltipHelper.EFF_COLOR));
                 tooltip.add(
                     StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip6"));
-                tooltip.add(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip7",
+                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip8",
                         TooltipHelper.PARALLEL_COLOR,
                         TooltipHelper.TIER_COLOR));
-                tooltip.add(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip8"));
                 tooltip.add(
                     StatCollector.translateToLocalFormatted(
                         "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip9"));
                 tooltip.add(
                     StatCollector.translateToLocalFormatted(
                         "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip10"));
+                tooltip.add(
+                    StatCollector.translateToLocalFormatted(
+                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip11"));
                 tooltip.add(createTierLine(11));
                 tooltip.add(
                     createFoundryFlavorText("gt.blockmachines.multimachine.foundry.heliocastreinforcement.flavor"));
@@ -163,15 +171,18 @@ public class ItemCasingsFoundry extends ItemCasings {
                 tooltip.add(
                     StatCollector.translateToLocalFormatted(
                         "gt.blockmachines.multimachine.foundry.hypercooler.tooltip2",
-                        coolingStrOrder("100", "50"),
+                        coolingStrOrder(formatNumber(100), formatFluid(50)),
                         coolingStrOrder("Super Coolant", "Spacetime"),
-                        coolingStrOrder("1", "2")));
+                        coolingStrOrder(formatNumber(1), formatNumber(2))));
                 tooltip
                     .add(StatCollector.translateToLocal("gt.blockmachines.multimachine.foundry.hypercooler.tooltip3"));
                 tooltip
                     .add(StatCollector.translateToLocal("gt.blockmachines.multimachine.foundry.hypercooler.tooltip4"));
-                tooltip
-                    .add(StatCollector.translateToLocal("gt.blockmachines.multimachine.foundry.hypercooler.tooltip5"));
+                tooltip.add(
+                    StatCollector.translateToLocalFormatted(
+                        "gt.blockmachines.multimachine.foundry.hypercooler.tooltip5",
+                        formatFluid(25),
+                        formatNumber(3)));
                 tooltip
                     .add(StatCollector.translateToLocal("gt.blockmachines.multimachine.foundry.hypercooler.tooltip6"));
                 tooltip.add(createTierLine(11));
