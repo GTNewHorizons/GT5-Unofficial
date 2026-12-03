@@ -49,12 +49,12 @@ public class MTESOFuelCellMK2 extends MTESOFuelCellBase<MTESOFuelCellMK2> {
     private static final int STEAM_PER_TICK = STEAM_PER_SEC / 20;
     private static final int GAS_FUEL_THRESHOLD = 1000;
 
-    public MTESOFuelCellMK2(int id, String name, String regionalName) {
-        super(id, name, regionalName, STEAM_PER_TICK, OXYGEN_PER_TICK, EU_PER_TICK);
+    public MTESOFuelCellMK2(int id, String langKey, String regionalName) {
+        super(id, langKey, regionalName, STEAM_PER_TICK, OXYGEN_PER_TICK, EU_PER_TICK);
     }
 
-    public MTESOFuelCellMK2(String name) {
-        super(name, STEAM_PER_TICK, OXYGEN_PER_TICK, EU_PER_TICK);
+    public MTESOFuelCellMK2(String langKey) {
+        super(langKey, STEAM_PER_TICK, OXYGEN_PER_TICK, EU_PER_TICK);
     }
 
     @Override

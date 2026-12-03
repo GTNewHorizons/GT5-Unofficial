@@ -44,16 +44,16 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
     protected int casingCount = 0;
     protected static final String STRUCTURE_PIECE_MAIN = "main";
 
-    protected MTESOFuelCellBase(int id, String name, String regionalName, int steamPerTick, int oxygenPerTick,
+    protected MTESOFuelCellBase(int id, String langKey, String regionalName, int steamPerTick, int oxygenPerTick,
         int aEUPerTick) {
-        super(id, name, regionalName);
+        super(id, langKey, regionalName);
         this.steamPerTick = steamPerTick;
         this.oxygenPerTick = oxygenPerTick;
         this.euPerTick = aEUPerTick;
     }
 
-    public MTESOFuelCellBase(String name, int steamPerTick, int oxygenPerTick, int euPerTick) {
-        super(name);
+    public MTESOFuelCellBase(String langKey, int steamPerTick, int oxygenPerTick, int euPerTick) {
+        super(langKey);
         this.steamPerTick = steamPerTick;
         this.oxygenPerTick = oxygenPerTick;
         this.euPerTick = euPerTick;
