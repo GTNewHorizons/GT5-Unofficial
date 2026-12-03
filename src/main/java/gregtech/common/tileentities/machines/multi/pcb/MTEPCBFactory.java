@@ -17,7 +17,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
-import static gregtech.api.util.GTStructureUtility.getStructureTierFromChannel;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
@@ -42,7 +41,6 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.gtnewhorizon.structurelib.alignment.constructable.ChannelDataAccessor;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
@@ -242,7 +240,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        switch (getStructureTierFromChannel(stackSize, maxTier)) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier)) {
             case 3:
                 buildPiece(tier3, stackSize, hintsOnly, 3, 21, 0);
                 break;
@@ -261,7 +259,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
         if (mMachine) return -1;
-        switch (getStructureTierFromChannel(stackSize, maxTier)) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier)) {
             case 3:
                 built += survivalBuildPiece(tier3, stackSize, 3, 21, 0, elementBudget, env, false, true);
                 break;

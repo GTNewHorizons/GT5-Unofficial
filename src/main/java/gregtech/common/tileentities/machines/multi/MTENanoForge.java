@@ -15,7 +15,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.getStructureTierFromChannel;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
 
@@ -379,7 +378,7 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        switch (getStructureTierFromChannel(stackSize, maxTier)) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier)) {
             case 4:
                 buildPiece(STRUCTURE_PIECE_TIER4_BASE, stackSize, hintsOnly, 20, 33, 0);
                 buildPiece(STRUCTURE_PIECE_TIER4_RENDER, stackSize, hintsOnly, 20, 50, 0);
@@ -661,7 +660,7 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
-        int tier = getStructureTierFromChannel(stackSize, maxTier);
+        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier);
         // Max 1000 blocks per placement
         int tier4Budget = elementBudget >= 1000 ? elementBudget : Math.min(1000, elementBudget * 5);
 
@@ -719,7 +718,7 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
 
     @Override
     public void onPreviewConstruct(@NotNull ItemStack trigger) {
-        mSpecialTier = (byte) getStructureTierFromChannel(trigger, maxTier);
+        mSpecialTier = (byte) GTStructureChannels.STRUCTURE_TIER.getValueLimited(trigger, 1, maxTier);
         ItemStack nanite = switch (mSpecialTier) {
             case 1 -> Materials.Carbon.getNanite(1);
             case 2 -> Materials.Neutronium.getNanite(1);

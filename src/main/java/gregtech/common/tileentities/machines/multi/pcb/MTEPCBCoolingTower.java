@@ -6,7 +6,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT_GLOW;
-import static gregtech.api.util.GTStructureUtility.getStructureTierFromChannel;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.List;
@@ -125,7 +124,7 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        if (getStructureTierFromChannel(stackSize, maxTier) == 1)
+        if (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier) == 1)
             buildPiece(STRUCTURE_PIECE_COOLING_TOWER_T1, stackSize, hintsOnly, 2, 9, 0);
         else buildPiece(STRUCTURE_PIECE_COOLING_TOWER_T2, stackSize, hintsOnly, 2, 9, 0);
     }
@@ -133,7 +132,7 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
-        if (getStructureTierFromChannel(stackSize, maxTier) == 1)
+        if (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier) == 1)
             built = survivalBuildPiece(STRUCTURE_PIECE_COOLING_TOWER_T1, stackSize, 2, 9, 0, elementBudget, env, true);
         else built = survivalBuildPiece(STRUCTURE_PIECE_COOLING_TOWER_T2, stackSize, 2, 9, 0, elementBudget, env, true);
         if (built == -1) {
