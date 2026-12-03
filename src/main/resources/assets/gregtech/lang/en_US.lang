@@ -2313,6 +2313,7 @@ gt.mbtt.machine_type.plasma_fabricator=Plasma Fabricator
 gt.mbtt.machine_type.stellar_forge=Stellar Forge
 gt.mbtt.machine_type.restorer=Restorer
 gt.mbtt.machine_type.fusion_reactor=Fusion Reactor
+gt.mbtt.machine_type.quadcell_plasma_collider=Plasma Collider, Quadcell, QPC
 gt.mbtt.machine_type.antimatter_forge=Antimatter Forge, SSASS
 gt.mbtt.machine_type.antimatter_generator=Antimatter Generator, SLAM
 gt.mbtt.machine_type.heat_exchanger_ehe=Heat Exchanger, EHE
