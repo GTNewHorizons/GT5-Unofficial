@@ -136,7 +136,7 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
         mFusionTierCasing = -1;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 2, 9, 0, errors)) return;
         checkCasingMin(errors, mCasing, 19);
-        if (mTierCasing >= 3 && mFusionTierCasing < 2) {
+        if (mTierCasing > 3 && mFusionTierCasing < 2) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.defc_fusion_machine_casing"));
         }
         checkHasEnergyHatch(errors);
