@@ -23,8 +23,10 @@ import gregtech.api.metatileentity.implementations.MTEBasicMachine;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.BasicUIProperties;
 import gregtech.api.render.TextureFactory;
+import gregtech.common.blocks.ItemMachines;
 import gregtech.common.gui.modularui.singleblock.base.MTEBasicMachineBaseGui;
 import gregtech.common.items.ItemIntegratedCircuit;
+import gregtech.common.tileentities.storage.MTEDigitalChestBase;
 
 public class MTENameRemover extends MTEBasicMachine {
 
@@ -177,6 +179,16 @@ public class MTENameRemover extends MTEBasicMachine {
             removeTag(nbt, "mLockFluid"); // MTEDigitalTankBase
             removeTag(nbt, "lockedFluidName"); // MTEDigitalTankBase
             removeTag(nbt, "mAllowInputFromOutputSide"); // MTEDigitalTankBase
+            if (ItemMachines.getMetaTileEntity(output) instanceof MTEDigitalChestBase) {
+                removeTag(nbt, "mVoidFull");
+                removeTag(nbt, "mDisableFilter");
+                removeTag(nbt, "passThroughOtherItems");
+                removeTag(nbt, "mOutputToSlot");
+                removeTag(nbt, "autoOutputItems");
+                removeTag(nbt, "blockExternalAccess");
+                removeTag(nbt, "lockedItem");
+                removeTag(nbt, "lockNextItem");
+            }
             removeTag(nbt, "mItemsPerSide"); // MTEItemDistributor
             removeTag(nbt, "radiusConfig"); // MTEMiner & MTEPump
             removeTag(nbt, "mDisallowRetract"); // MTEPump
