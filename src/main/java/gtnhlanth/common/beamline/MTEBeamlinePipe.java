@@ -24,6 +24,7 @@ import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.common.render.GTTextureBuilder;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEBeamlinePipe extends MetaPipeEntity implements IConnectsToBeamline {
 
     private static IIconContainer pipe;
