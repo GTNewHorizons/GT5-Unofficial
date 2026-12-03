@@ -43,18 +43,18 @@ import kekztech.common.Blocks;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESOFuelCellMK2 extends MTESOFuelCellBase<MTESOFuelCellMK2> {
 
-    private static final int OXYGEN_PER_SEC = 2000;
+    private static final int OXYGEN_PER_TICK = 2000 / 20;
     private static final int EU_PER_TICK = 24576; // 100% Efficiency, 3A IV
     private static final int STEAM_PER_SEC = 96000; // SH Steam (10,800EU/t @ 150% Efficiency)
     private static final int STEAM_PER_TICK = STEAM_PER_SEC / 20;
     private static final int GAS_FUEL_THRESHOLD = 1000;
 
     public MTESOFuelCellMK2(int id, String name, String regionalName) {
-        super(id, name, regionalName, STEAM_PER_TICK, OXYGEN_PER_SEC, EU_PER_TICK);
+        super(id, name, regionalName, STEAM_PER_TICK, OXYGEN_PER_TICK, EU_PER_TICK);
     }
 
     public MTESOFuelCellMK2(String name) {
-        super(name, STEAM_PER_TICK, OXYGEN_PER_SEC, EU_PER_TICK);
+        super(name, STEAM_PER_TICK, OXYGEN_PER_TICK, EU_PER_TICK);
     }
 
     @Override
@@ -96,7 +96,7 @@ public class MTESOFuelCellMK2 extends MTESOFuelCellBase<MTESOFuelCellMK2> {
         vars.put("euPerTickX20", formatNumber(EU_PER_TICK * 20));
         vars.put("euPerTick", formatNumber(EU_PER_TICK));
         vars.put("steamPerTick", formatNumber(STEAM_PER_TICK));
-        vars.put("oxygenPerSec", formatNumber(OXYGEN_PER_SEC));
+        vars.put("oxygenPerSec", formatNumber(OXYGEN_PER_TICK));
         vars.put("gasFuelThreshold", formatNumber(GAS_FUEL_THRESHOLD));
         tt.addMachineType(StatCollector.translateToLocal("kekztech.multiblock.SOFuelCell.machine_type"))
             .addMarkdown(new ResourceLocation("gregtech", "so-fuel-cell-mk2"), vars)

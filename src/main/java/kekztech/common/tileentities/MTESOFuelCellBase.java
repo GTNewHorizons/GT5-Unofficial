@@ -37,25 +37,25 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private final int steamPerTick;
-    private final int oxygenPerSecond;
+    private final int oxygenPerTick;
     private final int euPerTick;
 
     protected int glassTier = -1;
     protected int casingCount = 0;
     protected static final String STRUCTURE_PIECE_MAIN = "main";
 
-    protected MTESOFuelCellBase(int id, String name, String regionalName, int steamPerTick, int oxygenPerSecond,
+    protected MTESOFuelCellBase(int id, String name, String regionalName, int steamPerTick, int oxygenPerTick,
         int aEUPerTick) {
         super(id, name, regionalName);
         this.steamPerTick = steamPerTick;
-        this.oxygenPerSecond = oxygenPerSecond;
+        this.oxygenPerTick = oxygenPerTick;
         this.euPerTick = aEUPerTick;
     }
 
-    public MTESOFuelCellBase(String name, int steamPerTick, int oxygenPerSecond, int euPerTick) {
+    public MTESOFuelCellBase(String name, int steamPerTick, int oxygenPerTick, int euPerTick) {
         super(name);
         this.steamPerTick = steamPerTick;
-        this.oxygenPerSecond = oxygenPerSecond;
+        this.oxygenPerTick = oxygenPerTick;
         this.euPerTick = euPerTick;
     }
 
@@ -80,12 +80,11 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
                 if ((liquid = GTUtility.getFluidForFilledItem(aFuel.getRepresentativeInput(0), true)) != null
                     && hatchFluid.isFluidEqual(liquid)) {
 
-                    liquid.amount = (int) ((this.euPerTick * 20)
-                        / (aFuel.mSpecialValue * getFuelEffiencyMultiplier(aFuel)));
+                    liquid.amount = (int) ((this.euPerTick) / (aFuel.mSpecialValue * getFuelEffiencyMultiplier(aFuel)));
 
                     if (this.depleteInput(liquid)) {
 
-                        if (!this.depleteInput(Materials.Oxygen.getGas(this.oxygenPerSecond))) {
+                        if (!this.depleteInput(Materials.Oxygen.getGas(this.oxygenPerTick))) {
                             this.mEUt = 0;
                             this.mEfficiency = 0;
                             return CheckRecipeResultRegistry.NO_FUEL_FOUND;

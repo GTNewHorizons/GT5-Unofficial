@@ -41,17 +41,17 @@ import kekztech.common.Blocks;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESOFuelCellMK1 extends MTESOFuelCellBase<MTESOFuelCellMK1> {
 
-    private static final int OXYGEN_PER_SEC = 100;
+    private static final int OXYGEN_PER_TICK = 100 / 20;
     private static final int EU_PER_TICK = 2048;
     private static final int STEAM_PER_SEC = 20000;
     private static final int STEAM_PER_TICK = STEAM_PER_SEC / 20;
 
     public MTESOFuelCellMK1(int id, String name, String regionalName) {
-        super(id, name, regionalName, STEAM_PER_TICK, OXYGEN_PER_SEC, EU_PER_TICK);
+        super(id, name, regionalName, STEAM_PER_TICK, OXYGEN_PER_TICK, EU_PER_TICK);
     }
 
     public MTESOFuelCellMK1(String name) {
-        super(name, STEAM_PER_TICK, OXYGEN_PER_SEC, EU_PER_TICK);
+        super(name, STEAM_PER_TICK, OXYGEN_PER_TICK, EU_PER_TICK);
     }
 
     @Override
@@ -97,7 +97,7 @@ public class MTESOFuelCellMK1 extends MTESOFuelCellBase<MTESOFuelCellMK1> {
             "steamPerTick",
             formatNumber(STEAM_PER_SEC),
             "oxygenPerSec",
-            formatNumber(OXYGEN_PER_SEC));
+            formatNumber(OXYGEN_PER_TICK));
         tt.addMachineType(StatCollector.translateToLocal("kekztech.multiblock.SOFuelCell.machine_type"))
             .addMarkdown(new ResourceLocation("gregtech", "so-fuel-cell-mk1"), vars)
             .beginStructureBlock(3, 3, 5, false)
