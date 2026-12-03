@@ -101,6 +101,8 @@ public class ItemCasingsBA0 extends ItemCasings {
                 tooltip.add(AQUA + translateToLocal("gt.blockcasingsBA0.12.desc.0"));
                 // Provides a stable bridge between spacetime regions.
                 break;
+            case 13: // "Tesla Coil"
+                break;
             default:
                 tooltip.add("Damn son where did you get that!?");
                 tooltip.add(EnumChatFormatting.BLUE + "From outer space... I guess...");

@@ -27,6 +27,7 @@ import gregtech.api.material.MaterialParts;
 import gregtech.api.util.GTModHandler;
 import gregtech.common.blocks.BlockMiningPipe;
 import gregtech.common.items.MetaGeneratedItem98;
+import tectech.thing.CustomItemList;
 
 final class IC2Transformers {
 
@@ -162,6 +163,7 @@ final class IC2Transformers {
         replaceBlock("IC2:blockFenceIron", Casings.IronFence.getBlock(), 0);
         replaceBlock("IC2:blockMachine", 0, ItemList.Casing_LV.getBlock(), 1);
         replaceBlock("IC2:blockMachine", 12, ItemList.Casing_MV.getBlock(), 2);
+        replaceBlock("IC2:blockMachine2", 1, CustomItemList.TeslaCoil.get(1));
         replaceBlock("IC2:blockMiningPipe", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.PIPE);
         // `registerItems` turns IC2 tip items into pipes
         replacePlacedBlock("IC2:blockMiningTip", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.TIP);
