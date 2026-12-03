@@ -1,10 +1,7 @@
 package gregtech.api.enums.materials;
 
-import java.util.List;
-
 import com.ruling_0.materiallib.api.Family;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
-import com.ruling_0.materiallib.api.StandardProperties;
 import com.ruling_0.materiallib.api.TextureSet;
 
 import gregtech.api.material.GTMaterialProperties;
@@ -36,7 +33,7 @@ public class Families {
 
     public static void init() {
         all = MaterialLibAPI.newFamily("gregtech", "All")
-            .setProperty(StandardProperties.FALLBACK_TEXTURE_SETS, List.of(TextureSet.of("gregtech", "NONE")))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "NONE"))
             .build();
 
         dusts = MaterialLibAPI.newFamily("gregtech", "Dusts")

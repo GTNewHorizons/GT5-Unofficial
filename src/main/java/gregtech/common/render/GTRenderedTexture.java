@@ -41,25 +41,25 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
     private final short[] mRGBa;
     private final boolean glow;
     private final boolean useExtFacing;
-    private final boolean untintOverrideIcon;
+    private final boolean untintUncoloredIcon;
     private volatile FlippedIconCache[] inventoryFlipCaches = new FlippedIconCache[0];
 
     protected GTRenderedTexture(IIconContainer aIcon, short[] aRGBa, boolean glow, boolean extFacing,
-        boolean untintOverrideIcon) {
+        boolean untintUncoloredIcon) {
         if (aRGBa.length != 4) throw new IllegalArgumentException("RGBa doesn't have 4 Values @ GTRenderedTexture");
         mIconContainer = aIcon;
         mRGBa = aRGBa;
         this.glow = glow;
         this.useExtFacing = extFacing;
-        this.untintOverrideIcon = untintOverrideIcon;
+        this.untintUncoloredIcon = untintUncoloredIcon;
     }
 
     /**
-     * @return The tint for this draw: the built-in RGBA, or none when the icon currently resolves to resource pack
-     *         override art and the builder opted into {@link ITextureBuilder#untintOverrideIcon}.
+     * @return The tint for this draw: the built-in RGBA, or none when the icon currently carries its own colors and
+     *         the builder opted into {@link ITextureBuilder#untintUncoloredIcon}.
      */
     private short[] drawRGBa() {
-        return untintOverrideIcon && mIconContainer.hasOverrideIcon() ? UNCOLORED_RGBA : mRGBa;
+        return untintUncoloredIcon && mIconContainer.drawsUntinted() ? UNCOLORED_RGBA : mRGBa;
     }
 
     @Override

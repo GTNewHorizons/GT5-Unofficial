@@ -16,18 +16,19 @@ public final class GTMaterialTextures {
     private GTMaterialTextures() {}
 
     /// Returns a texture drawing `container`'s whole icon layer stack. Layer 0 is tinted with `rgba`, every further
-    /// layer with the color the container reports for it, and `glow` applies to all of them. Resource-pack override
-    /// art draws untinted unless `untintOverrideArt` is false, as for a painted frame that keeps its dye.
-    public static ITexture of(IIconContainer container, short[] rgba, boolean glow, boolean untintOverrideArt) {
+    /// layer with the color the container reports for it, and `glow` applies to all of them. Art that
+    /// [IIconContainer#drawsUntinted] draws untinted unless `untintUncoloredArt` is false, as for a painted frame
+    /// that keeps its dye.
+    public static ITexture of(IIconContainer container, short[] rgba, boolean glow, boolean untintUncoloredArt) {
         ITextureBuilder builder = TextureFactory.builder()
             .addIcon(container)
             .setRGBA(rgba)
             .glow(glow);
-        if (untintOverrideArt) builder = builder.untintOverrideIcon();
+        if (untintUncoloredArt) builder = builder.untintUncoloredIcon();
         return builder.build();
     }
 
-    /// As [#of(IIconContainer, short[], boolean, boolean)] with override art drawing untinted.
+    /// As [#of(IIconContainer, short[], boolean, boolean)] with `untintUncoloredArt` set.
     public static ITexture of(IIconContainer container, short[] rgba, boolean glow) {
         return of(container, rgba, glow, true);
     }

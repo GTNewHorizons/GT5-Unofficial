@@ -128,7 +128,7 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
             return Textures.BlockIcons.ERROR_RENDERING;
         }
         final IIconContainer wire = GTMaterialIcons.block(getShapeHost().getName(), material);
-        final short[] rgba = wire.hasOverrideIcon() ? UNCOLORED_RGBA : materialRgba;
+        final short[] rgba = wire.drawsUntinted() ? UNCOLORED_RGBA : materialRgba;
         if (!mInsulated) return new ITexture[] { TextureFactory.of(wire, Dyes.getModulation(colorIndex, rgba)) };
         if (active) {
             float tThickNess = getThickness();
