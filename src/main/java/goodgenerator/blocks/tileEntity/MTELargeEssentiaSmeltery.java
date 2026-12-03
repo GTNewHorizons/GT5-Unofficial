@@ -123,8 +123,7 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
         // default
         buildPiece(STRUCTURE_PIECE_LATER, itemStack, hintsOnly, 2, 2, -1);
         buildPiece(STRUCTURE_PIECE_LATER, itemStack, hintsOnly, 2, 2, -2);
-        int len = itemStack.stackSize;
-        if (len > MAX_CONFIGURABLE_LENGTH) len = MAX_CONFIGURABLE_LENGTH;
+        int len = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(itemStack, 1, MAX_CONFIGURABLE_LENGTH);
         buildPiece(STRUCTURE_PIECE_LAST, itemStack, hintsOnly, 2, 2, -len - 3);
         while (len > 0) {
             buildPiece(STRUCTURE_PIECE_LATER, itemStack, hintsOnly, 2, 2, -len - 2);
@@ -223,6 +222,7 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
                             0),
                         onElementPass(MTELargeEssentiaSmeltery::onCasingFound, ofBlock(Loaders.magicCasing, 0))))
                 .addElement('B', Muffler.newAny(CASING_INDEX, 2, ForgeDirection.UP))
+                .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 1, MAX_CONFIGURABLE_LENGTH)
                 .build();
         }
         return this.multiDefinition;
@@ -251,7 +251,7 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.LES_ESSENTIA_CELL)
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.length"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -598,8 +598,7 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
         if (mMachine) return -1;
         int built = survivalBuildPiece(STRUCTURE_PIECE_FIRST, stackSize, 2, 2, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
-        int length = stackSize.stackSize + 2;
-        if (length > MAX_CONFIGURABLE_LENGTH + 2) length = MAX_CONFIGURABLE_LENGTH + 2;
+        int length = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, 1, MAX_CONFIGURABLE_LENGTH) + 2; // preserve previous behaviour
         for (int i = 1; i <= length; i++) {
             built = survivalBuildPiece(STRUCTURE_PIECE_LATER, stackSize, 2, 2, -i, elementBudget, env, false, true);
             if (built >= 0) return built;

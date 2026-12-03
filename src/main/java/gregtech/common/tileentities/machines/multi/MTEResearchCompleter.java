@@ -11,6 +11,7 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import java.util.ArrayList;
 import java.util.List;
 
+import gregtech.common.misc.GTStructureChannels;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -60,6 +61,7 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final int CASING_INDEX = 184;
+    private static final int MIN_LENGTH = 3;
     private static final int MAX_LENGTH = 13;
     private static final int RECIPE_LENGTH = 1200;
     private static final int RECIPE_EUT = 120;
@@ -102,6 +104,7 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
                 isAir(), // Forgive me
                 notAir()))
         .addElement('g', ofBlock(ConfigBlocks.blockCosmeticOpaque, 2)) // Warded glass
+        .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), MIN_LENGTH, MAX_LENGTH)
         .build();
 
     public MTEResearchCompleter(int aID, String aName, String aNameRegional) {
@@ -365,7 +368,7 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.research_completer"))
             .addMarkdown(new ResourceLocation("gregtech", "research-completer"))
-            .beginVariableStructureBlock(3, 3, 3, 3, 3, MAX_LENGTH, true)
+            .beginVariableStructureBlock(3, 3, 3, 3, MIN_LENGTH, MAX_LENGTH, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
             .addCasing("9-52", Casings.MagicalMachineCasing.getLocalizedName(), false)
             .addCasing("7-27", Casings.WardedGlass.getLocalizedName(), false)
@@ -374,7 +377,7 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.length"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
             .toolTipFinisher();
         return tt;
     }
@@ -382,7 +385,7 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_FIRST, stackSize, hintsOnly, 1, 1, 0);
-        int tTotalLength = Math.min(MAX_LENGTH, stackSize.stackSize + 2);
+        int tTotalLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH);
         for (int i = 1; i < tTotalLength; i++) {
             buildPiece(STRUCTURE_PIECE_LATER_HINT, stackSize, hintsOnly, 1, 1, -i);
         }
@@ -395,7 +398,7 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
         mLength = 0;
         int built = survivalBuildPiece(STRUCTURE_PIECE_FIRST, stackSize, 1, 1, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
-        int tTotalLength = Math.min(MAX_LENGTH, stackSize.stackSize + 2);
+        int tTotalLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH);
         for (int i = 1; i < tTotalLength; i++) {
             mLength = i;
             built = survivalBuildPiece(

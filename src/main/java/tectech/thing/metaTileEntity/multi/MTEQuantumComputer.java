@@ -19,6 +19,7 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
+import gregtech.common.misc.GTStructureChannels;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -94,6 +95,8 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
 
     private static IIconContainer ScreenOFF;
     private static IIconContainer ScreenON;
+    private static final int MIN_LENGTH = 5;
+    private static final int MAX_LENGTH = 16;
     // endregion
 
     private static final IStructureDefinition<MTEQuantumComputer> STRUCTURE_DEFINITION = IStructureDefinition
@@ -122,6 +125,7 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
             'E',
             RackHatchElement.INSTANCE
                 .newAnyOrCasing(BlockGTCasingsTT.textureOffset + 3, 2, TTCasingsContainer.sBlockCasingsTT, 3))
+        .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), MIN_LENGTH, MAX_LENGTH)
         .build();
     // endregion
 
@@ -211,7 +215,7 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
         if (!checkPiece("front", 1, 2, 0, errors)) return;
         if (!checkPiece("cap", 1, 2, -1, errors)) return;
         byte offset = -2, totalLen = 4;
-        while (offset > -16) {
+        while (offset > -MAX_LENGTH) {
             if (!checkPiece("slice", 1, 2, offset, errors)) {
                 break;
             }
@@ -219,7 +223,7 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
             offset--;
         }
         errors.clear();
-        if (totalLen > 17) {
+        if (totalLen > MAX_LENGTH + 1) {
             errors.add(StructureErrorRegistry.TOO_LONG);
             return;
         }
@@ -382,7 +386,7 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
         tt.addMachineType(translateToLocal("gt.blockmachines.multimachine.em.computer.machinetype"))
             .addMarkdown(new ResourceLocation("gregtech", "quantum-computer"))
             .addSupportAny()
-            .beginVariableStructureBlock(2, 2, 4, 4, 5, 16, false)
+            .beginVariableStructureBlock(2, 2, 4, 4, MIN_LENGTH, MAX_LENGTH, false)
             .addController(translateToLocal("gt.mbtt.structure.front_left_2nd_layer"))
             .addMiscHatch("1", translateToLocal("gt.blockmachines.hatch.certain.tier.07.name"), translateToLocal("tt.keyword.Structure.AnyComputerCasingFirstOrLastSlice"), 1)
             .addMiscHatch("1+", translateToLocal("tt.keyword.Structure.DataOutput"), translateToLocal("tt.keyword.Structure.AnyComputerCasingFirstOrLastSlice"), 1)
@@ -404,7 +408,7 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
             .addMiscHatch("2", translateToLocal("gt.blockmachines.hatch.rack.tier.08.name"), translateToLocal("tt.keyword.Structure.AnyAdvComputerCasingExceptOuter"), 2)
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("tt.keyword.Structure.DaisyChainOptical"))
-            .addMasterChannel(translateToLocal("channels.gregtech.master.length"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -513,7 +517,8 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
         buildPiece("cap", stackSize, hintsOnly, 1, 2, -1);
 
         byte offset = -2;
-        for (int rackSlices = Math.min(stackSize.stackSize, 12); rackSlices > 0; rackSlices--) {
+        int sliceCount = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH) - MIN_LENGTH + 1;
+        for (int rackSlices = sliceCount; rackSlices > 0; rackSlices--) {
             buildPiece("slice", stackSize, hintsOnly, 1, 2, offset--);
         }
 
@@ -531,7 +536,8 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
         if (built >= 0) return built;
 
         byte offset = -2;
-        for (int rackSlices = Math.min(stackSize.stackSize, 12); rackSlices > 0; rackSlices--) {
+        int sliceCount = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH) - MIN_LENGTH + 1;
+        for (int rackSlices = sliceCount; rackSlices > 0; rackSlices--) {
             built = survivalBuildPiece("slice", stackSize, 1, 2, offset--, elementBudget, source, actor, false, true);
             if (built >= 0) return built;
         }
