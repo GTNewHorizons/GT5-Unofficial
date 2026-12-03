@@ -102,7 +102,6 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     private ItemStack lastExtraItem;
     private ItemStack lastInputItem;
     private boolean deferInventoryChanges;
-    private ItemList pendingExternalChanges;
 
     private final InsertionState liveInsertionState = new InsertionState(false);
 
@@ -286,6 +285,9 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
 
     @Override
     public void addListener(IMEMonitorHandlerReceiver imeMonitorHandlerReceiver, Object o) {
+        // A new listener reads the current inventory, including changes earlier listeners are still owed
+        if (meInventoryHandler.hasListeners()) captureInventoryChanges(true);
+        else updateInventorySnapshot();
         meInventoryHandler.addListener(imeMonitorHandlerReceiver, o);
     }
 
@@ -389,21 +391,25 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
             }
             // AE accepts the original item identity, then normal ticking unpacks the cluster
             remaining = bufferInputItems(item, input.getStackSize(), state);
-            if (mode == Actionable.MODULATE) notifyInventoryChanges();
         } else {
-            if (item.getTagCompound() == null) {
-                ItemStack target = getTargetItemType();
-                // Restore the empty tag stripped by AE
-                if (target != null && target.getTagCompound() != null && matchesAERequest(input, target)) {
-                    item = item.copy();
-                    item.setTagCompound(new NBTTagCompound());
-                }
+            ItemStack target = state.getTargetItemType();
+            if (passThroughOtherItems && !matchesAERequest(input, target)) target = state.getOutput();
+            ItemStack routed = itemForAEDestination(input, item, target);
+            remaining = insertOrdinaryItems(routed, input.getStackSize(), state, false);
+            if (remaining > 0 && inputFilterDisabled) {
+                ItemStack buffered = itemForAEDestination(input, routed, state.getInput());
+                remaining = bufferInputItems(buffered, remaining, state);
             }
-            remaining = insertExternalItems(item, input.getStackSize(), state, false);
         }
+        if (mode == Actionable.MODULATE) notifyInventoryChanges();
         return mVoidFull || remaining == 0 ? null
             : input.copy()
                 .setStackSize(remaining);
+    }
+
+    // AE merges absent and empty tags. Keep the physical tag of each stack being topped up
+    private static ItemStack itemForAEDestination(IAEItemStack request, ItemStack offered, ItemStack destination) {
+        return request.getTagCompound() == null && matchesAERequest(request, destination) ? destination : offered;
     }
 
     private static boolean isMatterCluster(ItemStack stack) {
@@ -413,14 +419,6 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     @Optional.Method(modid = Mods.ModIDs.AVARITIA)
     private static boolean isMatterClusterLoaded(ItemStack stack) {
         return stack != null && stack.getItem() instanceof ItemMatterCluster;
-    }
-
-    private long insertMatterClusters(ItemStack cluster, long clusterCount, boolean simulate, boolean forced) {
-        return insertMatterClusters(
-            cluster,
-            clusterCount,
-            simulate ? new InsertionState(true) : liveInsertionState,
-            forced);
     }
 
     private long insertMatterClusters(ItemStack cluster, long clusterCount, InsertionState state, boolean forced) {
@@ -444,14 +442,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
             availableSpace -= itemsToStore;
             if (clusterCount <= 0 || mVoidOverflow) return clusterCount;
         }
-        return insertPartialMatterCluster(
-            cluster,
-            clusterCount,
-            currentItem,
-            entry,
-            availableSpace,
-            storageLimit,
-            state);
+        return insertPartialMatterCluster(cluster, clusterCount, entry, availableSpace, storageLimit, state);
     }
 
     private long passMatterClusterThrough(ItemStack cluster, long clusterCount, @Nullable ItemStack currentItem,
@@ -473,8 +464,8 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
         return Math.min(clusterCount, availableSpace / entry.itemCount);
     }
 
-    private long insertPartialMatterCluster(ItemStack cluster, long clusterCount, @Nullable ItemStack currentItem,
-        MatterClusterEntry entry, long availableSpace, long storageLimit, InsertionState state) {
+    private long insertPartialMatterCluster(ItemStack cluster, long clusterCount, MatterClusterEntry entry,
+        long availableSpace, long storageLimit, InsertionState state) {
         int itemsToConsume = mVoidOverflow ? entry.itemCount : (int) Math.min(entry.itemCount, availableSpace);
         if (itemsToConsume <= 0) return clusterCount;
         int remainderCount = entry.totalItemCount - itemsToConsume;
@@ -554,18 +545,21 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
 
     // AE suppresses nested notifications during a transfer. Keep earlier slot changes for the next tick
     private void collectInventoryChanges(boolean deferUntilTick) {
-        if (deferInventoryChanges) return;
+        if (deferInventoryChanges || !meInventoryHandler.hasListeners()) return;
+        captureInventoryChanges(deferUntilTick);
+    }
+
+    private void captureInventoryChanges(boolean deferUntilTick) {
         ItemStack previousStored = lastStoredItem;
         int previousCount = lastStoredCount;
         ItemStack previousExtra = lastExtraItem;
         ItemStack previousInput = lastInputItem;
         updateInventorySnapshot();
-        if (!meInventoryHandler.hasListeners()) return;
         if (previousStored == lastStoredItem && previousCount == lastStoredCount
             && previousExtra == lastExtraItem
             && previousInput == lastInputItem) return;
 
-        ItemList changes = deferUntilTick && pendingExternalChanges != null ? pendingExternalChanges : new ItemList();
+        ItemList changes = new ItemList();
         if (previousStored == lastStoredItem) {
             addDelta(changes, lastStoredItem, (long) lastStoredCount - previousCount);
         } else {
@@ -574,7 +568,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
         }
         addSlotChange(changes, previousExtra, lastExtraItem);
         addSlotChange(changes, previousInput, lastInputItem);
-        if (deferUntilTick) pendingExternalChanges = changes;
+        if (deferUntilTick) meInventoryHandler.queueChanges(changes);
         else meInventoryHandler.notifyListeners(changes);
     }
 
@@ -685,11 +679,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTimer) {
         if (!aBaseMetaTileEntity.isServerSide()) return;
-        if (pendingExternalChanges != null) {
-            ItemList changes = pendingExternalChanges;
-            pendingExternalChanges = null;
-            meInventoryHandler.notifyListeners(changes);
-        }
+        meInventoryHandler.flushPendingChanges();
         if (mVoidFull) {
             if (getItemCount() != 0 || getItemStack() != null
                 || mInventory[0] != null
@@ -710,27 +700,32 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
         }
         // Publish routing changes only after both source and destination have been updated
         deferInventoryChanges = true;
-        insertInputItems();
-        ItemStack stored = getItemStack();
-        if (mOutputToSlot && !isOutputReserved()
-            && getItemCount() > 0
-            && stored != null
-            && (mInventory[1] == null || sameItemType(stored, mInventory[1]))) {
-            int outputCount = mInventory[1] == null ? 0 : mInventory[1].stackSize;
-            int toOutput = Math.min(
-                getItemCount(),
-                Math.max(0, Math.min(stored.getMaxStackSize(), getInventoryStackLimit()) - outputCount));
-            if (toOutput > 0) {
-                if (mInventory[1] == null) mInventory[1] = GTUtility.copyAmount(toOutput, stored);
-                else mInventory[1].stackSize += toOutput;
-                setItemCount(getItemCount() - toOutput);
-                markDirty();
+        try {
+            insertInputItems();
+            ItemStack stored = getItemStack();
+            if (mOutputToSlot && getItemCount() > 0
+                && stored != null
+                && (mInventory[1] == null || sameItemType(stored, mInventory[1]))) {
+                int outputCount = mInventory[1] == null ? 0 : mInventory[1].stackSize;
+                int toOutput = Math.min(
+                    getItemCount(),
+                    Math.max(0, Math.min(stored.getMaxStackSize(), getInventoryStackLimit()) - outputCount));
+                if (toOutput > 0 && !isOutputReserved()) {
+                    if (mInventory[1] == null) mInventory[1] = GTUtility.copyAmount(toOutput, stored);
+                    else mInventory[1].stackSize += toOutput;
+                    setItemCount(getItemCount() - toOutput);
+                    markDirty();
+                }
             }
+            mInventory[2] = null;
+            pushOutputItems(aBaseMetaTileEntity, aTimer);
+        } finally {
+            deferInventoryChanges = false;
+            if (meInventoryHandler.hasPendingChanges()) {
+                collectInventoryChanges(true);
+                meInventoryHandler.flushPendingChanges();
+            } else notifyInventoryChanges();
         }
-        mInventory[2] = null;
-        pushOutputItems(aBaseMetaTileEntity, aTimer);
-        deferInventoryChanges = false;
-        notifyInventoryChanges();
     }
 
     private void pushOutputItems(IGregTechTileEntity baseMetaTileEntity, long timer) {
@@ -747,7 +742,8 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
             transfer.setMaxItemsPerTransfer(remaining);
             transfer.setMaxTotalTransferred(remaining);
             remaining -= transfer.transfer();
-            if (remaining <= 0 || mInventory[1] != null || getItemCount() <= 0 || isOutputReserved()) return;
+            if (remaining <= 0 || getItemCount() <= 0) return;
+            if (mInventory[1] == null ? isOutputReserved() : sameItemType(mInventory[1], getItemStack())) return;
         }
         transfer.setSourceSlots(0);
         transfer.setMaxItemsPerTransfer(remaining);
@@ -772,19 +768,19 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
         if (mInventory[0] == null) return;
 
         if (isMatterCluster(mInventory[0])) {
-            mInventory[0].stackSize = (int) insertMatterClusters(mInventory[0], mInventory[0].stackSize, false, false);
+            mInventory[0].stackSize = (int) insertMatterClusters(
+                mInventory[0],
+                mInventory[0].stackSize,
+                liveInsertionState,
+                false);
             if (mInventory[0].stackSize <= 0) mInventory[0] = null;
             return;
         }
 
         int previous = mInventory[0].stackSize;
-        mInventory[0].stackSize = (int) insertOrdinaryItems(mInventory[0], previous, false, false);
+        mInventory[0].stackSize = (int) insertOrdinaryItems(mInventory[0], previous, liveInsertionState, false);
         if (previous != mInventory[0].stackSize) markDirty();
         if (mInventory[0].stackSize <= 0) mInventory[0] = null;
-    }
-
-    private long insertOrdinaryItems(ItemStack item, long amount, boolean simulate, boolean forced) {
-        return insertOrdinaryItems(item, amount, simulate ? new InsertionState(true) : liveInsertionState, forced);
     }
 
     private long insertExternalItems(ItemStack item, long amount, InsertionState state, boolean forced) {
@@ -1152,8 +1148,8 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
             lockedItem = null;
         }
         deferInventoryChanges = false;
-        pendingExternalChanges = null;
-        updateInventorySnapshot();
+        meInventoryHandler.clearPendingChanges();
+        if (meInventoryHandler.hasListeners()) updateInventorySnapshot();
     }
 
     @Override
