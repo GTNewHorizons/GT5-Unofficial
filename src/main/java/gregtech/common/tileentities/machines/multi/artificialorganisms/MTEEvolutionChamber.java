@@ -49,6 +49,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
+import cpw.mods.fml.common.network.ByteBufUtils;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
@@ -74,6 +75,7 @@ import gregtech.common.gui.modularui.multiblock.MTEEvolutionChamberGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.render.IMTERenderer;
 import gregtech.common.tileentities.machines.IDualInputHatch;
+import io.netty.buffer.ByteBuf;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -404,7 +406,8 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     FluidTank tank = new FluidTank(INTERNAL_FLUID_TANK_SIZE);
 
     @Override
-    public NBTTagCompound getDescriptionData() {
+    public void writeToStream(ByteBuf buffer) {
+        super.writeToStream(buffer);
         NBTTagCompound tag = new NBTTagCompound();
         if (tank.getFluid() != null) {
             NBTTagCompound fluidTag = new NBTTagCompound();
@@ -412,14 +415,15 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
                 .writeToNBT(fluidTag);
             tag.setTag("fluidTank", fluidTag);
         }
-        return tag;
+        ByteBufUtils.writeTag(buffer, tag);
     }
 
     @Override
-    public void onDescriptionPacket(NBTTagCompound tag) {
-        if (tag.hasKey("fluidTank")) {
-            FluidStack fluid = FluidStack.loadFluidStackFromNBT(tag.getCompoundTag("fluidTank"));
-            tank.setFluid(fluid);
+    public void readFromStream(ByteBuf buffer) {
+        super.readFromStream(buffer);
+        NBTTagCompound tag = ByteBufUtils.readTag(buffer);
+        if (tag != null && tag.hasKey("fluidTank")) {
+            tank.setFluid(FluidStack.loadFluidStackFromNBT(tag.getCompoundTag("fluidTank")));
         } else {
             tank.setFluid(null);
         }
@@ -561,7 +565,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     }
 
     @Override
-    protected GTGuiTheme getGuiTheme() {
+    public GTGuiTheme getGuiTheme() {
         return GTGuiThemes.ORGANIC;
     }
 
