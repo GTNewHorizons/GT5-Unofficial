@@ -35,13 +35,6 @@ public interface ITextureBuilder {
     ITextureBuilder setRGBA(final short[] rgba);
 
     /**
-     * Texture will render with same orientation as with vanilla blocks
-     *
-     * @return {@link ITextureBuilder} for chaining
-     */
-    ITextureBuilder stdOrient();
-
-    /**
      * Texture will orientate from block's {@link ExtendedFacing}
      *
      * @return {@link ITextureBuilder} for chaining
@@ -60,15 +53,14 @@ public interface ITextureBuilder {
     }
 
     /**
-     * Texture drops its RGBA tint on any draw where the icon comes from a resource pack override location, which
-     * carries its own colors. Evaluated per draw, so the built {@link ITexture} may be cached across resource
-     * reloads. See {@link IIconContainer#hasOverrideIcon}.
+     * Texture drops its RGBA tint on any draw where the icon carries its own colors. Evaluated per draw, so the built
+     * {@link ITexture} may be cached across resource reloads. See {@link IIconContainer#drawsUntinted}.
      *
      * @return {@link ITextureBuilder} for chaining
      *
      * @implSpec Must be overridden to actually do something
      */
-    default ITextureBuilder untintOverrideIcon() {
+    default ITextureBuilder untintUncoloredIcon() {
         return this;
     }
 

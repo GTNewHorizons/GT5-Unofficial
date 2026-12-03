@@ -19,13 +19,13 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.ruling_0.materiallib.api.Material;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.ShapeBlock;
-import com.ruling_0.materiallib.api.StandardProperties;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
 import gregtech.api.covers.CoverRegistry;
+import gregtech.api.enums.HarvestTool;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -72,7 +72,7 @@ public class PipeShapeBlock extends ShapeBlock {
         float thickness, String iconName, String... oreDicts) {
         super(new MaterialMachines(), "gregtech", name, oreDicts);
         this.prefixKey = prefixKey;
-        setProperty(StandardProperties.DISPLAY_NAME_FORMAT_KEY, prefixKey);
+        setLocalizationFormatKey(prefixKey);
         this.iconName = iconName;
         this.mteId = mteId;
         this.family = family;
@@ -159,7 +159,8 @@ public class PipeShapeBlock extends ShapeBlock {
 
     @Override
     public TileEntity createTileEntity(World world, int meta) {
-        return new BaseMetaPipeEntity();
+        return isWireOrCable() ? new BaseMetaPipeEntity(HarvestTool.CutterLevel0.toTileEntityBaseType())
+            : new BaseMetaPipeEntity();
     }
 
     @Override

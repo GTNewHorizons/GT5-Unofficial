@@ -5,17 +5,28 @@ import static gtPlusPlus.core.lib.GTPPCore.RANDOM;
 import java.util.ArrayList;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+
 import gregtech.GTMod;
+import gregtech.api.casing.Casings;
+import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.TurbineStatCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.core.util.math.MathUtils;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEXLTurbineSteam extends MTEXLTurbineBase {
 
     private float water;
@@ -38,27 +49,25 @@ public class MTEXLTurbineSteam extends MTEXLTurbineBase {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Steam Turbine, XLST")
-            .addInfo("Same throughput as 16 LST with only 12 turbines")
-            .addInfo("Generates power from regular or dense Steam based on the turbine and fitting")
-            .addInfo("Outputs 1L of Distilled Water for every 160L of Steam")
-            .addInfo("Use a screwdriver to adjust the fitting of the turbines")
-            .addInfo("Loose fit increases flow in exchange for efficiency")
-            .addInfo("Dense types of steam are so energy packed, they only require 1/1000th of the original flow")
+        tt.addMachineType(StatCollector.translateToLocalFormatted("gt.mbtt.machine_type.steam_turbine", "XLST"))
+            .addMarkdown(new ResourceLocation("gregtech", "xl-steam-turbine"))
             .addSupportAny()
             .beginStructureBlock(9, 9, 29, true)
-            .addController("Front center, 5th layer")
-            .addCasing(minCasingAmount() + "-440", "Reinforced Steam Turbine Casing", false)
-            .addCasing("100", "Steel Pipe Casing", false)
-            .addCasing("36", "Any Tiered Glass", false)
-            .addCasing("34", "Steel Frame Box", false)
-            .addCasing("20", "MV Solenoid Superconductor Coil", false)
-            .addCasing("16", "Turbine Shaft", false)
-            .addDynamoHatch("1+", "Any turbine casing", 1)
-            .addMaintenanceHatch("1", "Any turbine casing", 1)
-            .addInputBus("0+", "Any turbine casing", 1)
-            .addInputHatch("1+", "Any turbine casing", 1)
-            .addOutputHatch("1+", "Any turbine casing", 1)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_5th_layer"))
+            .addCasing(minCasingAmount() + "-440", getCasing().getLocalizedName(), false)
+            .addCasing("100", getRotorCasing().getLocalizedName(), false)
+            .addCasing("36", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
+            .addCasing(
+                "34",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(getFrameMaterial())),
+                false)
+            .addCasing("20", Casings.MVSolenoidSuperconductorCoil.getLocalizedName(), false)
+            .addCasing("16", Casings.TurbineShaft.getLocalizedName(), false)
+            .addDynamoHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
+            .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
+            .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
+            .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
@@ -86,53 +95,49 @@ public class MTEXLTurbineSteam extends MTEXLTurbineBase {
         boolean hasConsumedSteam = false;
 
         storedFluid = 0;
+        Fluid denseSteam = MaterialLibAPI.getFluid(Materials.DenseSteam, FluidShapes.fluidGas);
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
-            String fluidName = aFluids.get(i)
-                .getFluid()
-                .getUnlocalizedName(aFluids.get(i));
-            switch (fluidName) {
-                case "fluid.steam", "ic2.fluidSteam", "fluid.mfr.steam.still.name" -> {
-                    if (!hasConsumedSteam) {
-                        hasConsumedSteam = true;
-                        isUsingDenseSteam = false;
-                    } else if (isUsingDenseSteam) {
-                        continue;
-                    }
-                    flow = Math.min(aFluids.get(i).amount, remainingFlow);
-                    depleteInput(new FluidStack(aFluids.get(i), flow));
-                    storedFluid += flow;
-                    remainingFlow -= flow;
-                    totalFlow += flow;
-                    if (!achievement) {
-                        try {
-                            GTMod.achievements.issueAchievement(
-                                getBaseMetaTileEntity().getWorld()
-                                    .getPlayerEntityByName(getBaseMetaTileEntity().getOwnerName()),
-                                "muchsteam");
-                        } catch (Exception ignored) {}
-                        achievement = true;
-                    }
+            FluidStack fluid = aFluids.get(i);
+            if (GTModHandler.isAnySteam(fluid)) {
+                if (!hasConsumedSteam) {
+                    hasConsumedSteam = true;
+                    isUsingDenseSteam = false;
+                } else if (isUsingDenseSteam) {
+                    continue;
                 }
-                case "fluid.densesteam" -> {
-                    if (!hasConsumedSteam) {
-                        hasConsumedSteam = true;
-                        isUsingDenseSteam = true;
-                    } else if (!isUsingDenseSteam) {
-                        continue;
-                    }
-                    denseFlow = Math
-                        .min(aFluids.get(i).amount, MathUtils.safeInt((long) Math.ceil(remainingFlow / 1000.0d)));
-                    if (denseFlow <= 0) {
-                        continue;
-                    }
-                    int effectiveFlow = Math.min(remainingFlow, denseFlow * 1000);
-                    depleteInput(new FluidStack(aFluids.get(i), denseFlow));
-                    storedFluid += denseFlow;
-                    remainingFlow -= effectiveFlow;
-                    totalFlow += effectiveFlow;
-                    steamFlowForWater += effectiveFlow;
+                flow = Math.min(fluid.amount, remainingFlow);
+                depleteInput(new FluidStack(fluid, flow));
+                storedFluid += flow;
+                remainingFlow -= flow;
+                totalFlow += flow;
+                if (!achievement) {
+                    try {
+                        GTMod.achievements.issueAchievement(
+                            getBaseMetaTileEntity().getWorld()
+                                .getPlayerEntityByName(getBaseMetaTileEntity().getOwnerName()),
+                            "muchsteam");
+                    } catch (Exception ignored) {}
+                    achievement = true;
                 }
-                case "ic2.fluidSuperheatedSteam" -> depleteInput(new FluidStack(aFluids.get(i), aFluids.get(i).amount));
+            } else if (fluid.getFluid() == denseSteam) {
+                if (!hasConsumedSteam) {
+                    hasConsumedSteam = true;
+                    isUsingDenseSteam = true;
+                } else if (!isUsingDenseSteam) {
+                    continue;
+                }
+                denseFlow = Math.min(fluid.amount, MathUtils.safeInt((long) Math.ceil(remainingFlow / 1000.0d)));
+                if (denseFlow <= 0) {
+                    continue;
+                }
+                int effectiveFlow = Math.min(remainingFlow, denseFlow * 1000);
+                depleteInput(new FluidStack(fluid, denseFlow));
+                storedFluid += denseFlow;
+                remainingFlow -= effectiveFlow;
+                totalFlow += effectiveFlow;
+                steamFlowForWater += effectiveFlow;
+            } else if (GTModHandler.isSuperHeatedSteam(fluid)) {
+                depleteInput(new FluidStack(fluid, fluid.amount));
             }
         }
         if (totalFlow <= 0) return 0;

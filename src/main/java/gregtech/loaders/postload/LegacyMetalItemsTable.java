@@ -5,8 +5,9 @@ import com.ruling_0.materiallib.api.Material;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.material.MaterialUtils;
 
-/// The legacy generated-material ids of the materials that generated metal items. [PosteaTransformers] uses it to
-/// tell legacy frame box items apart from other machine items.
+/// The legacy generated-material ids of the materials that generated metal items.
+/// [gregtech.loaders.postload.postea.GregTechTransformers] uses it to tell legacy frame box items apart from other
+/// machine items.
 ///
 /// Rows are those materials, in ascending order of legacy id.
 public final class LegacyMetalItemsTable {
@@ -73,7 +74,7 @@ public final class LegacyMetalItemsTable {
             Materials.PolyvinylChloride, Materials.Kevlar, Materials.Endium, Materials.NickelAluminide,
             Materials.Obsidian, Materials.Wood, Materials.DeepIron, Materials.SiliconSG, Materials.Trinium,
             Materials.Polyethylene, Materials.Rubber, Materials.Desh, Materials.WoodSealed, Materials.Chrysotile,
-            Materials.Realgar, Materials.Vyroxeres, Materials.Ceruclase, Materials.Tartarite, Materials.Orichalcum,
+            Materials.Realgar, Materials.Vyroxeres, Materials.Ceruclase, Materials.Tartarite, Materials.Orikalkum,
             Materials.Void, Materials.SuperconductorUEVBase, Materials.Draconium, Materials.DraconiumAwakened,
             Materials.BloodInfusedIron, Materials.Ichorium, Materials.RadoxPolymer, Materials.GalliumArsenide,
             Materials.IndiumGalliumPhosphide, Materials.CosmicNeutronium, Materials.Flerovium,

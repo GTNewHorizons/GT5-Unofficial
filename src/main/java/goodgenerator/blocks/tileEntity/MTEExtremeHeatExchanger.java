@@ -41,6 +41,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -53,6 +54,7 @@ import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.common.items.ItemIntegratedCircuit;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
@@ -273,7 +275,7 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
         if (mInventory[1] != null && mInventory[1].getUnlocalizedName()
             .startsWith("gt.integrated_circuit")) {
             int circuit_config = mInventory[1].getItemDamage();
-            if (circuit_config >= 1 && circuit_config <= 25) {
+            if (circuit_config >= 1 && circuit_config <= ItemIntegratedCircuit.MAX_CIRCUIT_NUMBER) {
                 penalty = (circuit_config - 1) * penalty_per_config;
                 transformed_threshold -= (shs_reduction_per_config * (circuit_config - 1));
             }
@@ -305,8 +307,9 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
             boolean isDepleteSuccess = depleteInput(GTModHandler.getDistilledWater(waterAmount));
             endRecipeProcessing();
             if (isDepleteSuccess) {
-                if (tRunningRecipe.mFluidInputs[0].getUnlocalizedName()
-                    .contains("plasma")) {
+                Fluid hotFluid = tRunningRecipe.mFluidInputs[0].getFluid();
+                FluidStack plasma = MaterialUtils.plasma(MaterialUtils.materialOfFluid(hotFluid), 1);
+                if (plasma != null && plasma.getFluid() == hotFluid) {
                     steamToOutput = waterAmount * 160 / 1000;
                 } else {
                     steamToOutput = waterAmount * 160;
