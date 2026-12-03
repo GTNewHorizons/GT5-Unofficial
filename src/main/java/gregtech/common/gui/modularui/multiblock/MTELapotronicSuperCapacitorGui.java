@@ -233,17 +233,13 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
     @Override
     protected Flow createButtonColumn(ModularPanel panel, PanelSyncManager syncManager) {
 
-        IPanelHandler EnergyPanel = syncManager
-            .syncedPanel("energy panel", true, ((a, b) -> createEnergyPopup(syncManager)));
+        IPanelHandler energyPanel = syncManager
+            .syncedPanel("lsc_energy_panel", true, ((a, b) -> createEnergyPopup(syncManager)));
 
         return super.createButtonColumn(panel, syncManager).child(
             new ButtonWidget<>().setEnabledIf((w) -> Minecraft.getMinecraft().thePlayer.capabilities.isCreativeMode)
                 .onMousePressed((widget) -> {
-                    if (EnergyPanel.isPanelOpen()) {
-                        EnergyPanel.closePanel();
-                    } else {
-                        EnergyPanel.openPanel();
-                    }
+                    energyPanel.togglePanel();
                     return true;
                 })
                 .overlay(GTGuiTextures.OVERLAY_BUTTON_POWER_PASS_OFF));
@@ -299,7 +295,7 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
     private ModularPanel createEnergyPopup(PanelSyncManager syncManager) {
 
         BigIntSyncValue stored = syncManager.findSyncHandler("stored", BigIntSyncValue.class);
-        return new ModularPanel("energy").background(GTGuiTextures.BACKGROUND_STANDARD)
+        return new ModularPanel("lsc_energy_panel").background(GTGuiTextures.BACKGROUND_STANDARD)
             .coverChildren()
             .child(
                 Flow.column()
