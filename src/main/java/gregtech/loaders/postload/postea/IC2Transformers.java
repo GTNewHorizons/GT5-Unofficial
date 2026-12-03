@@ -1,10 +1,15 @@
 package gregtech.loaders.postload.postea;
 
+import static gregtech.api.enums.Mods.BuildCraftCore;
 import static gregtech.loaders.postload.postea.Transformers.renameFluid;
 import static gregtech.loaders.postload.postea.Transformers.replaceBlock;
 import static gregtech.loaders.postload.postea.Transformers.replaceElectricItem;
 import static gregtech.loaders.postload.postea.Transformers.replaceFluidContainer;
 import static gregtech.loaders.postload.postea.Transformers.replaceItem;
+import static gregtech.loaders.postload.postea.Transformers.replaceItemWithTag;
+
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagByte;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
@@ -15,6 +20,7 @@ import gregtech.api.enums.materials.BlockShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.MaterialParts;
+import gregtech.api.util.GTModHandler;
 import gregtech.common.blocks.BlockMiningPipe;
 import gregtech.common.items.MetaGeneratedItem98;
 
@@ -24,6 +30,7 @@ final class IC2Transformers {
 
     static void register() {
         registerItems();
+        if (BuildCraftCore.isModLoaded()) registerPainters();
         // TODO: Activate when IC2 is removed to convert existing fluids
         // registerFluids();
         registerBlocks();
@@ -95,6 +102,21 @@ final class IC2Transformers {
         replaceItem("IC2:itemCasing", 6, MaterialLibAPI.getStack(Materials.Lead, Shapes.itemCasing, 1));
     }
     // spotless:on
+
+    // the colors of IC2's painters in the order of BuildCraft's `EnumColor`
+    private static final String[] PAINTER_COLORS = { "Black", "Red", "Green", "Brown", "Blue", "Purple", "Cyan",
+        "LightGrey", "DarkGrey", "Pink", "Lime", "Yellow", "Cloud", "Magenta", "Orange", "White" };
+
+    private static void registerPainters() {
+        final ItemStack cleanBrush = GTModHandler.getModItem(BuildCraftCore.ID, "paintbrush", 1);
+        replaceItem("IC2:itemToolPainter", cleanBrush);
+        for (int color = 0; color < PAINTER_COLORS.length; color++) {
+            final ItemStack brush = cleanBrush.copy();
+            // `ItemPaintbrush` reads the brush color from the `color` tag, as an `EnumColor` id
+            brush.setTagInfo("color", new NBTTagByte((byte) color));
+            replaceItemWithTag("IC2:itemToolPainter" + PAINTER_COLORS[color], brush);
+        }
+    }
 
     // spotless:off
     static void registerFluids() {

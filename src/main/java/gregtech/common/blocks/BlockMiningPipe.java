@@ -26,7 +26,7 @@ public class BlockMiningPipe extends Block {
 
     public static final int PIPE = 0;
     public static final int TIP = 1;
-    private static final int NOTIFY_NEIGHBOURS_AND_CLIENTS = 3;
+    private static final int NOTIFY_NEIGHBORS_AND_CLIENTS = 3;
 
     private final String unlocalizedName;
 
@@ -56,11 +56,11 @@ public class BlockMiningPipe extends Block {
     }
 
     public static void placeMiningPipe(World world, int x, int y, int z) {
-        world.setBlock(x, y, z, GregTechAPI.sBlockMiningPipe, PIPE, NOTIFY_NEIGHBOURS_AND_CLIENTS);
+        world.setBlock(x, y, z, GregTechAPI.sBlockMiningPipe, PIPE, NOTIFY_NEIGHBORS_AND_CLIENTS);
     }
 
     public static void placeMiningPipeTip(World world, int x, int y, int z) {
-        world.setBlock(x, y, z, GregTechAPI.sBlockMiningPipe, TIP, NOTIFY_NEIGHBOURS_AND_CLIENTS);
+        world.setBlock(x, y, z, GregTechAPI.sBlockMiningPipe, TIP, NOTIFY_NEIGHBORS_AND_CLIENTS);
     }
 
     @Override

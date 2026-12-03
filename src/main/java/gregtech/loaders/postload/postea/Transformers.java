@@ -101,6 +101,18 @@ final class Transformers {
         });
     }
 
+    /// Converts each saved stack into `replacement`, with the NBT tag of `replacement` in place of the saved tag.
+    static void replaceItemWithTag(String legacyId, ItemStack replacement) {
+        requireStack(legacyId, replacement);
+        transformItem(legacyId, (originalId, stack) -> {
+            setStack(stack, replacement);
+            final NBTTagCompound tag = replacement.getTagCompound();
+            if (tag == null) stack.removeTag("tag");
+            else stack.setTag("tag", tag.copy());
+            return true;
+        });
+    }
+
     /// Converts each placed block into the block of the stack that `target` returns for the block's metadata. When
     /// `target` returns null, the block isn't changed.
     static void remapBlock(String legacyId, IntFunction<ItemStack> target) {
