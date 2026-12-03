@@ -108,7 +108,7 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
             'A',
             ofChain(onElementPass(t -> t.casingAmount++, Casings.ReinforcedHeatExchangerCasing.asElement())))
         .build();
-    public static float penalty_per_config = 0.015f; // penalize 1.5% efficiency per circuitry level (1-24)
+    public static float PENALTY_PER_CONFIG = 0.015f; // penalize 1.5% efficiency per circuitry level (1-24)
     private static final int BASE_SH_THRESHOLD = 128000; // L per second, scaled by the coolant
     private static final int SH_THRESHOLD_REDUCTION_PER_CONFIG = 4800; // L per second per circuitry level (1-24)
     private static final float BASE_STEAM_MULTIPLIER = 20f; // scaled by the coolant
@@ -133,7 +133,7 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         final ImmutableMap.Builder<String, Object> vars = ImmutableMap.builder();
         vars.put("threshold_reduction", 100.0 * SH_THRESHOLD_REDUCTION_PER_CONFIG / BASE_SH_THRESHOLD)
-            .put("steam_penalty", 100.0 * penalty_per_config)
+            .put("steam_penalty", 100.0 * PENALTY_PER_CONFIG)
             .put("min_circuit", MIN_CIRCUIT_CONFIG);
         putCoolantVars(vars, "lava", "lava");
         putCoolantVars(vars, "coolant", "ic2hotcoolant");
@@ -218,10 +218,10 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
 
         // The XL LHE works as fast as 32 regular LHEs. These are the comments from the original LHE,
         // with changes where the values needed to change for the 32x speed multiplier
-        int superheated_threshold = BASE_SH_THRESHOLD; // default: must have 4000L -> 128000L per second to generate
+        int superheatedThreshold = BASE_SH_THRESHOLD; // default: must have 4000L -> 128000L per second to generate
         // superheated steam
         float efficiency = 1f; // default: operate at 100% efficiency with no integrated circuitry
-        float steam_output_multiplier = BASE_STEAM_MULTIPLIER; // default: multiply output by 4 * 10 (boosted x5)
+        float steamOutputMultiplier = BASE_STEAM_MULTIPLIER; // default: multiply output by 4 * 10 (boosted x5)
         float penalty = 0.0f; // penalty to apply to output based on circuitry level (1-24).
 
         // Do we have an integrated circuit with a valid configuration?
@@ -230,8 +230,8 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
             int circuit_config = mInventory[1].getItemDamage();
             if (circuit_config >= MIN_CIRCUIT_CONFIG && circuit_config <= ItemIntegratedCircuit.MAX_CIRCUIT_NUMBER) {
                 // If so, apply the penalty and reduced threshold.
-                penalty = (circuit_config - MIN_CIRCUIT_CONFIG) * penalty_per_config;
-                superheated_threshold -= (SH_THRESHOLD_REDUCTION_PER_CONFIG * (circuit_config - MIN_CIRCUIT_CONFIG));
+                penalty = (circuit_config - MIN_CIRCUIT_CONFIG) * PENALTY_PER_CONFIG;
+                superheatedThreshold -= (SH_THRESHOLD_REDUCTION_PER_CONFIG * (circuit_config - MIN_CIRCUIT_CONFIG));
             }
         }
 
@@ -240,21 +240,21 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
         var coolant = LHECoolantRegistry.getCoolant(hotFluid.getFluid());
         if (coolant == null) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        steam_output_multiplier *= coolant.steamMultiplier;
-        superheated_threshold *= coolant.superheatedThreshold;
+        steamOutputMultiplier *= coolant.steamMultiplier;
+        superheatedThreshold *= coolant.superheatedThreshold;
 
         // set the internal superheated flag if we have enough hot fluid. Used in the onRunningTick method.
-        this.superheated = fluidAmountToConsume >= superheated_threshold;
+        this.superheated = fluidAmountToConsume >= superheatedThreshold;
 
         // Don't consume too much hot fluid per second, maximum is 2x SH threshold.
-        fluidAmountToConsume = Math.min(fluidAmountToConsume, superheated_threshold * 2);
+        fluidAmountToConsume = Math.min(fluidAmountToConsume, superheatedThreshold * 2);
         // the 3-arg drain will work on both normal hatch and ME hatch
         hotFluidInputHatch
             .drain(ForgeDirection.UNKNOWN, new FluidStack(hotFluid.getFluid(), fluidAmountToConsume), true);
         coldFluidOutputHatch.fill(coolant.getColdFluid(fluidAmountToConsume), true);
 
         this.mMaxProgresstime = 20;
-        this.lEUt = (long) (fluidAmountToConsume * steam_output_multiplier * efficiency);
+        this.lEUt = (long) (fluidAmountToConsume * steamOutputMultiplier * efficiency);
         this.mEfficiencyIncrease = 80;
 
         return CheckRecipeResultRegistry.SUCCESSFUL;
