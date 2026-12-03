@@ -171,6 +171,7 @@ public class GregTechAPI {
     public static Block sDroneRender;
     public static Block sBlockFenceMetal;
     public static Block sBlockPad;
+    public static Block sBlockMiningPipe;
     public static Block sBlockGlass1;
     public static Block sBlockTintedGlass;
     public static Block sLaserRender;

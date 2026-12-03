@@ -1206,7 +1206,7 @@ public class CraftingRecipeLoader implements Runnable {
                     WILDCARD) });
 
         GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("miningPipe", 1),
+            ItemList.MiningPipe.get(1),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "hPf", 'P', "pipeSmallSteel" });
 

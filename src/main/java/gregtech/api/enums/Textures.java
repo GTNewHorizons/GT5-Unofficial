@@ -684,6 +684,8 @@ public class Textures {
             BLOCK_STICKY_PAD_SIDE = create("BLOCK_STICKY_PAD_SIDE"),
             BLOCK_STICKY_PAD_BOTTOM = create("BLOCK_STICKY_PAD_BOTTOM"),
             BLOCK_IRON_FENCE = create("BLOCK_IRON_FENCE"),
+            BLOCK_MINING_PIPE = create("BLOCK_MINING_PIPE"),
+            BLOCK_MINING_PIPE_TIP = create("BLOCK_MINING_PIPE_TIP"),
 
             OVERLAY_LOCKER = createOptional("OVERLAY_LOCKER"),
             OVERLAY_LOCKER_000 = createOptional("OVERLAY_LOCKER_000"),

@@ -10,7 +10,6 @@ import static gregtech.api.enums.Mods.EtFuturumRequiem;
 import static gregtech.api.enums.Mods.EternalSingularity;
 import static gregtech.api.enums.Mods.ExtraUtilities;
 import static gregtech.api.enums.Mods.GalacticraftAmunRa;
-import static gregtech.api.enums.Mods.IndustrialCraft2;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.enums.Mods.Thaumcraft;
@@ -665,8 +664,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                     getModItem(EternalSingularity.ID, "eternal_singularity", 4L),
                     GregtechItemList.Laser_Lens_Special.get(1),
                     MaterialLibAPI.getStack(Materials.Osmiridium, Shapes.plateSuperdense, 4),
-                    ItemList.Electric_Pump_UEV.get(4), ItemList.ZPM3.get(1),
-                    getModItem(IndustrialCraft2.ID, "blockMachine2", 1, 0) },
+                    ItemList.Electric_Pump_UEV.get(4), ItemList.ZPM3.get(1), ItemList.WormholeGenerator.get(1) },
                 new FluidStack[] { new FluidStack(FluidRegistry.getFluid("oganesson"), 128_000),
                     MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 8 * STACKS),
                     new FluidStack(FluidRegistry.getFluid("molten.californium"), 4 * STACKS),
@@ -742,8 +740,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             (int) TierEU.RECIPE_UHV,
             64,
             new Object[] { getModItem(ExtraUtilities.ID, "cobblestone_compressed", 1, 7),
-                getModItem(IndustrialCraft2.ID, "blockMachine2", 1, 0),
-                MaterialLibAPI.getStack(Materials.Infinity, BlockShapes.block, 4),
+                ItemList.WormholeGenerator.get(1), MaterialLibAPI.getStack(Materials.Infinity, BlockShapes.block, 4),
                 new Object[] { Circuits.UIV.getIngredient(), 4 }, ItemList.Circuit_Wafer_APIC.get(32),
                 ItemList.Robot_Arm_UIV.get(4), ItemList.Emitter_UIV.get(4), ItemList.Sensor_UIV.get(4), },
             new FluidStack[] { new FluidStack(FluidRegistry.getFluid("oganesson"), 50_000),

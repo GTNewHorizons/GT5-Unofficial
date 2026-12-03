@@ -17,7 +17,6 @@ import static gtnhintergalactic.recipe.GasSiphonRecipes.calculateEUt;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -62,7 +61,6 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.misc.GTStructureChannels;
@@ -321,10 +319,7 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
                 depth = stack.getItemDamage();
                 continue;
             }
-            if (Objects.equals(
-                stack.getItem(),
-                GTModHandler.getIC2Item("miningPipe", 0)
-                    .getItem())) {
+            if (ItemList.MiningPipe.isStackEqual(stack)) {
                 numPipes += stack.stackSize;
             }
         }
@@ -338,10 +333,7 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
                 depth = stack.getItemDamage();
                 continue;
             }
-            if (Objects.equals(
-                stack.getItem(),
-                GTModHandler.getIC2Item("miningPipe", 0)
-                    .getItem())) {
+            if (ItemList.MiningPipe.isStackEqual(stack)) {
                 numPipes += stack.stackSize;
             }
         }

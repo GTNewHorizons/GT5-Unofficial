@@ -163,6 +163,7 @@ public enum ItemList implements IItemContainer {
     PadBouncy,
     PadSticky,
     FenceIron,
+    MiningPipe,
 
     Credit_Copper,
     Credit_Iron,

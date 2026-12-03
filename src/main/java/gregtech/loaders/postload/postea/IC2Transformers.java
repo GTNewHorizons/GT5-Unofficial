@@ -15,6 +15,7 @@ import gregtech.api.enums.materials.BlockShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.MaterialParts;
+import gregtech.common.blocks.BlockMiningPipe;
 import gregtech.common.items.MetaGeneratedItem98;
 
 final class IC2Transformers {
@@ -52,6 +53,8 @@ final class IC2Transformers {
         replaceItem("IC2:itemPartCarbonMesh", ItemList.CarbonFiberMesh.get(1));
         replaceItem("IC2:itemPartCarbonPlate", ItemList.CarbonFiberPlate.get(1));
         replaceItem("IC2:itemDust2", 2, MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 1));
+        replaceItem("IC2:blockMiningPipe", ItemList.MiningPipe.get(1));
+        replaceItem("IC2:blockMiningTip", ItemList.MiningPipe.get(1));
         replaceElectricItem("IC2:itemBatCrystal", ItemList.EnergyCrystal.get(1));
         replaceElectricItem("IC2:itemBatLamaCrystal", ItemList.LapotronCrystal.get(1));
         replaceElectricItem("IC2:itemBatRE", ItemList.Battery_RE_LV_Sodium.get(1));
@@ -115,6 +118,8 @@ final class IC2Transformers {
         replaceBlock("IC2:blockAlloy", ItemList.Block_ReinforcedConcrete.getBlock(), 13);
         replaceBlock("IC2:blockFenceIron", Casings.IronFence.getBlock(), 0);
         replaceBlock("IC2:blockMachine", 0, ItemList.Casing_LV.getBlock(), 1);
+        replaceBlock("IC2:blockMiningPipe", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.PIPE);
+        replaceBlock("IC2:blockMiningTip", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.TIP);
         replaceBlock("IC2:blockMetal", 0, MaterialLibAPI.getStack(Materials.Copper, BlockShapes.block, 1));
         replaceBlock("IC2:blockMetal", 1, MaterialLibAPI.getStack(Materials.Tin, BlockShapes.block, 1));
         replaceBlock("IC2:blockMetal", 2, MaterialLibAPI.getStack(Materials.Bronze, BlockShapes.block, 1));

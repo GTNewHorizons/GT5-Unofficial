@@ -145,7 +145,6 @@ public class LoaderGTOreDictionary implements Runnable {
 
         OreDictUtils.registerOre(OreDictNames.craftingPump, GTModHandler.getIC2Item("pump", 1L));
         OreDictUtils.registerOre(OreDictNames.craftingElectromagnet, GTModHandler.getIC2Item("magnetizer", 1L));
-        OreDictUtils.registerOre(OreDictNames.craftingTeleporter, GTModHandler.getIC2Item("teleporter", 1L));
 
         OreDictUtils.registerOre(OreDictNames.craftingMacerator, GTModHandler.getIC2Item("macerator", 1L));
         OreDictUtils.registerOre(OreDictNames.craftingMacerator, new ItemStack(GregTechAPI.sBlockMachines, 1, 50));
