@@ -1,15 +1,19 @@
 package gregtech.loaders.postload.postea;
 
 import static gregtech.api.enums.Mods.BuildCraftCore;
+import static gregtech.loaders.postload.postea.Transformers.remapItem;
 import static gregtech.loaders.postload.postea.Transformers.renameFluid;
 import static gregtech.loaders.postload.postea.Transformers.replaceBlock;
 import static gregtech.loaders.postload.postea.Transformers.replaceElectricItem;
 import static gregtech.loaders.postload.postea.Transformers.replaceFluidContainer;
 import static gregtech.loaders.postload.postea.Transformers.replaceItem;
 import static gregtech.loaders.postload.postea.Transformers.replaceItemWithTag;
+import static gregtech.loaders.postload.postea.Transformers.replacePlacedBlock;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagByte;
+
+import org.jetbrains.annotations.Nullable;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
@@ -67,6 +71,9 @@ final class IC2Transformers {
         replaceElectricItem("IC2:itemBatRE", ItemList.Battery_RE_LV_Sodium.get(1));
         replaceElectricItem("IC2:itemBatREDischarged", ItemList.Battery_RE_LV_Sodium.get(1));
         replaceElectricItem("IC2:itemAdvBat", ItemList.Battery_RE_MV_Sodium.get(1));
+        // `replaceItem` would also replace the placed blocks, since GT's machine items are block items. Convert the
+        // items only
+        remapItem("IC2:blockElectric", IC2Transformers::getBlockElectricReplacement);
 
         // IC2's empty and filled cells share one id. The IC2 air cell holds 2000 mB and the MaterialLib cell 1000 mB,
         // and so does the meta-15 cell
@@ -102,6 +109,20 @@ final class IC2Transformers {
         replaceItem("IC2:itemCasing", 6, MaterialLibAPI.getStack(Materials.Lead, Shapes.itemCasing, 1));
     }
     // spotless:on
+
+    private static @Nullable ItemStack getBlockElectricReplacement(int meta) {
+        return switch (meta) {
+            case 0 -> ItemList.Battery_Buffer_2by2_LV.get(1); // BatBox
+            case 1 -> ItemList.Battery_Buffer_2by2_HV.get(1); // MFE
+            case 2 -> ItemList.Battery_Buffer_2by2_EV.get(1); // MFSU
+            case 3 -> ItemList.Transformer_MV_LV.get(1); // LV Transformer
+            case 4 -> ItemList.Transformer_HV_MV.get(1); // MV Transformer
+            case 5 -> ItemList.Transformer_EV_HV.get(1); // HV Transformer
+            case 6 -> ItemList.Transformer_IV_EV.get(1); // EV Transformer
+            case 7 -> ItemList.Battery_Buffer_2by2_MV.get(1); // CESU
+            default -> null;
+        };
+    }
 
     // the colors of IC2's painters in the order of BuildCraft's `EnumColor`
     private static final String[] PAINTER_COLORS = { "Black", "Red", "Green", "Brown", "Blue", "Purple", "Cyan",
@@ -142,7 +163,8 @@ final class IC2Transformers {
         replaceBlock("IC2:blockMachine", 0, ItemList.Casing_LV.getBlock(), 1);
         replaceBlock("IC2:blockMachine", 12, ItemList.Casing_MV.getBlock(), 2);
         replaceBlock("IC2:blockMiningPipe", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.PIPE);
-        replaceBlock("IC2:blockMiningTip", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.TIP);
+        // `registerItems` turns IC2 tip items into pipes
+        replacePlacedBlock("IC2:blockMiningTip", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.TIP);
         replaceBlock("IC2:blockMetal", 0, MaterialLibAPI.getStack(Materials.Copper, BlockShapes.block, 1));
         replaceBlock("IC2:blockMetal", 1, MaterialLibAPI.getStack(Materials.Tin, BlockShapes.block, 1));
         replaceBlock("IC2:blockMetal", 2, MaterialLibAPI.getStack(Materials.Bronze, BlockShapes.block, 1));

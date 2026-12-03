@@ -49,6 +49,12 @@ final class Transformers {
         BlockReplacementManager.addSimpleReplacement(legacyId, legacyMeta, replacement, meta);
     }
 
+    /// Like [#replaceBlock(String, Block, int)], without the item replacement that Postea adds to a block replacement.
+    static void replacePlacedBlock(String legacyId, Block replacement, int meta) {
+        claim(legacyId);
+        BlockReplacementManager.addSimpleReplacement(legacyId, replacement, meta, true);
+    }
+
     /// Replaces the block with the block and metadata that `replacement` places.
     static void replaceBlock(String legacyId, int legacyMeta, ItemStack replacement) {
         requireStack(legacyId, replacement);

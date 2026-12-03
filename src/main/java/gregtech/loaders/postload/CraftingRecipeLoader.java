@@ -1050,29 +1050,6 @@ public class CraftingRecipeLoader implements Runnable {
             .forEach(GTModHandler::removeRecipeByOutputDelayed);
 
         GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("batBox", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "PCP", "BBB", "PPP", 'C', "cableGt01Tin", 'P', "plankWood", 'B', "batteryBasic" });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("lvTransformer", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "PCP", "POP", "PCP", 'C', "cableGt01Tin", 'O', ItemList.LV_Coil.get(1L), 'P', "plankWood" });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("hvTransformer", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { " C ", "IMB", " C ", 'C', "cableGt01Gold", 'M', GTModHandler.getIC2Item("mvTransformer", 1L),
-                'I', "circuitBasic", 'B', "batteryAdvanced" });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("evTransformer", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { " C ", "IMB", " C ", 'C', "cableGt01Aluminium", 'M',
-                GTModHandler.getIC2Item("hvTransformer", 1L), 'I', "circuitAdvanced", 'B', "batteryMaster" });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("cesuUnit", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "PCP", "BBB", "PPP", 'C', "cableGt01Copper", 'P', "plateBronze", 'B', "batteryAdvanced" });
-
-        GTModHandler.addCraftingRecipe(
             GTModHandler.getIC2Item("boatElectric", 1L),
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "CCC", "XWX", aTextIron2, 'C', "cableGt01Copper", 'X', "plateIron", 'W',
@@ -1125,11 +1102,6 @@ public class CraftingRecipeLoader implements Runnable {
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "CCC", "WEW", 'W', "cableGt01Copper", 'C',
                 GTModHandler.getIC2Item("reactorCoolantSimple", 1L, 1), 'E', "circuitBasic" });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("transformerUpgrade", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "GGG", "WTW", "GEG", 'W', "cableGt01Gold", 'T', GTModHandler.getIC2Item("mvTransformer", 1L),
-                'E', "circuitBasic", 'G', "blockGlass" });
         GTModHandler.addCraftingRecipe(
             GTModHandler.getIC2Item("energyStorageUpgrade", 1L),
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
