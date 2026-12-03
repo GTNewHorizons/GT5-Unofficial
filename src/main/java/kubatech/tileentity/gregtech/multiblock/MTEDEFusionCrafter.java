@@ -53,6 +53,7 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
+import gregtech.common.misc.GTStructureChannels;
 import kubatech.api.implementations.KubaTechGTMultiBlockBase;
 import kubatech.loaders.BlockLoader;
 import kubatech.loaders.DEFCRecipes;
@@ -80,8 +81,11 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
     }
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
-    private static final List<Pair<Block, Integer>> fusionCasingTiers = Arrays
-        .asList(Pair.of(GregTechAPI.sBlockCasings4, 6), Pair.of(GregTechAPI.sBlockCasings4, 8));
+    // tier 1-2 use the mk1 casing, tier 3-5 use the mk2
+    private static final List<Pair<Block, Integer>> fusionCasingTiers = Arrays.asList(
+        Pair.of(GregTechAPI.sBlockCasings4, 6),
+        Pair.of(GregTechAPI.sBlockCasings4, 6),
+        Pair.of(GregTechAPI.sBlockCasings4, 8));
     private static final List<Pair<Block, Integer>> coreTiers = Arrays.asList(
         Pair.of(BlockLoader.defcCasingBlock, 8),
         Pair.of(BlockLoader.defcCasingBlock, 9),
@@ -114,14 +118,14 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
                 .buildAndChain(onElementPass(e -> e.mCasing++, ofBlock(BlockLoader.defcCasingBlock, 7))))
         .addElement('n', onElementPass(e -> e.mCasing++, ofBlock(BlockLoader.defcCasingBlock, 7)))
         .addElement('f', ofBlock(GregTechAPI.sBlockCasings4, 7))
-        .addElement('F', ofBlocksTiered((Block b, int m) -> {
+        .addElement('F', GTStructureChannels.STRUCTURE_TIER.use(ofBlocksTiered((Block b, int m) -> {
             if (b != GregTechAPI.sBlockCasings4 || (m != 6 && m != 8)) return null;
             return m == 6 ? 1 : 2;
-        }, fusionCasingTiers, -1, (e, i) -> e.mFusionTierCasing = i, e -> e.mFusionTierCasing))
-        .addElement('R', ofBlocksTiered((Block b, int m) -> {
+        }, fusionCasingTiers, -1, (e, i) -> e.mFusionTierCasing = i, e -> e.mFusionTierCasing)))
+        .addElement('R', GTStructureChannels.STRUCTURE_TIER.use(ofBlocksTiered((Block b, int m) -> {
             if (b != BlockLoader.defcCasingBlock || m < 8 || m > 12) return null;
             return m - 7;
-        }, coreTiers, -1, (e, i) -> e.mTierCasing = i, e -> e.mTierCasing))
+        }, coreTiers, -1, (e, i) -> e.mTierCasing = i, e -> e.mTierCasing)))
         .build();
 
     @Override
@@ -136,7 +140,7 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
         mFusionTierCasing = -1;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 2, 9, 0, errors)) return;
         checkCasingMin(errors, mCasing, 19);
-        if (mTierCasing > 3 && mFusionTierCasing < 2) {
+        if (mTierCasing >= 3 && mFusionTierCasing < 2) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.defc_fusion_machine_casing"));
         }
         checkHasEnergyHatch(errors);
@@ -165,7 +169,7 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing"), 1)
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("kubatech.multiblock.DEFusionCrafter.footer"))
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.casingtier"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_TIER)
             .toolTipFinisher();
         return tt;
     }

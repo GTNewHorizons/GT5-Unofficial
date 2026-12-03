@@ -11,6 +11,7 @@ import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
+import static gregtech.api.util.GTStructureUtility.getStructureTierFromChannel;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 
@@ -76,6 +77,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
     implements ISurvivalConstructable, INEIPreviewModifier, ICasingTextureProvider {
 
     public static final String TIER = "mTier";
+    private static final int maxTier = 2;
     private int controllerTier = 1;
     private int structureTier;
     private int casingAmount;
@@ -146,7 +148,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
             .addCasing("8", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
             .addCasing("6", Casings.GrateMachineCasing.getLocalizedName(), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_TIER)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         return tt;
@@ -181,18 +183,19 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
                         .buildAndChain(
                             onElementPass(
                                 m -> m.casingAmount++,
-                                ofBlocksTiered(
-                                    MTEIndustrialMacerator::getStructureCasingTier,
-                                    ImmutableList.of(
-                                        Pair.of(
-                                            Casings.StableTitaniumMachineCasing.getBlock(),
-                                            Casings.StableTitaniumMachineCasing.getBlockMeta()),
-                                        Pair.of(
-                                            Casings.MacerationStackCasing.getBlock(),
-                                            Casings.MacerationStackCasing.getBlockMeta())),
-                                    -1,
-                                    (m, t) -> m.structureTier = t,
-                                    m -> m.structureTier))))
+                                GTStructureChannels.STRUCTURE_TIER.use(
+                                    ofBlocksTiered(
+                                        MTEIndustrialMacerator::getStructureCasingTier,
+                                        ImmutableList.of(
+                                            Pair.of(
+                                                Casings.StableTitaniumMachineCasing.getBlock(),
+                                                Casings.StableTitaniumMachineCasing.getBlockMeta()),
+                                            Pair.of(
+                                                Casings.MacerationStackCasing.getBlock(),
+                                                Casings.MacerationStackCasing.getBlockMeta())),
+                                        -1,
+                                        (m, t) -> m.structureTier = t,
+                                        m -> m.structureTier)))))
                 .addElement('A', Casings.SteelGearBoxCasing.asElement())
                 .addElement('B', Casings.GrateMachineCasing.asElement())
                 .addElement('E', chainAllGlasses())
@@ -204,7 +207,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int tier = getTierFromHint(stackSize);
+        int tier = getStructureTierFromChannel(stackSize, maxTier);
         String piece = tier == 2 ? STRUCTURE_PIECE_MAIN_T2 : STRUCTURE_PIECE_MAIN_T1;
         int offX = tier == 2 ? OFFSET_X_T2 : OFFSET_X_T1;
         int offY = tier == 2 ? OFFSET_Y_T2 : OFFSET_Y_T1;
@@ -215,7 +218,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (this.mMachine) return -1;
-        int tier = getTierFromHint(stackSize);
+        int tier = getStructureTierFromChannel(stackSize, maxTier);
         String piece = tier == 2 ? STRUCTURE_PIECE_MAIN_T2 : STRUCTURE_PIECE_MAIN_T1;
         int offX = tier == 2 ? OFFSET_X_T2 : OFFSET_X_T1;
         int offY = tier == 2 ? OFFSET_Y_T2 : OFFSET_Y_T1;
@@ -471,14 +474,9 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
         return controllerTier == 2 ? OFFSET_Z_T2 : OFFSET_Z_T1;
     }
 
-    private int getTierFromHint(ItemStack stackSize) {
-        if (stackSize == null || stackSize.stackSize <= 1) return 1;
-        return 2;
-    }
-
     @Override
     public void onPreviewConstruct(@NotNull ItemStack trigger) {
-        if (trigger.stackSize >= 2) {
+        if (getStructureTierFromChannel(trigger, maxTier) >= 2) {
             controllerTier = 2;
         }
     }

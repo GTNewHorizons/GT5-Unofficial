@@ -31,6 +31,7 @@ import java.util.stream.IntStream;
 
 import javax.annotation.Nonnull;
 
+import com.gtnewhorizon.structurelib.alignment.constructable.ChannelDataAccessor;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
@@ -1304,6 +1305,21 @@ public class GTStructureUtility {
             }
         }
         return map;
+    }
+
+    /**
+     * Gets the structure tier from the {@link GTStructureChannels#STRUCTURE_TIER} channel if exists, otherwise master stack size.
+     * Suitable when the channel is declared in a multiblock by using
+     * {@code addChannel(GTStructureChannels.STRUCTURE_TIER.get(), 1, maxTier)} in the structure definition.<br>
+     * Not suitable for use if the channel was added via {@code use(ofBlocksTiered()}
+     * @param holoStack the holoStack
+     * @param maxTier maximum Tier of the multiblock
+     * @return channel value if exists, otherwise master stack size
+     */
+    public static int getStructureTierFromChannel(ItemStack holoStack, int maxTier) {
+        if (holoStack == null) return 1;
+        int tier = ChannelDataAccessor.getChannelData(holoStack, GTStructureChannels.STRUCTURE_TIER.get());
+        return Math.max(1, Math.min(maxTier, tier));
     }
 
     /**
