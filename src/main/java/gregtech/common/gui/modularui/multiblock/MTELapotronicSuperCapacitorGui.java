@@ -113,7 +113,7 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
         BooleanSyncValue rebalanced = syncManager.findSyncHandler("rebalanced", BooleanSyncValue.class);
         BooleanSyncValue wireless = syncManager.findSyncHandler("wirelessMode", BooleanSyncValue.class);
         BooleanSyncValue wirelessCapable = syncManager.findSyncHandler("wirelessCapable", BooleanSyncValue.class);
-        IPanelHandler warningPanel = syncManager.syncedPanel("warning panel", true, ((a, b) -> warningPanel()));
+        IPanelHandler warningPanel = syncManager.syncedPanel("lsc_warning_panel", true, ((a, b) -> warningPanel()));
 
         return super.createLeftPanelGapRow(parent, syncManager)
             .child(new ButtonWidget<>().overlay(new DynamicDrawable(() -> {
@@ -170,7 +170,7 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
 
     private ModularPanel warningPanel() {
 
-        return ModularPanel.defaultPanel("warning panel")
+        return ModularPanel.defaultPanel("lsc_warning_panel")
             .coverChildren()
             .padding(4)
             .paddingBottom(8)
