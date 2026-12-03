@@ -321,26 +321,20 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
     }
 
     public boolean addColdFluidOutputToMachineList(IGregTechTileEntity igte, int baseCasingIndex) {
-        if (igte == null) return false;
-        if (igte.getMetaTileEntity() instanceof MTEHatchOutput hatch) {
-            addIfSmartInput(hatch);
-            hatch.updateTexture(baseCasingIndex);
-            coldFluidOutputHatch = hatch;
-            return true;
-        }
-        return false;
+        if (igte == null || !(igte.getMetaTileEntity() instanceof MTEHatchOutput hatch)) return false;
+        addIfSmartInput(hatch);
+        hatch.updateTexture(baseCasingIndex);
+        coldFluidOutputHatch = hatch;
+        return true;
     }
 
     public boolean addHotFluidInputToMachineList(IGregTechTileEntity igte, int baseCasingIndex) {
-        if (igte == null) return false;
-        if (igte.getMetaTileEntity() instanceof MTEHatchInput hatch) {
-            addIfSmartInput(hatch);
-            hatch.updateTexture(baseCasingIndex);
-            hatch.mRecipeMap = getRecipeMap();
-            hotFluidInputHatch = hatch;
-            return true;
-        }
-        return false;
+        if (igte == null || !(igte.getMetaTileEntity() instanceof MTEHatchInput hatch)) return false;
+        addIfSmartInput(hatch);
+        hatch.updateTexture(baseCasingIndex);
+        hatch.mRecipeMap = getRecipeMap();
+        hotFluidInputHatch = hatch;
+        return true;
     }
 
     @Override
