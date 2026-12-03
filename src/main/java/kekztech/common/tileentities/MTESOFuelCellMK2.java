@@ -49,12 +49,12 @@ public class MTESOFuelCellMK2 extends MTESOFuelCellBase<MTESOFuelCellMK2> {
     private static final int STEAM_PER_TICK = STEAM_PER_SEC / 20;
     private static final int GAS_FUEL_THRESHOLD = 1000;
 
-    public MTESOFuelCellMK2(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional, STEAM_PER_TICK, OXYGEN_PER_SEC, EU_PER_TICK);
+    public MTESOFuelCellMK2(int id, String name, String regionalName) {
+        super(id, name, regionalName, STEAM_PER_TICK, OXYGEN_PER_SEC, EU_PER_TICK);
     }
 
-    public MTESOFuelCellMK2(String aName) {
-        super(aName, STEAM_PER_TICK, OXYGEN_PER_SEC, EU_PER_TICK);
+    public MTESOFuelCellMK2(String name) {
+        super(name, STEAM_PER_TICK, OXYGEN_PER_SEC, EU_PER_TICK);
     }
 
     @Override
@@ -77,10 +77,10 @@ public class MTESOFuelCellMK2 extends MTESOFuelCellBase<MTESOFuelCellMK2> {
                     .hint(1)
                     .casingIndex(CASING_TEXTURE_ID)
                     .build(),
-                onElementPass(te -> te.mCasing++, ofBlock(GregTechAPI.sBlockCasings4, 0))))
+                onElementPass(te -> te.casingCount++, ofBlock(GregTechAPI.sBlockCasings4, 0))))
         .addElement('d', Dynamo.newAny(CASING_TEXTURE_ID, 2))
         .addElement('e', ofBlockAnyMeta(Blocks.gdcUnit))
-        .addElement('g', chainAllGlasses(-1, (te, t) -> te.mGlassTier = t, te -> te.mGlassTier))
+        .addElement('g', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
         .addElement('s', ofSheetMetal(Materials.TungstenSteel))
         .build();
 
@@ -122,13 +122,13 @@ public class MTESOFuelCellMK2 extends MTESOFuelCellBase<MTESOFuelCellMK2> {
     }
 
     @Override
-    public float getFuelEffiencyMultiplier(GTRecipe aFuel) {
-        return Math.max(1, (float) aFuel.mSpecialValue / GAS_FUEL_THRESHOLD);
+    public float getFuelEffiencyMultiplier(GTRecipe fuel) {
+        return Math.max(1, (float) fuel.mSpecialValue / GAS_FUEL_THRESHOLD);
     }
 
     @Override
-    public FluidStack getSteamOutput(long aStackSize) {
-        return FluidRegistry.getFluidStack("ic2superheatedsteam", (int) aStackSize);
+    public FluidStack getSteamOutput(long stackSize) {
+        return FluidRegistry.getFluidStack("ic2superheatedsteam", (int) stackSize);
     }
 
     @Override

@@ -36,27 +36,27 @@ import gregtech.api.util.GTUtility;
 public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends MTEEnhancedMultiBlockBase<T>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private final int mSteamPerTick;
-    private final int mOxygenPerSecond;
-    private final int mEUPerTick;
+    private final int steamPerTick;
+    private final int oxygenPerSecond;
+    private final int euPerTick;
 
-    protected int mGlassTier = -1;
-    protected int mCasing = 0;
+    protected int glassTier = -1;
+    protected int casingCount = 0;
     protected static final String STRUCTURE_PIECE_MAIN = "main";
 
-    protected MTESOFuelCellBase(int aID, String aName, String aNameRegional, int aSteamPerTick, int aOxygenPerSecond,
+    protected MTESOFuelCellBase(int id, String name, String regionalName, int steamPerTick, int oxygenPerSecond,
         int aEUPerTick) {
-        super(aID, aName, aNameRegional);
-        this.mSteamPerTick = aSteamPerTick;
-        this.mOxygenPerSecond = aOxygenPerSecond;
-        this.mEUPerTick = aEUPerTick;
+        super(id, name, regionalName);
+        this.steamPerTick = steamPerTick;
+        this.oxygenPerSecond = oxygenPerSecond;
+        this.euPerTick = aEUPerTick;
     }
 
-    public MTESOFuelCellBase(String aName, int aSteamPerTick, int aOxygenPerSecond, int aEUPerTick) {
-        super(aName);
-        this.mSteamPerTick = aSteamPerTick;
-        this.mOxygenPerSecond = aOxygenPerSecond;
-        this.mEUPerTick = aEUPerTick;
+    public MTESOFuelCellBase(String name, int steamPerTick, int oxygenPerSecond, int euPerTick) {
+        super(name);
+        this.steamPerTick = steamPerTick;
+        this.oxygenPerSecond = oxygenPerSecond;
+        this.euPerTick = euPerTick;
     }
 
     @Override
@@ -64,9 +64,9 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
         return false;
     }
 
-    public abstract float getFuelEffiencyMultiplier(GTRecipe aFuel);
+    public abstract float getFuelEffiencyMultiplier(GTRecipe fuel);
 
-    public abstract FluidStack getSteamOutput(long aStackSize);
+    public abstract FluidStack getSteamOutput(long stackSize);
 
     @Nonnull
     @Override
@@ -80,23 +80,23 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
                 if ((liquid = GTUtility.getFluidForFilledItem(aFuel.getRepresentativeInput(0), true)) != null
                     && hatchFluid.isFluidEqual(liquid)) {
 
-                    liquid.amount = (int) ((this.mEUPerTick * 20)
+                    liquid.amount = (int) ((this.euPerTick * 20)
                         / (aFuel.mSpecialValue * getFuelEffiencyMultiplier(aFuel)));
 
-                    if (super.depleteInput(liquid)) {
+                    if (this.depleteInput(liquid)) {
 
-                        if (!super.depleteInput(Materials.Oxygen.getGas(this.mOxygenPerSecond))) {
-                            super.mEUt = 0;
-                            super.mEfficiency = 0;
+                        if (!this.depleteInput(Materials.Oxygen.getGas(this.oxygenPerSecond))) {
+                            this.mEUt = 0;
+                            this.mEfficiency = 0;
                             return CheckRecipeResultRegistry.NO_FUEL_FOUND;
                         }
 
-                        super.mEUt = this.mEUPerTick;
-                        super.mMaxProgresstime = 1;
-                        super.mEfficiencyIncrease = 10;
-                        if (super.mEfficiency > 0) {
-                            float steam_efficiency = (float) super.mEfficiency / getMaxEfficiency(null);
-                            super.addOutputPartial(getSteamOutput((int) (this.mSteamPerTick * steam_efficiency)));
+                        this.mEUt = this.euPerTick;
+                        this.mMaxProgresstime = 1;
+                        this.mEfficiencyIncrease = 10;
+                        if (this.mEfficiency > 0) {
+                            float steamEfficiency = (float) this.mEfficiency / getMaxEfficiency(null);
+                            this.addOutputPartial(getSteamOutput((int) (this.steamPerTick * steamEfficiency)));
                         }
                         return CheckRecipeResultRegistry.GENERATING;
                     }
@@ -104,8 +104,8 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
             }
         }
 
-        super.mEUt = 0;
-        super.mEfficiency = 0;
+        this.mEUt = 0;
+        this.mEfficiency = 0;
         return CheckRecipeResultRegistry.NO_FUEL_FOUND;
     }
 
@@ -125,15 +125,15 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
 
     @Override
     public void checkMachine(IGregTechTileEntity thisController, ItemStack guiSlotItem, List<StructureError> errors) {
-        this.mCasing = 0;
-        this.mGlassTier = -1;
+        this.casingCount = 0;
+        this.glassTier = -1;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 1, 0, errors)) return;
-        checkCasingMin(errors, this.mCasing, 12);
+        checkCasingMin(errors, this.casingCount, 12);
         checkHasMaintenanceHatch(errors);
         checkHasInputHatch(errors);
         checkHasOutputHatch(errors);
 
-        if (this.mGlassTier < VoltageIndex.EV) {
+        if (this.glassTier < VoltageIndex.EV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.EV));
         }
     }
