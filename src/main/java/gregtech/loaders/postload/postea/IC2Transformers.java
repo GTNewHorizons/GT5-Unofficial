@@ -140,6 +140,7 @@ final class IC2Transformers {
         replaceBlock("IC2:blockAlloy", ItemList.Block_ReinforcedConcrete.getBlock(), 13);
         replaceBlock("IC2:blockFenceIron", Casings.IronFence.getBlock(), 0);
         replaceBlock("IC2:blockMachine", 0, ItemList.Casing_LV.getBlock(), 1);
+        replaceBlock("IC2:blockMachine", 12, ItemList.Casing_MV.getBlock(), 2);
         replaceBlock("IC2:blockMiningPipe", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.PIPE);
         replaceBlock("IC2:blockMiningTip", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.TIP);
         replaceBlock("IC2:blockMetal", 0, MaterialLibAPI.getStack(Materials.Copper, BlockShapes.block, 1));
