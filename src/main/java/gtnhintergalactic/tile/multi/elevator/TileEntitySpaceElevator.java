@@ -2,6 +2,7 @@ package gtnhintergalactic.tile.multi.elevator;
 
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static net.minecraft.util.EnumChatFormatting.ITALIC;
+import static net.minecraftforge.common.util.Constants.NBT.TAG_BYTE;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,6 +21,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
@@ -49,6 +51,7 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
+import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.ITexture;
@@ -86,7 +89,11 @@ import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTe
  * @author minecraft7771
  */
 @IMetaTileEntity.SkipGenerateDescription
-public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurvivalConstructable, INEIPreviewModifier {
+public class TileEntitySpaceElevator extends TTMultiblockBase
+    implements ISurvivalConstructable, INEIPreviewModifier, IDataCopyable {
+
+    private static final String COPY_PASTE_IDENTIFIER = "space_elevator";
+    private static final String EXTENSION_ENABLED_KEY = "isExtensionEnabled";
     // region Structure and textures variables
 
     /** List of project modules in this elevator */
@@ -378,7 +385,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         motorTier = aNBT.getInteger("motorTier");
-        isExtensionEnabled = aNBT.getBoolean("isExtensionEnabled");
+        isExtensionEnabled = aNBT.getBoolean(EXTENSION_ENABLED_KEY);
         super.loadNBTData(aNBT);
     }
 
@@ -390,8 +397,37 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         aNBT.setInteger("motorTier", motorTier);
-        aNBT.setBoolean("isExtensionEnabled", isExtensionEnabled);
+        aNBT.setBoolean(EXTENSION_ENABLED_KEY, isExtensionEnabled);
         super.saveNBTData(aNBT);
+    }
+
+    @Override
+    public String getCopiedDataIdentifier(EntityPlayer player) {
+        return COPY_PASTE_IDENTIFIER;
+    }
+
+    @Override
+    public NBTTagCompound getCopiedData(EntityPlayer player) {
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setString("type", COPY_PASTE_IDENTIFIER);
+        tag.setBoolean(EXTENSION_ENABLED_KEY, isExtensionEnabled);
+        return tag;
+    }
+
+    @Override
+    public boolean pasteCopiedData(EntityPlayer player, @Nullable NBTTagCompound nbt) {
+        if (nbt == null) return false;
+        if (nbt.hasNoTags()) return true;
+        if (!COPY_PASTE_IDENTIFIER.equals(nbt.getString("type")) || !nbt.hasKey(EXTENSION_ENABLED_KEY, TAG_BYTE)) {
+            return false;
+        }
+
+        boolean extensionEnabled = nbt.getBoolean(EXTENSION_ENABLED_KEY);
+        if (isExtensionEnabled != extensionEnabled) {
+            isExtensionEnabled = extensionEnabled;
+            onMachineBlockUpdate();
+        }
+        return true;
     }
 
     /**
