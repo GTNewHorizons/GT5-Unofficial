@@ -81,8 +81,10 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
     }
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
-    // tier 1-2 use the mk1 casing, tier 3-5 use the mk2
+    // tier 1-3 use the mk1 casing, tier 4-5 use the mk2
+    // this is for visualisation only and does not impact the logic or prevent mk2 casing from being used across all tiers
     private static final List<Pair<Block, Integer>> fusionCasingTiers = Arrays.asList(
+        Pair.of(GregTechAPI.sBlockCasings4, 6),
         Pair.of(GregTechAPI.sBlockCasings4, 6),
         Pair.of(GregTechAPI.sBlockCasings4, 6),
         Pair.of(GregTechAPI.sBlockCasings4, 8));
@@ -140,7 +142,7 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
         mFusionTierCasing = -1;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 2, 9, 0, errors)) return;
         checkCasingMin(errors, mCasing, 19);
-        if (mTierCasing >= 3 && mFusionTierCasing < 2) {
+        if (mTierCasing > 3 && mFusionTierCasing < 2) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.defc_fusion_machine_casing"));
         }
         checkHasEnergyHatch(errors);
