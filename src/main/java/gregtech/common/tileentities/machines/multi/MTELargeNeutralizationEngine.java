@@ -28,6 +28,7 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import gregtech.common.misc.GTStructureChannels;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -302,6 +303,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
                             .build(),
                         onElementPass(
                             m -> m.mCasing++,
+                            GTStructureChannels.METAL_MACHINE_CASING.use(
                             ofBlocksTiered(
                                 MTELargeNeutralizationEngine::getStructureCasingTier,
                                 ImmutableList.of(
@@ -310,7 +312,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
                                     Pair.of(getBlock(), Casings.UltimateStaticCasing.getBlockMeta())),
                                 -1,
                                 (m, t) -> m.structureTier = t,
-                                m -> m.structureTier))))
+                                m -> m.structureTier)))))
                 .addElement('F', ofFrame(Materials.Polytetrafluoroethylene))
                 .addElement('P', ofBlock(GregTechAPI.sBlockCasings8, 1))
                 .build();
@@ -363,7 +365,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
             .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_casing"), 1)
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_casing"), 1)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.casingtier"))
+            .addSubChannel(GTStructureChannels.METAL_MACHINE_CASING)
             .toolTipFinisher();
         return tt;
     }
