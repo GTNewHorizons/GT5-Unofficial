@@ -59,7 +59,7 @@ public enum BioCultureEnum {
     PenicilliumChrysogenum("Penicillium chrysogenum", 17, EnumRarity.uncommon, true, BioDataEnum.PenicilliumChrysogenum,
         BioDataEnum.PenicilliumChrysogenum, new Color(200, 230, 200), ItemList.CulturePenicilliumChrysogenum),
     SaccharomycesCerevisiaeVarPenicillium("Saccharomyces cerevisiae var Penicillium", 18, EnumRarity.epic, true,
-        BioDataEnum.SaccharomycesCerevisiae, BioDataEnum.PenicilliumChrysogenum, new Color(120, 160, 120),
+        BioDataEnum.SaccharomycesCerevisiae, BioDataEnum.PenicillinSynthase, new Color(120, 160, 120),
         ItemList.CultureSaccharomycesCerevisiaeVarPenicillium),;
 
     public static final List<BioCulture> BIO_CULTURES = new ArrayList<>();

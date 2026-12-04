@@ -31,7 +31,7 @@ public class BioItemList {
         new ItemStack(BioItemList.mItemBioLabParts, 1, 1), new ItemStack(BioItemList.mItemBioLabParts, 1, 2),
         new ItemStack(BioItemList.mItemBioLabParts, 1, 3) };
     public static final Item vanillaBioLabParts = new ItemLabParts(
-        new String[] { "petriDish", "DNASampleFlask", "PlasmidCell", "DetergentPowder", "Agarose", "PlasmaMembrane" });
+        new String[] { "petriDish", "DNASampleFlask", "PlasmidCell", "Primer" });
 
     public static void registerBioItems() {
         GameRegistry.registerItem(BioItemList.mItemBioLabParts, "BioLabModules");

@@ -81,10 +81,10 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         RAW_RADOX(36, "rawradox", CellType.REGULAR),
 
         // BartWorks
-        ENZYME_SOLUTION(10, "enzymessollution", CellType.REGULAR),
+        // Removed: ENZYME_SOLUTION (10)
         ESCHERICHIA_COLI_FLUID(11, "escherichiakolifluid", CellType.REGULAR),
         PENICILLIN(12, "penicillin", CellType.REGULAR),
-        FLUORESCENT_DNA(13, "fluorecentddna", CellType.REGULAR),
+        // Removed: FLUORESCENT_DNA (13)
         POLYMERASE(17, "polymerase", CellType.REGULAR),
         FULVIC_ACID(37, "fulvic acid", CellType.REGULAR),
         HEATED_FULVIC_ACID(38, "heated fulvic acid", CellType.REGULAR),
@@ -108,7 +108,14 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         LIQUID_ENDER(3, "ender", CellType.REGULAR),
 
         // Hardcore Ender Expansion
-        ENDER_GOO(4, "endergoo", CellType.REGULAR),;
+        ENDER_GOO(4, "endergoo", CellType.REGULAR),
+
+        // BioLab module reagents
+        DMT_MONONUCLEOTIDES(40, "dmtmononucleotides", CellType.REGULAR),
+        MONONUCLEOTIDES(41, "mononucleotides", CellType.REGULAR),
+        DNA_LIGASE(42, "dnaligase", CellType.REGULAR),
+        RESTRICTION_ENDONUCLEASE(43, "restrictionendonuclease", CellType.REGULAR),
+        BENZENESULFONIC_ACID(44, "benzenesulfonicacid", CellType.REGULAR);
 
         private final int mId;
         /** This is the Forge internal fluid name. */

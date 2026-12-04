@@ -1157,10 +1157,8 @@ fluid.O-Xylene=1,2-二甲苯
 //GT_MetaGenerated_Item_98 cells
 fluid.UnknownNutrientAgar=未知营养琼脂
 fluid.SeaweedBroth=海藻基质
-fluid.EnzymesSollution=酶溶液
 fluid.escherichiakolifluid=大肠杆菌液体
 fluid.Penicillin=青霉素
-fluid.FluorecentdDNA=荧光DNA
 fluid.Polymerase=聚合酶
 //No cell, most from bart bio
 fluid.Monomethylhydrazine=一甲基肼
@@ -1181,6 +1179,11 @@ fluid.sewerage=下水
 fluid.fuelgc=GC燃油
 fluid.dirtywater=污水
 fluid.oilgc=GC石油
+fluid.dmtmononucleotides=DMT单核苷酸
+fluid.mononucleotides=单核苷酸
+fluid.dnaligase=DNA连接酶
+fluid.restrictionendonuclease=限制性内切酶
+fluid.benzenesulfonicacid=苯磺酸
 
 # GT++
 # Shit I stole from GTNH~

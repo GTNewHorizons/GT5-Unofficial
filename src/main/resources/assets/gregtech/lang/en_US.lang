@@ -8283,7 +8283,6 @@ fluid.dye.watermixed.dyered=Water Mixed Red Dye
 fluid.dye.watermixed.dyewhite=Water Mixed White Dye
 fluid.dye.watermixed.dyeyellow=Water Mixed Yellow Dye
 
-fluid.enzymessollution=Enzyme Solution
 fluid.escherichiakolifluid=eColi Bacteria Fluid
 fluid.fermentation.base=Fermentation Base
 fluid.fieryblood=Fiery Blood
@@ -8315,7 +8314,6 @@ fluid.fluid.rocketfuelmixc=CN3H7O3 Rocket Fuel
 fluid.fluid.rocketfuelmixd=Dense Hydrazine Fuel Mixture
 fluid.fluid.rp1fuel=RP-1
 fluid.fluid.sulfuriccoaltaroil=Sulfuric Coal Tar Oil
-fluid.fluorecentddna=Fluorescent DNA
 fluid.froth.almandineflotation=Almandine Froth
 fluid.froth.copperflotation=Chalcopyrite Froth
 fluid.froth.grossularflotation=Grossular Froth
@@ -8349,6 +8347,11 @@ fluid.penicillin=Penicillin
 fluid.pineoil=Pine Oil
 fluid.polymerase=Polymerase
 fluid.polyurethane=Polyurethane
+fluid.dmtmononucleotides=DMT Mononucleotides
+fluid.mononucleotides=Mononucleotides
+fluid.dnaligase=DNA Ligase
+fluid.restrictionendonuclease=Restriction Endonuclease
+fluid.benzenesulfonicacid=Benzenesulfonic Acid
 
 # Potions
 fluid.potion.alcopops=Alcopops

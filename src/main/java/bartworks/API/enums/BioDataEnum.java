@@ -1,7 +1,5 @@
 package bartworks.API.enums;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -53,13 +51,13 @@ public enum BioDataEnum {
     Mutagen("Mutagen", 15, EnumRarity.rare, 15_00, VoltageIndex.EV, ItemList.DNAMutagen, ItemList.PlasmidMutagen),
     PenicilliumChrysogenum("Penicillium chrysogenum", 16, EnumRarity.uncommon, 75_00, VoltageIndex.HV,
         ItemList.DNAPenicilliumChrysogenum, ItemList.PlasmidPenicilliumChrysogenum),
+    PenicillinSynthase("Penicillin synthase", 17, EnumRarity.uncommon, 75_00, VoltageIndex.HV,
+        ItemList.DNAPenicillinSynthase, ItemList.PlasmidPenicillinSynthase),
 
     ;
 
     public static final Map<String, BioDataEnum> LOOKUPS_BY_NAME = new HashMap<>();
     public static final Map<BioData, BioDataEnum> LOOKUPS_BY_BIODATA = new HashMap<>();
-    public static final ArrayList<ItemStack> DNA_SAMPLE_FLASKS = new ArrayList<>();
-    public static final ArrayList<ItemStack> PLASMID_CELLS = new ArrayList<>();
     public final String name;
     public final int id;
     public final EnumRarity rarity;
@@ -100,22 +98,6 @@ public enum BioDataEnum {
             stack.setTagCompound(BioData.getNBTTagFromBioData(data.getBioData()));
             data.plasmidCell.set(stack);
         }
-    }
-
-    public static Collection<ItemStack> getAllDNASampleFlasks() {
-        if (!DNA_SAMPLE_FLASKS.isEmpty()) return DNA_SAMPLE_FLASKS;
-        for (BioDataEnum data : BioDataEnum.values()) {
-            DNA_SAMPLE_FLASKS.add(data.DNASampleFlask.get(1));
-        }
-        return DNA_SAMPLE_FLASKS;
-    }
-
-    public static Collection<ItemStack> getAllPlasmidCells() {
-        if (!PLASMID_CELLS.isEmpty()) return PLASMID_CELLS;
-        for (BioDataEnum data : BioDataEnum.values()) {
-            PLASMID_CELLS.add(data.plasmidCell.get(1));
-        }
-        return PLASMID_CELLS;
     }
 
     public static ItemStack getDNASampleFlask(@Nonnull BioData dna) {

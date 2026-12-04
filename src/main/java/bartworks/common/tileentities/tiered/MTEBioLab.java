@@ -15,6 +15,10 @@ package bartworks.common.tileentities.tiered;
 
 import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Predicate;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
@@ -25,12 +29,15 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 
 import bartworks.API.enums.BioCultureEnum;
+import bartworks.API.enums.BioDataEnum;
 import bartworks.API.recipe.BartWorksRecipeMaps;
 import bartworks.common.items.ItemLabModule;
+import bartworks.common.loaders.FluidLoader;
 import bartworks.util.BioCulture;
 import bartworks.util.BioData;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
+import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
@@ -42,9 +49,11 @@ import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
+import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.singleblock.MTEBioLabGui;
 import gregtech.common.items.MetaGeneratedItem98;
+import gregtech.common.items.behaviors.BehaviourDataOrb;
 
 @IMetaTileEntity.SkipGenerateDescription
 @IMetaTileEntity.SkipGenerateName
@@ -123,9 +132,69 @@ public class MTEBioLab extends MTEBasicMachine {
             && stack.getTagCompound() != null;
     }
 
+    private boolean isDNAFlask(ItemStack stack, boolean isFilled) {
+        return GTUtility.areStacksEqual(stack, ItemList.EmptyDNAFlask.get(1), isFilled)
+            && isFilled == (stack.getTagCompound() != null);
+    }
+
     private boolean isPlasmidFlask(ItemStack stack, boolean isFilled) {
         return GTUtility.areStacksEqual(stack, ItemList.EmptyPlasmid.get(1), isFilled)
             && isFilled == (stack.getTagCompound() != null);
+    }
+
+    private boolean isCell(ItemStack stack, MetaGeneratedItem98.FluidCell cell) {
+        return GTUtility.areStacksEqual(stack, cell.get());
+    }
+
+    private boolean isDataball(ItemStack stack) {
+        return GTUtility.areStacksEqual(stack, ItemList.Tool_DataOrb.get(1), true)
+            && "DNA Sample".equals(BehaviourDataOrb.getDataTitle(stack))
+            && !BehaviourDataOrb.getDataName(stack)
+                .isEmpty();
+    }
+
+    private boolean isPrimer(ItemStack stack) {
+        return GTUtility.areStacksEqual(stack, ItemList.Primer.get(1), true) && stack.getTagCompound() != null
+            && !stack.getTagCompound()
+                .getString("Name")
+                .isEmpty();
+    }
+
+    private BioData getBioDataFromOrb(ItemStack stack) {
+        BioDataEnum gene = BioDataEnum.LOOKUPS_BY_NAME.get(BehaviourDataOrb.getDataName(stack));
+        return gene == null ? null : gene.getBioData();
+    }
+
+    private BioData getBioDataFromFlaskOrPlasmid(ItemStack stack) {
+        if (stack == null || stack.getTagCompound() == null) return null;
+        BioDataEnum gene = BioDataEnum.LOOKUPS_BY_NAME.get(
+            stack.getTagCompound()
+                .getString("Name"));
+        return gene == null ? null : gene.getBioData();
+    }
+
+    /**
+     * Finds one distinct input slot per predicate. Returns null if any predicate has no match.
+     */
+    private int[] matchInputs(List<Predicate<ItemStack>> predicates) {
+        int inputSlot = this.getInputSlot();
+        int[] slots = new int[predicates.size()];
+        Arrays.fill(slots, -1);
+        for (int i = 0; i < this.mInputSlotCount; i++) {
+            ItemStack stack = this.mInventory[inputSlot + i];
+            if (stack == null || !GTUtility.isStackValid(stack)) continue;
+            for (int p = 0; p < predicates.size(); p++) {
+                if (slots[p] == -1 && predicates.get(p)
+                    .test(stack)) {
+                    slots[p] = inputSlot + i;
+                    break;
+                }
+            }
+        }
+        for (int slot : slots) {
+            if (slot == -1) return null;
+        }
+        return slots;
     }
 
     private boolean isPenicillinCell(ItemStack stack) {
@@ -178,18 +247,104 @@ public class MTEBioLab extends MTEBasicMachine {
     }
 
     private int processPrimerSynthesisModule() {
-        // TODO: databall (non-consumed) + DMT-mononucleotides + acetic acid + ammonia + iodine -> primer
-        return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+        int[] slots = matchInputs(
+            List.of(
+                this::isDataball,
+                stack -> isCell(stack, MetaGeneratedItem98.FluidCell.BENZENESULFONIC_ACID),
+                stack -> GTUtility.areStacksEqual(stack, Materials.Ammonia.getCells(1)),
+                stack -> GTOreDictUnificator.isItemStackInstanceOf(stack, "dustIodine")));
+        if (slots == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+        if (!hasFluid(new FluidStack(FluidLoader.DMTMononucleotides, 1_000), 1_000))
+            return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+
+        BioData gene = getBioDataFromOrb(this.mInventory[slots[0]]);
+        if (gene == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+
+        int effectiveRecipeTier = gene.getTier();
+        if (this.mTier < effectiveRecipeTier) return MTEBasicMachine.FOUND_RECIPE_BUT_DID_NOT_MEET_REQUIREMENTS;
+
+        ItemStack primer = ItemList.Primer.get(1);
+        primer.setTagCompound(BioData.getNBTTagFromBioData(gene));
+        this.mOutputItems[0] = primer;
+        this.mOutputItems[1] = ItemList.Cell_Empty.get(2);
+
+        for (int i = 1; i < slots.length; i++) {
+            this.mInventory[slots[i]].stackSize--;
+        }
+        this.mFluid.amount -= 1_000;
+        this.calculateOverclockedNess(GTUtility.safeInt(GTValues.V[effectiveRecipeTier]), 500);
+        return MTEBasicMachine.FOUND_AND_SUCCESSFULLY_USED_RECIPE;
     }
 
     private int processPCRModuleLogic() {
-        // TODO: template (plasmid/genome DNA) + primers + DNA polymerase + mononucleotides -> full-length DNA
-        return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+        int[] slots = matchInputs(
+            List.of(
+                stack -> isDNAFlask(stack, true) || isPlasmidFlask(stack, true),
+                this::isPrimer,
+                stack -> isCell(stack, MetaGeneratedItem98.FluidCell.POLYMERASE)));
+        if (slots == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+
+        BioData template = getBioDataFromFlaskOrPlasmid(this.mInventory[slots[0]]);
+        BioData primer = getBioDataFromFlaskOrPlasmid(this.mInventory[slots[1]]);
+        if (template == null || primer == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+        boolean directTemplate = template.getName()
+            .equals(primer.getName());
+        boolean genomeTemplate = template.getName()
+            .equals(BioDataEnum.PenicilliumChrysogenum.name)
+            && primer.getName()
+                .equals(BioDataEnum.PenicillinSynthase.name);
+        if (!directTemplate && !genomeTemplate) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+        if (!hasFluid(new FluidStack(FluidLoader.Mononucleotides, 1_000), 1_000))
+            return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+
+        int effectiveRecipeTier = 1 + primer.getTier();
+        if (this.mTier < effectiveRecipeTier) return MTEBasicMachine.FOUND_RECIPE_BUT_DID_NOT_MEET_REQUIREMENTS;
+
+        if (primer.getChance() > XSTR_INSTANCE.nextInt(100_00)) {
+            this.mOutputItems[0] = BioDataEnum.getDNASampleFlask(primer);
+        }
+        this.mOutputItems[1] = ItemList.Cell_Empty.get(1);
+
+        for (int slot : slots) {
+            this.mInventory[slot].stackSize--;
+        }
+        this.mFluid.amount -= 1_000;
+        this.calculateOverclockedNess(GTUtility.safeInt(GTValues.V[effectiveRecipeTier]), 500);
+        return MTEBasicMachine.FOUND_AND_SUCCESSFULLY_USED_RECIPE;
     }
 
     private int processSynthesisModuleLogic() {
-        // TODO: restriction endonuclease + DNA ligase + PCR product + vector plasmid (beta-lactamase)
-        return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+        int[] slots = matchInputs(
+            List.of(
+                stack -> isCell(stack, MetaGeneratedItem98.FluidCell.RESTRICTION_ENDONUCLEASE),
+                stack -> isCell(stack, MetaGeneratedItem98.FluidCell.DNA_LIGASE),
+                stack -> isDNAFlask(stack, true),
+                stack -> isPlasmidFlask(stack, true)));
+        if (slots == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+
+        BioData gene = getBioDataFromFlaskOrPlasmid(this.mInventory[slots[2]]);
+        BioData vector = getBioDataFromFlaskOrPlasmid(this.mInventory[slots[3]]);
+        if (gene == null || vector == null
+            || !BioDataEnum.BetaLactamase.getBioData()
+                .getName()
+                .equals(vector.getName()))
+            return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+        if (!hasFluid(GTModHandler.getDistilledWater(1_000), 1_000)) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+
+        int effectiveRecipeTier = 1 + gene.getTier();
+        if (this.mTier < effectiveRecipeTier) return MTEBasicMachine.FOUND_RECIPE_BUT_DID_NOT_MEET_REQUIREMENTS;
+
+        if (gene.getChance() > XSTR_INSTANCE.nextInt(100_00)) {
+            this.mOutputItems[0] = BioDataEnum.getPlasmidCell(gene);
+        }
+        this.mOutputItems[1] = ItemList.Cell_Empty.get(2);
+
+        for (int slot : slots) {
+            this.mInventory[slot].stackSize--;
+        }
+        this.mFluid.amount -= 1_000;
+        this.calculateOverclockedNess(GTUtility.safeInt(GTValues.V[effectiveRecipeTier]), 500);
+        return MTEBasicMachine.FOUND_AND_SUCCESSFULLY_USED_RECIPE;
     }
 
     private int processTransformationModule() {
@@ -218,7 +373,7 @@ public class MTEBioLab extends MTEBasicMachine {
         boolean hasItems = cellSlot != -1 && plasmidSlot != -1 && cultureSlot != -1;
 
         if (hasItems && hasFluid(GTModHandler.getDistilledWater(1_000), recipeFluidAmount)) {
-            BioData cultureDNABioData = BioData.getBioDataFromNBTTag(this.mInventory[plasmidSlot].getTagCompound());
+            BioData cultureDNABioData = getBioDataFromFlaskOrPlasmid(this.mInventory[plasmidSlot]);
             BioCulture bioCulture = BioCulture.getBioCultureFromNBTTag(this.mInventory[cultureSlot].getTagCompound());
             if (cultureDNABioData == null || bioCulture == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
 

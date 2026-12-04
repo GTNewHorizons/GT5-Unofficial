@@ -20,7 +20,6 @@ import bartworks.common.loaders.recipes.Centrifuge;
 import bartworks.common.loaders.recipes.ChemicalReactor;
 import bartworks.common.loaders.recipes.CraftingRecipes;
 import bartworks.common.loaders.recipes.Electrolyzer;
-import bartworks.common.loaders.recipes.Extractor;
 import bartworks.common.loaders.recipes.FluidHeater;
 import bartworks.common.loaders.recipes.FluidSolidifier;
 import bartworks.common.loaders.recipes.FormingPress;
@@ -41,7 +40,6 @@ public class RecipeLoader {
         new ChemicalReactor().run();
         new CraftingRecipes().run();
         new Electrolyzer().run();
-        new Extractor().run();
         new FluidHeater().run();
         new FluidSolidifier().run();
         new FormingPress().run();
