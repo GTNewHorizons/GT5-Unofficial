@@ -273,7 +273,6 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         return STRUCTURE_DEFINITION;
     }
 
-    Boolean showWarning = true;
     Boolean hasRebalanced = false;
     Boolean canRebalance = false;
 
@@ -1018,7 +1017,6 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         nbt.setByteArray("stored", stored.toByteArray());
         nbt.setBoolean("wireless_mode", wireless_mode);
         nbt.setInteger("wireless_mode_cooldown", counter);
-        nbt.setBoolean("warningReceived", showWarning);
         nbt.setBoolean("hasRebalanced", hasRebalanced);
         nbt.setBoolean("canRebalance", canRebalance);
         super.saveNBTData(nbt);
@@ -1032,7 +1030,6 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         stored = new BigInteger(nbt.getByteArray("stored"));
         wireless_mode = nbt.getBoolean("wireless_mode");
         counter = nbt.getInteger("wireless_mode_cooldown");
-        showWarning = nbt.getBoolean("warningReceived");
         nbt.getBoolean("hasRebalanced");
         nbt.getBoolean("canRebalance");
 
@@ -1158,9 +1155,6 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
     public @Nullable NBTTagCompound getCopiedData(EntityPlayer player) {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setString("type", COPY_PASTE_IDENTIFIER);
-        if (showWarning != null) {
-            tag.setBoolean("showWarning", showWarning);
-        }
         tag.setBoolean("wireless_mode", wireless_mode);
         return tag;
     }
@@ -1170,10 +1164,6 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         if (nbt == null) return false;
         if (!COPY_PASTE_IDENTIFIER.equals(nbt.getString("type"))) return false;
         this.wireless_mode = nbt.getBoolean("wireless_mode");
-        // booleans are saved as byte tag
-        if (nbt.hasKey("showWarning", Constants.NBT.TAG_BYTE)) {
-            this.showWarning = nbt.getBoolean("showWarning");
-        }
         return true;
     }
 
