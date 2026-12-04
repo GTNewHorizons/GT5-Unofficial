@@ -359,8 +359,8 @@ public class GTProxy implements IFuelHandler {
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
-    private static Map<UUID, EntityPlayerMP> PLAYERS_BY_UUID;
-    private static Map<String, UUID> UUID_BY_NAME;
+    private Map<UUID, EntityPlayerMP> PLAYERS_BY_UUID;
+    private Map<String, UUID> UUID_BY_NAME;
     public WirelessChargerManager wirelessChargerManager;
     public GTSpawnEventHandler spawnEventHandler;
     public GTPowerfailTracker powerfailTracker;
@@ -1664,7 +1664,7 @@ public class GTProxy implements IFuelHandler {
             .getId();
         if (UUID != null) {
             PLAYERS_BY_UUID.remove(UUID);
-            UUID_BY_NAME.remove(UUID);
+            UUID_BY_NAME.remove(player.getCommandSenderName());
         }
     }
 
