@@ -26,7 +26,6 @@ final class MachineRecipeTransfer {
     private final MTEBasicMachine machine;
     private final EntityPlayer player;
     private final RecipeTransferRequest request;
-    /** Player inventory slots in the order items are taken from them: main inventory first, then the hotbar. */
     private final int[] order;
     private final RecipeFluid fluid;
     private final Result result;
@@ -78,8 +77,6 @@ final class MachineRecipeTransfer {
 
     /** Writes a transferred result into the machine and the player inventory. */
     void apply() {
-        if (result.outcome() != RecipeTransferPlanner.Outcome.TRANSFERRED) return;
-
         ItemStackHandler machineInventory = machine.inventoryHandler;
         setSlots(machineInventory, machine.getInputSlot(), result.inputs());
         setSlots(machineInventory, machine.getOutputSlot(), result.outputs());

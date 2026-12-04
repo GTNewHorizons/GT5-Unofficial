@@ -94,7 +94,7 @@ public class RecipeTransferContainer extends ModularContainer implements INEIRec
 
     @Override
     public List<ItemOverlayState> presenceOverlay(GuiContainer gui, IRecipeHandler recipe, int recipeIndex) {
-        // Used up as ingredients claim it
+        // Shared by all ingredients, so one stack is not counted for two of them
         List<ItemStack> available = availableStacks(gui);
         List<ItemOverlayState> states = new ArrayList<>();
         for (PositionedStack stack : recipe.getIngredientStacks(recipeIndex)) {

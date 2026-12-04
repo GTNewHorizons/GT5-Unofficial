@@ -179,6 +179,26 @@ class RecipeTransferPlannerTest {
     }
 
     @Test
+    void addsNothingToARecipeThatConsumesNothing() {
+        List<Ingredient> shapeOnly = List.of(ingredient(0, new ItemStack(SHAPE)));
+
+        assertEquals(NOTHING_TO_ADD, plan(List.of(), 1, inputs(stack(STICK, 3)), inventory()).outcome());
+        assertEquals(
+            NOTHING_TO_ADD,
+            plan(shapeOnly, 1, inputs(stack(SHAPE, 1), stack(STICK, 3)), inventory(stack(SHAPE, 1))).outcome());
+    }
+
+    @Test
+    void putsInTheShapeOfARecipeThatConsumesNothing() {
+        List<Ingredient> shapeOnly = List.of(ingredient(0, new ItemStack(SHAPE)));
+
+        Result result = plan(shapeOnly, 1, inputs(), inventory(stack(SHAPE, 2)));
+
+        assertStacks(result.inputs(), stack(SHAPE, 1));
+        assertStacks(result.inventory(), stack(SHAPE, 1));
+    }
+
+    @Test
     void returnsItemsThatAreNotInTheRecipe() {
         Result result = plan(CHEST_RECIPE, 0, inputs(stack(STICK, 3)), inventory(stack(CHEST, 1), stack(DIRT, 8)));
 

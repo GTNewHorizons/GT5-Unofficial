@@ -165,9 +165,10 @@ final class RecipeTransferPlanner {
             .otherFluid()) return Result.failed(Outcome.OTHER_FLUID_IN_TANK);
 
         int current = currentCrafts();
+        int bound = upperBound();
         int wanted = switch (mode) {
-            case FILL -> upperBound();
-            case ADD -> saturatedAdd(current, crafts);
+            case FILL -> bound;
+            case ADD -> Math.min(bound, saturatedAdd(current, crafts));
         };
         if (wanted <= current) return Result.failed(Outcome.NOTHING_TO_ADD);
 
