@@ -144,11 +144,12 @@ public class BlockLapotronicEnergyUnit extends BaseGTUpdateableBlock {
     public IIcon getIcon(IBlockAccess world, int x, int y, int z, int side) {
         int meta = world.getBlockMetadata(x, y, z);
         ExtendedFacing facing = getFacing(world, x, y, z);
-        return facing == null ? getIcon(side, meta) : getOrientedIcon(side, meta, facing.getRelativeUpInWorld());
-    }
 
-    public IIcon getOrientedIcon(int side, int meta, ForgeDirection up) {
+        if (facing == null) return getIcon(side, meta);
+
+        ForgeDirection up = facing.getRelativeUpInWorld();
         ForgeDirection face = ForgeDirection.getOrientation(side);
+
         return getIcon(face == up || face == up.getOpposite() ? 1 : 2, meta);
     }
 

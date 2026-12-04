@@ -589,38 +589,35 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         ForgeDirection up = facing.getRelativeUpInWorld();
         ForgeDirection back = facing.getRelativeBackInWorld();
 
-        for (int h = 0; h <= 1; h++) {
-            for (int a = -2; a <= 2; a++) {
-                for (int c = 0; c < 5; c++) {
-                    updatePartOrientation(controller, world, facing, right, up, back, a, h, c, CASING_META);
+        int baseX = controller.getXCoord();
+        int baseY = controller.getYCoord();
+        int baseZ = controller.getZCoord();
+
+        for (int h = 0; h < topLayer; h++) {
+            boolean base = h < 2;
+            int radius = base ? 2 : 1;
+
+            for (int a = -radius; a <= radius; a++) {
+                for (int c = 2 - radius; c <= 2 + radius; c++) {
+                    int x = baseX + a * right.offsetX + h * up.offsetX + c * back.offsetX;
+                    int y = baseY + a * right.offsetY + h * up.offsetY + c * back.offsetY;
+                    int z = baseZ + a * right.offsetZ + h * up.offsetZ + c * back.offsetZ;
+                    if (world.getBlock(x, y, z) != LSC_PART) continue;
+
+                    int meta = world.getBlockMetadata(x, y, z);
+                    if (base ? meta != CASING_META : meta <= 0 || meta > Capacitor.VALUES.length) continue;
+
+                    TileEntity tile = world.getTileEntity(x, y, z);
+                    if (tile == null) {
+                        tile = new TileEntityLSCOrientation();
+                        world.setTileEntity(x, y, z, tile);
+                    }
+                    if (tile instanceof TileEntityLSCOrientation orientation) {
+                        orientation.setFacing(facing);
+                    }
                 }
             }
         }
-
-        for (int h = 2; h < topLayer; h++) {
-            for (int a = -1; a <= 1; a++) {
-                for (int c = 1; c <= 3; c++) {
-                    updatePartOrientation(controller, world, facing, right, up, back, a, h, c, -1);
-                }
-            }
-        }
-    }
-
-    private static void updatePartOrientation(IGregTechTileEntity controller, World world, ExtendedFacing facing,
-        ForgeDirection right, ForgeDirection up, ForgeDirection back, int a, int h, int c, int expectedMeta) {
-        int x = controller.getXCoord() + a * right.offsetX + h * up.offsetX + c * back.offsetX;
-        int y = controller.getYCoord() + a * right.offsetY + h * up.offsetY + c * back.offsetY;
-        int z = controller.getZCoord() + a * right.offsetZ + h * up.offsetZ + c * back.offsetZ;
-        if (world.getBlock(x, y, z) != LSC_PART) return;
-        int meta = world.getBlockMetadata(x, y, z);
-        if (expectedMeta == CASING_META ? meta != CASING_META : meta <= 0 || meta > Capacitor.VALUES.length) return;
-
-        TileEntity tile = world.getTileEntity(x, y, z);
-        if (tile == null) {
-            tile = new TileEntityLSCOrientation();
-            world.setTileEntity(x, y, z, tile);
-        }
-        if (tile instanceof TileEntityLSCOrientation orientation) orientation.setFacing(facing);
     }
 
     @Override

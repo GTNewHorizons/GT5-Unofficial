@@ -16,6 +16,8 @@ import kekztech.common.blocks.BlockLapotronicEnergyUnit;
 
 public class RenderLapotronicEnergyUnit implements ISimpleBlockRenderingHandler {
 
+    private static final int[][] UV_ROTATIONS = createUVRotations();
+
     private final int renderId = RenderingRegistry.getNextAvailableRenderId();
 
     public RenderLapotronicEnergyUnit() {
@@ -37,12 +39,13 @@ public class RenderLapotronicEnergyUnit implements ISimpleBlockRenderingHandler 
         RenderBlocks renderer) {
         ExtendedFacing facing = BlockLapotronicEnergyUnit.getFacing(world, x, y, z);
         renderer.setRenderBoundsFromBlock(block);
+
         if (facing == null || renderer.hasOverrideBlockTexture()) {
             return renderer.renderStandardBlock(block, x, y, z);
         }
 
-        ForgeDirection up = facing.getRelativeUpInWorld();
-        ForgeDirection forward = facing.getRelativeForwardInWorld();
+        int[] rotations = UV_ROTATIONS[facing.getIndex()];
+
         int bottom = renderer.uvRotateBottom;
         int top = renderer.uvRotateTop;
         int east = renderer.uvRotateEast;
@@ -51,13 +54,13 @@ public class RenderLapotronicEnergyUnit implements ISimpleBlockRenderingHandler 
         int south = renderer.uvRotateSouth;
 
         try {
-            // RenderBlocks names its lateral UV fields differently from ForgeDirection.
-            renderer.uvRotateBottom = rotation(ForgeDirection.DOWN, textureUp(ForgeDirection.DOWN, up, forward));
-            renderer.uvRotateTop = rotation(ForgeDirection.UP, textureUp(ForgeDirection.UP, up, forward));
-            renderer.uvRotateEast = rotation(ForgeDirection.NORTH, textureUp(ForgeDirection.NORTH, up, forward));
-            renderer.uvRotateWest = rotation(ForgeDirection.SOUTH, textureUp(ForgeDirection.SOUTH, up, forward));
-            renderer.uvRotateNorth = rotation(ForgeDirection.WEST, textureUp(ForgeDirection.WEST, up, forward));
-            renderer.uvRotateSouth = rotation(ForgeDirection.EAST, textureUp(ForgeDirection.EAST, up, forward));
+            renderer.uvRotateBottom = rotations[ForgeDirection.DOWN.ordinal()];
+            renderer.uvRotateTop = rotations[ForgeDirection.UP.ordinal()];
+            renderer.uvRotateEast = rotations[ForgeDirection.NORTH.ordinal()];
+            renderer.uvRotateWest = rotations[ForgeDirection.SOUTH.ordinal()];
+            renderer.uvRotateNorth = rotations[ForgeDirection.WEST.ordinal()];
+            renderer.uvRotateSouth = rotations[ForgeDirection.EAST.ordinal()];
+
             return renderer.renderStandardBlock(block, x, y, z);
         } finally {
             renderer.uvRotateBottom = bottom;
@@ -69,13 +72,27 @@ public class RenderLapotronicEnergyUnit implements ISimpleBlockRenderingHandler 
         }
     }
 
+    private static int[][] createUVRotations() {
+        ExtendedFacing[] facings = ExtendedFacing.values();
+        int[][] rotations = new int[facings.length][ForgeDirection.VALID_DIRECTIONS.length];
+
+        for (ExtendedFacing facing : facings) {
+            ForgeDirection up = facing.getRelativeUpInWorld();
+            ForgeDirection forward = facing.getRelativeForwardInWorld();
+
+            for (ForgeDirection face : ForgeDirection.VALID_DIRECTIONS) {
+                rotations[facing.getIndex()][face.ordinal()] = rotation(face, textureUp(face, up, forward));
+            }
+        }
+
+        return rotations;
+    }
+
     private static ForgeDirection textureUp(ForgeDirection face, ForgeDirection up, ForgeDirection forward) {
-        // End caps point toward the controller's front; side textures follow the structure's height.
         return face == up || face == up.getOpposite() ? forward : up;
     }
 
     private static int rotation(ForgeDirection face, ForgeDirection up) {
-        // Vanilla rotation 3 is a half turn. The quarter-turn numbering depends on the face.
         return switch (face) {
             case DOWN -> up == ForgeDirection.NORTH ? 0
                 : up == ForgeDirection.SOUTH ? 3 : up == ForgeDirection.EAST ? 2 : 1;
@@ -97,13 +114,18 @@ public class RenderLapotronicEnergyUnit implements ISimpleBlockRenderingHandler 
     public void renderInventoryBlock(Block block, int metadata, int modelId, RenderBlocks renderer) {
         renderer.setRenderBoundsFromBlock(block);
         Tessellator tessellator = Tessellator.instance;
+
         GL11.glPushMatrix();
+
         try {
             GL11.glTranslatef(-0.5f, -0.5f, -0.5f);
+
             for (ForgeDirection face : ForgeDirection.VALID_DIRECTIONS) {
                 tessellator.startDrawingQuads();
                 tessellator.setNormal(face.offsetX, face.offsetY, face.offsetZ);
+
                 var icon = block.getIcon(face.ordinal(), metadata);
+
                 switch (face) {
                     case DOWN -> renderer.renderFaceYNeg(block, 0, 0, 0, icon);
                     case UP -> renderer.renderFaceYPos(block, 0, 0, 0, icon);
@@ -113,6 +135,7 @@ public class RenderLapotronicEnergyUnit implements ISimpleBlockRenderingHandler 
                     case EAST -> renderer.renderFaceXPos(block, 0, 0, 0, icon);
                     default -> {}
                 }
+
                 tessellator.draw();
             }
         } finally {
