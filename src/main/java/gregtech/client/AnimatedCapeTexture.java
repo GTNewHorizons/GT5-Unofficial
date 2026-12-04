@@ -9,7 +9,6 @@ import java.util.Map;
 import javax.imageio.ImageIO;
 
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.ITickableTextureObject;
 import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
@@ -18,7 +17,7 @@ import net.minecraft.util.ResourceLocation;
 
 import gregtech.common.config.Client;
 
-public class AnimatedCapeTexture extends AbstractTexture implements ITickableTextureObject {
+public class AnimatedCapeTexture extends AbstractTexture {
 
     private final ResourceLocation source;
     private char[][] frames;
@@ -31,14 +30,39 @@ public class AnimatedCapeTexture extends AbstractTexture implements ITickableTex
     private int step;
     private int ticks;
     private boolean still;
+    private boolean active;
 
     public AnimatedCapeTexture(ResourceLocation source) {
         this.source = source;
     }
 
+    public boolean isActive() {
+        return this.active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+        if (!active) {
+            this.release();
+        }
+    }
+
+    private void release() {
+        this.frames = null;
+        this.palette = null;
+        this.buffer = null;
+        this.sequence = null;
+        this.times = null;
+        this.deleteGlTexture();
+    }
+
     @Override
     public void loadTexture(IResourceManager resourceManager) throws IOException {
         this.deleteGlTexture();
+        if (!this.active) {
+            this.release();
+            return;
+        }
         IResource resource = resourceManager.getResource(this.source);
         BufferedImage image;
         try (InputStream stream = resource.getInputStream()) {
@@ -123,7 +147,6 @@ public class AnimatedCapeTexture extends AbstractTexture implements ITickableTex
         TextureUtil.uploadTexture(this.getGlTextureId(), this.buffer, this.frameWidth, this.frameHeight);
     }
 
-    @Override
     public void tick() {
         if (this.sequence == null || this.sequence.length < 2) {
             return;

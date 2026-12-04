@@ -3,14 +3,18 @@ package gregtech.client;
 import static gregtech.api.enums.Mods.Angelica;
 import static gregtech.api.enums.Mods.GregTech;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -104,20 +108,50 @@ public class GTCapesClientHandler {
     private static final ResourceLocation CAPE_YELLOW_GS     = new ResourceLocation("galaxyspace:textures/capes/capeYellow.png");
     // spotless:on
 
-    private static final ResourceLocation[] ANIMATED_CAPES = { CAPE_STARGATE, CAPE_DEV_CODE, CAPE_DEV_WORLD, CAPE_SFX,
-        CAPE_VFX };
-    private static boolean animatedCapesLoaded;
+    private static final Set<ResourceLocation> ANIMATED_CAPES = new HashSet<>(
+        Arrays.asList(CAPE_STARGATE, CAPE_DEV_CODE, CAPE_DEV_WORLD, CAPE_SFX, CAPE_VFX));
+    private static final Map<ResourceLocation, AnimatedCapeTexture> ANIMATED_TEXTURES = new HashMap<>();
+    private static boolean animatedCapesDirty;
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (animatedCapesLoaded || event.phase != TickEvent.Phase.START) {
+        if (event.phase != TickEvent.Phase.START) {
             return;
         }
-        animatedCapesLoaded = true;
+        if (animatedCapesDirty) {
+            animatedCapesDirty = false;
+            refreshAnimatedCapes();
+        }
+        for (AnimatedCapeTexture texture : ANIMATED_TEXTURES.values()) {
+            texture.tick();
+        }
+    }
+
+    private static void refreshAnimatedCapes() {
+        Minecraft mc = Minecraft.getMinecraft();
+        Set<ResourceLocation> worn = new HashSet<>(CAPE_CACHE.values());
         for (ResourceLocation cape : ANIMATED_CAPES) {
-            Minecraft.getMinecraft()
-                .getTextureManager()
-                .loadTickableTexture(cape, new AnimatedCapeTexture(cape));
+            AnimatedCapeTexture texture = ANIMATED_TEXTURES.get(cape);
+            if (!worn.contains(cape)) {
+                if (texture != null) {
+                    texture.setActive(false);
+                }
+                continue;
+            }
+            if (texture == null) {
+                texture = new AnimatedCapeTexture(cape);
+                texture.setActive(true);
+                ANIMATED_TEXTURES.put(cape, texture);
+                mc.getTextureManager()
+                    .loadTexture(cape, texture);
+            } else if (!texture.isActive()) {
+                texture.setActive(true);
+                try {
+                    texture.loadTexture(mc.getResourceManager());
+                } catch (IOException e) {
+                    texture.setActive(false);
+                }
+            }
         }
     }
 
@@ -182,6 +216,7 @@ public class GTCapesClientHandler {
     @SubscribeEvent
     public static void onDisconnect(ClientDisconnectionFromServerEvent event) {
         CAPE_CACHE.clear();
+        animatedCapesDirty = true;
     }
 
     @SubscribeEvent
@@ -210,6 +245,7 @@ public class GTCapesClientHandler {
             // cache the ResourceLocation
             CAPE_CACHE.put(uuid, cape);
         }
+        refreshAnimatedCapes();
     }
 
     public static List<String> sortedCapes(Collection<String> capes) {
