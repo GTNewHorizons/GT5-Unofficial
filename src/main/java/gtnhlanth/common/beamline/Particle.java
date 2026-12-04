@@ -1,6 +1,7 @@
 package gtnhlanth.common.beamline;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.drawable.UITexture;
@@ -128,11 +129,9 @@ public enum Particle {
      * Encodes a {@code beamline.particle.fmt} info-data line with the particle name deferred for client-side
      * translation, so it shows in the reader's own language rather than the server locale.
      */
-    public String encodeInfoData() {
-        return IGregTechDeviceInformation.encode(
-            "beamline.particle.fmt",
-            IGregTechDeviceInformation.translatable("particle." + this.name),
-            this.shortName);
+    public IChatComponent getInfoComponent() {
+        return IGregTechDeviceInformation
+            .line("beamline.particle.fmt", IGregTechDeviceInformation.line("particle." + this.name), this.shortName);
     }
 
     public static Particle getParticleFromId(int id) {

@@ -8,6 +8,7 @@ import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.ParallelHelper.calculateIntegralChancedOutputMultiplier;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
@@ -22,7 +23,6 @@ import static net.minecraft.util.EnumChatFormatting.YELLOW;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +36,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -48,6 +51,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
@@ -64,7 +68,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
@@ -1431,94 +1434,104 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        str.add("tt.infodata.eoh.control_block_statistics.header");
+    public void getInfoData(List<IChatComponent> str) {
+        super.getInfoData(str);
+        str.add(line("tt.infodata.eoh.control_block_statistics.header"));
         if (spacetimeCompressionFieldMetadata < 0) {
-            str.add("tt.infodata.eoh.spacetime_compression.grade.none");
+            str.add(line("tt.infodata.eoh.spacetime_compression.grade.none"));
         } else {
             str.add(
-                IGregTechDeviceInformation.encode(
+                line(
                     "tt.infodata.eoh.spacetime_compression.grade",
                     CommonValues.getLocalizedEohTierFancyNames(spacetimeCompressionFieldMetadata) + RESET,
                     "" + YELLOW + (spacetimeCompressionFieldMetadata + 1) + RESET));
         }
         if (timeAccelerationFieldMetadata < 0) {
-            str.add("tt.infodata.eoh.time_dilation.grade.none");
+            str.add(line("tt.infodata.eoh.time_dilation.grade.none"));
         } else {
             str.add(
-                IGregTechDeviceInformation.encode(
+                line(
                     "tt.infodata.eoh.time_dilation.grade",
                     CommonValues.getLocalizedEohTierFancyNames(timeAccelerationFieldMetadata) + RESET,
                     "" + YELLOW + (timeAccelerationFieldMetadata + 1) + RESET));
         }
         if (stabilisationFieldMetadata < 0) {
-            str.add("tt.infodata.eoh.stabilisation.grade.none");
+            str.add(line("tt.infodata.eoh.stabilisation.grade.none"));
         } else {
             str.add(
-                IGregTechDeviceInformation.encode(
+                line(
                     "tt.infodata.eoh.stabilisation.grade",
                     CommonValues.getLocalizedEohTierFancyNames(stabilisationFieldMetadata) + RESET,
                     "" + YELLOW + (stabilisationFieldMetadata + 1) + RESET));
         }
-        str.add("tt.infodata.eoh.internal_storage.header");
+        str.add(line("tt.infodata.eoh.internal_storage.header"));
         validFluidMap.forEach(
-            (key, value) -> str.add(BLUE + key.getLocalizedName() + RESET + " : " + RED + formatNumber(value)));
-        str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.eoh.astral_array_fabricators.count", formatNumber(astralArrayAmount)));
+            (key, value) -> str.add(
+                new ChatComponentText("")
+                    .appendSibling(
+                        new ChatComponentFluidName(new FluidStack(key, 1)).setChatStyle(new ChatStyle().setColor(BLUE)))
+                    .appendText(" : ")
+                    .appendSibling(new ChatComponentNumber(value).setChatStyle(new ChatStyle().setColor(RED)))));
+        str.add(line("tt.infodata.eoh.astral_array_fabricators.count", new ChatComponentNumber(astralArrayAmount)));
         if (recipeRunning) {
-            str.add("tt.infodata.eoh.other_stats.header");
+            str.add(line("tt.infodata.eoh.other_stats.header"));
             str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.success_chance", RED + formatNumber(100 * successChance) + RESET + "%"));
+                line(
+                    "tt.infodata.eoh.success_chance",
+                    new ChatComponentText("")
+                        .appendSibling(
+                            new ChatComponentNumber(100 * successChance).setChatStyle(new ChatStyle().setColor(RED)))
+                        .appendText("%")));
             str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.recipe_yield", RED + formatNumber(100 * yield) + RESET + "%"));
+                line(
+                    "tt.infodata.eoh.recipe_yield",
+                    new ChatComponentText("")
+                        .appendSibling(new ChatComponentNumber(100 * yield).setChatStyle(new ChatStyle().setColor(RED)))
+                        .appendText("%")));
             str.add(
-                IGregTechDeviceInformation.encode(
+                line(
                     "tt.infodata.eoh.effective_astral_array_fabricators",
-                    RED + formatNumber(Math.min(astralArrayAmount, ASTRAL_ARRAY_LIMIT))));
+                    new ChatComponentNumber(Math.min(astralArrayAmount, ASTRAL_ARRAY_LIMIT))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
             str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.total_parallel", RED + formatNumber(parallelAmount)));
-            str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.eu_output", RED + toStandardForm(outputEU_BigInt) + RESET));
-            str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.eu_input", RED + toStandardForm(usedEU.abs()) + RESET));
+                line(
+                    "tt.infodata.eoh.total_parallel",
+                    new ChatComponentNumber(parallelAmount)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+            str.add(line("tt.infodata.eoh.eu_output", RED + toStandardForm(outputEU_BigInt) + RESET));
+            str.add(line("tt.infodata.eoh.eu_input", RED + toStandardForm(usedEU.abs()) + RESET));
             int currentMaxProgresstime = Math.max(maxProgresstime(), 1);
             if (starMatter != null && starMatter.fluidStack != null) {
                 FluidStackLong starMatterOutput = new FluidStackLong(
                     starMatter.fluidStack,
                     (long) (starMatter.amount * yield * successChance * parallelAmount));
                 str.add(
-                    IGregTechDeviceInformation.encode(
+                    line(
                         "tt.infodata.eoh.avg_output",
-                        starMatterOutput.fluidStack.getLocalizedName(),
-                        RED + formatNumber(starMatterOutput.amount) + RESET,
-                        YELLOW + formatNumber(starMatterOutput.amount * 20.0 / currentMaxProgresstime) + RESET));
+                        new ChatComponentFluidName(starMatterOutput.fluidStack),
+                        new ChatComponentNumber(starMatterOutput.amount)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                        new ChatComponentNumber(starMatterOutput.amount * 20.0 / currentMaxProgresstime)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
 
                 FluidStackLong stellarPlasmaOutput = new FluidStackLong(
                     Materials.RawStarMatter.getFluid(0),
                     (long) (stellarPlasma.amount * yield * successChance * parallelAmount));
                 str.add(
-                    IGregTechDeviceInformation.encode(
+                    line(
                         "tt.infodata.eoh.avg_output",
-                        stellarPlasmaOutput.fluidStack.getLocalizedName(),
-                        RED + formatNumber(stellarPlasmaOutput.amount) + RESET,
-                        YELLOW + formatNumber(stellarPlasmaOutput.amount * 20.0 / currentMaxProgresstime) + RESET));
+                        new ChatComponentFluidName(stellarPlasmaOutput.fluidStack),
+                        new ChatComponentNumber(stellarPlasmaOutput.amount)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                        new ChatComponentNumber(stellarPlasmaOutput.amount * 20.0 / currentMaxProgresstime)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             }
             BigInteger euPerTick = (outputEU_BigInt.subtract(usedEU.abs()))
                 .divide(BigInteger.valueOf(currentMaxProgresstime));
 
-            str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.estimated_eu", RED + toStandardForm(euPerTick) + RESET));
+            str.add(line("tt.infodata.eoh.estimated_eu", RED + toStandardForm(euPerTick) + RESET));
         }
-        str.add("tt.infodata.eoh.divider");
-        return str.toArray(new String[0]);
+        str.add(line("tt.infodata.eoh.divider"));
     }
 
     @Override

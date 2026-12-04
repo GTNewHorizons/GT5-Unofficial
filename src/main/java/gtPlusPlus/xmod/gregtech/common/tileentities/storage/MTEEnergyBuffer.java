@@ -2,20 +2,25 @@ package gtPlusPlus.xmod.gregtech.common.tileentities.storage;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+
+import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
+
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.render.TextureFactory;
@@ -295,20 +300,19 @@ public class MTEEnergyBuffer extends MTETieredMachineBlock {
     }
 
     @Override
-    public String[] getInfoData() {
-        String cur = formatNumber(
-            this.getBaseMetaTileEntity()
-                .getStoredEU());
-        String max = formatNumber(
-            this.getBaseMetaTileEntity()
-                .getEUCapacity());
-
-        // Right-align current storage with maximum storage
-        String fmt = String.format("%%%ds", max.length());
-        cur = String.format(fmt, cur);
-
-        return new String[] { IGregTechDeviceInformation.encode("gtpp.infodata.energy_buffer.eu_stored", cur),
-            IGregTechDeviceInformation.encode("gtpp.infodata.energy_buffer.eu_capacity", max) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            line(
+                "gtpp.infodata.energy_buffer.eu_stored",
+                new ChatComponentNumber(
+                    this.getBaseMetaTileEntity()
+                        .getStoredEU())));
+        info.add(
+            line(
+                "gtpp.infodata.energy_buffer.eu_capacity",
+                new ChatComponentNumber(
+                    this.getBaseMetaTileEntity()
+                        .getEUCapacity())));
     }
 
     @Override

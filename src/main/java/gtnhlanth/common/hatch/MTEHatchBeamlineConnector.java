@@ -1,17 +1,17 @@
 package gtnhlanth.common.hatch;
 
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static tectech.util.CommonValues.MOVE_AT;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.fluids.FluidStack;
 
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.mixin.interfaces.accessors.EntityPlayerMPAccessor;
@@ -96,30 +96,23 @@ public abstract class MTEHatchBeamlineConnector extends MTEHatch implements ICon
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> lines = new ArrayList<>();
-
+    public void getInfoData(List<IChatComponent> lines) {
         if (this.dataPacket != null) {
             BeamInformation content = this.dataPacket.getContent();
-            lines.add(IGregTechDeviceInformation.encode("tt.keyword.Content.fmt", " "));
-            lines.add(
-                IGregTechDeviceInformation
-                    .encode("beamline.energy.keV.fmt", Math.floor(content.getEnergy() * 1000) / 1000));
+            lines.add(line("tt.keyword.Content.fmt", " "));
+            lines.add(line("beamline.energy.keV.fmt", Math.floor(content.getEnergy() * 1000) / 1000));
             lines.add(
                 content.getParticle()
-                    .encodeInfoData());
-            lines.add(IGregTechDeviceInformation.encode("beamline.amount.fmt", content.getRate()));
-            lines
-                .add(IGregTechDeviceInformation.encode("beamline.focus.fmt", Math.floor(content.getFocus() * 10) / 10));
+                    .getInfoComponent());
+            lines.add(line("beamline.amount.fmt", content.getRate()));
+            lines.add(line("beamline.focus.fmt", Math.floor(content.getFocus() * 10) / 10));
 
-            lines
-                .add(IGregTechDeviceInformation.encode("tt.keyword.PacketHistory.fmt", this.dataPacket.getTraceSize()));
+            lines.add(line("tt.keyword.PacketHistory.fmt", this.dataPacket.getTraceSize()));
         } else {
-            lines.add(IGregTechDeviceInformation.encode("tt.keyword.Content.fmt", 0));
-            lines.add(IGregTechDeviceInformation.encode("tt.keyword.PacketHistory.fmt", 0));
+            lines.add(line("tt.keyword.Content.fmt", 0));
+            lines.add(line("tt.keyword.PacketHistory.fmt", 0));
         }
 
-        return lines.toArray(String[]::new);
     }
 
     @Override

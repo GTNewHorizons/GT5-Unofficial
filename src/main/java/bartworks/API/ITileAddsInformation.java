@@ -13,7 +13,12 @@
 
 package bartworks.API;
 
+import java.util.List;
+
+import net.minecraft.util.IChatComponent;
+
 public interface ITileAddsInformation {
 
-    String[] getInfoData();
+    /** Adds tooltip lines for the block's item. */
+    void getInfoData(List<IChatComponent> info);
 }

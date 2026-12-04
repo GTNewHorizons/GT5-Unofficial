@@ -16,6 +16,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_FRIDGE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_FRIDGE_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_FRIDGE_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_FRIDGE_GLOW;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -32,6 +33,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -43,6 +45,9 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -440,27 +445,26 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
-        info.add(StatCollector.translateToLocalFormatted("BW.infoData.mega_vacuum_freezer.tier", this.machineTier));
+    public void getExtraInfoData(List<IChatComponent> info) {
+        info.add(line("BW.infoData.mega_vacuum_freezer.tier", this.machineTier));
         if (this.machineTier == 2) {
             info.add(
                 this.currentBoosterFluid != null
-                    ? StatCollector.translateToLocalFormatted(
+                    ? line(
                         "BW.infoData.mega_vacuum_freezer.subspace_cooling.active",
-                        this.currentBoosterFluid.getStack()
-                            .getLocalizedName())
-                    : StatCollector.translateToLocal("BW.infoData.mega_vacuum_freezer.subspace_cooling.inactive"));
+                        new ChatComponentFluidName(this.currentBoosterFluid.getStack()))
+                    : line("BW.infoData.mega_vacuum_freezer.subspace_cooling.inactive"));
         }
         info.add(
-            StatCollector.translateToLocal(
+            line(
                 this.isCryoEnabled ? "GT5U.gui.text.button.cryotheum.enabled"
                     : "GT5U.gui.text.button.cryotheum.disabled"));
-        info.add(StatCollector.translateToLocalFormatted("GT5U.waila.mvf.speedboost", formatNumber(this.speedBoost)));
+        info.add(line("GT5U.waila.mvf.speedboost", new ChatComponentNumber(this.speedBoost)));
         if (this.isCryoEnabled) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                line(
                     "GT5U.waila.mvf.cryotheum",
-                    formatFluid((int) Math.floor(CRYOTHEUM_DRAIN_BASE * this.speedBoost))));
+                    new ChatComponentFluid((int) Math.floor(CRYOTHEUM_DRAIN_BASE * this.speedBoost))));
         }
     }
 

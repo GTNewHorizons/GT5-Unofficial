@@ -3,6 +3,7 @@ package tectech.thing.metaTileEntity.hatch;
 import static gregtech.api.enums.Mods.GraviSuite;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.OpenComputers;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.recipe.RecipeMaps.quantumComputerFakeRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeConstants.QUANTUM_COMPUTER_DATA;
@@ -18,6 +19,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
@@ -33,7 +35,6 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -252,11 +253,9 @@ public class MTEHatchRack extends MTEHatch {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            IGregTechDeviceInformation
-                .encode("tt.infodata.rack.base_computation", getComputationPower(overClock, overVolt, false)),
-            IGregTechDeviceInformation.encode("tt.infodata.rack.heat_accumulated", heat) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("tt.infodata.rack.base_computation", getComputationPower(overClock, overVolt, false)));
+        info.add(line("tt.infodata.rack.heat_accumulated", heat));
     }
 
     public static void run() { // 20k heat cap max!

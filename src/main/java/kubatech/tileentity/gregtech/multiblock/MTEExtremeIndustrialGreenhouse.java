@@ -37,6 +37,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
@@ -46,7 +47,6 @@ import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 import static kubatech.api.utils.ItemUtils.readItemStackFromNBT;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -61,7 +61,10 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -73,6 +76,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -90,7 +94,6 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchOutputBus;
@@ -915,31 +918,31 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
     // region ui
 
     @Override
-    public String[] getInfoData() {
-        List<String> info = new ArrayList<>(
-            Arrays.asList(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            line(
                 this.setupPhase == 0 ? "kubatech.infodata.eig.running_mode.operational"
                     : (this.setupPhase == 1 ? "kubatech.infodata.eig.running_mode.setup_mode.input"
-                        : "kubatech.infodata.eig.running_mode.setup_mode.output"),
-                IGregTechDeviceInformation.encode("kubatech.infodata.eig.uses.water", waterUsage),
-                IGregTechDeviceInformation.encode("kubatech.infodata.eig.uses.weedex", weedEXUsage),
-                IGregTechDeviceInformation.encode("kubatech.infodata.eig.max_slots", this.maxSeedTypes),
-                IGregTechDeviceInformation.encode(
-                    "kubatech.infodata.eig.used_slots",
-                    ((this.buckets.size() > maxSeedTypes) ? EnumChatFormatting.RED : EnumChatFormatting.GREEN)
-                        + Integer.toString(this.buckets.size())
-                        + EnumChatFormatting.RESET)));
+                        : "kubatech.infodata.eig.running_mode.setup_mode.output")));
+        info.add(line("kubatech.infodata.eig.uses.water", waterUsage));
+        info.add(line("kubatech.infodata.eig.uses.weedex", weedEXUsage));
+        info.add(line("kubatech.infodata.eig.max_slots", this.maxSeedTypes));
+        info.add(
+            line(
+                "kubatech.infodata.eig.used_slots",
+                new ChatComponentNumber(this.buckets.size()).setChatStyle(
+                    new ChatStyle().setColor(
+                        (this.buckets.size() > maxSeedTypes) ? EnumChatFormatting.RED : EnumChatFormatting.GREEN))));
         for (EIGBucket bucket : buckets) {
-            info.add(bucket.getInfoData());
+            info.add(new ChatComponentText(bucket.getInfoData()));
         }
         if (this.buckets.size() > this.maxSeedTypes) {
-            info.add("kubatech.infodata.eig.too_many_types");
+            info.add(line("kubatech.infodata.eig.too_many_types"));
         }
         if (this.getTotalSeedCount() > this.maxSeedCount) {
-            info.add("kubatech.infodata.eig.too_many_seeds");
+            info.add(line("kubatech.infodata.eig.too_many_seeds"));
         }
-        info.addAll(Arrays.asList(super.getInfoData()));
-        return info.toArray(new String[0]);
+        super.getInfoData(info);
     }
 
     private static final ITexture OVERLAY_TOWER = TextureFactory.builder()

@@ -3,8 +3,8 @@ package gregtech.common.tileentities.machines.basic;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Mods.GregTech;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -19,7 +19,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -31,7 +31,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -148,29 +147,22 @@ public class MTEWorldAccelerator extends MTETieredMachineBlock {
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> tInfoDisplay = new ArrayList<>();
-
+    public void getInfoData(List<IChatComponent> tInfoDisplay) {
+        tInfoDisplay.add(line("GT5U.infodata.world_accelerator.mode", line(mUnlocalizedModeStr[mMode])));
         tInfoDisplay.add(
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.world_accelerator.mode",
-                StatCollector.translateToLocal(mUnlocalizedModeStr[mMode])));
-        tInfoDisplay.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "GT5U.infodata.world_accelerator.speed",
                 mAccelerateStatic[getSpeedTierOverride()],
                 mAccelerateStatic[mTier]));
         tInfoDisplay.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "GT5U.infodata.world_accelerator.consuming",
                 getEnergyDemand(getSpeedTierOverride(), getRadiusTierOverride(), mMode == 1)));
 
         // Don't show radius setting if in TE Mode
-        if (mMode == 0) tInfoDisplay.add(
-            IGregTechDeviceInformation
-                .encode("GT5U.infodata.world_accelerator.radius", getRadiusTierOverride(), mTier));
+        if (mMode == 0)
+            tInfoDisplay.add(line("GT5U.infodata.world_accelerator.radius", getRadiusTierOverride(), mTier));
 
-        return tInfoDisplay.toArray(new String[0]);
     }
 
     public MTEWorldAccelerator(String pName, int pTier, int pInvSlotCount, String[] pDescription,

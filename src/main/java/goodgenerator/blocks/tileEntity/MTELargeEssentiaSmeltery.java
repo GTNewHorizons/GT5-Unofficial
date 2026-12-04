@@ -12,11 +12,11 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.Mods.ThaumicBases;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -25,6 +25,7 @@ import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -47,7 +48,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchMuffler;
 import gregtech.api.objects.XSTR;
@@ -258,16 +258,15 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
     }
 
     @Override
-    public String[] getInfoData() {
-        String[] origData = super.getInfoData();
-        String[] info = Arrays.copyOf(origData, origData.length + 1);
-        info[origData.length] = IGregTechDeviceInformation.encode(
-            "gg.infodata.les.stats",
-            Math.round(this.mParallel),
-            this.nodePower,
-            this.nodePurificationEfficiency,
-            this.nodeIncrease);
-        return info;
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        info.add(
+            line(
+                "gg.infodata.les.stats",
+                Math.round(this.mParallel),
+                this.nodePower,
+                this.nodePurificationEfficiency,
+                this.nodeIncrease));
     }
 
     @Override

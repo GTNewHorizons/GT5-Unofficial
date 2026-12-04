@@ -3,12 +3,11 @@ package gregtech.common.tileentities.machines.multi.steam;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.HatchElement.InputHatch;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
-import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -25,6 +24,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -375,11 +375,10 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        info.add(translateToLocalFormatted("gtpp.infodata.multi.steam.tier", tierMachine));
-        info.add(translateToLocalFormatted("gtpp.infodata.multi.steam.parallel", getMaxParallelRecipes()));
-        return info.toArray(new String[0]);
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        info.add(line("gtpp.infodata.multi.steam.tier", tierMachine));
+        info.add(line("gtpp.infodata.multi.steam.parallel", getMaxParallelRecipes()));
     }
 
     @Override

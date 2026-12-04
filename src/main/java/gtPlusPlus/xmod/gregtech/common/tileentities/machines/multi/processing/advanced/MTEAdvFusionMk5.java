@@ -1,9 +1,14 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing.advanced;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+
+import java.util.List;
 
 import net.minecraft.block.Block;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.TAE;
@@ -11,7 +16,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -143,7 +147,7 @@ public class MTEAdvFusionMk5 extends MTEFusionComputer {
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         String tier = "V";
         float plasmaOut = 0;
         int powerRequired = 0;
@@ -154,11 +158,11 @@ public class MTEAdvFusionMk5 extends MTEFusionComputer {
             }
         }
 
-        return new String[] { IGregTechDeviceInformation.encode("gtpp.infodata.adv_fusion.name", tier),
-            IGregTechDeviceInformation.encode("gtpp.infodata.adv_fusion.eu_required", powerRequired),
-            IGregTechDeviceInformation.encode("gtpp.infodata.adv_fusion.stored_eu", mEUStore, maxEUStore()),
-            IGregTechDeviceInformation.encode("gtpp.infodata.adv_fusion.plasma_output", plasmaOut),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+        info.add(line("gtpp.infodata.adv_fusion.name", tier));
+        info.add(line("gtpp.infodata.adv_fusion.eu_required", powerRequired));
+        info.add(line("gtpp.infodata.adv_fusion.stored_eu", mEUStore, maxEUStore()));
+        info.add(line("gtpp.infodata.adv_fusion.plasma_output", plasmaOut));
+        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
     }
 
 }

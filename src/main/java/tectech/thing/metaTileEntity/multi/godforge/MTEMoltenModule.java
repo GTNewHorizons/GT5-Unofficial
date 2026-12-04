@@ -1,23 +1,25 @@
 package tectech.thing.metaTileEntity.multi.godforge;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.getUserEU;
-import static net.minecraft.util.EnumChatFormatting.GREEN;
 import static net.minecraft.util.EnumChatFormatting.RED;
 import static net.minecraft.util.EnumChatFormatting.RESET;
-import static net.minecraft.util.EnumChatFormatting.YELLOW;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
+import java.util.List;
 
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
+
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.recipe.RecipeMap;
@@ -128,39 +130,48 @@ public class MTEMoltenModule extends MTEBaseModule {
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> str) {
         str.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "GT5U.infodata.progress",
-                GREEN + formatNumber(mProgresstime / 20) + RESET,
-                YELLOW + formatNumber(mMaxProgresstime / 20) + RESET));
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "tt.infodata.multi.currently_using",
-                RED + (getBaseMetaTileEntity().isActive() ? formatNumber(EUt) : "0") + RESET));
+                new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? EUt : 0)
+                    .setChatStyle(new ChatStyle().setColor(RED))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.max_parallel", RESET + formatNumber(getActualParallel())));
+            line(
+                "tt.infodata.multi.max_parallel",
+                new ChatComponentNumber(getActualParallel()).setChatStyle(new ChatStyle().setColor(RESET))));
         str.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "GT5U.infodata.parallel.current",
-                RESET + (getBaseMetaTileEntity().isActive() ? formatNumber(currentParallel) : "0")));
-        str.add(IGregTechDeviceInformation.encode("tt.infodata.multi.capacity.heat", RESET + formatNumber(getHeat())));
+                new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? currentParallel : 0)
+                    .setChatStyle(new ChatStyle().setColor(RESET))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.capacity.heat.effective", RESET + formatNumber(getHeatForOC())));
+            line(
+                "tt.infodata.multi.capacity.heat",
+                new ChatComponentNumber(getHeat()).setChatStyle(new ChatStyle().setColor(RESET))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.multiplier.recipe_time", RESET + formatNumber(getSpeedBonus())));
+            line(
+                "tt.infodata.multi.capacity.heat.effective",
+                new ChatComponentNumber(getHeatForOC()).setChatStyle(new ChatStyle().setColor(RESET))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.multiplier.energy", RESET + formatNumber(getEnergyDiscount())));
+            line(
+                "tt.infodata.multi.multiplier.recipe_time",
+                new ChatComponentNumber(getSpeedBonus()).setChatStyle(new ChatStyle().setColor(RESET))));
         str.add(
-            IGregTechDeviceInformation.encode(
+            line(
+                "tt.infodata.multi.multiplier.energy",
+                new ChatComponentNumber(getEnergyDiscount()).setChatStyle(new ChatStyle().setColor(RESET))));
+        str.add(
+            line(
                 "tt.infodata.multi.divisor.recipe_time.non_perfect_oc",
-                RESET + formatNumber(getOverclockTimeFactor())));
-        return str.toArray(new String[0]);
+                new ChatComponentNumber(getOverclockTimeFactor()).setChatStyle(new ChatStyle().setColor(RESET))));
     }
 
     @Override

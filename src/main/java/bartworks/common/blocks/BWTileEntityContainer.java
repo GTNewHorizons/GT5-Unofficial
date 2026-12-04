@@ -13,6 +13,8 @@
 
 package bartworks.common.blocks;
 
+import java.util.List;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
@@ -25,6 +27,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.IBlockAccess;
@@ -41,7 +44,6 @@ import bartworks.MainMod;
 import bartworks.common.tileentities.classic.TileEntityHeatedWaterPump;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.api.enums.GTValues;
 import ic2.api.tile.IWrenchable;
 import ic2.core.IC2;
 import ic2.core.IHasGui;
@@ -191,15 +193,14 @@ public class BWTileEntityContainer extends BlockContainer implements ITileAddsIn
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         if (ITileAddsInformation.class.isAssignableFrom(this.tileEntity)) {
             try {
-                return ((ITileAddsInformation) this.tileEntity.getConstructor()
-                    .newInstance()).getInfoData();
+                ((ITileAddsInformation) this.tileEntity.getConstructor()
+                    .newInstance()).getInfoData(info);
             } catch (Exception e) {
                 MainMod.LOGGER.error(e);
             }
         }
-        return GTValues.emptyStringArray;
     }
 }

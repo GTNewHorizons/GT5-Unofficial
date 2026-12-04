@@ -2,6 +2,7 @@ package tectech.thing.metaTileEntity.hatch;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.List;
 
@@ -9,8 +10,11 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
@@ -144,9 +148,8 @@ public class MTEHatchDynamoMulti extends MTEHatchDynamo implements IHideTooltipE
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            StatCollector.translateToLocalFormatted("gt.tileentity.throughput", formatNumber(Amperes * V[mTier])) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("gt.tileentity.throughput", new ChatComponentNumber(Amperes * V[mTier])));
     }
 
     @Override

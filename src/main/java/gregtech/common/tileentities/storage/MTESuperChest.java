@@ -28,8 +28,8 @@ public class MTESuperChest extends MTEQuantumChest {
     }
 
     @Override
-    protected String localizedChestName() {
-        return StatCollector.translateToLocal("GT5U.infodata.super_chest.name");
+    protected String chestNameKey() {
+        return "GT5U.infodata.super_chest.name";
     }
 
     @Override

@@ -1,7 +1,7 @@
 package goodgenerator.blocks.tileEntity;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -15,12 +15,14 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -41,7 +43,6 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.objects.XSTR;
@@ -416,7 +417,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         int currentNKEInput = 0;
         boolean anyWorking = false;
         for (MTENeutronAccelerator tHatch : mNeutronAccelerator) {
@@ -428,15 +429,14 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
             }
         }
         if (!anyWorking) currentNKEInput = -72000;
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+        info.add(
+            line(
                 "gg.scanner.info.neutron_activator.progress",
                 Integer.toString(this.mProgresstime / 20),
-                Integer.toString(this.mMaxProgresstime / 20)),
-            IGregTechDeviceInformation.encode("gg.scanner.info.neutron_activator.input", formatNumber(currentNKEInput)),
-            IGregTechDeviceInformation
-                .encode("gg.infodata.neutron_activator.nke", formatNumber(getCurrentNeutronKineticEnergy())),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+                Integer.toString(this.mMaxProgresstime / 20)));
+        info.add(line("gg.scanner.info.neutron_activator.input", new ChatComponentNumber(currentNKEInput)));
+        info.add(line("gg.infodata.neutron_activator.nke", new ChatComponentNumber(getCurrentNeutronKineticEnergy())));
+        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
     }
 
     @Override

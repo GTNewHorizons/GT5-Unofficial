@@ -1,11 +1,15 @@
 package tectech.thing.metaTileEntity.hatch;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+
+import java.util.List;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -16,7 +20,6 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.render.TextureFactory;
@@ -150,15 +153,15 @@ public abstract class MTEHatchDataConnector<T extends DataPacket<?>> extends MTE
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         if (id > 0) {
-            return new String[] { IGregTechDeviceInformation.encode("tt.keyword.ID.fmt", id),
-                IGregTechDeviceInformation.encode("tt.keyword.Content.fmt", q != null ? q.getContentString() : 0),
-                IGregTechDeviceInformation.encode("tt.keyword.PacketHistory.fmt", q != null ? q.getTraceSize() : 0), };
+            info.add(line("tt.keyword.ID.fmt", id));
+            info.add(line("tt.keyword.Content.fmt", q != null ? q.getContentString() : 0));
+            info.add(line("tt.keyword.PacketHistory.fmt", q != null ? q.getTraceSize() : 0));
+            return;
         }
-        return new String[] {
-            IGregTechDeviceInformation.encode("tt.keyword.Content.fmt", q != null ? q.getContentString() : 0),
-            IGregTechDeviceInformation.encode("tt.keyword.PacketHistory.fmt", q != null ? q.getTraceSize() : 0), };
+        info.add(line("tt.keyword.Content.fmt", q != null ? q.getContentString() : 0));
+        info.add(line("tt.keyword.PacketHistory.fmt", q != null ? q.getTraceSize() : 0));
     }
 
     @Override

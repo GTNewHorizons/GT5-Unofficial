@@ -1,7 +1,5 @@
 package gregtech.common.tileentities.machines.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.GTValues.debugDriller;
@@ -14,11 +12,11 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_DRILL_ACT
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_DRILL_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_DRILL_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.getCasingTextureForId;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.common.UndergroundOil.undergroundOil;
 import static gregtech.common.UndergroundOil.undergroundOilReadInformation;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -32,7 +30,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkCoordIntPair;
@@ -47,6 +47,9 @@ import org.jetbrains.annotations.Nullable;
 import com.github.bsideup.jabel.Desugar;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizons.modularui.api.NumberFormatMUI;
 
 import cpw.mods.fml.relauncher.Side;
@@ -57,7 +60,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetricsExporter;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.objects.GTChunkManager;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -315,22 +317,23 @@ public abstract class MTEOilDrillBase extends MTEDrillerBase implements IMetrics
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> l = new ArrayList<>(
-            Arrays.asList(
-                "GT5U.infodata.oil_drill.title",
-                IGregTechDeviceInformation.encode(
-                    "GT5U.infodata.oil_drill.work_area",
-                    formatNumber(chunkRangeConfig),
-                    formatNumber(chunkRangeConfig)),
-                IGregTechDeviceInformation.encode(
-                    "GT5U.infodata.oil_drill.drilling_fluid",
-                    EnumChatFormatting.GREEN + getFluidName() + EnumChatFormatting.RESET),
-                IGregTechDeviceInformation.encode(
-                    "GT5U.infodata.oil_drill.drilling_flow",
-                    EnumChatFormatting.GREEN + formatNumber(getFlowRatePerTick()) + EnumChatFormatting.RESET)));
-        l.addAll(Arrays.asList(super.getInfoData()));
-        return l.toArray(new String[0]);
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("GT5U.infodata.oil_drill.title"));
+        info.add(
+            line(
+                "GT5U.infodata.oil_drill.work_area",
+                new ChatComponentNumber(chunkRangeConfig),
+                new ChatComponentNumber(chunkRangeConfig)));
+        info.add(
+            line(
+                "GT5U.infodata.oil_drill.drilling_fluid",
+                getFluidNameComponent().setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            line(
+                "GT5U.infodata.oil_drill.drilling_flow",
+                new ChatComponentNumber(getFlowRatePerTick())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        super.getInfoData(info);
     }
 
     @Override
@@ -353,24 +356,24 @@ public abstract class MTEOilDrillBase extends MTEDrillerBase implements IMetrics
      * Implemented IMetricsExporter
      *******************************************************/
     @Override
-    public @NotNull List<String> reportMetrics() {
+    public @NotNull List<IChatComponent> reportMetrics() {
         IGregTechTileEntity base = getBaseMetaTileEntity();
         if (base == null) {
             return ImmutableList.of();
         }
 
-        final String failureReason = getEncodedFailureReason()
-            .map(reason -> IGregTechDeviceInformation.encode("GT5U.gui.text.drill_offline_reason", reason))
-            .orElse("GT5U.gui.text.drill_offline_generic");
+        final IChatComponent failureReason = getFailureReason()
+            .map(reason -> line("GT5U.gui.text.drill_offline_reason", reason))
+            .orElse(line("GT5U.gui.text.drill_offline_generic"));
 
         if (workState == WorkState.AT_BOTTOM) {
-            final ImmutableList.Builder<String> builder = ImmutableList.builder();
-            builder.add(IGregTechDeviceInformation.encode("GT5U.gui.text.pump_fluid_type", getFluidName()));
+            final ImmutableList.Builder<IChatComponent> builder = ImmutableList.builder();
+            builder.add(line("GT5U.gui.text.pump_fluid_type", getFluidNameComponent()));
 
             if (base.isActive()) {
                 builder.add(
-                    IGregTechDeviceInformation.encode("GT5U.gui.text.pump_rate", formatFluid(getFlowRatePerTick())),
-                    IGregTechDeviceInformation.encode("GT5U.gui.text.pump_recovery", formatFluid(mOilFlow)));
+                    line("GT5U.gui.text.pump_rate", new ChatComponentFluid(getFlowRatePerTick())),
+                    line("GT5U.gui.text.pump_recovery", new ChatComponentFluid(mOilFlow)));
             } else {
                 builder.add(failureReason);
             }
@@ -380,8 +383,8 @@ public abstract class MTEOilDrillBase extends MTEDrillerBase implements IMetrics
 
         if (base.isActive()) {
             return switch (workState) {
-                case DOWNWARD -> ImmutableList.of("GT5U.gui.text.deploying_pipe");
-                case UPWARD, ABORT -> ImmutableList.of("GT5U.gui.text.retracting_pipe");
+                case DOWNWARD -> ImmutableList.of(line("GT5U.gui.text.deploying_pipe"));
+                case UPWARD, ABORT -> ImmutableList.of(line("GT5U.gui.text.retracting_pipe"));
                 default -> ImmutableList.of();
             };
         }
@@ -612,6 +615,13 @@ public abstract class MTEOilDrillBase extends MTEDrillerBase implements IMetrics
             return mOil.getLocalizedName(new FluidStack(mOil, 0));
         }
         return "None";
+    }
+
+    private @NotNull IChatComponent getFluidNameComponent() {
+        if (mOil != null) {
+            return new ChatComponentFluidName(new FluidStack(mOil, 0));
+        }
+        return line("GT5U.gui.text.nil");
     }
 
     private int getTotalWorkAreaChunkCount(@NotNull WorkAreaBounds bounds) {

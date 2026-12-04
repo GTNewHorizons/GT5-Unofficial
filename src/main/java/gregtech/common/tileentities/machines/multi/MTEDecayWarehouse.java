@@ -20,7 +20,11 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -31,6 +35,7 @@ import net.minecraftforge.oredict.OreDictionary;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 import com.gtnewhorizon.gtnhlib.util.data.BlockMeta;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -614,17 +619,21 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
 
-        info.add("Isotope: " + GREEN + (isotope == null ? "None" : isotope.getDisplayName()));
-        info.add("Product: " + YELLOW + (product == null ? "None" : product.getDisplayName()));
-        info.add("Isotope Amount: " + GREEN + storedIsotope);
-        info.add("Product Amount: " + YELLOW + storedProduct);
-        info.add("Decay Rate: " + BLUE + decayRate);
-        info.add("Capacity: " + BLUE + getWarehouseCapacity());
-
-        return info.toArray(new String[0]);
+        info.add(
+            new ChatComponentText("Isotope: ").appendSibling(
+                (isotope == null ? new ChatComponentText("None") : new ChatComponentItemName(isotope))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentText("Product: ").appendSibling(
+                (product == null ? new ChatComponentText("None") : new ChatComponentItemName(product))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(new ChatComponentText("Isotope Amount: " + GREEN + storedIsotope));
+        info.add(new ChatComponentText("Product Amount: " + YELLOW + storedProduct));
+        info.add(new ChatComponentText("Decay Rate: " + BLUE + decayRate));
+        info.add(new ChatComponentText("Capacity: " + BLUE + getWarehouseCapacity()));
     }
 
     @Override

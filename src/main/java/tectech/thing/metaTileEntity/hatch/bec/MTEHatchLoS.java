@@ -2,8 +2,6 @@ package tectech.thing.metaTileEntity.hatch.bec;
 
 import java.awt.Color;
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -15,6 +13,8 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -95,12 +95,11 @@ public class MTEHatchLoS extends MTEBaseFactoryHatch implements IMTERenderer, IS
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> data) {
+        super.getInfoData(data);
 
-        data.add("Connected: " + (connection != null));
+        data.add(new ChatComponentText("Connected: " + (connection != null)));
 
-        return data.toArray(new String[0]);
     }
 
     public void disconnectImpl() {

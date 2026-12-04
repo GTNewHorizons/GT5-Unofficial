@@ -10,6 +10,7 @@ import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.Textures.BlockIcons.getCasingTextureForId;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
@@ -19,19 +20,19 @@ import static gregtech.api.util.GTStructureUtility.ofSolenoidCoil;
 import static net.minecraft.util.EnumChatFormatting.RESET;
 import static net.minecraft.util.EnumChatFormatting.YELLOW;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -44,7 +45,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -274,7 +274,7 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
                 .put("speed_bonus", formatNumber(SPEED_PER_COIL * 100))
                 .put("eu_eff", formatNumber(BASE_EU_MULTIPLIER * 100))
                 .put("eu_eff_bonus", formatNumber(HEATING_COIL_EU_MULTIPLIER))
-                .build())            
+                .build())
             .beginStructureBlock(5, 9, 5, false)
             .addEnergyHatchGlassTier()
             .addController("Front bottom center")
@@ -327,33 +327,30 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> data) {
 
-        ArrayList<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+        super.getInfoData(data);
 
+        data.add(line("GT5U.infodata.large_fluid_extractor.max_parallels", YELLOW, getMaxParallelRecipes(), RESET));
         data.add(
-            IGregTechDeviceInformation
-                .encode("GT5U.infodata.large_fluid_extractor.max_parallels", YELLOW, getMaxParallelRecipes(), RESET));
-        data.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "GT5U.infodata.large_fluid_extractor.heating_coil_speed_bonus",
                 YELLOW,
-                formatNumber(getCoilSpeedBonus() * 100),
+                new ChatComponentNumber(getCoilSpeedBonus() * 100),
                 RESET));
         data.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "GT5U.infodata.large_fluid_extractor.total_speed_multiplier",
                 YELLOW,
-                formatNumber((BASE_SPEED_BONUS + getCoilSpeedBonus()) * 100),
+                new ChatComponentNumber((BASE_SPEED_BONUS + getCoilSpeedBonus()) * 100),
                 RESET));
         data.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "GT5U.infodata.large_fluid_extractor.total_eu_multiplier",
                 YELLOW,
-                formatNumber(getEUMultiplier() * 100),
+                new ChatComponentNumber(getEUMultiplier() * 100),
                 RESET));
 
-        return data.toArray(new String[0]);
     }
 
     @Override

@@ -36,6 +36,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
@@ -60,7 +61,10 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -97,7 +101,6 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -744,15 +747,16 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         info.add(
-            mPrimaryMode == 0 ? "kubatech.infodata.mia.running_mode.input"
-                : (mPrimaryMode == 1 ? "kubatech.infodata.mia.running_mode.output"
-                    : (mSecondaryMode == 0 ? "kubatech.infodata.mia.running_mode.operating.normal"
-                        : "kubatech.infodata.mia.running_mode.operating.swarmer")));
+            line(
+                mPrimaryMode == 0 ? "kubatech.infodata.mia.running_mode.input"
+                    : (mPrimaryMode == 1 ? "kubatech.infodata.mia.running_mode.output"
+                        : (mSecondaryMode == 0 ? "kubatech.infodata.mia.running_mode.operating.normal"
+                            : "kubatech.infodata.mia.running_mode.operating.swarmer"))));
         info.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "kubatech.infodata.mia.running_mode.bee_storage",
                 "" + EnumChatFormatting.GOLD + beeCount + EnumChatFormatting.RESET,
                 (beeCount > mMaxSlots ? EnumChatFormatting.DARK_RED.toString() : EnumChatFormatting.GOLD.toString())
@@ -773,19 +777,19 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
                 .append(")");
             infos.merge(builder.toString(), group.count, Integer::sum);
         }
-        infos.forEach((key, value) -> info.add("x" + value + ": " + key));
+        infos.forEach((key, value) -> info.add(new ChatComponentText("x" + value + ": " + key)));
 
         if (mMaxSlots > 0 && beeCount >= mMaxSlots) {
             info.add(
-                EnumChatFormatting.YELLOW + StatCollector.translateToLocal("kubatech.infodata.mia.inventory_full"));
+                line("kubatech.infodata.mia.inventory_full")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         }
         if (mPrimaryMode == MODE_PRIMARY_OPERATING && mMaxProgresstime > 0) {
             info.add(
-                EnumChatFormatting.RED
-                    + StatCollector.translateToLocal("kubatech.infodata.mia.gui_locked_while_running"));
+                line("kubatech.infodata.mia.gui_locked_while_running")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
         }
 
-        return info.toArray(new String[0]);
     }
 
     @Override

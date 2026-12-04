@@ -2,6 +2,7 @@ package gregtech.common.tileentities.boilers;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static mcp.mobius.waila.api.SpecialChars.GOLD;
 
 import java.util.List;
@@ -10,10 +11,15 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.GTValues;
@@ -21,7 +27,6 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures.BlockIcons;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
@@ -239,27 +244,30 @@ public class MTEBoilerSolar extends MTEBoiler {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { IGregTechDeviceInformation.encode(
-            "GT5U.infodata.boiler_solar.heat",
-            String.format(
-                EnumChatFormatting.GREEN + "%s %%" + EnumChatFormatting.RESET,
-                formatNumber(getHeatCapacityPercent())),
-            String
-                .format(EnumChatFormatting.RED + "%s s" + EnumChatFormatting.RESET, formatNumber(getHotTimeSeconds()))),
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            line(
+                "GT5U.infodata.boiler_solar.heat",
+                new ChatComponentNumber(getHeatCapacityPercent())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+                    .appendText(" %"),
+                new ChatComponentNumber(getHotTimeSeconds())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))
+                    .appendText(" s")));
+        info.add(
+            line(
                 "GT5U.infodata.boiler_solar.output",
-                String.format(
-                    EnumChatFormatting.RED + LPS_FMT + EnumChatFormatting.RESET,
-                    formatNumber(getMinOutputPerSecond())),
-                String.format(
-                    EnumChatFormatting.RED + LPS_FMT + EnumChatFormatting.RESET,
-                    formatNumber(getMaxOutputPerSecond()))),
-            IGregTechDeviceInformation.encode(
+                fluidPerSecond(getMinOutputPerSecond(), EnumChatFormatting.RED),
+                fluidPerSecond(getMaxOutputPerSecond(), EnumChatFormatting.RED)));
+        info.add(
+            line(
                 "GT5U.infodata.boiler_solar.current_output",
-                String.format(
-                    EnumChatFormatting.YELLOW + LPS_FMT + EnumChatFormatting.RESET,
-                    formatNumber(getProductionPerSecond()))) };
+                fluidPerSecond(getProductionPerSecond(), EnumChatFormatting.YELLOW)));
+    }
+
+    private static IChatComponent fluidPerSecond(long amount, EnumChatFormatting colour) {
+        return new ChatComponentFluid(amount).setChatStyle(new ChatStyle().setColor(colour))
+            .appendText("/s");
     }
 
     public int getHeatCapacityPercent() {

@@ -23,6 +23,7 @@ package kubatech.tileentity.gregtech.multiblock;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.validMTEList;
 
@@ -32,10 +33,12 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -46,6 +49,7 @@ import org.apache.commons.lang3.tuple.Triple;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -62,7 +66,6 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -753,68 +756,62 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
         return new MTEHighTempGasCooledReactor(this.mName);
     }
 
-    public String getReactorInfoText() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("kubatech.infodata.htgr.stored_fuel")
-            .append("\n");
+    /** The reactor's fuel and coolant lines, shown by the scanner and the controller GUI. */
+    public List<IChatComponent> getReactorInfo() {
+        final List<IChatComponent> info = new ArrayList<>();
+        info.add(line("kubatech.infodata.htgr.stored_fuel"));
         for (Map.Entry<Materials, Double> entry : mStoredFuels.entrySet()) {
             Triple<Double, Double, Double> prop = HTGRItem.getFuelProperties(entry.getKey());
-            sb.append(
-                IGregTechDeviceInformation.encode(
+            info.add(
+                line(
                     "kubatech.infodata.htgr.stored_fuel_entry",
                     entry.getKey()
                         .getLocalizedNameForItem("%material"),
-                    formatNumber(entry.getValue()),
-                    formatNumber(prop.getLeft()),
-                    formatNumber(prop.getMiddle()),
-                    formatNumber(prop.getRight())))
-                .append("\n");
+                    new ChatComponentNumber(entry.getValue()),
+                    new ChatComponentNumber(prop.getLeft()),
+                    new ChatComponentNumber(prop.getMiddle()),
+                    new ChatComponentNumber(prop.getRight())));
         }
-        sb.append(
-            IGregTechDeviceInformation.encode(
+        info.add(
+            line(
                 "kubatech.infodata.htgr.fuel_supply",
-                formatNumber(this.fuelsupply),
-                formatNumber(MAX_CAPACITY)))
-            .append("\n");
-        sb.append(
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(this.fuelsupply),
+                new ChatComponentNumber(MAX_CAPACITY)));
+        info.add(
+            line(
                 "kubatech.infodata.htgr.fuel_properties",
-                formatNumber(this.fuelBase),
-                formatNumber(this.fuelMultiplier),
-                formatNumber(this.fuelExponent)))
-            .append("\n");
-        sb.append("kubatech.infodata.htgr.burned_fuel")
-            .append("\n");
+                new ChatComponentNumber(this.fuelBase),
+                new ChatComponentNumber(this.fuelMultiplier),
+                new ChatComponentNumber(this.fuelExponent)));
+        info.add(line("kubatech.infodata.htgr.burned_fuel"));
         for (Map.Entry<Materials, Double> entry : mStoredBurnedFuels.entrySet()) {
-            sb.append(
-                IGregTechDeviceInformation.encode(
+            info.add(
+                line(
                     "kubatech.infodata.htgr.burned_fuel_entry",
                     entry.getKey()
                         .getLocalizedNameForItem("%material"),
-                    formatNumber(entry.getValue() * 100d)))
-                .append("\n");
+                    new ChatComponentNumber(entry.getValue() * 100d)));
         }
-        sb.append(
-            IGregTechDeviceInformation.encode("kubatech.infodata.htgr.helium_supply", formatNumber(this.heliumSupply)))
-            .append("\n");
-        sb.append(
-            IGregTechDeviceInformation
-                .encode("kubatech.infodata.htgr.coolant_per_tick", formatNumber(this.coolanttaking)))
-            .append("\n");
-        sb.append(
-            IGregTechDeviceInformation.encode("kubatech.infodata.htgr.water_per_tick", formatNumber(this.watertaking)))
-            .append("\n");
-        return sb.toString();
+        info.add(line("kubatech.infodata.htgr.helium_supply", new ChatComponentNumber(this.heliumSupply)));
+        info.add(line("kubatech.infodata.htgr.coolant_per_tick", new ChatComponentNumber(this.coolanttaking)));
+        info.add(line("kubatech.infodata.htgr.water_per_tick", new ChatComponentNumber(this.watertaking)));
+        return info;
+    }
+
+    /** {@link #getReactorInfo()} as one string for the GUI sync, formatted on the server for now. */
+    public String getReactorInfoText() {
+        return getReactorInfo().stream()
+            .map(IChatComponent::getFormattedText)
+            .collect(Collectors.joining("\n"));
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> ll = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> ll) {
+        super.getInfoData(ll);
         ll.add(
-            empty ? "kubatech.infodata.mia.running_mode.output"
-                : "kubatech.infodata.mia.running_mode.operating.normal");
-        ll.addAll(Arrays.asList(getReactorInfoText().split("\n")));
-        return ll.toArray(new String[0]);
+            empty ? line("kubatech.infodata.mia.running_mode.output")
+                : line("kubatech.infodata.mia.running_mode.operating.normal"));
+        ll.addAll(getReactorInfo());
     }
 
     @Override

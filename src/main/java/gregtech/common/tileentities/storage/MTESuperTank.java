@@ -1,8 +1,10 @@
 package gregtech.common.tileentities.storage;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
-import net.minecraft.util.EnumChatFormatting;
+import java.util.List;
+
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 
 import gregtech.api.interfaces.ITexture;
@@ -36,25 +38,8 @@ public class MTESuperTank extends MTEDigitalTankBase {
     }
 
     @Override
-    public String[] getInfoData() {
-
-        if (mFluid == null) {
-            return new String[] { "GT5U.infodata.super_tank.name", "GT5U.infodata.digital_tank.stored_fluid",
-                "GT5U.infodata.digital_tank.stored_fluid.empty",
-                EnumChatFormatting.GREEN + formatFluid(0)
-                    + EnumChatFormatting.RESET
-                    + " "
-                    + EnumChatFormatting.YELLOW
-                    + formatFluid(getCapacity())
-                    + EnumChatFormatting.RESET };
-        }
-        return new String[] { "GT5U.infodata.super_tank.name", "GT5U.infodata.digital_tank.stored_fluid",
-            EnumChatFormatting.GOLD + mFluid.getLocalizedName() + EnumChatFormatting.RESET,
-            EnumChatFormatting.GREEN + formatFluid(mFluid.amount)
-                + EnumChatFormatting.RESET
-                + " "
-                + EnumChatFormatting.YELLOW
-                + formatFluid(getCapacity())
-                + EnumChatFormatting.RESET };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("GT5U.infodata.super_tank.name"));
+        addTankInfo(info);
     }
 }

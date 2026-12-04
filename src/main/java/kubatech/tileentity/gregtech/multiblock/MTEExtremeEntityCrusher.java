@@ -37,6 +37,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -44,7 +45,6 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -64,6 +64,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.EnumDifficulty;
@@ -112,7 +113,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -1047,52 +1047,50 @@ public class MTEExtremeEntityCrusher extends KubaTechGTMultiBlockBase<MTEExtreme
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         String mobName = getCurrentMob();
         info.add(
-            mobName != null ? IGregTechDeviceInformation.encode("kubatech.infodata.eec.current_mob", mobName)
-                : "kubatech.infodata.eec.current_mob.none");
+            mobName != null ? line("kubatech.infodata.eec.current_mob", mobName)
+                : line("kubatech.infodata.eec.current_mob.none"));
         info.add(
-            mAnimationEnabled ? "kubatech.infodata.eec.animations.enabled"
-                : "kubatech.infodata.eec.animations.disabled");
+            mAnimationEnabled ? line("kubatech.infodata.eec.animations.enabled")
+                : line("kubatech.infodata.eec.animations.disabled"));
         info.add(
-            mIsProducingInfernalDrops ? "kubatech.infodata.eec.produce_infernal_drops.allowed"
-                : "kubatech.infodata.eec.produce_infernal_drops.not_allowed");
+            mIsProducingInfernalDrops ? line("kubatech.infodata.eec.produce_infernal_drops.allowed")
+                : line("kubatech.infodata.eec.produce_infernal_drops.not_allowed"));
         info.add(
-            voidAllDamagedAndEnchantedItems ? "kubatech.infodata.eec.void_damaged.yes"
-                : "kubatech.infodata.eec.void_damaged.no");
+            voidAllDamagedAndEnchantedItems ? line("kubatech.infodata.eec.void_damaged.yes")
+                : line("kubatech.infodata.eec.void_damaged.no"));
         info.add(
-            isInRitualMode ? "kubatech.infodata.eec.in_ritual_mode.yes" : "kubatech.infodata.eec.in_ritual_mode.no");
+            isInRitualMode ? line("kubatech.infodata.eec.in_ritual_mode.yes")
+                : line("kubatech.infodata.eec.in_ritual_mode.no"));
         if (isInRitualMode) info.add(
-            mIsRitualValid ? "kubatech.infodata.eec.connected_to_ritual.yes"
-                : "kubatech.infodata.eec.connected_to_ritual.no");
+            mIsRitualValid ? line("kubatech.infodata.eec.connected_to_ritual.yes")
+                : line("kubatech.infodata.eec.connected_to_ritual.no"));
         else {
             info.add(
-                mCycleWeapons ? "kubatech.infodata.eec.cycle_weapons.yes" : "kubatech.infodata.eec.cycle_weapons.no");
+                mCycleWeapons ? line("kubatech.infodata.eec.cycle_weapons.yes")
+                    : line("kubatech.infodata.eec.cycle_weapons.no"));
 
             info.add(
-                mPreserveWeapon ? "kubatech.infodata.eec.weapon_preservation.yes"
-                    : "kubatech.infodata.eec.weapon_preservation.no");
+                mPreserveWeapon ? line("kubatech.infodata.eec.weapon_preservation.yes")
+                    : line("kubatech.infodata.eec.weapon_preservation.no"));
 
             info.add(
-                weaponCache.isValid ? "kubatech.infodata.eec.inserted_weapon.yes"
-                    : "kubatech.infodata.eec.inserted_weapon.no");
+                weaponCache.isValid ? line("kubatech.infodata.eec.inserted_weapon.yes")
+                    : line("kubatech.infodata.eec.inserted_weapon.no"));
 
             double tAttackDamage = DIAMOND_SPIKES_DAMAGE;
 
             if (weaponCache.isValid) {
                 tAttackDamage += weaponCache.attackDamage;
-                info.add(
-                    IGregTechDeviceInformation.encode("kubatech.infodata.eec.weapon.damage", weaponCache.attackDamage));
-                info.add(
-                    IGregTechDeviceInformation
-                        .encode("kubatech.infodata.eec.weapon.looting_level", weaponCache.looting));
+                info.add(line("kubatech.infodata.eec.weapon.damage", weaponCache.attackDamage));
+                info.add(line("kubatech.infodata.eec.weapon.looting_level", weaponCache.looting));
             }
 
-            info.add(IGregTechDeviceInformation.encode("kubatech.infodata.eec.total_damage", tAttackDamage));
+            info.add(line("kubatech.infodata.eec.total_damage", tAttackDamage));
         }
-        return info.toArray(new String[0]);
     }
 
     @SideOnly(Side.CLIENT)

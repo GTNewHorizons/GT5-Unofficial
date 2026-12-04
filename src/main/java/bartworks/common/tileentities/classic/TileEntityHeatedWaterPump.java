@@ -13,9 +13,10 @@
 
 package bartworks.common.tileentities.classic;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -25,6 +26,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityFurnace;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidContainerRegistry;
@@ -35,6 +37,7 @@ import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
 import net.minecraftforge.fluids.IFluidTank;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizons.modularui.api.ModularUITextures;
 import com.gtnewhorizons.modularui.api.forge.IItemHandlerModifiable;
 import com.gtnewhorizons.modularui.api.forge.InvWrapper;
@@ -50,7 +53,6 @@ import bartworks.API.ITileHasDifferentTextureSides;
 import bartworks.API.modularUI.BWUITextures;
 import bartworks.MainMod;
 import bartworks.common.configs.Configuration;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.util.GTUtility;
 import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
@@ -349,11 +351,13 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { IGregTechDeviceInformation.encode(
-            "tooltip.tile.waterpump.fmt",
-            formatNumber(Configuration.singleBlocks.mbWaterperSec),
-            PollutionConfig.pollutionHeatedWaterPumpSecond), "tooltip.tile.waterpump.2.name" };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            line(
+                "tooltip.tile.waterpump.fmt",
+                new ChatComponentNumber(Configuration.singleBlocks.mbWaterperSec),
+                PollutionConfig.pollutionHeatedWaterPumpSecond));
+        info.add(line("tooltip.tile.waterpump.2.name"));
     }
 
     @Override

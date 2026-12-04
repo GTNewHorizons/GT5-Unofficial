@@ -10,6 +10,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_COMBUSTION_EN
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_COMBUSTION_ENGINE_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_COMBUSTION_ENGINE_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_COMBUSTION_ENGINE_GLOW;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.validMTEList;
@@ -19,6 +20,7 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -27,6 +29,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -39,7 +42,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
@@ -342,7 +344,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         long storedEnergy = 0;
         long maxEnergy = 0;
         for (MTEHatchDynamo tHatch : validMTEList(mDynamoHatches)) {
@@ -352,18 +354,22 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
                 .getEUCapacity();
         }
 
-        return new String[] { "GT5U.infodata.engine.diesel_title",
-            IGregTechDeviceInformation
-                .encode("GT5U.multiblock.energy.fmt", formatNumber(storedEnergy), formatNumber(maxEnergy)),
-            getIdealStatus() == getRepairStatus() ? "GT5U.infodata.engine.maintenance.ok"
-                : "GT5U.infodata.engine.maintenance.needed",
-            IGregTechDeviceInformation.encode("GT5U.infodata.engine.output", formatNumber(lEUt * mEfficiency / 10000)),
-            IGregTechDeviceInformation.encode("GT5U.infodata.engine.consumption", formatNumber(fuelConsumption)),
-            IGregTechDeviceInformation.encode("GT5U.infodata.engine.value", formatNumber(fuelValue)),
-            IGregTechDeviceInformation.encode("GT5U.infodata.engine.fuel_remaining", formatNumber(fuelRemaining)),
-            IGregTechDeviceInformation.encode("GT5U.infodata.engine.efficiency", mEfficiency / 100F),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.pollution.fmt", getAveragePollutionPercentage()),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+        info.add(line("GT5U.infodata.engine.diesel_title"));
+        info.add(
+            line(
+                "GT5U.multiblock.energy.fmt",
+                new ChatComponentNumber(storedEnergy),
+                new ChatComponentNumber(maxEnergy)));
+        info.add(
+            getIdealStatus() == getRepairStatus() ? line("GT5U.infodata.engine.maintenance.ok")
+                : line("GT5U.infodata.engine.maintenance.needed"));
+        info.add(line("GT5U.infodata.engine.output", new ChatComponentNumber(lEUt * mEfficiency / 10000)));
+        info.add(line("GT5U.infodata.engine.consumption", new ChatComponentNumber(fuelConsumption)));
+        info.add(line("GT5U.infodata.engine.value", new ChatComponentNumber(fuelValue)));
+        info.add(line("GT5U.infodata.engine.fuel_remaining", new ChatComponentNumber(fuelRemaining)));
+        info.add(line("GT5U.infodata.engine.efficiency", mEfficiency / 100F));
+        info.add(line("GT5U.multiblock.pollution.fmt", getAveragePollutionPercentage()));
+        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
     }
 
     @Override

@@ -1,18 +1,24 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.basic;
 
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+
+import java.util.List;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.ArrayUtils;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 
 import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.render.TextureFactory;
@@ -247,11 +253,10 @@ public class MTEPollutionCreator extends MTETieredMachineBlock {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { this.getLocalName(),
-            IGregTechDeviceInformation.encode("gtpp.infodata.pollution_creator.pollution", this.mCurrentPollution),
-            IGregTechDeviceInformation
-                .encode("gtpp.infodata.pollution_creator.pollution.avg", getAveragePollutionOverLastTen()) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentItemName(this.getStackForm(1)));
+        info.add(line("gtpp.infodata.pollution_creator.pollution", this.mCurrentPollution));
+        info.add(line("gtpp.infodata.pollution_creator.pollution.avg", getAveragePollutionOverLastTen()));
     }
 
     @Override

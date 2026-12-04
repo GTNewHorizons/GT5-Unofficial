@@ -5,6 +5,7 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static gregtech.api.enums.Textures.BlockIcons.*;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
@@ -19,6 +20,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -28,6 +30,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -42,7 +45,6 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -308,19 +310,17 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
-        info.add("gg.infodata.antimatter_generator.header");
+    public void getExtraInfoData(List<IChatComponent> info) {
+        info.add(line("gg.infodata.antimatter_generator.header"));
+        info.add(line("gg.infodata.antimatter_generator.eu_produced", new ChatComponentNumber(this.euLastCycle)));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_generator.eu_produced", formatNumber(this.euLastCycle)));
-        info.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "gg.infodata.antimatter_generator.efficiency",
-                formatNumber(Math.ceil(this.annihilationEfficiency * 100))));
+                new ChatComponentNumber(Math.ceil(this.annihilationEfficiency * 100))));
         info.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "gg.infodata.antimatter_generator.efficiency.avg",
-                formatNumber(Math.ceil(this.avgEffCache * 100))));
+                new ChatComponentNumber(Math.ceil(this.avgEffCache * 100))));
     }
 
     public long getEnergyProduced() {

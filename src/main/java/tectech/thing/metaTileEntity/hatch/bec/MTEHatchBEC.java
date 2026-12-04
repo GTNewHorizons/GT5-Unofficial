@@ -1,12 +1,12 @@
 package tectech.thing.metaTileEntity.hatch.bec;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -52,12 +52,10 @@ public class MTEHatchBEC extends MTEBaseFactoryHatch implements BECFactoryElemen
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> data) {
+        super.getInfoData(data);
 
-        data.add("BEC Network: " + (network == null ? "None" : network.id));
-
-        return data.toArray(new String[0]);
+        data.add(new ChatComponentText("BEC Network: " + (network == null ? "None" : network.id)));
     }
 
     @Override

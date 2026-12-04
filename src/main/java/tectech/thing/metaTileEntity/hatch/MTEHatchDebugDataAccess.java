@@ -1,13 +1,14 @@
 package tectech.thing.metaTileEntity.hatch;
 
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static net.minecraft.util.StatCollector.translateToLocal;
-import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import gregtech.api.interfaces.ITexture;
@@ -78,8 +79,8 @@ public class MTEHatchDebugDataAccess extends MTEHatchDataAccess {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { translateToLocal("tt.keyphrase.AL_Recipe_Header"),
-            translateToLocalFormatted("tt.keyphrase.AL_Recipe_All", getAssemblyLineRecipes().size()) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("tt.keyphrase.AL_Recipe_Header"));
+        info.add(line("tt.keyphrase.AL_Recipe_All", getAssemblyLineRecipes().size()));
     }
 }

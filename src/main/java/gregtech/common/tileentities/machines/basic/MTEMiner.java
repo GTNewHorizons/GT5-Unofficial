@@ -3,16 +3,19 @@ package gregtech.common.tileentities.machines.basic;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.GTValues.debugBlockMiner;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.ChunkPosition;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -20,6 +23,7 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -403,20 +407,18 @@ public class MTEMiner extends MTEBasicMachine implements IDrillingLogicDelegateO
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            String.format(
-                "%s%s%s",
-                EnumChatFormatting.BLUE,
-                StatCollector.translateToLocal("GT5U.machines.miner"),
-                EnumChatFormatting.RESET),
-            String.format(
-                "%s: %s%d%s %s",
-                StatCollector.translateToLocal("GT5U.machines.workarea"),
-                EnumChatFormatting.GREEN,
-                (radiusConfig * 2 + 1),
-                EnumChatFormatting.RESET,
-                StatCollector.translateToLocal("GT5U.machines.blocks")) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("GT5U.machines.miner").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)));
+        info.add(workAreaLine(radiusConfig * 2 + 1));
+    }
+
+    /** "Work Area: 9 Blocks" */
+    static IChatComponent workAreaLine(int size) {
+        return line("GT5U.machines.workarea").appendText(": ")
+            .appendSibling(
+                new ChatComponentNumber(size).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))
+            .appendText(" ")
+            .appendSibling(line("GT5U.machines.blocks"));
     }
 
     @Override

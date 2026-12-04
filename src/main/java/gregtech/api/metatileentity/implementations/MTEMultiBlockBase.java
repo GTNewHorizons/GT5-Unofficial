@@ -6,7 +6,7 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.HatchElement.Energy;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.encode;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
 import static gregtech.api.util.GTUtility.formatShortenedLong;
@@ -46,6 +46,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
@@ -67,6 +68,7 @@ import com.cleanroommc.modularui.value.sync.GenericListSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizons.modularui.api.NumberFormatMUI;
 import com.gtnewhorizons.modularui.api.drawable.FluidDrawable;
@@ -2660,8 +2662,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> info = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> info) {
         long storedEnergy = 0;
         long maxEnergy = 0;
         int hatchCount = 0;
@@ -2693,14 +2694,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         if (getBaseMetaTileEntity() != null) {
             IGregTechTileEntity te = getBaseMetaTileEntity();
 
-            info.add(StatCollector.translateToLocalFormatted("GT5U.multiblock.scanner.owned_by", te.getOwnerName()));
+            info.add(line("GT5U.multiblock.scanner.owned_by", te.getOwnerName()));
 
             if (te.getMetaTileEntity() != null) {
-                info.add(StatCollector.translateToLocalFormatted("GT5U.multiblock.scanner.meta_tile_entity", te.getMetaTileID())
-                    + " "
-                    + StatCollector.translateToLocal(te.canAccessData() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid"));
+                info.add(line("GT5U.multiblock.scanner.meta_tile_entity", te.getMetaTileID())
+                    .appendText(" ")
+                    .appendSibling(line(te.canAccessData() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid")));
             } else {
-                info.add(StatCollector.translateToLocal("GT5U.multiblock.scanner.is_meta_tile_entity"));
+                info.add(line("GT5U.multiblock.scanner.is_meta_tile_entity"));
             }
         }
 
@@ -2708,18 +2709,18 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
         if (mProgresstime > 0) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                line(
                     "GT5U.multiblock.scanner.Progress",
-                    formatNumber(mProgresstime / 20),
-                    formatNumber(mMaxProgresstime / 20)));
+                    new ChatComponentNumber(mProgresstime / 20),
+                    new ChatComponentNumber(mMaxProgresstime / 20)));
         }
 
         if (hatchCount > 0) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                line(
                     "GT5U.multiblock.scanner.energy",
-                    formatNumber(storedEnergy),
-                    formatNumber(maxEnergy)));
+                    new ChatComponentNumber(storedEnergy),
+                    new ChatComponentNumber(maxEnergy)));
 
             long totalInputPower = this.getMaxInputEu();
             byte voltageTier = this.getExoticEnergyHatches()
@@ -2729,16 +2730,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
             if (voltageTier != 0) {
                 info.add(
-                    StatCollector.translateToLocalFormatted(
+                    line(
                         "GT5U.multiblock.scanner.mei_amp",
-                        formatNumber(totalInputPower),
+                        new ChatComponentNumber(totalInputPower),
                         GTUtility.getAmperageForTier(totalInputPower, voltageTier),
                         VN[voltageTier],
                         VN[powerTier]));
             } else {
-                info.add(
-                    StatCollector
-                        .translateToLocalFormatted("GT5U.multiblock.scanner.mei", formatNumber(totalInputPower)));
+                info.add(line("GT5U.multiblock.scanner.mei", new ChatComponentNumber(totalInputPower)));
             }
 
             if (processingLogic != null) {
@@ -2746,44 +2745,36 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 long maxRecipeEUt = processingLogic.getMaxAllowedRecipeEUt();
                 byte recipeTier = GTUtility.getTier(maxRecipeEUt);
                 if (recipeTier == 15) {
-                    info.add(StatCollector.translateToLocal("GT5U.multiblock.scanner.mrv_infinite"));
+                    info.add(line("GT5U.multiblock.scanner.mrv_infinite"));
                 } else {
                     info.add(
-                        StatCollector.translateToLocalFormatted(
-                            "GT5U.multiblock.scanner.mrv",
-                            formatNumber(maxRecipeEUt),
-                            VN[recipeTier]));
+                        line("GT5U.multiblock.scanner.mrv", new ChatComponentNumber(maxRecipeEUt), VN[recipeTier]));
                 }
             }
         }
 
         if (getActualEnergyUsage() > 0) {
-            info.add(
-                StatCollector
-                    .translateToLocalFormatted("GT5U.multiblock.scanner.usage", formatNumber(getActualEnergyUsage())));
+            info.add(line("GT5U.multiblock.scanner.usage", new ChatComponentNumber(getActualEnergyUsage())));
         }
 
         info.add(
-            StatCollector.translateToLocalFormatted(
-                "GT5U.multiblock.scanner.problems",
-                formatNumber(getIdealStatus() - getRepairStatus())));
+            line("GT5U.multiblock.scanner.problems", new ChatComponentNumber(getIdealStatus() - getRepairStatus())));
 
         if (mEfficiency > 0) {
-            info.add(encode("GT5U.multiblock.scanner.efficiency", formatNumber(mEfficiency / 100.0F)));
+            info.add(line("GT5U.multiblock.scanner.efficiency", new ChatComponentNumber(mEfficiency / 100.0F)));
         }
 
         if (getPollutionPerSecond(getStackForm(1)) > 0) {
-            info.add(encode("GT5U.multiblock.scanner.pollution", formatNumber(getAveragePollutionPercentage())));
+            info.add(
+                line("GT5U.multiblock.scanner.pollution", new ChatComponentNumber(getAveragePollutionPercentage())));
         }
 
         if (recipesDone > 0) {
-            info.add(
-                StatCollector.translateToLocalFormatted("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)));
+            info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
         }
 
-        info.add(StatCollector.translateToLocalFormatted(timeKey, timeValue));
+        info.add(line(timeKey, timeValue));
 
-        return info.toArray(new String[0]);
     }
 
     @Override

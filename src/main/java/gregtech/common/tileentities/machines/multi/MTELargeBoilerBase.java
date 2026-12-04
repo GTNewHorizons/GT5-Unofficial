@@ -14,6 +14,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_BOILER;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_BOILER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_BOILER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_BOILER_GLOW;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -35,6 +37,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -605,28 +608,16 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>();
-        for (String line : super.getInfoData()) {
-            info.add(line);
-        }
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         double steamPerTick = getCurrentSteamOutputPerTick();
         if (steamPerTick > 0D) {
-            info.add(
-                StatCollector.translateToLocalFormatted(
-                    "GT5U.large_boiler.scanner.steam_output",
-                    formatNumber(steamPerTick),
-                    "L"));
+            info.add(line("GT5U.large_boiler.scanner.steam_output", new ChatComponentNumber(steamPerTick), "L"));
         }
         double waterPerTick = getCurrentWaterConsumptionPerTick();
         if (waterPerTick > 0D) {
-            info.add(
-                StatCollector.translateToLocalFormatted(
-                    "GT5U.large_boiler.scanner.water_consumption",
-                    formatNumber(waterPerTick),
-                    "L"));
+            info.add(line("GT5U.large_boiler.scanner.water_consumption", new ChatComponentNumber(waterPerTick), "L"));
         }
-        return info.toArray(new String[0]);
     }
 
     @Override

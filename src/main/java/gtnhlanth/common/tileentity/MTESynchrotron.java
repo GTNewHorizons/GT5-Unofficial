@@ -1,6 +1,5 @@
 package gtnhlanth.common.tileentity;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static gregtech.api.enums.GTValues.VN;
@@ -13,6 +12,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_GLOW;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTUtility.max;
@@ -29,6 +29,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -40,6 +41,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -54,7 +56,6 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
@@ -801,7 +802,7 @@ public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         long storedEnergy = 0;
         long maxEnergy = 0;
         for (MTEHatch tHatch : getExoticAndNormalEnergyHatchList()) {
@@ -816,41 +817,56 @@ public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
             information = new BeamInformation(0, 0, 0, 0);
         }
 
-        return new String[] {
-            // from super()
-            /* 1 */ IGregTechDeviceInformation.encode(
+        // from super()
+        /* 1 */
+        info.add(
+            line(
                 "GT5U.multiblock.Progress.fmt.s",
-                formatNumber(mProgresstime / 20),
-                formatNumber(mMaxProgresstime / 20)),
-            /* 2 */ IGregTechDeviceInformation
-                .encode("GT5U.multiblock.energy.fmt", formatNumber(storedEnergy), formatNumber(maxEnergy)),
-            /* 3 */ IGregTechDeviceInformation
-                .encode("GT5U.multiblock.usage.fmt", formatNumber(getActualEnergyUsage())),
-            /* 4 */ IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(mProgresstime / 20),
+                new ChatComponentNumber(mMaxProgresstime / 20)));
+        /* 2 */
+        info.add(
+            line(
+                "GT5U.multiblock.energy.fmt",
+                new ChatComponentNumber(storedEnergy),
+                new ChatComponentNumber(maxEnergy)));
+        /* 3 */
+        info.add(line("GT5U.multiblock.usage.fmt", new ChatComponentNumber(getActualEnergyUsage())));
+        /* 4 */
+        info.add(
+            line(
                 "GT5U.multiblock.mei.fmt.xA",
-                formatNumber(getAverageInputVoltage()),
+                new ChatComponentNumber(getAverageInputVoltage()),
                 getMaxInputAmps(),
-                VN[GTUtility.getTier(getAverageInputVoltage())]),
-            /* 5 */ IGregTechDeviceInformation.encode(
+                VN[GTUtility.getTier(getAverageInputVoltage())]));
+        /* 5 */
+        info.add(
+            line(
                 "GT5U.multiblock.problems.efficiency.fmt",
                 getIdealStatus() - getRepairStatus(),
-                mEfficiency / 100.0F + " %"),
-            /* 6 Pollution not included */
-            /* 7 */ IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)),
-            // Beamline-specific
-            "beamline.info.hdr", IGregTechDeviceInformation.encode("beamline.focus.fmt", machineFocus),
-            IGregTechDeviceInformation.encode("beamline.temperature.fmt", machineTemp),
-            IGregTechDeviceInformation.encode("beamline.coolusage.fmt", 32), "beamline.in_pre.hdr",
+                mEfficiency / 100.0F + " %"));
+        /* 6 Pollution not included */
+        /* 7 */
+        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
+        // Beamline-specific
+        info.add(line("beamline.info.hdr"));
+        info.add(line("beamline.focus.fmt", machineFocus));
+        info.add(line("beamline.temperature.fmt", machineTemp));
+        info.add(line("beamline.coolusage.fmt", 32));
+        info.add(line("beamline.in_pre.hdr"));
+        info.add(
             Particle.getParticleFromId(information.getParticleId())
-                .encodeInfoData(),
-            IGregTechDeviceInformation.encode("beamline.energy.keV.fmt", information.getEnergy()),
-            IGregTechDeviceInformation.encode("beamline.focus.fmt", information.getFocus()),
-            IGregTechDeviceInformation.encode("beamline.amount.fmt", information.getRate()), "beamline.out_pre.hdr",
+                .getInfoComponent());
+        info.add(line("beamline.energy.keV.fmt", information.getEnergy()));
+        info.add(line("beamline.focus.fmt", information.getFocus()));
+        info.add(line("beamline.amount.fmt", information.getRate()));
+        info.add(line("beamline.out_pre.hdr"));
+        info.add(
             Particle.getParticleFromId(this.outputParticleID)
-                .encodeInfoData(),
-            IGregTechDeviceInformation.encode("beamline.energy.eV.fmt", this.outputEnergy * 1000),
-            IGregTechDeviceInformation.encode("beamline.focus.fmt", this.outputFocus),
-            IGregTechDeviceInformation.encode("beamline.amount.fmt", this.outputRate) };
+                .getInfoComponent());
+        info.add(line("beamline.energy.eV.fmt", this.outputEnergy * 1000));
+        info.add(line("beamline.focus.fmt", this.outputFocus));
+        info.add(line("beamline.amount.fmt", this.outputRate));
     }
 
     @Override

@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static goodgenerator.main.GGConfigLoader.*;
 import static gregtech.api.enums.HatchElement.Dynamo;
@@ -8,6 +7,7 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static tectech.thing.metaTileEntity.multi.base.TTMultiblockBase.HatchElement.DynamoMulti;
 import static tectech.thing.metaTileEntity.multi.base.TTMultiblockBase.HatchElement.EnergyMulti;
@@ -18,7 +18,9 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -29,6 +31,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -43,7 +46,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.RecipeMap;
@@ -255,15 +257,24 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     }
 
     @Override
-    public String[] getInfoData() {
-        String[] info = super.getInfoData();
-        info[4] = IGregTechDeviceInformation
-            .encode("gg.scanner.info.generator.generates", "§c" + formatNumber(Math.abs(this.trueOutput)) + "§r");
-        info[6] = IGregTechDeviceInformation.encode(
-            "GT5U.multiblock.problems.efficiency.fmt",
-            this.getIdealStatus() - this.getRepairStatus(),
-            trueEff + " %");
-        return info;
+    public void getInfoData(List<IChatComponent> info) {
+        final int start = info.size();
+        super.getInfoData(info);
+        // Swaps two of the base lines for this reactor's own output and efficiency.
+        if (info.size() > start + 6) {
+            info.set(
+                start + 4,
+                line(
+                    "gg.scanner.info.generator.generates",
+                    new ChatComponentNumber(Math.abs(this.trueOutput))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+            info.set(
+                start + 6,
+                line(
+                    "GT5U.multiblock.problems.efficiency.fmt",
+                    this.getIdealStatus() - this.getRepairStatus(),
+                    trueEff + " %"));
+        }
     }
 
     public boolean consumeFuel(FluidStack target, FluidStack[] input) {

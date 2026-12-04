@@ -1,11 +1,12 @@
 package tectech.thing.metaTileEntity.pipe;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -153,12 +154,11 @@ public class MTEPipeBEC extends MTEBaseFactoryPipe implements BECFactoryElement 
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> data) {
+        super.getInfoData(data);
 
-        data.add("BEC Network: " + (network == null ? "None" : network.id));
+        data.add(new ChatComponentText("BEC Network: " + (network == null ? "None" : network.id)));
 
-        return data.toArray(new String[0]);
     }
 
     @Override

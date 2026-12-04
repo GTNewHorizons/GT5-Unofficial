@@ -1,8 +1,10 @@
 package gregtech.api.metatileentity.implementations;
 
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DATA_ACCESS;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 
@@ -11,6 +13,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -18,6 +21,7 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 
 import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.ITexture;
@@ -192,22 +196,16 @@ public class MTEHatchDataAccess extends MTEHatch implements ISmartInputHatch {
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> lines = new ArrayList<>();
-
-        if (!getAssemblyLineRecipes().isEmpty()) {
-            for (RecipeAssemblyLine recipe : getAssemblyLineRecipes()) {
-                lines.add(translate("tt.keyphrase.AL_Recipe_Desc", recipe.mOutput.getDisplayName()));
-            }
-        } else {
-            lines.add(translate("tt.keyphrase.AL_Recipe_None"));
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("tt.keyphrase.AL_Recipe_Header"));
+        if (getAssemblyLineRecipes().isEmpty()) {
+            info.add(line("tt.keyphrase.AL_Recipe_None"));
+            return;
         }
-
-        lines.sort(String::compareTo);
-
-        lines.add(0, translate("tt.keyphrase.AL_Recipe_Header"));
-
-        return lines.toArray(new String[lines.size()]);
+        getAssemblyLineRecipes().stream()
+            .map(recipe -> recipe.mOutput)
+            .sorted(Comparator.comparing(ItemStack::getDisplayName))
+            .forEach(output -> info.add(line("tt.keyphrase.AL_Recipe_Desc", new ChatComponentItemName(output))));
     }
 
     @Override

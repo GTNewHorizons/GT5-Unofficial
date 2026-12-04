@@ -1,6 +1,7 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.storage;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,6 +10,7 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -17,6 +19,8 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
 import gregtech.api.enums.GTValues;
@@ -24,7 +28,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IFluidContainerItemMetaTile;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicTank;
@@ -149,18 +152,14 @@ public class MTETieredTank extends MTEBasicTank implements IFluidContainerItemMe
     }
 
     @Override
-    public String[] getInfoData() {
-
-        if (this.mFluid == null) {
-            return new String[] {
-                IGregTechDeviceInformation.encode("gtpp.infodata.tiered_tank.name", GTValues.VN[this.mTier]),
-                "GT5U.infodata.digital_tank.stored_fluid", "GT5U.infodata.digital_tank.stored_fluid.empty", 0 + "L",
-                this.getCapacity() + "L" };
-        }
-        return new String[] {
-            IGregTechDeviceInformation.encode("gtpp.infodata.tiered_tank.name", GTValues.VN[this.mTier]),
-            "GT5U.infodata.digital_tank.stored_fluid", this.mFluid.getLocalizedName(), this.mFluid.amount + "L",
-            this.getCapacity() + "L" };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("gtpp.infodata.tiered_tank.name", GTValues.VN[this.mTier]));
+        info.add(line("GT5U.infodata.digital_tank.stored_fluid"));
+        info.add(
+            this.mFluid == null ? line("GT5U.infodata.digital_tank.stored_fluid.empty")
+                : new ChatComponentFluidName(this.mFluid));
+        info.add(new ChatComponentFluid(this.mFluid == null ? 0 : this.mFluid.amount));
+        info.add(new ChatComponentFluid(this.getCapacity()));
     }
 
     @Override

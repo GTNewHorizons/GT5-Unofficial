@@ -2,6 +2,7 @@ package gregtech.api.metatileentity.implementations;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Mods.GalacticraftCore;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.ArrayDeque;
@@ -19,9 +20,13 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import cofh.api.energy.IEnergyReceiver;
 import gregtech.GTMod;
@@ -46,7 +51,6 @@ import gregtech.api.interfaces.metatileentity.IConnectable;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntityCable;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.ILocalizedMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
@@ -824,31 +828,43 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         final BaseMetaPipeEntity base = (BaseMetaPipeEntity) getBaseMetaTileEntity();
         final PowerNodePath path = (PowerNodePath) base.getNodePath();
 
-        if (path == null) return new String[] { "GT5U.infodata.cable.failed" };
+        if (path == null) {
+            info.add(line("GT5U.infodata.cable.failed"));
+            return;
+        }
 
         path.reloadLocks();
 
         final CableReadout readout = path.getReadout();
 
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+        info.add(
+            line(
                 "GT5U.infodata.cable.voltage",
-                EnumChatFormatting.GREEN + formatNumber(readout.voltage()) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(readout.maxVoltage()) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(readout.voltage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(readout.maxVoltage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            line(
                 "GT5U.infodata.cable.throughput",
-                EnumChatFormatting.GREEN + formatNumber(readout.eut()) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(readout.maxEut()) + EnumChatFormatting.RESET,
-                EnumChatFormatting.GREEN + formatNumber(readout.amps()) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(readout.maxAmps()) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(readout.eut()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(readout.maxEut())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(readout.amps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(readout.maxAmps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            line(
                 "GT5U.infodata.cable.avg",
-                EnumChatFormatting.YELLOW + formatNumber(readout.avgEut()) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(readout.avgAmps()) + EnumChatFormatting.RESET) };
+                new ChatComponentNumber(readout.avgEut())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(readout.avgAmps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
     @Override

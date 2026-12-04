@@ -5,6 +5,7 @@ import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_QTANK;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_QTANK_GLOW;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
@@ -17,6 +18,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -30,6 +34,8 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
 import gregtech.api.interfaces.ITexture;
@@ -571,5 +577,22 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
 
     public ModularPanel buildUI(PosGuiData data, PanelSyncManager syncManager, UISettings uiSettings) {
         return new MTEDigitalTankBaseGui<>(this).build(data, syncManager, uiSettings);
+    }
+
+    protected void addTankInfo(List<IChatComponent> info) {
+        info.add(line("GT5U.infodata.digital_tank.stored_fluid"));
+        if (mFluid == null) {
+            info.add(line("GT5U.infodata.digital_tank.stored_fluid.empty"));
+        } else {
+            info.add(
+                new ChatComponentFluidName(mFluid).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)));
+        }
+        info.add(
+            new ChatComponentFluid(mFluid == null ? 0 : mFluid.amount)
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+                .appendText(" ")
+                .appendSibling(
+                    new ChatComponentFluid(getCapacity())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 }

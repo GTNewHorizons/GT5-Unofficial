@@ -8,14 +8,13 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.math.BigInteger;
-import java.text.MessageFormat;
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -26,7 +25,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -37,6 +39,9 @@ import net.minecraftforge.fluids.FluidTankInfo;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
@@ -56,7 +61,6 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -607,47 +611,34 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> ll = new ArrayList<>();
-        NumberFormat nf = NumberFormat.getNumberInstance();
-
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.tank.tfft.stored_fluids"));
+    public void getInfoData(List<IChatComponent> ll) {
+        ll.add(line("kekztech.infodata.tank.tfft.stored_fluids"));
         for (int i = 0; i < MAX_DISTINCT_FLUIDS; i++) {
             GTFluidTank tank = STORE[i];
-            if (tank.isEmpty()) {
-                ll.add(
-                    MessageFormat.format(
-                        "{0} - {1}: {2}L ({3}%)",
-                        i,
-                        StatCollector.translateToLocal("kekztech.infodata.tank.tfft.stored_fluids.null"),
-                        0,
-                        0));
-            } else {
-                ll.add(
-                    MessageFormat.format(
-                        "{0} - {1}: {2}L ({3}%)",
-                        i,
-                        STORE[i].get()
-                            .getLocalizedName(),
-                        nf.format(STORE[i].amount()),
-                        capacityPerFluid > 0 ? STORE[i].amount() * 100 / capacityPerFluid : 0));
-            }
+            final boolean empty = tank.isEmpty();
+            ll.add(
+                new ChatComponentText(i + " - ")
+                    .appendSibling(
+                        empty ? line("kekztech.infodata.tank.tfft.stored_fluids.null")
+                            : new ChatComponentFluidName(tank.get()))
+                    .appendText(": ")
+                    .appendSibling(new ChatComponentFluid(empty ? 0 : tank.amount()))
+                    .appendText(
+                        " (" + (empty || capacityPerFluid <= 0 ? 0 : tank.amount() * 100 / capacityPerFluid) + "%)"));
         }
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.operational_data"));
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.tank.tfft.used", nf.format(getStoredAmount())));
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.tank.tfft.total", nf.format(capacity)));
+        ll.add(line("kekztech.infodata.operational_data"));
+        ll.add(line("kekztech.infodata.tank.tfft.used", new ChatComponentNumber(getStoredAmount())));
+        ll.add(line("kekztech.infodata.tank.tfft.total", new ChatComponentNumber(capacity)));
+        ll.add(line("kekztech.infodata.tank.tfft.per_fluid_capacity", new ChatComponentNumber(capacityPerFluid)));
+        ll.add(line("kekztech.infodata.tank.tfft.running_cost", getActualEnergyUsage()));
+        ll.add(line("kekztech.infodata.tank.tfft.auto_voiding", doVoidExcess));
         ll.add(
-            IGregTechDeviceInformation
-                .encode("kekztech.infodata.tank.tfft.per_fluid_capacity", nf.format(capacityPerFluid)));
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.tank.tfft.running_cost", getActualEnergyUsage()));
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.tank.tfft.auto_voiding", doVoidExcess));
-        ll.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 getRepairStatus() == getIdealStatus() ? "kekztech.infodata.multi.maintenance_status.ok"
                     : "kekztech.infodata.multi.maintenance_status.bad"));
-        ll.add(EnumChatFormatting.STRIKETHROUGH + "---------------------------------------------");
-
-        return ll.toArray(new String[0]);
+        ll.add(
+            new ChatComponentText("---------------------------------------------")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.STRIKETHROUGH)));
     }
 
     @Override

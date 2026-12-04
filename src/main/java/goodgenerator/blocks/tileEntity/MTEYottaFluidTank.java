@@ -1,11 +1,10 @@
 package goodgenerator.blocks.tileEntity;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
-import static goodgenerator.util.CharExchanger.formatNumber;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputHatch;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.util.GTStructureUtility.*;
 import static java.lang.String.valueOf;
@@ -18,8 +17,10 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -30,6 +31,8 @@ import net.minecraftforge.fluids.FluidTankInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
@@ -56,7 +59,6 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -388,16 +390,21 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
     }
 
     @Override
-    public String[] getInfoData() {
-        final ArrayList<String> info = new ArrayList<>();
-        info.add(IGregTechDeviceInformation.encode("gg.infodata.yottank.fluid", getFluidName()));
-        info.add(IGregTechDeviceInformation.encode("gg.infodata.yottank.cap", formatNumber(getCap())));
+    public void getInfoData(List<IChatComponent> info) {
         info.add(
-            IGregTechDeviceInformation.encode("gg.infodata.yottank.stored", formatNumber(getStored()), getPercent()));
-        info.add(getTimeTo());
-        info.add(IGregTechDeviceInformation.encode("gg.infodata.yottank.locked", getLockedFluidName()));
-        final String[] a = new String[info.size()];
-        return info.toArray(a);
+            line(
+                "gg.infodata.yottank.fluid",
+                mFluid == null ? line("scanner.info.YOTTank.empty") : new ChatComponentFluidName(mFluid)));
+        info.add(line("gg.infodata.yottank.cap", new ChatComponentNumber(mStorage)));
+        info.add(line("gg.infodata.yottank.stored", new ChatComponentNumber(mStorageCurrent), getPercent()));
+        info.add(new ChatComponentText(getTimeTo()));
+        info.add(line("gg.infodata.yottank.locked", getLockedFluidNameComponent()));
+    }
+
+    private IChatComponent getLockedFluidNameComponent() {
+        if (!isFluidLocked) return line("scanner.info.YOTTank.none");
+        if (mLockedFluid == null) return line("scanner.info.YOTTank.next");
+        return new ChatComponentFluidName(mLockedFluid);
     }
 
     private String getPercent() {

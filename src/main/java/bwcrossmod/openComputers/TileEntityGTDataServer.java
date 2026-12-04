@@ -14,6 +14,7 @@
 package bwcrossmod.openComputers;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -22,6 +23,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
@@ -123,9 +125,7 @@ public class TileEntityGTDataServer extends TileEntity
     }
 
     @Override
-    public String[] getInfoData() {
-        return GTValues.emptyStringArray;
-    }
+    public void getInfoData(List<IChatComponent> info) {}
 
     @Override
     public void registerBlockIcons(IIconRegister par1IconRegister) {}

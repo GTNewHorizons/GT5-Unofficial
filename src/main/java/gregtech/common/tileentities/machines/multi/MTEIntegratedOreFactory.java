@@ -11,6 +11,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ORE_FACTORY_A
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ORE_FACTORY_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ORE_FACTORY_GLOW;
 import static gregtech.api.enums.TickTime.SECOND;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.recipe.RecipeMaps.simpleWasherRecipes;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
@@ -58,7 +59,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -704,15 +704,12 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        info.add(
-            IGregTechDeviceInformation
-                .encode("GT5U.infodata.integrated_ore_factory.parallelism", getMaxParallelRecipes()));
-        info.add(IGregTechDeviceInformation.encode("GT5U.machines.oreprocessor.void", doesVoidStone));
-        info.add("GT5U.multiblock.runningMode");
-        info.addAll(getDisplayMode(mode));
-        return info.toArray(new String[0]);
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        info.add(line("GT5U.infodata.integrated_ore_factory.parallelism", getMaxParallelRecipes()));
+        info.add(line("GT5U.machines.oreprocessor.void", doesVoidStone));
+        info.add(line("GT5U.multiblock.runningMode"));
+        info.add(getDisplayModeComponent(mode));
     }
 
     @Override

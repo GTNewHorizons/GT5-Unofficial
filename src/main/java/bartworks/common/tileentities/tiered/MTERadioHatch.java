@@ -15,10 +15,14 @@ package bartworks.common.tileentities.tiered;
 
 import static bartworks.common.loaders.RadioHatchMaterialLoader.getRadioHatchMaterialFromInput;
 import static bartworks.common.loaders.RadioHatchMaterialLoader.getRadioHatchMaterialList;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+
+import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -37,7 +41,6 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.RecipeMapWorkable;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
@@ -244,20 +247,23 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
     }
 
     @Override
-    public String[] getInfoData() {
-        if (this.sievert != 0)
-            return new String[] { IGregTechDeviceInformation.encode("tooltip.tile.radhatch.2.fmt", this.material),
-                IGregTechDeviceInformation.encode("tooltip.tile.radhatch.3.fmt", this.sievert),
-                IGregTechDeviceInformation.encode("tooltip.tile.radhatch.4.fmt", this.mass),
-                IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        if (this.sievert != 0) {
+            info.add(line("tooltip.tile.radhatch.2.fmt", this.material));
+            info.add(line("tooltip.tile.radhatch.3.fmt", this.sievert));
+            info.add(line("tooltip.tile.radhatch.4.fmt", this.mass));
+            info.add(
+                line(
                     "tooltip.tile.radhatch.5.fmt",
                     this.decayTime - this.timer % (this.decayTime * 60),
                     (this.decayTime - this.timer % this.decayTime) / 20,
                     (this.decayTime - this.timer % this.decayTime) / 20 / 60,
-                    (this.decayTime - this.timer % this.decayTime) / 20 / 60 / 60) };
-        return new String[] { "tooltip.tile.radhatch.2.empty",
-            IGregTechDeviceInformation.encode("tooltip.tile.radhatch.3.fmt", "0"),
-            IGregTechDeviceInformation.encode("tooltip.tile.radhatch.4.fmt", "0") };
+                    (this.decayTime - this.timer % this.decayTime) / 20 / 60 / 60));
+            return;
+        }
+        info.add(line("tooltip.tile.radhatch.2.empty"));
+        info.add(line("tooltip.tile.radhatch.3.fmt", "0"));
+        info.add(line("tooltip.tile.radhatch.4.fmt", "0"));
     }
 
     @Override

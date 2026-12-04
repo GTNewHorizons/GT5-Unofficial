@@ -14,11 +14,13 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.cleanroommc.modularui.utils.item.IItemHandlerModifiable;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
 
@@ -406,9 +408,12 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
                 tList.add(
                     new ChatComponentTranslation(
                         "GT5U.scanner.debug.tick_stats",
-                        GTUtility.styledComp(tAverageTime / samples, EnumChatFormatting.GOLD),
-                        GTUtility.styledComp(samples, EnumChatFormatting.GOLD),
-                        GTUtility.styledComp(tWorstTime, EnumChatFormatting.GOLD)));
+                        new ChatComponentNumber(tAverageTime / samples)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                        new ChatComponentNumber(samples)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                        new ChatComponentNumber(tWorstTime)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
             }
         } else {
             startTimeStatistics();

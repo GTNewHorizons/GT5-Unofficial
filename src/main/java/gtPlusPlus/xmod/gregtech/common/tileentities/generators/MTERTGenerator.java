@@ -1,19 +1,25 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.generators;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+
+import java.util.List;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
+
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
@@ -348,18 +354,17 @@ public class MTERTGenerator extends MTEBasicGenerator {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { IGregTechDeviceInformation.encode("gtpp.infodata.rtg.running_at", this.mTier),
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("gtpp.infodata.rtg.running_at", this.mTier));
+        info.add(
+            line(
                 "gtpp.infodata.rtg.active",
                 this.getBaseMetaTileEntity()
-                    .isActive()),
-            IGregTechDeviceInformation.encode("gtpp.infodata.rtg.output", formatNumber(mVoltage)),
-            IGregTechDeviceInformation
-                .encode("gtpp.infodata.rtg.remaining.days", formatNumber(mTicksToBurnFor / 20 / 60 / 20)),
-            IGregTechDeviceInformation
-                .encode("gtpp.infodata.rtg.remaining.hours", formatNumber(mTicksToBurnFor / 20 / 60 / 60)),
-            IGregTechDeviceInformation.encode("gtpp.infodata.rtg.remaining.ticks", this.mVoltage, mTicksToBurnFor),
-            this.mCurrentRecipe.mInputs[0].getDisplayName() + " x1" };
+                    .isActive()));
+        info.add(line("gtpp.infodata.rtg.output", new ChatComponentNumber(mVoltage)));
+        info.add(line("gtpp.infodata.rtg.remaining.days", new ChatComponentNumber(mTicksToBurnFor / 20 / 60 / 20)));
+        info.add(line("gtpp.infodata.rtg.remaining.hours", new ChatComponentNumber(mTicksToBurnFor / 20 / 60 / 60)));
+        info.add(line("gtpp.infodata.rtg.remaining.ticks", this.mVoltage, mTicksToBurnFor));
+        info.add(new ChatComponentItemName(this.mCurrentRecipe.mInputs[0]).appendText(" x1"));
     }
 }

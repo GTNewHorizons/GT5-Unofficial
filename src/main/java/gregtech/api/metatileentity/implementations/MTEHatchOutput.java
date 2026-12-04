@@ -3,8 +3,10 @@ package gregtech.api.metatileentity.implementations;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static gregtech.api.enums.Textures.BlockIcons.FLUID_OUT_SIGN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE_OUT;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.lang.ref.WeakReference;
+import java.util.List;
 
 import javax.annotation.Nonnull;
 
@@ -13,6 +15,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
@@ -30,6 +33,7 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 
 import gregtech.GTMod;
@@ -44,7 +48,6 @@ import gregtech.api.interfaces.OCMethod;
 import gregtech.api.interfaces.fluid.IFluidStore;
 import gregtech.api.interfaces.metatileentity.IFluidLockableMui2;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
@@ -506,24 +509,24 @@ public class MTEHatchOutput extends MTEHatch
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { "GT5U.infodata.hatch.output",
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("GT5U.infodata.hatch.output"));
+        info.add(
+            line(
                 "GT5U.infodata.hatch.output.fluid",
-                mFluid == null ? IGregTechDeviceInformation.translatable("GT5U.infodata.hatch.output.fluid.none")
-                    : IGregTechDeviceInformation.translatable(mFluid.getUnlocalizedName())),
-            EnumChatFormatting.GREEN + formatFluid(mFluid == null ? 0 : mFluid.amount)
-                + EnumChatFormatting.RESET
-                + " "
-                + EnumChatFormatting.YELLOW
-                + formatFluid(getCapacity())
-                + EnumChatFormatting.RESET,
-            (!isFluidLocked() || lockedFluid == null) ? "GT5U.infodata.hatch.output.fluid.locked_to.none"
-                : IGregTechDeviceInformation.encode(
+                mFluid == null ? line("GT5U.infodata.hatch.output.fluid.none") : new ChatComponentFluidName(mFluid)));
+        info.add(
+            new ChatComponentFluid(mFluid == null ? 0 : mFluid.amount)
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+                .appendText(" ")
+                .appendSibling(
+                    new ChatComponentFluid(getCapacity())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            (!isFluidLocked() || lockedFluid == null) ? line("GT5U.infodata.hatch.output.fluid.locked_to.none")
+                : line(
                     "GT5U.infodata.hatch.output.fluid.locked_to",
-                    IGregTechDeviceInformation.translatable(
-                        FluidRegistry.getFluidStack(lockedFluid.getName(), 1)
-                            .getUnlocalizedName())) };
+                    new ChatComponentFluidName(FluidRegistry.getFluidStack(lockedFluid.getName(), 1))));
     }
 
     @Override

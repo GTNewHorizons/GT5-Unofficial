@@ -1,27 +1,30 @@
 package tectech.thing.metaTileEntity.multi.godforge;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.casing.Casings.BoundlessGravitationallySeveredStructureCasing;
 import static gregtech.api.casing.Casings.CelestialMatterGuidanceCasing;
 import static gregtech.api.casing.Casings.HarmonicPhononTransmissionConduit;
 import static gregtech.api.casing.Casings.SingularityReinforcedStellarShieldingCasing;
 import static gregtech.api.casing.Casings.StellarEnergySiphonCasing;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeConstants.FOG_PLASMA_MULTISTEP;
 import static gregtech.api.util.GTRecipeConstants.FOG_PLASMA_TIER;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.getUserEU;
-import static net.minecraft.util.EnumChatFormatting.GREEN;
 import static net.minecraft.util.EnumChatFormatting.RED;
 import static net.minecraft.util.EnumChatFormatting.RESET;
-import static net.minecraft.util.EnumChatFormatting.YELLOW;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
+import java.util.List;
 
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
 import org.jetbrains.annotations.NotNull;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -146,38 +149,45 @@ public class MTEPlasmaModule extends MTEBaseModule {
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> str) {
         str.add(
-            StatCollector.translateToLocalFormatted(
+            line(
                 "GT5U.infodata.progress",
-                GREEN + formatNumber(mProgresstime / 20) + RESET,
-                YELLOW + formatNumber(mMaxProgresstime / 20) + RESET));
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            StatCollector.translateToLocalFormatted(
+            line(
                 "tt.infodata.multi.currently_using",
-                RED + (getBaseMetaTileEntity().isActive() ? formatNumber(EUt) : "0") + RESET));
+                new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? EUt : 0)
+                    .setChatStyle(new ChatStyle().setColor(RED))));
         str.add(
-            YELLOW + StatCollector.translateToLocalFormatted(
+            line(
                 "tt.infodata.multi.max_parallel",
-                RESET + formatNumber(getActualParallel())));
+                new ChatComponentNumber(getActualParallel()).setChatStyle(new ChatStyle().setColor(RESET)))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            YELLOW + StatCollector.translateToLocalFormatted(
+            line(
                 "GT5U.infodata.parallel.current",
-                RESET + (getBaseMetaTileEntity().isActive() ? formatNumber(currentParallel) : "0")));
+                new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? currentParallel : 0)
+                    .setChatStyle(new ChatStyle().setColor(RESET)))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            YELLOW + StatCollector.translateToLocalFormatted(
+            line(
                 "tt.infodata.multi.multiplier.recipe_time",
-                RESET + formatNumber(getSpeedBonus())));
+                new ChatComponentNumber(getSpeedBonus()).setChatStyle(new ChatStyle().setColor(RESET)))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            YELLOW + StatCollector.translateToLocalFormatted(
+            line(
                 "tt.infodata.multi.multiplier.energy",
-                RESET + formatNumber(getEnergyDiscount())));
+                new ChatComponentNumber(getEnergyDiscount()).setChatStyle(new ChatStyle().setColor(RESET)))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            YELLOW + StatCollector.translateToLocalFormatted(
+            line(
                 "tt.infodata.multi.divisor.recipe_time.non_perfect_oc",
-                RESET + formatNumber(getOverclockTimeFactor())));
-        return str.toArray(new String[0]);
+                new ChatComponentNumber(getOverclockTimeFactor()).setChatStyle(new ChatStyle().setColor(RESET)))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
     }
 
     @Override

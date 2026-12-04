@@ -1,12 +1,13 @@
 package tectech.thing.metaTileEntity.hatch;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static tectech.thing.metaTileEntity.hatch.MTEHatchDataConnector.EM_D_ACTIVE;
 import static tectech.thing.metaTileEntity.hatch.MTEHatchDataConnector.EM_D_CONN;
 import static tectech.thing.metaTileEntity.hatch.MTEHatchDataConnector.EM_D_SIDES;
 
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -14,18 +15,19 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+
 import gregtech.api.enums.Dyes;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.render.TextureFactory;
-import gregtech.api.util.GTRecipe.RecipeAssemblyLine;
 import gregtech.common.WirelessDataStore;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -150,22 +152,15 @@ public class MTEHatchWirelessDataItemsOutput extends MTEHatch {
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> lines = new ArrayList<>();
-
-        if (dataPacket != null) {
-            for (RecipeAssemblyLine recipe : dataPacket.getContent()) {
-                lines.add(
-                    IGregTechDeviceInformation.encode("tt.keyphrase.AL_Recipe_Desc", recipe.mOutput.getDisplayName()));
-            }
-        } else {
-            lines.add("tt.keyphrase.AL_Recipe_None");
+    public void getInfoData(List<IChatComponent> lines) {
+        lines.add(line("tt.keyphrase.AL_Recipe_Header"));
+        if (dataPacket == null) {
+            lines.add(line("tt.keyphrase.AL_Recipe_None"));
+            return;
         }
-
-        lines.sort(String::compareTo);
-
-        lines.add(0, "tt.keyphrase.AL_Recipe_Header");
-
-        return lines.toArray(new String[0]);
+        Arrays.stream(dataPacket.getContent())
+            .map(recipe -> recipe.mOutput)
+            .sorted(Comparator.comparing(ItemStack::getDisplayName))
+            .forEach(output -> lines.add(line("tt.keyphrase.AL_Recipe_Desc", new ChatComponentItemName(output))));
     }
 }

@@ -1,8 +1,8 @@
 package gregtech.common.tileentities.machines.multi.pcb;
 
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.common.tileentities.machines.multi.pcb.MTEPCBFactory.UPGRADE_RANGE;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.PriorityQueue;
@@ -17,6 +17,7 @@ import net.minecraft.nbt.NBTTagIntArray;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
@@ -264,20 +265,18 @@ public abstract class MTEPCBUpgradeBase<T extends MTEEnhancedMultiBlockBase<T>> 
     }
 
     @Override
-    public String[] getInfoData() {
-        var ret = new ArrayList<String>();
+    public void getInfoData(List<IChatComponent> info) {
         // if this unit has a controller, give the coordinates
         if (!controllerCoords.isEmpty()) {
             for (Vec3Impl controllerCoord : controllerCoords) {
-                ret.add(
-                    StatCollector.translateToLocalFormatted(
+                info.add(
+                    line(
                         "GT5U.infodata.pcb_upgrade_base.linked_at",
                         controllerCoord.get(0),
                         controllerCoord.get(1),
                         controllerCoord.get(2)));
             }
-        } else ret.add(StatCollector.translateToLocal("GT5U.infodata.pcb_upgrade_base.not_linked"));
-        return ret.toArray(new String[0]);
+        } else info.add(line("GT5U.infodata.pcb_upgrade_base.not_linked"));
     }
 
     @Override

@@ -2,6 +2,7 @@ package gregtech.api.metatileentity.implementations;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.List;
 
@@ -10,7 +11,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -19,12 +22,13 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaBaseItem;
 import gregtech.api.util.GTModHandler;
@@ -275,20 +279,24 @@ public class MTEBasicBatteryBuffer extends MTETieredMachineBlock {
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         updateStorageInfo();
 
-        return new String[] { EnumChatFormatting.BLUE + getLocalName() + EnumChatFormatting.RESET,
-            IGregTechDeviceInformation.encode(
+        info.add(
+            new ChatComponentItemName(getStackForm(1)).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)));
+        info.add(
+            line(
                 "GT5U.infodata.battery_buffer.stored_items",
-                EnumChatFormatting.GREEN + formatNumber(mStored) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(mMax) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(mStored).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMax).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            line(
                 "GT5U.infodata.battery_buffer.average_input",
-                formatNumber(getBaseMetaTileEntity().getAverageElectricInput())),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(getBaseMetaTileEntity().getAverageElectricInput())));
+        info.add(
+            line(
                 "GT5U.infodata.battery_buffer.average_output",
-                formatNumber(getBaseMetaTileEntity().getAverageElectricOutput())) };
+                new ChatComponentNumber(getBaseMetaTileEntity().getAverageElectricOutput())));
     }
 
     private void updateStorageInfo() {

@@ -4,9 +4,8 @@ import static gregtech.api.enums.GTValues.TIER_COLORS;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_COLORS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_SLAVE;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -33,7 +32,6 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -153,22 +151,13 @@ public final class MTEHatchCraftingInputSlave extends MTEHatchInputBus
     }
 
     @Override
-    public String[] getInfoData() {
-        var ret = new ArrayList<String>();
+    public void getInfoData(List<IChatComponent> info) {
         if (getMaster() != null) {
-            ret.add(
-                IGregTechDeviceInformation
-                    .encode("GT5U.infodata.hatch.crafting_input_slave.linked_to", masterX, masterY, masterZ));
-            ret.addAll(Arrays.asList(getMaster().getInfoData()));
-        } else ret.add("GT5U.infodata.hatch.crafting_input_slave.not_linked_to");
-        ret.add(
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.hatch.crafting_input_slave.recipeOrder",
-                IGregTechDeviceInformation.translatable(recipeOrder.getLangKey())));
-        ret.add(
-            IGregTechDeviceInformation
-                .encode("GT5U.infodata.hatch.crafting_input_slave.patternOrder", getRecipeOrderInfo()));
-        return ret.toArray(new String[0]);
+            info.add(line("GT5U.infodata.hatch.crafting_input_slave.linked_to", masterX, masterY, masterZ));
+            getMaster().getInfoData(info);
+        } else info.add(line("GT5U.infodata.hatch.crafting_input_slave.not_linked_to"));
+        info.add(line("GT5U.infodata.hatch.crafting_input_slave.recipeOrder", line(recipeOrder.getLangKey())));
+        info.add(line("GT5U.infodata.hatch.crafting_input_slave.patternOrder", getRecipeOrderInfo()));
     }
 
     public MTEHatchCraftingInputME getMaster() {

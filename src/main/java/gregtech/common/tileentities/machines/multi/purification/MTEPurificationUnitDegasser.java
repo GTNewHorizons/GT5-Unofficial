@@ -11,6 +11,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICA
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_GLOW;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
@@ -25,7 +26,9 @@ import java.util.function.Supplier;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -33,6 +36,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -50,7 +54,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -594,34 +597,33 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
         aNBT.setTag("insertedFluidMap", fluidMap);
     }
 
-    private static String generateInfoStringForBit(int i, ControlBitStatus status) {
-        String statusText = status.satisfied
-            ? EnumChatFormatting.GREEN
-                + StatCollector.translateToLocal("GT5U.infodata.purification_unit_degasser.bit.ok")
-            : EnumChatFormatting.RED
-                + StatCollector.translateToLocal("GT5U.infodata.purification_unit_degasser.bit.not_ok");
+    private static IChatComponent generateInfoStringForBit(int i, ControlBitStatus status) {
+        IChatComponent statusText = status.satisfied
+            ? line("GT5U.infodata.purification_unit_degasser.bit.ok")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+            : line("GT5U.infodata.purification_unit_degasser.bit.not_ok")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
 
-        return StatCollector
-            .translateToLocalFormatted("GT5U.infodata.purification_unit_degasser.bit", (i + 1), statusText);
+        return line("GT5U.infodata.purification_unit_degasser.bit", (i + 1), statusText);
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         info.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "GT5U.infodata.purification_unit_degasser.control_signal",
                 EnumChatFormatting.YELLOW + controlSignal.toString()));
         info.add(
-            IGregTechDeviceInformation.encode(
+            line(
                 "GT5U.infodata.purification_unit_degasser.output_multiplier",
                 "" + EnumChatFormatting.YELLOW + outputMultiplier));
         for (FluidStack stack : insertedStuffThisCycle.values()) {
             info.add(
-                IGregTechDeviceInformation.encode(
+                line(
                     "GT5U.infodata.purification_unit_degasser.fluid_inserted",
                     "" + EnumChatFormatting.YELLOW + stack.amount,
-                    stack.getLocalizedName()));
+                    new ChatComponentFluidName(stack)));
         }
         info.add(
             generateInfoStringForBit(
@@ -639,7 +641,6 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
                 controlSignal.getBit(3) && isBit3Satisfied().satisfied ? new ControlBitStatus(null, true)
                     : isBit2Satisfied()));
         info.add(generateInfoStringForBit(3, isBit3Satisfied()));
-        return info.toArray(new String[] {});
     }
 
     private enum SpecialHatchElement implements IHatchElement<MTEPurificationUnitDegasser> {

@@ -9,6 +9,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -35,7 +36,7 @@ import io.netty.buffer.ByteBuf;
  * limit the number of total machines that transmit this data, for performance reasons.
  * <p>
  * This cover will retrieve information, preferentially, using {@link IMetricsExporter#reportMetrics()}. Absent this
- * method, it will resort to {@link BaseMetaTileEntity#getInfoData()} instead.
+ * method, it will resort to {@link BaseMetaTileEntity#getInfoData(List)} instead.
  */
 public class CoverMetricsTransmitter extends Cover {
 
@@ -93,16 +94,13 @@ public class CoverMetricsTransmitter extends Cover {
     @Override
     public void doCoverThings(byte aInputRedstone, long aTimer) {
         if (coveredTile.get() instanceof final BaseMetaTileEntity baseMTE && baseMTE.isGivingInformation()) {
-            final List<String> payload;
+            final List<IChatComponent> payload;
 
             if (baseMTE.getMetaTileEntity() instanceof final IMetricsExporter metricsExporter) {
                 payload = metricsExporter.reportMetrics();
             } else {
-                // Stays encoded: ItemAdvancedSensorCard decodes it on the client in the reader's language.
-                final List<String> infoList = new ArrayList<>();
-                for (String info : baseMTE.getInfoData()) {
-                    infoList.add(info);
-                }
+                final List<IChatComponent> infoList = new ArrayList<>();
+                baseMTE.getInfoData(infoList);
                 baseMTE.getExtraInfoData(infoList);
                 payload = infoList;
             }

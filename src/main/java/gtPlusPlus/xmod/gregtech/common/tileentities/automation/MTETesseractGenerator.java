@@ -1,8 +1,10 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.automation;
 
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gtPlusPlus.core.lib.GTPPCore.sTesseractGeneratorOwnershipMap;
 import static gtPlusPlus.core.lib.GTPPCore.sTesseractTerminalOwnershipMap;
 
+import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -14,6 +16,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -268,7 +271,7 @@ public class MTETesseractGenerator extends MTEBasicTank {
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         final TileEntity tTileEntity = this.getBaseMetaTileEntity()
             .getTileEntityAtSide(
                 this.getBaseMetaTileEntity()
@@ -277,12 +280,15 @@ public class MTETesseractGenerator extends MTEBasicTank {
             .isAllowedToWork())
             && ((tTileEntity instanceof IGregTechDeviceInformation))
             && (((IGregTechDeviceInformation) tTileEntity).isGivingInformation())) {
-            return ((IGregTechDeviceInformation) tTileEntity).getInfoData();
+            ((IGregTechDeviceInformation) tTileEntity).getInfoData(info);
+            return;
         }
-        return new String[] { "Tesseract Generator",
-            IGregTechDeviceInformation.encode("gtpp.infodata.tesseract_generator.frequency", this.mFrequency),
-            (getGeneratorEntity() == this) && (this.isWorking >= 20) ? "gtpp.infodata.tesseract_generator.status.active"
-                : "gtpp.infodata.tesseract_generator.status.inactive" };
+        info.add(line("Tesseract Generator"));
+        info.add(line("gtpp.infodata.tesseract_generator.frequency", this.mFrequency));
+        info.add(
+            (getGeneratorEntity() == this) && (this.isWorking >= 20)
+                ? line("gtpp.infodata.tesseract_generator.status.active")
+                : line("gtpp.infodata.tesseract_generator.status.inactive"));
     }
 
     @Override

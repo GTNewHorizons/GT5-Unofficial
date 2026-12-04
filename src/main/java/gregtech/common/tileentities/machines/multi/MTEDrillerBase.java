@@ -31,6 +31,8 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraftforge.common.util.FakePlayer;
@@ -579,23 +581,23 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
         runtimeFailure = newFailureReason;
     }
 
-    /** Returns why the drill is off as an {@link IGregTechDeviceInformation#encode} argument, or empty if active. */
+    /** Why the drill is off, or empty while it's running. */
     @NotNull
-    protected Optional<String> getEncodedFailureReason() {
+    protected Optional<IChatComponent> getFailureReason() {
         if (getBaseMetaTileEntity().isActive()) {
             return Optional.empty();
         }
 
         if (!shutdownReason.isEmpty()) {
-            return Optional.of(IGregTechDeviceInformation.translatable(shutdownReason));
+            return Optional.of(IGregTechDeviceInformation.line(shutdownReason));
         }
 
         // Other result types have no single lang key, so they stay in the server language.
         return Optional.ofNullable(lastRuntimeFailure)
             .map(
                 failure -> failure instanceof SimpleCheckRecipeResult simple
-                    ? IGregTechDeviceInformation.translatable(simple.getTranslationKey())
-                    : failure.getDisplayString());
+                    ? IGregTechDeviceInformation.line(simple.getTranslationKey())
+                    : new ChatComponentText(failure.getDisplayString()));
     }
 
     /**

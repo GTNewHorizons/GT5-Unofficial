@@ -1,7 +1,7 @@
 package gregtech.api.factory.test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -10,7 +10,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -67,20 +69,20 @@ public class TestFactoryHatch extends MTEBaseFactoryHatch implements TestFactory
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> data) {
+        super.getInfoData(data);
 
         if (network == null) {
-            data.add(StatCollector.translateToLocal("GT5U.infodata.no_network"));
+            data.add(line("GT5U.infodata.no_network"));
         } else {
             for (TestFactoryHatch hatch : network.getComponents(TestFactoryHatch.class)) {
                 IGregTechTileEntity base = hatch.getBaseMetaTileEntity();
 
-                data.add(base.getXCoord() + ", " + base.getYCoord() + ", " + base.getZCoord() + ": " + hatch);
+                data.add(
+                    new ChatComponentText(
+                        base.getXCoord() + ", " + base.getYCoord() + ", " + base.getZCoord() + ": " + hatch));
             }
         }
-
-        return data.toArray(new String[data.size()]);
     }
 
     @Override

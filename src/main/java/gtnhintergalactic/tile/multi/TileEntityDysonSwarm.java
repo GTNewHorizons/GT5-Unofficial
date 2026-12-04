@@ -5,6 +5,7 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
@@ -26,12 +27,15 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -45,7 +49,6 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -500,25 +503,27 @@ public class TileEntityDysonSwarm extends TTMultiblockBase implements ISurvivalC
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { "ig.infodata.hdr.operational_data",
-            IGregTechDeviceInformation.encode("ig.infodata.dyson_swarm.modules.fmt", formatNumber(moduleCount)),
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("ig.infodata.hdr.operational_data"));
+        info.add(line("ig.infodata.dyson_swarm.modules.fmt", new ChatComponentNumber(moduleCount)));
+        info.add(
+            line(
                 "ig.infodata.dyson_swarm.power_factor.fmt",
-                (powerFactor < 1.0f ? RED : GREEN) + formatNumber(powerFactor * 100.0) + "%" + RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(powerFactor * 100.0)
+                    .setChatStyle(new ChatStyle().setColor(powerFactor < 1.0f ? RED : GREEN))
+                    .appendText("%")));
+        info.add(
+            line(
                 "ig.infodata.dyson_swarm.theoretical_output.fmt",
-                formatNumber(
+                new ChatComponentNumber(
                     (long) (moduleCount + (mMaxProgresstime > 0 ? modulesConsumedThisCycle : 0))
                         * IGConfig.dysonSwarm.euPerModule
-                        * powerFactor)),
-            IGregTechDeviceInformation
-                .encode("ig.infodata.dyson_swarm.current_output.fmt", formatNumber(getCurrentOutput())),
-            IGregTechDeviceInformation
-                .encode("ig.infodata.dyson_swarm.modules_lost.fmt", formatNumber(modulesConsumedThisCycle)),
-            IGregTechDeviceInformation.encode("ig.infodata.dyson_swarm.computation.fmt", formatNumber(eRequiredData)),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)),
-            "---------------------------------------------" };
+                        * powerFactor)));
+        info.add(line("ig.infodata.dyson_swarm.current_output.fmt", new ChatComponentNumber(getCurrentOutput())));
+        info.add(line("ig.infodata.dyson_swarm.modules_lost.fmt", new ChatComponentNumber(modulesConsumedThisCycle)));
+        info.add(line("ig.infodata.dyson_swarm.computation.fmt", new ChatComponentNumber(eRequiredData)));
+        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
+        info.add(line("---------------------------------------------"));
     }
 
     @Override

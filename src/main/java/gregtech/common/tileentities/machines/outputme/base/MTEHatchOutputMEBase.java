@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.machines.outputme.base;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.common.covers.modes.FilterType.BLACKLIST;
 import static gregtech.common.covers.modes.FilterType.WHITELIST;
 
@@ -21,6 +22,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
@@ -69,7 +71,6 @@ import appeng.util.prioitylist.OreFilteredList;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Dyes;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.objects.XSTR;
 import gregtech.api.util.GTUtility;
@@ -127,6 +128,10 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
 
         @NotNull
         String getUnitSuffix();
+
+        /** An amount of this hatch's stack type, with its unit. */
+        @NotNull
+        IChatComponent getAmountComponent(long amount);
 
         @Nullable
         String getLocalizedName(NBTTagCompound nbt);
@@ -849,37 +854,35 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
         }
     }
 
-    private void processInfoData(String langBaseKey, Function<T, String> nameGetter, List<T> list, List<String> ss) {
+    private void processInfoData(String langBaseKey, Function<T, IChatComponent> nameGetter, List<T> list,
+        List<IChatComponent> info) {
         if (list.isEmpty()) {
-            ss.add(langBaseKey + ".empty");
+            info.add(line(langBaseKey + ".empty"));
         } else {
-            ss.add(IGregTechDeviceInformation.encode(langBaseKey + ".contains", list.size()));
+            info.add(line(langBaseKey + ".contains", list.size()));
             list.stream()
                 .limit(100)
-                .forEach(s -> {
-                    ss.add(
-                        nameGetter.apply(s) + ": "
-                            + EnumChatFormatting.GOLD
-                            + formatNumber(s.getStackSize())
-                            + env.getUnitSuffix()
-                            + EnumChatFormatting.RESET);
-                });
+                .forEach(
+                    s -> info.add(
+                        nameGetter.apply(s)
+                            .appendText(": ")
+                            .appendSibling(
+                                env.getAmountComponent(s.getStackSize())
+                                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)))));
         }
     }
 
-    public String[] getInfoData(String AEDiagnostics, String langBaseKey, Function<T, String> nameGetter) {
-        List<String> ss = new ArrayList<>();
-        ss.add(
-            (getProxy() != null && getProxy().isActive()) ? "GT5U.infodata.hatch.crafting_input_me.bus.online"
-                : IGregTechDeviceInformation
-                    .encode("GT5U.infodata.hatch.crafting_input_me.bus.offline", AEDiagnostics));
-        ss.add(
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info, String AEDiagnostics, String langBaseKey,
+        Function<T, IChatComponent> nameGetter) {
+        info.add(
+            (getProxy() != null && getProxy().isActive()) ? line("GT5U.infodata.hatch.crafting_input_me.bus.online")
+                : line("GT5U.infodata.hatch.crafting_input_me.bus.offline", AEDiagnostics));
+        info.add(
+            line(
                 "GT5U.infodata.hatch.output_me.cache_capacity",
-                EnumChatFormatting.GOLD + formatNumber(getCacheCapacity())
-                    + env.getUnitSuffix()
-                    + EnumChatFormatting.RESET));
-        processInfoData(langBaseKey, nameGetter, getCacheList(), ss);
+                env.getAmountComponent(getCacheCapacity())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
+        processInfoData(langBaseKey, nameGetter, getCacheList(), info);
         if (cacheMode && cell != null) {
             List<T> cacheList = new ArrayList<>();
             final Iterable<T> iter = cell.getAvailableItems(
@@ -887,10 +890,9 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
                     .createPrimitiveList(),
                 IterationCounter.fetchNewId());
             iter.forEach(cacheList::add);
-            ss.add("GT5U.waila.hatch.outputme.storage_cache");
-            processInfoData(langBaseKey, nameGetter, cacheList, ss);
+            info.add(line("GT5U.waila.hatch.outputme.storage_cache"));
+            processInfoData(langBaseKey, nameGetter, cacheList, info);
         }
-        return ss.toArray(new String[0]);
     }
 
     @SideOnly(Side.CLIENT)

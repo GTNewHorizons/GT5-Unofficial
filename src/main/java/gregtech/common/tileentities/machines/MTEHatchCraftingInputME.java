@@ -7,6 +7,7 @@ import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_BUFFER;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_BUS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_COLORS;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
 
@@ -55,6 +56,8 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.glodblock.github.common.item.ItemFluidPacket;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 import com.gtnewhorizons.modularui.api.drawable.IDrawable;
 import com.gtnewhorizons.modularui.api.math.Alignment;
 import com.gtnewhorizons.modularui.api.math.Size;
@@ -115,7 +118,6 @@ import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.IMEConnectable;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.CommonBaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -907,14 +909,12 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> ret = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> ret) {
         ret.add(
-            (getProxy() != null && getProxy().isActive()) ? "GT5U.infodata.hatch.crafting_input_me.bus.online"
-                : IGregTechDeviceInformation
-                    .encode("GT5U.infodata.hatch.crafting_input_me.bus.offline", getAEDiagnostics()));
-        ret.add("GT5U.infodata.hatch.crafting_input_me.show_pattern." + (showPattern ? "enable" : "disabled"));
-        ret.add("GT5U.infodata.hatch.internal_inventory");
+            (getProxy() != null && getProxy().isActive()) ? line("GT5U.infodata.hatch.crafting_input_me.bus.online")
+                : line("GT5U.infodata.hatch.crafting_input_me.bus.offline", getAEDiagnostics()));
+        ret.add(line("GT5U.infodata.hatch.crafting_input_me.show_pattern." + (showPattern ? "enable" : "disabled")));
+        ret.add(line("GT5U.infodata.hatch.internal_inventory"));
         int i = 0;
         for (PatternSlot<MTEHatchCraftingInputME> slot : internalInventory) {
             if (slot == null) continue;
@@ -923,7 +923,7 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
 
             i += 1;
             ret.add(
-                IGregTechDeviceInformation.encode(
+                line(
                     "GT5U.infodata.hatch.internal_inventory.slot",
                     i,
                     EnumChatFormatting.BLUE + describePattern(slot.getPatternDetails()) + EnumChatFormatting.RESET));
@@ -933,24 +933,18 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
                     .getItemStack();
                 long amount = entry.getValue();
                 ret.add(
-                    item.getItem()
-                        .getItemStackDisplayName(item) + ": "
-                        + EnumChatFormatting.GOLD
-                        + nc.toWideReadableForm(amount)
-                        + EnumChatFormatting.RESET);
+                    new ChatComponentItemName(item)
+                        .appendText(": " + EnumChatFormatting.GOLD + nc.toWideReadableForm(amount)));
             }
             Map<Fluid, Long> fluidMap = GTUtility.convertFluidListToMap(slot.fluidInventory);
             for (Map.Entry<Fluid, Long> entry : fluidMap.entrySet()) {
                 FluidStack fluid = new FluidStack(entry.getKey(), 1);
                 long amount = entry.getValue();
                 ret.add(
-                    fluid.getLocalizedName() + ": "
-                        + EnumChatFormatting.AQUA
-                        + nc.toWideReadableForm(amount)
-                        + EnumChatFormatting.RESET);
+                    new ChatComponentFluidName(fluid)
+                        .appendText(": " + EnumChatFormatting.AQUA + nc.toWideReadableForm(amount)));
             }
         }
-        return ret.toArray(new String[0]);
     }
 
     @Override

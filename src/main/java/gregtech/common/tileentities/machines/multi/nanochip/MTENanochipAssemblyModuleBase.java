@@ -3,10 +3,10 @@ package gregtech.common.tileentities.machines.multi.nanochip;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputHatch;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyComplex.CASING_INDEX_WHITE;
 import static net.minecraft.util.StatCollector.translateToLocal;
-import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -20,6 +20,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -682,17 +683,10 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            translateToLocalFormatted(
-                "GT5U.tooltip.nac.module.scanner.available_eut",
-                GTUtility.scientificFormat(availableEUt)),
-            translateToLocalFormatted(
-                "GT5U.tooltip.nac.module.scanner.current_eu",
-                GTUtility.scientificFormat(currentEU)),
-            translateToLocalFormatted(
-                "GT5U.tooltip.nac.module.scanner.total_buffer",
-                GTUtility.scientificFormat(euBufferSize)) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(line("GT5U.tooltip.nac.module.scanner.available_eut", GTUtility.scientificFormat(availableEUt)));
+        info.add(line("GT5U.tooltip.nac.module.scanner.current_eu", GTUtility.scientificFormat(currentEU)));
+        info.add(line("GT5U.tooltip.nac.module.scanner.total_buffer", GTUtility.scientificFormat(euBufferSize)));
     }
 
     /**

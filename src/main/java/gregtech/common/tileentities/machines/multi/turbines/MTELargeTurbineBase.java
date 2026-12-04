@@ -1,9 +1,9 @@
 package gregtech.common.tileentities.machines.multi.turbines;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.*;
 import static gregtech.api.util.GTUtility.validMTEList;
 
@@ -13,12 +13,15 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -35,7 +38,6 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.INEIPreviewModifier;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -365,17 +367,13 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
     }
 
     @Override
-    public String[] getInfoData() {
-        String tRunning = mMaxProgresstime > 0
-            ? EnumChatFormatting.GREEN + IGregTechDeviceInformation.decode("GT5U.turbine.running.true")
-                + EnumChatFormatting.RESET
-            : EnumChatFormatting.RED + IGregTechDeviceInformation.decode("GT5U.turbine.running.false")
-                + EnumChatFormatting.RESET;
-        String tMaintainance = getIdealStatus() == getRepairStatus()
-            ? EnumChatFormatting.GREEN + IGregTechDeviceInformation.decode("GT5U.turbine.maintenance.false")
-                + EnumChatFormatting.RESET
-            : EnumChatFormatting.RED + IGregTechDeviceInformation.decode("GT5U.turbine.maintenance.true")
-                + EnumChatFormatting.RESET;
+    public void getInfoData(List<IChatComponent> info) {
+        IChatComponent tRunning = mMaxProgresstime > 0
+            ? line("GT5U.turbine.running.true").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+            : line("GT5U.turbine.running.false").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
+        IChatComponent tMaintainance = getIdealStatus() == getRepairStatus()
+            ? line("GT5U.turbine.maintenance.false").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+            : line("GT5U.turbine.maintenance.true").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
 
         int tDura = 0;
         if (mInventory[1] != null && mInventory[1].getItem() instanceof MetaGeneratedTool01) {
@@ -393,38 +391,42 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
                 .getEUCapacity();
         }
 
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+        info.add(
+            line(
                 "GT5U.infodata.turbine.output",
                 tRunning,
-                EnumChatFormatting.RED + formatNumber(lEUt) + EnumChatFormatting.RESET),
-            tMaintainance,
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(lEUt).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(tMaintainance);
+        info.add(
+            line(
                 "GT5U.infodata.turbine.efficiency",
-                EnumChatFormatting.YELLOW + "" + (mEfficiency / 100F) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                EnumChatFormatting.YELLOW + "" + (mEfficiency / 100F) + EnumChatFormatting.RESET));
+        info.add(
+            line(
                 "GT5U.infodata.energy",
-                EnumChatFormatting.GREEN + formatNumber(storedEnergy) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(maxEnergy) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            line(
                 "GT5U.infodata.turbine.flow",
-                EnumChatFormatting.YELLOW + formatNumber(GTUtility.safeInt((long) realOptFlow))
-                    + EnumChatFormatting.RESET,
+                new ChatComponentNumber(GTUtility.safeInt((long) realOptFlow))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
                 String.valueOf(this.mMaxProgresstime == 1 ? 't' : 's'),
-                EnumChatFormatting.YELLOW
-                    + IGregTechDeviceInformation.decode(looseFit ? "GT5U.turbine.loose" : "GT5U.turbine.tight")
-                    + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                line(looseFit ? "GT5U.turbine.loose" : "GT5U.turbine.tight")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            line(
                 "GT5U.infodata.turbine.fuel",
-                EnumChatFormatting.GOLD + formatNumber(storedFluid) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation
-                .encode("GT5U.infodata.turbine.dmg", EnumChatFormatting.RED + "" + tDura + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(storedFluid).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
+        info.add(line("GT5U.infodata.turbine.dmg", EnumChatFormatting.RED + "" + tDura + EnumChatFormatting.RESET));
+        info.add(
+            line(
                 "GT5U.infodata.turbine.pollution",
-                EnumChatFormatting.GREEN + "" + getAveragePollutionPercentage() + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                EnumChatFormatting.GREEN + "" + getAveragePollutionPercentage() + EnumChatFormatting.RESET));
+        info.add(
+            line(
                 "GT5U.multiblock.recipesDone.fmt",
-                EnumChatFormatting.GREEN + formatNumber(recipesDone) + EnumChatFormatting.RESET) };
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

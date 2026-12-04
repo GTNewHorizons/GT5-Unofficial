@@ -16,6 +16,7 @@ import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -29,6 +30,8 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.glodblock.github.common.item.FCBaseItemCell;
 import com.glodblock.github.common.item.ItemFluidVoidStorageCell;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 
 import appeng.api.AEApi;
 import appeng.api.config.Actionable;
@@ -343,6 +346,11 @@ public class MTEHatchOutputME extends MTEHatchOutput implements IPowerChannelSta
     }
 
     @Override
+    public @NotNull IChatComponent getAmountComponent(long amount) {
+        return new ChatComponentFluid(amount);
+    }
+
+    @Override
     public @Nullable String getLocalizedName(NBTTagCompound nbt) {
         FluidStack fluid = FluidStack.loadFluidStackFromNBT(nbt);
         return fluid == null ? null : fluid.getLocalizedName();
@@ -474,12 +482,12 @@ public class MTEHatchOutputME extends MTEHatchOutput implements IPowerChannelSta
     }
 
     @Override
-    public String[] getInfoData() {
-        return provider.getInfoData(
+    public void getInfoData(List<IChatComponent> info) {
+        provider.getInfoData(
+            info,
             getAEDiagnostics(),
             "GT5U.infodata.hatch.output_me",
-            (IAEFluidStack s) -> s.getFluidStack()
-                .getLocalizedName());
+            (IAEFluidStack s) -> new ChatComponentFluidName(s.getFluidStack()));
     }
 
     @Override
