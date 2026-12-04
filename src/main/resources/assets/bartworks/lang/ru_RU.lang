@@ -143,8 +143,6 @@ tooltip.labparts.6.name=Это слабая культура, ее нельзя 
 tooltip.labparts.7.name=Колба с ДНК содержащая: %s
 tooltip.labparts.8.name=Плазмидная ячейка содержащая: %s
 
-tooltip.tile.waterpump.0.name=Производит
-tooltip.tile.waterpump.1.name=Л/сек воды при заправке топливом. Производит %d загрязнения в секунду.
 tooltip.tile.waterpump.2.name=Должен быть размещен на Земле.
 tooltip.tile.waterpump.fmt=Производит %s Л/сек воды при заправке топливом. Производит %s загрязнения в секунду.
 

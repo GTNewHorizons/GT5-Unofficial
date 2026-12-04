@@ -3893,7 +3893,6 @@ gtpp.tooltip.alkalus_disk.0=Shines the way towards the far away Everglades.
 gtpp.tooltip.alkalus_disk.1=This item produces such a temperature, that you'd hate to use it incorrectly.
 gtpp.tooltip.tool.durability=Durability:
 gtpp.tooltip.tool.turbine_efficiency=Turbine Efficiency:
-gtpp.tooltip.tool.optimal_steam_flow=Optimal Steam Flow: §d%f§7L/sec
 gtpp.tooltip.tool.optimal_gas_flow=Optimal Gas flow (EU burn value per tick):
 gtpp.tooltip.tool.optimal_plasma_flow=Optimal Plasma flow (Plasma energy value per tick):
 gtpp.tooltip.tool.attack_damage=Attack Damage:
@@ -3941,8 +3940,6 @@ gtpp.tiered_tank.desc.fluid=Fluid: %s %s
 gtpp.tiered_tank.tooltip.contains=Contains Fluid: §e%s§7
 gtpp.tiered_tank.tooltip.amount=Fluid Amount: §a%s§7
 gtpp.infodata.tiered_tank.name=%s Tank
-gtpp.tiered_tank.infodata.amount=%s L
-gtpp.tiered_tank.infodata.capacity=%s L
 GT5U.infodata.digital_tank.stored_fluid=Stored Fluid
 GT5U.infodata.digital_tank.stored_fluid.empty=Empty
 

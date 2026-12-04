@@ -256,7 +256,6 @@ GT5U.machines.digitalchest.outputslot.tooltip.0=UI 输出槽
 GT5U.machines.digitalchest.outputslot.tooltip.1=§7将存储的物品移入 UI 输出槽
 GT5U.machines.digitalchest.tooltip=可以存储%s个物品
 GT5U.machines.digitalchest.tooltip1=使用螺丝刀启用物品过量销毁模式
-GT5U.machines.digitaltank.tooltip=存储 %sL 流体
 GT5U.machines.digitaltank.tooltip1=拆卸后可保留其中流体
 GT5U.machines.digitaltank.tooltip2=潜行拆卸可销毁内部流体
 GT5U.machines.digitaltank.autooutput.tooltip=流体自动输出
@@ -1278,7 +1277,6 @@ GTPP.MBTT.SteamOutputBus=输出总线(蒸汽)
 
 
 
-GT5U.tooltip.fluid.amount=数量: %s L
 GT5U.tooltip.fluid.temperature=温度: %s K
 GT5U.tooltip.fluid.stat=状态: %s
 GT5U.tooltip.fluid.stat.gas=气体
@@ -1607,12 +1605,9 @@ gt.blockmachines.basicgenerator.rtg.tier.01.name=放射性同位素温差发电�
 gt.blockmachines.basicgenerator.rtg.tier.01.tooltip=需要放射性同位素燃料靶丸\n燃烧时间的单位为游戏日（可使用扫描仪查看）\n输出电压取决于所用的燃料\n每刻以%s%%的效率产生能源。\n输出电压：%s EU/t\n添加者：§2Alkalus §7- §c[GT++]
 
 gt.blockmachines.boiler.bronze.name=小型燃煤锅炉
-gt.blockmachines.boiler.bronze.tooltip=获得蒸汽能源的早期手段\n每秒生产120L的蒸汽\n每秒产生20点污染
 gt.blockmachines.boiler.lava.name=强化岩浆锅炉
-gt.blockmachines.boiler.lava.tooltip=一个消耗岩浆的锅炉\n每秒生产600升的蒸汽\n每秒产生20点污染\n预热完成后，每20t消耗3.0L岩浆
 gt.blockmachines.boiler.solar.name=简易太阳能锅炉
 gt.blockmachines.boiler.steel.name=高压燃煤锅炉
-gt.blockmachines.boiler.steel.tooltip=比青铜锅炉要快\n每秒生产300L的蒸汽\n每秒产生30点污染
 gt.blockmachines.boiler.steel.solar.name=高级太阳能锅炉
 
 gt.blockmachines.bronzemachine.alloysmelter.name=蒸汽合金炉
@@ -1637,11 +1632,8 @@ gt.blockmachines.debug.tt.certain.name=Debug未定元解析器
 gt.blockmachines.debugstructurewriter.name=Debug结构打印机
 
 gt.blockmachines.electricboiler.1.tier.single.name=进阶锅炉[LV]
-gt.blockmachines.electricboiler.1.tier.single.tooltip=生产蒸汽：750L/s\n每秒产生§535§7点污染\n只在温度低于100℃时消耗燃料\n燃烧时间大于500的燃料更有效\n干烧不会爆炸\n添加者：§2Alkalus §7- §c[GT++]
 gt.blockmachines.electricboiler.2.tier.single.name=进阶锅炉[MV]
-gt.blockmachines.electricboiler.2.tier.single.tooltip=生产蒸汽：1500L/s\n每秒产生§550§7点污染\n只在温度低于100℃时消耗燃料\n燃烧时间大于500的燃料更有效\n干烧不会爆炸\n添加者：§2Alkalus §7- §c[GT++]
 gt.blockmachines.electricboiler.3.tier.single.name=进阶锅炉[HV]
-gt.blockmachines.electricboiler.3.tier.single.tooltip=生产蒸汽：2250L/s\n每秒产生§565§7点污染\n只在温度低于100℃时消耗燃料\n燃烧时间大于500的燃料更有效\n干烧不会爆炸\n添加者：§2Alkalus §7- §c[GT++]
 
 gt.blockmachines.electrodedetectorhatch.name=电极探测仓
 gt.blockmachines.electrodedetectorhatch.tooltip=可安装于电弧炉。\n根据机器中所用电极的损坏程度输出红石信号。\n右键单击打开GUI进行设置。
@@ -1719,7 +1711,6 @@ gt.blockmachines.hatch.nanite.tooltip=存储用于多方块结构的纳米蜂群
 gt.blockmachines.hatch.nanite.singularity.name=奇点纳米蜂群收容总线
 gt.blockmachines.hatch.nanite.singularity.tooltip=存储用于多方块结构的纳米蜂群\n拆卸后保留其内容物
 gt.blockmachines.hatch.output.me.name=输出仓（ME）
-gt.blockmachines.hatch.output.me.tooltip=多方块机器的流体输出端\n容量：0 L\n用螺丝刀右键以限制自动输出\n可以被设定为仅输出/仅不输出 物品/蒸汽/流体\n被设定过的输出仓在多方块中拥有更高的优先级
 gt.blockmachines.hatch.output_battery.tier.00.name=电池输出总线（MV）
 gt.blockmachines.hatch.output_battery.tier.00.tooltip=多方块机器的电池箱放电接口\n容量：4格\n添加者：§2Alkalus §7- §c[GT++]
 gt.blockmachines.hatch.output_battery.tier.01.name=电池输出总线（EV）

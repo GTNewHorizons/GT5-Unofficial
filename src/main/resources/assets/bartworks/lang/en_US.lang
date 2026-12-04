@@ -154,8 +154,6 @@ tooltip.labparts.6.name=This is a weak culture, it cannot be bred in the Bacteri
 tooltip.labparts.7.name=A DNA Flask containing: %s
 tooltip.labparts.8.name=A Plasmid Cell containing: %s
 
-tooltip.tile.waterpump.0.name=Produces
-tooltip.tile.waterpump.1.name=L/s Water when fueled. Causes %d Pollution per second.
 tooltip.tile.waterpump.2.name=Must be placed on the Ground.
 tooltip.tile.waterpump.fmt=Produces %s L/s Water when fueled. Causes %s Pollution per second.
 
