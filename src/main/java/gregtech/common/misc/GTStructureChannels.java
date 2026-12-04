@@ -58,7 +58,8 @@ public enum GTStructureChannels implements IStructureChannels {
     COKE_OVEN_CASING("coke_oven_casing"),
     STRUCTURE_TIER("structure_tier"),
     STEAM_PRESSURE_TIER("steam_pressure"),
-    ANGLE("angle");
+    ANGLE("angle"),
+    RINGS("rings");
     //
 
     private final String channel;
