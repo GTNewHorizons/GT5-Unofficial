@@ -1,5 +1,7 @@
 package gregtech.nei.transfer;
 
+import java.util.function.BiPredicate;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.item.ItemStack;
@@ -22,6 +24,8 @@ import gregtech.nei.transfer.RecipeTransferPlanner.Tank;
 final class MachineRecipeTransfer {
 
     private static final int HOTBAR_SIZE = InventoryPlayer.getHotbarSize();
+    private static final BiPredicate<ItemStack, ItemStack> ACCEPTS = (alternative, stack) -> GTUtility
+        .areStacksEqual(alternative, stack, true);
 
     private final MTEBasicMachine machine;
     private final EntityPlayer player;
@@ -37,38 +41,64 @@ final class MachineRecipeTransfer {
 
         ItemStackHandler machineInventory = machine.inventoryHandler;
         int firstInput = machine.getInputSlot();
+        int specialSlot = machine.getSpecialSlotIndex();
         ItemStack[] inputs = slots(machineInventory, firstInput, machine.mInputSlotCount);
         ItemStack[] outputs = slots(machineInventory, machine.getOutputSlot(), machine.mOutputItems.length);
 
         order = inventoryOrder(player);
         ItemStack[] inventory = orderedInventory(player, order);
 
-        // Machines without a tank (steam machines) leave the fluid to the player
-        if (request.fluid() != null && machine.getCapacity() > 0) {
-            FluidStack inTank = machine.getFillableStack();
-            boolean empty = inTank == null || inTank.amount <= 0;
-            boolean otherFluid = !empty && !inTank.isFluidEqual(request.fluid());
-            fluid = new RecipeFluid(
-                request.fluid().amount,
-                new Tank(empty || otherFluid ? 0 : inTank.amount, otherFluid, machine.getCapacity()),
-                new RecipeFluidContainers(request.fluid()));
-        } else {
-            fluid = null;
-        }
+        this.fluid = recipeFluid(machine, request);
 
         Machine machineState = new Machine(
             inputs,
-            (slot, stack) -> machineInventory.isItemValid(firstInput + slot, stack)
-                ? machine.getStackSizeLimit(firstInput + slot, stack)
-                : 0,
-            outputs);
+            (slot, stack) -> capacity(machine, firstInput + slot, stack),
+            outputs,
+            machineInventory.getStackInSlot(specialSlot),
+            stack -> capacity(machine, specialSlot, stack));
         result = new RecipeTransferPlanner(
             request.ingredients(),
-            fluid,
+            request.special(),
+            this.fluid,
             machineState,
             inventory,
-            (alternative, stack) -> GTUtility.areStacksEqual(alternative, stack, true))
-                .plan(request.mode(), request.crafts());
+            ACCEPTS).plan(request.mode(), request.crafts());
+    }
+
+    static int craftsInMachine(MTEBasicMachine machine, RecipeTransferRequest request) {
+        ItemStackHandler machineInventory = machine.inventoryHandler;
+        Machine machineState = new Machine(
+            slots(machineInventory, machine.getInputSlot(), machine.mInputSlotCount),
+            (slot, stack) -> 0,
+            new ItemStack[0],
+            machineInventory.getStackInSlot(machine.getSpecialSlotIndex()),
+            stack -> 0);
+        return new RecipeTransferPlanner(
+            request.ingredients(),
+            request.special(),
+            recipeFluid(machine, request),
+            machineState,
+            new ItemStack[0],
+            ACCEPTS).currentCrafts();
+    }
+
+    private static int capacity(MTEBasicMachine machine, int slot, ItemStack stack) {
+        return machine.inventoryHandler.isItemValid(slot, stack) ? machine.getStackSizeLimit(slot, stack) : 0;
+    }
+
+    private static RecipeFluid recipeFluid(MTEBasicMachine machine, RecipeTransferRequest request) {
+        // Machines without a tank (steam machines) leave the fluid to the player
+        if (request.fluid() == null || machine.getCapacity() <= 0) return null;
+
+        FluidStack inTank = machine.getFillableStack();
+        boolean empty = inTank == null || inTank.amount <= 0;
+        boolean otherFluid = !empty && !inTank.isFluidEqual(request.fluid());
+        FluidStack outTank = machine.getDrainableStack();
+        int output = outTank != null && outTank.isFluidEqual(request.fluid()) ? outTank.amount : 0;
+        return new RecipeFluid(
+            request.fluid().amount,
+            new Tank(empty || otherFluid ? 0 : inTank.amount, otherFluid, machine.getCapacity(), output),
+            new RecipeFluidContainers(request.fluid()));
     }
 
     Result result() {
@@ -80,6 +110,9 @@ final class MachineRecipeTransfer {
         ItemStackHandler machineInventory = machine.inventoryHandler;
         setSlots(machineInventory, machine.getInputSlot(), result.inputs());
         setSlots(machineInventory, machine.getOutputSlot(), result.outputs());
+        if (request.special() != null) {
+            machineInventory.setStackInSlot(machine.getSpecialSlotIndex(), result.special());
+        }
 
         ItemStack[] playerInventory = player.inventory.mainInventory;
         for (int i = 0; i < order.length; i++) playerInventory[order[i]] = result.inventory()[i];
@@ -88,6 +121,11 @@ final class MachineRecipeTransfer {
         if (fluid != null) {
             machine.setFillableStack(
                 result.tankAmount() > 0 ? new FluidStack(request.fluid(), result.tankAmount()) : null);
+            if (fluid.tank()
+                .output() > 0) {
+                machine.setDrainableStack(
+                    result.outputTankAmount() > 0 ? new FluidStack(request.fluid(), result.outputTankAmount()) : null);
+            }
         }
         if (machine.allowSelectCircuit()) {
             new GhostCircuitItemStackHandler(machine).setCircuitConfig(validCircuit(request.circuitConfig()));

@@ -65,6 +65,7 @@ class RecipeTransferPlannerTest {
 
     private static final List<Ingredient> CHEST_RECIPE = List
         .of(ingredient(1, new ItemStack(CHEST)), ingredient(8, new ItemStack(DIRT)));
+    private static final List<Ingredient> DIRT_RECIPE = List.of(ingredient(1, new ItemStack(DIRT)));
     /** Recipes list more than a stack of an item over several slots, like 104 dirt as 64 + 40. */
     private static final List<Ingredient> SPLIT_RECIPE = List.of(
         ingredient(64, new ItemStack(DIRT)),
@@ -277,7 +278,8 @@ class RecipeTransferPlannerTest {
         Result result = new RecipeTransferPlanner(
             recipe,
             null,
-            new Machine(new ItemStack[2], sixteen, new ItemStack[0]),
+            null,
+            new Machine(new ItemStack[2], sixteen, new ItemStack[0], null, ItemStack::getMaxStackSize),
             inventory(stack(DIRT, 64)),
             SAME_ITEM).plan(Mode.FILL, 0);
 
@@ -354,7 +356,7 @@ class RecipeTransferPlannerTest {
     @Test
     void changesNothingWhenTheTankHoldsAnotherFluid() {
         List<Ingredient> recipe = List.of(ingredient(1, new ItemStack(DIRT)));
-        RecipeFluid otherFluid = new RecipeFluid(1000, new Tank(0, true, 16000), CONTAINERS);
+        RecipeFluid otherFluid = new RecipeFluid(1000, new Tank(0, true, 16000, 0), CONTAINERS);
 
         Result result = plan(recipe, otherFluid, 0, inputs(), inventory(stack(DIRT, 1), cell(1, 8000)));
 
@@ -398,6 +400,19 @@ class RecipeTransferPlannerTest {
         assertEquals(2, result.crafts());
         assertEquals(2000, result.tankAmount());
         assertStacks(result.inventory(), cell(1, 0));
+    }
+
+    @Test
+    void takesFluidFromTheOutputTankFirst() {
+        List<Ingredient> recipe = List.of(ingredient(1, new ItemStack(DIRT)));
+        RecipeFluid fluid = new RecipeFluid(1000, new Tank(0, false, 16000, 2500), CONTAINERS);
+
+        Result result = plan(recipe, fluid, 2, inputs(), inventory(stack(DIRT, 5), cell(1, 8000)));
+
+        assertEquals(2, result.crafts());
+        assertEquals(2000, result.tankAmount());
+        assertEquals(500, result.outputTankAmount());
+        assertStacks(result.inventory(), stack(DIRT, 3), cell(1, 8000));
     }
 
     @Test
@@ -511,13 +526,98 @@ class RecipeTransferPlannerTest {
         Result result = new RecipeTransferPlanner(
             CHEST_RECIPE,
             null,
-            new Machine(inputs(), STACK_LIMIT, new ItemStack[] { stack(CHEST, 1) }),
+            null,
+            machine(inputs(), new ItemStack[] { stack(CHEST, 1) }, null),
             inventory(stack(DIRT, 16)),
             SAME_ITEM).plan(Mode.FILL, 0);
 
         assertEquals(1, result.crafts());
         assertStacks(result.outputs());
         assertStacks(result.inventory(), stack(DIRT, 8));
+    }
+
+    @Test
+    void putsAnItemThatIsNotConsumedInTheSpecialSlotOnce() {
+        Result result = withSpecial(
+            DIRT_RECIPE,
+            ingredient(0, new ItemStack(STICK)),
+            null,
+            0,
+            inputs(),
+            inventory(stack(DIRT, 4), stack(STICK, 3)));
+
+        assertEquals(4, result.crafts());
+        assertStacks(result.inputs(), stack(DIRT, 4));
+        assertStacks(new ItemStack[] { result.special() }, stack(STICK, 1));
+        assertStacks(result.inventory(), stack(STICK, 2));
+    }
+
+    @Test
+    void putsAConsumedSpecialItemInForEachCraft() {
+        Result result = withSpecial(
+            DIRT_RECIPE,
+            ingredient(1, new ItemStack(STICK)),
+            null,
+            0,
+            inputs(),
+            inventory(stack(DIRT, 10), stack(STICK, 3)));
+
+        assertEquals(3, result.crafts());
+        assertStacks(result.inputs(), stack(DIRT, 3));
+        assertStacks(new ItemStack[] { result.special() }, stack(STICK, 3));
+        assertStacks(result.inventory(), stack(DIRT, 7));
+    }
+
+    @Test
+    void keepsTheSpecialItemAlreadyInItsSlot() {
+        Result result = withSpecial(
+            DIRT_RECIPE,
+            ingredient(0, new ItemStack(STICK)),
+            stack(STICK, 1),
+            0,
+            inputs(),
+            inventory(stack(DIRT, 2), stack(STICK, 5)));
+
+        assertStacks(new ItemStack[] { result.special() }, stack(STICK, 1));
+        assertStacks(result.inventory(), stack(STICK, 5));
+    }
+
+    @Test
+    void returnsAnotherItemInTheSpecialSlot() {
+        Result result = withSpecial(
+            DIRT_RECIPE,
+            ingredient(0, new ItemStack(STICK)),
+            stack(PLANK, 2),
+            1,
+            inputs(),
+            inventory(stack(DIRT, 1), stack(STICK, 1)));
+
+        assertStacks(new ItemStack[] { result.special() }, stack(STICK, 1));
+        assertStacks(result.inventory(), stack(PLANK, 2));
+    }
+
+    @Test
+    void leavesTheSpecialSlotAloneForARecipeWithoutASpecialItem() {
+        Result result = withSpecial(DIRT_RECIPE, null, stack(PLANK, 2), 1, inputs(), inventory(stack(DIRT, 1)));
+
+        assertEquals(TRANSFERRED, result.outcome());
+        assertStacks(result.inventory());
+    }
+
+    @Test
+    void keepsTheSpecialItemApartFromAnInputOfTheSameKind() {
+        // A data stick copied onto another: one goes in the input slots, the other in the special slot
+        Result result = withSpecial(
+            List.of(ingredient(1, new ItemStack(STICK))),
+            ingredient(0, new ItemStack(STICK)),
+            null,
+            0,
+            inputs(),
+            inventory(stack(STICK, 2)));
+
+        assertEquals(1, result.crafts());
+        assertStacks(result.inputs(), stack(STICK, 1));
+        assertStacks(new ItemStack[] { result.special() }, stack(STICK, 1));
     }
 
     @Test
@@ -531,8 +631,9 @@ class RecipeTransferPlannerTest {
 
         Result result = new RecipeTransferPlanner(
             recipe,
+            null,
             fluid(1000, 0, 16000),
-            new Machine(inputs, STACK_LIMIT, outputs),
+            machine(inputs, outputs, null),
             inventory,
             SAME_ITEM).plan(Mode.FILL, 0);
 
@@ -541,26 +642,38 @@ class RecipeTransferPlannerTest {
     }
 
     private static Result withOutputs(int crafts, ItemStack[] inputs, ItemStack[] outputs, ItemStack[] inventory) {
-        return new RecipeTransferPlanner(
-            CHEST_RECIPE,
-            null,
-            new Machine(inputs, STACK_LIMIT, outputs),
-            inventory,
-            SAME_ITEM).plan(Mode.ADD, crafts);
+        return new RecipeTransferPlanner(CHEST_RECIPE, null, null, machine(inputs, outputs, null), inventory, SAME_ITEM)
+            .plan(Mode.ADD, crafts);
     }
 
     private static Result plan(List<Ingredient> recipe, RecipeFluid fluid, int multiplier, ItemStack[] inputs,
         ItemStack[] inventory) {
         return new RecipeTransferPlanner(
             recipe,
+            null,
             fluid,
-            new Machine(inputs, STACK_LIMIT, new ItemStack[0]),
+            machine(inputs, new ItemStack[0], null),
             inventory,
             SAME_ITEM).plan(multiplier == 0 ? Mode.FILL : Mode.ADD, multiplier);
     }
 
+    private static Result withSpecial(List<Ingredient> recipe, Ingredient special, ItemStack inSpecialSlot,
+        int multiplier, ItemStack[] inputs, ItemStack[] inventory) {
+        return new RecipeTransferPlanner(
+            recipe,
+            special,
+            null,
+            machine(inputs, new ItemStack[0], inSpecialSlot),
+            inventory,
+            SAME_ITEM).plan(multiplier == 0 ? Mode.FILL : Mode.ADD, multiplier);
+    }
+
+    private static Machine machine(ItemStack[] inputs, ItemStack[] outputs, ItemStack special) {
+        return new Machine(inputs, STACK_LIMIT, outputs, special, ItemStack::getMaxStackSize);
+    }
+
     private static RecipeFluid fluid(int perCraft, int inTank, int capacity) {
-        return new RecipeFluid(perCraft, new Tank(inTank, false, capacity), CONTAINERS);
+        return new RecipeFluid(perCraft, new Tank(inTank, false, capacity, 0), CONTAINERS);
     }
 
     private static ItemStack cell(int size, int amount) {
@@ -574,12 +687,7 @@ class RecipeTransferPlannerTest {
     }
 
     private static Result plan(List<Ingredient> recipe, int multiplier, ItemStack[] inputs, ItemStack[] inventory) {
-        return new RecipeTransferPlanner(
-            recipe,
-            null,
-            new Machine(inputs, STACK_LIMIT, new ItemStack[0]),
-            inventory,
-            SAME_ITEM).plan(multiplier == 0 ? Mode.FILL : Mode.ADD, multiplier);
+        return withSpecial(recipe, null, null, multiplier, inputs, inventory);
     }
 
     private static Ingredient ingredient(int amount, ItemStack... alternatives) {

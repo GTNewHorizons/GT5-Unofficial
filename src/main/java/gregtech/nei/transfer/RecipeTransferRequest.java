@@ -17,12 +17,14 @@ import gregtech.api.util.item.GhostCircuitItemStackHandler;
  * so this only describes the recipe and how many crafts the player wants.
  *
  * @param ingredients   item inputs, without the programmed circuit and fluids
+ * @param special       item for the special slot, null if the recipe has none
  * @param fluid         fluid used per craft, null if the recipe uses none
  * @param circuitConfig circuit configuration of the recipe, {@link GhostCircuitItemStackHandler#NO_CONFIG} if it has
  *                      none
  * @param crafts        crafts for {@link Mode#ADD}
  */
-record RecipeTransferRequest(List<Ingredient> ingredients, FluidStack fluid, int circuitConfig, Mode mode, int crafts) {
+record RecipeTransferRequest(List<Ingredient> ingredients, Ingredient special, FluidStack fluid, int circuitConfig,
+    Mode mode, int crafts) {
 
     enum Mode {
         /** As many crafts as fit, counting the ones already in the machine. */
@@ -53,15 +55,9 @@ record RecipeTransferRequest(List<Ingredient> ingredients, FluidStack fluid, int
 
     void write(PacketBuffer buffer) {
         buffer.writeVarIntToBuffer(ingredients.size());
-        for (Ingredient ingredient : ingredients) {
-            buffer.writeVarIntToBuffer(ingredient.amount());
-            buffer.writeVarIntToBuffer(
-                ingredient.alternatives()
-                    .size());
-            for (ItemStack alternative : ingredient.alternatives()) {
-                NetworkUtils.writeItemStack(buffer, alternative);
-            }
-        }
+        for (Ingredient ingredient : ingredients) writeIngredient(buffer, ingredient);
+        buffer.writeBoolean(this.special != null);
+        if (this.special != null) writeIngredient(buffer, this.special);
         NetworkUtils.writeFluidStack(buffer, fluid);
         // Shifted by one, since NO_CONFIG is -1 and a negative var int takes five bytes
         buffer.writeVarIntToBuffer(circuitConfig + 1);
@@ -76,17 +72,14 @@ record RecipeTransferRequest(List<Ingredient> ingredients, FluidStack fluid, int
 
         List<Ingredient> ingredients = new ArrayList<>(ingredientCount);
         for (int i = 0; i < ingredientCount; i++) {
-            int amount = buffer.readVarIntFromBuffer();
-            int alternativeCount = buffer.readVarIntFromBuffer();
-            if (amount < 0 || alternativeCount <= 0 || alternativeCount > MAX_ALTERNATIVES) return null;
-
-            List<ItemStack> alternatives = new ArrayList<>(alternativeCount);
-            for (int j = 0; j < alternativeCount; j++) {
-                ItemStack alternative = NetworkUtils.readItemStack(buffer);
-                if (alternative == null) return null;
-                alternatives.add(alternative);
-            }
-            ingredients.add(new Ingredient(alternatives, amount));
+            Ingredient ingredient = readIngredient(buffer);
+            if (ingredient == null) return null;
+            ingredients.add(ingredient);
+        }
+        Ingredient special = null;
+        if (buffer.readBoolean()) {
+            special = readIngredient(buffer);
+            if (special == null) return null;
         }
 
         FluidStack fluid = NetworkUtils.readFluidStack(buffer);
@@ -95,6 +88,30 @@ record RecipeTransferRequest(List<Ingredient> ingredients, FluidStack fluid, int
         int mode = buffer.readVarIntFromBuffer();
         int crafts = buffer.readVarIntFromBuffer();
         if (mode < 0 || mode >= Mode.values().length || crafts < 0) return null;
-        return new RecipeTransferRequest(ingredients, fluid, circuitConfig, Mode.values()[mode], crafts);
+        return new RecipeTransferRequest(ingredients, special, fluid, circuitConfig, Mode.values()[mode], crafts);
+    }
+
+    private static void writeIngredient(PacketBuffer buffer, Ingredient ingredient) {
+        buffer.writeVarIntToBuffer(ingredient.amount());
+        buffer.writeVarIntToBuffer(
+            ingredient.alternatives()
+                .size());
+        for (ItemStack alternative : ingredient.alternatives()) {
+            NetworkUtils.writeItemStack(buffer, alternative);
+        }
+    }
+
+    private static Ingredient readIngredient(PacketBuffer buffer) {
+        int amount = buffer.readVarIntFromBuffer();
+        int alternativeCount = buffer.readVarIntFromBuffer();
+        if (amount < 0 || alternativeCount <= 0 || alternativeCount > MAX_ALTERNATIVES) return null;
+
+        List<ItemStack> alternatives = new ArrayList<>(alternativeCount);
+        for (int i = 0; i < alternativeCount; i++) {
+            ItemStack alternative = NetworkUtils.readItemStack(buffer);
+            if (alternative == null) return null;
+            alternatives.add(alternative);
+        }
+        return new Ingredient(alternatives, amount);
     }
 }

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiPredicate;
+import java.util.function.ToIntFunction;
 
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
@@ -23,9 +24,12 @@ import gregtech.nei.transfer.RecipeTransferRequest.Mode;
  * <li>Ingredients come from the machine output slots first, so a machine can go on with what it just made, then from
  * the player inventory. What is left in the output slots goes to the player, as far as there is room.</li>
  * <li>Items that are not consumed are put in once, unless the machine already has one.</li>
- * <li>The recipe fluid comes from the player's fluid containers, the emptiest first, and only as much as needed.
- * Containers that cannot be partly drained are used whole, if the tank has room for the rest. The fluid in the tank
- * counts towards the crafts like the items, and a tank holding another fluid stops the transfer.</li>
+ * <li>The special slot item is an ingredient of its own that goes only into the special slot, all of one kind. Another
+ * item there goes back to the player. Recipes without one leave the special slot alone.</li>
+ * <li>The recipe fluid comes from the output tank first, like the items, then from the player's fluid containers, the
+ * emptiest first, and only as much as needed. Containers that cannot be partly drained are used whole, if the tank has
+ * room for the rest. The fluid in the tank counts towards the crafts like the items, and a tank holding another fluid
+ * stops the transfer.</li>
  * <li>If not even one craft can be added, nothing changes.</li>
  * </ul>
  */
@@ -54,18 +58,22 @@ final class RecipeTransferPlanner {
     /**
      * @param amount     recipe fluid already in the tank
      * @param otherFluid whether the tank holds another fluid
+     * @param output     recipe fluid in the output tank
      */
-    record Tank(int amount, boolean otherFluid, int capacity) {}
+    record Tank(int amount, boolean otherFluid, int capacity, int output) {}
 
     /** @param perCraft recipe fluid used per craft */
     record RecipeFluid(int perCraft, Tank tank, FluidContainers containers) {}
 
     /**
-     * @param inputs   current contents of the input slots
-     * @param capacity limits of the input slots
-     * @param outputs  current contents of the output slots
+     * @param inputs          current contents of the input slots
+     * @param capacity        limits of the input slots
+     * @param outputs         current contents of the output slots
+     * @param special         current content of the special slot
+     * @param specialCapacity how much of a stack the special slot holds: 0 if it does not accept it
      */
-    record Machine(ItemStack[] inputs, SlotCapacity capacity, ItemStack[] outputs) {}
+    record Machine(ItemStack[] inputs, SlotCapacity capacity, ItemStack[] outputs, ItemStack special,
+        ToIntFunction<ItemStack> specialCapacity) {}
 
     enum Outcome {
         /** The machine gets at least one more craft. */
@@ -79,52 +87,67 @@ final class RecipeTransferPlanner {
     }
 
     /**
-     * @param inputs     new contents of the input slots, null unless transferred
-     * @param outputs    new contents of the output slots, null unless transferred
-     * @param inventory  new contents of the player inventory, null unless transferred
-     * @param tankAmount recipe fluid in the tank afterwards
-     * @param crafts     complete crafts in the input slots afterwards
+     * @param inputs           new contents of the input slots, null unless transferred
+     * @param outputs          new contents of the output slots, null unless transferred
+     * @param inventory        new contents of the player inventory, null unless transferred
+     * @param special          new content of the special slot, for recipes with a special slot item
+     * @param tankAmount       recipe fluid in the tank afterwards
+     * @param outputTankAmount recipe fluid in the output tank afterwards
+     * @param crafts           complete crafts in the input slots afterwards
      */
-    record Result(Outcome outcome, ItemStack[] inputs, ItemStack[] outputs, ItemStack[] inventory, int tankAmount,
-        int crafts) {
+    record Result(Outcome outcome, ItemStack[] inputs, ItemStack[] outputs, ItemStack[] inventory, ItemStack special,
+        int tankAmount, int outputTankAmount, int crafts) {
 
         static Result failed(Outcome outcome) {
-            return new Result(outcome, null, null, null, 0, 0);
+            return new Result(outcome, null, null, null, null, 0, 0, 0);
         }
     }
 
+    /** The recipe ingredients, the special slot item last. */
     private final List<Ingredient> ingredients;
+    /** Index of the special slot item in the ingredients, -1 if the recipe has none. */
+    private final int specialIndex;
     private final RecipeFluid fluid;
     private final Machine machine;
     private final ItemStack[] inventory;
     private final BiPredicate<ItemStack, ItemStack> accepts;
 
-    /** For each ingredient, the matching stacks taken out of the input slots. */
+    /** For each ingredient, the matching stacks taken out of the input slots, or out of the special slot. */
     private final List<List<ItemStack>> inMachine = new ArrayList<>();
-    /** Input stacks that match no ingredient. */
+    /** Input stacks that match no ingredient, and a special slot item that is not the recipe's. */
     private final List<ItemStack> foreign = new ArrayList<>();
 
     /**
+     * @param special   the special slot item, null if the recipe has none
      * @param fluid     the recipe fluid, null if the recipe has none or the machine has no tank
      * @param inventory current contents of the player inventory, in the order items are taken from it
      * @param accepts   whether an ingredient alternative (first) accepts a stack (second)
      */
-    RecipeTransferPlanner(List<Ingredient> ingredients, RecipeFluid fluid, Machine machine, ItemStack[] inventory,
-        BiPredicate<ItemStack, ItemStack> accepts) {
+    RecipeTransferPlanner(List<Ingredient> ingredients, Ingredient special, RecipeFluid fluid, Machine machine,
+        ItemStack[] inventory, BiPredicate<ItemStack, ItemStack> accepts) {
         this.ingredients = merge(ingredients);
+        // Not merged: the special slot item can be the same item as an input (a data stick copied onto another)
+        this.specialIndex = special == null ? -1 : this.ingredients.size();
+        if (special != null) this.ingredients.add(special);
         this.fluid = fluid;
         this.machine = machine;
         this.inventory = inventory;
         this.accepts = accepts;
 
-        for (int i = 0; i < ingredients.size(); i++) inMachine.add(new ArrayList<>());
+        for (int i = 0; i < this.ingredients.size(); i++) this.inMachine.add(new ArrayList<>());
         for (ItemStack stack : machine.inputs()) {
             if (stack == null) continue;
             int ingredient = findIngredient(stack);
-            if (ingredient < 0) foreign.add(stack.copy());
-            else inMachine.get(ingredient)
+            if (ingredient < 0) this.foreign.add(stack.copy());
+            else this.inMachine.get(ingredient)
                 .add(stack.copy());
         }
+
+        ItemStack inSpecialSlot = machine.special();
+        if (special == null || inSpecialSlot == null) return;
+        if (matches(special, inSpecialSlot)) this.inMachine.get(this.specialIndex)
+            .add(inSpecialSlot.copy());
+        else this.foreign.add(inSpecialSlot.copy());
     }
 
     /**
@@ -197,11 +220,19 @@ final class RecipeTransferPlanner {
             ItemStack stack = best.outputs[i];
             if (stack != null && addToInventory(best.inventory, stack)) best.outputs[i] = null;
         }
-        return new Result(Outcome.TRANSFERRED, best.inputs, best.outputs, best.inventory, best.tankAmount, best.crafts);
+        return new Result(
+            Outcome.TRANSFERRED,
+            best.inputs,
+            best.outputs,
+            best.inventory,
+            best.special,
+            best.tankAmount,
+            best.outputTankAmount,
+            best.crafts);
     }
 
     /** Complete crafts in the input slots. Recipes that consume nothing count as one when complete. */
-    private int currentCrafts() {
+    int currentCrafts() {
         int crafts = Integer.MAX_VALUE;
         for (int i = 0; i < ingredients.size(); i++) {
             int amount = ingredients.get(i)
@@ -235,7 +266,7 @@ final class RecipeTransferPlanner {
         if (fluid != null) {
             consumes = true;
             Tank tank = fluid.tank();
-            long available = tank.amount();
+            long available = (long) tank.amount() + tank.output();
             for (ItemStack stack : inventory) {
                 if (stack != null) available += (long) fluid.containers()
                     .amountIn(stack) * stack.stackSize;
@@ -245,7 +276,8 @@ final class RecipeTransferPlanner {
         return consumes ? (int) bound : 1;
     }
 
-    private record Layout(ItemStack[] inputs, ItemStack[] outputs, ItemStack[] inventory, int tankAmount, int crafts) {}
+    private record Layout(ItemStack[] inputs, ItemStack[] outputs, ItemStack[] inventory, ItemStack special,
+        int tankAmount, int outputTankAmount, int crafts) {}
 
     /** The machine and inventory contents with the given number of crafts in the machine, or null if impossible. */
     private Layout layout(int crafts) {
@@ -255,6 +287,7 @@ final class RecipeTransferPlanner {
         ItemStack[] newOutputs = copy(machine.outputs());
         ItemStack[] newInventory = copy(inventory);
         List<ItemStack> groups = new ArrayList<>();
+        ItemStack newSpecial = null;
 
         for (int i = 0; i < ingredients.size(); i++) {
             Ingredient ingredient = ingredients.get(i);
@@ -267,16 +300,27 @@ final class RecipeTransferPlanner {
             if (missing > 0 && !take(List.of(newOutputs, newInventory), ingredient, missing, ingredientGroups)) {
                 return null;
             }
-            groups.addAll(ingredientGroups);
+            if (i != this.specialIndex) {
+                groups.addAll(ingredientGroups);
+                continue;
+            }
+            if (ingredientGroups.size() > 1) return null;
+            newSpecial = ingredientGroups.get(0);
+            if (newSpecial.stackSize > this.machine.specialCapacity()
+                .applyAsInt(newSpecial)) return null;
         }
 
         int tankAmount = 0;
+        int outputTankAmount = 0;
         if (fluid != null) {
             Tank tank = fluid.tank();
-            tankAmount = tank.amount();
             long missing = (long) fluid.perCraft() * crafts - tank.amount();
+            int fromOutput = (int) Math.max(0, Math.min(missing, tank.output()));
+            tankAmount = tank.amount() + fromOutput;
+            outputTankAmount = tank.output() - fromOutput;
+            missing -= fromOutput;
             if (missing > 0) {
-                long poured = pour(newInventory, missing, tank.capacity() - tank.amount());
+                long poured = pour(newInventory, missing, tank.capacity() - tankAmount);
                 if (poured < 0) return null;
                 tankAmount += (int) poured;
             }
@@ -295,7 +339,7 @@ final class RecipeTransferPlanner {
                 left -= amount;
             }
         }
-        return new Layout(newInputs, newOutputs, newInventory, tankAmount, crafts);
+        return new Layout(newInputs, newOutputs, newInventory, newSpecial, tankAmount, outputTankAmount, crafts);
     }
 
     /**
@@ -403,7 +447,7 @@ final class RecipeTransferPlanner {
 
     private int findIngredient(ItemStack stack) {
         for (int i = 0; i < ingredients.size(); i++) {
-            if (matches(ingredients.get(i), stack)) return i;
+            if (i != this.specialIndex && matches(ingredients.get(i), stack)) return i;
         }
         return -1;
     }

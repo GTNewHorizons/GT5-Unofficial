@@ -15,7 +15,9 @@ import com.cleanroommc.modularui.screen.ModularContainer;
 import com.cleanroommc.modularui.utils.item.SlotItemHandler;
 
 import codechicken.nei.PositionedStack;
+import codechicken.nei.api.IItemsOutsideSlots;
 import codechicken.nei.api.IRecipeOverlayRenderer;
+import codechicken.nei.recipe.AutoCraftingManager;
 import codechicken.nei.recipe.GuiOverlayButton.ItemOverlayState;
 import codechicken.nei.recipe.IRecipeHandler;
 import codechicken.nei.recipe.StackInfo;
@@ -35,7 +37,8 @@ import gregtech.nei.transfer.RecipeTransferRequest.Mode;
  * declares, so the NEI "+" button and the overlay key work in the machine GUI.
  */
 @SideOnly(Side.CLIENT)
-public class RecipeTransferContainer extends ModularContainer implements INEIRecipeTransfer<GuiContainer> {
+public class RecipeTransferContainer extends ModularContainer
+    implements INEIRecipeTransfer<GuiContainer>, IItemsOutsideSlots {
 
     private final MTEBasicMachine machine;
     private final RecipeTransferSyncHandler syncHandler;
@@ -69,10 +72,45 @@ public class RecipeTransferContainer extends ModularContainer implements INEIRec
         return multiplier;
     }
 
+    @Override
+    public boolean canCraft(GuiContainer gui, IRecipeHandler recipe, int recipeIndex) {
+        return presenceOverlay(gui, recipe, recipeIndex).stream()
+            .allMatch(ItemOverlayState::isPresent);
+    }
+
+    /** Like a crafting table, returns once the crafts are done, so NEI can go on with the rest of a crafting chain. */
+    @Override
+    public boolean craft(GuiContainer gui, IRecipeHandler recipe, int recipeIndex, int multiplier) {
+        boolean crafted = false;
+
+        while (multiplier > 0 && canCraft(gui, recipe, recipeIndex)) {
+            int processed = this.syncHandler.transferAndProcess(
+                createRequest(gui, recipe, recipeIndex, Mode.ADD, multiplier),
+                () -> gui.mc.currentScreen == gui && AutoCraftingManager.processing());
+            if (processed <= 0) break;
+            multiplier -= processed;
+            crafted = true;
+        }
+
+        return crafted;
+    }
+
+    /** The fluid in the tanks, which crafting chains would otherwise miss and craft again. */
+    @Override
+    public List<ItemStack> getItemsOutsideSlots() {
+        List<ItemStack> items = new ArrayList<>();
+        for (FluidStack fluid : new FluidStack[] { this.machine.getFillableStack(),
+            this.machine.getDrainableStack() }) {
+            if (fluid != null && fluid.amount > 0) items.add(GTUtility.getFluidDisplayStack(fluid, true));
+        }
+        return items;
+    }
+
     private RecipeTransferRequest createRequest(GuiContainer gui, IRecipeHandler recipe, int recipeIndex, Mode mode,
         int crafts) {
         List<ItemStack> available = availableStacks(gui);
         List<Ingredient> ingredients = new ArrayList<>();
+        Ingredient special = null;
         FluidStack fluid = null;
         int circuitConfig = GhostCircuitItemStackHandler.NO_CONFIG;
 
@@ -80,6 +118,9 @@ public class RecipeTransferContainer extends ModularContainer implements INEIRec
             switch (kindOf(stack)) {
                 case ITEM -> ingredients
                     .add(new Ingredient(alternatives(stack, available), amount((FixedPositionedStack) stack)));
+                case SPECIAL -> special = new Ingredient(
+                    alternatives(stack, available),
+                    amount((FixedPositionedStack) stack));
                 case CIRCUIT -> circuitConfig = stack.item.getItemDamage();
                 case FLUID -> {
                     // Basic machines have one fluid input
@@ -89,7 +130,7 @@ public class RecipeTransferContainer extends ModularContainer implements INEIRec
             }
         }
 
-        return new RecipeTransferRequest(ingredients, fluid, circuitConfig, mode, crafts);
+        return new RecipeTransferRequest(ingredients, special, fluid, circuitConfig, mode, crafts);
     }
 
     @Override
@@ -100,7 +141,7 @@ public class RecipeTransferContainer extends ModularContainer implements INEIRec
         for (PositionedStack stack : recipe.getIngredientStacks(recipeIndex)) {
             boolean present = switch (kindOf(stack)) {
                 case ITEM -> claim(available, stack, Math.max(1, amount((FixedPositionedStack) stack)));
-                case SPECIAL -> claim(available, stack, 1);
+                case SPECIAL -> inSpecialSlot(stack) || claim(available, stack, 1);
                 case FLUID -> hasFluid(gui, fluidPerCraft(gui, stack));
                 default -> true;
             };
@@ -125,13 +166,21 @@ public class RecipeTransferContainer extends ModularContainer implements INEIRec
         return available;
     }
 
-    /** Whether the tank and the player's containers hold enough fluid for one craft. */
+    private boolean inSpecialSlot(PositionedStack stack) {
+        for (Slot slot : getMachineSlots(machine.getSpecialSlotIndex(), 1)) {
+            if (slot.getHasStack() && accepts(stack, slot.getStack())) return true;
+        }
+        return false;
+    }
+
+    /** Whether the tanks and the player's containers hold enough fluid for one craft. */
     private boolean hasFluid(GuiContainer gui, FluidStack fluid) {
         if (fluid == null || machine.getCapacity() <= 0) return true;
 
         long available = 0;
-        FluidStack inTank = machine.getFillableStack();
-        if (inTank != null && inTank.isFluidEqual(fluid)) available += inTank.amount;
+        for (FluidStack inTank : new FluidStack[] { machine.getFillableStack(), machine.getDrainableStack() }) {
+            if (inTank != null && inTank.isFluidEqual(fluid)) available += inTank.amount;
+        }
         RecipeFluidContainers containers = new RecipeFluidContainers(fluid);
         for (ItemStack stack : gui.mc.thePlayer.inventory.mainInventory) {
             if (stack != null) available += (long) containers.amountIn(stack) * stack.stackSize;
@@ -204,6 +253,9 @@ public class RecipeTransferContainer extends ModularContainer implements INEIRec
                     Slot circuitSlot = machine.allowSelectCircuit() ? getCircuitSlot() : null;
                     if (circuitSlot != null) ghosts.put(circuitSlot, stack.item);
                 }
+                case SPECIAL -> {
+                    for (Slot slot : getMachineSlots(machine.getSpecialSlotIndex(), 1)) ghosts.put(slot, stack.item);
+                }
                 default -> {}
             }
         }
@@ -214,7 +266,6 @@ public class RecipeTransferContainer extends ModularContainer implements INEIRec
         ITEM,
         CIRCUIT,
         FLUID,
-        /** The special slot item, which the transfer leaves to the player. */
         SPECIAL,
         OTHER
     }
