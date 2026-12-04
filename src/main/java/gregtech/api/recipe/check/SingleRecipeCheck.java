@@ -1,5 +1,7 @@
 package gregtech.api.recipe.check;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
@@ -499,8 +501,8 @@ public class SingleRecipeCheck {
                         sb.append(fluid.getLocalizedName());
                         if (showStackAmounts) {
                             sb.append(" (")
-                                .append(fluid.amount)
-                                .append("L)");
+                                .append(formatFluid(fluid.amount))
+                                .append(")");
                         }
                         sb.append("\n");
                     }
@@ -534,8 +536,8 @@ public class SingleRecipeCheck {
                         sb.append(fluid.getLocalizedName());
                         if (showStackAmounts) {
                             sb.append(" (")
-                                .append(fluid.amount)
-                                .append("L)");
+                                .append(formatFluid(fluid.amount))
+                                .append(")");
                         }
                         sb.append("\n");
                     }
@@ -577,7 +579,7 @@ public class SingleRecipeCheck {
                             .filter(Objects::nonNull)
                             .map(
                                 fluid -> fluid.getLocalizedName()
-                                    + (showStackAmounts ? " (" + fluid.amount + "L)" : ""))
+                                    + (showStackAmounts ? " (" + formatFluid(fluid.amount) + ")" : ""))
                             .collect(Collectors.joining(", ")));
                 }
                 if (!inputSb.isEmpty()) {
@@ -605,7 +607,7 @@ public class SingleRecipeCheck {
                             .filter(Objects::nonNull)
                             .map(
                                 fluid -> fluid.getLocalizedName()
-                                    + (showStackAmounts ? " (" + fluid.amount + "L)" : ""))
+                                    + (showStackAmounts ? " (" + formatFluid(fluid.amount) + ")" : ""))
                             .collect(Collectors.joining(", ")));
                 }
                 if (!outputSb.isEmpty()) {

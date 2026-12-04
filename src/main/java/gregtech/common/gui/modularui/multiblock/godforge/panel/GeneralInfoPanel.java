@@ -1,5 +1,7 @@
 package gregtech.common.gui.modularui.multiblock.godforge.panel;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import net.minecraft.util.EnumChatFormatting;
@@ -70,8 +72,8 @@ public class GeneralInfoPanel {
             TextWidget<?> moduleExoticText1 = createModuleHeader("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.1");
             TextWidget<?> moduleExoticText2 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.2");
             TextWidget<?> moduleExoticText3 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.3");
-            TextWidget<?> moduleExoticText4 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.4");
-            TextWidget<?> moduleExoticText5 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.5");
+            TextWidget<?> moduleExoticText4 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.4", formatFluid(1), formatFluid(1000));
+            TextWidget<?> moduleExoticText5 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.5", formatNumber(1), formatFluid(50), formatNumber(51), formatFluid(100));
             TextWidget<?> moduleExoticText6 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.6");
 
             TextWidget<?> upgradeHeader = createHeader("gt.blockmachines.multimachine.FOG.upgrades");
@@ -180,8 +182,15 @@ public class GeneralInfoPanel {
     }
 
     private static TextWidget<?> createTextEntry(String langKey) {
-        return IKey.lang(langKey)
-            .style(EnumChatFormatting.GOLD)
+        return createTextEntry(IKey.lang(langKey));
+    }
+
+    private static TextWidget<?> createTextEntry(String langKey, Object... args) {
+        return createTextEntry(IKey.lang(langKey, args));
+    }
+
+    private static TextWidget<?> createTextEntry(IKey key) {
+        return key.style(EnumChatFormatting.GOLD)
             .alignment(Alignment.CenterLeft)
             .asWidget()
             .width(OFFSET_SIZE)

@@ -13,6 +13,7 @@
 
 package bartworks.common.tileentities.classic;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
 import java.util.Arrays;
@@ -146,7 +147,7 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
         if (this.worldObj.isRemote) return;
 
         this.pushWaterToAdjacentTiles();
-        this.fakestack.setStackDisplayName(this.outputstack.amount + "L Water");
+        this.fakestack.setStackDisplayName(formatFluid(this.outputstack.amount) + " Water");
         if (this.checkPreUpdate()) return;
 
         this.fixUnderlflow();
