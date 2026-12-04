@@ -11340,7 +11340,7 @@ public class MaterialsInit {
             .setIconSet(TextureSet.SET_REDSTONE)
             .setColor(Dyes.dyeRed)
             .setARGB(0x00c80000)
-            .setMiningLevel(2)
+            .setMiningLevel(4)
             .addDustItems()
             .addOreItems()
             .setOreMultiplier(5)
