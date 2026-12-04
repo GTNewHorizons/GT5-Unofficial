@@ -1183,6 +1183,12 @@ public class CraftingRecipeLoader implements Runnable {
             new Object[] { "hPf", 'P', "pipeSmallSteel" });
 
         GTModHandler.addCraftingRecipe(
+            ItemList.ReinforcedDoor.get(1),
+            GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { "PGh", "PRS", "PDd", 'P', ItemList.MixedAlloyPlate.get(1), 'G',
+                ItemList.ReinforcedGlass.get(1), 'R', "ringLead", 'S', "screwLead", 'D', "plateDenseLead" });
+
+        GTModHandler.addCraftingRecipe(
             GTModHandler.getIC2Item("luminator", 16L),
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "RTR", "GHG", "GGG", 'H', "cellHelium", 'T', "ingotTin", 'R', "ingotAnyIron", 'G',

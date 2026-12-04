@@ -1,6 +1,7 @@
 package gregtech.loaders.postload.postea;
 
 import static gregtech.api.enums.Mods.BuildCraftCore;
+import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
 import static gregtech.loaders.postload.postea.Transformers.remapItem;
 import static gregtech.loaders.postload.postea.Transformers.renameFluid;
 import static gregtech.loaders.postload.postea.Transformers.replaceBlock;
@@ -67,6 +68,7 @@ final class IC2Transformers {
         replaceItem("IC2:itemDust2", 2, MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 1));
         replaceItem("IC2:blockMiningPipe", ItemList.MiningPipe.get(1));
         replaceItem("IC2:blockMiningTip", ItemList.MiningPipe.get(1));
+        replaceItem("IC2:itemDoorAlloy", ItemList.ReinforcedDoor.get(1));
         replaceElectricItem("IC2:itemBatCrystal", ItemList.EnergyCrystal.get(1));
         replaceElectricItem("IC2:itemBatLamaCrystal", ItemList.LapotronCrystal.get(1));
         replaceElectricItem("IC2:itemBatRE", ItemList.Battery_RE_LV_Sodium.get(1));
@@ -164,6 +166,7 @@ final class IC2Transformers {
         replaceBlock("IC2:blockMachine", 0, ItemList.Casing_LV.getBlock(), 1);
         replaceBlock("IC2:blockMachine", 12, ItemList.Casing_MV.getBlock(), 2);
         replaceBlock("IC2:blockMachine2", 1, CustomItemList.TeslaCoil.get(1));
+        replaceBlock("IC2:blockDoorAlloy", GregTechAPI.sBlockReinforcedDoor, WILDCARD);
         replaceBlock("IC2:blockMiningPipe", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.PIPE);
         // `registerItems` turns IC2 tip items into pipes
         replacePlacedBlock("IC2:blockMiningTip", GregTechAPI.sBlockMiningPipe, BlockMiningPipe.TIP);

@@ -39,6 +39,7 @@ final class Transformers {
             .addSimpleReplacement(legacyId, legacyMeta, replacement.getItem(), replacement.getItemDamage());
     }
 
+    /// A `meta` of `WILDCARD` keeps the metadata of each placed block.
     static void replaceBlock(String legacyId, Block replacement, int meta) {
         claim(legacyId);
         BlockReplacementManager.addSimpleReplacement(legacyId, replacement, meta);

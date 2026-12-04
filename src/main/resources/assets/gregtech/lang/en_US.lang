@@ -9955,6 +9955,10 @@ gt.blockfencemetal.0.name=Iron Fence
 gt.blockminingpipe.0.name=Mining Pipe
 gt.blockminingpipe.1.name=Mining Pipe Tip
 
+# Reinforced door
+gt.blockreinforceddoor.name=Reinforced Door
+item.gt.reinforceddoor.name=Reinforced Door
+
 # Book
 gt.book.credits=Credits to %s for writing this Book. This was Book Nr. %d at its creation. Gotta get 'em all
 

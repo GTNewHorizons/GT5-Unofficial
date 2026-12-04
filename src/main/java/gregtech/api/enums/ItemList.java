@@ -164,6 +164,7 @@ public enum ItemList implements IItemContainer {
     PadSticky,
     FenceIron,
     MiningPipe,
+    ReinforcedDoor,
 
     Credit_Copper,
     Credit_Iron,

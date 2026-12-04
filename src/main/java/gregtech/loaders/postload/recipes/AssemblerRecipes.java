@@ -3232,6 +3232,14 @@ public class AssemblerRecipes implements Runnable {
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
 
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.MixedAlloyPlate.get(3), ItemList.ReinforcedGlass.get(1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Lead, FluidShapes.fluidMolten, 5 * INGOTS))
+            .itemOutputs(ItemList.ReinforcedDoor.get(1))
+            .duration(30 * SECONDS)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(assemblerRecipes);
+
         MaterialData.addFromInputs(
             ItemList.Machine_HP_Solar.get(1L),
             ItemList.ReinforcedGlass.get(1L),

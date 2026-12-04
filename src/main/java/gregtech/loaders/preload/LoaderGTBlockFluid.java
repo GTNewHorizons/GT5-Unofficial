@@ -73,6 +73,7 @@ import gregtech.common.blocks.BlockMachines;
 import gregtech.common.blocks.BlockMiningPipe;
 import gregtech.common.blocks.BlockPad;
 import gregtech.common.blocks.BlockReinforced;
+import gregtech.common.blocks.BlockReinforcedDoor;
 import gregtech.common.blocks.BlockRenderer;
 import gregtech.common.blocks.BlockStones;
 import gregtech.common.blocks.BlockTintedIndustrialGlass;
@@ -738,6 +739,7 @@ public class LoaderGTBlockFluid implements Runnable {
         GregTechAPI.sBlockPad = new BlockPad();
         GregTechAPI.sBlockFenceMetal = new BlockFenceMetal();
         GregTechAPI.sBlockMiningPipe = new BlockMiningPipe();
+        GregTechAPI.sBlockReinforcedDoor = new BlockReinforcedDoor();
         GregTechAPI.sBlockGlass1 = new BlockGlass1();
         GregTechAPI.sBlockTintedGlass = new BlockTintedIndustrialGlass();
         GregTechAPI.sLaserRender = new BlockLaser();
