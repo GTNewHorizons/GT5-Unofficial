@@ -218,7 +218,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
             .addCasing("4", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Steel), false)
             .addCasing("1", StatCollector.translateToLocal("speedingPipe.name"), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.height"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         // spotless:on
