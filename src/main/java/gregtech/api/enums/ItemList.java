@@ -1829,6 +1829,7 @@ public enum ItemList implements IItemContainer {
     MicroTransmitter_UV,
 
     Block_Powderbarrel,
+    Block_IndustrialExplosives,
     GelledToluene,
     Dynamite,
 

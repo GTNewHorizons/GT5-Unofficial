@@ -85,7 +85,6 @@ import gtPlusPlus.core.util.minecraft.ItemUtils;
 import gtPlusPlus.xmod.bop.blocks.BOPBlockRegistrator;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
-import ic2.core.Ic2Items;
 import toxiceverglades.dimension.DimensionEverglades;
 
 public class RecipesGregTech {
@@ -1370,7 +1369,7 @@ public class RecipesGregTech {
         // Mining Explosives
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTUtility.copyAmount(2, Ic2Items.industrialTnt),
+                ItemList.Block_IndustrialExplosives.get(2),
                 new ItemStack(Blocks.tnt, 4),
                 MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 2),
                 MaterialLibAPI.getStack(Materials.Iron, TEBlockShapes.frameGt, 1))

@@ -9929,6 +9929,7 @@ gt.blockreinforced.10.name=Naquadah Reinforced Block
 gt.blockreinforced.11.name=Neutronium Reinforced Block
 gt.blockreinforced.12.name=Raw Deep Dark Portal Block
 gt.blockreinforced.13.name=Reinforced Block
+gt.blockreinforced.14.name=Industrial Explosives
 
 # BlockStones
 gt.blockstones.0.name=Marble

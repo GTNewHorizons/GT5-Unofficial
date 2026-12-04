@@ -1137,7 +1137,7 @@ public final class RecipeMaps {
             coll.derive()
                 .setInputs(input, new ItemStack(Blocks.tnt, tTNT));
             coll.derive()
-                .setInputs(input, GTModHandler.getIC2Item("industrialTnt", tITNT, null));
+                .setInputs(input, ItemList.Block_IndustrialExplosives.get(tITNT));
             return coll.getAll();
         })
         .builderTransformer(RecipeMaps::addElectricImplosionRecipe)

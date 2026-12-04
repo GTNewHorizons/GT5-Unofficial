@@ -676,6 +676,7 @@ public class Textures {
             BLOCK_PLASCRETE = create("BLOCK_PLASCRETE"),
             BLOCK_TSREIN = create("BLOCK_TSREIN"),
             BLOCK_POWDER = create("BLOCK_POWDER"),
+            BLOCK_INDUSTRIAL_EXPLOSIVES_SIDE = create("BLOCK_INDUSTRIAL_EXPLOSIVES_SIDE"),
 
             // IC2 Replacements
             BLOCK_BOUNCE_PAD_SIDE = create("BLOCK_BOUNCE_PAD_SIDE"),
