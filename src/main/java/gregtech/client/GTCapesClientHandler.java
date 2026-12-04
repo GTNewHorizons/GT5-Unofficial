@@ -1,5 +1,6 @@
 package gregtech.client;
 
+import static gregtech.api.enums.Mods.Angelica;
 import static gregtech.api.enums.Mods.GregTech;
 
 import java.util.ArrayList;
@@ -35,7 +36,6 @@ import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 
-import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent;
@@ -152,7 +152,7 @@ public class GTCapesClientHandler {
             return;
         }
         angelicaRegistered = true;
-        if (!Loader.isModLoaded("angelica")) {
+        if (!Angelica.isModLoaded()) {
             return;
         }
         try {
