@@ -16,6 +16,7 @@ package bartworks.common.loaders;
 import bartworks.common.loaders.recipes.Assembler;
 import bartworks.common.loaders.recipes.AssemblyLine;
 import bartworks.common.loaders.recipes.Autoclave;
+import bartworks.common.loaders.recipes.BioLabPrecursorRecipes;
 import bartworks.common.loaders.recipes.Centrifuge;
 import bartworks.common.loaders.recipes.ChemicalReactor;
 import bartworks.common.loaders.recipes.CraftingRecipes;
@@ -36,6 +37,7 @@ public class RecipeLoader {
         new Assembler().run();
         new AssemblyLine().run();
         new Autoclave().run();
+        new BioLabPrecursorRecipes().run();
         new Centrifuge().run();
         new ChemicalReactor().run();
         new CraftingRecipes().run();

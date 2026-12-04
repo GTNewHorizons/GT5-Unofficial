@@ -57,6 +57,7 @@ public class MaterialsInit {
         loadArtificialOrganisms();
         loadRadoxLine();
         loadGrowthMediumLine();
+        loadBioLabPrecursors();
         loadNetheriteLine();
         loadPrismaticAcidLine();
         loadAcidRecipes();
@@ -14305,6 +14306,90 @@ public class MaterialsInit {
             .setARGB(0x00d99b6b)
             .addCell()
             .addFluid()
+            .constructMaterial();
+    }
+
+    private static void loadBioLabPrecursors() {
+        Materials.FattyAlcoholMixture = loadFattyAlcoholMixture();
+        Materials.LaurylAlcohol = loadLaurylAlcohol();
+        Materials.SDS = loadSDS();
+        Materials.Hydroxypropionitrile = loadHydroxypropionitrile();
+        Materials.Diisopropylamine = loadDiisopropylamine();
+        Materials.Dextran = loadDextran();
+        Materials.Sephadex = loadSephadex();
+    }
+
+    private static Materials loadFattyAlcoholMixture() {
+        return new MaterialBuilder().setName("FattyAlcoholMixture")
+            .setDefaultLocalName("Fatty Alcohol Mixture")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setColor(Dyes.dyeYellow)
+            .setARGB(0x00d9c78a)
+            .addCell()
+            .addFluid()
+            .constructMaterial();
+    }
+
+    private static Materials loadLaurylAlcohol() {
+        return new MaterialBuilder().setName("LaurylAlcohol")
+            .setDefaultLocalName("Lauryl Alcohol")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setColor(Dyes.dyeWhite)
+            .setARGB(0x00f5f0e0)
+            .addCell()
+            .addFluid()
+            .constructMaterial();
+    }
+
+    private static Materials loadSDS() {
+        return new MaterialBuilder().setName("SDS")
+            .setDefaultLocalName("SDS")
+            .setIconSet(TextureSet.SET_DULL)
+            .setColor(Dyes.dyeWhite)
+            .setARGB(0x00eeeeee)
+            .addDustItems()
+            .constructMaterial();
+    }
+
+    private static Materials loadHydroxypropionitrile() {
+        return new MaterialBuilder().setName("Hydroxypropionitrile")
+            .setDefaultLocalName("3-Hydroxypropionitrile")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setColor(Dyes.dyeYellow)
+            .setARGB(0x00e0d090)
+            .addCell()
+            .addFluid()
+            .constructMaterial();
+    }
+
+    private static Materials loadDiisopropylamine() {
+        return new MaterialBuilder().setName("Diisopropylamine")
+            .setDefaultLocalName("Diisopropylamine")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setColor(Dyes.dyeLightBlue)
+            .setARGB(0x00d0d0ff)
+            .addCell()
+            .addFluid()
+            .constructMaterial();
+    }
+
+    private static Materials loadDextran() {
+        return new MaterialBuilder().setName("Dextran")
+            .setDefaultLocalName("Dextran")
+            .setIconSet(TextureSet.SET_DULL)
+            .setColor(Dyes.dyeWhite)
+            .setARGB(0x00f0f0f0)
+            .addDustItems()
+            .constructMaterial();
+    }
+
+    private static Materials loadSephadex() {
+        return new MaterialBuilder().setName("Sephadex")
+            .setDefaultLocalName("Sephadex")
+            .setIconSet(TextureSet.SET_DULL)
+            .setColor(Dyes.dyeWhite)
+            .setARGB(0x00e0e8f0)
+            .addDustItems()
             .constructMaterial();
     }
 

@@ -764,6 +764,13 @@ public class MaterialsIDMap extends Int2ObjectOpenHashMap<Materials> {
         r(955, Materials.Glucose);
         r(956, Materials.Tartarite);
         r(957, Materials.BioGrowthMediumBase);
+        r(959, Materials.FattyAlcoholMixture);
+        r(960, Materials.LaurylAlcohol);
+        r(961, Materials.SDS);
+        r(962, Materials.Dextran);
+        r(963, Materials.Hydroxypropionitrile);
+        r(964, Materials.Diisopropylamine);
+        r(965, Materials.Sephadex);
         r(966, Materials.Orikalkum);
         r(967, Materials.SiliconTetrafluoride);
         r(968, Materials.SiliconTetrachloride);

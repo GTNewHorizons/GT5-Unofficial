@@ -1183,7 +1183,10 @@ fluid.dmtmononucleotides=DMT单核苷酸
 fluid.mononucleotides=单核苷酸
 fluid.dnaligase=DNA连接酶
 fluid.restrictionendonuclease=限制性内切酶
+fluid.dnaexonuclease=DNA外切酶
 fluid.benzenesulfonicacid=苯磺酸
+fluid.penicilliumlysate=青霉菌裂解液
+fluid.ecoliproteinextract=大肠杆菌蛋白粗提液
 
 # GT++
 # Shit I stole from GTNH~

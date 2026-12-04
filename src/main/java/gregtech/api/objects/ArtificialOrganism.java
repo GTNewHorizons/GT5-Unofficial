@@ -5,7 +5,6 @@ import static gregtech.api.enums.Mods.GregTech;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Objects;
-import java.util.Random;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -78,7 +77,7 @@ public class ArtificialOrganism {
 
     /**
      * Try to restore some number of AOs. Returns the number of AOs that were actually restored.
-
+     * 
      */
     public int replenishAOs(int number) {
         number = Math.max(0, Math.min(maxAOs - count, number));

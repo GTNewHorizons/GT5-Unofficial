@@ -8352,7 +8352,10 @@ fluid.dmtmononucleotides=DMT Mononucleotides
 fluid.mononucleotides=Mononucleotides
 fluid.dnaligase=DNA Ligase
 fluid.restrictionendonuclease=Restriction Endonuclease
+fluid.dnaexonuclease=DNA Exonuclease
 fluid.benzenesulfonicacid=Benzenesulfonic Acid
+fluid.penicilliumlysate=Penicillium Lysate
+fluid.ecoliproteinextract=E. coli Crude Protein Extract
 
 # Potions
 fluid.potion.alcopops=Alcopops

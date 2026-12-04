@@ -56,7 +56,8 @@ public class FluidLoader {
     public static Fluid fulvicAcid, heatedfulvicAcid, Kerogen;
 
     // BioLab module reagents
-    public static Fluid DMTMononucleotides, Mononucleotides, DNALigase, RestrictionEndonuclease, BenzenesulfonicAcid;
+    public static Fluid DMTMononucleotides, Mononucleotides, DNALigase, RestrictionEndonuclease, DNAExonuclease,
+        BenzenesulfonicAcid, PenicilliumLysate, EcoliProteinExtract;
 
     public static void run(FMLInitializationEvent event) {
         ff = new Fluid("BWfakeFluid");
@@ -73,7 +74,10 @@ public class FluidLoader {
         Mononucleotides = createAndRegisterFluid("Mononucleotides", new Color(120, 200, 220));
         DNALigase = createAndRegisterFluid("DNALigase", new Color(120, 220, 150));
         RestrictionEndonuclease = createAndRegisterFluid("RestrictionEndonuclease", new Color(220, 120, 160));
+        DNAExonuclease = createAndRegisterFluid("DNAExonuclease", new Color(180, 140, 220));
         BenzenesulfonicAcid = createAndRegisterFluid("BenzenesulfonicAcid", new Color(230, 230, 240));
+        PenicilliumLysate = createAndRegisterFluid("PenicilliumLysate", new Color(160, 208, 128));
+        EcoliProteinExtract = createAndRegisterFluid("EcoliProteinExtract", new Color(232, 216, 160));
 
         BioLabFluidCells = new ItemStack[BioLabFluidMaterials.length];
 

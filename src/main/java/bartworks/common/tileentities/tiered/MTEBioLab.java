@@ -281,7 +281,8 @@ public class MTEBioLab extends MTEBasicMachine {
             List.of(
                 stack -> isDNAFlask(stack, true) || isPlasmidFlask(stack, true),
                 this::isPrimer,
-                stack -> isCell(stack, MetaGeneratedItem98.FluidCell.POLYMERASE)));
+                stack -> isCell(stack, MetaGeneratedItem98.FluidCell.POLYMERASE),
+                stack -> GTUtility.areStacksEqual(stack, Materials.Magnesiumchloride.getDust(1))));
         if (slots == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
 
         BioData template = getBioDataFromFlaskOrPlasmid(this.mInventory[slots[0]]);
@@ -319,7 +320,8 @@ public class MTEBioLab extends MTEBasicMachine {
                 stack -> isCell(stack, MetaGeneratedItem98.FluidCell.RESTRICTION_ENDONUCLEASE),
                 stack -> isCell(stack, MetaGeneratedItem98.FluidCell.DNA_LIGASE),
                 stack -> isDNAFlask(stack, true),
-                stack -> isPlasmidFlask(stack, true)));
+                stack -> isPlasmidFlask(stack, true),
+                stack -> GTUtility.areStacksEqual(stack, Materials.Magnesiumchloride.getDust(1))));
         if (slots == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
 
         BioData gene = getBioDataFromFlaskOrPlasmid(this.mInventory[slots[2]]);
@@ -352,6 +354,7 @@ public class MTEBioLab extends MTEBasicMachine {
         int cellSlot = -1;
         int plasmidSlot = -1;
         int cultureSlot = -1;
+        int phosphateSlot = -1;
         int recipeFluidAmount = 1_000;
         for (int i = 0; i < this.mInputSlotCount; i++) {
             if (this.mInventory[inputSlot + i] == null || !GTUtility.isStackValid(this.mInventory[inputSlot + i])) {
@@ -367,10 +370,15 @@ public class MTEBioLab extends MTEBasicMachine {
             }
             if (cellSlot == -1 && isPenicillinCell(this.mInventory[inputSlot + i])) {
                 cellSlot = inputSlot + i;
+                continue;
+            }
+            if (phosphateSlot == -1
+                && GTUtility.areStacksEqual(this.mInventory[inputSlot + i], Materials.TricalciumPhosphate.getDust(1))) {
+                phosphateSlot = inputSlot + i;
             }
         }
 
-        boolean hasItems = cellSlot != -1 && plasmidSlot != -1 && cultureSlot != -1;
+        boolean hasItems = cellSlot != -1 && plasmidSlot != -1 && cultureSlot != -1 && phosphateSlot != -1;
 
         if (hasItems && hasFluid(GTModHandler.getDistilledWater(1_000), recipeFluidAmount)) {
             BioData cultureDNABioData = getBioDataFromFlaskOrPlasmid(this.mInventory[plasmidSlot]);
@@ -384,6 +392,7 @@ public class MTEBioLab extends MTEBasicMachine {
             this.mInventory[cellSlot].stackSize--;
             this.mInventory[plasmidSlot].stackSize--;
             this.mInventory[cultureSlot].stackSize--;
+            this.mInventory[phosphateSlot].stackSize--;
 
             this.mFluid.amount -= recipeFluidAmount;
             bioCulture = bioCulture.setPlasmid(cultureDNABioData);

@@ -16,8 +16,10 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.gtnhlib.util.map.ItemStackMap;
 
+import bartworks.API.enums.BioDataEnum;
 import forestry.api.genetics.AlleleManager;
 import forestry.api.genetics.IIndividual;
+import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
@@ -33,6 +35,7 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTScannerResult;
 import gregtech.api.util.GTUtility;
+import gregtech.common.items.MetaGeneratedItem98;
 import gregtech.common.items.behaviors.BehaviourDataOrb;
 
 public class ScannerHandlerLoader {
@@ -86,6 +89,33 @@ public class ScannerHandlerLoader {
         }
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanProspectorData);
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::doAssemblyLineResearch);
+        RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanPenicillin);
+
+        ItemStack penicillinOrb = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(penicillinOrb, "DNA Sample");
+        BehaviourDataOrb.setDataName(penicillinOrb, BioDataEnum.PenicillinSynthase.name);
+        GTValues.RA.stdBuilder()
+            .itemInputs(MetaGeneratedItem98.FluidCell.PENICILLIN.get())
+            .itemOutputs(penicillinOrb)
+            .special(ItemList.Tool_DataOrb.get(1L))
+            .duration(PENICILLIN_SCAN_DURATION)
+            .eut(PENICILLIN_SCAN_EUT)
+            .ignoreCollision()
+            .fake()
+            .addTo(RecipeMaps.scannerFakeRecipes);
+    }
+
+    public static final int PENICILLIN_SCAN_EUT = (int) TierEU.RECIPE_LV;
+    public static final int PENICILLIN_SCAN_DURATION = 25 * SECONDS;
+
+    public static @Nullable GTScannerResult scanPenicillin(@Nonnull MetaTileEntity aScanner, @Nonnull ItemStack aInput,
+        @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
+        if (!ItemList.Tool_DataOrb.isStackEqual(aSpecialSlot, false, true)) return null;
+        if (!GTUtility.areStacksEqual(aInput, MetaGeneratedItem98.FluidCell.PENICILLIN.get())) return null;
+        ItemStack output = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(output, "DNA Sample");
+        BehaviourDataOrb.setDataName(output, BioDataEnum.PenicillinSynthase.name);
+        return new GTScannerResult(PENICILLIN_SCAN_EUT, PENICILLIN_SCAN_DURATION, 1, 1, 0, output);
     }
 
     public static final int FORESTRY_INDIVIDUAL_SCAN_EUT = 2;

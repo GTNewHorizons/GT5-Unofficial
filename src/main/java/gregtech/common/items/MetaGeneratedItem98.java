@@ -115,7 +115,10 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         MONONUCLEOTIDES(41, "mononucleotides", CellType.REGULAR),
         DNA_LIGASE(42, "dnaligase", CellType.REGULAR),
         RESTRICTION_ENDONUCLEASE(43, "restrictionendonuclease", CellType.REGULAR),
-        BENZENESULFONIC_ACID(44, "benzenesulfonicacid", CellType.REGULAR);
+        BENZENESULFONIC_ACID(44, "benzenesulfonicacid", CellType.REGULAR),
+        DNA_EXONUCLEASE(45, "dnaexonuclease", CellType.REGULAR),
+        PENICILLIUM_LYSATE(46, "penicilliumlysate", CellType.REGULAR),
+        ECOLI_PROTEIN_EXTRACT(47, "ecoliproteinextract", CellType.REGULAR);
 
         private final int mId;
         /** This is the Forge internal fluid name. */

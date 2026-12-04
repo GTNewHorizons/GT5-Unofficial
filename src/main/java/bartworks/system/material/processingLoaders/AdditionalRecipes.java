@@ -116,7 +116,8 @@ public class AdditionalRecipes {
             .itemInputs(
                 BioDataEnum.PenicilliumChrysogenum.DNASampleFlask.get(1),
                 penicillinPrimerInput,
-                MetaGeneratedItem98.FluidCell.POLYMERASE.get())
+                MetaGeneratedItem98.FluidCell.POLYMERASE.get(),
+                Materials.Magnesiumchloride.getDust(1))
             .fluidInputs(new FluidStack(FluidLoader.Mononucleotides, 1_000))
             .itemOutputs(penicillinGene.DNASampleFlask.get(1), ItemList.Cell_Empty.get(1))
             .outputChances(penicillinGene.chance, 100_00)
@@ -132,7 +133,8 @@ public class AdditionalRecipes {
                 MetaGeneratedItem98.FluidCell.RESTRICTION_ENDONUCLEASE.get(),
                 MetaGeneratedItem98.FluidCell.DNA_LIGASE.get(),
                 penicillinGene.DNASampleFlask.get(1),
-                BioDataEnum.BetaLactamase.plasmidCell.get(1))
+                BioDataEnum.BetaLactamase.plasmidCell.get(1),
+                Materials.Magnesiumchloride.getDust(1))
             .fluidInputs(GTModHandler.getDistilledWater(1_000))
             .itemOutputs(penicillinGene.plasmidCell.get(1), ItemList.Cell_Empty.get(2))
             .outputChances(penicillinGene.chance, 100_00)
@@ -147,7 +149,8 @@ public class AdditionalRecipes {
             .itemInputs(
                 BioCultureEnum.getPetriDish(BioCultureEnum.SaccharomycesCerevisiae.bioCulture),
                 penicillinGene.plasmidCell.get(1),
-                MetaGeneratedItem98.FluidCell.PENICILLIN.get())
+                MetaGeneratedItem98.FluidCell.PENICILLIN.get(),
+                Materials.TricalciumPhosphate.getDust(1))
             .fluidInputs(GTModHandler.getDistilledWater(1_000))
             .itemOutputs(
                 BioCultureEnum.getPetriDish(BioCultureEnum.SaccharomycesCerevisiaeVarPenicillium.bioCulture),
