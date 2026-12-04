@@ -47,8 +47,8 @@ GTUtility.sendChatTrans(player, "gt.chat.error.machine_broken", machineName);
 > Never pre-translate the string with `StatCollector` before passing it to chat - this breaks multiplayer because translation would happen with the server's (possibly wrong) lang file.
 
 > **Placeholder support**: `ChatComponentTranslation` (and therefore `sendChatTrans`) only supports
-> plain `%s` placeholders. Do not use `%d`, `%f`/`%.2f`, or positional placeholders like `%1$s`/`%2$s`
-> in lang keys used for chat messages - pass every argument through `%s` instead.
+> `%s` plus positional `%s` like `%1$s`/`%2$s`. Do not use `%d`, `%f`/`%.2f` or other format types in lang keys used for chat messages - pass every argument through `%s` instead.
+> This is because `ChatComponentTranslation` does not use Java's `String.format`; it has its own simpler parser that only understands `%s`. Format numbers in Java first and pass the result as a string.
 
 > **Translating arguments (nesting)**: If an argument itself needs to be translated (e.g. a machine or mode name), pass a `ChatComponentTranslation` as the argument instead of a pre-translated string.  
 > `ChatComponentTranslation` accepts other `IChatComponent`s as arguments, so each nested key is also translated on the client. This works with `sendChatTrans` too, since it passes its arguments straight through.
@@ -101,6 +101,34 @@ tooltip.addLine(IKey.lang("gt.gui.my_tooltip"))
 > 2. **Then:** `EnumChatFormatting` in Java.
 > 3. **Last:** `§` codes in the lang file (only for multi-color sequences).
 
+### 1.6 Scanner & Sensor Info Data - `IGregTechDeviceInformation`
+Machines show info to scanners and sensor cards through `getInfoData()`. It runs on the server, so it must **not** translate anything itself. Instead, each returned line is either a bare lang key or a string built with `IGregTechDeviceInformation.encode(key, args...)`, which is translated later by whoever reads it.
+
+- `encode(key, args...)` - packs a key and its arguments into one string (`key\\arg1\\arg2`).
+  With no arguments, it just returns the key.
+- `translatable(key)` - wraps an **argument** that is itself a lang key (e.g. a fluid name), so it
+  is translated in the reader's language instead of being inserted as raw text.
+- `toComponent(line)` - turns a line into a `ChatComponentTranslation`. Use this when sending info
+  data to chat from the server, so the client translates it.
+- `decode(line)` - translates a line directly into a `String` with `StatCollector`. Use this on the
+  client (e.g. sensor card displays). On the server it uses the server's language.
+
+```java
+@Override
+public String[] getInfoData() {
+    return new String[] {
+        "GT5U.infodata.hatch.output", // bare key, no arguments
+        IGregTechDeviceInformation.encode(
+            "GT5U.infodata.hatch.output.fluid",
+            IGregTechDeviceInformation.translatable(mFluid.getUnlocalizedName())) };
+}
+// lang: GT5U.infodata.hatch.output.fluid=Stored Fluid: §6%s§r
+```
+
+> Because the same line may be shown through `toComponent` (chat), info data keys follow the
+> [chat placeholder rules](#13-gtutilitysendchattransplayer-key-args---chat-messages): use `%s` only.
+> Arguments must not contain `\\`, since that is the separator.
+
 ---
 
 ## 2. Text Formatting
@@ -130,7 +158,7 @@ prefer generating formatting via `EnumChatFormatting` in Java to avoid hard-code
 These follow Java's format syntax. See the [`java.util.Formatter` documentation](https://docs.oracle.com/javase/8/docs/api/java/util/Formatter.html)
 for the full list of options (widths, padding, precision, etc.).
 
-> Chat messages (`sendChatTrans` / `ChatComponentTranslation`) only support plain `%s`, as noted in [section 1.3](#13-gtutilitysendchattransplayer-key-args---chat-messages).
+> Chat messages (`sendChatTrans` / `ChatComponentTranslation`) only support `%s`, and positional `%1$s`-style placeholders, as noted in [section 1.3](#13-gtutilitysendchattransplayer-key-args---chat-messages).
 
 Examples in the lang file:
 
@@ -219,7 +247,7 @@ gt.gui.cover.fluid_filter.title=Fluid Filter
 
 # Bad - .tooltip buried in the middle
 gt.item.my_item.tooltip.name=...
-gt.item.my_item.name.tooltip=...
+gt.item.tooltip.my_item.name=...
 ```
 
 ### 4.4 `\n` vs Numbered `.tooltip.N` Keys
@@ -307,10 +335,13 @@ gt.tooltip.machine.structure_error=Structure is incomplete
 a machine's behavior changes). Translators will see the change, but other languages keep showing the
 old translation until someone re-translates it.
 
-**Do not change the number of format placeholders** (`%s`, `%d`, etc.) in an existing key. Translations
-that haven't been updated yet will still have the old number of placeholders, and many methods in our
-mods throw an exception when formatting fails. If the placeholders need to change, add a new key and
-remove the old one in the same PR, across all shipped lang files.
+**Do not change the placeholders of an existing key.** This includes:
+- the **number** of placeholders (`%s`, `%d`, etc.),
+- their **type** (e.g. `%d` to `%s`, or `%s` to `%.2f`),
+- the **order or type of the arguments** the code passes for them (e.g. passing a formatted `String` where an `int` used to go).
+
+Translations that haven't been updated yet will still use the old placeholders, and many methods in our mods throw an exception when formatting fails. 
+If the placeholders or arguments need to change, add a new key and remove the old one in the same PR, across all shipped lang files.
 
 ---
 
@@ -592,7 +623,7 @@ gt.chat.error.machine_broken=Your machine %s has broken down!
 gt.chat.error.no_power=Not enough power to run %s.
 
 ## Info
-gt.chat.info.recipe_complete=Recipe finished in %d ticks.
+gt.chat.info.recipe_complete=Recipe finished in %s ticks.
 gt.chat.info.structure_formed=Multiblock structure successfully formed.
 
 # Entities
@@ -623,6 +654,9 @@ gt.config.pollution.enabled=Pollution Enabled
 | Complex chat message (multi-component) | `GTUtility.sendChatComp(player, component)` |
 | MUI2 GUI widget text / tooltip | `IKey.lang(key, args...)` |
 | MUI2 standalone text widget | `IKey.lang(key).asWidget()` |
+| Scanner / sensor info data (`getInfoData`) | `IGregTechDeviceInformation.encode(key, args...)`, `translatable(key)` for translated arguments |
+| Info data sent to chat (server) | `IGregTechDeviceInformation.toComponent(line)` |
+| Info data shown as text (client) | `IGregTechDeviceInformation.decode(line)` |
 
 ---
 
