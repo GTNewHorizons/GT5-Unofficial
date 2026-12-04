@@ -117,12 +117,12 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
 
     @Override
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
-        int colorIndex, boolean aActive, boolean redstoneLevel) {
+        int colorIndex, boolean active, boolean redstoneLevel) {
         return Textures.BlockIcons.createTextureWithCasing(
             this,
             side,
             facing,
-            aActive,
+            active,
             OVERLAY_FRONT_HEAT_EXCHANGER,
             OVERLAY_FRONT_HEAT_EXCHANGER_GLOW,
             OVERLAY_FRONT_HEAT_EXCHANGER_ACTIVE,
