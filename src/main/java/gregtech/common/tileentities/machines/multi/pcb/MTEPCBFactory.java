@@ -83,7 +83,6 @@ import gregtech.api.recipe.metadata.PCBFactoryUpgrade;
 import gregtech.api.recipe.metadata.PCBFactoryUpgradeKey;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
@@ -503,8 +502,8 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             if (isOC()) {
                 if (compatMode.isSet && compatMode.OCTier != 0) {
                     if (compatMode.coolantHatch != null) {
-                        FluidStack tFluid = compatMode.OCTier == 1
-                            ? GTModHandler.getDistilledWater(COOLANT_CONSUMED_PER_SEC)
+                        FluidStack tFluid = compatMode.OCTier == 1 ? MaterialLibAPI
+                            .getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, COOLANT_CONSUMED_PER_SEC)
                             : MaterialLibAPI.getFluidStack(
                                 Materials.SuperCoolant,
                                 FluidShapes.fluidLiquid,
@@ -516,7 +515,9 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                         stopMachine(ShutDownReasonRegistry.STRUCTURE_INCOMPLETE);
                     }
                 } else {
-                    FluidStack tFluid = mCoolingTower.isTier1 ? GTModHandler.getDistilledWater(COOLANT_CONSUMED_PER_SEC)
+                    FluidStack tFluid = mCoolingTower.isTier1
+                        ? MaterialLibAPI
+                            .getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, COOLANT_CONSUMED_PER_SEC)
                         : MaterialLibAPI
                             .getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, COOLANT_CONSUMED_PER_SEC);
                     if (!mCoolingTower.drain(mCoolingTower.mCoolantInputHatch, tFluid, true)) {

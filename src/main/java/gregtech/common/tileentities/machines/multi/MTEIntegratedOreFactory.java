@@ -71,7 +71,6 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -269,7 +268,8 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
 
         for (FluidStack fluid : inputFluid) {
             if (fluid == null) continue;
-            if (fluid.equals(GTModHandler.getDistilledWater(1L))) waterAmount += GTUtility.getFluidAmount(fluid);
+            if (fluid.equals(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1)))
+                waterAmount += GTUtility.getFluidAmount(fluid);
             else if (fluid.equals(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 1)))
                 lubricantAmount += GTUtility.getFluidAmount(fluid);
         }
@@ -300,17 +300,26 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
         long totalWaterToDrain = (long) effectiveParallel * WATER_PER_ORE;
         while (totalWaterToDrain > 0) {
             long tryDrain = totalWaterToDrain;
-            if (!depleteInput(GTModHandler.getDistilledWater(tryDrain))) {
+            if (!depleteInput(
+                GTUtility.createFluidStack(
+                    MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid),
+                    tryDrain))) {
                 long maxHatch = 0;
                 for (FluidStack sf : getStoredFluids()) {
-                    if (sf != null && sf.isFluidEqual(GTModHandler.getDistilledWater(1L))
+                    if (sf != null
+                        && sf.isFluidEqual(
+                            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1))
                         && GTUtility.getFluidAmount(sf) > maxHatch) {
                         maxHatch = GTUtility.getFluidAmount(sf);
                     }
                 }
                 if (maxHatch <= 0) break;
                 tryDrain = Math.min(totalWaterToDrain, maxHatch);
-                if (!depleteInput(GTModHandler.getDistilledWater(tryDrain))) break;
+                if (!depleteInput(
+                    GTUtility.createFluidStack(
+                        MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid),
+                        tryDrain)))
+                    break;
             }
             totalWaterToDrain -= tryDrain;
         }
@@ -484,7 +493,8 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
             stack -> RecipeMaps.oreWasherRecipes.findRecipeQuery()
                 .caching(false)
                 .items(stack)
-                .fluids(GTModHandler.getDistilledWater(Integer.MAX_VALUE))
+                .fluids(
+                    MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, Integer.MAX_VALUE))
                 .find(),
             tables);
     }

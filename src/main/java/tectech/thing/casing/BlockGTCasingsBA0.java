@@ -30,6 +30,7 @@ public class BlockGTCasingsBA0 extends BlockCasingsAbstract {
     private static IIcon tM7;
     private static final IIcon[] tM8 = new IIcon[2];
     private static final IIcon[] tM9 = new IIcon[2];
+    private static final IIcon[] tM13 = new IIcon[2];
 
     private static IIcon EOH_INNER;
     private static IIcon EOH_OUTER;
@@ -60,6 +61,8 @@ public class BlockGTCasingsBA0 extends BlockCasingsAbstract {
         CustomItemList.EOH_Reinforced_Temporal_Casing.set(new ItemStack(this, 1, 10));
         CustomItemList.EOH_Reinforced_Spatial_Casing.set(new ItemStack(this, 1, 11));
         CustomItemList.EOH_Infinite_Energy_Casing.set(new ItemStack(this, 1, 12));
+
+        CustomItemList.TeslaCoil.set(new ItemStack(this, 1, 13));
     }
 
     @Override
@@ -84,6 +87,8 @@ public class BlockGTCasingsBA0 extends BlockCasingsAbstract {
         tM7 = aIconRegister.registerIcon("gregtech:iconsets/TM_TESLA_TOROID");
         tM8[0] = aIconRegister.registerIcon("gregtech:iconsets/TM_TESLA_WINDING_SECONDARY_TOP_BOTTOM");
         tM8[1] = aIconRegister.registerIcon("gregtech:iconsets/TM_TESLA_WINDING_SECONDARY_SIDES");
+        tM13[0] = aIconRegister.registerIcon("gregtech:iconsets/TM_TESLA_COIL_TOP_BOTTOM");
+        tM13[1] = aIconRegister.registerIcon("gregtech:iconsets/TM_TESLA_COIL_SIDES");
 
         EOH_INNER = aIconRegister.registerIcon("gregtech:iconsets/EM_INNER_SPACETIME_REINFORCED_EOH_CASING");
         EOH_OUTER = aIconRegister.registerIcon("gregtech:iconsets/EM_OUTER_SPACETIME_REINFORCED_EOH_CASING");
@@ -173,6 +178,14 @@ public class BlockGTCasingsBA0 extends BlockCasingsAbstract {
                 return EOH_OUTER;
             case 12:
                 return EOH_INFINITE;
+            case 13:
+                switch (ordinalSide) {
+                    case 0:
+                    case 1:
+                        return tM13[0];
+                    default:
+                        return tM13[1];
+                }
             default:
                 return Textures.BlockIcons.MACHINE_CASING_SOLID_STEEL.getIcon();
         }
@@ -180,7 +193,7 @@ public class BlockGTCasingsBA0 extends BlockCasingsAbstract {
 
     @Override
     public void getSubBlocks(Item aItem, CreativeTabs par2CreativeTabs, List<ItemStack> aList) {
-        for (int i = 0; i <= 12; i++) {
+        for (int i = 0; i <= 13; i++) {
             aList.add(new ItemStack(aItem, 1, i));
         }
     }

@@ -39,7 +39,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.XModMaterials;
 import gregtech.api.objects.OreDictItemStack;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import mods.railcraft.common.blocks.aesthetics.cube.EnumCube;
 
@@ -515,7 +514,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Redstone, Shapes.dustTiny, 5),
                 MaterialLibAPI.getStack(Materials.Ruby, Shapes.dustTiny, 4))
-            .itemOutputs(ItemList.IC2_Energium_Dust.get(1))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 1))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
@@ -524,7 +523,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Redstone, Shapes.dust, 5),
                 MaterialLibAPI.getStack(Materials.Ruby, Shapes.dust, 4))
-            .itemOutputs(ItemList.IC2_Energium_Dust.get(9))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Energium, Shapes.dust, 9))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
@@ -577,7 +576,7 @@ public class MixerRecipes implements Runnable {
                     MaterialLibAPI.getStack(Materials.Redstone, Shapes.dust, 1),
                     MaterialLibAPI.getStack(Materials.NetherQuartz, Shapes.gem, 1))
                 .itemOutputs(MaterialLibAPI.getStack(XModMaterials.Fluix, Shapes.gem, 2))
-                .fluidInputs(GTModHandler.getDistilledWater(500))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 500))
                 .duration(20 * TICKS)
                 .eut(TierEU.RECIPE_LV / 2)
                 .addTo(mixerRecipes);
@@ -645,7 +644,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Lapis, Shapes.dust, 1))
             .circuit(4)
             .fluidInputs(GTUtility.getWater(125))
-            .fluidOutputs(GTModHandler.getIC2Coolant(125))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 125))
             .duration(12 * SECONDS + 16 * TICKS)
             .eut(48)
             .addTo(mixerRecipes);
@@ -653,8 +652,8 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Lapis, Shapes.dust, 1))
             .circuit(4)
-            .fluidInputs(GTModHandler.getDistilledWater(1_000))
-            .fluidOutputs(GTModHandler.getIC2Coolant(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 1_000))
             .duration(12 * SECONDS + 16 * TICKS)
             .eut(48)
             .addTo(mixerRecipes);
@@ -1521,7 +1520,7 @@ public class MixerRecipes implements Runnable {
         if (IndustrialCraft2.isModLoaded()) {
             GTValues.RA.stdBuilder()
                 .itemInputs(new OreDictItemStack("cropTea", 1))
-                .fluidInputs(GTModHandler.getDistilledWater(750))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 750))
                 .fluidOutputs(new FluidStack(FluidRegistry.getFluid("potion.tea"), 750))
                 .duration(6 * SECONDS + 8 * TICKS)
                 .eut(4)
@@ -1540,7 +1539,7 @@ public class MixerRecipes implements Runnable {
         if (IndustrialCraft2.isModLoaded()) {
             GTValues.RA.stdBuilder()
                 .itemInputs(new OreDictItemStack("cropGrape", 1))
-                .fluidInputs(GTModHandler.getDistilledWater(750))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 750))
                 .fluidOutputs(new FluidStack(FluidRegistry.getFluid("potion.grapejuice"), 750))
                 .duration(6 * SECONDS + 8 * TICKS)
                 .eut(4)
@@ -1559,7 +1558,7 @@ public class MixerRecipes implements Runnable {
         if (IndustrialCraft2.isModLoaded()) {
             GTValues.RA.stdBuilder()
                 .itemInputs(new OreDictItemStack("cropPotato", 1))
-                .fluidInputs(GTModHandler.getDistilledWater(750))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 750))
                 .fluidOutputs(new FluidStack(FluidRegistry.getFluid("potion.potatojuice"), 750))
                 .duration(6 * SECONDS + 8 * TICKS)
                 .eut(4)
@@ -1578,7 +1577,7 @@ public class MixerRecipes implements Runnable {
         if (IndustrialCraft2.isModLoaded()) {
             GTValues.RA.stdBuilder()
                 .itemInputs(new OreDictItemStack("cropLemon", 1))
-                .fluidInputs(GTModHandler.getDistilledWater(750))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 750))
                 .fluidOutputs(new FluidStack(FluidRegistry.getFluid("potion.lemonjuice"), 750))
                 .duration(6 * SECONDS + 8 * TICKS)
                 .eut(4)
@@ -1592,7 +1591,8 @@ public class MixerRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .itemInputs(new OreDictItemStack(dye.name(), 1))
                 .circuit(1)
-                .fluidInputs(GTModHandler.getDistilledWater(2 * INGOTS))
+                .fluidInputs(
+                    MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 2 * INGOTS))
                 .fluidOutputs(FluidRegistry.getFluidStack(fluidName, 288))
                 .duration(16 * TICKS)
                 .eut(4)

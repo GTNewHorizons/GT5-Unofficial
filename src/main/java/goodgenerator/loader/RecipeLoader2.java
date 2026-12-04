@@ -5,7 +5,6 @@ import static goodgenerator.api.recipe.GoodGeneratorRecipeMaps.preciseAssemblerR
 import static goodgenerator.util.MyRecipeAdder.computeRangeNKE;
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
 import static gregtech.api.enums.Mods.GalacticraftMars;
-import static gregtech.api.enums.Mods.IndustrialCraft2;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
 import static gregtech.api.recipe.RecipeMaps.autoclaveRecipes;
@@ -441,7 +440,7 @@ public class RecipeLoader2 {
                 MaterialLibAPI.getStack(Materials.AdamantiumAlloy, Shapes.plate, 32))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 10 * INGOTS),
-                GTModHandler.getIC2Coolant(8_000),
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 8_000),
                 MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 8_000))
             .itemOutputs(ItemRefer.YOTTank_Cell_T3.get(1))
             .eut(TierEU.RECIPE_LuV)
@@ -461,7 +460,7 @@ public class RecipeLoader2 {
                 MaterialLibAPI.getStack(Materials.ElectrumFlux, Shapes.plate, 32))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Draconium, FluidShapes.fluidMolten, 10 * INGOTS),
-                GTModHandler.getIC2Coolant(16_000),
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 16_000),
                 MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 16_000))
             .itemOutputs(ItemRefer.YOTTank_Cell_T4.get(1))
             .eut(TierEU.RECIPE_ZPM)
@@ -481,7 +480,7 @@ public class RecipeLoader2 {
                 MaterialLibAPI.getStack(Materials.Neutronium, Shapes.plate, 64))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Draconium, FluidShapes.fluidMolten, 10 * INGOTS),
-                GTModHandler.getIC2Coolant(16_000),
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 16_000),
                 MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 16_000))
             .itemOutputs(ItemRefer.YOTTank_Cell_T5.get(1))
             .eut(TierEU.RECIPE_UV)
@@ -501,7 +500,7 @@ public class RecipeLoader2 {
                 MaterialLibAPI.getStack(Materials.Infinity, Shapes.plate, 64))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.DraconiumAwakened, FluidShapes.fluidMolten, 10 * INGOTS),
-                GTModHandler.getIC2Coolant(5 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 5 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 32_000))
             .itemOutputs(ItemRefer.YOTTank_Cell_T6.get(1))
             .eut(TierEU.RECIPE_UHV)
@@ -912,25 +911,25 @@ public class RecipeLoader2 {
 
         MyRecipeAdder.instance.addExtremeHeatExchangerRecipe(
             GTUtility.getLava(160_000),
-            FluidRegistry.getFluidStack("ic2pahoehoelava", 160_000),
-            GTModHandler.getDistilledWater(80_000),
-            FluidRegistry.getFluidStack("ic2superheatedsteam", 12_800_000),
+            null,
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 80_000),
+            MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 12_800_000),
             FluidRegistry.getFluidStack("supercriticalsteam", 12_800_000),
             80000);
 
         MyRecipeAdder.instance.addExtremeHeatExchangerRecipe(
-            FluidRegistry.getFluidStack("ic2hotcoolant", 128_000),
-            GTModHandler.getIC2Coolant(128_000),
-            GTModHandler.getDistilledWater(160_000),
-            FluidRegistry.getFluidStack("ic2superheatedsteam", 25_600_000),
+            MaterialLibAPI.getFluidStack(Materials.HotCoolant, FluidShapes.fluidLiquid, 128_000),
+            MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 128_000),
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 160_000),
+            MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 25_600_000),
             FluidRegistry.getFluidStack("supercriticalsteam", 25_600_000),
             8000);
 
         MyRecipeAdder.instance.addExtremeHeatExchangerRecipe(
             FluidRegistry.getFluidStack("molten.solarsalthot", 3_200),
             FluidRegistry.getFluidStack("molten.solarsaltcold", 3_200),
-            GTModHandler.getDistilledWater(20_000),
-            FluidRegistry.getFluidStack("ic2superheatedsteam", 3_200_000),
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 20_000),
+            MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 3_200_000),
             FluidRegistry.getFluidStack("supercriticalsteam", 3_200_000),
             1600);
 
@@ -1022,7 +1021,7 @@ public class RecipeLoader2 {
                     MaterialLibAPI.getStack(Materials.Titanium, TEBlockShapes.cableGt08, 4),
                     MaterialLibAPI.getStack(Materials.Hikarium, Shapes.gearGt, 4),
                     MaterialLibAPI.getStack(Materials.MARM200Steel, Shapes.plateDouble, 2),
-                    GTModHandler.getModItem(IndustrialCraft2.ID, "itemPartIridium", 2, 0),
+                    ItemList.IridiumAlloyPlate.get(2),
                     MaterialLibAPI.getStack(Materials.Lumiium, Shapes.bolt, 48))
                 .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Palladium, FluidShapes.fluidMolten, 8 * INGOTS))
                 .itemOutputs(ItemRefer.Precise_Assembler.get(1))
@@ -1097,7 +1096,7 @@ public class RecipeLoader2 {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemRefer.HiC_T3.get(2),
-                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EngravedEnergyChip", 8),
+                    ItemList.EngravedEnergyChip.get(8),
                     ItemList.Circuit_Chip_QuantumCPU.get(16),
                     GTModHandler.getIC2Item("reactorVentGold", 1L, 1))
                 .itemOutputs(ItemRefer.HiC_T4.get(1))
@@ -1113,7 +1112,7 @@ public class RecipeLoader2 {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemRefer.HiC_T3.get(2),
-                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EngravedEnergyChip", 8),
+                    ItemList.EngravedEnergyChip.get(8),
                     ItemList.Circuit_Chip_QuantumCPU.get(16),
                     MaterialLibAPI.getStack(Materials.EnergeticAlloy, Shapes.rotor, 2))
                 .itemOutputs(ItemRefer.HiC_T4.get(1))
@@ -1584,8 +1583,11 @@ public class RecipeLoader2 {
                     MyRecipeAdder.instance.addExtremeHeatExchangerRecipe(
                         tPlasma,
                         output,
-                        GTModHandler.getDistilledWater(waterAmount),
-                        FluidRegistry.getFluidStack("ic2superheatedsteam", 0), // Plasma always outputs SC steam.
+                        GTUtility.createFluidStack(
+                            MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid),
+                            waterAmount),
+                        // Plasma always outputs SC steam.
+                        MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 0),
                         MaterialLibAPI.getFluidStack(
                             Materials.DenseSupercriticalSteam,
                             FluidShapes.fluidGas,

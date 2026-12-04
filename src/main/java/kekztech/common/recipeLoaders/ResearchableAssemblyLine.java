@@ -16,7 +16,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
-import gregtech.api.util.GTModHandler;
 import kekztech.common.Blocks;
 import tectech.recipe.TTRecipeAdder;
 
@@ -42,7 +41,7 @@ public class ResearchableAssemblyLine implements Runnable {
             new FluidStack[] {
                 MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, STACKS),
-                GTModHandler.getIC2Coolant(32_000) },
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 32_000) },
             new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 5),
             4000,
             1600000);

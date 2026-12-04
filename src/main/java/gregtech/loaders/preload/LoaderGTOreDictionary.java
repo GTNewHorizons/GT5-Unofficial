@@ -19,7 +19,6 @@ import gregtech.api.enums.Circuits;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OreDictNames;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.TieredItems;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.util.GTModHandler;
@@ -41,15 +40,6 @@ public class LoaderGTOreDictionary implements Runnable {
 
         OreDictUtils.registerAndAssociate(OrePrefixes.bottle, Materials.Empty, new ItemStack(Items.glass_bottle, 1, 0));
         OreDictUtils.registerAndAssociate(OrePrefixes.bottle, Materials.Water, new ItemStack(Items.potionitem, 1, 0));
-
-        OreDictUtils.registerAndAssociate(
-            OrePrefixes.plateAlloy,
-            Materials.Iridium,
-            GTModHandler.getIC2Item("iridiumPlate", 1L));
-        OreDictUtils
-            .registerAndAssociate(OrePrefixes.plateAlloy, "Advanced", GTModHandler.getIC2Item("advancedAlloy", 1L));
-        OreDictUtils
-            .registerAndAssociate(OrePrefixes.plateAlloy, Materials.Carbon, GTModHandler.getIC2Item("carbonPlate", 1L));
 
         OreDictUtils.registerOre(OrePrefixes.ore, Materials.Coal, new ItemStack(Blocks.coal_ore, 1));
         OreDictUtils.registerOre(OrePrefixes.ore, Materials.Iron, new ItemStack(Blocks.iron_ore, 1));
@@ -125,11 +115,6 @@ public class LoaderGTOreDictionary implements Runnable {
             GTModHandler.getModItem(AppliedEnergistics2.ID, "item.ItemMultiMaterial", 1L, 11));
         OreDictUtils.registerOre("cropLemon", ItemList.FR_Lemon.get(1L));
         OreDictUtils.registerOre("cropPotato", ItemList.Food_Raw_Potato.get(1L));
-        for (TieredItems tier : TieredItems.values()) {
-            if (tier.hasBattery()) OreDictUtils.registerOre(tier.getBatteryIngredient(), tier.getBattery(1));
-        }
-        OreDictUtils
-            .registerOre(TieredItems.LV.getBatteryIngredient(), GTModHandler.getIC2Item("chargedReBattery", 1L, 32767));
 
         OreDictUtils
             .registerOre(OreDictNames.craftingWireCopper, GTModHandler.getIC2Item("insulatedCopperCableItem", 1L));
@@ -160,7 +145,6 @@ public class LoaderGTOreDictionary implements Runnable {
 
         OreDictUtils.registerOre(OreDictNames.craftingPump, GTModHandler.getIC2Item("pump", 1L));
         OreDictUtils.registerOre(OreDictNames.craftingElectromagnet, GTModHandler.getIC2Item("magnetizer", 1L));
-        OreDictUtils.registerOre(OreDictNames.craftingTeleporter, GTModHandler.getIC2Item("teleporter", 1L));
 
         OreDictUtils.registerOre(OreDictNames.craftingMacerator, GTModHandler.getIC2Item("macerator", 1L));
         OreDictUtils.registerOre(OreDictNames.craftingMacerator, new ItemStack(GregTechAPI.sBlockMachines, 1, 50));
@@ -209,15 +193,6 @@ public class LoaderGTOreDictionary implements Runnable {
         OreDictUtils.registerOre(OreDictNames.craftingBook, new ItemStack(Items.writable_book, 1, 32767));
         OreDictUtils.registerOre(OreDictNames.craftingBook, new ItemStack(Items.written_book, 1, 32767));
         OreDictUtils.registerOre(OreDictNames.craftingBook, new ItemStack(Items.enchanted_book, 1, 32767));
-
-        OreDictUtils.addToBlacklist(GTModHandler.getIC2Item("electronicCircuit", 1L));
-        OreDictUtils.addToBlacklist(GTModHandler.getIC2Item("advancedCircuit", 1L));
-        OreDictUtils.registerOre(
-            OrePrefixes.circuit.oreDictName(Circuits.LV.materialName()),
-            GTModHandler.getIC2Item("electronicCircuit", 1L));
-        OreDictUtils.registerOre(
-            OrePrefixes.circuit.oreDictName(Circuits.HV.materialName()),
-            GTModHandler.getIC2Item("advancedCircuit", 1L));
 
         for (Circuits circuit : Circuits.values()) {
             OreDictUtils.registerOre(OrePrefixes.circuit.oreDictName(circuit.materialName()), circuit.get(1));

@@ -17,6 +17,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkPosition;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.IFluidBlock;
@@ -29,6 +30,8 @@ import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.GregTechAPI;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
@@ -44,18 +47,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
+import gregtech.common.blocks.BlockMiningPipe;
 import gregtech.common.gui.modularui.singleblock.base.MTEBasicMachineBaseGui;
-import gregtech.common.misc.DrillingLogicDelegate;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEPump extends MTEBasicMachine {
-
-    private static final ItemStack MINING_PIPE = GTModHandler.getIC2Item("miningPipe", 0);
-
-    private static final ItemStack MINING_PIPE_ONE = GTModHandler.getIC2Item("miningPipe", 1);
-    private static final Block MINING_PIPE_BLOCK = GTUtility.getBlockFromStack(MINING_PIPE);
-    private static final Block MINING_PIPE_TIP_BLOCK = GTUtility
-        .getBlockFromStack(GTModHandler.getIC2Item("miningPipeTip", 0));
 
     public static int getMaxDistanceForTier(int aTier) {
         return (10 * ((int) GTUtility.powInt(1.6D, aTier)));
@@ -220,7 +216,7 @@ public class MTEPump extends MTEBasicMachine {
     protected boolean allowPutStackValidated(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
         ItemStack aStack) {
         return super.allowPutStackValidated(aBaseMetaTileEntity, aIndex, side, aStack)
-            && aStack.getItem() == DrillingLogicDelegate.MINING_PIPE_STACK.getItem();
+            && ItemList.MiningPipe.isStackEqual(aStack);
     }
 
     @Override
@@ -475,7 +471,7 @@ public class MTEPump extends MTEBasicMachine {
                 } else {
                     mMaxProgresstime = 0;
 
-                    if (!mRetractDone && ((aTick % 5) == 0) && canOutput(MINING_PIPE_ONE)) {
+                    if (!mRetractDone && ((aTick % 5) == 0) && canOutput(ItemList.MiningPipe.get(1))) {
                         // try retract if all of these conditions are met
                         // 1. not retracted yet
                         // 2. once per 5 tick
@@ -492,12 +488,16 @@ public class MTEPump extends MTEBasicMachine {
                                 .setBlockToAir(tXCoord, tHeadY, tZCoord);
                             if (tHeadY < this.getBaseMetaTileEntity()
                                 .getYCoord() - 1) {
-                                getBaseMetaTileEntity().getWorld()
-                                    .setBlock(tXCoord, tHeadY + 1, tZCoord, MINING_PIPE_TIP_BLOCK);
+                                BlockMiningPipe.placeMiningPipeTip(
+                                    getBaseMetaTileEntity().getWorld(),
+                                    tXCoord,
+                                    tHeadY + 1,
+                                    tZCoord);
                             }
 
                             for (int i = 0; i < mOutputItems.length; ++i) {
-                                if (aBaseMetaTileEntity.addStackToSlot(getOutputSlot() + i, MINING_PIPE_ONE.copy())) {
+                                if (aBaseMetaTileEntity
+                                    .addStackToSlot(getOutputSlot() + i, ItemList.MiningPipe.get(1))) {
                                     break;
                                 }
                             }
@@ -535,7 +535,7 @@ public class MTEPump extends MTEBasicMachine {
 
         for (int i = 0; i < mInputSlotCount; i++) {
             ItemStack stack = getInputAt(i);
-            if (GTUtility.areStacksEqual(stack, MINING_PIPE) && stack.stackSize > 0) {
+            if (ItemList.MiningPipe.isStackEqual(stack) && stack.stackSize > 0) {
                 foundPipe = true;
                 break;
             }
@@ -578,8 +578,8 @@ public class MTEPump extends MTEBasicMachine {
             x,
             yHead - 1,
             z,
-            MINING_PIPE_TIP_BLOCK,
-            0,
+            GregTechAPI.sBlockMiningPipe,
+            BlockMiningPipe.TIP,
             false)) {
             if (debugBlockPump) {
                 GT_FML_LOGGER.debug("PUMP: Could not set block below to new tip");
@@ -588,8 +588,7 @@ public class MTEPump extends MTEBasicMachine {
         }
         // And change the previous block to a pipe -- as long as it isn't the pump itself!
         if (yHead != getBaseMetaTileEntity().getYCoord()) {
-            getBaseMetaTileEntity().getWorld()
-                .setBlock(x, yHead, z, MINING_PIPE_BLOCK);
+            BlockMiningPipe.placeMiningPipe(getBaseMetaTileEntity().getWorld(), x, yHead, z);
         }
 
         // Remove pipe from inputs.
@@ -597,7 +596,7 @@ public class MTEPump extends MTEBasicMachine {
 
         for (int i = 0; i < mInputSlotCount; i++) {
             ItemStack stack = getInputAt(i);
-            if (GTUtility.areStacksEqual(stack, MINING_PIPE) && stack.stackSize > 0) {
+            if (ItemList.MiningPipe.isStackEqual(stack) && stack.stackSize > 0) {
                 foundPipe = true;
                 stack.stackSize -= 1;
                 if (stack.stackSize == 0) {
@@ -625,17 +624,15 @@ public class MTEPump extends MTEBasicMachine {
         int y = getBaseMetaTileEntity().getYCoord() - 1, x = getBaseMetaTileEntity().getXCoord(),
             z = getBaseMetaTileEntity().getZCoord();
 
+        final World world = getBaseMetaTileEntity().getWorld();
         while (y > 0) {
-            Block curBlock = getBaseMetaTileEntity().getBlock(x, y, z);
-            if (curBlock == MINING_PIPE_BLOCK) {
+            if (BlockMiningPipe.isMiningPipe(world, x, y, z)) {
                 y--;
-            } else if (curBlock == MINING_PIPE_TIP_BLOCK) {
-                Block nextBlock = getBaseMetaTileEntity().getBlock(x, y - 1, z);
-                if (nextBlock == MINING_PIPE_BLOCK || nextBlock == MINING_PIPE_TIP_BLOCK) {
+            } else if (BlockMiningPipe.isMiningPipeTip(world, x, y, z)) {
+                if (BlockMiningPipe.isMiningPipeOrTip(world, x, y - 1, z)) {
                     // We're running into an existing set of pipes -- Turn this block into a pipe and keep going
                     this.clearQueue(true);
-                    getBaseMetaTileEntity().getWorld()
-                        .setBlock(x, y, z, MINING_PIPE_BLOCK);
+                    BlockMiningPipe.placeMiningPipe(world, x, y, z);
                     if (debugBlockPump) {
                         GT_FML_LOGGER.debug("PUMP: Hit pipes already in place, trying to merge");
                     }
@@ -647,14 +644,12 @@ public class MTEPump extends MTEBasicMachine {
             }
         }
 
-        if (getBaseMetaTileEntity().getBlock(x, y, z) != MINING_PIPE_TIP_BLOCK) {
-            if (y != getBaseMetaTileEntity().getYCoord() - 1
-                && getBaseMetaTileEntity().getBlock(x, y + 1, z) == MINING_PIPE_BLOCK) {
+        if (!BlockMiningPipe.isMiningPipeTip(world, x, y, z)) {
+            if (y != getBaseMetaTileEntity().getYCoord() - 1 && BlockMiningPipe.isMiningPipe(world, x, y + 1, z)) {
                 // We're below the pump at the bottom of the pipes, we haven't found a tip; make the previous pipe a
                 // tip!
                 this.clearQueue(true);
-                getBaseMetaTileEntity().getWorld()
-                    .setBlock(x, y + 1, z, MINING_PIPE_TIP_BLOCK);
+                BlockMiningPipe.placeMiningPipeTip(world, x, y + 1, z);
                 if (debugBlockPump) {
                     GT_FML_LOGGER.debug("PUMP: Did not find a tip at bottom, setting last pipe as tip");
                 }

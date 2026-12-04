@@ -55,7 +55,6 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTLog;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -82,12 +81,11 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
 
     private static final Item itemObsidian = Item.getItemFromBlock(Blocks.obsidian);
     private static final Fluid fluidWater = FluidRegistry.WATER;
-    private static final Fluid fluidDistilledWater = GTModHandler.getDistilledWater(1)
-        .getFluid();
+    private static final Fluid fluidDistilledWater = MaterialLibAPI
+        .getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid);
     private static final Fluid fluidSteam = MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1)
         .getFluid();
-    private static final Fluid fluidSHSteam = GTModHandler.getSuperHeatedSteam(1)
-        .getFluid();
+    private static final Fluid fluidSHSteam = MaterialLibAPI.getFluid(Materials.SuperheatedSteam, FluidShapes.fluidGas);
 
     public MTEThermalBoiler(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -237,8 +235,8 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
 
     private boolean useWater(int steamAmount) {
         int waterAmount = Math.floorDiv(steamAmount + GTValues.STEAM_PER_WATER - 1, GTValues.STEAM_PER_WATER);
-        if (depleteInput(GTUtility.getWater(waterAmount))
-            || depleteInput(GTModHandler.getDistilledWater(waterAmount))) {
+        if (depleteInput(GTUtility.getWater(waterAmount)) || depleteInput(
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, waterAmount))) {
             dryHeatCounter = 0;
             return true;
         } else {

@@ -12,8 +12,10 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.dispenser.BehaviorDefaultDispenseItem;
 import net.minecraft.dispenser.IBlockSource;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.boss.EntityWither;
+import net.minecraft.entity.item.EntityTNTPrimed;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -26,6 +28,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.relauncher.Side;
@@ -41,6 +44,7 @@ import gregtech.api.items.GTGenericBlock;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.WorldSpawnedEventBuilder;
+import gregtech.common.entity.EntityIndustrialExplosivesPrimed;
 import gregtech.common.entity.EntityPowderBarrelPrimed;
 
 public class BlockReinforced extends GTGenericBlock {
@@ -138,6 +142,7 @@ public class BlockReinforced extends GTGenericBlock {
                     .setResistance(120.0F),
                 1,
                 13));
+        ItemList.Block_IndustrialExplosives.set(new ItemStack(this, 1, 14));
         GTModHandler.addShapelessCraftingRecipe(
             new ItemStack(Items.coal, 1, 1),
             GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS | GTModHandler.RecipeBits.BUFFERED,
@@ -152,24 +157,20 @@ public class BlockReinforced extends GTGenericBlock {
 
                 @Override
                 protected ItemStack dispenseStack(IBlockSource dispenser, ItemStack dispensedItem) {
-                    if (dispensedItem.getItemDamage() != 5) return super.dispenseStack(dispenser, dispensedItem);
+                    final int meta = dispensedItem.getItemDamage();
+                    if (!isExplosive(meta)) return super.dispenseStack(dispenser, dispensedItem);
                     EnumFacing enumfacing = BlockDispenser.func_149937_b(dispenser.getBlockMetadata());
                     World world = dispenser.getWorld();
                     int x = dispenser.getXInt() + enumfacing.getFrontOffsetX();
                     int y = dispenser.getYInt() + enumfacing.getFrontOffsetY();
                     int z = dispenser.getZInt() + enumfacing.getFrontOffsetZ();
 
-                    EntityPowderBarrelPrimed primedBarrel = new EntityPowderBarrelPrimed(
-                        world,
-                        x + 0.5F,
-                        y + 0.5F,
-                        z + 0.5F,
-                        null);
-                    world.spawnEntityInWorld(primedBarrel);
+                    EntityTNTPrimed primedExplosive = createPrimedExplosive(world, x, y, z, meta, null);
+                    world.spawnEntityInWorld(primedExplosive);
                     new WorldSpawnedEventBuilder.SoundAtEntityEventBuilder().setPitch(1f)
                         .setVolume(1f)
                         .setIdentifier(SoundResource.GAME_TNT_PRIMED)
-                        .setEntity(primedBarrel)
+                        .setEntity(primedExplosive)
                         .setWorld(world)
                         .run();
 
@@ -180,12 +181,20 @@ public class BlockReinforced extends GTGenericBlock {
 
         EntityRegistry
             .registerModEntity(EntityPowderBarrelPrimed.class, "PowderBarrelPrimed", 0, GTMod.GT, 64, 10, true);
+        EntityRegistry.registerModEntity(
+            EntityIndustrialExplosivesPrimed.class,
+            "IndustrialExplosivesPrimed",
+            2,
+            GTMod.GT,
+            64,
+            10,
+            true);
     }
 
     @Override
     public String getHarvestTool(int meta) {
         return switch (meta) {
-            case 4, 5, 6, 7 -> "axe";
+            case 4, 5, 6, 7, 14 -> "axe";
             case 2, 3, 10 -> "wrench";
             default -> "pickaxe";
         };
@@ -194,7 +203,7 @@ public class BlockReinforced extends GTGenericBlock {
     @Override
     public int getHarvestLevel(int meta) {
         return switch (meta) {
-            case 4, 5, 6, 7, 13 -> 1;
+            case 4, 5, 6, 7, 13, 14 -> 1;
             case 2, 3, 10 -> 2;
             case 1, 9 -> 5;
             case 11, 12 -> 7;
@@ -217,6 +226,8 @@ public class BlockReinforced extends GTGenericBlock {
             case 11 -> Textures.BlockIcons.BLOCK_NEUTRONIUMPREIN.getIcon();
             case 12 -> Textures.BlockIcons.BLOCK_DEEP_DARK_RAW.getIcon();
             case 13 -> Textures.BlockIcons.BLOCK_REINFORCED_CONCRETE.getIcon();
+            case 14 -> side <= ForgeDirection.UP.ordinal() ? Blocks.tnt.getIcon(side, 0)
+                : Textures.BlockIcons.BLOCK_INDUSTRIAL_EXPLOSIVES_SIDE.getIcon();
             default -> Textures.BlockIcons.MACHINE_CASING_SOLID_STEEL.getIcon();
         };
     }
@@ -240,6 +251,7 @@ public class BlockReinforced extends GTGenericBlock {
             case 11 -> 750.0F;
             case 12 -> 1500.0F;
             case 13 -> 40.0F;
+            case 14 -> 0.0F;
             default -> Blocks.iron_block.getBlockHardness(world, x, y, z);
         };
     }
@@ -264,6 +276,7 @@ public class BlockReinforced extends GTGenericBlock {
             case 11 -> 2500.0F;
             case 12 -> 5000.0F;
             case 13 -> 120.0F;
+            case 14 -> 0.0F;
             default -> super.getExplosionResistance(entity, world, x, y, z, explosionX, explosionY, explosionZ);
         };
     }
@@ -315,18 +328,14 @@ public class BlockReinforced extends GTGenericBlock {
     @SuppressWarnings("deprecation")
     @Override
     public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z) {
-        if (!world.isRemote && world.getBlockMetadata(x, y, z) == 5) {
-            EntityPowderBarrelPrimed primedBarrel = new EntityPowderBarrelPrimed(
-                world,
-                x + 0.5F,
-                y + 0.5F,
-                z + 0.5F,
-                player);
-            world.spawnEntityInWorld(primedBarrel);
+        final int meta = world.getBlockMetadata(x, y, z);
+        if (!world.isRemote && isExplosive(meta)) {
+            EntityTNTPrimed primedExplosive = createPrimedExplosive(world, x, y, z, meta, player);
+            world.spawnEntityInWorld(primedExplosive);
             new WorldSpawnedEventBuilder.SoundAtEntityEventBuilder().setPitch(1f)
                 .setVolume(1f)
                 .setIdentifier(SoundResource.GAME_TNT_PRIMED)
-                .setEntity(primedBarrel)
+                .setEntity(primedExplosive)
                 .setWorld(world)
                 .run();
             world.setBlockToAir(x, y, z);
@@ -341,7 +350,7 @@ public class BlockReinforced extends GTGenericBlock {
         if (GregTechAPI.isMachineBlock(this, world.getBlockMetadata(x, y, z))) {
             GregTechAPI.causeMachineUpdate(world, x, y, z);
         }
-        if (world.isBlockIndirectlyGettingPowered(x, y, z) && world.getBlockMetadata(x, y, z) == 5) {
+        if (world.isBlockIndirectlyGettingPowered(x, y, z) && isExplosive(world.getBlockMetadata(x, y, z))) {
             removedByPlayer(world, null, x, y, z);
         }
     }
@@ -355,22 +364,24 @@ public class BlockReinforced extends GTGenericBlock {
 
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
-        if (world.isBlockIndirectlyGettingPowered(x, y, z) && world.getBlockMetadata(x, y, z) == 5) {
+        if (world.isBlockIndirectlyGettingPowered(x, y, z) && isExplosive(world.getBlockMetadata(x, y, z))) {
             removedByPlayer(world, null, x, y, z);
         }
     }
 
     @Override
     public void onBlockExploded(World world, int x, int y, int z, Explosion explosion) {
-        if (!world.isRemote && world.getBlockMetadata(x, y, z) == 5) {
-            EntityPowderBarrelPrimed primedBarrel = new EntityPowderBarrelPrimed(
+        final int meta = world.getBlockMetadata(x, y, z);
+        if (!world.isRemote && isExplosive(meta)) {
+            EntityTNTPrimed primedExplosive = createPrimedExplosive(
                 world,
-                x + 0.5F,
-                y + 0.5F,
-                z + 0.5F,
+                x,
+                y,
+                z,
+                meta,
                 explosion.getExplosivePlacedBy());
-            primedBarrel.fuse = (world.rand.nextInt(primedBarrel.fuse / 4) + primedBarrel.fuse / 8);
-            world.spawnEntityInWorld(primedBarrel);
+            primedExplosive.fuse = (world.rand.nextInt(primedExplosive.fuse / 4) + primedExplosive.fuse / 8);
+            world.spawnEntityInWorld(primedExplosive);
         }
         super.onBlockExploded(world, x, y, z, explosion);
     }
@@ -379,11 +390,21 @@ public class BlockReinforced extends GTGenericBlock {
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int ordinalSide,
         float xOffset, float yOffset, float zOffset) {
         if ((player.getCurrentEquippedItem() != null) && (player.getCurrentEquippedItem()
-            .getItem() instanceof ItemFlintAndSteel) && world.getBlockMetadata(x, y, z) == 5) {
+            .getItem() instanceof ItemFlintAndSteel) && isExplosive(world.getBlockMetadata(x, y, z))) {
             removedByPlayer(world, player, x, y, z);
             return true;
         }
         return super.onBlockActivated(world, x, y, z, player, ordinalSide, xOffset, yOffset, zOffset);
+    }
+
+    private static boolean isExplosive(int meta) {
+        return meta == 5 || meta == 14;
+    }
+
+    private static EntityTNTPrimed createPrimedExplosive(World world, int x, int y, int z, int meta,
+        EntityLivingBase igniter) {
+        if (meta == 14) return new EntityIndustrialExplosivesPrimed(world, x + 0.5F, y + 0.5F, z + 0.5F, igniter);
+        return new EntityPowderBarrelPrimed(world, x + 0.5F, y + 0.5F, z + 0.5F, igniter);
     }
 
     @Override

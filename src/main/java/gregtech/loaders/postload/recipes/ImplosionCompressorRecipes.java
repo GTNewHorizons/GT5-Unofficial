@@ -2,7 +2,6 @@ package gregtech.loaders.postload.recipes;
 
 import static gregtech.api.enums.Mods.GalacticraftCore;
 import static gregtech.api.enums.Mods.GalacticraftMars;
-import static gregtech.api.enums.Mods.IndustrialCraft2;
 import static gregtech.api.recipe.RecipeMaps.implosionRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
@@ -32,9 +31,9 @@ public class ImplosionCompressorRecipes implements Runnable {
             .addTo(implosionRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.Ingot_IridiumAlloy.get(1L))
+            .itemInputs(ItemList.IridiumAlloyIngot.get(1L))
             .itemOutputs(
-                getModItem(IndustrialCraft2.ID, "itemPartIridium", 1L, 0),
+                ItemList.IridiumAlloyPlate.get(1L),
                 MaterialLibAPI.getStack(Materials.AshDark, Shapes.dustTiny, 4))
             .metadata(GTRecipeConstants.ADDITIVE_AMOUNT, 8)
             .duration(1 * SECONDS)

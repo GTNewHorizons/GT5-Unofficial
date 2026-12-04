@@ -1,7 +1,5 @@
 package kekztech.common.recipeLoaders;
 
-import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
-
 import net.minecraft.item.ItemStack;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
@@ -45,7 +43,7 @@ public class Crafting implements Runnable {
         GTModHandler.addCraftingRecipe(TileEntities.sofc2.getStackForm(1), mk2_recipe);
 
         // LSC Controller
-        final Object[] lsc_recipe = { "LPL", "CBC", "LPL", 'L', ItemList.IC2_LapotronCrystal.getWildcard(1L), 'P',
+        final Object[] lsc_recipe = { "LPL", "CBC", "LPL", 'L', ItemList.LapotronCrystal.get(1), 'P',
             ItemList.Circuit_Chip_PIC.get(1L), 'C', Circuits.LuV.getIngredient(), 'B',
             new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 0), };
         GTModHandler.addCraftingRecipe(TileEntities.lsc.getStackForm(1), lsc_recipe);
@@ -64,8 +62,7 @@ public class Crafting implements Runnable {
 
         // EV Capacitor
         final Object[] lcEV_recipe = { "SLS", "LCL", "SLS", 'S', OrePrefixes.screw.ingredient(Materials.Lapis), 'L',
-            OrePrefixes.plate.ingredient(Materials.Lapis), 'C',
-            GTModHandler.getIC2Item("lapotronCrystal", 1L, WILDCARD) };
+            OrePrefixes.plate.ingredient(Materials.Lapis), 'C', ItemList.LapotronCrystal.get(1) };
         GTModHandler.addCraftingRecipe(new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 7), lcEV_recipe);
 
         // IV Capacitor

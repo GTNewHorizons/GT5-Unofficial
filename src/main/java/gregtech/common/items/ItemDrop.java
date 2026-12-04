@@ -120,14 +120,14 @@ public class ItemDrop extends Item {
         RecipeManagers.squeezerManager.addRecipe(
             40,
             new ItemStack[] { tDrop },
-            GTModHandler.getIC2Coolant(100),
+            MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 100),
             GTModHandler.getModItem(MagicBees.ID, "propolis", 1L, 0),
             30);
         tDrop = getStackForType(DropType.HOT_COOLANT);
         RecipeManagers.squeezerManager.addRecipe(
             40,
             new ItemStack[] { tDrop },
-            new FluidStack(FluidRegistry.getFluid("ic2hotcoolant"), 100),
+            MaterialLibAPI.getFluidStack(Materials.HotCoolant, FluidShapes.fluidLiquid, 100),
             GTModHandler.getModItem(MagicBees.ID, "propolis", 1L, 2),
             30);
         tDrop = getStackForType(DropType.SNOW_QUEEN);
@@ -141,7 +141,7 @@ public class ItemDrop extends Item {
         RecipeManagers.squeezerManager.addRecipe(
             400,
             new ItemStack[] { tDrop },
-            GTModHandler.getIC2Coolant(100),
+            MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 100),
             GTModHandler.getModItem(MagicBees.ID, "propolis", 1L, 3),
             30);
         tDrop = getStackForType(DropType.HYDRA);

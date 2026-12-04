@@ -13,7 +13,6 @@ import com.ruling_0.materiallib.api.MaterialLibAPI;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 
 /**
@@ -95,7 +94,9 @@ public class SpacePumpingRecipes {
         RECIPES.put(Pair.of(8, 1), MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_568_000));
         RECIPES.put(Pair.of(8, 2), MaterialLibAPI.getFluidStack(Materials.LiquidAir, FluidShapes.fluidLiquid, 875_000));
         RECIPES.put(Pair.of(8, 3), MaterialLibAPI.getFluidStack(Materials.Copper, FluidShapes.fluidMolten, 672_000));
-        RECIPES.put(Pair.of(8, 5), GTModHandler.getDistilledWater(17_920_000));
+        RECIPES.put(
+            Pair.of(8, 5),
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 17_920_000));
         RECIPES.put(Pair.of(8, 6), MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGas, 64_000));
         RECIPES.put(Pair.of(8, 7), MaterialLibAPI.getFluidStack(Materials.Tin, FluidShapes.fluidMolten, 672_000));
 

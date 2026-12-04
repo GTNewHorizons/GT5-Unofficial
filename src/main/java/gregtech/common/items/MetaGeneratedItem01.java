@@ -96,6 +96,7 @@ import static gregtech.common.items.IDMetaItem01.Black_Hole_Stabilizer;
 import static gregtech.common.items.IDMetaItem01.Book_Written_01;
 import static gregtech.common.items.IDMetaItem01.Book_Written_02;
 import static gregtech.common.items.IDMetaItem01.Book_Written_03;
+import static gregtech.common.items.IDMetaItem01.Cell_Universal_Fluid;
 import static gregtech.common.items.IDMetaItem01.Circuit_Advanced;
 import static gregtech.common.items.IDMetaItem01.Circuit_Basic;
 import static gregtech.common.items.IDMetaItem01.Circuit_Board_Advanced;
@@ -233,9 +234,11 @@ import static gregtech.common.items.IDMetaItem01.Empty_Board_Basic;
 import static gregtech.common.items.IDMetaItem01.Empty_Board_Elite;
 import static gregtech.common.items.IDMetaItem01.EnergisedTesseract;
 import static gregtech.common.items.IDMetaItem01.Energy_Cluster;
+import static gregtech.common.items.IDMetaItem01.Energy_Crystal;
 import static gregtech.common.items.IDMetaItem01.Energy_Lapotronic_Orb;
 import static gregtech.common.items.IDMetaItem01.Energy_Lapotronic_orb_2;
 import static gregtech.common.items.IDMetaItem01.Energy_Module;
+import static gregtech.common.items.IDMetaItem01.Engraved_Energy_Chip;
 import static gregtech.common.items.IDMetaItem01.Field_Generator_EV;
 import static gregtech.common.items.IDMetaItem01.Field_Generator_HV;
 import static gregtech.common.items.IDMetaItem01.Field_Generator_IV;
@@ -273,9 +276,9 @@ import static gregtech.common.items.IDMetaItem01.Gravistar;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy1;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy2;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy3;
-import static gregtech.common.items.IDMetaItem01.Ingot_Iridium_Alloy;
 import static gregtech.common.items.IDMetaItem01.ItemFilter_Export;
 import static gregtech.common.items.IDMetaItem01.ItemFilter_Import;
+import static gregtech.common.items.IDMetaItem01.Lapotron_Crystal;
 import static gregtech.common.items.IDMetaItem01.Large_Fluid_Cell_Aluminium;
 import static gregtech.common.items.IDMetaItem01.Large_Fluid_Cell_Chrome;
 import static gregtech.common.items.IDMetaItem01.Large_Fluid_Cell_Iridium;
@@ -1034,6 +1037,8 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                     new MaterialStack(Materials.Draconium, OrePrefixes.ring.getMaterialAmount() * 4L)),
                 new TCAspects.TC_AspectStack(TCAspects.VACUOS, 12L),
                 new TCAspects.TC_AspectStack(TCAspects.AQUA, 10L)));
+        ItemList.Cell_Universal_Fluid
+            .set(addItemWithLocalizationKeys(Cell_Universal_Fluid.ID, "gt.item.universal_fluid_cell.name", ""));
 
         for (byte i = 0; i < 16; i = (byte) (i + 1)) {
             ItemList.SPRAY_CAN_DYES[i].set(
@@ -1189,14 +1194,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 Ingot_Heavy3.ID,
                 "gt.item.ingot.heavy_duty.t3.name",
                 "gt.item.ingot.heavy_duty.t3.tooltip"));
-
-        ItemList.Ingot_IridiumAlloy.set(
-            addItemWithLocalizationKeys(
-                Ingot_Iridium_Alloy.ID,
-                "gt.item.ingot.iridium_alloy.name",
-                "gt.item.ingot.iridium_alloy.tooltip",
-                new TCAspects.TC_AspectStack(TCAspects.TUTAMEN, 4L),
-                new TCAspects.TC_AspectStack(TCAspects.METALLUM, 4L)));
 
         ItemList.Paper_Printed_Pages.set(
             addItemWithLocalizationKeys(
@@ -1423,7 +1420,8 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.METALLUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.POTENTIA, 1L),
-                "batteryLV"));
+                "batteryLV",
+                TieredItems.LV.getBatteryIngredient()));
 
         // MV Batteries
         ItemList.Battery_SU_MV_SulfuricAcid.set(
@@ -1472,6 +1470,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.battery.re.mv.sodium.name",
                 "gt.item.battery.re.tooltip",
                 "batteryMV",
+                TieredItems.MV.getBatteryIngredient(),
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.METALLUM, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.POTENTIA, 2L)));
@@ -1526,6 +1525,19 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.METALLUM, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.POTENTIA, 4L)));
+
+        ItemList.EnergyCrystal.set(
+            addItemWithLocalizationKeys(
+                Energy_Crystal.ID,
+                "gt.item.energy_crystal.name",
+                "gt.item.battery.re.tooltip",
+                TieredItems.HV.getBatteryIngredient()));
+        ItemList.LapotronCrystal.set(
+            addItemWithLocalizationKeys(
+                Lapotron_Crystal.ID,
+                "gt.item.lapotron_crystal.name",
+                "gt.item.battery.re.tooltip",
+                TieredItems.EV.getBatteryIngredient()));
 
         // IV Battery
         ItemList.Energy_LapotronicOrb.set(
@@ -2916,7 +2928,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 Circuit_Basic.ID,
                 "gt.item.circuit.basic.name",
                 "gt.item.circuit.basic.tooltip",
-                Circuits.LV.getIngredient(),
                 SubTag.NO_UNIFICATION));
         ItemList.Circuit_Good.set(
             addItemWithLocalizationKeys(
@@ -2930,7 +2941,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 Circuit_Advanced.ID,
                 "gt.item.circuit.advanced.name",
                 "gt.item.circuit.advanced.tooltip",
-                Circuits.HV.getIngredient(),
                 SubTag.NO_UNIFICATION));
         ItemList.Circuit_Data.set(
             addItemWithLocalizationKeys(
@@ -3012,6 +3022,8 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 Circuit_Parts_Crystal_Chip_Master.ID,
                 "gt.item.circuit_part.crystal_chip_master.name",
                 "gt.item.circuit_part.crystal_chip_master.tooltip"));
+        ItemList.EngravedEnergyChip
+            .set(addItemWithLocalizationKeys(Engraved_Energy_Chip.ID, "gt.item.engraved_energy_chip.name", ""));
         ItemList.Circuit_Parts_Crystal_Chip_Wetware.set(
             addItemWithLocalizationKeys(
                 Circuit_Parts_Crystal_Chip_Wetware.ID,
@@ -3777,6 +3789,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
         setFluidContainerStats(32000 + Large_Fluid_Cell_Iridium.ID, 8_192_000L, 2L);
         setFluidContainerStats(32000 + Large_Fluid_Cell_Osmium.ID, 32_768_000L, 1L);
         setFluidContainerStats(32000 + Large_Fluid_Cell_Neutronium.ID, 131_072_000L, 1L);
+        setFluidContainerStats(32000 + Cell_Universal_Fluid.ID, 1_000L, 64L);
         setFluidContainerStats(32000 + Electromagnet_Iron.ID, 0L, 1L);
         setFluidContainerStats(32000 + Electromagnet_Steel.ID, 0L, 1L);
         setFluidContainerStats(32000 + Electromagnet_Neodymium.ID, 0L, 1L);
@@ -4839,6 +4852,8 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
         setElectricStats(32000 + Battery_RE_HV_Cadmium.ID, 1200000L, GTValues.V[3], 3L, -3L, true);
         setElectricStats(32000 + Battery_RE_HV_Lithium.ID, 1600000L, GTValues.V[3], 3L, -3L, true);
         setElectricStats(32000 + Battery_RE_HV_Sodium.ID, 800000L, GTValues.V[3], 3L, -3L, true);
+        setElectricStats(32000 + Energy_Crystal.ID, 1000000L, GTValues.V[3], 3L, -3L, true);
+        setElectricStats(32000 + Lapotron_Crystal.ID, 10000000L, GTValues.V[4], 4L, -3L, true);
         setElectricStats(32000 + Energy_Lapotronic_Orb.ID, 100000000L, GTValues.V[5], 5L, -3L, true);
         setElectricStats(32000 + IDMetaItem01.ZPM.ID, 2000000000000L, GTValues.V[7], 7L, -2L, true);
         setElectricStats(32000 + Energy_Lapotronic_orb_2.ID, 1000000000L, GTValues.V[6], 6L, -3L, true);

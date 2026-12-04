@@ -1,7 +1,6 @@
 package gregtech.loaders.postload.recipes;
 
 import static gregtech.api.enums.Mods.Forestry;
-import static gregtech.api.enums.Mods.IndustrialCraft2;
 import static gregtech.api.recipe.RecipeMaps.brewingRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
@@ -24,7 +23,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.objects.OreDictItemStack;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 
 public class BreweryRecipes implements Runnable {
@@ -92,19 +90,11 @@ public class BreweryRecipes implements Runnable {
 
         // water based recipe input
         {
-            Fluid[] waterArray;
-
-            /*
-             * if IC2 isn't loaded, getDistilledWater returns the base minecraft water, so no need to do the recipe
-             * loading twice.
-             */
-            if (IndustrialCraft2.isModLoaded()) {
-                waterArray = new Fluid[] { FluidRegistry.WATER, GTModHandler.getDistilledWater(1L)
-                    .getFluid() };
-
+            for (Fluid tFluid : new Fluid[] { FluidRegistry.WATER,
+                MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid) }) {
                 GTValues.RA.stdBuilder()
                     .itemInputs(new ItemStack(Blocks.red_mushroom, 1, 0))
-                    .fluidInputs(new FluidStack(GTModHandler.getDistilledWater(1), 750))
+                    .fluidInputs(new FluidStack(tFluid, 750))
                     .fluidOutputs(getFluidStack("potion.poison", 750))
                     .duration(6 * SECONDS + 8 * TICKS)
                     .eut(4)
@@ -112,16 +102,12 @@ public class BreweryRecipes implements Runnable {
 
                 GTValues.RA.stdBuilder()
                     .itemInputs(new ItemStack(Items.reeds, 1, 0))
-                    .fluidInputs(new FluidStack(GTModHandler.getDistilledWater(1), 750))
+                    .fluidInputs(new FluidStack(tFluid, 750))
                     .fluidOutputs(getFluidStack("potion.reedwater", 750))
                     .duration(6 * SECONDS + 8 * TICKS)
                     .eut(4)
                     .addTo(brewingRecipes);
 
-            } else {
-                waterArray = new Fluid[] { FluidRegistry.WATER };
-            }
-            for (Fluid tFluid : waterArray) {
                 GTValues.RA.stdBuilder()
                     .itemInputs(MaterialLibAPI.getStack(Materials.Milk, Shapes.dust, 1))
                     .fluidInputs(new FluidStack(tFluid, 750))
@@ -452,7 +438,7 @@ public class BreweryRecipes implements Runnable {
 
             GTValues.RA.stdBuilder()
                 .itemInputs(getModItem(Forestry.ID, "mulch", 16L, 0))
-                .fluidInputs(GTModHandler.getDistilledWater(750L))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 750))
                 .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidLiquid, 750))
                 .duration(6 * SECONDS + 8 * TICKS)
                 .eut(4)
@@ -479,7 +465,7 @@ public class BreweryRecipes implements Runnable {
 
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.IC2_BioChaff.get(1))
-                .fluidInputs(GTModHandler.getDistilledWater(500L))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 500))
                 .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidLiquid, 1_000))
                 .duration(10 * TICKS)
                 .eut((int) TierEU.RECIPE_LV)

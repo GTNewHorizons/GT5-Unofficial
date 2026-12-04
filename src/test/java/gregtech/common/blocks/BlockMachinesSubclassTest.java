@@ -10,7 +10,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.FluidStack;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -24,7 +23,6 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.util.GTLanguageManager;
-import gregtech.api.util.GTModHandler;
 
 /**
  * The purpose of this test is twofold:
@@ -134,13 +132,7 @@ public class BlockMachinesSubclassTest {
         templateInstance = MyMTE.createTemplateInstance();
 
         // Mocked GameRegistry for the block construction.
-        // And apparently the mocked getIC2Coolant is enough to let us instantiate real BaseMetaTileEntity classes.
-        // Huzzah!
-        try (MockedStatic<GameRegistry> gameRegistry = mockStatic(GameRegistry.class);
-            MockedStatic<GTModHandler> modHandler = mockStatic(GTModHandler.class)) {
-            modHandler.when(() -> GTModHandler.getIC2Coolant(anyLong()))
-                .thenReturn(mock(FluidStack.class));
-
+        try (MockedStatic<GameRegistry> gameRegistry = mockStatic(GameRegistry.class)) {
             MyBlockMachines block = new MyBlockMachines();
             TileEntity tileEntity = block.createNewTileEntity(mock(World.class), 0);
 

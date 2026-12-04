@@ -55,8 +55,8 @@ import gregtech.api.util.GTItemTransfer;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.common.config.MachineStats;
+import gregtech.common.entity.EntityIndustrialExplosivesPrimed;
 import gregtech.common.gui.modularui.singleblock.MTETeleporterGui;
-import ic2.core.block.EntityItnt;
 import ic2.core.block.EntityNuke;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -141,7 +141,7 @@ public class MTETeleporter extends MTEBasicTank {
             }
             return Math.min(5.0F, tCount / 666.6F);
         }
-        if (entity instanceof EntityItnt) {
+        if (entity instanceof EntityIndustrialExplosivesPrimed) {
             return 5.0F;
         }
         if (entity instanceof EntityNuke) {

@@ -1,6 +1,5 @@
 package gregtech.loaders.postload.recipes;
 
-import static gregtech.api.enums.Mods.IndustrialCraft2;
 import static gregtech.api.recipe.RecipeMaps.benderRecipes;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
@@ -232,9 +231,9 @@ public class BenderRecipes implements Runnable {
             .addTo(benderRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_Mixed_Metal_Ingot.get(1L))
+            .itemInputs(ItemList.MixedAlloyIngot.get(1L))
             .circuit(1)
-            .itemOutputs(GTModHandler.getModItem(IndustrialCraft2.ID, "itemPartAlloy", 1L, 0))
+            .itemOutputs(ItemList.MixedAlloyPlate.get(1L))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(benderRecipes);

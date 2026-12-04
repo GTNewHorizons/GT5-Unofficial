@@ -25,7 +25,7 @@ public class CoverSteamValve extends CoverPump {
         if (fluid == null || fluid.getFluid() == null) return false;
         String fluidname = fluid.getFluid()
             .getName();
-        return GTModHandler.isAnySteam(fluid) || GTModHandler.isSuperHeatedSteam(fluid)
+        return GTModHandler.isSteam(fluid) || GTModHandler.isSuperHeatedSteam(fluid)
             || fluidname.equals("supercriticalsteam")
             || fluid.getFluid() == MaterialLibAPI.getFluid(Materials.DenseSteam, FluidShapes.fluidGas)
             || fluid.getFluid() == MaterialLibAPI.getFluid(Materials.DenseSuperheatedSteam, FluidShapes.fluidGas)

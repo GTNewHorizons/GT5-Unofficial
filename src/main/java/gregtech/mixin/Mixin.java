@@ -39,7 +39,6 @@ public enum Mixin implements IMixins {
             "minecraft.accessors.EntityPlayerMPMixin",
             "minecraft.accessors.WeightedRandomFishableMixin",
             "minecraft.accessors.EntityMixin",
-            "minecraft.accessors.LanguageRegistryMixin",
             "minecraft.accessors.EntityItemMixin")
         .addClientMixins(
             "minecraft.accessors.GuiTextFieldMixin",
@@ -87,6 +86,10 @@ public enum Mixin implements IMixins {
 
     IC2_REMOVE_FISSION_FUELS(new MixinBuilder()
         .addCommonMixins("ic2.MixinIc2FissionFuelRemoval")
+        .addRequiredMod(TargetedMod.IC2)
+        .setPhase(Phase.LATE)),
+    IC2_REMOVE_CIRCUIT_OREDICT(new MixinBuilder()
+        .addCommonMixins("ic2.MixinIc2CircuitOreDictRemoval")
         .addRequiredMod(TargetedMod.IC2)
         .setPhase(Phase.LATE)),
     // Hazmat armors

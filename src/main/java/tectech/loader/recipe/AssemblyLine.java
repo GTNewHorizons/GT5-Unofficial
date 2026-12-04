@@ -20,7 +20,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.material.MaterialUtils;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.recipe.Scanning;
 import gtnhlanth.common.register.LanthItemList;
 import tectech.thing.CustomItemList;
@@ -39,7 +38,7 @@ public class AssemblyLine implements Runnable {
                 ItemList.Tool_DataOrb.get(1),
                 ItemList.Cover_Screen.get(1))
             .fluidInputs(
-                GTModHandler.getIC2Coolant(2_000),
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 2_000),
                 MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
             .itemOutputs(CustomItemList.Machine_Multi_DataBank.get(1))
             .eut(TierEU.RECIPE_LuV)
@@ -61,7 +60,7 @@ public class AssemblyLine implements Runnable {
             .fluidInputs(
                 MaterialUtils.molten(BaseRecipeLoader.getOrDefault("Trinium", Materials.Osmium), 9 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Osmium, FluidShapes.fluidMolten, 9 * INGOTS),
-                GTModHandler.getIC2Coolant(2_000),
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 2_000),
                 MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGas, 1_000))
             .itemOutputs(CustomItemList.eM_Hollow.get(2))
             .eut(200_000)
@@ -81,7 +80,7 @@ public class AssemblyLine implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Glass, FluidShapes.fluidMolten, 16 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.RubberSilicone, FluidShapes.fluidMolten, 1872),
-                GTModHandler.getIC2Coolant(2_000),
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 2_000),
                 MaterialUtils.molten(BaseRecipeLoader.getOrDefault("Trinium", Materials.Osmium), 9 * INGOTS))
             .itemOutputs(CustomItemList.eM_Coil.get(4))
             .eut(200_000)
@@ -105,7 +104,7 @@ public class AssemblyLine implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 500),
                 MaterialLibAPI.getFluidStack(Materials.Iridium, FluidShapes.fluidMolten, 9 * INGOTS),
-                GTModHandler.getIC2Coolant(1_000))
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 1_000))
             .itemOutputs(CustomItemList.holder_Hatch.get(1))
             .eut(TierEU.RECIPE_UV)
             .duration(30 * SECONDS)
@@ -126,7 +125,7 @@ public class AssemblyLine implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Iridium, FluidShapes.fluidMolten, 9 * INGOTS),
-                GTModHandler.getIC2Coolant(2_000),
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 2_000),
                 MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
             .itemOutputs(CustomItemList.Machine_Multi_Computer.get(1))
             .eut(100_000)
@@ -149,7 +148,7 @@ public class AssemblyLine implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Iridium, FluidShapes.fluidMolten, 9 * INGOTS),
-                GTModHandler.getIC2Coolant(2_000),
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 2_000),
                 MaterialLibAPI.getFluidStack(Materials.Osmium, FluidShapes.fluidMolten, 9 * INGOTS))
             .itemOutputs(CustomItemList.Machine_Multi_Research.get(1))
             .eut(TierEU.RECIPE_UV)
@@ -168,7 +167,7 @@ public class AssemblyLine implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Electrum, FluidShapes.fluidMolten, 2592),
                 MaterialLibAPI.getFluidStack(Materials.Europium, FluidShapes.fluidMolten, 1872),
-                GTModHandler.getIC2Coolant(2_000))
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 2_000))
             .itemOutputs(CustomItemList.Machine_Multi_Infuser.get(1))
             .eut(200_000)
             .duration(60 * SECONDS)

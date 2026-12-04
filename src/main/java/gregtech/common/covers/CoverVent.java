@@ -7,22 +7,23 @@ import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidHandler;
 
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+
 import gregtech.api.covers.CoverContext;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.api.interfaces.tileentity.IMachineProgress;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 
 public class CoverVent extends CoverLegacyData {
 
     private final int mEfficiency;
-    private final Fluid IC2_HOT_COOLANT = FluidRegistry.getFluid("ic2hotcoolant");
-    private final Fluid IC2_COOLANT = GTModHandler.getIC2Coolant(0)
-        .getFluid();
+    private final Fluid HOT_COOLANT = MaterialLibAPI.getFluid(Materials.HotCoolant, FluidShapes.fluidLiquid);
+    private final Fluid COOLANT = MaterialLibAPI.getFluid(Materials.Coolant, FluidShapes.fluidLiquid);
 
     public CoverVent(CoverContext context, int aEfficiency) {
         super(context);
@@ -77,7 +78,7 @@ public class CoverVent extends CoverLegacyData {
         final int offsetY = coverable.getOffsetY(coverSide, 1);
         final int offsetZ = coverable.getOffsetZ(coverSide, 1);
         final World world = coverable.getWorld();
-        if (!fluidHandler.canDrain(ForgeDirection.UNKNOWN, IC2_HOT_COOLANT)) {
+        if (!fluidHandler.canDrain(ForgeDirection.UNKNOWN, HOT_COOLANT)) {
             return 0;
         }
         final int chances; // 10000 = 100%
@@ -104,7 +105,7 @@ public class CoverVent extends CoverLegacyData {
         }
         if (chances > XSTR_INSTANCE.nextInt(10000)) {
             final FluidStack hotFluidStack = fluidHandler.drain(ForgeDirection.UNKNOWN, Integer.MAX_VALUE, true);
-            final FluidStack coldFluidStack = new FluidStack(IC2_COOLANT, hotFluidStack.amount);
+            final FluidStack coldFluidStack = new FluidStack(COOLANT, hotFluidStack.amount);
             fluidHandler.fill(ForgeDirection.UNKNOWN, coldFluidStack, true);
             return hotFluidStack.amount;
         }

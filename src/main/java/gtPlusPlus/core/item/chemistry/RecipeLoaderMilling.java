@@ -11,7 +11,6 @@ import static gregtech.api.util.GTRecipeConstants.CHEMPLANT_CASING_TIER;
 import static gregtech.api.util.GTRecipeConstants.COIL_HEAT;
 
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
@@ -447,7 +446,7 @@ public class RecipeLoaderMilling {
                 MaterialLibAPI.getStack(Materials.Ash, Shapes.dustTiny, 5),
                 MaterialLibAPI.getStack(Materials.AshDark, Shapes.dustTiny, 5),
                 MaterialLibAPI.getStack(Materials.AshDark, Shapes.dustTiny, 5))
-            .fluidInputs(FluidRegistry.getFluidStack("ic2superheatedsteam", 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 5_000))
             .fluidOutputs(new FluidStack(GTPPFluids.PineOil, 1_500))
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_MV)

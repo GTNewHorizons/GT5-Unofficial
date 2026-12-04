@@ -23,6 +23,7 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
@@ -186,7 +187,7 @@ public class MTEMiner extends MTEBasicMachine implements IDrillingLogicDelegateO
     protected boolean allowPutStackValidated(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
         ItemStack aStack) {
         return super.allowPutStackValidated(aBaseMetaTileEntity, aIndex, side, aStack) //
-            && aStack.getItem() == DrillingLogicDelegate.MINING_PIPE_STACK.getItem();
+            && ItemList.MiningPipe.isStackEqual(aStack);
     }
 
     /** Both output slots must be free to work */

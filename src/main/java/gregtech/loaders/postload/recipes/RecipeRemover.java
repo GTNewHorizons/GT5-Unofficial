@@ -29,28 +29,14 @@ public class RecipeRemover implements Runnable {
     @Override
     public void run() {
         GTModHandler.removeRecipeByOutput(GTModHandler.getIC2Item("fertilizer", 1L));
-        removeCrafting();
         removeSmelting();
         removeIC2Recipes();
         removeAdvSolarPanelRecipes();
     }
 
-    public void removeCrafting() {
-        GTModHandler.removeRecipe(new ItemStack(Items.lava_bucket), GTModHandler.getIC2Item("cell", 1L));
-        GTModHandler.removeRecipe(new ItemStack(Items.water_bucket), GTModHandler.getIC2Item("cell", 1L));
-    }
-
     public void removeIC2Recipes() {
 
         try {
-            GTUtility.removeSimpleIC2MachineRecipe(
-                GTValues.NI,
-                Recipes.metalformerExtruding.getRecipes(),
-                GTModHandler.getIC2Item("cell", 1L));
-            GTUtility.removeSimpleIC2MachineRecipe(
-                GTModHandler.getIC2Item("energiumDust", 1L),
-                Recipes.compressor.getRecipes(),
-                GTValues.NI);
             GTUtility.removeSimpleIC2MachineRecipe(
                 new ItemStack(Items.gunpowder),
                 Recipes.extractor.getRecipes(),

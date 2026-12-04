@@ -607,7 +607,7 @@ public class AssemblyLineRecipes implements Runnable {
                     ItemList.Electric_Pump_LuV.get(1))
                 .itemOutputs(ItemList.Hatch_Energy_LuV.get(1))
                 .fluidInputs(
-                    GTModHandler.getIC2Coolant(2_000),
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 2_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 5 * INGOTS))
                 .duration(20 * SECONDS)
                 .eut((int) TierEU.RECIPE_LuV)
@@ -630,7 +630,7 @@ public class AssemblyLineRecipes implements Runnable {
                     ItemList.Electric_Pump_ZPM.get(1))
                 .itemOutputs(ItemList.Hatch_Energy_ZPM.get(1))
                 .fluidInputs(
-                    GTModHandler.getIC2Coolant(4_000),
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 4_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS))
                 .duration(30 * SECONDS)
                 .eut((int) TierEU.RECIPE_ZPM)
@@ -657,7 +657,7 @@ public class AssemblyLineRecipes implements Runnable {
                     ItemList.Electric_Pump_UV.get(1))
                 .itemOutputs(ItemList.Hatch_Energy_UV.get(1))
                 .fluidInputs(
-                    GTModHandler.getIC2Coolant(8_000),
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 8_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 20 * INGOTS))
                 .duration(40 * SECONDS)
                 .eut((int) TierEU.RECIPE_UV)
@@ -683,7 +683,7 @@ public class AssemblyLineRecipes implements Runnable {
                     ItemList.Electric_Pump_LuV.get(1))
                 .itemOutputs(ItemList.Hatch_Dynamo_LuV.get(1))
                 .fluidInputs(
-                    GTModHandler.getIC2Coolant(2_000),
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 2_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 5 * INGOTS))
                 .duration(20 * SECONDS)
                 .eut((int) TierEU.RECIPE_LuV)
@@ -706,7 +706,7 @@ public class AssemblyLineRecipes implements Runnable {
                     ItemList.Electric_Pump_ZPM.get(1))
                 .itemOutputs(ItemList.Hatch_Dynamo_ZPM.get(1))
                 .fluidInputs(
-                    GTModHandler.getIC2Coolant(4_000),
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 4_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS))
                 .duration(30 * SECONDS)
                 .eut((int) TierEU.RECIPE_ZPM)
@@ -733,7 +733,7 @@ public class AssemblyLineRecipes implements Runnable {
                     ItemList.Electric_Pump_UV.get(1))
                 .itemOutputs(ItemList.Hatch_Dynamo_UV.get(1))
                 .fluidInputs(
-                    GTModHandler.getIC2Coolant(8_000),
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 8_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 20 * INGOTS))
                 .duration(40 * SECONDS)
                 .eut((int) TierEU.RECIPE_UV)
@@ -982,7 +982,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .itemOutputs(ItemList.Energy_Module.get(1))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 20 * INGOTS),
-                    GTModHandler.getIC2Coolant(16_000))
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 16_000))
                 .duration(1 * MINUTES + 40 * SECONDS)
                 .eut((int) TierEU.RECIPE_ZPM)
                 .addTo(AssemblyLine);
@@ -1006,7 +1006,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .itemOutputs(ItemList.Energy_Cluster.get(1))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 20 * INGOTS),
-                    GTModHandler.getIC2Coolant(16_000))
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 16_000))
                 .duration(1 * MINUTES + 40 * SECONDS)
                 .eut(200000)
                 .addTo(AssemblyLine);

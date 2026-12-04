@@ -293,6 +293,7 @@ public enum CustomItemList implements IItemContainer {
     tM_TeslaPrimary_4,
     tM_TeslaPrimary_5,
     tM_TeslaPrimary_6,
+    TeslaCoil,
 
     Machine_Multi_Microwave,
     Machine_Multi_TeslaCoil,

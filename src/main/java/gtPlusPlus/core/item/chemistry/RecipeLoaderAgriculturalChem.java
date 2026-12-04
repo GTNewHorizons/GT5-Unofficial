@@ -21,7 +21,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.objects.OreDictItemStack;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gtPlusPlus.core.fluids.GTPPFluids;
 import gtPlusPlus.plugin.agrichem.BioRecipes;
@@ -129,7 +128,7 @@ public class RecipeLoaderAgriculturalChem {
                 GTValues.RA.stdBuilder()
                     .itemInputs(GTUtility.copyAmount(10, a))
                     .circuit(2)
-                    .fluidInputs(GTModHandler.getDistilledWater(1_000))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
                     .fluidOutputs(new FluidStack(GTPPFluids.FermentationBase, 1_000))
                     .duration(30 * SECONDS)
                     .eut(2)
@@ -143,7 +142,7 @@ public class RecipeLoaderAgriculturalChem {
                 GTValues.RA.stdBuilder()
                     .itemInputs(GTUtility.copyAmount(20, a))
                     .circuit(3)
-                    .fluidInputs(GTModHandler.getDistilledWater(1_000))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
                     .fluidOutputs(new FluidStack(GTPPFluids.FermentationBase, 1_000))
                     .duration(30 * SECONDS)
                     .eut(2)
@@ -156,7 +155,7 @@ public class RecipeLoaderAgriculturalChem {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.reeds, 32))
             .circuit(4)
-            .fluidInputs(GTModHandler.getDistilledWater(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .fluidOutputs(new FluidStack(GTPPFluids.FermentationBase, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -166,7 +165,7 @@ public class RecipeLoaderAgriculturalChem {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.reeds, 32), GregtechItemList.CalciumCarbonateDust.get(2))
             .circuit(5)
-            .fluidInputs(GTModHandler.getHotWater(2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 2_000))
             .fluidOutputs(new FluidStack(GTPPFluids.FermentationBase, 2_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -180,7 +179,7 @@ public class RecipeLoaderAgriculturalChem {
             GTValues.RA.stdBuilder()
                 .itemInputs(new OreDictItemStack("cropSugarbeet", 4))
                 .circuit(4)
-                .fluidInputs(GTModHandler.getDistilledWater(1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
                 .fluidOutputs(new FluidStack(GTPPFluids.FermentationBase, 1_000))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
@@ -190,7 +189,7 @@ public class RecipeLoaderAgriculturalChem {
             GTValues.RA.stdBuilder()
                 .itemInputs(new OreDictItemStack("cropSugarbeet", 4), GregtechItemList.CalciumCarbonateDust.get(2))
                 .circuit(5)
-                .fluidInputs(GTModHandler.getHotWater(2_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 2_000))
                 .fluidOutputs(new FluidStack(GTPPFluids.FermentationBase, 2_000))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_LV)

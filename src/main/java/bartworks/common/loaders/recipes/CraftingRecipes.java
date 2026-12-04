@@ -96,7 +96,7 @@ public class CraftingRecipes implements Runnable {
             new Object[] { "DS ", "DP ", "DCB", 'D', MaterialLibAPI.getStack(Materials.Diamond, Shapes.dust, 1), 'S',
                 MaterialLibAPI.getStack(Materials.Titanium, Shapes.stick, 1), 'P',
                 MaterialLibAPI.getStack(Materials.Titanium, Shapes.plate, 1), 'C', "circuitBasic", 'B',
-                ItemList.IC2_ReBattery.get(1L) });
+                TieredItems.LV.getBattery(1) });
 
         GTModHandler.addCraftingRecipe(
             new ItemStack(ItemRegistry.ROCKCUTTER_HV),
@@ -111,7 +111,7 @@ public class CraftingRecipes implements Runnable {
             RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "BO ", "OP ", "  P", 'O',
                 MaterialLibAPI.getStack(Materials.SuperconductorUHV, TEBlockShapes.wireGt16, 1), 'B',
-                ItemList.Energy_LapotronicOrb.get(1L), 'P', "plateAlloyIridium", });
+                ItemList.Energy_LapotronicOrb.get(1L), 'P', "plateIridiumAlloy", });
 
         GTModHandler.addCraftingRecipe(
             new ItemStack(ItemRegistry.PUMPPARTS, 1, 0), // tube

@@ -206,6 +206,14 @@ public class CraftingRecipeLoader implements Runnable {
             new ItemStack(Blocks.double_stone_slab, 1, 0),
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { new ItemStack(Blocks.double_stone_slab, 1, 8) });
+        GTModHandler.addShapelessCraftingRecipe(
+            ItemList.Cell_Universal_Fluid.get(1),
+            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { ItemList.Cell_Empty.get(1) });
+        GTModHandler.addShapelessCraftingRecipe(
+            ItemList.Cell_Empty.get(1),
+            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { ItemList.Cell_Universal_Fluid.get(1) });
         GTModHandler.addCraftingRecipe(
             new ItemStack(Blocks.double_stone_slab, 1, 0),
             bits_no_remove_buffered,
@@ -774,298 +782,6 @@ public class CraftingRecipeLoader implements Runnable {
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "SSS", "SAS", "SSS", 'A', "dustApatite", 'S', "dustAsh" });
 
-        GT_FML_LOGGER.debug("GTMod: Adding Mixed Metal Ingot Recipes.");
-        GTModHandler.removeRecipeByOutputDelayed(ItemList.IC2_Mixed_Metal_Ingot.get(1L));
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateAnyIron", 'Y', "plateBronze", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateAnyIron", 'Y', "plateBronze", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateAnyIron", 'Y', "plateBronze", 'Z', "plateAluminium" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateAnyIron", 'Y', "plateBrass", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateAnyIron", 'Y', "plateBrass", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateAnyIron", 'Y', "plateBrass", 'Z', "plateAluminium" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNickel", 'Y', "plateBronze", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNickel", 'Y', "plateBronze", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNickel", 'Y', "plateBronze", 'Z', "plateAluminium" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNickel", 'Y', "plateBrass", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNickel", 'Y', "plateBrass", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNickel", 'Y', "plateBrass", 'Z', "plateAluminium" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(2L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateInvar", 'Y', "plateBronze", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(2L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateInvar", 'Y', "plateBronze", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateInvar", 'Y', "plateBronze", 'Z', "plateAluminium" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(2L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateInvar", 'Y', "plateBrass", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(2L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateInvar", 'Y', "plateBrass", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateInvar", 'Y', "plateBrass", 'Z', "plateAluminium" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(2L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateSteel", 'Y', "plateBronze", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(2L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateSteel", 'Y', "plateBronze", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateSteel", 'Y', "plateBronze", 'Z', "plateAluminium" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(2L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateSteel", 'Y', "plateBrass", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(2L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateSteel", 'Y', "plateBrass", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateSteel", 'Y', "plateBrass", 'Z', "plateAluminium" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateStainlessSteel", 'Y', "plateBronze", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateStainlessSteel", 'Y', "plateBronze", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(4L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateStainlessSteel", 'Y', "plateBronze", 'Z', "plateAluminium" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateStainlessSteel", 'Y', "plateBrass", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateStainlessSteel", 'Y', "plateBrass", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(4L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateStainlessSteel", 'Y', "plateBrass", 'Z', "plateAluminium" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTitanium", 'Y', "plateBronze", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTitanium", 'Y', "plateBronze", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(4L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTitanium", 'Y', "plateBronze", 'Z', "plateAluminium" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTitanium", 'Y', "plateBrass", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTitanium", 'Y', "plateBrass", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(4L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTitanium", 'Y', "plateBrass", 'Z', "plateAluminium" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungsten", 'Y', "plateBronze", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungsten", 'Y', "plateBronze", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(4L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungsten", 'Y', "plateBronze", 'Z', "plateAluminium" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungsten", 'Y', "plateBrass", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(3L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungsten", 'Y', "plateBrass", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(4L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungsten", 'Y', "plateBrass", 'Z', "plateAluminium" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(5L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateBronze", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(5L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateBronze", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(6L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateBronze", 'Z', "plateAluminium" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(5L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateBrass", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(5L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateBrass", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(6L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateBrass", 'Z', "plateAluminium" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(8L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateChrome", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(8L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateChrome", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(8L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateChrome", 'Z', "plateAluminium" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(10L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateStainlessSteel", 'Z', "plateTin" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(10L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateStainlessSteel", 'Z', "plateZinc" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(10L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateTungstenSteel", 'Y', "plateStainlessSteel", 'Z',
-                "plateAluminium" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(12L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateIridium", 'Y', "plateChrome", 'Z', "plateAnnealedCopper" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(12L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateIridium", 'Y', "plateChrome", 'Z', "plateRoseGold" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(12L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateIridium", 'Y', "plateChrome", 'Z', "plateAstralSilver" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(14L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateIridium", 'Y', "plateStainlessSteel", 'Z',
-                "plateAnnealedCopper" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(14L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateIridium", 'Y', "plateStainlessSteel", 'Z', "plateRoseGold" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(14L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateIridium", 'Y', "plateStainlessSteel", 'Z', "plateAstralSilver" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(16L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateHSSG", 'Y', "plateStainlessSteel", 'Z', "plateAnnealedCopper" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(16L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateHSSG", 'Y', "plateStainlessSteel", 'Z', "plateRoseGold" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(16L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateHSSG", 'Y', "plateStainlessSteel", 'Z', "plateAstralSilver" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(18L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateHSSE", 'Y', "plateChrome", 'Z', "plateAnnealedCopper" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(18L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateHSSE", 'Y', "plateChrome", 'Z', "plateRoseGold" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(18L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateHSSE", 'Y', "plateChrome", 'Z', "plateAstralSilver" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(20L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateHSSS", 'Y', "plateTungstenSteel", 'Z', "plateAnnealedCopper" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(20L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateHSSS", 'Y', "plateTungstenSteel", 'Z', "plateRoseGold" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(20L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateHSSS", 'Y', "plateTungstenSteel", 'Z', "plateAstralSilver" });
-
         GTModHandler.addCraftingRecipe(
             ItemList.Long_Distance_Pipeline_Fluid.get(1L),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.NOT_REMOVABLE
@@ -1092,78 +808,6 @@ public class CraftingRecipeLoader implements Runnable {
                 | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "PPP", "IwI", "PPP", 'P', MaterialLibAPI.getStack(Materials.Steel, Shapes.plate, 1), 'I',
                 MaterialLibAPI.getStack(Materials.Tin, TEBlockShapes.itemPipeLarge, 1) });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(22L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNaquadah", 'Y', "plateIridium", 'Z', "plateHSSG" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(24L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNaquadah", 'Y', "plateIridium", 'Z', "plateHSSE" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(26L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNaquadah", 'Y', "plateIridium", 'Z', "plateHSSS" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(30L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNaquadahAlloy", 'Y', "plateOsmiridium", 'Z', "plateHSSE" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(28L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNaquadahAlloy", 'Y', "plateOsmiridium", 'Z', "plateHSSG" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(32L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNaquadahAlloy", 'Y', "plateOsmiridium", 'Z', "plateHSSS" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(34L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNeutronium", 'Y', "plateEnergeticAlloy", 'Z', "plateNaquadah" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(36L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNeutronium", 'Y', "plateEnergeticAlloy", 'Z',
-                "plateNaquadahAlloy" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(38L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateNeutronium", 'Y', "plateEnergeticAlloy", 'Z', "plateDraconium" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(40L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateBlackPlutonium", 'Y', "plateSunnarium", 'Z', "plateNaquadah" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(42L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateBlackPlutonium", 'Y', "plateSunnarium", 'Z',
-                "plateNaquadahAlloy" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(44L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateBlackPlutonium", 'Y', "plateSunnarium", 'Z', "plateDraconium" });
-
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(48L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateDraconiumAwakened", 'Y', "plateNeutronium", 'Z', "plateHSSS" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(52L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateDraconiumAwakened", 'Y', "plateNeutronium", 'Z',
-                "plateNaquadah" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(56L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateDraconiumAwakened", 'Y', "plateNeutronium", 'Z',
-                "plateNaquadahAlloy" });
-        GTModHandler.addCraftingRecipe(
-            ItemList.IC2_Mixed_Metal_Ingot.get(64L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "X", "Y", "Z", 'X', "plateDraconiumAwakened", 'Y', "plateNeutronium", 'Z',
-                "plateBlackPlutonium" });
 
         GT_FML_LOGGER.debug("GTMod: Beginning to add regular Crafting Recipes.");
         GTModHandler.addCraftingRecipe(
@@ -1406,38 +1050,10 @@ public class CraftingRecipeLoader implements Runnable {
             .forEach(GTModHandler::removeRecipeByOutputDelayed);
 
         GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("batBox", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "PCP", "BBB", "PPP", 'C', "cableGt01Tin", 'P', "plankWood", 'B', "batteryBasic" });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("lvTransformer", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "PCP", "POP", "PCP", 'C', "cableGt01Tin", 'O', GTModHandler.getIC2Item("coil", 1L), 'P',
-                "plankWood" });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("hvTransformer", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { " C ", "IMB", " C ", 'C', "cableGt01Gold", 'M', GTModHandler.getIC2Item("mvTransformer", 1L),
-                'I', "circuitBasic", 'B', "batteryAdvanced" });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("evTransformer", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { " C ", "IMB", " C ", 'C', "cableGt01Aluminium", 'M',
-                GTModHandler.getIC2Item("hvTransformer", 1L), 'I', "circuitAdvanced", 'B', "batteryMaster" });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("cesuUnit", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "PCP", "BBB", "PPP", 'C', "cableGt01Copper", 'P', "plateBronze", 'B', "batteryAdvanced" });
-
-        GTModHandler.addCraftingRecipe(
             GTModHandler.getIC2Item("boatElectric", 1L),
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "CCC", "XWX", aTextIron2, 'C', "cableGt01Copper", 'X', "plateIron", 'W',
                 GTModHandler.getIC2Item("waterMill", 1L) });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("coil", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "CCC", "CXC", "CCC", 'C', "wireGt01Copper", 'X', "ingotAnyIron" });
         GTModHandler.addCraftingRecipe(
             GTModHandler.getIC2Item("powerunit", 1L),
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
@@ -1486,11 +1102,6 @@ public class CraftingRecipeLoader implements Runnable {
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "CCC", "WEW", 'W', "cableGt01Copper", 'C',
                 GTModHandler.getIC2Item("reactorCoolantSimple", 1L, 1), 'E', "circuitBasic" });
-        GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("transformerUpgrade", 1L),
-            bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "GGG", "WTW", "GEG", 'W', "cableGt01Gold", 'T', GTModHandler.getIC2Item("mvTransformer", 1L),
-                'E', "circuitBasic", 'G', "blockGlass" });
         GTModHandler.addCraftingRecipe(
             GTModHandler.getIC2Item("energyStorageUpgrade", 1L),
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
@@ -1567,9 +1178,15 @@ public class CraftingRecipeLoader implements Runnable {
                     WILDCARD) });
 
         GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("miningPipe", 1),
+            ItemList.MiningPipe.get(1),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "hPf", 'P', "pipeSmallSteel" });
+
+        GTModHandler.addCraftingRecipe(
+            ItemList.ReinforcedDoor.get(1),
+            GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { "PGh", "PRS", "PDd", 'P', ItemList.MixedAlloyPlate.get(1), 'G',
+                ItemList.ReinforcedGlass.get(1), 'R', "ringLead", 'S', "screwLead", 'D', "plateDenseLead" });
 
         GTModHandler.addCraftingRecipe(
             GTModHandler.getIC2Item("luminator", 16L),
@@ -1687,8 +1304,8 @@ public class CraftingRecipeLoader implements Runnable {
         GTModHandler.addCraftingRecipe(
             GTModHandler.getIC2Item("nanoSaber", 1L),
             bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "PI ", "PI ", "CLC", 'L', "batteryData", 'I', OrePrefixes.plateAlloy.oreDictName("Iridium"),
-                'P', "platePlatinum", 'C', "circuitElite" });
+            new Object[] { "PI ", "PI ", "CLC", 'L', "batteryData", 'I', "plateIridiumAlloy", 'P', "platePlatinum", 'C',
+                "circuitElite" });
 
         GTModHandler.removeRecipeByOutputDelayed(new ItemStack(Items.flint_and_steel, 1));
         GTModHandler.addCraftingRecipe(
@@ -1712,7 +1329,7 @@ public class CraftingRecipeLoader implements Runnable {
             GTModHandler.addCraftingRecipe(
                 GTModHandler.getModItem(GraviSuite.ID, "advNanoChestPlate", 1, WILDCARD),
                 bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { "CJC", "TNT", "WPW", 'C', "plateAlloyAdvanced", 'T', "plateTungstenSteel", 'J',
+                new Object[] { "CJC", "TNT", "WPW", 'C', "plateMixedAlloy", 'T', "plateTungstenSteel", 'J',
                     GTModHandler.getModItem(GraviSuite.ID, "advJetpack", 1, WILDCARD), 'N',
                     GTModHandler.getModItem(IndustrialCraft2.ID, "itemArmorNanoChestplate", 1, WILDCARD), 'W',
                     "wireGt12Platinum", 'P', "circuitElite" });
@@ -1721,16 +1338,15 @@ public class CraftingRecipeLoader implements Runnable {
             GTModHandler.addCraftingRecipe(
                 GTModHandler.getModItem(GraviSuite.ID, "advLappack", 1, WILDCARD),
                 bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { "CEC", "EJE", "WPW", 'C', "plateAlloyCarbon", 'J',
+                new Object[] { "CEC", "EJE", "WPW", 'C', "plateCarbonFiber", 'J',
                     GTModHandler.getModItem(IndustrialCraft2.ID, "itemArmorEnergypack", 1L, WILDCARD), 'E',
-                    GTModHandler.getModItem(IndustrialCraft2.ID, "itemBatCrystal", 1L, WILDCARD), 'W',
-                    "wireGt04Platinum", 'P', "circuitData" });
+                    ItemList.EnergyCrystal.get(1), 'W', "wireGt04Platinum", 'P', "circuitData" });
 
             GTModHandler.removeRecipeByOutputDelayed(GTModHandler.getModItem(GraviSuite.ID, "advJetpack", 1, WILDCARD));
             GTModHandler.addCraftingRecipe(
                 GTModHandler.getModItem(GraviSuite.ID, "advJetpack", 1, WILDCARD),
                 bits_no_remove_buffered | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { "CJC", "EXE", "YZY", 'C', "plateAlloyCarbon", 'J',
+                new Object[] { "CJC", "EXE", "YZY", 'C', "plateCarbonFiber", 'J',
                     GTModHandler.getModItem(IndustrialCraft2.ID, "itemArmorJetpackElectric", 1, WILDCARD), 'E',
                     "plateTitanium", 'X', GTModHandler.getModItem(IndustrialCraft2.ID, "itemArmorAlloyChestplate", 1L),
                     'Z', "circuitData", 'Y', "wireGt02Platinum" });
@@ -1768,14 +1384,14 @@ public class CraftingRecipeLoader implements Runnable {
             }
         }
         GTModHandler.addCraftingRecipe(
-            GTModHandler.getIC2Item("electronicCircuit", 1L),
+            ItemList.Circuit_BasicElectronic.get(1L),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "RIR", "VBV", "CCC", 'R', ItemList.Circuit_Parts_Resistor.get(1), 'C',
                 MaterialLibAPI.getStack(Materials.RedAlloy, TEBlockShapes.cableGt01, 1), 'V',
                 ItemList.Circuit_Parts_Vacuum_Tube.get(1), 'B', ItemList.Circuit_Board_Coated_Basic.get(1), 'I',
                 MaterialLibAPI.getStack(Materials.Steel, Shapes.itemCasing, 1) });
         GTModHandler.addShapelessCraftingRecipe(
-            GTModHandler.getIC2Item("electronicCircuit", 1L),
+            ItemList.Circuit_BasicElectronic.get(1L),
             GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS | GTModHandler.RecipeBits.BUFFERED,
             new Object[] { ItemList.Circuit_Integrated.getWildcard(1L) });
 
