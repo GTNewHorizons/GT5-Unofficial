@@ -250,7 +250,7 @@ public class LoaderGTOreDictionary implements Runnable {
             .registerOre(OreDictNames.craftingGeothermalGenerator, GTModHandler.getIC2Item("geothermalGenerator", 1L));
 
         GTOreDictUnificator.registerOre(OreDictNames.craftingFeather, new ItemStack(Items.feather, 1, 32767));
-        GTOreDictUnificator.registerOre(
+        if (TwilightForest.isModLoaded()) GTOreDictUnificator.registerOre(
             OreDictNames.craftingFeather,
             GTModHandler.getModItem(TwilightForest.ID, "item.tfFeather", 1L, 32767));
 
@@ -335,54 +335,60 @@ public class LoaderGTOreDictionary implements Runnable {
         GTOreDictUnificator
             .add(OrePrefixes.circuit, Materials.MAX, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitMAX", 1L));
 
-        GTOreDictUnificator
-            .registerOre(OrePrefixes.block, Materials.Manasteel, GTModHandler.getModItem(Botania.ID, "storage", 1L));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.Terrasteel,
-            GTModHandler.getModItem(Botania.ID, "storage", 1L, 1));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.ingot,
-            Materials.ElvenElementium,
-            GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 7));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.nugget,
-            Materials.ElvenElementium,
-            GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 19));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.ElvenElementium,
-            GTModHandler.getModItem(Botania.ID, "storage", 1L, 2));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.Livingrock,
-            GTModHandler.getModItem(Botania.ID, "livingrock", 1L));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.ingot,
-            Materials.GaiaSpirit,
-            GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 14));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.Livingwood,
-            GTModHandler.getModItem(Botania.ID, "livingwood", 1L));
-        GTOreDictUnificator
-            .registerOre(OrePrefixes.block, Materials.Dreamwood, GTModHandler.getModItem(Botania.ID, "dreamwood", 1L));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.gem,
-            Materials.ManaDiamond,
-            GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 2));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.ManaDiamond,
-            GTModHandler.getModItem(Botania.ID, "storage", 1L, 3));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.gem,
-            Materials.Dragonstone,
-            GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 9));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.Dragonstone,
-            GTModHandler.getModItem(Botania.ID, "storage", 1L, 4));
+        if (Botania.isModLoaded()) {
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Manasteel,
+                GTModHandler.getModItem(Botania.ID, "storage", 1L));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Terrasteel,
+                GTModHandler.getModItem(Botania.ID, "storage", 1L, 1));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.ingot,
+                Materials.ElvenElementium,
+                GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 7));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.nugget,
+                Materials.ElvenElementium,
+                GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 19));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.ElvenElementium,
+                GTModHandler.getModItem(Botania.ID, "storage", 1L, 2));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Livingrock,
+                GTModHandler.getModItem(Botania.ID, "livingrock", 1L));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.ingot,
+                Materials.GaiaSpirit,
+                GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 14));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Livingwood,
+                GTModHandler.getModItem(Botania.ID, "livingwood", 1L));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Dreamwood,
+                GTModHandler.getModItem(Botania.ID, "dreamwood", 1L));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.gem,
+                Materials.ManaDiamond,
+                GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 2));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.ManaDiamond,
+                GTModHandler.getModItem(Botania.ID, "storage", 1L, 3));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.gem,
+                Materials.Dragonstone,
+                GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 9));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Dragonstone,
+                GTModHandler.getModItem(Botania.ID, "storage", 1L, 4));
+        }
 
         if (GalacticraftMars.isModLoaded()) GTOreDictUnificator.registerOre(
             OrePrefixes.ore,
