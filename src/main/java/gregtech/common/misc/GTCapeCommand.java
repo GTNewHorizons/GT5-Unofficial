@@ -37,8 +37,7 @@ public class GTCapeCommand extends CommandBase {
     public List<String> addTabCompletionOptions(ICommandSender sender, String[] args) {
         if (args.length == 1) {
             List<String> options = new ArrayList<>(
-                GTCapesClientHandler
-                    .sortedCapes(GTCapesLoader.getAvailableCapes(Minecraft.getMinecraft().thePlayer)));
+                GTCapesClientHandler.sortedCapes(GTCapesLoader.getAvailableCapes(Minecraft.getMinecraft().thePlayer)));
             options.add("list");
             options.add("remove");
             return getListOfStringsFromIterableMatchingLastWord(args, options);

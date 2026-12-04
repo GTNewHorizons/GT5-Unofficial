@@ -40,7 +40,6 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent;
 import cpw.mods.fml.relauncher.Side;
-import gregtech.common.GTCapesLoader;
 import gregtech.common.config.Client;
 import gregtech.mixin.interfaces.accessors.AbstractClientPlayerAccessor;
 
@@ -105,7 +104,8 @@ public class GTCapesClientHandler {
     private static final ResourceLocation CAPE_YELLOW_GS     = new ResourceLocation("galaxyspace:textures/capes/capeYellow.png");
     // spotless:on
 
-    private static final ResourceLocation[] ANIMATED_CAPES = { CAPE_STARGATE, CAPE_DEV_CODE, CAPE_DEV_WORLD, CAPE_SFX, CAPE_VFX };
+    private static final ResourceLocation[] ANIMATED_CAPES = { CAPE_STARGATE, CAPE_DEV_CODE, CAPE_DEV_WORLD, CAPE_SFX,
+        CAPE_VFX };
     private static boolean animatedCapesLoaded;
 
     @SubscribeEvent
@@ -244,7 +244,8 @@ public class GTCapesClientHandler {
                 .setChatHoverEvent(
                     new HoverEvent(
                         HoverEvent.Action.SHOW_TEXT,
-                        new ChatComponentTranslation(worn ? "GT5U.chat.cape.hover_worn" : "GT5U.chat.cape.hover_wear")));
+                        new ChatComponentTranslation(
+                            worn ? "GT5U.chat.cape.hover_worn" : "GT5U.chat.cape.hover_wear")));
             message.appendSibling(entry);
             if (i < sorted.size() - 1) {
                 message.appendSibling(new ChatComponentText(", "));
