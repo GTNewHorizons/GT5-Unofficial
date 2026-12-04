@@ -137,12 +137,13 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
         .addElement('I', ofSheetMetal(Materials.Ledox))
         .addElement(
             'J',
+            GTStructureChannels.STRUCTURE_TIER.use(
             ofBlocksTiered(
                 MTEEndothermicFridge::getTierFromBlock,
                 ImmutableList.of(Pair.of(GregTechAPI.sBlockCasings2, 1), Pair.of(GregTechAPI.sBlockCasings8, 14)),
                 -1,
                 MTEEndothermicFridge::setMachineTier,
-                MTEEndothermicFridge::getMachineTier))
+                MTEEndothermicFridge::getMachineTier)))
         .build();
 
     public MTEEndothermicFridge(final int aID, final String aName, final String aNameRegional) {
@@ -209,7 +210,7 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
             .addCasing("208", Casings.InfinityCooledCasing.getLocalizedName(), false)
             .addCasing("143", Casings.FrostProofMachineCasing.getLocalizedName(), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_TIER)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         // spotless:on
