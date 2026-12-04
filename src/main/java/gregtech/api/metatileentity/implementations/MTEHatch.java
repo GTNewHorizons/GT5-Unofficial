@@ -2,6 +2,8 @@ package gregtech.api.metatileentity.implementations;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
@@ -18,6 +20,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.Nullable;
 
 import appeng.api.crafting.IPatternTargetKey;
+import appeng.api.crafting.IPatternTargetKeyProvider;
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
@@ -278,6 +281,30 @@ public abstract class MTEHatch extends MTEBasicTank implements ICasingTexturePro
         // A multiblock that breaks clears the owner, so no owner also means "not formed".
         if (owner == null || !owner.mMachine) return IPatternTargetKey.NOT_READY;
         return owner.getPatternTargetKey(this);
+    }
+
+    @Nullable
+    @Override
+    public IPatternTargetKey getSubnetTargetKey(Collection<IPatternTargetKeyProvider> inputs) {
+        final MTEMultiBlockBase owner = getUniqueInputOwner();
+        if (owner == null || !owner.mMachine) return null;
+
+        final List<MTEHatch> hatches = new ArrayList<>(inputs.size());
+        for (IPatternTargetKeyProvider input : inputs) {
+            if (!(input instanceof MTEHatch hatch) || hatch.getUniqueInputOwner() != owner) return null;
+            hatches.add(hatch);
+        }
+        return owner.getSubnetPatternTargetKey(hatches);
+    }
+
+    @Nullable
+    private MTEMultiBlockBase getUniqueInputOwner() {
+        // The crafting icon records only one owner, even when two controllers use the hatch.
+        if (watchers.size() == 1 && watchers.iterator()
+            .next() instanceof MTEMultiBlockBase owner) {
+            return owner;
+        }
+        return null;
     }
 
     /**
