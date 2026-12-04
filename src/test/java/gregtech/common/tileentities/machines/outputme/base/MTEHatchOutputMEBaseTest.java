@@ -75,6 +75,24 @@ class MTEHatchOutputMEBaseTest {
     }
 
     @Test
+    void shorterIntervalDoesNotWaitOnAFutureSlot() {
+        // 10-minute interval: a late flush at tick 20000 booked the slot at 24002. Switching to 2 s must not hold the
+        // next flush until 24002 + 40.
+        long oldPeriod = 12_001;
+        long last = MTEHatchOutputMEBase.alignToFlushSchedule(20_000, 12_001, oldPeriod);
+        assertEquals(24_002, last);
+        long rebased = MTEHatchOutputMEBase.rebaseFutureFlushSlot(20_000, last, PERIOD);
+        assertTrue(rebased <= 20_000 && rebased + PERIOD > 20_000, "rebased to " + rebased);
+        assertEquals(Math.floorMod(last, PERIOD), Math.floorMod(rebased, PERIOD));
+    }
+
+    @Test
+    void pastSlotIsLeftAloneOnIntervalChange() {
+        assertEquals(41, MTEHatchOutputMEBase.rebaseFutureFlushSlot(50, 41, PERIOD));
+        assertEquals(50, MTEHatchOutputMEBase.rebaseFutureFlushSlot(50, 50, PERIOD));
+    }
+
+    @Test
     void largestIntervalDoesNotOverflow() {
         long period = Integer.MAX_VALUE + 1L;
         long last = MTEHatchOutputMEBase.randomFlushPhase(0, Integer.MAX_VALUE, new XSTR(1));

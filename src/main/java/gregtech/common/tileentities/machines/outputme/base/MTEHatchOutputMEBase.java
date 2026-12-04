@@ -192,6 +192,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
 
     public void setRefreshTime(int ticks) {
         refreshTime = Math.max(MIN_REFRESH_TIME, ticks);
+        lastOutputTick = rebaseFutureFlushSlot(tickCounter, lastOutputTick, flushPeriod());
     }
 
     @Nullable
@@ -516,6 +517,15 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
         long sinceSlot = Math.floorMod(now - lastOutputTick, period);
         long slot = now - sinceSlot;
         return sinceSlot * 2 >= period ? slot + period : slot;
+    }
+
+    /**
+     * A flush aligned forward can leave lastOutputTick in the future, booked on the old interval. After an interval
+     * change, move it back to a slot at or before now so the next flush comes within one new period.
+     */
+    static long rebaseFutureFlushSlot(long now, long lastOutputTick, long period) {
+        if (lastOutputTick <= now) return lastOutputTick;
+        return now - Math.floorMod(now - lastOutputTick, period);
     }
 
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
