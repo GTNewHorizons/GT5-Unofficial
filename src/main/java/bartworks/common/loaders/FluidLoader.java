@@ -57,7 +57,8 @@ public class FluidLoader {
 
     // BioLab module reagents
     public static Fluid DMTMononucleotides, Mononucleotides, DNALigase, RestrictionEndonuclease, DNAExonuclease,
-        BenzenesulfonicAcid, PenicilliumLysate, EcoliProteinExtract, EscherichiaCadaverLysate, EcoliLysate;
+        BenzenesulfonicAcid, PenicilliumLysate, EcoliProteinExtract, EscherichiaCadaverLysate, EcoliLysate,
+        FibroblastLysate;
 
     public static void run(FMLInitializationEvent event) {
         ff = new Fluid("BWfakeFluid");
@@ -80,6 +81,7 @@ public class FluidLoader {
         EcoliProteinExtract = createAndRegisterFluid("EcoliProteinExtract", new Color(232, 216, 160));
         EscherichiaCadaverLysate = createAndRegisterFluid("EscherichiaCadaverLysate", new Color(165, 80, 60));
         EcoliLysate = createAndRegisterFluid("EcoliLysate", new Color(185, 168, 110));
+        FibroblastLysate = createAndRegisterFluid("FibroblastLysate", new Color(232, 205, 195));
 
         BioLabFluidCells = new ItemStack[BioLabFluidMaterials.length];
 

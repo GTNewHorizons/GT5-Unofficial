@@ -63,7 +63,7 @@ public enum IDMetaItem01 {
     Circuit_Tissue(58),
     Self_Healing_Conductor(59),
     Muscle_Cell_Cluster(60),
-    Skin_Cell_Cluster(61),
+    Fibroblast_Cell_Cluster(61),
     Neuron_Cell_Cluster(62),
     Nutrient_Paste(63),
     Immortal_Cell(64),

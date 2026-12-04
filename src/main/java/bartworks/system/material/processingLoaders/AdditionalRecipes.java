@@ -84,8 +84,8 @@ import gtPlusPlus.core.fluids.GTPPFluids;
 
 public class AdditionalRecipes {
 
-    private record GeneChain(BioDataEnum gene, ItemStack template, ItemStack vector, BioCultureEnum sourceCulture,
-        BioCultureEnum resultCulture, ItemStack selection) {}
+    private record GeneChain(BioDataEnum gene, ItemStack template, ItemStack vector, ItemStack transformInput,
+        ItemStack transformOutput, ItemStack selection) {}
 
     private static void runBWRecipes() {
 
@@ -95,8 +95,8 @@ public class AdditionalRecipes {
                 BioDataEnum.PenicillinSynthase,
                 BioDataEnum.PenicilliumChrysogenum.DNASampleFlask.get(1),
                 BioDataEnum.BetaLactamase.plasmidCell.get(1),
-                BioCultureEnum.SaccharomycesCerevisiae,
-                BioCultureEnum.SaccharomycesCerevisiaeVarPenicillium,
+                BioCultureEnum.getPetriDish(BioCultureEnum.SaccharomycesCerevisiae.bioCulture),
+                BioCultureEnum.getPetriDish(BioCultureEnum.SaccharomycesCerevisiaeVarPenicillium.bioCulture),
                 MetaGeneratedItem98.FluidCell.PENICILLIN.get()),
             new GeneChain(
                 BioDataEnum.BetaLactamase,
@@ -104,7 +104,14 @@ public class AdditionalRecipes {
                 BioDataEnum.EscherichiaKoli.DNASampleFlask.get(1),
                 null,
                 null,
-                null));
+                null),
+            new GeneChain(
+                BioDataEnum.Oct4Sox2Klf4cMyc,
+                BioDataEnum.MammalianGenome.DNASampleFlask.get(1),
+                BioDataEnum.BetaLactamase.plasmidCell.get(1),
+                ItemList.Fibroblast_Cell_Cluster.get(1),
+                ItemList.Circuit_Chip_Stemcell.get(1),
+                MetaGeneratedItem98.FluidCell.PENICILLIN.get()));
         chains.forEach(AdditionalRecipes::addGeneChain);
 
         for (BioCulture bioCulture : BioCultureEnum.BIO_CULTURES) {
@@ -239,16 +246,16 @@ public class AdditionalRecipes {
             .fake()
             .addTo(bioLabRecipes);
 
-        if (chain.resultCulture == null) return;
+        if (chain.transformInput == null) return;
 
         GTValues.RA.stdBuilder()
             .itemInputs(
-                BioCultureEnum.getPetriDish(chain.sourceCulture.bioCulture),
+                chain.transformInput,
                 gene.plasmidCell.get(1),
                 chain.selection,
                 Materials.TricalciumPhosphate.getDust(1))
             .fluidInputs(GTModHandler.getDistilledWater(1_000))
-            .itemOutputs(BioCultureEnum.getPetriDish(chain.resultCulture.bioCulture), ItemList.Cell_Empty.get(1))
+            .itemOutputs(chain.transformOutput, ItemList.Cell_Empty.get(1))
             .outputChances(gene.chance, 100_00)
             .duration(25 * SECONDS)
             .eut(GTValues.VP[gene.tier + 1])

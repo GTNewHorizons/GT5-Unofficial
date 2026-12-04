@@ -1,7 +1,6 @@
 package gregtech.loaders.postload.recipes;
 
 import static gregtech.api.enums.Mods.Forestry;
-import static gregtech.api.enums.Mods.GalaxySpace;
 import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.recipe.RecipeMaps.chemicalReactorRecipes;
 import static gregtech.api.recipe.RecipeMaps.multiblockChemicalReactorRecipes;
@@ -140,15 +139,6 @@ public class ChemicalRecipes implements Runnable {
             .fluidInputs(GTModHandler.getIC2Coolant(1_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV)
-            .addTo(UniversalChemical);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(GalaxySpace.ID, "item.UnknowCrystal", 4), Materials.Osmiridium.getDust(2))
-            .itemOutputs(ItemList.Circuit_Chip_Stemcell.get(64))
-            .fluidInputs(Materials.GrowthMediumSterilized.getFluid(1_000))
-            .fluidOutputs(getFluidStack("bacterialsludge", 1_000))
-            .duration(30 * SECONDS)
-            .eut(TierEU.RECIPE_LuV)
             .addTo(UniversalChemical);
 
         GTValues.RA.stdBuilder()
@@ -4632,6 +4622,15 @@ public class ChemicalRecipes implements Runnable {
             .fluidOutputs(Materials.NitricOxide.getGas(2_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV)
+            .addTo(chemicalReactorRecipes);
+
+        // Fibroblast Cell Cluster
+        GTValues.RA.stdBuilder()
+            .itemInputs(new ItemStack(Items.leather, 1))
+            .fluidInputs(getFluidStack("ActivatedProtease", 50))
+            .itemOutputs(ItemList.Fibroblast_Cell_Cluster.get(1))
+            .duration(10 * SECONDS)
+            .eut(TierEU.RECIPE_LuV)
             .addTo(chemicalReactorRecipes);
     }
 

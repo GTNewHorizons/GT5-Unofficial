@@ -148,6 +148,10 @@ public class MTEBioLab extends MTEBasicMachine {
         return bioData != null && data.name.equals(bioData.getName());
     }
 
+    private boolean isFibroblastCluster(ItemStack stack) {
+        return GTUtility.areStacksEqual(stack, ItemList.Fibroblast_Cell_Cluster.get(1));
+    }
+
     private boolean isCell(ItemStack stack, MetaGeneratedItem98.FluidCell cell) {
         return GTUtility.areStacksEqual(stack, cell.get());
     }
@@ -303,7 +307,11 @@ public class MTEBioLab extends MTEBasicMachine {
             || (template.getName()
                 .equals(BioDataEnum.EscherichiaCadaver.name)
                 && primer.getName()
-                    .equals(BioDataEnum.BetaLactamase.name));
+                    .equals(BioDataEnum.BetaLactamase.name))
+            || (template.getName()
+                .equals(BioDataEnum.MammalianGenome.name)
+                && primer.getName()
+                    .equals(BioDataEnum.Oct4Sox2Klf4cMyc.name));
         if (!directTemplate && !genomeTemplate) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
         if (!hasFluid(new FluidStack(FluidLoader.Mononucleotides, 1_000), 1_000))
             return MTEBasicMachine.DID_NOT_FIND_RECIPE;
@@ -386,7 +394,8 @@ public class MTEBioLab extends MTEBasicMachine {
             if (this.mInventory[inputSlot + i] == null || !GTUtility.isStackValid(this.mInventory[inputSlot + i])) {
                 continue;
             }
-            if (cultureSlot == -1 && isValidCulture(this.mInventory[inputSlot + i])) {
+            if (cultureSlot == -1 && (isValidCulture(this.mInventory[inputSlot + i])
+                || isFibroblastCluster(this.mInventory[inputSlot + i]))) {
                 cultureSlot = inputSlot + i;
                 continue;
             }
@@ -407,9 +416,14 @@ public class MTEBioLab extends MTEBasicMachine {
         boolean hasItems = cellSlot != -1 && plasmidSlot != -1 && cultureSlot != -1 && phosphateSlot != -1;
 
         if (hasItems && hasFluid(GTModHandler.getDistilledWater(1_000), recipeFluidAmount)) {
+            boolean fibroblast = isFibroblastCluster(this.mInventory[cultureSlot]);
             BioData cultureDNABioData = getBioDataFromFlaskOrPlasmid(this.mInventory[plasmidSlot]);
-            BioCulture bioCulture = BioCulture.getBioCultureFromNBTTag(this.mInventory[cultureSlot].getTagCompound());
-            if (cultureDNABioData == null || bioCulture == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+            BioCulture bioCulture = fibroblast ? null
+                : BioCulture.getBioCultureFromNBTTag(this.mInventory[cultureSlot].getTagCompound());
+            if (cultureDNABioData == null || (!fibroblast && bioCulture == null))
+                return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+            if (fibroblast && !BioDataEnum.Oct4Sox2Klf4cMyc.name.equals(cultureDNABioData.getName()))
+                return MTEBasicMachine.DID_NOT_FIND_RECIPE;
 
             int effectiveRecipeTier = 1 + cultureDNABioData.getTier();
 
@@ -421,9 +435,10 @@ public class MTEBioLab extends MTEBasicMachine {
             this.mInventory[phosphateSlot].stackSize--;
 
             this.mFluid.amount -= recipeFluidAmount;
-            bioCulture = bioCulture.setPlasmid(cultureDNABioData);
+            if (!fibroblast) bioCulture = bioCulture.setPlasmid(cultureDNABioData);
             if (cultureDNABioData.getChance() > XSTR_INSTANCE.nextInt(100_00)) {
-                this.mOutputItems[0] = BioCultureEnum.getPetriDish(bioCulture);
+                this.mOutputItems[0] = fibroblast ? ItemList.Circuit_Chip_Stemcell.get(1)
+                    : BioCultureEnum.getPetriDish(bioCulture);
             }
             this.mOutputItems[1] = ItemList.Cell_Empty.get(1);
             this.calculateOverclockedNess(GTUtility.safeInt(GTValues.V[effectiveRecipeTier]), 500);

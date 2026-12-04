@@ -160,6 +160,8 @@ bw.bioname.penicillin_synthase=青霉素合成酶
 bw.bioname.escherichia_cadaver=腐肉菌
 bw.bioname.beta-lactamase=β-内酰胺酶
 bw.bioname.escherichia_koli=大肠杆菌
+bw.bioname.mammalian_genome=哺乳动物基因组
+bw.bioname.oct4/sox2/klf4/c-myc=Oct4/Sox2/Klf4/c-Myc
 
 # Multiblocks
 gt.blockmachines.bw.biovat.name=细菌培养缸

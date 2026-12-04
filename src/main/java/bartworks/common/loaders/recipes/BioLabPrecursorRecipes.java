@@ -21,11 +21,12 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
+import gregtech.api.util.GTRecipeBuilder;
 import gtPlusPlus.core.material.MaterialMisc;
 
 public class BioLabPrecursorRecipes implements Runnable {
 
-    private record DNAPurification(Fluid source, Fluid lysate, ItemStack dnaFlask) {}
+    private record DNAPurification(Object source, Fluid lysate, ItemStack dnaFlask) {}
 
     @Override
     public void run() {
@@ -98,15 +99,24 @@ public class BioLabPrecursorRecipes implements Runnable {
             new DNAPurification(
                 BioCultureLoader.eColi.getFluid(),
                 FluidLoader.EcoliLysate,
-                BioDataEnum.EscherichiaKoli.DNASampleFlask.get(1)));
+                BioDataEnum.EscherichiaKoli.DNASampleFlask.get(1)),
+            new DNAPurification(
+                ItemList.Fibroblast_Cell_Cluster.get(1),
+                FluidLoader.FibroblastLysate,
+                BioDataEnum.MammalianGenome.DNASampleFlask.get(1)));
         for (DNAPurification purification : purifications) {
-            GTValues.RA.stdBuilder()
-                .itemInputs(Materials.SDS.getDust(1), Materials.SodiumHydroxide.getDust(1))
-                .fluidInputs(new FluidStack(purification.source, 1_000))
+            GTRecipeBuilder lysis = GTValues.RA.stdBuilder()
+                .itemInputs(
+                    purification.source instanceof ItemStack sourceItem
+                        ? new ItemStack[] { sourceItem, Materials.SDS.getDust(1), Materials.SodiumHydroxide.getDust(1) }
+                        : new ItemStack[] { Materials.SDS.getDust(1), Materials.SodiumHydroxide.getDust(1) })
                 .fluidOutputs(new FluidStack(purification.lysate, 1_000))
                 .duration(10 * SECONDS)
-                .eut(TierEU.RECIPE_EV)
-                .addTo(chemicalReactorRecipes);
+                .eut(TierEU.RECIPE_EV);
+            if (purification.source instanceof Fluid sourceFluid) {
+                lysis.fluidInputs(new FluidStack(sourceFluid, 1_000));
+            }
+            lysis.addTo(chemicalReactorRecipes);
 
             GTValues.RA.stdBuilder()
                 .itemInputs(Materials.RockSalt.getDust(1), ItemList.EmptyDNAFlask.get(1))

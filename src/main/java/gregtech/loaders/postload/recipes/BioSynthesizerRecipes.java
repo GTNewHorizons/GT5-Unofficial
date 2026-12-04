@@ -110,18 +110,6 @@ public class BioSynthesizerRecipes implements Runnable {
             .metadata(AO_DATA, new AORecipeData(4, 5))
             .addTo(bioSynthesizerRecipes);
 
-        // Skin Cell Cluster
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Circuit_Chip_Stemcell.get(16),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.InfinityCatalyst, 4))
-            .fluidInputs(Materials.GrowthMediumSterilized.getFluid(250), Materials.NutrientBroth.getFluid(1000))
-            .itemOutputs(ItemList.Skin_Cell_Cluster.get(64))
-            .duration(10 * SECONDS)
-            .eut(RECIPE_UV)
-            .metadata(AO_DATA, new AORecipeData(10, 5))
-            .addTo(bioSynthesizerRecipes);
-
         // Muscle Cell Cluster
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -152,7 +140,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.Polybenzimidazole, 2),
                 GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.CosmicNeutronium, 64),
-                ItemList.Skin_Cell_Cluster.get(64))
+                ItemList.Fibroblast_Cell_Cluster.get(64))
             .itemOutputs(ItemList.Circuit_Tissue.get(1))
             .duration(10 * SECONDS)
             .eut(RECIPE_UV)
@@ -164,7 +152,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemInputs(
                 ItemList.Neuron_Cell_Cluster.get(64),
                 ItemList.Muscle_Cell_Cluster.get(64),
-                ItemList.Skin_Cell_Cluster.get(64))
+                ItemList.Fibroblast_Cell_Cluster.get(64))
             .fluidInputs(MaterialsElements.STANDALONE.HYPOGEN.getFluidStack(1 * INGOTS))
             .itemOutputs(ItemList.Immortal_Cell.get(1))
             .duration(30 * SECONDS)
@@ -212,7 +200,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 ItemList.Circuit_Board_Bio_Ultra.get(1),
                 ItemList.Neuron_Cell_Cluster.get(64),
                 ItemList.Muscle_Cell_Cluster.get(16),
-                ItemList.Skin_Cell_Cluster.get(16),
+                ItemList.Fibroblast_Cell_Cluster.get(16),
                 GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MysteriousCrystal, 4),
                 TITANSTEEL.getBolt(4))
             .fluidInputs(Materials.NeuralFluid.getFluid(8000), Materials.PsycofluxSubstrate.getFluid(4000))
@@ -225,7 +213,7 @@ public class BioSynthesizerRecipes implements Runnable {
         // Neural Electronic Interface
         GTValues.RA.stdBuilder()
             .itemInputs(
-                ItemList.Skin_Cell_Cluster.get(16),
+                ItemList.Fibroblast_Cell_Cluster.get(16),
                 ItemList.Muscle_Cell_Cluster.get(16),
                 ItemList.Self_Healing_Conductor.get(2),
                 ItemList.Circuit_Chip_CrystalSoC2.get(1),

@@ -91,6 +91,7 @@ public class ScannerHandlerLoader {
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::doAssemblyLineResearch);
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanPenicillin);
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanRottenFlesh);
+        RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanRegenerationPotion);
 
         ItemStack penicillinOrb = ItemList.Tool_DataOrb.get(1L);
         BehaviourDataOrb.setDataTitle(penicillinOrb, "DNA Sample");
@@ -114,6 +115,19 @@ public class ScannerHandlerLoader {
             .special(ItemList.Tool_DataOrb.get(1L))
             .duration(BETA_LACTAMASE_SCAN_DURATION)
             .eut(BETA_LACTAMASE_SCAN_EUT)
+            .ignoreCollision()
+            .fake()
+            .addTo(RecipeMaps.scannerFakeRecipes);
+
+        ItemStack stemCellOrb = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(stemCellOrb, "DNA Sample");
+        BehaviourDataOrb.setDataName(stemCellOrb, BioDataEnum.Oct4Sox2Klf4cMyc.name);
+        GTValues.RA.stdBuilder()
+            .itemInputs(new ItemStack(Items.potionitem, 1, REGENERATION_POTION_META))
+            .itemOutputs(stemCellOrb)
+            .special(ItemList.Tool_DataOrb.get(1L))
+            .duration(REGENERATION_SCAN_DURATION)
+            .eut(REGENERATION_SCAN_EUT)
             .ignoreCollision()
             .fake()
             .addTo(RecipeMaps.scannerFakeRecipes);
@@ -143,6 +157,20 @@ public class ScannerHandlerLoader {
         BehaviourDataOrb.setDataTitle(output, "DNA Sample");
         BehaviourDataOrb.setDataName(output, BioDataEnum.BetaLactamase.name);
         return new GTScannerResult(BETA_LACTAMASE_SCAN_EUT, BETA_LACTAMASE_SCAN_DURATION, 1, 1, 0, output);
+    }
+
+    public static final int REGENERATION_POTION_META = 8193;
+    public static final int REGENERATION_SCAN_EUT = (int) TierEU.RECIPE_LV;
+    public static final int REGENERATION_SCAN_DURATION = 25 * SECONDS;
+
+    public static @Nullable GTScannerResult scanRegenerationPotion(@Nonnull MetaTileEntity aScanner,
+        @Nonnull ItemStack aInput, @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
+        if (!ItemList.Tool_DataOrb.isStackEqual(aSpecialSlot, false, true)) return null;
+        if (aInput.getItem() != Items.potionitem || aInput.getItemDamage() != REGENERATION_POTION_META) return null;
+        ItemStack output = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(output, "DNA Sample");
+        BehaviourDataOrb.setDataName(output, BioDataEnum.Oct4Sox2Klf4cMyc.name);
+        return new GTScannerResult(REGENERATION_SCAN_EUT, REGENERATION_SCAN_DURATION, 1, 1, 0, output);
     }
 
     public static final int FORESTRY_INDIVIDUAL_SCAN_EUT = 2;

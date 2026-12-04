@@ -1580,7 +1580,7 @@ public enum ItemList implements IItemContainer {
     Self_Healing_Conductor,
     Circuit_Tissue,
     Neuron_Cell_Cluster,
-    Skin_Cell_Cluster,
+    Fibroblast_Cell_Cluster,
     Muscle_Cell_Cluster,
     Nutrient_Paste,
     Immortal_Cell,
@@ -3205,6 +3205,8 @@ public enum ItemList implements IItemContainer {
     DNAPenicilliumChrysogenum,
     DNAPenicillinSynthase,
     DNAEscherichiaCadaver,
+    DNAMammalianGenome,
+    DNAOct4Sox2Klf4cMyc,
 
     PlasmidBetaLactamase,
     PlasmidSaccharomycesCerevisiae,
@@ -3225,6 +3227,8 @@ public enum ItemList implements IItemContainer {
     PlasmidPenicilliumChrysogenum,
     PlasmidPenicillinSynthase,
     PlasmidEscherichiaCadaver,
+    PlasmidMammalianGenome,
+    PlasmidOct4Sox2Klf4cMyc,
 
     EmptyPetriDish,
     EmptyPlasmid,

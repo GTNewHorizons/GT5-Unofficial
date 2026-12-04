@@ -55,6 +55,10 @@ public enum BioDataEnum {
         ItemList.DNAPenicillinSynthase, ItemList.PlasmidPenicillinSynthase),
     EscherichiaCadaver("Escherichia cadaver", 18, EnumRarity.uncommon, 75_00, VoltageIndex.HV,
         ItemList.DNAEscherichiaCadaver, ItemList.PlasmidEscherichiaCadaver),
+    MammalianGenome("Mammalian genome", 19, EnumRarity.uncommon, 75_00, VoltageIndex.IV, ItemList.DNAMammalianGenome,
+        ItemList.PlasmidMammalianGenome),
+    Oct4Sox2Klf4cMyc("Oct4/Sox2/Klf4/c-Myc", 20, EnumRarity.rare, 75_00, VoltageIndex.IV, ItemList.DNAOct4Sox2Klf4cMyc,
+        ItemList.PlasmidOct4Sox2Klf4cMyc),
 
     ;
 

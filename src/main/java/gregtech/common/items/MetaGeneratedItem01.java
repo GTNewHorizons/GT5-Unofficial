@@ -242,6 +242,7 @@ import static gregtech.common.items.IDMetaItem01.Energy_Cluster;
 import static gregtech.common.items.IDMetaItem01.Energy_Lapotronic_Orb;
 import static gregtech.common.items.IDMetaItem01.Energy_Lapotronic_orb_2;
 import static gregtech.common.items.IDMetaItem01.Energy_Module;
+import static gregtech.common.items.IDMetaItem01.Fibroblast_Cell_Cluster;
 import static gregtech.common.items.IDMetaItem01.Field_Generator_EV;
 import static gregtech.common.items.IDMetaItem01.Field_Generator_HV;
 import static gregtech.common.items.IDMetaItem01.Field_Generator_IV;
@@ -379,7 +380,6 @@ import static gregtech.common.items.IDMetaItem01.Shape_Mold_Tool_Head_Drill;
 import static gregtech.common.items.IDMetaItem01.Shape_Mold_Turbine_Blade;
 import static gregtech.common.items.IDMetaItem01.Shape_Slicer_Flat;
 import static gregtech.common.items.IDMetaItem01.Shape_Slicer_Stripes;
-import static gregtech.common.items.IDMetaItem01.Skin_Cell_Cluster;
 import static gregtech.common.items.IDMetaItem01.Spray_Color_0;
 import static gregtech.common.items.IDMetaItem01.Spray_Color_1;
 import static gregtech.common.items.IDMetaItem01.Spray_Color_10;
@@ -3642,11 +3642,11 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.neuron_cell_cluster.name",
                 "gt.item.neuron_cell_cluster.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.COGNITIO, 2)));
-        ItemList.Skin_Cell_Cluster.set(
+        ItemList.Fibroblast_Cell_Cluster.set(
             addItemWithLocalizationKeys(
-                Skin_Cell_Cluster.ID,
-                "gt.item.skin_cell_cluster.name",
-                "gt.item.skin_cell_cluster.tooltip",
+                Fibroblast_Cell_Cluster.ID,
+                "gt.item.fibroblast_cell_cluster.name",
+                "gt.item.fibroblast_cell_cluster.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.CORPUS, 2)));
         ItemList.Muscle_Cell_Cluster.set(
             addItemWithLocalizationKeys(

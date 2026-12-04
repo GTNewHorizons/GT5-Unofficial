@@ -6831,8 +6831,8 @@ gt.item.circuit_tissue.name=Circuit Tissue
 gt.item.circuit_tissue.tooltip=Living flesh designed to hold biological circuit components
 gt.item.neuron_cell_cluster.name=Neuron Cell Cluster
 gt.item.neuron_cell_cluster.tooltip=A collection of living brain cells
-gt.item.skin_cell_cluster.name=Skin Cell Cluster
-gt.item.skin_cell_cluster.tooltip=Living skin tissue
+gt.item.fibroblast_cell_cluster.name=Fibroblast Cell Cluster
+gt.item.fibroblast_cell_cluster.tooltip=Living fibroblast tissue
 gt.item.muscle_cell_cluster.name=Muscle Cell Cluster
 gt.item.muscle_cell_cluster.tooltip=Living muscle tissue
 gt.item.nutrient_paste.name=Nutrient Paste
@@ -8359,6 +8359,7 @@ fluid.dnaexonuclease=DNA Exonuclease
 fluid.benzenesulfonicacid=Benzenesulfonic Acid
 fluid.penicilliumlysate=Penicillium Lysate
 fluid.ecoliproteinextract=E. coli Crude Protein Extract
+fluid.fibroblastlysate=Fibroblast Lysate
 
 # Potions
 fluid.potion.alcopops=Alcopops
