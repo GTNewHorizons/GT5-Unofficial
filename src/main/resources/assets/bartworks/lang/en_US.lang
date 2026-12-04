@@ -87,12 +87,10 @@ item.DetergentPowder.name=Detergent Powder
 item.Agarose.name=Agarose
 item.Cells.name=Bacterial Cells
 item.PlasmaMembrane.name=Plasma Membrane
-labModule.item.DNAExtractionModule.name=DNA Extraction Module
+labModule.item.PrimerSynthesisModule.name=Primer Solid-phase Synthesis Module
 labModule.item.PCRThermoclyclingModule.name=PCR Thermocycle Module
 labModule.item.PlasmidSynthesisModule.name=Plasmid Synthesis Module
 labModule.item.TransformationModule.name=Transformation Module
-labModule.item.ClonalCellularSynthesisModule.name=Clonal Cellular Synthesis Module
-labModule.item.IncubationModule.name=Incubation Module
 
 BW_TieredGlass.name=Borosilicate Glass Block
 BW_TieredGlass.0.name=Borosilicate Glass Block
