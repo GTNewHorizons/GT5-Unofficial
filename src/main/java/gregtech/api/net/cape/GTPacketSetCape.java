@@ -26,12 +26,18 @@ import io.netty.buffer.ByteBuf;
 public class GTPacketSetCape extends GTPacket {
 
     private String cape;
+    private boolean announce;
     private EntityPlayerMP player;
 
     public GTPacketSetCape() {}
 
     public GTPacketSetCape(String cape) {
+        this(cape, false);
+    }
+
+    public GTPacketSetCape(String cape, boolean announce) {
         this.cape = cape;
+        this.announce = announce;
     }
 
     @Override
@@ -42,26 +48,33 @@ public class GTPacketSetCape extends GTPacket {
     @Override
     public void encode(ByteBuf buffer) {
         ByteBufUtils.writeUTF8String(buffer, this.cape);
+        buffer.writeBoolean(this.announce);
     }
 
     @Override
     public GTPacket decode(ByteArrayDataInput buffer) {
-        return new GTPacketSetCape(readUTF8String(buffer));
+        return new GTPacketSetCape(readUTF8String(buffer), buffer.readBoolean());
     }
 
     // executed on the server
     @Override
     public void process(IBlockAccess world) {
-        if (!GTCapesLoader.getAvailableCapes(this.player)
-            .contains(this.cape)) {
+        String resolved = GTCapesLoader.resolve(this.player, this.cape);
+        if (resolved == null) {
             this.player.addChatMessage(
-                new ChatComponentTranslation("GT5U.chat.cape.not_owned", this.cape)
+                new ChatComponentTranslation("GT5U.chat.cape.locked", this.cape)
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
             return;
         }
 
-        GTCapesLoader.setSelectedCape(this.player, this.cape);
-        GTValues.NW.sendToAll(new GTPacketBroadcastCapes(this.player.getUniqueID(), this.cape));
+        GTCapesLoader.setSelectedCape(this.player, resolved);
+        GTValues.NW.sendToAll(new GTPacketBroadcastCapes(this.player.getUniqueID(), resolved));
+        if (this.announce) {
+            this.player.addChatMessage(
+                ("cape_mc".equals(resolved) ? new ChatComponentTranslation("GT5U.chat.cape.removed")
+                    : new ChatComponentTranslation("GT5U.chat.cape.now_wearing", resolved))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));
+        }
     }
 
     @Override

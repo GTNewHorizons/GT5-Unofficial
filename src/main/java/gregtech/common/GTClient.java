@@ -116,6 +116,7 @@ import gregtech.common.entity.EntityPowderBarrelPrimed;
 import gregtech.common.items.ItemGTToolbox;
 import gregtech.common.items.toolbox.ToolboxUtil;
 import gregtech.common.misc.GTCapeCommand;
+import gregtech.common.misc.GTFlySpeedCommand;
 import gregtech.common.misc.GTPowerfailCommandClient;
 import gregtech.common.networkanalyzer.events.WorldOverlayRenderer;
 import gregtech.common.pollution.Pollution;
@@ -205,6 +206,13 @@ public class GTClient extends GTProxy {
         ClientCommandHandler.instance.registerCommand(new GTPowerfailCommandClient());
         ClientCommandHandler.instance.registerCommand(new PowerGogglesCommand());
         ClientCommandHandler.instance.registerCommand(new GTCapeCommand());
+        if (GTValues.DEVENV) {
+            GTFlySpeedCommand flySpeedCommand = new GTFlySpeedCommand();
+            ClientCommandHandler.instance.registerCommand(flySpeedCommand);
+            FMLCommonHandler.instance()
+                .bus()
+                .register(flySpeedCommand);
+        }
 
         if (Mods.Navigator.isModLoaded()) {
             registerMapLayers();
