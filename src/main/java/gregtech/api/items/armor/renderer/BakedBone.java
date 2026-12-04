@@ -8,6 +8,7 @@ public final class BakedBone {
     public final String name;
     public final float pivotX, pivotY, pivotZ;
     public final List<BakedPolygon> polygons = new ArrayList<>();
+    public final List<BakedBone> children = new ArrayList<>();
 
     public BakedBone(String name, float pivotX, float pivotY, float pivotZ) {
         this.name = name;

@@ -8,10 +8,13 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Deque;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.imageio.ImageIO;
 
@@ -24,6 +27,10 @@ public final class BlockbenchModelParser {
     private static final float PIXEL_SCALE = 1.0F / 16.0F;
     private static final float MODEL_ORIGIN_Y = 24.0F;
     private static final String IGNORED_GROUP_PREFIX = "_";
+
+    private static final float[] ROTATION_TO_MODEL = { 1, 1, 1 };
+    private static final float[] POSITION_TO_MODEL = { PIXEL_SCALE, -PIXEL_SCALE, PIXEL_SCALE };
+    private static final float[] SCALE_TO_MODEL = { 1, 1, 1 };
 
     private BlockbenchModelParser() {}
 
@@ -39,6 +46,9 @@ public final class BlockbenchModelParser {
             JsonObject elementObject = element.getAsJsonObject();
             elementsByUuid.put(elementObject.get("uuid").getAsString(), elementObject);
         }
+
+        Set<String> animatedGroupUuids = collectAnimatedGroupUuids(root);
+        List<AnimationClip> animations = parseAnimations(root);
 
         Map<String, BakedArmorModel> modelsByComponentId = new LinkedHashMap<>();
         for (JsonElement outlinerEntry : root.getAsJsonArray("outliner")) {
@@ -56,9 +66,16 @@ public final class BlockbenchModelParser {
                 JsonObject bodyPartGroup = child.getAsJsonObject();
                 if (bodyPartGroup.get("name").getAsString().startsWith(IGNORED_GROUP_PREFIX)) continue;
 
-                BakedBone bone = bakeBodyPart(bodyPartGroup, componentGroup, elementsByUuid, textureOffsetsV);
+                BakedBone bone = bakeBodyPart(
+                    bodyPartGroup,
+                    componentGroup,
+                    elementsByUuid,
+                    textureOffsetsV,
+                    animatedGroupUuids);
                 componentModel.bonesByName.put(bone.name, bone);
             }
+
+            componentModel.animations.addAll(animations);
 
             modelsByComponentId.put(componentId, componentModel);
         }
@@ -100,7 +117,8 @@ public final class BlockbenchModelParser {
     }
 
     private static BakedBone bakeBodyPart(JsonObject bodyPartGroup, JsonObject componentGroup,
-                                          Map<String, JsonObject> elementsByUuid, float[] textureOffsetsV) {
+                                          Map<String, JsonObject> elementsByUuid, float[] textureOffsetsV,
+                                          Set<String> animatedGroupUuids) {
         float[] pivot = readVector(bodyPartGroup, "origin");
         BakedBone bone = new BakedBone(
             bodyPartGroup.get("name").getAsString(),
@@ -110,12 +128,13 @@ public final class BlockbenchModelParser {
 
         Deque<JsonObject> groupChain = new ArrayDeque<>();
         groupChain.addFirst(componentGroup);
-        collectGroup(bodyPartGroup, groupChain, elementsByUuid, bone, textureOffsetsV);
+        collectGroup(bodyPartGroup, groupChain, elementsByUuid, bone, textureOffsetsV, animatedGroupUuids);
         return bone;
     }
 
     private static void collectGroup(JsonObject group, Deque<JsonObject> groupChain,
-                                     Map<String, JsonObject> elementsByUuid, BakedBone bone, float[] textureOffsetsV) {
+                                     Map<String, JsonObject> elementsByUuid, BakedBone bone, float[] textureOffsetsV,
+                                     Set<String> animatedGroupUuids) {
         groupChain.addFirst(group);
 
         for (JsonElement child : group.getAsJsonArray("children")) {
@@ -123,7 +142,13 @@ public final class BlockbenchModelParser {
                 JsonObject childGroup = child.getAsJsonObject();
                 if (childGroup.get("name").getAsString().startsWith(IGNORED_GROUP_PREFIX)) continue;
 
-                collectGroup(childGroup, groupChain, elementsByUuid, bone, textureOffsetsV);
+                if (animatedGroupUuids.contains(childGroup.get("uuid").getAsString())) {
+                    BakedBone childBone = createChildBone(childGroup, groupChain);
+                    bone.children.add(childBone);
+                    collectGroup(childGroup, groupChain, elementsByUuid, childBone, textureOffsetsV, animatedGroupUuids);
+                } else {
+                    collectGroup(childGroup, groupChain, elementsByUuid, bone, textureOffsetsV, animatedGroupUuids);
+                }
                 continue;
             }
 
@@ -146,6 +171,18 @@ public final class BlockbenchModelParser {
         }
 
         groupChain.removeFirst();
+    }
+
+    private static BakedBone createChildBone(JsonObject group, Deque<JsonObject> enclosingGroups) {
+        float[] pivot = readVector(group, "origin").clone();
+        for (JsonObject enclosingGroup : enclosingGroups) {
+            rotatePoint(pivot, readVector(enclosingGroup, "origin"), readVector(enclosingGroup, "rotation"));
+        }
+        return new BakedBone(
+            group.get("name").getAsString(),
+            toModelX(pivot[0]),
+            toModelY(pivot[1]),
+            toModelZ(pivot[2]));
     }
 
     private static List<BakedPolygon> bakeCube(JsonObject cube, float[] textureOffsetsV) {
@@ -321,6 +358,18 @@ public final class BlockbenchModelParser {
         polygon.normalZ = point[2];
     }
 
+    private static void rotatePoint(float[] point, float[] pivot, float[] rotationDegrees) {
+        if (rotationDegrees[0] == 0 && rotationDegrees[1] == 0 && rotationDegrees[2] == 0) return;
+
+        point[0] -= pivot[0];
+        point[1] -= pivot[1];
+        point[2] -= pivot[2];
+        rotateXThenYThenZ(point, rotationDegrees);
+        point[0] += pivot[0];
+        point[1] += pivot[1];
+        point[2] += pivot[2];
+    }
+
     private static void rotateXThenYThenZ(float[] point, float[] rotationDegrees) {
         double angleX = Math.toRadians(rotationDegrees[0]);
         double angleY = Math.toRadians(rotationDegrees[1]);
@@ -477,5 +526,178 @@ public final class BlockbenchModelParser {
         if (!face.has("texture") || !face.get("texture").isJsonPrimitive()) return 0;
         int textureIndex = face.get("texture").getAsInt();
         return textureIndex >= 0 && textureIndex < textureOffsetsV.length ? textureOffsetsV[textureIndex] : 0;
+    }
+
+    private static Set<String> collectAnimatedGroupUuids(JsonObject root) {
+        Set<String> animatedGroupUuids = new HashSet<>();
+        if (!root.has("animations")) return animatedGroupUuids;
+
+        for (JsonElement animation : root.getAsJsonArray("animations")) {
+            JsonObject animationObject = animation.getAsJsonObject();
+            if (!animationObject.has("animators")) continue;
+
+            for (Map.Entry<String, JsonElement> animator : animationObject.getAsJsonObject("animators")
+                .entrySet()) {
+                if (isBoneAnimator(animator.getValue()
+                    .getAsJsonObject())) animatedGroupUuids.add(animator.getKey());
+            }
+        }
+        return animatedGroupUuids;
+    }
+
+    private static List<AnimationClip> parseAnimations(JsonObject root) {
+        List<AnimationClip> clips = new ArrayList<>();
+        if (!root.has("animations")) return clips;
+
+        Map<String, String> groupNamesByUuid = new HashMap<>();
+        for (JsonElement outlinerEntry : root.getAsJsonArray("outliner")) {
+            if (outlinerEntry.isJsonObject()) collectGroupNames(outlinerEntry.getAsJsonObject(), groupNamesByUuid);
+        }
+
+        for (JsonElement animation : root.getAsJsonArray("animations")) {
+            JsonObject animationObject = animation.getAsJsonObject();
+            Map<String, AnimationClip.BoneChannels> channelsByBoneName = new LinkedHashMap<>();
+            float lastKeyframeTime = 0;
+
+            if (animationObject.has("animators")) {
+                for (Map.Entry<String, JsonElement> animatorEntry : animationObject.getAsJsonObject("animators")
+                    .entrySet()) {
+                    JsonObject animator = animatorEntry.getValue()
+                        .getAsJsonObject();
+                    String boneName = groupNamesByUuid.get(animatorEntry.getKey());
+                    if (boneName == null || !isBoneAnimator(animator) || !animator.has("keyframes")) continue;
+
+                    JsonArray keyframes = animator.getAsJsonArray("keyframes");
+                    AnimationChannel rotation = buildChannel(keyframes, "rotation", ROTATION_TO_MODEL, 0);
+                    AnimationChannel position = buildChannel(keyframes, "position", POSITION_TO_MODEL, 0);
+                    AnimationChannel scale = buildChannel(keyframes, "scale", SCALE_TO_MODEL, 1);
+                    if (rotation == null && position == null && scale == null) continue;
+
+                    for (AnimationChannel channel : new AnimationChannel[] { rotation, position, scale }) {
+                        if (channel != null) lastKeyframeTime = Math.max(lastKeyframeTime, channel.lastKeyframeTime());
+                    }
+                    channelsByBoneName.put(boneName, new AnimationClip.BoneChannels(rotation, position, scale));
+                }
+            }
+
+            float length = animationObject.has("length") ? animationObject.get("length")
+                .getAsFloat() : 0;
+            if (length <= 0) length = lastKeyframeTime;
+
+            clips.add(
+                new AnimationClip(
+                    animationObject.get("name")
+                        .getAsString(),
+                    length,
+                    readLoopMode(animationObject),
+                    channelsByBoneName));
+        }
+        return clips;
+    }
+
+    private static void collectGroupNames(JsonObject outlinerNode, Map<String, String> groupNamesByUuid) {
+        if (outlinerNode.has("uuid") && outlinerNode.has("name")) {
+            groupNamesByUuid.put(
+                outlinerNode.get("uuid")
+                    .getAsString(),
+                outlinerNode.get("name")
+                    .getAsString());
+        }
+        for (JsonElement child : outlinerNode.getAsJsonArray("children")) {
+            if (child.isJsonObject()) collectGroupNames(child.getAsJsonObject(), groupNamesByUuid);
+        }
+    }
+
+    private static boolean isBoneAnimator(JsonObject animator) {
+        return !animator.has("type") || "bone".equals(
+            animator.get("type")
+                .getAsString());
+    }
+
+    private static AnimationClip.LoopMode readLoopMode(JsonObject animation) {
+        String loop = animation.has("loop") ? animation.get("loop")
+            .getAsString() : "once";
+        return switch (loop) {
+            case "loop" -> AnimationClip.LoopMode.LOOP;
+            case "hold" -> AnimationClip.LoopMode.HOLD;
+            default -> AnimationClip.LoopMode.ONCE;
+        };
+    }
+
+    private static AnimationChannel buildChannel(JsonArray keyframes, String channelName, float[] toModelSpace,
+        float defaultValue) {
+        List<JsonObject> channelKeyframes = new ArrayList<>();
+        for (JsonElement keyframe : keyframes) {
+            JsonObject keyframeObject = keyframe.getAsJsonObject();
+            if (keyframeObject.has("channel") && channelName.equals(
+                keyframeObject.get("channel")
+                    .getAsString())
+                && keyframeObject.has("data_points")) {
+                channelKeyframes.add(keyframeObject);
+            }
+        }
+        if (channelKeyframes.isEmpty()) return null;
+
+        channelKeyframes.sort(Comparator.comparingDouble(keyframe -> keyframeTime(keyframe)));
+
+        int keyframeCount = channelKeyframes.size();
+        float[] times = new float[keyframeCount];
+        float[] valuesArriving = new float[keyframeCount * 3];
+        float[] valuesLeaving = new float[keyframeCount * 3];
+        AnimationChannel.Interpolation[] interpolations = new AnimationChannel.Interpolation[keyframeCount];
+
+        for (int index = 0; index < keyframeCount; index++) {
+            JsonObject keyframe = channelKeyframes.get(index);
+            JsonArray dataPoints = keyframe.getAsJsonArray("data_points");
+            JsonObject arriving = dataPoints.get(0)
+                .getAsJsonObject();
+            JsonObject leaving = dataPoints.get(dataPoints.size() - 1)
+                .getAsJsonObject();
+
+            times[index] = keyframeTime(keyframe);
+            readKeyframeValue(arriving, toModelSpace, defaultValue, valuesArriving, index * 3);
+            readKeyframeValue(leaving, toModelSpace, defaultValue, valuesLeaving, index * 3);
+            interpolations[index] = readInterpolation(keyframe);
+        }
+        return new AnimationChannel(times, valuesArriving, valuesLeaving, interpolations);
+    }
+
+    private static float keyframeTime(JsonObject keyframe) {
+        return keyframe.has("time") ? keyframe.get("time")
+            .getAsFloat() : 0;
+    }
+
+    private static AnimationChannel.Interpolation readInterpolation(JsonObject keyframe) {
+        String interpolation = keyframe.has("interpolation") ? keyframe.get("interpolation")
+            .getAsString() : "linear";
+        return switch (interpolation) {
+            case "catmullrom" -> AnimationChannel.Interpolation.CATMULLROM;
+            case "step" -> AnimationChannel.Interpolation.STEP;
+            default -> AnimationChannel.Interpolation.LINEAR;
+        };
+    }
+
+    private static void readKeyframeValue(JsonObject dataPoint, float[] toModelSpace, float defaultValue,
+        float[] target, int offset) {
+        String[] axes = { "x", "y", "z" };
+        for (int axis = 0; axis < 3; axis++) {
+            target[offset + axis] = readNumber(dataPoint, axes[axis], defaultValue) * toModelSpace[axis];
+        }
+    }
+
+    private static float readNumber(JsonObject dataPoint, String key, float defaultValue) {
+        if (!dataPoint.has(key) || !dataPoint.get(key)
+            .isJsonPrimitive()) return defaultValue;
+
+        String text = dataPoint.get(key)
+            .getAsString()
+            .trim();
+        if (text.isEmpty()) return defaultValue;
+
+        try {
+            return Float.parseFloat(text);
+        } catch (NumberFormatException molangExpression) {
+            return defaultValue;
+        }
     }
 }

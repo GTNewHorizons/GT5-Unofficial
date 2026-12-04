@@ -49,15 +49,31 @@ public final class ArmorModelCompiler {
                     sourceBone.name,
                     boneName -> new BakedBone(boneName, sourceBone.pivotX, sourceBone.pivotY, sourceBone.pivotZ));
 
-                for (BakedPolygon polygon : sourceBone.polygons) {
-                    targetBone.polygons.add(polygon.copyWithUVTransform(uvScaleU, uvScaleV, 0, atlasOffsetY));
-                }
+                copyBoneContents(sourceBone, targetBone, uvScaleU, uvScaleV, atlasOffsetY);
             }
 
+            mergedModel.animations.addAll(component.model.animations);
             atlasOffsetY += texture.getHeight();
         }
 
         graphics.dispose();
         return new CompileResult(mergedModel, atlas);
+    }
+
+    private static void copyBoneContents(BakedBone source, BakedBone target, float uvScaleU, float uvScaleV,
+        float atlasOffsetY) {
+        for (BakedPolygon polygon : source.polygons) {
+            target.polygons.add(polygon.copyWithUVTransform(uvScaleU, uvScaleV, 0, atlasOffsetY));
+        }
+
+        for (BakedBone sourceChild : source.children) {
+            BakedBone targetChild = new BakedBone(
+                sourceChild.name,
+                sourceChild.pivotX,
+                sourceChild.pivotY,
+                sourceChild.pivotZ);
+            copyBoneContents(sourceChild, targetChild, uvScaleU, uvScaleV, atlasOffsetY);
+            target.children.add(targetChild);
+        }
     }
 }
