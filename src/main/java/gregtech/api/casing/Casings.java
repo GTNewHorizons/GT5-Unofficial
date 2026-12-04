@@ -904,7 +904,7 @@ public enum Casings implements ICasing {
     ParticleContainmentCasing
         (() -> ModBlocks.blockSpecialMultiCasings, 13, gtpp(1, 13)),
     ReinforcedHeatExchangerCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 14, gtpp(1, 14)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 14, gtpp(1, 12)),
     ReinforcedSCTurbineCasing
         (() -> ModBlocks.blockSpecialMultiCasings, 15, 1538),
 
