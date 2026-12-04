@@ -474,8 +474,10 @@ public class GTProxy implements IFuelHandler {
         }
         GT_FML_LOGGER.debug("GTMod: Getting required Items of other Mods.");
 
-        // Used to reduce calling Railcraft.isModLoaded()
+        // Used to reduce calling .isModLoaded()
         boolean railcraftLoaded = Railcraft.isModLoaded();
+        boolean twilightForestLoaded = TwilightForest.isModLoaded();
+        boolean forestryLoaded = Forestry.isModLoaded();
 
         ItemList.RC_ShuntingWire.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "machine.delta", 1L, 0) : null);
         ItemList.RC_ShuntingWireFrame.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "frame", 1L, 0) : null);
@@ -491,7 +493,7 @@ public class GTProxy implements IFuelHandler {
         ItemList.RC_Bed_Stone.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.railbed", 1L, 1) : null);
         ItemList.RC_Rebar.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "part.rebar", 1L) : null);
 
-        if (Thaumcraft.isModLoaded()) ItemList.TC_Thaumometer.set(GTModHandler.getModItem(Thaumcraft.ID, "ItemThaumometer", 1L, 0));
+        ItemList.TC_Thaumometer.set(Thaumcraft.isModLoaded() ? GTModHandler.getModItem(Thaumcraft.ID, "ItemThaumometer", 1L, 0) : null);
 
         ItemList.Tool_Sword_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.sword", 1L) : null);
         ItemList.Tool_Pickaxe_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.pickaxe", 1L) : null);
@@ -499,32 +501,32 @@ public class GTProxy implements IFuelHandler {
         ItemList.Tool_Axe_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.axe", 1L) : null);
         ItemList.Tool_Hoe_Steel.set(railcraftLoaded ? GTModHandler.getModItem(Railcraft.ID, "tool.steel.hoe", 1L) : null);
 
-        ItemList.TF_LiveRoot.set(GTModHandler.getModItem(TwilightForest.ID, "item.liveRoot", 1L, 0));
-        ItemList.TF_Vial_FieryBlood.set(GTModHandler.getModItem(TwilightForest.ID, "item.fieryBlood", 1L));
-        ItemList.TF_Vial_FieryTears.set(GTModHandler.getModItem(TwilightForest.ID, "item.fieryTears", 1L));
+        ItemList.TF_LiveRoot.set(twilightForestLoaded ? GTModHandler.getModItem(TwilightForest.ID, "item.liveRoot", 1L, 0) : null);
+        ItemList.TF_Vial_FieryBlood.set(twilightForestLoaded ? GTModHandler.getModItem(TwilightForest.ID, "item.fieryBlood", 1L) : null);
+        ItemList.TF_Vial_FieryTears.set(twilightForestLoaded ? GTModHandler.getModItem(TwilightForest.ID, "item.fieryTears", 1L) : null);
 
-        ItemList.FR_Lemon.set(GTModHandler.getModItem(Forestry.ID, "fruits", 1L, 3));
-        ItemList.FR_Mulch.set(GTModHandler.getModItem(Forestry.ID, "mulch", 1L));
-        ItemList.FR_Fertilizer.set(GTModHandler.getModItem(Forestry.ID, "fertilizerCompound", 1L));
-        ItemList.FR_Compost.set(GTModHandler.getModItem(Forestry.ID, "fertilizerBio", 1L));
-        ItemList.FR_Silk.set(GTModHandler.getModItem(Forestry.ID, "craftingMaterial", 1L, 2));
-        ItemList.FR_Wax.set(GTModHandler.getModItem(Forestry.ID, "beeswax", 1L));
-        ItemList.FR_WaxCapsule.set(GTModHandler.getModItem(Forestry.ID, "waxCapsule", 1L));
-        ItemList.FR_RefractoryWax.set(GTModHandler.getModItem(Forestry.ID, "refractoryWax", 1L));
-        ItemList.FR_RefractoryCapsule.set(GTModHandler.getModItem(Forestry.ID, "refractoryEmpty", 1L));
-        ItemList.FR_Bee_Drone.set(GTModHandler.getModItem(Forestry.ID, "beeDroneGE", 1L));
-        ItemList.FR_Bee_Princess.set(GTModHandler.getModItem(Forestry.ID, "beePrincessGE", 1L));
-        ItemList.FR_Bee_Queen.set(GTModHandler.getModItem(Forestry.ID, "beeQueenGE", 1L));
-        ItemList.FR_Tree_Sapling.set(GTModHandler.getModItem(Forestry.ID, "sapling", 1L, GTModHandler.getModItem(Forestry.ID, "saplingGE", 1L)));
-        ItemList.FR_Butterfly.set(GTModHandler.getModItem(Forestry.ID, "butterflyGE", 1L));
-        ItemList.FR_Larvae.set(GTModHandler.getModItem(Forestry.ID, "beeLarvaeGE", 1L));
-        ItemList.FR_Serum.set(GTModHandler.getModItem(Forestry.ID, "serumGE", 1L));
-        ItemList.FR_Caterpillar.set(GTModHandler.getModItem(Forestry.ID, "caterpillarGE", 1L));
-        ItemList.FR_PollenFertile.set(GTModHandler.getModItem(Forestry.ID, "pollenFertile", 1L));
-        ItemList.FR_Stick.set(GTModHandler.getModItem(Forestry.ID, "oakStick", 1L));
-        ItemList.FR_Casing_Impregnated.set(GTModHandler.getModItem(Forestry.ID, "impregnatedCasing", 1L));
-        ItemList.FR_Casing_Sturdy.set(GTModHandler.getModItem(Forestry.ID, "sturdyMachine", 1L));
-        ItemList.FR_Casing_Hardened.set(GTModHandler.getModItem(Forestry.ID, "hardenedMachine", 1L));
+        ItemList.FR_Lemon.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "fruits", 1L, 3) : null);
+        ItemList.FR_Mulch.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "mulch", 1L) : null);
+        ItemList.FR_Fertilizer.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "fertilizerCompound", 1L) : null);
+        ItemList.FR_Compost.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "fertilizerBio", 1L) : null);
+        ItemList.FR_Silk.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "craftingMaterial", 1L, 2) : null);
+        ItemList.FR_Wax.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "beeswax", 1L) : null);
+        ItemList.FR_WaxCapsule.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "waxCapsule", 1L) : null);
+        ItemList.FR_RefractoryWax.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "refractoryWax", 1L) : null);
+        ItemList.FR_RefractoryCapsule.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "refractoryEmpty", 1L) : null);
+        ItemList.FR_Bee_Drone.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "beeDroneGE", 1L) : null);
+        ItemList.FR_Bee_Princess.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "beePrincessGE", 1L) : null);
+        ItemList.FR_Bee_Queen.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "beeQueenGE", 1L) : null);
+        ItemList.FR_Tree_Sapling.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "sapling", 1L, GTModHandler.getModItem(Forestry.ID, "saplingGE", 1L)) : null);
+        ItemList.FR_Butterfly.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "butterflyGE", 1L) : null);
+        ItemList.FR_Larvae.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "beeLarvaeGE", 1L) : null);
+        ItemList.FR_Serum.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "serumGE", 1L) : null);
+        ItemList.FR_Caterpillar.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "caterpillarGE", 1L) : null);
+        ItemList.FR_PollenFertile.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "pollenFertile", 1L) : null);
+        ItemList.FR_Stick.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "oakStick", 1L) : null);
+        ItemList.FR_Casing_Impregnated.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "impregnatedCasing", 1L) : null);
+        ItemList.FR_Casing_Sturdy.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "sturdyMachine", 1L) : null);
+        ItemList.FR_Casing_Hardened.set(forestryLoaded ? GTModHandler.getModItem(Forestry.ID, "hardenedMachine", 1L) : null);
 
         ItemList.Bottle_Empty.set(new ItemStack(Items.glass_bottle, 1));
 
@@ -635,27 +637,32 @@ public class GTProxy implements IFuelHandler {
             GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "borehead.steel", 1L, 32767));
             GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Railcraft.ID, "borehead.iron", 1L, 32767));
         }
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.plateNaga", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.legsNaga", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.arcticHelm", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.arcticPlate", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.arcticLegs", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.arcticBoots", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.yetiHelm", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.yetiPlate", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.yetiLegs", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.yetiBoots", 1L, 32767));
+        if (twilightForestLoaded) {
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.plateNaga", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.legsNaga", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.arcticHelm", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.arcticPlate", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.arcticLegs", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.arcticBoots", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.yetiHelm", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.yetiPlate", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.yetiLegs", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(TwilightForest.ID, "item.yetiBoots", 1L, 32767));
+        }
         GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(AppliedEnergistics2.ID, "item.ToolCertusQuartzCuttingKnife", 1L, 32767));
         GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(AppliedEnergistics2.ID, "item.ToolNetherQuartzCuttingKnife", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "apiaristHelmet", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "apiaristChest", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "apiaristLegs", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "apiaristBoots", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "frameUntreated", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "frameImpregnated", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "frameProven", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "waxCast", 1L, 32767));
-        GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(GalacticraftCore.ID, "item.sensorGlasses", 1L, 32767));
+        if (forestryLoaded) {
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "apiaristHelmet", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "apiaristChest", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "apiaristLegs", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "apiaristBoots", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "frameUntreated", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "frameImpregnated", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "frameProven", 1L, 32767));
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(Forestry.ID, "waxCast", 1L, 32767));
+        }
+        if (GalacticraftCore.isModLoaded())
+            GTModHandler.sNonReplaceableItems.add(GTModHandler.getModItem(GalacticraftCore.ID, "item.sensorGlasses", 1L, 32767));
 
         RecipeSorter.register("gregtech:shaped", GTShapedRecipe.class, RecipeSorter.Category.SHAPED, "after:minecraft:shaped before:minecraft:shapeless");
         RecipeSorter.register("gregtech:shapeless", GTShapelessRecipe.class, RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
