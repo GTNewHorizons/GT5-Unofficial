@@ -1853,6 +1853,7 @@ public enum ItemList implements IItemContainer {
     FluidFilter,
     ItemFilter_Export,
     ItemFilter_Import,
+    ItemFilterCover,
     CuringOven,
     Machine_Multi_Assemblyline,
     QuantumEye,
