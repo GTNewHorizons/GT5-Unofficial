@@ -182,7 +182,11 @@ public class GTUtil {
     }
 
     public static boolean saveMultiblockInputConfiguration(MTEMultiBlockBase controller, EntityPlayer player) {
-        NBTTagCompound newTag = new NBTTagCompound();
+        return saveMultiblockInputConfiguration(controller, player, new NBTTagCompound(), 0);
+    }
+
+    public static boolean saveMultiblockInputConfiguration(MTEMultiBlockBase controller, EntityPlayer player,
+        NBTTagCompound newTag, int count) {
         ItemStack dataOrb = player.getHeldItem();
         if (GTUtility.isStackInvalid(dataOrb) || !ItemList.Tool_DataOrb.isStackEqual(dataOrb, false, true)) {
             return false;
@@ -191,7 +195,6 @@ public class GTUtil {
             return false;
         }
         newTag.setString("type", "MultiblockConfiguration");
-        int count = 0;
         NBTTagList list = saveConfigurationToDataStick(player, controller.mInputBusses);
         if (list == null) return false;
         newTag.setTag("mInputBusses", list);
@@ -298,7 +301,7 @@ public class GTUtil {
         return true;
     }
 
-    private static NBTTagList saveConfigurationToDataStick(EntityPlayer player, List<? extends MTEHatch> hatches) {
+    public static NBTTagList saveConfigurationToDataStick(EntityPlayer player, List<? extends MTEHatch> hatches) {
         NBTTagList list = new NBTTagList();
         for (MTEHatch tHatch : validMTEList(hatches)) {
             if (!(tHatch instanceof IDataCopyable copyable)) {
@@ -310,6 +313,12 @@ public class GTUtil {
             list.appendTag(tag);
         }
         return list;
+    }
+
+    public static boolean loadCompatibleHatchConfiguration(NBTTagList list, EntityPlayer player,
+        List<? extends MTEHatch> hatches) {
+        return !checkCanLoadConfigurationFromDataStick(list, player, hatches)
+            || loadConfigurationFromDataStick(list, player, hatches);
     }
 
     private static boolean loadConfigurationFromDataStick(NBTTagList list, EntityPlayer player,
