@@ -79,10 +79,10 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
     @Override
     public CheckRecipeResult checkProcessing() {
         final ArrayList<FluidStack> storedFluids = super.getStoredFluids();
-        Collection<GTRecipe> recipeList = RecipeMaps.gasTurbineFuels.getAllRecipes();
+        Collection<GTRecipe> validFuels = RecipeMaps.gasTurbineFuels.getAllRecipes();
 
         for (FluidStack hatchFluid : storedFluids) {
-            for (GTRecipe fuel : recipeList) {
+            for (GTRecipe fuel : validFuels) {
                 FluidStack liquid;
                 if ((liquid = GTUtility.getFluidForFilledItem(fuel.getRepresentativeInput(0), true)) != null
                     && hatchFluid.isFluidEqual(liquid)) {
