@@ -44,6 +44,13 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
     protected int casingCount = 0;
     protected static final String STRUCTURE_PIECE_MAIN = "main";
 
+    // spotless:off
+    protected static final String[][] structure = new String[][] {
+        { "CCC", "SSS", "SSS", "SSS", "CCC" },
+        { "C~C", "GEG", "GEG", "GEG", "CDC" },
+        { "CCC", "SSS", "SSS", "SSS", "CCC" },};
+    // spotless:on
+
     protected MTESOFuelCellBase(int id, String langKey, String regionalName, int steamPerTick, int oxygenPerTick,
         int aEUPerTick) {
         super(id, langKey, regionalName);
@@ -75,12 +82,12 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
         Collection<GTRecipe> recipeList = RecipeMaps.gasTurbineFuels.getAllRecipes();
 
         for (FluidStack hatchFluid : storedFluids) {
-            for (GTRecipe aFuel : recipeList) {
+            for (GTRecipe fuel : recipeList) {
                 FluidStack liquid;
-                if ((liquid = GTUtility.getFluidForFilledItem(aFuel.getRepresentativeInput(0), true)) != null
+                if ((liquid = GTUtility.getFluidForFilledItem(fuel.getRepresentativeInput(0), true)) != null
                     && hatchFluid.isFluidEqual(liquid)) {
 
-                    liquid.amount = (int) ((this.euPerTick) / (aFuel.mSpecialValue * getFuelEffiencyMultiplier(aFuel)));
+                    liquid.amount = (int) ((this.euPerTick) / (fuel.mSpecialValue * getFuelEffiencyMultiplier(fuel)));
 
                     if (this.depleteInput(liquid)) {
 
@@ -109,12 +116,12 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
     }
 
     @Override
-    public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
         int colorIndex, boolean aActive, boolean redstoneLevel) {
         return Textures.BlockIcons.createTextureWithCasing(
             this,
             side,
-            aFacing,
+            facing,
             aActive,
             OVERLAY_FRONT_HEAT_EXCHANGER,
             OVERLAY_FRONT_HEAT_EXCHANGER_GLOW,
@@ -138,8 +145,8 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
     }
 
     @Override
-    public void construct(ItemStack itemStack, boolean b) {
-        buildPiece(STRUCTURE_PIECE_MAIN, itemStack, b, 1, 1, 0);
+    public void construct(ItemStack stackSize, boolean hintsOnly) {
+        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 1, 0);
     }
 
     @Override

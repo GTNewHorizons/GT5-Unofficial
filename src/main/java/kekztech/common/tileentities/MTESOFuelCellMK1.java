@@ -1,7 +1,6 @@
 package kekztech.common.tileentities;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlockAnyMeta;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
@@ -23,12 +22,10 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
-import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -59,26 +56,22 @@ public class MTESOFuelCellMK1 extends MTESOFuelCellBase<MTESOFuelCellMK1> {
         return new MTESOFuelCellMK1(super.mName);
     }
 
-    private static final int CASING_TEXTURE_ID = 49;
+    private static final int CASING_TEXTURE_ID = Casings.CleanStainlessSteelMachineCasing.textureId;
     private static final IStructureDefinition<MTESOFuelCellMK1> STRUCTURE_DEFINITION = IStructureDefinition
         .<MTESOFuelCellMK1>builder()
-        .addShape(
-            STRUCTURE_PIECE_MAIN,
-            transpose(
-                new String[][] { { "ccc", "sss", "sss", "sss", "ccc" }, { "c~c", "geg", "geg", "geg", "cdc" },
-                    { "ccc", "sss", "sss", "sss", "ccc" } }))
+        .addShape(STRUCTURE_PIECE_MAIN, transpose(structure))
         .addElement(
-            'c',
+            'C',
             ofChain(
                 buildHatchAdder(MTESOFuelCellMK1.class).atLeast(InputHatch, InputHatch, OutputHatch, Maintenance)
                     .hint(1)
                     .casingIndex(CASING_TEXTURE_ID)
                     .build(),
-                onElementPass(te -> te.casingCount++, ofBlock(GregTechAPI.sBlockCasings4, 1))))
-        .addElement('d', Dynamo.newAny(CASING_TEXTURE_ID, 2))
-        .addElement('e', ofBlockAnyMeta(Blocks.yszUnit))
-        .addElement('g', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
-        .addElement('s', ofSheetMetal(Materials.StainlessSteel))
+                onElementPass(te -> te.casingCount++, Casings.CleanStainlessSteelMachineCasing.asElement())))
+        .addElement('D', Dynamo.newAny(CASING_TEXTURE_ID, 2))
+        .addElement('E', ofBlockAnyMeta(Blocks.yszUnit))
+        .addElement('G', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+        .addElement('S', ofSheetMetal(Materials.StainlessSteel))
         .build();
 
     @Override
@@ -123,7 +116,7 @@ public class MTESOFuelCellMK1 extends MTESOFuelCellBase<MTESOFuelCellMK1> {
 
     @Override
     public ITexture getCasingTexture() {
-        return Textures.BlockIcons.getCasingTextureForId(CASING_TEXTURE_ID);
+        return Casings.CleanStainlessSteelMachineCasing.getCasingTexture();
     }
 
     @Override
