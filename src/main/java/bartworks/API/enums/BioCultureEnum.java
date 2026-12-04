@@ -29,7 +29,7 @@ public enum BioCultureEnum {
     SaccharomycesCerevisiaeVarCerevisiae("Saccharomyces cerevisiae var cerevisiae", 3, EnumRarity.uncommon, true,
         BioDataEnum.SaccharomycesCerevisiaeVarCerevisiae, BioDataEnum.SaccharomycesCerevisiaeVarCerevisiae,
         new Color(255, 248, 200), ItemList.CultureSaccharomycesCerevisiaeVarCerevisiae),
-    EscherichiaCadaver("Escherichia cadaver", 4, EnumRarity.uncommon, false, BioDataEnum.BetaLactamase,
+    EscherichiaCadaver("Escherichia cadaver", 4, EnumRarity.uncommon, true, BioDataEnum.EscherichiaCadaver,
         BioDataEnum.BetaLactamase, new Color(110, 40, 25), ItemList.CultureEscherichiaCadaver),
     EscherichiaKoli("Escherichia koli", 5, EnumRarity.uncommon, true, BioDataEnum.EscherichiaKoli,
         BioDataEnum.EscherichiaKoli, new Color(149, 132, 75), ItemList.CultureEscherichiaKoli),

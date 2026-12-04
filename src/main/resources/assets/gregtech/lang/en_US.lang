@@ -8285,6 +8285,9 @@ fluid.dye.watermixed.dyewhite=Water Mixed White Dye
 fluid.dye.watermixed.dyeyellow=Water Mixed Yellow Dye
 
 fluid.escherichiakolifluid=eColi Bacteria Fluid
+fluid.escherichiacadaverfluid=Rotten Flesh Bacteria Fluid
+fluid.escherichiacadaverlysate=Rotten Flesh Bacteria Lysate
+fluid.ecolilysate=E. coli Lysate
 fluid.fermentation.base=Fermentation Base
 fluid.fieryblood=Fiery Blood
 fluid.fluid.2ethylanthrahydroquinone=2-Ethylanthrahydroquinone

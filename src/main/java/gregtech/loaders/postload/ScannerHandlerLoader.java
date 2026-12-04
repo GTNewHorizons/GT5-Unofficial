@@ -90,6 +90,7 @@ public class ScannerHandlerLoader {
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanProspectorData);
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::doAssemblyLineResearch);
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanPenicillin);
+        RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanRottenFlesh);
 
         ItemStack penicillinOrb = ItemList.Tool_DataOrb.get(1L);
         BehaviourDataOrb.setDataTitle(penicillinOrb, "DNA Sample");
@@ -100,6 +101,19 @@ public class ScannerHandlerLoader {
             .special(ItemList.Tool_DataOrb.get(1L))
             .duration(PENICILLIN_SCAN_DURATION)
             .eut(PENICILLIN_SCAN_EUT)
+            .ignoreCollision()
+            .fake()
+            .addTo(RecipeMaps.scannerFakeRecipes);
+
+        ItemStack lactamaseOrb = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(lactamaseOrb, "DNA Sample");
+        BehaviourDataOrb.setDataName(lactamaseOrb, BioDataEnum.BetaLactamase.name);
+        GTValues.RA.stdBuilder()
+            .itemInputs(new ItemStack(Items.rotten_flesh))
+            .itemOutputs(lactamaseOrb)
+            .special(ItemList.Tool_DataOrb.get(1L))
+            .duration(BETA_LACTAMASE_SCAN_DURATION)
+            .eut(BETA_LACTAMASE_SCAN_EUT)
             .ignoreCollision()
             .fake()
             .addTo(RecipeMaps.scannerFakeRecipes);
@@ -116,6 +130,19 @@ public class ScannerHandlerLoader {
         BehaviourDataOrb.setDataTitle(output, "DNA Sample");
         BehaviourDataOrb.setDataName(output, BioDataEnum.PenicillinSynthase.name);
         return new GTScannerResult(PENICILLIN_SCAN_EUT, PENICILLIN_SCAN_DURATION, 1, 1, 0, output);
+    }
+
+    public static final int BETA_LACTAMASE_SCAN_EUT = (int) TierEU.RECIPE_LV;
+    public static final int BETA_LACTAMASE_SCAN_DURATION = 25 * SECONDS;
+
+    public static @Nullable GTScannerResult scanRottenFlesh(@Nonnull MetaTileEntity aScanner, @Nonnull ItemStack aInput,
+        @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
+        if (!ItemList.Tool_DataOrb.isStackEqual(aSpecialSlot, false, true)) return null;
+        if (aInput.getItem() != Items.rotten_flesh) return null;
+        ItemStack output = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(output, "DNA Sample");
+        BehaviourDataOrb.setDataName(output, BioDataEnum.BetaLactamase.name);
+        return new GTScannerResult(BETA_LACTAMASE_SCAN_EUT, BETA_LACTAMASE_SCAN_DURATION, 1, 1, 0, output);
     }
 
     public static final int FORESTRY_INDIVIDUAL_SCAN_EUT = 2;

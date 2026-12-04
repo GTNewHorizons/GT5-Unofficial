@@ -1158,6 +1158,9 @@ fluid.O-Xylene=1,2-二甲苯
 fluid.UnknownNutrientAgar=未知营养琼脂
 fluid.SeaweedBroth=海藻基质
 fluid.escherichiakolifluid=大肠杆菌液体
+fluid.escherichiacadaverfluid=腐肉菌液体
+fluid.escherichiacadaverlysate=腐肉菌裂解液
+fluid.ecolilysate=大肠杆菌裂解液
 fluid.Penicillin=青霉素
 fluid.Polymerase=聚合酶
 //No cell, most from bart bio

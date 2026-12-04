@@ -53,6 +53,8 @@ public enum BioDataEnum {
         ItemList.DNAPenicilliumChrysogenum, ItemList.PlasmidPenicilliumChrysogenum),
     PenicillinSynthase("Penicillin synthase", 17, EnumRarity.uncommon, 75_00, VoltageIndex.HV,
         ItemList.DNAPenicillinSynthase, ItemList.PlasmidPenicillinSynthase),
+    EscherichiaCadaver("Escherichia cadaver", 18, EnumRarity.uncommon, 75_00, VoltageIndex.HV,
+        ItemList.DNAEscherichiaCadaver, ItemList.PlasmidEscherichiaCadaver),
 
     ;
 

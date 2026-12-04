@@ -157,6 +157,9 @@ bw.bioname.binni_growth_medium=培养基宾尼菌
 bw.bioname.binni_bacteria=宾尼菌
 bw.bioname.mutagen_bacteria_a_spatio=太空诱变菌
 bw.bioname.penicillin_synthase=青霉素合成酶
+bw.bioname.escherichia_cadaver=腐肉菌
+bw.bioname.beta-lactamase=β-内酰胺酶
+bw.bioname.escherichia_koli=大肠杆菌
 
 # Multiblocks
 gt.blockmachines.bw.biovat.name=细菌培养缸

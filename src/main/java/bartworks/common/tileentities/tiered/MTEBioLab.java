@@ -142,6 +142,12 @@ public class MTEBioLab extends MTEBasicMachine {
             && isFilled == (stack.getTagCompound() != null);
     }
 
+    private boolean isDNAFlaskOf(ItemStack stack, BioDataEnum data) {
+        if (!isDNAFlask(stack, true)) return false;
+        BioData bioData = getBioDataFromFlaskOrPlasmid(stack);
+        return bioData != null && data.name.equals(bioData.getName());
+    }
+
     private boolean isCell(ItemStack stack, MetaGeneratedItem98.FluidCell cell) {
         return GTUtility.areStacksEqual(stack, cell.get());
     }
@@ -290,10 +296,14 @@ public class MTEBioLab extends MTEBasicMachine {
         if (template == null || primer == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
         boolean directTemplate = template.getName()
             .equals(primer.getName());
-        boolean genomeTemplate = template.getName()
+        boolean genomeTemplate = (template.getName()
             .equals(BioDataEnum.PenicilliumChrysogenum.name)
             && primer.getName()
-                .equals(BioDataEnum.PenicillinSynthase.name);
+                .equals(BioDataEnum.PenicillinSynthase.name))
+            || (template.getName()
+                .equals(BioDataEnum.EscherichiaCadaver.name)
+                && primer.getName()
+                    .equals(BioDataEnum.BetaLactamase.name));
         if (!directTemplate && !genomeTemplate) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
         if (!hasFluid(new FluidStack(FluidLoader.Mononucleotides, 1_000), 1_000))
             return MTEBasicMachine.DID_NOT_FIND_RECIPE;
@@ -315,21 +325,37 @@ public class MTEBioLab extends MTEBasicMachine {
     }
 
     private int processSynthesisModuleLogic() {
+        Predicate<ItemStack> endonuclease = stack -> isCell(
+            stack,
+            MetaGeneratedItem98.FluidCell.RESTRICTION_ENDONUCLEASE);
+        Predicate<ItemStack> ligase = stack -> isCell(stack, MetaGeneratedItem98.FluidCell.DNA_LIGASE);
+        Predicate<ItemStack> magnesium = stack -> GTUtility
+            .areStacksEqual(stack, Materials.Magnesiumchloride.getDust(1));
+
         int[] slots = matchInputs(
             List.of(
-                stack -> isCell(stack, MetaGeneratedItem98.FluidCell.RESTRICTION_ENDONUCLEASE),
-                stack -> isCell(stack, MetaGeneratedItem98.FluidCell.DNA_LIGASE),
+                endonuclease,
+                ligase,
                 stack -> isDNAFlask(stack, true),
                 stack -> isPlasmidFlask(stack, true),
-                stack -> GTUtility.areStacksEqual(stack, Materials.Magnesiumchloride.getDust(1))));
-        if (slots == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+                magnesium));
+        boolean dnaVector = false;
+        if (slots == null) {
+            slots = matchInputs(
+                List.of(
+                    endonuclease,
+                    ligase,
+                    stack -> isDNAFlaskOf(stack, BioDataEnum.BetaLactamase),
+                    stack -> isDNAFlaskOf(stack, BioDataEnum.EscherichiaKoli),
+                    magnesium));
+            if (slots == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+            dnaVector = true;
+        }
 
         BioData gene = getBioDataFromFlaskOrPlasmid(this.mInventory[slots[2]]);
         BioData vector = getBioDataFromFlaskOrPlasmid(this.mInventory[slots[3]]);
-        if (gene == null || vector == null
-            || !BioDataEnum.BetaLactamase.getBioData()
-                .getName()
-                .equals(vector.getName()))
+        if (gene == null || vector == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
+        if (!dnaVector && !BioDataEnum.BetaLactamase.name.equals(vector.getName()))
             return MTEBasicMachine.DID_NOT_FIND_RECIPE;
         if (!hasFluid(GTModHandler.getDistilledWater(1_000), 1_000)) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
 

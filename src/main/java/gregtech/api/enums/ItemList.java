@@ -3204,6 +3204,7 @@ public enum ItemList implements IItemContainer {
     DNAMutagen,
     DNAPenicilliumChrysogenum,
     DNAPenicillinSynthase,
+    DNAEscherichiaCadaver,
 
     PlasmidBetaLactamase,
     PlasmidSaccharomycesCerevisiae,
@@ -3223,6 +3224,7 @@ public enum ItemList implements IItemContainer {
     PlasmidMutagen,
     PlasmidPenicilliumChrysogenum,
     PlasmidPenicillinSynthase,
+    PlasmidEscherichiaCadaver,
 
     EmptyPetriDish,
     EmptyPlasmid,

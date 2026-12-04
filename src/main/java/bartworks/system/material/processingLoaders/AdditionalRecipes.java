@@ -84,84 +84,28 @@ import gtPlusPlus.core.fluids.GTPPFluids;
 
 public class AdditionalRecipes {
 
+    private record GeneChain(BioDataEnum gene, ItemStack template, ItemStack vector, BioCultureEnum sourceCulture,
+        BioCultureEnum resultCulture, ItemStack selection) {}
+
     private static void runBWRecipes() {
 
-        // Penicillium yeast acquisition chain
-        BioDataEnum penicillinGene = BioDataEnum.PenicillinSynthase;
-
-        ItemStack penicillinDataball = ItemList.Tool_DataOrb.get(0L);
-        BehaviourDataOrb.setDataTitle(penicillinDataball, "DNA Sample");
-        BehaviourDataOrb.setDataName(penicillinDataball, penicillinGene.name);
-
-        ItemStack penicillinPrimer = ItemList.Primer.get(1);
-        penicillinPrimer.setTagCompound(BioData.getNBTTagFromBioData(penicillinGene.getBioData()));
-        ItemStack penicillinPrimerInput = penicillinPrimer.copy();
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                penicillinDataball,
-                MetaGeneratedItem98.FluidCell.BENZENESULFONIC_ACID.get(),
-                Materials.Ammonia.getCells(1),
-                GTOreDictUnificator.get("dustIodine", 1))
-            .fluidInputs(new FluidStack(FluidLoader.DMTMononucleotides, 1_000))
-            .itemOutputs(penicillinPrimer, ItemList.Cell_Empty.get(2))
-            .duration(25 * SECONDS)
-            .eut(GTValues.VP[penicillinGene.tier])
-            .special(BioItemList.mBioLabParts[0])
-            .ignoreCollision()
-            .fake()
-            .addTo(bioLabRecipes);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(
+        // Gene acquisition chains
+        List<GeneChain> chains = List.of(
+            new GeneChain(
+                BioDataEnum.PenicillinSynthase,
                 BioDataEnum.PenicilliumChrysogenum.DNASampleFlask.get(1),
-                penicillinPrimerInput,
-                MetaGeneratedItem98.FluidCell.POLYMERASE.get(),
-                Materials.Magnesiumchloride.getDust(1))
-            .fluidInputs(new FluidStack(FluidLoader.Mononucleotides, 1_000))
-            .itemOutputs(penicillinGene.DNASampleFlask.get(1), ItemList.Cell_Empty.get(1))
-            .outputChances(penicillinGene.chance, 100_00)
-            .duration(25 * SECONDS)
-            .eut(GTValues.VP[penicillinGene.tier + 1])
-            .special(BioItemList.mBioLabParts[1])
-            .ignoreCollision()
-            .fake()
-            .addTo(bioLabRecipes);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                MetaGeneratedItem98.FluidCell.RESTRICTION_ENDONUCLEASE.get(),
-                MetaGeneratedItem98.FluidCell.DNA_LIGASE.get(),
-                penicillinGene.DNASampleFlask.get(1),
                 BioDataEnum.BetaLactamase.plasmidCell.get(1),
-                Materials.Magnesiumchloride.getDust(1))
-            .fluidInputs(GTModHandler.getDistilledWater(1_000))
-            .itemOutputs(penicillinGene.plasmidCell.get(1), ItemList.Cell_Empty.get(2))
-            .outputChances(penicillinGene.chance, 100_00)
-            .duration(25 * SECONDS)
-            .eut(GTValues.VP[penicillinGene.tier + 1])
-            .special(BioItemList.mBioLabParts[2])
-            .ignoreCollision()
-            .fake()
-            .addTo(bioLabRecipes);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                BioCultureEnum.getPetriDish(BioCultureEnum.SaccharomycesCerevisiae.bioCulture),
-                penicillinGene.plasmidCell.get(1),
-                MetaGeneratedItem98.FluidCell.PENICILLIN.get(),
-                Materials.TricalciumPhosphate.getDust(1))
-            .fluidInputs(GTModHandler.getDistilledWater(1_000))
-            .itemOutputs(
-                BioCultureEnum.getPetriDish(BioCultureEnum.SaccharomycesCerevisiaeVarPenicillium.bioCulture),
-                ItemList.Cell_Empty.get(1))
-            .outputChances(penicillinGene.chance, 100_00)
-            .duration(25 * SECONDS)
-            .eut(GTValues.VP[penicillinGene.tier + 1])
-            .special(BioItemList.mBioLabParts[3])
-            .ignoreCollision()
-            .fake()
-            .addTo(bioLabRecipes);
+                BioCultureEnum.SaccharomycesCerevisiae,
+                BioCultureEnum.SaccharomycesCerevisiaeVarPenicillium,
+                MetaGeneratedItem98.FluidCell.PENICILLIN.get()),
+            new GeneChain(
+                BioDataEnum.BetaLactamase,
+                BioDataEnum.EscherichiaCadaver.DNASampleFlask.get(1),
+                BioDataEnum.EscherichiaKoli.DNASampleFlask.get(1),
+                null,
+                null,
+                null));
+        chains.forEach(AdditionalRecipes::addGeneChain);
 
         for (BioCulture bioCulture : BioCultureEnum.BIO_CULTURES) {
             if (bioCulture.isBreedable() && bioCulture.getTier() == 0) {
@@ -235,6 +179,83 @@ public class AdditionalRecipes {
                 .metadata(FUEL_VALUE, otherFuel.getRight())
                 .addTo(BartWorksRecipeMaps.acidGenFuels);
         }
+    }
+
+    private static void addGeneChain(GeneChain chain) {
+        BioDataEnum gene = chain.gene;
+        ItemStack databall = ItemList.Tool_DataOrb.get(0L);
+        BehaviourDataOrb.setDataTitle(databall, "DNA Sample");
+        BehaviourDataOrb.setDataName(databall, gene.name);
+
+        ItemStack primer = ItemList.Primer.get(1);
+        primer.setTagCompound(BioData.getNBTTagFromBioData(gene.getBioData()));
+        ItemStack primerInput = primer.copy();
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                databall,
+                MetaGeneratedItem98.FluidCell.BENZENESULFONIC_ACID.get(),
+                Materials.Ammonia.getCells(1),
+                GTOreDictUnificator.get("dustIodine", 1))
+            .fluidInputs(new FluidStack(FluidLoader.DMTMononucleotides, 1_000))
+            .itemOutputs(primer, ItemList.Cell_Empty.get(2))
+            .duration(25 * SECONDS)
+            .eut(GTValues.VP[gene.tier])
+            .special(BioItemList.mBioLabParts[0])
+            .ignoreCollision()
+            .fake()
+            .addTo(bioLabRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                chain.template,
+                primerInput,
+                MetaGeneratedItem98.FluidCell.POLYMERASE.get(),
+                Materials.Magnesiumchloride.getDust(1))
+            .fluidInputs(new FluidStack(FluidLoader.Mononucleotides, 1_000))
+            .itemOutputs(gene.DNASampleFlask.get(1), ItemList.Cell_Empty.get(1))
+            .outputChances(gene.chance, 100_00)
+            .duration(25 * SECONDS)
+            .eut(GTValues.VP[gene.tier + 1])
+            .special(BioItemList.mBioLabParts[1])
+            .ignoreCollision()
+            .fake()
+            .addTo(bioLabRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                MetaGeneratedItem98.FluidCell.RESTRICTION_ENDONUCLEASE.get(),
+                MetaGeneratedItem98.FluidCell.DNA_LIGASE.get(),
+                gene.DNASampleFlask.get(1),
+                chain.vector,
+                Materials.Magnesiumchloride.getDust(1))
+            .fluidInputs(GTModHandler.getDistilledWater(1_000))
+            .itemOutputs(gene.plasmidCell.get(1), ItemList.Cell_Empty.get(2))
+            .outputChances(gene.chance, 100_00)
+            .duration(25 * SECONDS)
+            .eut(GTValues.VP[gene.tier + 1])
+            .special(BioItemList.mBioLabParts[2])
+            .ignoreCollision()
+            .fake()
+            .addTo(bioLabRecipes);
+
+        if (chain.resultCulture == null) return;
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                BioCultureEnum.getPetriDish(chain.sourceCulture.bioCulture),
+                gene.plasmidCell.get(1),
+                chain.selection,
+                Materials.TricalciumPhosphate.getDust(1))
+            .fluidInputs(GTModHandler.getDistilledWater(1_000))
+            .itemOutputs(BioCultureEnum.getPetriDish(chain.resultCulture.bioCulture), ItemList.Cell_Empty.get(1))
+            .outputChances(gene.chance, 100_00)
+            .duration(25 * SECONDS)
+            .eut(GTValues.VP[gene.tier + 1])
+            .special(BioItemList.mBioLabParts[3])
+            .ignoreCollision()
+            .fake()
+            .addTo(bioLabRecipes);
     }
 
     public static void run() {
