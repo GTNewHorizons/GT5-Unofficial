@@ -5,6 +5,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
 import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.utils.fluid.FluidUtils;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.FluidSlotSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
@@ -44,7 +45,7 @@ public class MTEHatchCokeOvenGui extends MTEHatchBaseGui<MTEHatchCokeOven> {
             public void setValue(@Nullable FluidStack value, boolean setSource, boolean sync) {
                 if (setSource && baseMetaTileEntity.isClientSide()) {
                     // Client synchronization must bypass the tank's output-only fill policy.
-                    machine.setDrainableStack(copyFluid(value));
+                    machine.setDrainableStack(FluidUtils.copyFluid(value));
                     setSource = false;
                 }
                 super.setValue(value, setSource, sync);
