@@ -49,7 +49,7 @@ public class GTPacketClientPreference extends GTPacket {
         aOut.writeBoolean(mPreference.isInputBusInitialFilterEnabled());
         aOut.writeBoolean(mPreference.isWailaAverageNSEnabled());
         aOut.writeBoolean(mPreference.isInputHatchInitialFilterEnabled());
-        aOut.writeBoolean(mPreference.isSkipLSCWirelessWarningDialogEnabled());
+        aOut.writeBoolean(mPreference.enableLSCWirelessWarning());
     }
 
     @Override
