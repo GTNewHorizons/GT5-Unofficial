@@ -18,6 +18,7 @@ import static java.lang.Math.max;
 import java.util.ArrayList;
 import java.util.List;
 
+import gregtech.common.misc.GTStructureChannels;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
@@ -276,6 +277,7 @@ public class MTELargeHadronCollider extends MTEBeamMultiBase<MTELargeHadronColli
         .addElement('K', Casings.ATLASCasing.asElement())
         .addElement('I', Casings.ALICECasing.asElement())
         .addElement('O', Casings.LHCbCasing.asElement())
+        .addChannel(GTStructureChannels.LHC_MODULES.get(), 1, 4)
         .build();
 
     public MTELargeHadronCollider(final int aID, final String aName, final String aNameRegional) {
@@ -401,7 +403,7 @@ public class MTELargeHadronCollider extends MTEBeamMultiBase<MTELargeHadronColli
             .addCasing("17", anyNeonite, false)
             .addMiscHatch("2", filteredOutput, moduleInnerSide, 6)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.modules"))
+            .addSubChannel(GTStructureChannels.LHC_MODULES)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -411,13 +413,14 @@ public class MTELargeHadronCollider extends MTEBeamMultiBase<MTELargeHadronColli
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 54, 4, 1);
         buildPiece(STRUCTURE_PIECE_EM, stackSize, hintsOnly, 7, -1, -113);
-        if (stackSize.stackSize > 1) {
+        int numModules = GTStructureChannels.LHC_MODULES.getValueLimited(stackSize, 1, 4);
+        if (numModules > 1) {
             buildPiece(STRUCTURE_PIECE_WEAK, stackSize, hintsOnly, 7, -1, -9);
         }
-        if (stackSize.stackSize > 2) {
+        if (numModules > 2) {
             buildPiece(STRUCTURE_PIECE_STRONG, stackSize, hintsOnly, 57, -1, -59);
         }
-        if (stackSize.stackSize > 3) {
+        if (numModules > 3) {
             buildPiece(STRUCTURE_PIECE_GRAV, stackSize, hintsOnly, -47, -1, -59);
         }
     }
@@ -430,13 +433,14 @@ public class MTELargeHadronCollider extends MTEBeamMultiBase<MTELargeHadronColli
 
         built += survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 54, 4, 1, realBudget, env, false, true);
         built += survivalBuildPiece(STRUCTURE_PIECE_EM, stackSize, 7, -1, -113, realBudget, env, false, true);
-        if (stackSize.stackSize > 1) {
+        int numModules = GTStructureChannels.LHC_MODULES.getValueLimited(stackSize, 1, 4);
+        if (numModules > 1) {
             built += survivalBuildPiece(STRUCTURE_PIECE_WEAK, stackSize, 7, -1, -9, realBudget, env, false, true);
         }
-        if (stackSize.stackSize > 2) {
+        if (numModules > 2) {
             built += survivalBuildPiece(STRUCTURE_PIECE_STRONG, stackSize, 57, -1, -59, realBudget, env, false, true);
         }
-        if (stackSize.stackSize > 3) {
+        if (numModules > 3) {
             built += survivalBuildPiece(STRUCTURE_PIECE_GRAV, stackSize, -47, -1, -59, realBudget, env, false, true);
         }
         return built;

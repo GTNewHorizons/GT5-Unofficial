@@ -59,7 +59,8 @@ public enum GTStructureChannels implements IStructureChannels {
     STRUCTURE_TIER("structure_tier"),
     STEAM_PRESSURE_TIER("steam_pressure"),
     ANGLE("angle"),
-    RINGS("rings");
+    RINGS("rings"),
+    LHC_MODULES("lhc_modules");
     //
 
     private final String channel;

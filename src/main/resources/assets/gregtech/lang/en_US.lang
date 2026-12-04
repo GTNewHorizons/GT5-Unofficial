@@ -3249,6 +3249,7 @@ channels.gregtech.structure_tier=Decides the tier of the multiblock.
 channels.gregtech.steam_pressure=Decides the steam pressure tier. §6Basic§r at value 1 and §6High Pressure§r at value 2.
 channels.gregtech.angle=Decides the angle of the Beam Mirror. §690°§r at value 1 and §6180°§r at value 2.
 channels.gregtech.rings=Decides the number of rings in the multiblock.
+channels.gregtech.lhc_modules=Decides the number of modules in the LHC. §6E§r only at value 1, §6E§r and §6W§r at value 2, §6E§r, §6W§r and §6S§r at value 3, and §6E§r, §6W§r, §6S§r and §6G§r at value 4.
 
 channels.gregtech.master.structuretier=Structure Tier
 channels.gregtech.master.casingtier=Casing Tier
@@ -3294,6 +3295,7 @@ channels.gregtech.subchannel.structure_tier=Structure Tier
 channels.gregtech.subchannel.steam_pressure_tier=Steam Pressure Tier
 channels.gregtech.subchannel.angle=Beam Mirror Angle
 channels.gregtech.subchannel.rings=Number of Rings
+channels.gregtech.subchannel.lhc_modules=Number of Modules
 
 GT5U.gui.select.current=§8Current:
 GT5U.gui.button.liquid_filling=Liquid Filling
