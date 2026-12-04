@@ -1,7 +1,6 @@
 package gregtech.common.tileentities.machines.multi;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static goodgenerator.main.GGConfigLoader.*;
 import static gregtech.api.enums.HatchElement.Dynamo;
@@ -440,10 +439,9 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
 
     public String getCoolantTextFormatted(String fluidType, String litersConsumed, int effBoost) {
         return String.format(
-            "%s%s %s/s%s : %s%d%% %s: %s%s",
+            "%s%s L/s%s : %s%d%% %s: %s%s",
             EnumChatFormatting.WHITE,
             litersConsumed,
-            getFluidUnit(),
             EnumChatFormatting.GRAY,
             EnumChatFormatting.LIGHT_PURPLE,
             effBoost,
@@ -454,10 +452,9 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
 
     public String getExcitedTextFormatted(String fluidType, String litersConsumed, int multiplier) {
         return String.format(
-            "%s%s %s/s %s: %s%dx power %s: %s%s",
+            "%s%s L/s %s: %s%dx power %s: %s%s",
             EnumChatFormatting.WHITE,
             litersConsumed,
-            getFluidUnit(),
             EnumChatFormatting.GRAY,
             EnumChatFormatting.LIGHT_PURPLE,
             multiplier,

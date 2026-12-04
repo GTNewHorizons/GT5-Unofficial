@@ -15,6 +15,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.apache.commons.lang3.ArrayUtils;
 
 import gregtech.GTMod;
+import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -36,13 +37,8 @@ public class MTEHatchCustomFluidBase extends MTEHatch implements ISmartInputHatc
 
     public MTEHatchCustomFluidBase(Fluid aFluid, int aAmount, final int aID, final String aName,
         final String aNameRegional, int aTier) {
-        super(
-            aID,
-            aName,
-            aNameRegional,
-            aTier,
-            3,
-            new String[] { "Fluid Input for Multiblocks", "Capacity: " + formatFluid(aAmount) });
+        // No description here, getDescription() builds it on the client so the capacity follows the fluid unit
+        super(aID, aName, aNameRegional, aTier, 3, GTValues.emptyStringArray);
         this.mLockedFluid = aFluid;
         this.mFluidCapacity = aAmount;
     }

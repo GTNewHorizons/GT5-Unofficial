@@ -132,9 +132,11 @@ public class MTEHatchCustomFluidBaseDebug extends MTEHatchCustomFluidBase {
             + EnumChatFormatting.RESET
             + EnumChatFormatting.ITALIC
             + "???";
+        // The capacity is an addFormattedString arg, otherwise it's baked into GregTech.lang at load and never follows
+        // the fluid unit setting
         return new String[] { "Debug Fluid Input for " + (isSteam ? "Steam " : "") + "Multiblocks",
-            "Replenishes itself every 30 seconds", "Capacity: " + EnumChatFormatting.WHITE + formatFluid(getCapacity()),
-            aFluidName };
+            "Replenishes itself every 30 seconds",
+            "Capacity: " + EnumChatFormatting.WHITE + addFormattedString(formatFluid(getCapacity())), aFluidName };
     }
 
 }

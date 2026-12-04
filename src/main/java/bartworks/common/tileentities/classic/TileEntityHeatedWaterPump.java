@@ -16,7 +16,9 @@ package bartworks.common.tileentities.classic;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -42,6 +44,7 @@ import com.gtnewhorizons.modularui.api.forge.InvWrapper;
 import com.gtnewhorizons.modularui.api.screen.ITileWithModularUI;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
+import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
 import com.gtnewhorizons.modularui.common.widget.ProgressBar;
 import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 
@@ -147,7 +150,6 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
         if (this.worldObj.isRemote) return;
 
         this.pushWaterToAdjacentTiles();
-        this.fakestack.setStackDisplayName(formatFluid(this.outputstack.amount) + " Water");
         if (this.checkPreUpdate()) return;
 
         this.fixUnderlflow();
@@ -382,7 +384,20 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
             .widget(
                 SlotWidget.phantom(invWrapper, 1)
                     .disableInteraction()
+                    // The amount is synced raw below and formatted here on the client
+                    .setOverwriteItemStackTooltip(tooltip -> {
+                        List<String> lines = new ArrayList<>(tooltip);
+                        String amount = formatFluid(this.outputstack.amount) + " "
+                            + this.outputstack.getLocalizedName();
+                        if (lines.isEmpty()) lines.add(amount);
+                        else lines.set(0, amount);
+                        return lines;
+                    })
                     .setPos(85, 32))
+            .widget(
+                new FakeSyncWidget.IntegerSyncer(
+                    () -> this.outputstack.amount,
+                    amount -> this.outputstack.amount = amount))
             .widget(
                 new ProgressBar().setProgress(() -> (float) this.fuel / this.maxfuel)
                     .setTexture(BWUITextures.PROGRESSBAR_FUEL, 14)

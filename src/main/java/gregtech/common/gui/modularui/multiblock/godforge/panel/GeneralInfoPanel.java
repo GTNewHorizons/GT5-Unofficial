@@ -4,6 +4,8 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
+import java.util.function.Supplier;
+
 import net.minecraft.util.EnumChatFormatting;
 
 import com.cleanroommc.modularui.api.GuiAxis;
@@ -72,8 +74,9 @@ public class GeneralInfoPanel {
             TextWidget<?> moduleExoticText1 = createModuleHeader("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.1");
             TextWidget<?> moduleExoticText2 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.2");
             TextWidget<?> moduleExoticText3 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.3");
-            TextWidget<?> moduleExoticText4 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.4", formatFluid(1), formatFluid(1000));
-            TextWidget<?> moduleExoticText5 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.5", formatNumber(1), formatFluid(50), formatNumber(51), formatFluid(100));
+            // Args are suppliers so they're formatted on the client when drawn, the panel is built on the server too
+            TextWidget<?> moduleExoticText4 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.4", () -> new Object[] { formatFluid(1), formatFluid(1000) });
+            TextWidget<?> moduleExoticText5 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.5", () -> new Object[] { formatNumber(1), formatFluid(50), formatNumber(51), formatFluid(100) });
             TextWidget<?> moduleExoticText6 = createTextEntry("gt.blockmachines.multimachine.FOG.moduleinfotext.exotic.6");
 
             TextWidget<?> upgradeHeader = createHeader("gt.blockmachines.multimachine.FOG.upgrades");
@@ -185,7 +188,7 @@ public class GeneralInfoPanel {
         return createTextEntry(IKey.lang(langKey));
     }
 
-    private static TextWidget<?> createTextEntry(String langKey, Object... args) {
+    private static TextWidget<?> createTextEntry(String langKey, Supplier<Object[]> args) {
         return createTextEntry(IKey.lang(langKey, args));
     }
 
