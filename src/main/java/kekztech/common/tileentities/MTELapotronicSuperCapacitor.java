@@ -35,7 +35,6 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
-import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -52,7 +51,6 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 import com.gtnewhorizon.structurelib.util.ItemStackPredicate.NBTMode;
 
-import gregtech.GTMod;
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
@@ -275,18 +273,6 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
 
     Boolean hasRebalanced = false;
     Boolean canRebalance = false;
-
-    public Boolean getShowWarning(EntityPlayer player) {
-        if (player == null) {
-            return showWarning;
-        }
-        var clientPref = GTMod.proxy.getClientPreference(player.getPersistentID());
-        return clientPref == null ? showWarning : !clientPref.isSkipLSCWirelessWarningDialogEnabled() && showWarning;
-    }
-
-    public void setShowWarning(Boolean showWarning) {
-        this.showWarning = showWarning;
-    }
 
     public Boolean getCanRebalance() {
         return canRebalance;

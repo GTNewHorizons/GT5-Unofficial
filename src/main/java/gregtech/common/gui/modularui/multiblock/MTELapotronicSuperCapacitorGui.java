@@ -5,6 +5,7 @@ import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 
@@ -23,9 +24,15 @@ import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
+import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
+import gregtech.GTMod;
+import gregtech.api.enums.GTValues;
 import gregtech.api.modularui2.GTGuiTextures;
+import gregtech.api.net.GTPacketClientPreference;
+import gregtech.api.util.GTClientPreference;
 import gregtech.api.util.GTUtility;
+import gregtech.common.config.Client;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import kekztech.common.tileentities.MTELapotronicSuperCapacitor;
 import kekztech.util.Util;
@@ -266,8 +273,8 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
         BooleanSyncValue wirelessMode = new BooleanSyncValue(multiblock::isWireless_mode, multiblock::setWireless_mode)
             .allowC2S();
         BooleanSyncValue warningSync = new BooleanSyncValue(
-            () -> multiblock.getShowWarning(syncManager.getPlayer()),
-            multiblock::setShowWarning).allowC2S();
+            () -> getShowWarning(syncManager.getPlayer()),
+            (showWarning) -> setShowWarning(syncManager, showWarning)).allowC2S();
         BooleanSyncValue canRebalance = new BooleanSyncValue(multiblock::getCanRebalance, multiblock::setCanRebalance)
             .allowC2S();
         BooleanSyncValue hasRebalanced = new BooleanSyncValue(
@@ -312,5 +319,26 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
                             .marginBottom(4)
                             .width(80)));
 
+    }
+
+    public boolean getShowWarning(EntityPlayer player) {
+        if (player == null) {
+            return true;
+        }
+        var clientPref = GTMod.proxy.getClientPreference(player.getPersistentID());
+        return clientPref == null || clientPref.enableLSCWirelessWarning();
+    }
+
+    /// tries to update the client preference for the LSC wireless warning dialog
+    /// and sends the updated preference to the server.
+    public void setShowWarning(PanelSyncManager syncManager, boolean showWarning) {
+        if (!syncManager.isClient()) return;
+        var player = syncManager.getPlayer();
+        if (player == null) return;
+        var clientPref = GTMod.proxy.getClientPreference(player.getPersistentID());
+        if (clientPref == null || clientPref.enableLSCWirelessWarning() == showWarning) return;
+        Client.preference.enableLSCWirelessWarningDialog = showWarning;
+        ConfigurationManager.save(Client.class);
+        GTValues.NW.sendToServer(new GTPacketClientPreference(new GTClientPreference()));
     }
 }
