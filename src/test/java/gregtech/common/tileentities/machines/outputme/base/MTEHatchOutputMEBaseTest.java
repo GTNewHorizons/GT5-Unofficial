@@ -12,19 +12,20 @@ import gregtech.api.objects.XSTR;
 
 class MTEHatchOutputMEBaseTest {
 
-    private static final int PERIOD = MTEHatchOutputMEBase.MIN_REFRESH_TIME + 1;
+    private static final int REFRESH = MTEHatchOutputMEBase.MIN_REFRESH_TIME;
+    private static final long PERIOD = REFRESH + 1L;
 
     @Test
     void randomPhaseFirstFlushLandsWithinOnePeriod() {
         XSTR random = new XSTR(1234);
         Set<Long> firstFlushTicks = new HashSet<>();
         for (int i = 0; i < 1000; i++) {
-            long last = MTEHatchOutputMEBase.randomFlushPhase(0, PERIOD, random);
+            long last = MTEHatchOutputMEBase.randomFlushPhase(0, REFRESH, random);
             long firstFlush = last + PERIOD;
             assertTrue(firstFlush >= 1 && firstFlush <= PERIOD, "first flush at " + firstFlush);
             firstFlushTicks.add(firstFlush);
         }
-        assertEquals(PERIOD, firstFlushTicks.size());
+        assertEquals(REFRESH, firstFlushTicks.size());
     }
 
     @Test
@@ -35,17 +36,33 @@ class MTEHatchOutputMEBaseTest {
 
     @Test
     void lateFlushKeepsPhase() {
-        // Grid came back at tick 100 for a hatch whose schedule is 41, 82, 123, ...
-        long last = MTEHatchOutputMEBase.alignToFlushSchedule(100, 0, PERIOD);
-        assertEquals(82, last);
-        assertEquals(123, last + PERIOD);
+        // Schedule 41, 82, 123, ... The grid came back at tick 90, close to the 82 slot.
+        assertEquals(82, MTEHatchOutputMEBase.alignToFlushSchedule(90, 0, PERIOD));
+        // Back at tick 110, closer to 123: that slot is taken, so the next flush is at 164.
+        assertEquals(123, MTEHatchOutputMEBase.alignToFlushSchedule(110, 0, PERIOD));
     }
 
     @Test
-    void earlyFlushKeepsPhase() {
-        // A recipe check flushed at tick 50, between the scheduled flushes at 41 and 82.
+    void earlyFlushNearTheNextSlotTakesItsPlace() {
+        // A recipe check flushed while the hatch still read tick 81; the scheduled flush is due at 82, later in that
+        // same server tick. It must move to 123 instead of retrying the cache.
+        assertEquals(82, MTEHatchOutputMEBase.alignToFlushSchedule(81, 41, PERIOD));
+        assertEquals(82, MTEHatchOutputMEBase.alignToFlushSchedule(62, 41, PERIOD));
+    }
+
+    @Test
+    void earlyFlushJustAfterASlotKeepsTheNextOne() {
         assertEquals(41, MTEHatchOutputMEBase.alignToFlushSchedule(50, 41, PERIOD));
         assertEquals(41, MTEHatchOutputMEBase.alignToFlushSchedule(41, 41, PERIOD));
+    }
+
+    @Test
+    void nextFlushIsAtLeastHalfAPeriodAway() {
+        for (long now = 41; now < 41 + 3 * PERIOD; now++) {
+            long last = MTEHatchOutputMEBase.alignToFlushSchedule(now, 0, PERIOD);
+            long gap = last + PERIOD - now;
+            assertTrue(gap * 2 > PERIOD && gap <= PERIOD + PERIOD / 2, "gap " + gap + " at " + now);
+        }
     }
 
     @Test
@@ -54,7 +71,14 @@ class MTEHatchOutputMEBaseTest {
         for (int phase = 0; phase < PERIOD; phase++) {
             long last = MTEHatchOutputMEBase.alignToFlushSchedule(500, -phase, PERIOD);
             assertEquals(Math.floorMod(-phase, PERIOD), Math.floorMod(last, PERIOD));
-            assertTrue(last <= 500 && last > 500 - PERIOD);
         }
+    }
+
+    @Test
+    void largestIntervalDoesNotOverflow() {
+        long period = Integer.MAX_VALUE + 1L;
+        long last = MTEHatchOutputMEBase.randomFlushPhase(0, Integer.MAX_VALUE, new XSTR(1));
+        assertTrue(last <= 0 && last > -period);
+        assertEquals(last, MTEHatchOutputMEBase.alignToFlushSchedule(last + period, last, period) - period);
     }
 }

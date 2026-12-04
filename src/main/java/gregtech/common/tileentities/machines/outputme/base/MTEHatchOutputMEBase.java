@@ -494,25 +494,28 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
     /**
      * Ticks from one scheduled flush to the next: a flush fires once tickCounter exceeds lastOutputTick + refreshTime.
      */
-    private int flushPeriod() {
-        return refreshTime + 1;
+    private long flushPeriod() {
+        return refreshTime + 1L;
     }
 
     /**
      * Picks a random lastOutputTick so the first flush lands somewhere in the next period. Hatches loaded in the same
      * tick (forced chunks at server start) would otherwise all push into AE2 in the same tick, every period.
      */
-    static long randomFlushPhase(long now, int period, XSTR random) {
-        return now - random.nextInt(period);
+    static long randomFlushPhase(long now, int refreshTime, XSTR random) {
+        return now - random.nextInt(refreshTime);
     }
 
     /**
-     * The latest tick at or before now that is on this hatch's flush schedule. Using it instead of now keeps the phase
-     * when a flush runs late (grid offline, refresh time lowered) or early (recipe check), so hatches that all catch up
-     * in the same tick do not lock into the same phase.
+     * The tick on this hatch's flush schedule nearest to now. Using it instead of now keeps the phase when a flush runs
+     * late (grid offline, refresh time lowered) or early (recipe check), so hatches that all catch up in the same tick
+     * do not lock into the same phase. Rounding to the nearest slot lets an early flush stand in for a scheduled one
+     * that is less than half a period away, instead of retrying the same cache moments later.
      */
-    static long alignToFlushSchedule(long now, long lastOutputTick, int period) {
-        return now - Math.floorMod(now - lastOutputTick, period);
+    static long alignToFlushSchedule(long now, long lastOutputTick, long period) {
+        long sinceSlot = Math.floorMod(now - lastOutputTick, period);
+        long slot = now - sinceSlot;
+        return sinceSlot * 2 >= period ? slot + period : slot;
     }
 
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
@@ -520,7 +523,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
             tickCounter = aTick;
             if (!flushPhaseSeeded) {
                 flushPhaseSeeded = true;
-                lastOutputTick = randomFlushPhase(tickCounter, flushPeriod(), XSTR.XSTR_INSTANCE);
+                lastOutputTick = randomFlushPhase(tickCounter, refreshTime, XSTR.XSTR_INSTANCE);
             }
             if (tickCounter > (lastOutputTick + refreshTime)) flushCachedStack();
             if (tickCounter % 20 == 0) {
