@@ -13,10 +13,7 @@ public enum Mixin implements IMixins {
     // spotless:off
     // Minecraft
     GregtechCapes(new MixinBuilder()
-        .addClientMixins(
-            "minecraft.AbstractClientPlayerMixin",
-            "minecraft.EntityPlayerCapeMixin",
-            "minecraft.RenderPlayerCapeMixin")
+        .addClientMixins("minecraft.AbstractClientPlayerMixin")
         .setPhase(Phase.EARLY)),
     SoundManagerMixin(new MixinBuilder("Seeking sound playback")
         .addClientMixins(
