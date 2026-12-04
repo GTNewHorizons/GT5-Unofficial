@@ -230,7 +230,7 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
         TileEntity tileEntity = world.getTileEntity(x, y, z);
         int metaData = world.getBlockMetadata(x, y, z);
 
-        if (target.getBlockHardness(world, x, y, z) < 0 && !isOwnedWardedGlass(target, metaData, tileEntity, player))
+        if (target.getBlockHardness(world, x, y, z) < 0 && !isWardedGlassWithOwnerData(target, metaData, tileEntity))
             return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
         if (!ElectricItem.manager.canUse(stack, baseCost))
             return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
@@ -272,12 +272,10 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
         return true;
     }
 
-    private boolean isOwnedWardedGlass(Block block, int metadata, TileEntity tileEntity, EntityPlayer player) {
+    private boolean isWardedGlassWithOwnerData(Block block, int metadata, TileEntity tileEntity) {
         return Mods.Thaumcraft.isModLoaded() && block == ConfigBlocks.blockCosmeticOpaque
             && metadata == 2
-            && tileEntity instanceof TileOwned owned
-            && player.getCommandSenderName()
-                .equals(owned.owner);
+            && tileEntity instanceof TileOwned;
     }
 
     private boolean blockThaumcraftHarvest(TileEntity tileEntity, EntityPlayer player) {
