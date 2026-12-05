@@ -28,7 +28,7 @@ public class FuelRecipes implements Runnable {
             .metadata(FUEL_TYPE, 5)
             .addTo(GTRecipeConstants.Fuel);
 
-        GTValues.RA.stdBuilder()
+        if (Thaumcraft.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(getModItem(Thaumcraft.ID, "ItemShard", 1L, 6))
             .metadata(FUEL_VALUE, 720)
             .metadata(FUEL_TYPE, 5)

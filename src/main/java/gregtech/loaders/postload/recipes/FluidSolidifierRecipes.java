@@ -287,7 +287,7 @@ public class FluidSolidifierRecipes implements Runnable {
             .eut(TierEU.RECIPE_EV)
             .addTo(fluidSolidifierRecipes);
 
-        GTValues.RA.stdBuilder()
+        if (Railcraft.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Shape_Mold_Anvil.get(0L))
             .itemOutputs(getModItem(Railcraft.ID, "anvil", 1L, 0))
             .fluidInputs(Materials.Steel.getMolten(4464L))
