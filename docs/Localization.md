@@ -22,7 +22,7 @@ String name = StatCollector.translateToLocal("gt.item.item_name.name");
 > (Do note that server threads on LAN & Singleplayer will use the host client's language instead.)
 
 ### 1.2 `StatCollector.translateToLocalFormatted(key, args...)`
-Same as above but with format substitution. Use when the translated string contains `%s` or `%d`
+Same as above but with format substitution. Use when the translated string contains `%s`
 placeholders.
 
 > **Never use these two methods in code that runs server-side for chat output.** On a server, the loaded language may differ from the client's, so the message will be translated to the wrong language. Use `GTUtility.sendChatTrans` or `ChatComponentTranslation` instead.
@@ -46,9 +46,9 @@ GTUtility.sendChatTrans(player, "gt.chat.error.machine_broken", machineName);
 > Either way, translation happens on the client in the player's own language.  
 > Never pre-translate the string with `StatCollector` before passing it to chat - this breaks multiplayer because translation would happen with the server's (possibly wrong) lang file.
 
-> **Placeholder support**: `ChatComponentTranslation` (and therefore `sendChatTrans`) only supports
-> `%s` plus positional `%s` like `%1$s`/`%2$s`. Do not use `%d`, `%f`/`%.2f` or other format types in lang keys used for chat messages - pass every argument through `%s` instead.
-> This is because `ChatComponentTranslation` does not use Java's `String.format`; it has its own simpler parser that only understands `%s`. Format numbers in Java first and pass the result as a string.
+> **Placeholders**: Like all lang keys, chat keys should use `%s` (or positional `%1$s`) for every
+> argument, with numbers formatted in Java first. To show a literal percent sign, write `%%`.
+> See [section 3](#3-format-placeholders) for why.
 
 > **Translating arguments (nesting)**: If an argument itself needs to be translated (e.g. a machine or mode name), pass a `ChatComponentTranslation` as the argument instead of a pre-translated string.  
 > `ChatComponentTranslation` accepts other `IChatComponent`s as arguments, so each nested key is also translated on the client. This works with `sendChatTrans` too, since it passes its arguments straight through.
@@ -120,14 +120,21 @@ public String[] getInfoData() {
         "GT5U.infodata.hatch.output", // bare key, no arguments
         IGregTechDeviceInformation.encode(
             "GT5U.infodata.hatch.output.fluid",
-            IGregTechDeviceInformation.translatable(mFluid.getUnlocalizedName())) };
+            mFluid == null ? IGregTechDeviceInformation.translatable("GT5U.infodata.hatch.output.fluid.none")
+                : IGregTechDeviceInformation.translatable(mFluid.getUnlocalizedName())) };
 }
 // lang: GT5U.infodata.hatch.output.fluid=Stored Fluid: §6%s§r
+// lang: GT5U.infodata.hatch.output.fluid.none=No Fluid
 ```
 
-> Because the same line may be shown through `toComponent` (chat), info data keys follow the
-> [chat placeholder rules](#13-gtutilitysendchattransplayer-key-args---chat-messages): use `%s` only.
-> Arguments must not contain `\\`, since that is the separator.
+> **Limitations:**
+> - Because the same line may be shown through `toComponent` (chat), info data keys follow the
+>   [chat placeholder rules](#13-gtutilitysendchattransplayer-key-args---chat-messages): use `%s` (or positional `%1$s`) only.
+> - Arguments must not contain `\\`, since that is the separator.
+> - **Trailing empty arguments are lost.** `decode()` and `toComponent()` split the line with `String.split()`,
+>   which drops empty strings at the end. So `encode("key", "a", "")` comes back with only one argument, and
+>   the second `%s` has nothing to fill it. If an argument can be empty, pass a placeholder value instead
+>   (e.g. a `translatable(...)` key for "None").
 
 ---
 
@@ -148,22 +155,28 @@ prefer generating formatting via `EnumChatFormatting` in Java to avoid hard-code
 
 ## 3. Format Placeholders
 
+**Use `%s` for every argument, and format numbers in Java before passing them in.**
+
 | Placeholder | Use for |
 |---|---|
-| `%s` | String values (item names, player names, any text) |
-| `%d` | Integer / whole number values |
-| `%f` or `%.2f` | Floating point values (use sparingly, prefer formatting before passing) |
-| `%1$s`, `%2$s` | Positional placeholders when the order may differ between languages |
+| `%s` | Any value: text, and numbers you have already formatted in Java |
+| `%1$s`, `%2$s` | Positional placeholders, so other languages can reorder the arguments |
+| `%%` | A literal percent sign (e.g. `Progress: %s%%` shows `Progress: 50%`). Not a placeholder, uses no argument |
 
-These follow Java's format syntax. See the [`java.util.Formatter` documentation](https://docs.oracle.com/javase/8/docs/api/java/util/Formatter.html)
-for the full list of options (widths, padding, precision, etc.).
-
-> Chat messages (`sendChatTrans` / `ChatComponentTranslation`) only support `%s`, and positional `%1$s`-style placeholders, as noted in [section 1.3](#13-gtutilitysendchattransplayer-key-args---chat-messages).
+> **Why not `%d` or `%.2f`?** When Minecraft loads a lang file, it rewrites every numeric placeholder
+> (`%d`, `%f`, `%.2f`, `%5d`, `%1$d`, etc.) into `%s` (or `%1$s`) using a regular expression (a text-matching
+> pattern). By the time the text is formatted, `%d` and `%.2f` no longer exist. So precision, widths and
+> padding are silently ignored: a value meant for `%.2f` is printed in full (e.g. `3.14159265` instead of `3.14`).
+> This means the full [`java.util.Formatter`](https://docs.oracle.com/javase/8/docs/api/java/util/Formatter.html)
+> syntax does not apply to lang files.
+>
+> Instead, format the number in Java first (e.g. with GTNH Lib's `NumberFormatUtil.formatNumber(...)`)
+> and pass the result to `%s`.
 
 Examples in the lang file:
 
 ```properties
-gt.capacity.tooltip=Capacity: %d L
+gt.capacity.tooltip=Capacity: %s L
 gt.chat.welcome=Welcome, %s!
 gt.transfer.tooltip=Transfer rate: %1$s / %2$s ticks
 ```
@@ -217,13 +230,13 @@ gt.chat.machine-broken=...
 
 ### 4.3 Suffix Conventions
 Suffixes always come **last** in the key. `.tooltip` in particular must never appear in the
-middle of a key - it is always the final segment.
+middle of a key. The only thing allowed after it is a line number (`.tooltip.1`, `.tooltip.2`, ...).
 
 | Suffix | Meaning |
 |---|---|
 | `.name` | Display name of an item or block |
-| `.tooltip` | Tooltip line(s). Always the last segment. |
-| `.tooltip.N` | Numbered tooltip lines when there are multiple (N = 1, 2, 3…). Still last. |
+| `.tooltip` | Tooltip line(s). Nothing comes after it except a line number. |
+| `.tooltip.N` | Numbered tooltip lines when there are multiple (N = 1, 2, 3…). The number is always the final segment. |
 | `.title` | GUI window / panel title |
 | `.structure_error` | Multiblock structure error / reason it isn't formed |
 | `.shutdown_reason` | Reason a machine stopped or cannot run |
@@ -255,11 +268,14 @@ Both approaches can produce multi-line tooltips. Choose based on whether the lin
 together or can vary independently.
 
 > **`\n` is not a real line break on its own.**  
-> In a lang file, `\n` is read as the two literal characters `\` and `n`, so it shows up as-is in a tooltip. To split it into separate lines, pass the translated string through `GTUtility.breakLines(...)` and add each resulting line:
+> In a lang file, `\n` is read as the two literal characters `\` and `n`, so it shows up as-is in a tooltip.
+> Use `GTSplit` to translate, format and split the text into separate lines in one step:
 >
 > ```java
-> Collections.addAll(tooltip, GTUtility.breakLines(StatCollector.translateToLocal("gt.item.cable.tooltip")));
+> GTSplit.splitLocalizedFormatted(tooltip, "gt.item.cable.tooltip", voltage, amperage, loss);
 > ```
+>
+> For keys without placeholders, use `GTSplit.splitLocalized(key)`, which returns the lines as an array.
 
 | Approach | When to use |
 |---|---|
@@ -336,9 +352,8 @@ a machine's behavior changes). Translators will see the change, but other langua
 old translation until someone re-translates it.
 
 **Do not change the placeholders of an existing key.** This includes:
-- the **number** of placeholders (`%s`, `%d`, etc.),
-- their **type** (e.g. `%d` to `%s`, or `%s` to `%.2f`),
-- the **order or type of the arguments** the code passes for them (e.g. passing a formatted `String` where an `int` used to go).
+- the **number** of placeholders (`%s`, `%1$s`, etc.),
+- the **order of the arguments** the code passes for them.
 
 Translations that haven't been updated yet will still use the old placeholders, and many methods in our mods throw an exception when formatting fails. 
 If the placeholders or arguments need to change, add a new key and remove the old one in the same PR, across all shipped lang files.
@@ -665,6 +680,6 @@ gt.config.pollution.enabled=Pollution Enabled
 1. [ ] Determine the correct method from the table above.
 2. [ ] Choose the key using `gt.<category>.<subcategory>.<identifier>` convention.
 3. [ ] Add the key to `en_US.lang` under the correct section header.
-4. [ ] Use `%s` / `%d` placeholders where values are substituted; never concatenate raw strings.
+4. [ ] Use `%s` (or positional `%1$s`) placeholders where values are substituted, and format numbers in Java first (see [section 3](#3-format-placeholders)). Never concatenate raw strings.
 5. [ ] Use `EnumChatFormatting` constants for color in Java. Hard-coded `§` codes are acceptable in the lang file itself, and also in Java when building multi-color sequences (e.g. rainbow strings) where constants would be impractical.
-6. [ ] For chat messages, always use `sendChatTrans`; never pre-translate on the server.
+6. [ ] For chat messages, use `sendChatTrans` (or `sendChatComp` for messages built from multiple components); never pre-translate on the server.
