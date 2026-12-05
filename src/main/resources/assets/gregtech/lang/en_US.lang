@@ -7428,6 +7428,10 @@ GT5U.artificialorganisms.progress.nutrients=Nutrient Broth: %d/%d
 GT5U.artificialorganisms.progress.count=Count: %d/%d
 GT5U.artificialorganisms.progress.recovery_rate=Growth Rate: +%d AO/s
 GT5U.artificialorganisms.progress.nutrient_rate=Consumption Rate: %d L/s
+GT5U.artificialorganisms.progress.bio_nutrient=%s: %d/%d L
+GT5U.artificialorganisms.progress.bio_stemcells=Stem Cells: %d/%d
+GT5U.artificialorganisms.progress.bio_nutrient_none=None
+GT5U.gui.text.recipe_result.insufficient_mysterious_crystal=§7Not enough Mysterious Crystal
 
 achievement.gettingstartedwithgt=Getting Started with GT
 achievement.gettingstartedwithgt.desc=Craft a wooden pickaxe

@@ -2024,3 +2024,7 @@ Material.wood.fluidpipe.newname=木
 # Prismarine
 gt.item.dim_prismarine.name=暗淡海晶石
 gt.item.dim_prismarine.tooltip=
+GT5U.artificialorganisms.progress.bio_nutrient=%s：%d/%d L
+GT5U.artificialorganisms.progress.bio_stemcells=干细胞：%d/%d
+GT5U.artificialorganisms.progress.bio_nutrient_none=空
+GT5U.gui.text.recipe_result.insufficient_mysterious_crystal=§7神秘水晶不足

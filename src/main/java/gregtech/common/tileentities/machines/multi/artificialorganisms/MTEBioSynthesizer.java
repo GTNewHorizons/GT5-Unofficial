@@ -8,6 +8,7 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
+import static gregtech.api.enums.Mods.GalaxySpace;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_ACTIVE_GLOW;
@@ -15,10 +16,18 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 
+import java.util.List;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidTank;
+
+import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -26,24 +35,45 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.GregTechAPI;
+import gregtech.api.enums.ItemList;
+import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
+import gregtech.api.modularui2.GTGuiTheme;
+import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings2;
+import gregtech.common.gui.modularui.multiblock.MTEBioSynthesizerGui;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.tileentities.machines.RecipeCheckReason;
 
 public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implements ISurvivalConstructable {
 
     private static final String STRUCTURE_TIER_1 = "t1";
     private static final String STRUCTURE_TIER_2 = "t2";
+
+    private static final int NUTRIENT_CAPACITY = 1_000_000; // TODO: scale with tier
+    private static final int NUTRIENT_PER_STEM_CELL = 100;
+    private static final double GROWTH_RATE_STERILE = 0.008;
+    private static final double GROWTH_RATE_NEURAL = 0.012;
+    private static final int SHARD_INTERVAL_SECONDS = 10;
+    private static final int PROTEASE_FLUSH_AMOUNT = 1000;
+    private static final String ACTIVATED_PROTEASE = "activatedprotease";
 
     /** Ticks a Crystalline population must run continuously to fully strengthen (1 hour). */
     private static final long CRYSTAL_FULL_ADAPT_TICKS = 20L * 60L * 60L;
@@ -52,6 +82,19 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     private long crystalAdaptTicks;
     /** 1 for the base structure, 2 when the back annex with an AO Receiver Hatch is present. */
     private int structureTier;
+    private int storedStemCells;
+    private int growthTicks;
+    private int runningSeconds;
+    private final FluidTank nutrientTank = new FluidTank(NUTRIENT_CAPACITY) {
+
+        @Override
+        public int fill(FluidStack resource, boolean doFill) {
+            if (!isNutrientFluid(resource)) return 0;
+            FluidStack current = getFluid();
+            if (current != null && current.getFluid() != resource.getFluid()) return 0;
+            return super.fill(resource, doFill);
+        }
+    };
     // WIP structure
     private static final IStructureDefinition<MTEBioSynthesizer> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEBioSynthesizer>builder()
@@ -81,7 +124,12 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
 
     @Override
     public boolean onRunningTick(ItemStack aStack) {
-        return super.onRunningTick(aStack);
+        boolean running = super.onRunningTick(aStack);
+        if (running && getBaseMetaTileEntity().isServerSide() && ++growthTicks >= 20) {
+            growthTicks = 0;
+            growStemCells();
+        }
+        return running;
     }
 
     @Override
@@ -93,6 +141,13 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             crystalAdaptTicks = 0;
         } else {
             crystalAdaptTicks = Math.min(crystalAdaptTicks + 1, CRYSTAL_FULL_ADAPT_TICKS);
+        }
+
+        if (aBaseMetaTileEntity.isServerSide() && mMachine && aTick % 20 == 0) {
+            if (!tryFlushWithProtease()) tryAbsorbInputs();
+            if (storedStemCells > 0 && nutrientTank.getFluidAmount() > 0 && mMaxProgresstime <= 0) {
+                scheduleRecipeCheck(RecipeCheckReason.IMMEDIATE);
+            }
         }
     }
 
@@ -107,6 +162,165 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
 
     public int getStructureTier() {
         return structureTier;
+    }
+
+    public int getNutrientCapacity() {
+        return NUTRIENT_CAPACITY;
+    }
+
+    public int getStemCellCapacity() {
+        return getNutrientCapacity() / NUTRIENT_PER_STEM_CELL;
+    }
+
+    public int getStoredNutrientAmount() {
+        return nutrientTank.getFluidAmount();
+    }
+
+    public int getStoredNutrientType() {
+        FluidStack stored = nutrientTank.getFluid();
+        if (stored == null) return 0;
+        if (stored.getFluid() == Materials.GrowthMediumSterilized.mFluid) return 1;
+        if (stored.getFluid() == Materials.NeuralFluid.mFluid) return 2;
+        return 0;
+    }
+
+    public int getStoredStemCells() {
+        return storedStemCells;
+    }
+
+    private void growStemCells() {
+        int capacity = getStemCellCapacity();
+        if (capacity <= 0 || storedStemCells <= 0) return;
+
+        double growthRate = getStoredNutrientType() == 1 ? GROWTH_RATE_STERILE : GROWTH_RATE_NEURAL;
+        int next = (int) Math.round(capacity * Math.pow((double) storedStemCells / capacity, 1 - growthRate));
+        if (storedStemCells < capacity && next == storedStemCells) next = storedStemCells + 1;
+        storedStemCells = Math.min(capacity, next);
+        getBaseMetaTileEntity().markDirty();
+    }
+
+    @Override
+    public CheckRecipeResult checkProcessing() {
+        if (storedStemCells <= 0 || nutrientTank.getFluidAmount() <= 0) {
+            runningSeconds = 0;
+            lEUt = 0;
+            return CheckRecipeResultRegistry.NO_RECIPE;
+        }
+
+        if (runningSeconds >= SHARD_INTERVAL_SECONDS) {
+            if (!consumeUnknownCrystalShard()) {
+                lEUt = 0;
+                return SimpleCheckRecipeResult.ofFailure("insufficient_mysterious_crystal");
+            }
+            runningSeconds = 0;
+        }
+        runningSeconds++;
+
+        mEfficiency = 10000 - (getIdealStatus() - getRepairStatus()) * 1000;
+        mEfficiencyIncrease = 10000;
+        mMaxProgresstime = 20;
+        lEUt = -getMaxInputVoltage();
+        mOutputItems = null;
+        mOutputFluids = null;
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    private boolean consumeUnknownCrystalShard() {
+        ItemStack shard = GTModHandler.getModItem(GalaxySpace.ID, "item.UnknowCrystal", 1, 0);
+        if (shard == null) return false;
+
+        for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
+            for (int i = 0; i < bus.getSizeInventory(); i++) {
+                ItemStack stack = bus.getStackInSlot(i);
+                if (stack == null || !GTUtility.areStacksEqual(stack, shard, true)) continue;
+                bus.decrStackSize(i, 1);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isNutrientFluid(FluidStack stack) {
+        return stack != null && (stack.getFluid() == Materials.GrowthMediumSterilized.mFluid
+            || stack.getFluid() == Materials.NeuralFluid.mFluid);
+    }
+
+    private void tryAbsorbInputs() {
+        if (storedStemCells > 0 || nutrientTank.getFluidAmount() > 0) return;
+
+        Fluid targetFluid = findInputNutrientFluid();
+        if (targetFluid == null || countInputStemCells() <= 0) return;
+
+        int fluidRoom = getNutrientCapacity() - nutrientTank.getFluidAmount();
+        if (fluidRoom > 0) {
+            long drained = depleteInputQuantity(new FluidStack(targetFluid, fluidRoom), false);
+            if (drained > 0) nutrientTank.fill(new FluidStack(targetFluid, (int) drained), true);
+        }
+
+        int cellRoom = getStemCellCapacity() - storedStemCells;
+        for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
+            for (int i = bus.getSizeInventory() - 1; i >= 0 && cellRoom > 0; i--) {
+                ItemStack stack = bus.getStackInSlot(i);
+                if (!ItemList.Circuit_Chip_Stemcell.isStackEqual(stack, true, true)) continue;
+                int taken = Math.min(cellRoom, stack.stackSize);
+                bus.decrStackSize(i, taken);
+                storedStemCells += taken;
+                cellRoom -= taken;
+            }
+            if (cellRoom <= 0) break;
+        }
+
+        if (storedStemCells > 0 || nutrientTank.getFluidAmount() > 0) {
+            runningSeconds = 0;
+            getBaseMetaTileEntity().markDirty();
+            scheduleRecipeCheck(RecipeCheckReason.IMMEDIATE);
+        }
+    }
+
+    private Fluid findInputNutrientFluid() {
+        if (hasStoredFluid(Materials.NeuralFluid.mFluid, 1)) return Materials.NeuralFluid.mFluid;
+        if (hasStoredFluid(Materials.GrowthMediumSterilized.mFluid, 1)) return Materials.GrowthMediumSterilized.mFluid;
+        return null;
+    }
+
+    private boolean hasStoredFluid(Fluid fluid, int amount) {
+        return depleteInputQuantity(new FluidStack(fluid, amount), true) >= amount;
+    }
+
+    private int countInputStemCells() {
+        int count = 0;
+        for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
+            for (int i = 0; i < bus.getSizeInventory(); i++) {
+                ItemStack stack = bus.getStackInSlot(i);
+                if (ItemList.Circuit_Chip_Stemcell.isStackEqual(stack, true, true)) count += stack.stackSize;
+            }
+        }
+        return count;
+    }
+
+    private boolean tryFlushWithProtease() {
+        if (storedStemCells <= 0 && nutrientTank.getFluidAmount() <= 0) return false;
+        Fluid protease = FluidRegistry.getFluid(ACTIVATED_PROTEASE);
+        if (protease == null) return false;
+
+        FluidStack request = new FluidStack(protease, PROTEASE_FLUSH_AMOUNT);
+        if (depleteInputQuantity(request, true) < PROTEASE_FLUSH_AMOUNT) return false;
+        depleteInputQuantity(request, false);
+
+        if (storedStemCells > 0) {
+            ItemStack cells = GTUtility.copyAmountUnsafe(storedStemCells, ItemList.Circuit_Chip_Stemcell.get(1));
+            if (cells != null) {
+                addOutputPartial(cells);
+                storedStemCells = Math.max(0, cells.stackSize);
+            }
+        }
+        nutrientTank.setFluid(null);
+        runningSeconds = 0;
+        mMaxProgresstime = 0;
+        mProgresstime = 0;
+        lEUt = 0;
+        getBaseMetaTileEntity().markDirty();
+        return true;
     }
 
     public MTEBioSynthesizer(final int aID, final String aName, final String aNameRegional) {
@@ -130,6 +344,21 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     @Override
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
         return new MTEBioSynthesizer(this.mName);
+    }
+
+    @Override
+    protected boolean forceUseMui2() {
+        return true;
+    }
+
+    @Override
+    public GTGuiTheme getGuiTheme() {
+        return GTGuiThemes.ORGANIC;
+    }
+
+    @Override
+    protected @NotNull MTEMultiBlockBaseGui<MTEBioSynthesizer> getGui() {
+        return new MTEBioSynthesizerGui(this);
     }
 
     @Override
@@ -218,22 +447,23 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     }
 
     @Override
-    public boolean checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack) {
+    public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         clearHatches();
         mCasingAmount = 0;
         structureTier = 0;
 
-        if (checkPiece(STRUCTURE_TIER_2, 1, 2, 0)) {
+        if (checkPiece(STRUCTURE_TIER_2, 1, 2, 0, null)) {
             structureTier = 2;
-            return true;
+        } else {
+            clearHatches();
+            mCasingAmount = 0;
+            if (!checkPiece(STRUCTURE_TIER_1, 1, 2, 0, errors)) return;
+            structureTier = 1;
         }
 
-        clearHatches();
-        mCasingAmount = 0;
-
-        if (!checkPiece(STRUCTURE_TIER_1, 1, 2, 0)) return false;
-        structureTier = 1;
-        return true;
+        checkHasInputBus(errors);
+        checkHasInputHatch(errors);
+        checkHasOutputBus(errors);
     }
 
     @Override
@@ -246,6 +476,14 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         super.saveNBTData(aNBT);
         aNBT.setLong("crystalAdaptTicks", crystalAdaptTicks);
         aNBT.setInteger("structureTier", structureTier);
+        aNBT.setInteger("storedStemCells", storedStemCells);
+        aNBT.setInteger("runningSeconds", runningSeconds);
+        if (nutrientTank.getFluid() != null) {
+            aNBT.setTag(
+                "nutrientTank",
+                nutrientTank.getFluid()
+                    .writeToNBT(new NBTTagCompound()));
+        }
     }
 
     @Override
@@ -253,6 +491,12 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         super.loadNBTData(aNBT);
         crystalAdaptTicks = aNBT.getLong("crystalAdaptTicks");
         structureTier = aNBT.getInteger("structureTier");
+        storedStemCells = aNBT.getInteger("storedStemCells");
+        runningSeconds = aNBT.getInteger("runningSeconds");
+        nutrientTank.setCapacity(getNutrientCapacity());
+        if (aNBT.hasKey("nutrientTank")) {
+            nutrientTank.setFluid(FluidStack.loadFluidStackFromNBT(aNBT.getCompoundTag("nutrientTank")));
+        }
     }
 
     @Override

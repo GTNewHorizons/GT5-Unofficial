@@ -63,6 +63,7 @@ public class MTEBioLab extends MTEBasicMachine {
     private static final int PCR_THERMOCYCLE_MODULE = 1;
     private static final int PLASMID_SYNTHESIS_MODULE = 2;
     private static final int TRANSFORMATION_MODULE = 3;
+    private static final int STEMCELL_CHANCE = 25_00;
 
     public MTEBioLab(int aID, String aName, String aNameRegional, int aTier) {
         // spotless:off
@@ -436,7 +437,8 @@ public class MTEBioLab extends MTEBasicMachine {
 
             this.mFluid.amount -= recipeFluidAmount;
             if (!fibroblast) bioCulture = bioCulture.setPlasmid(cultureDNABioData);
-            if (cultureDNABioData.getChance() > XSTR_INSTANCE.nextInt(100_00)) {
+            int chance = fibroblast ? STEMCELL_CHANCE : cultureDNABioData.getChance();
+            if (chance > XSTR_INSTANCE.nextInt(100_00)) {
                 this.mOutputItems[0] = fibroblast ? ItemList.Circuit_Chip_Stemcell.get(1)
                     : BioCultureEnum.getPetriDish(bioCulture);
             }

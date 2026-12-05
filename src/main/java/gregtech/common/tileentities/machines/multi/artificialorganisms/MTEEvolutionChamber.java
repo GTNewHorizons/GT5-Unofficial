@@ -406,16 +406,12 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
      * Try to sterilize if 1000L of sterilization fluid is present
      */
     private boolean trySterilize() {
-        for (MTEHatchInput hatch : mInputHatches) {
-            FluidStack stored = hatch.getFluid();
-            if (stored == null || stored.amount < STERILIZE_AMOUNT) continue;
-            if (stored.getFluid() != Materials.SterilizationFluid.mFluid) continue;
-            hatch.drain(STERILIZE_AMOUNT, true);
-            currentSpecies.sterilize();
-            tank.drain(Integer.MAX_VALUE, true);
-            return true;
-        }
-        return false;
+        FluidStack request = new FluidStack(Materials.SterilizationFluid.mFluid, STERILIZE_AMOUNT);
+        if (depleteInputQuantity(request, true) < STERILIZE_AMOUNT) return false;
+        depleteInputQuantity(request, false);
+        currentSpecies.sterilize();
+        tank.drain(Integer.MAX_VALUE, true);
+        return true;
     }
 
     /**

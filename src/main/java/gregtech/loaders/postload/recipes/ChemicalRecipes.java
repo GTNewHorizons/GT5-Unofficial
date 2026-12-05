@@ -4625,13 +4625,16 @@ public class ChemicalRecipes implements Runnable {
             .addTo(chemicalReactorRecipes);
 
         // Fibroblast Cell Cluster
-        GTValues.RA.stdBuilder()
-            .itemInputs(new ItemStack(Items.leather, 1))
-            .fluidInputs(getFluidStack("ActivatedProtease", 50))
-            .itemOutputs(ItemList.Fibroblast_Cell_Cluster.get(1))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_LuV)
-            .addTo(chemicalReactorRecipes);
+        FluidStack activatedProtease = getFluidStack("activatedprotease", 50);
+        if (activatedProtease != null) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(new ItemStack(Items.leather, 1))
+                .fluidInputs(activatedProtease)
+                .itemOutputs(ItemList.Fibroblast_Cell_Cluster.get(1))
+                .duration(10 * SECONDS)
+                .eut(TierEU.RECIPE_LuV)
+                .addTo(chemicalReactorRecipes);
+        }
     }
 
     public void multiblockOnly() {
