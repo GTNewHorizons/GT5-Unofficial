@@ -80,12 +80,14 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     private static final String STRUCTURE_TIER_1 = "t1";
     private static final String STRUCTURE_TIER_2 = "t2";
 
-    private static final int NUTRIENT_CAPACITY = 200_000;
-    private static final int NUTRIENT_PER_STEM_CELL = 20;
-    private static final int NUTRIENT_PER_AGENT_FULL_RATE = NUTRIENT_CAPACITY / 100;
+    private static final int NUTRIENT_CAPACITY = 100_000;
+    private static final int NUTRIENT_PER_CELL = 20;
+    private static final int DIFFERENTIATION_RATE_SCALE = NUTRIENT_CAPACITY / 100;
+    private static final int NUTRIENT_PER_AGENT_AT_CAP = NUTRIENT_CAPACITY / 10;
+    private static final double MAX_DIFFERENTIATION_FRACTION = 0.10;
     private static final int DIFFERENTIATION_AO_COST_PER_SECOND = 30;
-    private static final double GROWTH_RATE_STERILE = 0.008;
-    private static final double GROWTH_RATE_NEURAL = 0.012;
+    private static final double GROWTH_RATE_STERILE = 0.012;
+    private static final double GROWTH_RATE_NEURAL = 0.015;
     private static final int SHARD_INTERVAL_SECONDS = 10;
     private static final int PROTEASE_FLUSH_AMOUNT = 1000;
     private static final String ACTIVATED_PROTEASE = "activatedprotease";
@@ -215,8 +217,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         return tier > VoltageIndex.UV ? NUTRIENT_CAPACITY << (tier - VoltageIndex.UV) : NUTRIENT_CAPACITY;
     }
 
-    public int getStemCellCapacity() {
-        return getNutrientCapacity() / NUTRIENT_PER_STEM_CELL;
+    public int getTotalCellCapacity() {
+        return nutrientTank.getFluidAmount() / NUTRIENT_PER_CELL;
     }
 
     public int getStoredNutrientAmount() {
@@ -235,10 +237,6 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         return storedStemCells;
     }
 
-    public int getDifferentiatedCellCapacity() {
-        return Integer.MAX_VALUE;
-    }
-
     public int getStoredDifferentiatedCells() {
         return storedDifferentiatedCells;
     }
@@ -254,13 +252,15 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     }
 
     private void growStemCells() {
-        int capacity = getStemCellCapacity();
+        int capacity = getTotalCellCapacity();
         if (capacity <= 0 || storedStemCells <= 0) return;
+        int room = capacity - storedStemCells - storedDifferentiatedCells;
+        if (room <= 0) return;
 
         double growthRate = getStoredNutrientType() == 1 ? GROWTH_RATE_STERILE : GROWTH_RATE_NEURAL;
         int next = (int) Math.round(capacity * Math.pow((double) storedStemCells / capacity, 1 - growthRate));
-        if (storedStemCells < capacity && next == storedStemCells) next = storedStemCells + 1;
-        storedStemCells = Math.min(capacity, next);
+        if (next <= storedStemCells) next = storedStemCells + 1;
+        storedStemCells += Math.min(next - storedStemCells, room);
         getBaseMetaTileEntity().markDirty();
     }
 
@@ -268,14 +268,14 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         if (structureTier != 2 || storedStemCells <= 0
             || storedDifferentiatedAgents <= 0
             || differentiatedCellType == null) return;
+        if (storedStemCells + storedDifferentiatedCells >= getTotalCellCapacity()) return;
         int nutrient = nutrientTank.getFluidAmount();
         if (nutrient <= 0) return;
-        int room = getDifferentiatedCellCapacity() - storedDifferentiatedCells;
-        if (room <= 0) return;
 
-        double fraction = Math.min(1.0, (double) storedDifferentiatedAgents / nutrient * NUTRIENT_PER_AGENT_FULL_RATE);
-        int converted = (int) Math.round(storedStemCells * fraction);
-        converted = Math.min(converted, Math.min(storedStemCells, room));
+        double fraction = Math.min(
+            MAX_DIFFERENTIATION_FRACTION,
+            (double) storedDifferentiatedAgents / nutrient * DIFFERENTIATION_RATE_SCALE);
+        int converted = Math.min((int) Math.round(storedStemCells * fraction), storedStemCells);
         if (converted <= 0) return;
 
         ArtificialOrganism organism = getAO();
@@ -290,7 +290,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
 
     @Override
     public CheckRecipeResult checkProcessing() {
-        if (storedStemCells <= 0 || nutrientTank.getFluidAmount() <= 0) {
+        if (storedStemCells <= 0 || nutrientTank.getFluidAmount() <= 0
+            || storedStemCells + storedDifferentiatedCells >= getTotalCellCapacity()) {
             runningSeconds = 0;
             lEUt = 0;
             return CheckRecipeResultRegistry.NO_RECIPE;
@@ -346,7 +347,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             if (drained > 0) nutrientTank.fill(new FluidStack(targetFluid, (int) drained), true);
         }
 
-        int cellRoom = getStemCellCapacity() - storedStemCells;
+        int cellRoom = getTotalCellCapacity() - storedStemCells - storedDifferentiatedCells;
         for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
             for (int i = bus.getSizeInventory() - 1; i >= 0 && cellRoom > 0; i--) {
                 ItemStack stack = bus.getStackInSlot(i);
@@ -364,7 +365,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             if (differentiatedCellType != null) {
                 int agentCap = Math.max(
                     1,
-                    (nutrientTank.getFluidAmount() + NUTRIENT_PER_AGENT_FULL_RATE - 1) / NUTRIENT_PER_AGENT_FULL_RATE);
+                    (nutrientTank.getFluidAmount() + NUTRIENT_PER_AGENT_AT_CAP - 1) / NUTRIENT_PER_AGENT_AT_CAP);
                 int agentRoom = agentCap - storedDifferentiatedAgents;
                 for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
                     for (int i = bus.getSizeInventory() - 1; i >= 0 && agentRoom > 0; i--) {
@@ -554,8 +555,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                 "Nutrient capacity: " + coloredText(formatNumber(NUTRIENT_CAPACITY) + " L", AMOUNT_COLOR)
                     + ", doubled per energy hatch tier above "
                     + coloredText("UV", TIER_COLOR))
-            .addInfo(
-                "Stem cell capacity: " + coloredText("nutrient capacity / " + NUTRIENT_PER_STEM_CELL, AMOUNT_COLOR))
+            .addInfo("Total cell capacity: " + coloredText("current nutrient / " + NUTRIENT_PER_CELL, AMOUNT_COLOR))
+            .addInfo("Stem cells and differentiated cells share this capacity")
             .addInfo("Absorbs stem cells and nutrient once when both are present in the inputs")
             .addInfo("Overflow remains in the input bus / hatch")
             .addInfo(
@@ -569,9 +570,9 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                     + coloredText(SHARD_INTERVAL_SECONDS + " s", TIME_COLOR))
             .addInfo("Stem cells grow while running:")
             .addInfo(
-                "  " + coloredText("0.8%/s", SPEED_COLOR)
+                "  " + coloredText("1.2%/s", SPEED_COLOR)
                     + " with Growth Medium, "
-                    + coloredText("1.2%/s", SPEED_COLOR)
+                    + coloredText("1.5%/s", SPEED_COLOR)
                     + " with Neural Fluid")
             .addInfo(coloredText("The machine stops when the stored stem cells reach 0", NOTE_COLOR))
             .addSeparator()
@@ -584,10 +585,11 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                 "  1:" + coloredText(formatNumber(NUTRIENT_CAPACITY) + " L", AMOUNT_COLOR)
                     + " = "
                     + coloredText("1%/s", SPEED_COLOR)
-                    + ", 1:"
-                    + coloredText(formatNumber(NUTRIENT_PER_AGENT_FULL_RATE) + " L", AMOUNT_COLOR)
-                    + " = "
-                    + coloredText("100%/s", SPEED_COLOR))
+                    + ", capped at "
+                    + coloredText((int) (MAX_DIFFERENTIATION_FRACTION * 100) + "%/s", SPEED_COLOR)
+                    + " (1:"
+                    + coloredText(formatNumber(NUTRIENT_PER_AGENT_AT_CAP) + " L", AMOUNT_COLOR)
+                    + ")")
             .addInfo("Differentiated cells are stored separately and " + coloredText("never grow", NOTE_COLOR))
             .addInfo(
                 "Requires " + coloredText("AO Intelligence 4", AMOUNT_COLOR)

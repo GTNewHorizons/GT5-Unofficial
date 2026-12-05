@@ -34,10 +34,8 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
         syncManager.syncValue("bioNutrientCapacity", new IntSyncValue(multiblock::getNutrientCapacity));
         syncManager.syncValue("bioNutrientType", new IntSyncValue(multiblock::getStoredNutrientType));
         syncManager.syncValue("bioStemCells", new IntSyncValue(multiblock::getStoredStemCells));
-        syncManager.syncValue("bioStemCellCapacity", new IntSyncValue(multiblock::getStemCellCapacity));
         syncManager.syncValue("bioDifferentiatedCells", new IntSyncValue(multiblock::getStoredDifferentiatedCells));
-        syncManager
-            .syncValue("bioDifferentiatedCellCapacity", new IntSyncValue(multiblock::getDifferentiatedCellCapacity));
+        syncManager.syncValue("bioCellCapacity", new IntSyncValue(multiblock::getTotalCellCapacity));
         syncManager.syncValue("bioDifferentiatedCellType", new IntSyncValue(multiblock::getDifferentiatedCellTypeId));
     }
 
@@ -51,10 +49,8 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
         IntSyncValue nutrientCapacity = syncManager.findSyncHandler("bioNutrientCapacity", IntSyncValue.class);
         IntSyncValue nutrientType = syncManager.findSyncHandler("bioNutrientType", IntSyncValue.class);
         IntSyncValue stemCells = syncManager.findSyncHandler("bioStemCells", IntSyncValue.class);
-        IntSyncValue stemCellCapacity = syncManager.findSyncHandler("bioStemCellCapacity", IntSyncValue.class);
         IntSyncValue differentiatedCells = syncManager.findSyncHandler("bioDifferentiatedCells", IntSyncValue.class);
-        IntSyncValue differentiatedCellCapacity = syncManager
-            .findSyncHandler("bioDifferentiatedCellCapacity", IntSyncValue.class);
+        IntSyncValue cellCapacity = syncManager.findSyncHandler("bioCellCapacity", IntSyncValue.class);
         IntSyncValue differentiatedCellType = syncManager
             .findSyncHandler("bioDifferentiatedCellType", IntSyncValue.class);
 
@@ -86,7 +82,7 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                 new ProgressWidget()
                     .value(
                         new DoubleSyncValue(
-                            () -> (double) stemCells.getIntValue() / Math.max(1, stemCellCapacity.getIntValue())))
+                            () -> (double) stemCells.getIntValue() / Math.max(1, cellCapacity.getIntValue())))
                     .texture(AO_PROGRESS_COUNT, 16)
                     .direction(ProgressWidget.Direction.UP)
                     .size(16, 48)
@@ -96,7 +92,7 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                             StatCollector.translateToLocalFormatted(
                                 "GT5U.artificialorganisms.progress.bio_stemcells",
                                 stemCells.getIntValue(),
-                                stemCellCapacity.getIntValue()))))
+                                cellCapacity.getIntValue()))))
             .child(
                 new DynamicDrawable(
                     () -> new ItemDrawable(MTEBioSynthesizer.getCellIcon(differentiatedCellType.getIntValue())))
@@ -107,8 +103,7 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                 new ProgressWidget()
                     .value(
                         new DoubleSyncValue(
-                            () -> (double) differentiatedCells.getIntValue()
-                                / Math.max(1, differentiatedCellCapacity.getIntValue())))
+                            () -> (double) differentiatedCells.getIntValue() / Math.max(1, cellCapacity.getIntValue())))
                     .texture(AO_PROGRESS_COUNT, 16)
                     .direction(ProgressWidget.Direction.UP)
                     .size(16, 48)
@@ -118,7 +113,7 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                             StatCollector.translateToLocalFormatted(
                                 "GT5U.artificialorganisms.progress.bio_differentiated_cells",
                                 differentiatedCells.getIntValue(),
-                                differentiatedCellCapacity.getIntValue()))));
+                                cellCapacity.getIntValue()))));
 
         return panel;
     }
