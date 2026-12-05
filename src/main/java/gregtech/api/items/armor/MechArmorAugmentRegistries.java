@@ -61,6 +61,7 @@ import gregtech.api.items.armor.behaviors.FallProtectionBehavior;
 import gregtech.api.items.armor.behaviors.FireImmunityBehavior;
 import gregtech.api.items.armor.behaviors.ForceFieldBehavior;
 import gregtech.api.items.armor.behaviors.GogglesOfRevealingBehavior;
+import gregtech.api.items.armor.behaviors.HasteBehavior;
 import gregtech.api.items.armor.behaviors.HazmatBehavior;
 import gregtech.api.items.armor.behaviors.HoloInventoryBehavior;
 import gregtech.api.items.armor.behaviors.IArmorBehavior;
@@ -556,6 +557,14 @@ public class MechArmorAugmentRegistries {
             .setItemId("augmentmagnet")
             .fitsInto(ArmorType.Leggings)
             .providesBehaviors(MagnetBehavior.INSTANCE)
+            .setMinimumCoreTier(1)
+            .setCategory(AugmentCategory.Utility)
+        ),
+        Haste(ItemList.Augment_Haste, new AugmentBuilder()
+            .setId("Haste")
+            .setItemId("augmenthaste")
+            .fitsInto(ArmorType.Chestplate)
+            .providesBehaviors(HasteBehavior.INSTANCE)
             .setMinimumCoreTier(1)
             .setCategory(AugmentCategory.Utility)
         ),
