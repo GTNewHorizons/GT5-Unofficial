@@ -92,6 +92,7 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.semifluid_generator"))
             .addMarkdown(new ResourceLocation("gregtech", "large-semifluid-generator"))
             .addPollutionAmount(getPollutionPerSecond(null))
+            .addSupport4A()
             .beginStructureBlock(3, 3, 4, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
             .addCasing("16-21", Casings.StableTitaniumMachineCasing.getLocalizedName(), false)
@@ -102,7 +103,6 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
             .addMufflerHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_casing"), 1)
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_casing"), 1)
             .addStructureInfo("")
-            .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DynamoLimit"))
             .toolTipFinisher();
         return tt;
     }
