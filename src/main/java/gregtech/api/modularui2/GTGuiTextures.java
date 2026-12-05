@@ -2456,6 +2456,102 @@ public final class GTGuiTextures {
 
     // endregion machine modes
 
+    public static final UITexture MODIFICATION_TABLE_BACKGROUND = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/background")
+        .imageSize(32, 32)
+        .adaptable(4)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_INSET = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/inset")
+        .imageSize(16, 16)
+        .adaptable(2)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_PROTECTION = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_protection")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_MOVEMENT = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_movement")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_UTILITY = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_utility")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_PRISMATIC = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_prismatic")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_ARMOR = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_armor")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_LOCKED = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_locked")
+        .fullImage()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SELECTED = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/selected")
+        .fullImage()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_BUTTON = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/button")
+        .imageSize(22, 18)
+        .adaptable(2)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_BUTTON_HOVER = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/button_hover")
+        .imageSize(22, 18)
+        .adaptable(2)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_BUTTON_SELECTED = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/button_selected")
+        .imageSize(22, 18)
+        .adaptable(2)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_SWAP = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_swap")
+        .fullImage()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_EJECT = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_eject")
+        .fullImage()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_EMPTY_HELMET = UITexture.builder()
+        .location("minecraft", "items/empty_armor_slot_helmet")
+        .fullImage()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_EMPTY_CHESTPLATE = UITexture.builder()
+        .location("minecraft", "items/empty_armor_slot_chestplate")
+        .fullImage()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_EMPTY_LEGGINGS = UITexture.builder()
+        .location("minecraft", "items/empty_armor_slot_leggings")
+        .fullImage()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_FRAME = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_frame")
+        .fullImage()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_CORE = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_core")
+        .fullImage()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_EMPTY_BOOTS = UITexture.builder()
+        .location("minecraft", "items/empty_armor_slot_boots")
+        .fullImage()
+        .build();
+
     // region kubatech
     public static final UITexture OVERLAY_EEC_WEAPON_PRESERVATION_ON = UITexture.builder()
         .canApplyTheme()
