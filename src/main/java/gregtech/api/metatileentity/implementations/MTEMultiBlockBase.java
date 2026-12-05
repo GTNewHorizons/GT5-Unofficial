@@ -1992,9 +1992,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * @return The amount that is drained
      */
     public long depleteInputQuantity(FluidStack aLiquid, boolean simulate) {
+        return depleteInputQuantity(aLiquid, simulate, hatch -> true);
+    }
+
+    protected long depleteInputQuantity(FluidStack aLiquid, boolean simulate, Predicate<MTEHatchInput> hatchFilter) {
         if (aLiquid == null) return 0;
         final FluidStack remaining = aLiquid.copy();
         for (MTEHatchInput tHatch : validMTEList(mInputHatches)) {
+            if (!hatchFilter.test(tHatch)) continue;
             setHatchRecipeMap(tHatch);
             final FluidStack drained = tHatch.drain(ForgeDirection.UNKNOWN, remaining, !simulate);
             if (drained == null) continue;
@@ -2109,9 +2114,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * Note: this cannot retrieve the ME input amount correctly, use depleteInput for retrieving amount
      */
     public ArrayList<FluidStack> getStoredFluidsForColor(Optional<Byte> color) {
+        return getStoredFluidsForColor(color, hatch -> true);
+    }
+
+    protected ArrayList<FluidStack> getStoredFluidsForColor(Optional<Byte> color, Predicate<MTEHatchInput> hatchFilter) {
         ArrayList<FluidStack> rList = new ArrayList<>();
         Map<Fluid, FluidStack> inputsFromME = new HashMap<>();
         for (MTEHatchInput tHatch : validMTEList(mInputHatches)) {
+            if (!hatchFilter.test(tHatch)) continue;
             byte hatchColor = tHatch.getColor();
             if (color.isPresent() && hatchColor != -1 && hatchColor != color.get()) continue;
             setHatchRecipeMap(tHatch);
