@@ -63,7 +63,7 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
 
         // New Horizons Core Mod
         UNKNOWN_NUTRIENT_AGAR(7, "unknownnutrientagar", CellType.REGULAR),
-        SEAWEED_BROTH(8, "seaweedbroth", CellType.REGULAR),
+        // 8: seaweedbroth (removed)
         GELATIN_MIXTURE(32, "gelatinmixture", CellType.REGULAR),
         MEAT_EXTRACT(33, "meatextract", CellType.REGULAR),
         SUPER_HEAVY_RADOX(28, "superheavyradox", CellType.REGULAR),

@@ -2208,7 +2208,7 @@ public final class RecipeMaps {
         .frontend(LargeNEIFrontend::new)
         .build();
     public static final RecipeMap<RecipeMapBackend> algaePondRecipes = RecipeMapBuilder.of("gt.recipe.algae_pond")
-        .maxIO(0, 15, 0, 0)
+        .maxIO(1, 15, 1, 0)
         .progressBar(GTUITextures.PROGRESSBAR_SIFT, ProgressBar.Direction.UP)
         .neiSpecialInfoFormatter(new SimpleSpecialValueFormatter("gt.nei.ap.tier"))
         .frontend(AlgaePondFrontend::new)

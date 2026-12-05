@@ -14258,6 +14258,7 @@ public class MaterialsInit {
     private static void loadGrowthMediumLine() {
         Materials.Glucose = loadGlucose();
         Materials.BioGrowthMediumBase = loadBioGrowthMediumBase();
+        Materials.AlgaeCultureMedium = loadAlgaeCultureMedium();
     }
 
     private static Materials loadGlucose() {
@@ -14276,6 +14277,17 @@ public class MaterialsInit {
             .setIconSet(TextureSet.SET_FLUID)
             .setColor(Dyes.dyeLime)
             .setARGB(0x0061932e)
+            .addCell()
+            .addFluid()
+            .constructMaterial();
+    }
+
+    private static Materials loadAlgaeCultureMedium() {
+        return new MaterialBuilder().setName("AlgaeCultureMedium")
+            .setDefaultLocalName("Algae Culture Medium")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setColor(Dyes.dyeGreen)
+            .setARGB(0x004e9a3a)
             .addCell()
             .addFluid()
             .constructMaterial();

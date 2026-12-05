@@ -557,9 +557,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             .addInfo("Total cell capacity: " + coloredText("current nutrient / " + NUTRIENT_PER_CELL, AMOUNT_COLOR))
             .addInfo("Stem cells and differentiated cells share this capacity")
             .addInfo("Nutrient is " + coloredText("not consumed in the machine", NOTE_COLOR))
-            .addInfo("The machine uses "
-                    + coloredText("1A", AMP_COLOR)
-                    + " at the input voltage")
+            .addInfo("The machine uses " + coloredText("1A", AMP_COLOR) + " at the input voltage")
             .addInfo(
                 "Consumes one " + coloredText("Unknown Crystal Shard", MISC_COLOR)
                     + " every "
@@ -576,7 +574,10 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             .addInfo(
                 "Tier 2 annex and AO Receiver Hatch are required for " + coloredText("differentiation", MECHANIC_COLOR))
             .addInfo("Absorbs a " + coloredText("differentiation agent", MISC_COLOR) + " during the initial absorption")
-            .addInfo("Each cycle, a certain ratio of stemcells are differentiated based on the " + coloredText("agent : nutrient", NAME_COLOR) + " ratio")
+            .addInfo(
+                "Each cycle, a certain ratio of stemcells are differentiated based on the "
+                    + coloredText("agent : nutrient", NAME_COLOR)
+                    + " ratio")
             .addInfo(
                 "  1:" + coloredText(formatNumber(NUTRIENT_CAPACITY) + " L", AMOUNT_COLOR)
                     + " = "

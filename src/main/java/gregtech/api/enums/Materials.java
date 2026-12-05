@@ -947,6 +947,7 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     // region Growth Catalyst Line
     public static Materials Glucose;
     public static Materials BioGrowthMediumBase;
+    public static Materials AlgaeCultureMedium;
     // endregion
 
     // region BioLab Precursor Line

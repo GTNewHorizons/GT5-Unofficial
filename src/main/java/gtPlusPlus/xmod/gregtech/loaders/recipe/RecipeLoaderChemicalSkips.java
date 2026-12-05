@@ -394,9 +394,7 @@ public class RecipeLoaderChemicalSkips {
                     getModItem(NewHorizonsCoreMod.ID, "GTNHBioItems", 16, 2))
                 .itemOutputs(seaweed, getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 16))
                 .fluidInputs(FluidRegistry.getFluidStack("unknowwater", 25_000))
-                .fluidOutputs(
-                    FluidRegistry.getFluidStack("seaweedbroth", 50_000),
-                    WerkstoffMaterialPool.Iodine.getFluidOrGas(64_000))
+                .fluidOutputs(WerkstoffMaterialPool.Iodine.getFluidOrGas(64_000))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_UIV)
                 .metadata(QFT_CATALYST, GregtechItemList.AlgagenicGrowthPromoterCatalyst.get(0))
