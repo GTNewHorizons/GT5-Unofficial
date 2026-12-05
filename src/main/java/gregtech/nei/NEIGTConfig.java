@@ -98,6 +98,7 @@ public class NEIGTConfig implements IConfigureNEI {
         registerItemEntries();
         registerDumpers();
         registerFilters();
+        registerMatcher();
         hideItems();
         CCNEIRepresentation.init();
         sIsAdded = true;
@@ -216,6 +217,10 @@ public class NEIGTConfig implements IConfigureNEI {
 
     private void hideItems() {
         GTOreAdapter.INSTANCE.hideOres();
+    }
+
+    private void registerMatcher() {
+        API.registerRecipeOutputMatcher(GTToolOutputMatcher::create);
     }
 
     @SubscribeEvent
