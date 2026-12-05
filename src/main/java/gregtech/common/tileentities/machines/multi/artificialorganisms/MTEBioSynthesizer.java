@@ -80,9 +80,9 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     private static final String STRUCTURE_TIER_1 = "t1";
     private static final String STRUCTURE_TIER_2 = "t2";
 
-    private static final int NUTRIENT_CAPACITY = 1_000_000; // TODO: scale with tier
-    private static final int NUTRIENT_PER_STEM_CELL = 100;
-    private static final int NUTRIENT_PER_AGENT_FULL_RATE = 10_000;
+    private static final int NUTRIENT_CAPACITY = 200_000;
+    private static final int NUTRIENT_PER_STEM_CELL = 20;
+    private static final int NUTRIENT_PER_AGENT_FULL_RATE = NUTRIENT_CAPACITY / 100;
     private static final int DIFFERENTIATION_AO_COST_PER_SECOND = 30;
     private static final double GROWTH_RATE_STERILE = 0.008;
     private static final double GROWTH_RATE_NEURAL = 0.012;
