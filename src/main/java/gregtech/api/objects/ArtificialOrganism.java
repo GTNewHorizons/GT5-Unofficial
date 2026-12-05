@@ -28,7 +28,7 @@ import gregtech.loaders.misc.GTBees;
 public class ArtificialOrganism {
 
     private static final int STAT_MAX = 30;
-    private static final String YEAST_GROWTH_MEDIUM = "yeastgrowthmedium";
+    private static final String NUTRITIOUS_MEDIUM = "nutritiousmedium";
 
     /** Each level of Reproduction adds base recovery rate by 20% additively. */
     public static final float REPRODUCTION_BONUS_PER_LEVEL = 0.20f;
@@ -163,11 +163,11 @@ public class ArtificialOrganism {
     }
 
     /**
-     * Default nutrient fluid for AOs (Yeast Growth Medium), with a fallback when CoreMod is absent.
+     * Default nutrient fluid for AOs (Nutritious Medium), with a fallback when CoreMod is absent.
      */
     public static Fluid getDefaultNutritionFluid() {
-        Fluid yeastMedium = FluidRegistry.getFluid(YEAST_GROWTH_MEDIUM);
-        return yeastMedium != null ? yeastMedium : Materials.GrowthMediumSterilized.mFluid;
+        Fluid nutritiousMedium = FluidRegistry.getFluid(NUTRITIOUS_MEDIUM);
+        return nutritiousMedium != null ? nutritiousMedium : Materials.GrowthMediumSterilized.mFluid;
     }
 
     /**
@@ -452,7 +452,7 @@ public class ArtificialOrganism {
         Photosynthetic(tauCetiEAlgae(), 5, 5, 0, 1, "GT5U.artificialorganisms.traitname.photosynthetic",
             "GT5U.artificialorganisms.traitdesc.photosynthetic", 0.25, 0.25, 0.25, 1.0, getDefaultNutritionFluid()),
         HiveMind(kevlarComb(), 8, 8, 8, 2, "GT5U.artificialorganisms.traitname.hivemind",
-            "GT5U.artificialorganisms.traitdesc.hivemind", 1.0, 1.0, 1.0, 1.0, Materials.NeuralFluid.mFluid),
+            "GT5U.artificialorganisms.traitdesc.hivemind", 1.0, 1.0, 1.0, 1.0, Materials.PsycofluxSubstrate.mFluid),
         Laborer(Materials.Unstable.getDust(1), 8, 0, 5, 3, "GT5U.artificialorganisms.traitname.laborer",
             "GT5U.artificialorganisms.traitdesc.laborer", 1.0, 1.0, 1.0, 8.0, getDefaultNutritionFluid()),
         Cooperative(Materials.Carbon.getNanite(1), 5, 3, 5, 4, "GT5U.artificialorganisms.traitname.cooperative",

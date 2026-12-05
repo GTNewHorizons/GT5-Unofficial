@@ -2264,7 +2264,6 @@ public class MaterialsInit {
     private static void loadArtificialOrganisms() {
         Materials.PrimordialSoup = loadPrimordialSoup();
         Materials.SterilizationFluid = loadSterilizationFluid();
-        Materials.NeuralFluid = loadNeuralFluid();
         Materials.PsycofluxSubstrate = loadPsycofluxSubstrate();
     }
 
@@ -2291,19 +2290,6 @@ public class MaterialsInit {
             .addCell()
             .addFluid()
             .addAspect(TCAspects.MORTUUS, 1)
-            .constructMaterial();
-    }
-
-    private static Materials loadNeuralFluid() {
-        return new MaterialBuilder().setName("NeuralFluid")
-            .setDefaultLocalName("Neural Fluid")
-            .setIconSet(TextureSet.SET_FLUID)
-            .setMeltingPoint(273)
-            .setARGB(72)
-            .setColor(Dyes.dyePurple)
-            .addCell()
-            .addFluid()
-            .addAspect(TCAspects.COGNITIO, 1)
             .constructMaterial();
     }
 

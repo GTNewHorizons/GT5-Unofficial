@@ -41,15 +41,6 @@ public class BioSynthesizerRecipes implements Runnable {
     public void run() {
         // MIXER
 
-        // NeuralFluid
-        GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.Neuron_Cell_Cluster.get(32))
-            .fluidInputs(Materials.BioGrowthMediumBase.getFluid(8000))
-            .fluidOutputs(Materials.NeuralFluid.getFluid(8000))
-            .duration(15 * SECONDS)
-            .eut(RECIPE_UV)
-            .addTo(mixerRecipes);
-
         // Neural Differentiation Agent
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -67,7 +58,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 ItemList.Carbon_Nanotube.get(64),
                 getModItem(Avaritia.ID, "Resource", 4, 5),
                 GTOreDictUnificator.get(OrePrefixes.spring, Materials.NiobiumTitanium, 64))
-            .fluidInputs(Materials.NeuralFluid.getFluid(1000))
+            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
             .itemOutputs(ItemList.Muscle_Differentiation_Agent.get(1))
             .duration(5 * SECONDS)
             .eut(RECIPE_UV)
@@ -79,7 +70,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.Osmiridium, 64),
                 Materials.CosmicNeutronium.getDust(64),
                 GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Bedrockium, 64))
-            .fluidInputs(Materials.NeuralFluid.getFluid(1000))
+            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
             .itemOutputs(ItemList.Fibroblast_Differentiation_Agent.get(1))
             .duration(5 * SECONDS)
             .eut(RECIPE_UV)
@@ -90,7 +81,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemInputs(
                 getModItem(EtFuturumRequiem.ID, "slime", 64, 0),
                 getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 64, 0))
-            .fluidInputs(Materials.NeuralFluid.getFluid(1000), MaterialsAlloy.INDALLOY_140.getFluidStack(1440))
+            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000), MaterialsAlloy.INDALLOY_140.getFluidStack(1440))
             .itemOutputs(ItemList.Glial_Differentiation_Agent.get(1))
             .duration(5 * SECONDS)
             .eut(RECIPE_UV)
@@ -110,10 +101,9 @@ public class BioSynthesizerRecipes implements Runnable {
         // Psycoflux Substrate: the substitue to Sterilized Bio Catalyst
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.SodiumBromide, 4),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.PotassiumIodide, 4),
+                ItemList.Neuron_Cell_Cluster.get(32),
                 getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 4))
-            .fluidInputs(Materials.GrowthMediumSterilized.getFluid(4000), Materials.NeuralFluid.getFluid(4000))
+            .fluidInputs(Materials.BioGrowthMediumBase.getFluid(8000))
             .fluidOutputs(Materials.PsycofluxSubstrate.getFluid(8000))
             .duration(60 * SECONDS)
             .eut(RECIPE_UHV)
@@ -146,7 +136,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 ItemList.Glial_Cell.get(1),
                 ItemList.Neuron_Cell_Cluster.get(16),
                 ItemList.Circuit_Chip_CrystalSoC2.get(4))
-            .fluidInputs(Materials.NeuralFluid.getFluid(2000))
+            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(2000))
             .itemOutputs(ItemList.Circuit_Parts_Crystal_Chip_Wetware.get(4))
             .eut(RECIPE_UHV)
             .duration(30 * SECONDS)
@@ -162,7 +152,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 ItemList.Fibroblast_Cell_Cluster.get(16),
                 GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MysteriousCrystal, 4),
                 TITANSTEEL.getBolt(4))
-            .fluidInputs(Materials.NeuralFluid.getFluid(8000), Materials.PsycofluxSubstrate.getFluid(4000))
+            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(12000))
             .itemOutputs(ItemList.Bio_Computing_Core.get(1))
             .duration(10 * SECONDS)
             .eut(RECIPE_UHV)

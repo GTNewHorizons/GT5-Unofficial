@@ -121,7 +121,7 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
     private static String getNutrientName(int type) {
         if (type == 1) return Materials.GrowthMediumSterilized.getFluid(1)
             .getLocalizedName();
-        if (type == 2) return Materials.NeuralFluid.getFluid(1)
+        if (type == 2) return Materials.PsycofluxSubstrate.getFluid(1)
             .getLocalizedName();
         return StatCollector.translateToLocal("GT5U.artificialorganisms.progress.bio_nutrient_none");
     }

@@ -80,14 +80,14 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     private static final String STRUCTURE_TIER_1 = "t1";
     private static final String STRUCTURE_TIER_2 = "t2";
 
-    private static final int NUTRIENT_CAPACITY = 100_000;
+    private static final int NUTRIENT_CAPACITY = 50_000;
     private static final int NUTRIENT_PER_CELL = 20;
     private static final int DIFFERENTIATION_RATE_SCALE = NUTRIENT_CAPACITY / 100;
     private static final int NUTRIENT_PER_AGENT_AT_CAP = NUTRIENT_CAPACITY / 10;
     private static final double MAX_DIFFERENTIATION_FRACTION = 0.10;
     private static final int DIFFERENTIATION_AO_COST_PER_SECOND = 30;
     private static final double GROWTH_RATE_STERILE = 0.012;
-    private static final double GROWTH_RATE_NEURAL = 0.015;
+    private static final double GROWTH_RATE_PSYCOFLUX = 0.015;
     private static final int SHARD_INTERVAL_SECONDS = 10;
     private static final int PROTEASE_FLUSH_AMOUNT = 1000;
     private static final String ACTIVATED_PROTEASE = "activatedprotease";
@@ -229,7 +229,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         FluidStack stored = nutrientTank.getFluid();
         if (stored == null) return 0;
         if (stored.getFluid() == Materials.GrowthMediumSterilized.mFluid) return 1;
-        if (stored.getFluid() == Materials.NeuralFluid.mFluid) return 2;
+        if (stored.getFluid() == Materials.PsycofluxSubstrate.mFluid) return 2;
         return 0;
     }
 
@@ -257,7 +257,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         int room = capacity - storedStemCells - storedDifferentiatedCells;
         if (room <= 0) return;
 
-        double growthRate = getStoredNutrientType() == 1 ? GROWTH_RATE_STERILE : GROWTH_RATE_NEURAL;
+        double growthRate = getStoredNutrientType() == 1 ? GROWTH_RATE_STERILE : GROWTH_RATE_PSYCOFLUX;
         int next = (int) Math.round(capacity * Math.pow((double) storedStemCells / capacity, 1 - growthRate));
         if (next <= storedStemCells) next = storedStemCells + 1;
         storedStemCells += Math.min(next - storedStemCells, room);
@@ -332,7 +332,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
 
     private static boolean isNutrientFluid(FluidStack stack) {
         return stack != null && (stack.getFluid() == Materials.GrowthMediumSterilized.mFluid
-            || stack.getFluid() == Materials.NeuralFluid.mFluid);
+            || stack.getFluid() == Materials.PsycofluxSubstrate.mFluid);
     }
 
     private void tryAbsorbInputs() {
@@ -389,7 +389,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     }
 
     private Fluid findInputNutrientFluid() {
-        if (hasStoredFluid(Materials.NeuralFluid.mFluid, 1)) return Materials.NeuralFluid.mFluid;
+        if (hasStoredFluid(Materials.PsycofluxSubstrate.mFluid, 1)) return Materials.PsycofluxSubstrate.mFluid;
         if (hasStoredFluid(Materials.GrowthMediumSterilized.mFluid, 1)) return Materials.GrowthMediumSterilized.mFluid;
         return null;
     }
@@ -540,47 +540,43 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType("Bio Synthesizer")
             .addInfo("Cultures stem cells and differentiates them into specialized cells")
-            .addInfo("Uses " + coloredText("Artificial Organisms", NAME_COLOR) + " to keep the culture alive")
             .addSeparator()
             .addInfo(
-                "Internal storage: " + coloredText("stem cells", NAME_COLOR)
-                    + " + one "
-                    + coloredText("nutrient fluid", NAME_COLOR))
+                "In initiation, absorbs " + coloredText("stem cells", NAME_COLOR)
+                    + " and one kind of "
+                    + coloredText("nutrient fluid", NAME_COLOR)
+                    + " when both are present")
             .addInfo(
                 "Accepts " + coloredText("Sterilized Growth Medium", MISC_COLOR)
                     + " or "
-                    + coloredText("Neural Fluid", MISC_COLOR)
-                    + " (Neural Fluid preferred)")
+                    + coloredText("Psycoflux Regenerative Substrate", MISC_COLOR))
             .addInfo(
                 "Nutrient capacity: " + coloredText(formatNumber(NUTRIENT_CAPACITY) + " L", AMOUNT_COLOR)
                     + ", doubled per energy hatch tier above "
                     + coloredText("UV", TIER_COLOR))
             .addInfo("Total cell capacity: " + coloredText("current nutrient / " + NUTRIENT_PER_CELL, AMOUNT_COLOR))
             .addInfo("Stem cells and differentiated cells share this capacity")
-            .addInfo("Absorbs stem cells and nutrient once when both are present in the inputs")
-            .addInfo("Overflow remains in the input bus / hatch")
-            .addInfo(
-                "Nutrient is " + coloredText("not consumed", NOTE_COLOR)
-                    + "; the machine uses "
+            .addInfo("Nutrient is " + coloredText("not consumed in the machine", NOTE_COLOR))
+            .addInfo("The machine uses "
                     + coloredText("1A", AMP_COLOR)
                     + " at the input voltage")
             .addInfo(
                 "Consumes one " + coloredText("Unknown Crystal Shard", MISC_COLOR)
                     + " every "
                     + coloredText(SHARD_INTERVAL_SECONDS + " s", TIME_COLOR))
-            .addInfo("Stem cells grow while running:")
             .addInfo(
-                "  " + coloredText("1.2%/s", SPEED_COLOR)
+                "Stem cells grow while running: Each second, stem cells will be multiplied by "
+                    + coloredText("(stemcells before / capacity) ^ (1 - growth rate)", AMOUNT_COLOR))
+            .addInfo(
+                "Growth rate equals to " + coloredText("1.2%/s", SPEED_COLOR)
                     + " with Growth Medium, "
                     + coloredText("1.5%/s", SPEED_COLOR)
-                    + " with Neural Fluid")
-            .addInfo(coloredText("The machine stops when the stored stem cells reach 0", NOTE_COLOR))
+                    + " with Psycoflux Regenerative Substrate")
             .addSeparator()
             .addInfo(
                 "Tier 2 annex and AO Receiver Hatch are required for " + coloredText("differentiation", MECHANIC_COLOR))
             .addInfo("Absorbs a " + coloredText("differentiation agent", MISC_COLOR) + " during the initial absorption")
-            .addInfo("The agent is a catalyst and is " + coloredText("not consumed", NOTE_COLOR))
-            .addInfo("Differentiation rate depends on the " + coloredText("agent : nutrient", NAME_COLOR) + " ratio:")
+            .addInfo("Each cycle, a certain ratio of stemcells are differentiated based on the " + coloredText("agent : nutrient", NAME_COLOR) + " ratio")
             .addInfo(
                 "  1:" + coloredText(formatNumber(NUTRIENT_CAPACITY) + " L", AMOUNT_COLOR)
                     + " = "
@@ -590,6 +586,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                     + " (1:"
                     + coloredText(formatNumber(NUTRIENT_PER_AGENT_AT_CAP) + " L", AMOUNT_COLOR)
                     + ")")
+            .addInfo("Differentiation happens after stemcell growth")
             .addInfo("Differentiated cells are stored separately and " + coloredText("never grow", NOTE_COLOR))
             .addInfo(
                 "Requires " + coloredText("AO Intelligence 4", AMOUNT_COLOR)
