@@ -6821,14 +6821,12 @@ gt.item.circuit.chip.optical.tooltip=Raw Optical Chip
 ## Artificial Organisms
 gt.item.bio_computing_core.name=Bio-Computing Core
 gt.item.bio_computing_core.tooltip=Highly integrated core of neural computation and storage
-gt.item.neural_interface.name=Neural Interface
-gt.item.neural_interface.tooltip=Living converter that interprets between neural impulses and logarithmic ones
+gt.item.artificial_heart.name=Artificial Heart
+gt.item.artificial_heart.tooltip=Bio-synthetic heart that pumps nutrients through biological circuitry
 gt.item.axon_bus.name=Axon Bus
 gt.item.axon_bus.tooltip=Bio-synthetic neural backbone that transmits neural signals
 gt.item.glial_cell.name=Glial Cell
 gt.item.glial_cell.tooltip=Supporting cells that insulate and repair neural pathways
-gt.item.circuit_tissue.name=Circuit Tissue
-gt.item.circuit_tissue.tooltip=Living flesh designed to hold biological circuit components
 gt.item.neuron_cell_cluster.name=Neuron Cell Cluster
 gt.item.neuron_cell_cluster.tooltip=A collection of living brain cells
 gt.item.fibroblast_cell_cluster.name=Fibroblast Cell Cluster

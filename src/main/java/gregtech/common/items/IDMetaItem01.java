@@ -58,9 +58,9 @@ public enum IDMetaItem01 {
     FluidRegulator_UXV(53),
     FluidRegulator_MAX(54),
     Bio_Computing_Core(55),
-    Neural_Electronic_Interface(56),
+    Artificial_Heart(56),
     Axon_Bus(57),
-    Circuit_Tissue(58),
+    // 58: circuit tissue (removed)
     Glial_Cell(59),
     Muscle_Cell_Cluster(60),
     Fibroblast_Cell_Cluster(61),

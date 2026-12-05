@@ -85,6 +85,9 @@ public enum CircuitWraps {
     OpticallyCompatibleMemories(32701, ItemList.Optically_Compatible_Memory, ItemList.Wrap_OpticallyCompatibleMemories),
     LivingCrystalChips(32700, ItemList.Circuit_Parts_Crystal_Chip_Wetware, ItemList.Wrap_LivingCrystalChips),
     LivingBioChips(32699, ItemList.Circuit_Parts_Chip_Bioware, ItemList.Wrap_LivingBioChips),
+    BioComputingCores(32698, ItemList.Bio_Computing_Core, ItemList.Wrap_BioComputingCores),
+    ArtificialHearts(32697, ItemList.Artificial_Heart, ItemList.Wrap_ArtificialHearts),
+    AxonBuses(32696, ItemList.Axon_Bus, ItemList.Wrap_AxonBuses),
     // spotless:on
     ;
 

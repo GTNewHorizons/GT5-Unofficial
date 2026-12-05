@@ -54,6 +54,7 @@ import static gregtech.client.GTTooltipHandler.Tier.UV;
 import static gregtech.client.GTTooltipHandler.Tier.UXV;
 import static gregtech.client.GTTooltipHandler.Tier.ZPM;
 import static gregtech.client.GTTooltipHandler.registerTieredTooltip;
+import static gregtech.common.items.IDMetaItem01.Artificial_Heart;
 import static gregtech.common.items.IDMetaItem01.Axon_Bus;
 import static gregtech.common.items.IDMetaItem01.BatteryHull_EV;
 import static gregtech.common.items.IDMetaItem01.BatteryHull_EV_Full;
@@ -119,7 +120,6 @@ import static gregtech.common.items.IDMetaItem01.Circuit_Parts_Wiring_Advanced;
 import static gregtech.common.items.IDMetaItem01.Circuit_Parts_Wiring_Basic;
 import static gregtech.common.items.IDMetaItem01.Circuit_Parts_Wiring_Elite;
 import static gregtech.common.items.IDMetaItem01.Circuit_Primitive;
-import static gregtech.common.items.IDMetaItem01.Circuit_Tissue;
 import static gregtech.common.items.IDMetaItem01.Component_Filter;
 import static gregtech.common.items.IDMetaItem01.Component_Grinder_Diamond;
 import static gregtech.common.items.IDMetaItem01.Component_Grinder_Tungsten;
@@ -305,7 +305,6 @@ import static gregtech.common.items.IDMetaItem01.Muscle_Differentiation_Agent;
 import static gregtech.common.items.IDMetaItem01.NC_SensorKit;
 import static gregtech.common.items.IDMetaItem01.NaquadriaSupersolid;
 import static gregtech.common.items.IDMetaItem01.Neural_Differentiation_Agent;
-import static gregtech.common.items.IDMetaItem01.Neural_Electronic_Interface;
 import static gregtech.common.items.IDMetaItem01.Neuron_Cell_Cluster;
 import static gregtech.common.items.IDMetaItem01.Paper_Magic_Empty;
 import static gregtech.common.items.IDMetaItem01.Paper_Magic_Page;
@@ -3612,11 +3611,11 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.bio_computing_core.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.CORPUS, 4),
                 new TCAspects.TC_AspectStack(TCAspects.COGNITIO, 4)));
-        ItemList.Neural_Electronic_Interface.set(
+        ItemList.Artificial_Heart.set(
             addItemWithLocalizationKeys(
-                Neural_Electronic_Interface.ID,
-                "gt.item.neural_interface.name",
-                "gt.item.neural_interface.tooltip",
+                Artificial_Heart.ID,
+                "gt.item.artificial_heart.name",
+                "gt.item.artificial_heart.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.CORPUS, 4),
                 new TCAspects.TC_AspectStack(TCAspects.MOTUS, 2)));
         ItemList.Axon_Bus.set(
@@ -3633,13 +3632,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.glial_cell.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.LIMUS, 4),
                 new TCAspects.TC_AspectStack(TCAspects.COGNITIO, 2)));
-        ItemList.Circuit_Tissue.set(
-            addItemWithLocalizationKeys(
-                Circuit_Tissue.ID,
-                "gt.item.circuit_tissue.name",
-                "gt.item.circuit_tissue.tooltip",
-                new TCAspects.TC_AspectStack(TCAspects.VICTUS, 8),
-                new TCAspects.TC_AspectStack(TCAspects.COGNITIO, 4)));
         ItemList.Neuron_Cell_Cluster.set(
             addItemWithLocalizationKeys(
                 Neuron_Cell_Cluster.ID,

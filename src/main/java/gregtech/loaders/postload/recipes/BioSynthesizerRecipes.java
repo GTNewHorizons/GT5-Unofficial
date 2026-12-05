@@ -1,8 +1,10 @@
 package gregtech.loaders.postload.recipes;
 
 import static gregtech.api.enums.Mods.Avaritia;
+import static gregtech.api.enums.Mods.DraconicEvolution;
 import static gregtech.api.enums.Mods.EtFuturumRequiem;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
+import static gregtech.api.enums.Mods.Witchery;
 import static gregtech.api.enums.TierEU.*;
 import static gregtech.api.recipe.RecipeMaps.*;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
@@ -10,7 +12,6 @@ import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeConstants.AO_DATA;
-import static gtPlusPlus.core.material.MaterialsAlloy.TITANSTEEL;
 
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -147,41 +148,55 @@ public class BioSynthesizerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 ItemList.Circuit_Board_Bio_Ultra.get(1),
-                ItemList.Neuron_Cell_Cluster.get(64),
-                ItemList.Muscle_Cell_Cluster.get(16),
-                ItemList.Fibroblast_Cell_Cluster.get(16),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MysteriousCrystal, 4),
-                TITANSTEEL.getBolt(4))
-            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(12000))
+                ItemList.Neuron_Cell_Cluster.get(32),
+                ItemList.WovenKevlar.get(1),
+                ItemList.Glial_Cell.get(16),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.ElectrumFlux, 64),
+                ItemList.Circuit_Chip_CrystalSoC2.get(1))
+            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
             .itemOutputs(ItemList.Bio_Computing_Core.get(1))
             .duration(10 * SECONDS)
             .eut(RECIPE_UHV)
             .metadata(AO_DATA, new AORecipeData(15, 200))
             .addTo(bioProgrammerRecipes);
 
-        // Neural Electronic Interface
+        // Artificial Heart - Dragon Heart
         GTValues.RA.stdBuilder()
             .itemInputs(
-                ItemList.Fibroblast_Cell_Cluster.get(16),
-                ItemList.Muscle_Cell_Cluster.get(16),
-                ItemList.Glial_Cell.get(2),
-                ItemList.Circuit_Chip_CrystalSoC2.get(1),
-                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Polybenzimidazole, 32))
-            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
-            .itemOutputs(ItemList.Neural_Electronic_Interface.get(1))
-            .duration(5 * SECONDS)
+                getModItem(DraconicEvolution.ID, "dragonHeart", 0, 0),
+                ItemList.Fibroblast_Cell_Cluster.get(64),
+                ItemList.Muscle_Cell_Cluster.get(64),
+                ItemList.Electric_Pump_ZPM.get(1),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.HSSS, 64))
+            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(8000))
+            .itemOutputs(ItemList.Artificial_Heart.get(6))
+            .duration(40 * SECONDS)
             .eut(RECIPE_UHV)
-            .metadata(AO_DATA, new AORecipeData(9, 200))
+            .metadata(AO_DATA, new AORecipeData(9, 1600))
+            .addTo(bioProgrammerRecipes);
+
+        // Artificial Heart - Demon Heart
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                getModItem(Witchery.ID, "ingredient", 0, 23),
+                ItemList.Fibroblast_Cell_Cluster.get(64),
+                ItemList.Muscle_Cell_Cluster.get(64),
+                ItemList.Electric_Pump_ZPM.get(1),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.HSSS, 64))
+            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(8000))
+            .itemOutputs(ItemList.Artificial_Heart.get(8))
+            .duration(40 * SECONDS)
+            .eut(RECIPE_UHV)
+            .metadata(AO_DATA, new AORecipeData(9, 1600))
             .addTo(bioProgrammerRecipes);
 
         // Axon Bus
         GTValues.RA.stdBuilder()
             .itemInputs(
-                ItemList.Muscle_Cell_Cluster.get(16),
                 ItemList.Neuron_Cell_Cluster.get(16),
-                ItemList.Glial_Cell.get(2),
-                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.ElectrumFlux, 32),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.Graphene, 8))
+                getModItem(Avaritia.ID, "Resource", 1, 0),
+                ItemList.Carbon_Nanotube.get(8),
+                ItemList.Glial_Cell.get(16))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
             .itemOutputs(ItemList.Axon_Bus.get(1))
             .duration(5 * SECONDS)
@@ -208,38 +223,6 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemOutputs(ItemList.Infinite_Evolution_Matrix.get(1))
             .duration(30 * SECONDS)
             .eut(RECIPE_UEV)
-            .addTo(assemblerRecipes);
-
-        // CAL recipes temporarily written in Asssembler
-
-        // Bio processor
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Bio_Computing_Core.get(1L),
-                ItemList.Neural_Electronic_Interface.get(2L),
-                ItemList.Axon_Bus.get(2L),
-                ItemList.Circuit_Parts_CapacitorASMD.get(12L),
-                ItemList.Circuit_Parts_TransistorASMD.get(12L),
-                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.HSSE, 16))
-            .itemOutputs(ItemList.Circuit_Bioprocessor.get(1L))
-            .fluidInputs(MaterialsAlloy.INDALLOY_140.getFluidStack(2 * INGOTS))
-            .requiresCleanRoom()
-            .duration(60 * SECONDS)
-            .eut(153600)
-            .addTo(assemblerRecipes);
-
-        // Bio SoC
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Circuit_Board_Bio_Ultra.get(1L),
-                ItemList.Circuit_Parts_Chip_Bioware.get(1L),
-                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.HSSE, 16),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.DraconiumAwakened, 16))
-            .itemOutputs(ItemList.Circuit_Bioprocessor.get(1L))
-            .fluidInputs(MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(2 * INGOTS))
-            .requiresCleanRoom()
-            .duration(20 * SECONDS)
-            .eut(614400)
             .addTo(assemblerRecipes);
 
     }
