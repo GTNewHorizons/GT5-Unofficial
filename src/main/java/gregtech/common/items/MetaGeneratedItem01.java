@@ -243,6 +243,7 @@ import static gregtech.common.items.IDMetaItem01.Energy_Lapotronic_Orb;
 import static gregtech.common.items.IDMetaItem01.Energy_Lapotronic_orb_2;
 import static gregtech.common.items.IDMetaItem01.Energy_Module;
 import static gregtech.common.items.IDMetaItem01.Fibroblast_Cell_Cluster;
+import static gregtech.common.items.IDMetaItem01.Fibroblast_Differentiation_Agent;
 import static gregtech.common.items.IDMetaItem01.Field_Generator_EV;
 import static gregtech.common.items.IDMetaItem01.Field_Generator_HV;
 import static gregtech.common.items.IDMetaItem01.Field_Generator_IV;
@@ -276,6 +277,8 @@ import static gregtech.common.items.IDMetaItem01.FluidRegulator_ZPM;
 import static gregtech.common.items.IDMetaItem01.Fuel_Can_Plastic_Empty;
 import static gregtech.common.items.IDMetaItem01.Fuel_Can_Plastic_Filled;
 import static gregtech.common.items.IDMetaItem01.GigaChad;
+import static gregtech.common.items.IDMetaItem01.Glial_Cell;
+import static gregtech.common.items.IDMetaItem01.Glial_Differentiation_Agent;
 import static gregtech.common.items.IDMetaItem01.Gravistar;
 import static gregtech.common.items.IDMetaItem01.Immortal_Cell;
 import static gregtech.common.items.IDMetaItem01.Infinite_Evolution_Matrix;
@@ -297,8 +300,10 @@ import static gregtech.common.items.IDMetaItem01.Large_Fluid_Cell_Titanium;
 import static gregtech.common.items.IDMetaItem01.Large_Fluid_Cell_TungstenSteel;
 import static gregtech.common.items.IDMetaItem01.McGuffium_239;
 import static gregtech.common.items.IDMetaItem01.Muscle_Cell_Cluster;
+import static gregtech.common.items.IDMetaItem01.Muscle_Differentiation_Agent;
 import static gregtech.common.items.IDMetaItem01.NC_SensorKit;
 import static gregtech.common.items.IDMetaItem01.NaquadriaSupersolid;
+import static gregtech.common.items.IDMetaItem01.Neural_Differentiation_Agent;
 import static gregtech.common.items.IDMetaItem01.Neural_Electronic_Interface;
 import static gregtech.common.items.IDMetaItem01.Neuron_Cell_Cluster;
 import static gregtech.common.items.IDMetaItem01.Nutrient_Paste;
@@ -331,7 +336,6 @@ import static gregtech.common.items.IDMetaItem01.Schematic_3by3;
 import static gregtech.common.items.IDMetaItem01.Schematic_Crafting;
 import static gregtech.common.items.IDMetaItem01.Schematic_Dust;
 import static gregtech.common.items.IDMetaItem01.Schematic_Dust_Small;
-import static gregtech.common.items.IDMetaItem01.Self_Healing_Conductor;
 import static gregtech.common.items.IDMetaItem01.Sensor_EV;
 import static gregtech.common.items.IDMetaItem01.Sensor_HV;
 import static gregtech.common.items.IDMetaItem01.Sensor_IV;
@@ -3622,11 +3626,11 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.axon_bus.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.CORPUS, 4),
                 new TCAspects.TC_AspectStack(TCAspects.COGNITIO, 4)));
-        ItemList.Self_Healing_Conductor.set(
+        ItemList.Glial_Cell.set(
             addItemWithLocalizationKeys(
-                Self_Healing_Conductor.ID,
-                "gt.item.self_healing_conductor.name",
-                "gt.item.self_healing_conductor.tooltip",
+                Glial_Cell.ID,
+                "gt.item.glial_cell.name",
+                "gt.item.glial_cell.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.LIMUS, 4),
                 new TCAspects.TC_AspectStack(TCAspects.COGNITIO, 2)));
         ItemList.Circuit_Tissue.set(
@@ -3672,6 +3676,30 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.infinite_evolution_matrix.name",
                 "gt.item.infinite_evolution_matrix.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.STRONTIO, 16)));
+        ItemList.Neural_Differentiation_Agent.set(
+            addItemWithLocalizationKeys(
+                Neural_Differentiation_Agent.ID,
+                "gt.item.neural_differentiation_agent.name",
+                "gt.item.neural_differentiation_agent.tooltip",
+                new TCAspects.TC_AspectStack(TCAspects.COGNITIO, 4)));
+        ItemList.Muscle_Differentiation_Agent.set(
+            addItemWithLocalizationKeys(
+                Muscle_Differentiation_Agent.ID,
+                "gt.item.muscle_differentiation_agent.name",
+                "gt.item.muscle_differentiation_agent.tooltip",
+                new TCAspects.TC_AspectStack(TCAspects.MOTUS, 4)));
+        ItemList.Fibroblast_Differentiation_Agent.set(
+            addItemWithLocalizationKeys(
+                Fibroblast_Differentiation_Agent.ID,
+                "gt.item.fibroblast_differentiation_agent.name",
+                "gt.item.fibroblast_differentiation_agent.tooltip",
+                new TCAspects.TC_AspectStack(TCAspects.VICTUS, 4)));
+        ItemList.Glial_Differentiation_Agent.set(
+            addItemWithLocalizationKeys(
+                Glial_Differentiation_Agent.ID,
+                "gt.item.glial_differentiation_agent.name",
+                "gt.item.glial_differentiation_agent.tooltip",
+                new TCAspects.TC_AspectStack(TCAspects.COGNITIO, 4)));
 
         // Empty battery hulls
         ItemList.BatteryHull_EV.set(

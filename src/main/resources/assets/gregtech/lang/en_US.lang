@@ -6825,8 +6825,8 @@ gt.item.neural_interface.name=Neural Interface
 gt.item.neural_interface.tooltip=Living converter that interprets between neural impulses and logarithmic ones
 gt.item.axon_bus.name=Axon Bus
 gt.item.axon_bus.tooltip=Bio-synthetic neural backbone that transmits neural signals
-gt.item.self_healing_conductor.name=Self-Healing Conductor
-gt.item.self_healing_conductor.tooltip=Seaweed-based neural gel that repairs and transmits bioelectric signals
+gt.item.glial_cell.name=Glial Cell
+gt.item.glial_cell.tooltip=Supporting cells that insulate and repair neural pathways
 gt.item.circuit_tissue.name=Circuit Tissue
 gt.item.circuit_tissue.tooltip=Living flesh designed to hold biological circuit components
 gt.item.neuron_cell_cluster.name=Neuron Cell Cluster
@@ -6841,6 +6841,14 @@ gt.item.immortal_cell.name=Immortal Cell
 gt.item.immortal_cell.tooltip=Biological perfection
 gt.item.infinite_evolution_matrix.name=Infinite Evolution Matrix
 gt.item.infinite_evolution_matrix.tooltip=It learns. It mutates. It remembers what you forget
+gt.item.neural_differentiation_agent.name=Neural Differentiation Agent
+gt.item.neural_differentiation_agent.tooltip=Induces stem cells to differentiate into neural cells
+gt.item.muscle_differentiation_agent.name=Muscle Differentiation Agent
+gt.item.muscle_differentiation_agent.tooltip=Induces stem cells to differentiate into muscle cells
+gt.item.fibroblast_differentiation_agent.name=Fibroblast Differentiation Agent
+gt.item.fibroblast_differentiation_agent.tooltip=Induces stem cells to differentiate into fibroblasts
+gt.item.glial_differentiation_agent.name=Glial Differentiation Agent
+gt.item.glial_differentiation_agent.tooltip=Induces stem cells to differentiate into glial cells
 
 ## Basic Electronic Circuit
 gt.item.circuit.basic_electronic.name=Basic Electronic Circuit
@@ -7430,6 +7438,7 @@ GT5U.artificialorganisms.progress.recovery_rate=Growth Rate: +%d AO/s
 GT5U.artificialorganisms.progress.nutrient_rate=Consumption Rate: %d L/s
 GT5U.artificialorganisms.progress.bio_nutrient=%s: %d/%d L
 GT5U.artificialorganisms.progress.bio_stemcells=Stem Cells: %d/%d
+GT5U.artificialorganisms.progress.bio_differentiated_cells=Differentiated Cells: %d/%d
 GT5U.artificialorganisms.progress.bio_nutrient_none=None
 GT5U.gui.text.recipe_result.insufficient_mysterious_crystal=§7Not enough Mysterious Crystal
 

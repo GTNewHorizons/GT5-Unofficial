@@ -1,5 +1,6 @@
 package gregtech.common.tileentities.machines.multi.artificialorganisms;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -15,6 +16,17 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
+import static gregtech.api.util.tooltip.TooltipHelper.AMOUNT_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.AMP_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.EU_USAGE_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.MECHANIC_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.MISC_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.NAME_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.NOTE_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.SPEED_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.TIER_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.TIME_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.coloredText;
 
 import java.util.List;
 
@@ -38,6 +50,7 @@ import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -69,6 +82,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
 
     private static final int NUTRIENT_CAPACITY = 1_000_000; // TODO: scale with tier
     private static final int NUTRIENT_PER_STEM_CELL = 100;
+    private static final int NUTRIENT_PER_AGENT_FULL_RATE = 10_000;
+    private static final int DIFFERENTIATION_AO_COST_PER_SECOND = 30;
     private static final double GROWTH_RATE_STERILE = 0.008;
     private static final double GROWTH_RATE_NEURAL = 0.012;
     private static final int SHARD_INTERVAL_SECONDS = 10;
@@ -83,8 +98,38 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     /** 1 for the base structure, 2 when the back annex with an AO Receiver Hatch is present. */
     private int structureTier;
     private int storedStemCells;
+    private int storedDifferentiatedCells;
+    private int storedDifferentiatedAgents;
+    private DifferentiatedCellType differentiatedCellType;
     private int growthTicks;
     private int runningSeconds;
+
+    private enum DifferentiatedCellType {
+
+        NEURAL(ItemList.Neural_Differentiation_Agent, ItemList.Neuron_Cell_Cluster, 4),
+        MUSCLE(ItemList.Muscle_Differentiation_Agent, ItemList.Muscle_Cell_Cluster, 10),
+        FIBROBLAST(ItemList.Fibroblast_Differentiation_Agent, ItemList.Fibroblast_Cell_Cluster, 10),
+        GLIAL(ItemList.Glial_Differentiation_Agent, ItemList.Glial_Cell, 4);
+
+        private final ItemList agentItem;
+        private final ItemList cellItem;
+        private final int requiredIntelligence;
+
+        DifferentiatedCellType(ItemList agentItem, ItemList cellItem, int requiredIntelligence) {
+            this.agentItem = agentItem;
+            this.cellItem = cellItem;
+            this.requiredIntelligence = requiredIntelligence;
+        }
+
+        private static DifferentiatedCellType byName(String name) {
+            for (DifferentiatedCellType type : values()) {
+                if (type.name()
+                    .equals(name)) return type;
+            }
+            return null;
+        }
+    }
+
     private final FluidTank nutrientTank = new FluidTank(NUTRIENT_CAPACITY) {
 
         @Override
@@ -128,6 +173,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         if (running && getBaseMetaTileEntity().isServerSide() && ++growthTicks >= 20) {
             growthTicks = 0;
             growStemCells();
+            differentiateStemCells();
         }
         return running;
     }
@@ -165,7 +211,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     }
 
     public int getNutrientCapacity() {
-        return NUTRIENT_CAPACITY;
+        int tier = GTUtility.getTier(getMaxInputVoltage());
+        return tier > VoltageIndex.UV ? NUTRIENT_CAPACITY << (tier - VoltageIndex.UV) : NUTRIENT_CAPACITY;
     }
 
     public int getStemCellCapacity() {
@@ -188,6 +235,24 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         return storedStemCells;
     }
 
+    public int getDifferentiatedCellCapacity() {
+        return Integer.MAX_VALUE;
+    }
+
+    public int getStoredDifferentiatedCells() {
+        return storedDifferentiatedCells;
+    }
+
+    public int getDifferentiatedCellTypeId() {
+        return differentiatedCellType == null ? -1 : differentiatedCellType.ordinal();
+    }
+
+    public static ItemStack getCellIcon(int typeId) {
+        DifferentiatedCellType[] types = DifferentiatedCellType.values();
+        if (typeId < 0 || typeId >= types.length) typeId = 0;
+        return types[typeId].cellItem.get(1);
+    }
+
     private void growStemCells() {
         int capacity = getStemCellCapacity();
         if (capacity <= 0 || storedStemCells <= 0) return;
@@ -196,6 +261,30 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         int next = (int) Math.round(capacity * Math.pow((double) storedStemCells / capacity, 1 - growthRate));
         if (storedStemCells < capacity && next == storedStemCells) next = storedStemCells + 1;
         storedStemCells = Math.min(capacity, next);
+        getBaseMetaTileEntity().markDirty();
+    }
+
+    private void differentiateStemCells() {
+        if (structureTier != 2 || storedStemCells <= 0
+            || storedDifferentiatedAgents <= 0
+            || differentiatedCellType == null) return;
+        int nutrient = nutrientTank.getFluidAmount();
+        if (nutrient <= 0) return;
+        int room = getDifferentiatedCellCapacity() - storedDifferentiatedCells;
+        if (room <= 0) return;
+
+        double fraction = Math.min(1.0, (double) storedDifferentiatedAgents / nutrient * NUTRIENT_PER_AGENT_FULL_RATE);
+        int converted = (int) Math.round(storedStemCells * fraction);
+        converted = Math.min(converted, Math.min(storedStemCells, room));
+        if (converted <= 0) return;
+
+        ArtificialOrganism organism = getAO();
+        if (organism == null || organism.getIntelligence() < differentiatedCellType.requiredIntelligence) return;
+        int aoCost = (int) Math.round(DIFFERENTIATION_AO_COST_PER_SECOND * organism.getAOConsumptionMultiplier());
+        if (organism.consumeAOs(aoCost) < 0) return;
+
+        storedStemCells -= converted;
+        storedDifferentiatedCells += converted;
         getBaseMetaTileEntity().markDirty();
     }
 
@@ -261,13 +350,34 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
             for (int i = bus.getSizeInventory() - 1; i >= 0 && cellRoom > 0; i--) {
                 ItemStack stack = bus.getStackInSlot(i);
-                if (!ItemList.Circuit_Chip_Stemcell.isStackEqual(stack, true, true)) continue;
+                if (!ItemList.Circuit_Chip_Stemcell.isStackEqual(stack, false, true)) continue;
                 int taken = Math.min(cellRoom, stack.stackSize);
                 bus.decrStackSize(i, taken);
                 storedStemCells += taken;
                 cellRoom -= taken;
             }
             if (cellRoom <= 0) break;
+        }
+
+        if (structureTier == 2) {
+            if (differentiatedCellType == null) differentiatedCellType = findInputAgentType();
+            if (differentiatedCellType != null) {
+                int agentCap = Math.max(
+                    1,
+                    (nutrientTank.getFluidAmount() + NUTRIENT_PER_AGENT_FULL_RATE - 1) / NUTRIENT_PER_AGENT_FULL_RATE);
+                int agentRoom = agentCap - storedDifferentiatedAgents;
+                for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
+                    for (int i = bus.getSizeInventory() - 1; i >= 0 && agentRoom > 0; i--) {
+                        ItemStack stack = bus.getStackInSlot(i);
+                        if (!differentiatedCellType.agentItem.isStackEqual(stack, false, true)) continue;
+                        int taken = Math.min(agentRoom, stack.stackSize);
+                        bus.decrStackSize(i, taken);
+                        storedDifferentiatedAgents += taken;
+                        agentRoom -= taken;
+                    }
+                    if (agentRoom <= 0) break;
+                }
+            }
         }
 
         if (storedStemCells > 0 || nutrientTank.getFluidAmount() > 0) {
@@ -292,14 +402,27 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
             for (int i = 0; i < bus.getSizeInventory(); i++) {
                 ItemStack stack = bus.getStackInSlot(i);
-                if (ItemList.Circuit_Chip_Stemcell.isStackEqual(stack, true, true)) count += stack.stackSize;
+                if (ItemList.Circuit_Chip_Stemcell.isStackEqual(stack, false, true)) count += stack.stackSize;
             }
         }
         return count;
     }
 
+    private DifferentiatedCellType findInputAgentType() {
+        for (DifferentiatedCellType type : DifferentiatedCellType.values()) {
+            for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
+                for (int i = 0; i < bus.getSizeInventory(); i++) {
+                    if (type.agentItem.isStackEqual(bus.getStackInSlot(i), false, true)) return type;
+                }
+            }
+        }
+        return null;
+    }
+
     private boolean tryFlushWithProtease() {
-        if (storedStemCells <= 0 && nutrientTank.getFluidAmount() <= 0) return false;
+        if (storedStemCells <= 0 && storedDifferentiatedCells <= 0
+            && storedDifferentiatedAgents <= 0
+            && nutrientTank.getFluidAmount() <= 0) return false;
         Fluid protease = FluidRegistry.getFluid(ACTIVATED_PROTEASE);
         if (protease == null) return false;
 
@@ -314,6 +437,17 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                 storedStemCells = Math.max(0, cells.stackSize);
             }
         }
+        if (storedDifferentiatedCells > 0) {
+            DifferentiatedCellType type = differentiatedCellType == null ? DifferentiatedCellType.values()[0]
+                : differentiatedCellType;
+            ItemStack cells = GTUtility.copyAmountUnsafe(storedDifferentiatedCells, type.cellItem.get(1));
+            if (cells != null) {
+                addOutputPartial(cells);
+                storedDifferentiatedCells = Math.max(0, cells.stackSize);
+            }
+        }
+        storedDifferentiatedAgents = 0;
+        differentiatedCellType = null;
         nutrientTank.setFluid(null);
         runningSeconds = 0;
         mMaxProgresstime = 0;
@@ -404,7 +538,72 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType("Bio Synthesizer")
-            .addInfo("Uses Artificial Organisms to form organic materials")
+            .addInfo("Cultures stem cells and differentiates them into specialized cells")
+            .addInfo("Uses " + coloredText("Artificial Organisms", NAME_COLOR) + " to keep the culture alive")
+            .addSeparator()
+            .addInfo(
+                "Internal storage: " + coloredText("stem cells", NAME_COLOR)
+                    + " + one "
+                    + coloredText("nutrient fluid", NAME_COLOR))
+            .addInfo(
+                "Accepts " + coloredText("Sterilized Growth Medium", MISC_COLOR)
+                    + " or "
+                    + coloredText("Neural Fluid", MISC_COLOR)
+                    + " (Neural Fluid preferred)")
+            .addInfo(
+                "Nutrient capacity: " + coloredText(formatNumber(NUTRIENT_CAPACITY) + " L", AMOUNT_COLOR)
+                    + ", doubled per energy hatch tier above "
+                    + coloredText("UV", TIER_COLOR))
+            .addInfo(
+                "Stem cell capacity: " + coloredText("nutrient capacity / " + NUTRIENT_PER_STEM_CELL, AMOUNT_COLOR))
+            .addInfo("Absorbs stem cells and nutrient once when both are present in the inputs")
+            .addInfo("Overflow remains in the input bus / hatch")
+            .addInfo(
+                "Nutrient is " + coloredText("not consumed", NOTE_COLOR)
+                    + "; the machine uses "
+                    + coloredText("1A", AMP_COLOR)
+                    + " at the input voltage")
+            .addInfo(
+                "Consumes one " + coloredText("Unknown Crystal Shard", MISC_COLOR)
+                    + " every "
+                    + coloredText(SHARD_INTERVAL_SECONDS + " s", TIME_COLOR))
+            .addInfo("Stem cells grow while running:")
+            .addInfo(
+                "  " + coloredText("0.8%/s", SPEED_COLOR)
+                    + " with Growth Medium, "
+                    + coloredText("1.2%/s", SPEED_COLOR)
+                    + " with Neural Fluid")
+            .addInfo(coloredText("The machine stops when the stored stem cells reach 0", NOTE_COLOR))
+            .addSeparator()
+            .addInfo(
+                "Tier 2 annex and AO Receiver Hatch are required for " + coloredText("differentiation", MECHANIC_COLOR))
+            .addInfo("Absorbs a " + coloredText("differentiation agent", MISC_COLOR) + " during the initial absorption")
+            .addInfo("The agent is a catalyst and is " + coloredText("not consumed", NOTE_COLOR))
+            .addInfo("Differentiation rate depends on the " + coloredText("agent : nutrient", NAME_COLOR) + " ratio:")
+            .addInfo(
+                "  1:" + coloredText(formatNumber(NUTRIENT_CAPACITY) + " L", AMOUNT_COLOR)
+                    + " = "
+                    + coloredText("1%/s", SPEED_COLOR)
+                    + ", 1:"
+                    + coloredText(formatNumber(NUTRIENT_PER_AGENT_FULL_RATE) + " L", AMOUNT_COLOR)
+                    + " = "
+                    + coloredText("100%/s", SPEED_COLOR))
+            .addInfo("Differentiated cells are stored separately and " + coloredText("never grow", NOTE_COLOR))
+            .addInfo(
+                "Requires " + coloredText("AO Intelligence 4", AMOUNT_COLOR)
+                    + " (neural, glial) or "
+                    + coloredText("10", AMOUNT_COLOR)
+                    + " (muscle, fibroblast)")
+            .addInfo(
+                "Consumes " + coloredText(DIFFERENTIATION_AO_COST_PER_SECOND + " AOs/s", EU_USAGE_COLOR)
+                    + " while differentiating")
+            .addSeparator()
+            .addInfo(
+                "Flush: supply " + coloredText(formatNumber(PROTEASE_FLUSH_AMOUNT) + " L", AMOUNT_COLOR)
+                    + " of "
+                    + coloredText("Activated Protease", MISC_COLOR))
+            .addInfo("Ejects all stored cells and clears the nutrient and differentiation agent")
+            .addInfo("Use it to stop the batch or to switch the " + coloredText("differentiated cell type", NAME_COLOR))
             .addSeparator()
             .beginStructureBlock(3, 3, 6, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -464,6 +663,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         checkHasInputBus(errors);
         checkHasInputHatch(errors);
         checkHasOutputBus(errors);
+        nutrientTank.setCapacity(getNutrientCapacity());
     }
 
     @Override
@@ -477,6 +677,9 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         aNBT.setLong("crystalAdaptTicks", crystalAdaptTicks);
         aNBT.setInteger("structureTier", structureTier);
         aNBT.setInteger("storedStemCells", storedStemCells);
+        aNBT.setInteger("storedDifferentiatedCells", storedDifferentiatedCells);
+        aNBT.setInteger("storedDifferentiatedAgents", storedDifferentiatedAgents);
+        aNBT.setString("differentiatedCellType", differentiatedCellType == null ? "" : differentiatedCellType.name());
         aNBT.setInteger("runningSeconds", runningSeconds);
         if (nutrientTank.getFluid() != null) {
             aNBT.setTag(
@@ -492,6 +695,12 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         crystalAdaptTicks = aNBT.getLong("crystalAdaptTicks");
         structureTier = aNBT.getInteger("structureTier");
         storedStemCells = aNBT.getInteger("storedStemCells");
+        storedDifferentiatedCells = aNBT.getInteger("storedDifferentiatedCells");
+        storedDifferentiatedAgents = aNBT.getInteger("storedDifferentiatedAgents");
+        differentiatedCellType = DifferentiatedCellType.byName(aNBT.getString("differentiatedCellType"));
+        if (differentiatedCellType == null && storedDifferentiatedCells > 0) {
+            differentiatedCellType = DifferentiatedCellType.values()[0];
+        }
         runningSeconds = aNBT.getInteger("runningSeconds");
         nutrientTank.setCapacity(getNutrientCapacity());
         if (aNBT.hasKey("nutrientTank")) {

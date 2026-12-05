@@ -107,7 +107,7 @@ public class BioSynthesizerRecipes implements Runnable {
         // Living Crystal chip
         GTValues.RA.stdBuilder()
             .itemInputs(
-                ItemList.Self_Healing_Conductor.get(1),
+                ItemList.Glial_Cell.get(1),
                 ItemList.Neuron_Cell_Cluster.get(16),
                 ItemList.Circuit_Chip_CrystalSoC2.get(4))
             .fluidInputs(Materials.NeuralFluid.getFluid(2000))
@@ -138,7 +138,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemInputs(
                 ItemList.Fibroblast_Cell_Cluster.get(16),
                 ItemList.Muscle_Cell_Cluster.get(16),
-                ItemList.Self_Healing_Conductor.get(2),
+                ItemList.Glial_Cell.get(2),
                 ItemList.Circuit_Chip_CrystalSoC2.get(1),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.Polybenzimidazole, 32))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
@@ -153,7 +153,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemInputs(
                 ItemList.Muscle_Cell_Cluster.get(16),
                 ItemList.Neuron_Cell_Cluster.get(16),
-                ItemList.Self_Healing_Conductor.get(2),
+                ItemList.Glial_Cell.get(2),
                 GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.ElectrumFlux, 32),
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.Graphene, 8))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))

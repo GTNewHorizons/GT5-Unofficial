@@ -1193,6 +1193,16 @@ fluid.ecoliproteinextract=大肠杆菌蛋白粗提液
 fluid.fibroblastlysate=成纤维细胞裂解液
 gt.item.fibroblast_cell_cluster.name=成纤维细胞簇
 gt.item.fibroblast_cell_cluster.tooltip=活的成纤维细胞组织
+gt.item.glial_cell.name=胶质细胞
+gt.item.glial_cell.tooltip=包绕并修复神经通路的支持细胞
+gt.item.neural_differentiation_agent.name=神经分化剂
+gt.item.neural_differentiation_agent.tooltip=诱导干细胞分化为神经细胞
+gt.item.muscle_differentiation_agent.name=肌细胞分化剂
+gt.item.muscle_differentiation_agent.tooltip=诱导干细胞分化为肌细胞
+gt.item.fibroblast_differentiation_agent.name=成纤维细胞分化剂
+gt.item.fibroblast_differentiation_agent.tooltip=诱导干细胞分化为成纤维细胞
+gt.item.glial_differentiation_agent.name=胶质细胞分化剂
+gt.item.glial_differentiation_agent.tooltip=诱导干细胞分化为胶质细胞
 
 # GT++
 # Shit I stole from GTNH~
@@ -2026,5 +2036,6 @@ gt.item.dim_prismarine.name=暗淡海晶石
 gt.item.dim_prismarine.tooltip=
 GT5U.artificialorganisms.progress.bio_nutrient=%s：%d/%d L
 GT5U.artificialorganisms.progress.bio_stemcells=干细胞：%d/%d
+GT5U.artificialorganisms.progress.bio_differentiated_cells=分化细胞：%d/%d
 GT5U.artificialorganisms.progress.bio_nutrient_none=空
 GT5U.gui.text.recipe_result.insufficient_mysterious_crystal=§7神秘水晶不足
