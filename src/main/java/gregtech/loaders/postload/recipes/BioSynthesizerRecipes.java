@@ -1,5 +1,7 @@
 package gregtech.loaders.postload.recipes;
 
+import static gregtech.api.enums.Mods.Avaritia;
+import static gregtech.api.enums.Mods.EtFuturumRequiem;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.TierEU.*;
 import static gregtech.api.recipe.RecipeMaps.*;
@@ -47,6 +49,52 @@ public class BioSynthesizerRecipes implements Runnable {
             .duration(15 * SECONDS)
             .eut(RECIPE_UV)
             .addTo(mixerRecipes);
+
+        // Neural Differentiation Agent
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.RubberSilicone, 64),
+                ItemList.Circuit_Parts_Crystal_Chip_Master.get(64),
+                Materials.Adamantium.getDust(64))
+            .itemOutputs(ItemList.Neural_Differentiation_Agent.get(1))
+            .duration(5 * SECONDS)
+            .eut(RECIPE_UV)
+            .addTo(mixerRecipes);
+
+        // Muscle Differentiation Agent
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Carbon_Nanotube.get(64),
+                getModItem(Avaritia.ID, "Resource", 4, 5),
+                GTOreDictUnificator.get(OrePrefixes.spring, Materials.NiobiumTitanium, 64))
+            .fluidInputs(Materials.NeuralFluid.getFluid(1000))
+            .itemOutputs(ItemList.Muscle_Differentiation_Agent.get(1))
+            .duration(5 * SECONDS)
+            .eut(RECIPE_UV)
+            .addTo(mixerRecipes);
+
+        // Fibroblast Differentiation Agent
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Osmiridium, 64),
+                Materials.CosmicNeutronium.getDust(64),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Bedrockium, 64))
+            .fluidInputs(Materials.NeuralFluid.getFluid(1000))
+            .itemOutputs(ItemList.Fibroblast_Differentiation_Agent.get(1))
+            .duration(5 * SECONDS)
+            .eut(RECIPE_UV)
+            .addTo(mixerRecipes);
+
+        // Glial Differentiation Agent
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                getModItem(EtFuturumRequiem.ID, "slime", 64, 0),
+                getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 64, 0))
+            .fluidInputs(Materials.NeuralFluid.getFluid(1000), MaterialsAlloy.INDALLOY_140.getFluidStack(1440))
+            .itemOutputs(ItemList.Glial_Differentiation_Agent.get(1))
+            .duration(5 * SECONDS)
+            .eut(RECIPE_UV)
+            .addTo(mixerNonCellRecipes);
 
         // Chemical Reactor
 
