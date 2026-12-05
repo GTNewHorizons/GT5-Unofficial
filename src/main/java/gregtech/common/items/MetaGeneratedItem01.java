@@ -101,6 +101,7 @@ import static gregtech.common.items.IDMetaItem01.Black_Hole_Stabilizer;
 import static gregtech.common.items.IDMetaItem01.Book_Written_01;
 import static gregtech.common.items.IDMetaItem01.Book_Written_02;
 import static gregtech.common.items.IDMetaItem01.Book_Written_03;
+import static gregtech.common.items.IDMetaItem01.Carbon_Nanotube;
 import static gregtech.common.items.IDMetaItem01.Circuit_Advanced;
 import static gregtech.common.items.IDMetaItem01.Circuit_Basic;
 import static gregtech.common.items.IDMetaItem01.Circuit_Board_Advanced;
@@ -306,7 +307,6 @@ import static gregtech.common.items.IDMetaItem01.NaquadriaSupersolid;
 import static gregtech.common.items.IDMetaItem01.Neural_Differentiation_Agent;
 import static gregtech.common.items.IDMetaItem01.Neural_Electronic_Interface;
 import static gregtech.common.items.IDMetaItem01.Neuron_Cell_Cluster;
-import static gregtech.common.items.IDMetaItem01.Nutrient_Paste;
 import static gregtech.common.items.IDMetaItem01.Paper_Magic_Empty;
 import static gregtech.common.items.IDMetaItem01.Paper_Magic_Page;
 import static gregtech.common.items.IDMetaItem01.Paper_Magic_Pages;
@@ -3658,12 +3658,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.muscle_cell_cluster.name",
                 "gt.item.muscle_cell_cluster.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.STRONTIO, 2)));
-        ItemList.Nutrient_Paste.set(
-            addItemWithLocalizationKeys(
-                Nutrient_Paste.ID,
-                "gt.item.nutrient_paste.name",
-                "gt.item.nutrient_paste.tooltip",
-                new TCAspects.TC_AspectStack(TCAspects.CORPUS, 4)));
         ItemList.Immortal_Cell.set(
             addItemWithLocalizationKeys(
                 Immortal_Cell.ID,
@@ -3700,6 +3694,12 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.glial_differentiation_agent.name",
                 "gt.item.glial_differentiation_agent.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.COGNITIO, 4)));
+        ItemList.Carbon_Nanotube.set(
+            addItemWithLocalizationKeys(
+                Carbon_Nanotube.ID,
+                "gt.item.carbon_nanotube.name",
+                "gt.item.carbon_nanotube.tooltip",
+                new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 4)));
 
         // Empty battery hulls
         ItemList.BatteryHull_EV.set(

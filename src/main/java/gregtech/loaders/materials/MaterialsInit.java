@@ -2263,7 +2263,6 @@ public class MaterialsInit {
 
     private static void loadArtificialOrganisms() {
         Materials.PrimordialSoup = loadPrimordialSoup();
-        Materials.NutrientBroth = loadNutrientBroth();
         Materials.SterilizationFluid = loadSterilizationFluid();
         Materials.NeuralFluid = loadNeuralFluid();
         Materials.PsycofluxSubstrate = loadPsycofluxSubstrate();
@@ -2279,19 +2278,6 @@ public class MaterialsInit {
             .addCell()
             .addFluid()
             .addAspect(TCAspects.TERRA, 1)
-            .constructMaterial();
-    }
-
-    private static Materials loadNutrientBroth() {
-        return new MaterialBuilder().setName("NutrientBroth")
-            .setDefaultLocalName("Nutrient Broth")
-            .setIconSet(TextureSet.SET_FLUID)
-            .setMeltingPoint(273)
-            .setARGB(92)
-            .setColor(Dyes.dyeOrange)
-            .addCell()
-            .addFluid()
-            .addAspect(TCAspects.SANO, 1)
             .constructMaterial();
     }
 
@@ -14302,8 +14288,8 @@ public class MaterialsInit {
         return new MaterialBuilder().setName("BioGrowthMediumBase")
             .setDefaultLocalName("Bio Catalyst Medium Base")
             .setIconSet(TextureSet.SET_FLUID)
-            .setColor(Dyes.dyeOrange)
-            .setARGB(0x00d99b6b)
+            .setColor(Dyes.dyeLime)
+            .setARGB(0x0061932e)
             .addCell()
             .addFluid()
             .constructMaterial();

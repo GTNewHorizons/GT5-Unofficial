@@ -1203,6 +1203,8 @@ gt.item.fibroblast_differentiation_agent.name=成纤维细胞分化剂
 gt.item.fibroblast_differentiation_agent.tooltip=诱导干细胞分化为成纤维细胞
 gt.item.glial_differentiation_agent.name=胶质细胞分化剂
 gt.item.glial_differentiation_agent.tooltip=诱导干细胞分化为胶质细胞
+gt.item.carbon_nanotube.name=碳纳米管
+gt.item.carbon_nanotube.tooltip=卷曲的石墨烯片
 
 # GT++
 # Shit I stole from GTNH~

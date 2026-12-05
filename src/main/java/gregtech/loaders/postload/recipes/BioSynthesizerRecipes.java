@@ -9,10 +9,7 @@ import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeConstants.AO_DATA;
 import static gtPlusPlus.core.material.MaterialsAlloy.TITANSTEEL;
-import static net.minecraftforge.fluids.FluidRegistry.getFluidStack;
 
-import net.minecraft.init.Items;
-import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -20,6 +17,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.recipe.AORecipeData;
 import gtPlusPlus.core.material.MaterialMisc;
@@ -41,35 +39,25 @@ public class BioSynthesizerRecipes implements Runnable {
     public void run() {
         // MIXER
 
-        // Nutrient Paste
-        GTValues.RA.stdBuilder()
-            .itemInputs(Materials.MeatRaw.getDust(1), new ItemStack(Items.sugar, 1), ItemList.IC2_Plantball.get(1))
-            .itemOutputs(ItemList.Nutrient_Paste.get(3))
-            .duration(8 * SECONDS)
-            .eut(RECIPE_LV)
-            .addTo(mixerRecipes);
-
         // NeuralFluid
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Neuron_Cell_Cluster.get(32))
-            .fluidInputs(Materials.NutrientBroth.getFluid(8000))
+            .fluidInputs(Materials.BioGrowthMediumBase.getFluid(8000))
             .fluidOutputs(Materials.NeuralFluid.getFluid(8000))
             .duration(15 * SECONDS)
             .eut(RECIPE_UV)
             .addTo(mixerRecipes);
 
-        // BREWERY
-
-        // Nutrient Broth
-        GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.Nutrient_Paste.get(64))
-            .fluidInputs(getFluidStack("potion.mineralwater", 32000))
-            .fluidOutputs(Materials.NutrientBroth.getFluid(32000))
-            .duration(60 * SECONDS)
-            .eut(RECIPE_LV)
-            .addTo(brewingRecipes);
-
         // Chemical Reactor
+
+        // Sterilization Fluid
+        GTValues.RA.stdBuilder()
+            .itemInputs(Materials.SodiumHydroxide.getDust(1))
+            .fluidInputs(Materials.HypochlorousAcid.getFluid(1000))
+            .fluidOutputs(Materials.SterilizationFluid.getFluid(1000))
+            .duration(10 * SECONDS)
+            .eut(RECIPE_LV)
+            .addTo(chemicalReactorRecipes);
 
         // Psycoflux Substrate: the substitue to Sterilized Bio Catalyst
         GTValues.RA.stdBuilder()
@@ -96,7 +84,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.stick, Materials.VanadiumGallium, 8))
             .fluidInputs(
                 Materials.GrowthMediumSterilized.getFluid(1000),
-                Materials.NutrientBroth.getFluid(8000),
+                new FluidStack(ArtificialOrganism.getDefaultNutritionFluid(), 8000),
                 new FluidStack(FluidRegistry.getFluid("ic2coolant"), 4000))
             .itemOutputs(ItemList.Circuit_Chip_NeuroCPU.get(4))
             .eut(RECIPE_UV)

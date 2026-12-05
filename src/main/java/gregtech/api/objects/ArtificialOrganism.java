@@ -1,28 +1,34 @@
 package gregtech.api.objects;
 
+import static gregtech.api.enums.Mods.GalaxySpace;
 import static gregtech.api.enums.Mods.GregTech;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Objects;
 
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 
 import com.cleanroommc.modularui.drawable.UITexture;
 
+import goodgenerator.items.GGMaterial;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
+import gregtech.api.util.GTModHandler;
+import gregtech.common.items.CombType;
+import gregtech.loaders.misc.GTBees;
 
 public class ArtificialOrganism {
 
     private static final int STAT_MAX = 30;
+    private static final String YEAST_GROWTH_MEDIUM = "yeastgrowthmedium";
 
     /** Each level of Reproduction adds base recovery rate by 20% additively. */
     public static final float REPRODUCTION_BONUS_PER_LEVEL = 0.20f;
@@ -157,13 +163,22 @@ public class ArtificialOrganism {
     }
 
     /**
-     * Nutrient fluid this organism consumes(defaults to Nutrient Broth).
+     * Default nutrient fluid for AOs (Yeast Growth Medium), with a fallback when CoreMod is absent.
+     */
+    public static Fluid getDefaultNutritionFluid() {
+        Fluid yeastMedium = FluidRegistry.getFluid(YEAST_GROWTH_MEDIUM);
+        return yeastMedium != null ? yeastMedium : Materials.GrowthMediumSterilized.mFluid;
+    }
+
+    /**
+     * Nutrient fluid this organism consumes.
      */
     public Fluid getNutritionFluid() {
+        Fluid defaultFluid = getDefaultNutritionFluid();
         for (Trait trait : traits) {
-            if (trait.nutritionFluid != Materials.NutrientBroth.mFluid) return trait.nutritionFluid;
+            if (trait.nutritionFluid != defaultFluid) return trait.nutritionFluid;
         }
-        return Materials.NutrientBroth.mFluid;
+        return defaultFluid;
     }
 
     /**
@@ -422,27 +437,38 @@ public class ArtificialOrganism {
         return null;
     }
 
+    private static ItemStack tauCetiEAlgae() {
+        ItemStack algae = GTModHandler.getModItem(GalaxySpace.ID, "TCetiEBlockDandelions", 1, 0);
+        return algae != null ? algae : ItemList.IC2_Plantball.get(1);
+    }
+
+    private static ItemStack kevlarComb() {
+        if (GTBees.combs == null) return ItemList.Honeycomb.get(1);
+        return GTBees.combs.getStackForType(CombType.KEVLAR);
+    }
+
     public enum Trait {
 
-        Photosynthetic(ItemList.IC2_Plantball.get(1), 5, 5, 0, 1, "GT5U.artificialorganisms.traitname.photosynthetic",
-            "GT5U.artificialorganisms.traitdesc.photosynthetic", 0.25, 0.25, 0.25, 1.0, Materials.NutrientBroth.mFluid),
-        HiveMind(new ItemStack(Blocks.red_mushroom, 1), 8, 8, 8, 2, "GT5U.artificialorganisms.traitname.hivemind",
+        Photosynthetic(tauCetiEAlgae(), 5, 5, 0, 1, "GT5U.artificialorganisms.traitname.photosynthetic",
+            "GT5U.artificialorganisms.traitdesc.photosynthetic", 0.25, 0.25, 0.25, 1.0, getDefaultNutritionFluid()),
+        HiveMind(kevlarComb(), 8, 8, 8, 2, "GT5U.artificialorganisms.traitname.hivemind",
             "GT5U.artificialorganisms.traitdesc.hivemind", 1.0, 1.0, 1.0, 1.0, Materials.NeuralFluid.mFluid),
-        Laborer(new ItemStack(Items.beef, 1), 8, 0, 5, 3, "GT5U.artificialorganisms.traitname.laborer",
-            "GT5U.artificialorganisms.traitdesc.laborer", 1.0, 1.0, 1.0, 8.0, Materials.NutrientBroth.mFluid),
-        Cooperative(new ItemStack(Items.diamond_sword, 1), 5, 3, 5, 4, "GT5U.artificialorganisms.traitname.cooperative",
-            "GT5U.artificialorganisms.traitdesc.cooperative", 1.0, 1.0, 1.0, 1.0, Materials.NutrientBroth.mFluid),
-        Decaying(new ItemStack(Items.rotten_flesh, 1), 10, 8, 0, 5, "GT5U.artificialorganisms.traitname.decaying",
-            "GT5U.artificialorganisms.traitdesc.decaying", 1.0, 1.0, 1.0, 1.0, Materials.NutrientBroth.mFluid),
+        Laborer(Materials.Unstable.getDust(1), 8, 0, 5, 3, "GT5U.artificialorganisms.traitname.laborer",
+            "GT5U.artificialorganisms.traitdesc.laborer", 1.0, 1.0, 1.0, 8.0, getDefaultNutritionFluid()),
+        Cooperative(Materials.Carbon.getNanite(1), 5, 3, 5, 4, "GT5U.artificialorganisms.traitname.cooperative",
+            "GT5U.artificialorganisms.traitdesc.cooperative", 1.0, 1.0, 1.0, 1.0, getDefaultNutritionFluid()),
+        Decaying(Materials.DraconiumAwakened.getDust(1), 10, 8, 0, 5, "GT5U.artificialorganisms.traitname.decaying",
+            "GT5U.artificialorganisms.traitdesc.decaying", 1.0, 1.0, 1.0, 1.0, getDefaultNutritionFluid()),
         Genius(ItemList.Neuron_Cell_Cluster.get(1), 10, 2, 1, 6, "GT5U.artificialorganisms.traitname.genius",
-            "GT5U.artificialorganisms.traitdesc.genius", 1.0, 1.0, 1.0, 1.0, Materials.NutrientBroth.mFluid),
-        Cancerous(new ItemStack(Items.poisonous_potato, 1), 4, 9, 9, 7, "GT5U.artificialorganisms.traitname.cancerous",
-            "GT5U.artificialorganisms.traitdesc.cancerous", 2.0, 16.0, 1.0, 1.0, Materials.NutrientBroth.mFluid),
+            "GT5U.artificialorganisms.traitdesc.genius", 1.0, 1.0, 1.0, 1.0, getDefaultNutritionFluid()),
+        Cancerous(GGMaterial.extremelyUnstableNaquadah.get(OrePrefixes.dust, 1), 4, 9, 9, 7,
+            "GT5U.artificialorganisms.traitname.cancerous", "GT5U.artificialorganisms.traitdesc.cancerous", 2.0, 16.0,
+            1.0, 1.0, getDefaultNutritionFluid()),
         Crystalline(Materials.MysteriousCrystal.getDust(1), 5, 5, 0, 8,
             "GT5U.artificialorganisms.traitname.crystalline", "GT5U.artificialorganisms.traitdesc.crystalline", 1.0,
-            1.0, 1.0, 1.0, Materials.NutrientBroth.mFluid),
-        Immortal(new ItemStack(Items.nether_star, 1), 10, 10, 10, 10, "GT5U.artificialorganisms.traitname.immortal",
-            "GT5U.artificialorganisms.traitdesc.immortal", 0.0, 0.0, 1.0, 1.0, Materials.NutrientBroth.mFluid);
+            1.0, 1.0, 1.0, getDefaultNutritionFluid()),
+        Immortal(ItemList.Immortal_Cell.get(1), 10, 10, 10, 10, "GT5U.artificialorganisms.traitname.immortal",
+            "GT5U.artificialorganisms.traitdesc.immortal", 0.0, 0.0, 1.0, 1.0, getDefaultNutritionFluid());
 
         public final ItemStack cultureItem;
         public final int baseInt, baseStr, baseRep;

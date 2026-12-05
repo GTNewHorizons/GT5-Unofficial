@@ -259,7 +259,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
         return new MTEEvolutionChamber(this.mName);
     }
 
-    // Returns the fill level of either nutrient broth or primordial soup
+    // Returns the fill level of either yeast growth medium or primordial soup
     public int getFillLevel() {
         return tank.getFluidAmount();
     }
@@ -316,7 +316,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
             .addInfo("4x the maintenance power doubles the recovery rate")
             .addInfo(
                 "Consumes " + (BASE_NUTRIENT_USAGE * 20 / CYCLE_TICKS)
-                    + " L of nutrient fluid/s, scaled by traits and overclock")
+                    + " L of Yeast Growth Medium/s, scaled by traits and overclock")
             .addInfo("Without nutrients, loses " + (BASE_DECAY * 20 / CYCLE_TICKS) + " AOs/s, scaled by traits")
             .addSeparator()
             .beginStructureBlock(3, 5, 3, true)
