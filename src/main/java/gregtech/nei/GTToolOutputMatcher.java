@@ -12,10 +12,10 @@ public final class GTToolOutputMatcher implements IRecipeOutputMatcher {
     private final ItemStack queryStack;
     private final MetaGeneratedTool tool;
     private final Materials primaryMaterial;
-    private final long maxCharge;
+    private final double maxCharge;
 
     private GTToolOutputMatcher(ItemStack queryStack, MetaGeneratedTool tool, Materials primaryMaterial,
-        long maxCharge) {
+        double maxCharge) {
         this.queryStack = queryStack;
         this.tool = tool;
         this.primaryMaterial = primaryMaterial;
@@ -30,7 +30,7 @@ public final class GTToolOutputMatcher implements IRecipeOutputMatcher {
         if (primary == Materials._NULL) {
             return IRecipeOutputMatcher.NONE;
         }
-        return new GTToolOutputMatcher(queryStack, tool, primary, getMaxCharge(tool, queryStack));
+        return new GTToolOutputMatcher(queryStack, tool, primary, tool.getMaxCharge(queryStack));
     }
 
     // Material first, battery second
@@ -40,7 +40,7 @@ public final class GTToolOutputMatcher implements IRecipeOutputMatcher {
             || MetaGeneratedTool.getPrimaryMaterial(recipeOutput) != this.primaryMaterial) {
             return 0;
         }
-        return this.maxCharge > 0 && this.maxCharge == getMaxCharge(this.tool, recipeOutput) ? 2 : 1;
+        return this.maxCharge > 0 && this.maxCharge == this.tool.getMaxCharge(recipeOutput) ? 2 : 1;
     }
 
     @Override
@@ -51,12 +51,7 @@ public final class GTToolOutputMatcher implements IRecipeOutputMatcher {
         if (MetaGeneratedTool.getPrimaryMaterial(favoriteResult) != this.primaryMaterial) {
             return true;
         }
-        long favMaxCharge = getMaxCharge(this.tool, favoriteResult);
+        double favMaxCharge = this.tool.getMaxCharge(favoriteResult);
         return this.maxCharge > 0 && favMaxCharge > 0 && this.maxCharge != favMaxCharge;
-    }
-
-    private static long getMaxCharge(MetaGeneratedTool tool, ItemStack stack) {
-        Long[] electricStats = tool.getElectricStats(stack);
-        return electricStats != null ? Math.abs(electricStats[0]) : 0L;
     }
 }
