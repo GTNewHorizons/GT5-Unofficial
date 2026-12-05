@@ -24,7 +24,6 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.recipe.AORecipeData;
 import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.core.material.MaterialsAlloy;
-import gtPlusPlus.core.material.MaterialsElements;
 
 public class BioSynthesizerRecipes implements Runnable {
 
@@ -83,82 +82,6 @@ public class BioSynthesizerRecipes implements Runnable {
             .duration(60 * SECONDS)
             .eut(RECIPE_UHV)
             .addTo(multiblockChemicalReactorRecipes);
-
-        // SYNTHESIZER
-
-        // stemcell self-replication recipe
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTOreDictUnificator.get(ItemList.Circuit_Chip_Stemcell.get(16)),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.Sunnarium, 1))
-            .fluidInputs(Materials.NutrientBroth.getFluid(1000))
-            .itemOutputs(ItemList.Circuit_Chip_Stemcell.get(64))
-            .duration(10 * SECONDS)
-            .eut(RECIPE_LuV)
-            .metadata(AO_DATA, new AORecipeData(8, 5))
-            .addTo(bioSynthesizerRecipes);
-
-        // Neuron Cell Cluster
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Circuit_Chip_Stemcell.get(16),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.Adamantium, 4))
-            .fluidInputs(Materials.GrowthMediumSterilized.getFluid(250), Materials.NutrientBroth.getFluid(1000))
-            .itemOutputs(ItemList.Neuron_Cell_Cluster.get(64))
-            .duration(10 * SECONDS)
-            .eut(RECIPE_ZPM)
-            .metadata(AO_DATA, new AORecipeData(4, 5))
-            .addTo(bioSynthesizerRecipes);
-
-        // Muscle Cell Cluster
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Circuit_Chip_Stemcell.get(16),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.CosmicNeutronium, 4))
-            .fluidInputs(Materials.GrowthMediumSterilized.getFluid(250), Materials.NutrientBroth.getFluid(1000))
-            .itemOutputs(ItemList.Muscle_Cell_Cluster.get(64))
-            .duration(10 * SECONDS)
-            .eut(RECIPE_UV)
-            .metadata(AO_DATA, new AORecipeData(10, 5))
-            .addTo(bioSynthesizerRecipes);
-
-        // Self Healing Conductor
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                new ItemStack(Items.slime_ball, 16),
-                getModItem(NewHorizonsCoreMod.ID, "GTNHBioItems", 32, 2),
-                getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 1))
-            .fluidInputs(Materials.NeuralFluid.getFluid(8000))
-            .itemOutputs(ItemList.Self_Healing_Conductor.get(4))
-            .duration(60 * SECONDS)
-            .eut(RECIPE_UV)
-            .metadata(AO_DATA, new AORecipeData(4, 50))
-            .addTo(bioSynthesizerRecipes);
-
-        // Circuit Tissue
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Polybenzimidazole, 2),
-                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.CosmicNeutronium, 64),
-                ItemList.Fibroblast_Cell_Cluster.get(64))
-            .itemOutputs(ItemList.Circuit_Tissue.get(1))
-            .duration(10 * SECONDS)
-            .eut(RECIPE_UV)
-            .metadata(AO_DATA, new AORecipeData(2, 300))
-            .addTo(bioSynthesizerRecipes);
-
-        // Immortal Cell
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Neuron_Cell_Cluster.get(64),
-                ItemList.Muscle_Cell_Cluster.get(64),
-                ItemList.Fibroblast_Cell_Cluster.get(64))
-            .fluidInputs(MaterialsElements.STANDALONE.HYPOGEN.getFluidStack(1 * INGOTS))
-            .itemOutputs(ItemList.Immortal_Cell.get(1))
-            .duration(30 * SECONDS)
-            .eut(RECIPE_UEV)
-            .metadata(AO_DATA, new AORecipeData(4, 50))
-            .addTo(bioSynthesizerRecipes);
 
         // PROGRAMMER
 

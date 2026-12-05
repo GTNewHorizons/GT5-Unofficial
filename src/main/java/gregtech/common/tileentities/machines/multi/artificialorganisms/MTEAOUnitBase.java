@@ -30,6 +30,12 @@ public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
     }
 
     @Override
+    public void clearHatches() {
+        super.clearHatches();
+        bioHatch = null;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 

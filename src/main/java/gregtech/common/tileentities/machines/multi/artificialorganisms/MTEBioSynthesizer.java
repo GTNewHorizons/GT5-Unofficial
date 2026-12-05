@@ -1,7 +1,6 @@
 package gregtech.common.tileentities.machines.multi.artificialorganisms;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputBus;
@@ -18,6 +17,7 @@ import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -42,34 +42,40 @@ import gregtech.common.blocks.BlockCasings2;
 
 public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implements ISurvivalConstructable {
 
-    private static final String STRUCTURE_PIECE_MAIN = "main";
+    private static final String STRUCTURE_TIER_1 = "t1";
+    private static final String STRUCTURE_TIER_2 = "t2";
 
     /** Ticks a Crystalline population must run continuously to fully strengthen (1 hour). */
     private static final long CRYSTAL_FULL_ADAPT_TICKS = 20L * 60L * 60L;
 
     /** Ticks this machine has run continuously since its Crystalline population began strengthening. */
     private long crystalAdaptTicks;
+    /** 1 for the base structure, 2 when the back annex with an AO Receiver Hatch is present. */
+    private int structureTier;
+    // WIP structure
     private static final IStructureDefinition<MTEBioSynthesizer> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEBioSynthesizer>builder()
         .addShape(
-            STRUCTURE_PIECE_MAIN,
+            STRUCTURE_TIER_1,
             new String[][] { { "BBB", "AAA", "B~B" }, { "BBB", "A A", "BBB" }, { "BBB", "AAA", "BBB" } })
+        .addShape(
+            STRUCTURE_TIER_2,
+            new String[][] { { "BBB", "AAA", "B~B" }, { "BBB", "A A", "BBB" }, { "BBB", "AAA", "BBB" },
+                { "BBB", "B B", "BBB" }, { "BBB", "B B", "BBB" }, { "BBB", "BHB", "BBB" } })
         .addElement(
             'B',
-            ofChain(
-                buildHatchAdder(MTEBioSynthesizer.class).adder(MTEAOUnitBase::addBioHatch)
-                    .hatchClass(MTEHatchAOInput.class)
-                    .shouldReject(t -> !(t.bioHatch == null))
-                    .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
-                    .hint(2)
-                    .buildAndChain(
-                        onElementPass(MTEBioSynthesizer::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings2, 0))),
-                buildHatchAdder(MTEBioSynthesizer.class)
-                    .atLeast(InputBus, OutputBus, Maintenance, Energy, InputHatch, OutputHatch)
-                    .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
-                    .hint(1)
-                    .buildAndChain(
-                        onElementPass(MTEBioSynthesizer::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings2, 0)))))
+            buildHatchAdder(MTEBioSynthesizer.class)
+                .atLeast(InputBus, OutputBus, Maintenance, Energy, InputHatch, OutputHatch)
+                .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
+                .hint(1)
+                .buildAndChain(onElementPass(MTEBioSynthesizer::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings2, 0))))
+        .addElement(
+            'H',
+            buildHatchAdder(MTEBioSynthesizer.class).adder(MTEAOUnitBase::addBioHatch)
+                .hatchClass(MTEHatchAOInput.class)
+                .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
+                .hint(2)
+                .build())
         .addElement('A', chainAllGlasses())
         .build();
 
@@ -97,6 +103,10 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         double progress = Math.min(1.0, (double) crystalAdaptTicks / CRYSTAL_FULL_ADAPT_TICKS);
         // 1 -> 4 as the population strengthens: unadapted, then +1 level every 20 minutes up to a full hour.
         return Math.min(4, 1 + (int) Math.floor(3.0 * progress));
+    }
+
+    public int getStructureTier() {
+        return structureTier;
     }
 
     public MTEBioSynthesizer(final int aID, final String aName, final String aNameRegional) {
@@ -167,29 +177,38 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         tt.addMachineType("Bio Synthesizer")
             .addInfo("Uses Artificial Organisms to form organic materials")
             .addSeparator()
-            .beginStructureBlock(7, 5, 7, true)
-            .addController("Front Center")
-            .addCasingInfoMin("Solid Steel Machine Casing", 85, false)
-            .addCasingInfoExactly("Steel Pipe Casing", 24, false)
+            .beginStructureBlock(3, 3, 6, true)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
+            .addCasingInfoMin("Solid Steel Machine Casing", 20, false)
+            .addCasingInfoExactly("Any Glass", 8, false)
             .addInputBus("Any Solid Steel Casing", 1)
             .addOutputBus("Any Solid Steel Casing", 1)
             .addInputHatch("Any Solid Steel Casing", 1)
             .addOutputHatch("Any Solid Steel Casing", 1)
             .addEnergyHatch("Any Solid Steel Casing", 1)
             .addMaintenanceHatch("Any Solid Steel Casing", 1)
+            .addMiscHatch("1", "AO Receiver Hatch", "Back wall centre of the Tier 2 annex", 2)
             .toolTipFinisher("GregTech");
         return tt;
     }
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 2, 0);
+        if (stackSize.stackSize == 1) {
+            buildPiece(STRUCTURE_TIER_1, stackSize, hintsOnly, 1, 2, 0);
+        } else {
+            buildPiece(STRUCTURE_TIER_2, stackSize, hintsOnly, 1, 2, 0);
+        }
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
-        if (mMachine) return -1;
-        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 2, 0, elementBudget, env, false, true);
+        // A partially built T2 is already a valid T1, so keep building the annex until tier 2 is reached.
+        if (mMachine && (stackSize.stackSize < 2 || structureTier >= 2)) return -1;
+        if (stackSize.stackSize == 1) {
+            return survivalBuildPiece(STRUCTURE_TIER_1, stackSize, 1, 2, 0, elementBudget, env, false, true);
+        }
+        return survivalBuildPiece(STRUCTURE_TIER_2, stackSize, 1, 2, 0, elementBudget, env, false, true);
     }
 
     private int mCasingAmount;
@@ -200,12 +219,21 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
 
     @Override
     public boolean checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack) {
+        clearHatches();
         mCasingAmount = 0;
-        bioHatch = null;
-        mEnergyHatches.clear();
+        structureTier = 0;
 
-        if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 2, 0)) return false;
-        return mCasingAmount >= 0;
+        if (checkPiece(STRUCTURE_TIER_2, 1, 2, 0)) {
+            structureTier = 2;
+            return true;
+        }
+
+        clearHatches();
+        mCasingAmount = 0;
+
+        if (!checkPiece(STRUCTURE_TIER_1, 1, 2, 0)) return false;
+        structureTier = 1;
+        return true;
     }
 
     @Override
@@ -217,12 +245,14 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setLong("crystalAdaptTicks", crystalAdaptTicks);
+        aNBT.setInteger("structureTier", structureTier);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         crystalAdaptTicks = aNBT.getLong("crystalAdaptTicks");
+        structureTier = aNBT.getInteger("structureTier");
     }
 
     @Override
