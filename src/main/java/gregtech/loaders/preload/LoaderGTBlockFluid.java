@@ -2664,22 +2664,24 @@ public class LoaderGTBlockFluid implements Runnable {
             .eut(2)
             .addTo(maceratorRecipes);
 
-        GTOreDictUnificator.set(
-            OrePrefixes.ingot,
-            Materials.FierySteel,
-            GTModHandler.getModItem(TwilightForest.ID, "item.fieryIngot", 1L, 0));
-        GTOreDictUnificator.set(
-            OrePrefixes.ingot,
-            Materials.Knightmetal,
-            GTModHandler.getModItem(TwilightForest.ID, "item.knightMetal", 1L, 0));
-        GTOreDictUnificator.set(
-            OrePrefixes.ingot,
-            Materials.Steeleaf,
-            GTModHandler.getModItem(TwilightForest.ID, "item.steeleafIngot", 1L, 0));
-        GTOreDictUnificator.set(
-            OrePrefixes.ingot,
-            Materials.IronWood,
-            GTModHandler.getModItem(TwilightForest.ID, "item.ironwoodIngot", 1L, 0));
+        if (TwilightForest.isModLoaded()) {
+            GTOreDictUnificator.set(
+                OrePrefixes.ingot,
+                Materials.FierySteel,
+                GTModHandler.getModItem(TwilightForest.ID, "item.fieryIngot", 1L, 0));
+            GTOreDictUnificator.set(
+                OrePrefixes.ingot,
+                Materials.Knightmetal,
+                GTModHandler.getModItem(TwilightForest.ID, "item.knightMetal", 1L, 0));
+            GTOreDictUnificator.set(
+                OrePrefixes.ingot,
+                Materials.Steeleaf,
+                GTModHandler.getModItem(TwilightForest.ID, "item.steeleafIngot", 1L, 0));
+            GTOreDictUnificator.set(
+                OrePrefixes.ingot,
+                Materials.IronWood,
+                GTModHandler.getModItem(TwilightForest.ID, "item.ironwoodIngot", 1L, 0));
+        }
         if (Thaumcraft.isModLoaded()) {
             GTOreDictUnificator
                 .set(OrePrefixes.gem, Materials.InfusedAir, GTModHandler.getModItem(Thaumcraft.ID, "ItemShard", 1L, 0));
@@ -2734,7 +2736,7 @@ public class LoaderGTBlockFluid implements Runnable {
         GTOreDictUnificator.registerOre("dustSmallSodiumHydroxide", Materials.SodiumHydroxide.getDustSmall(1));
         GTOreDictUnificator.registerOre("dustTinySodiumHydroxide", Materials.SodiumHydroxide.getDustTiny(1));
 
-        GTOreDictUnificator.set(
+        if (PamsHarvestCraft.isModLoaded()) GTOreDictUnificator.set(
             OrePrefixes.dust,
             Materials.Cocoa,
             GTModHandler.getModItem(PamsHarvestCraft.ID, "cocoapowderItem", 1L, 0));
