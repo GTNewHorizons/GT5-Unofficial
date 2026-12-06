@@ -38,6 +38,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
+import com.github.bsideup.jabel.Desugar;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -794,9 +795,9 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
 
     private static void addForceFieldSegment(List<ForceFieldStrip> strips, double[] cuts, double ax, double az,
         double dx, double dz, double u0, double u1) {
-        int count = 0;
-        cuts[count++] = 0.0;
-        cuts[count++] = 1.0;
+        cuts[0] = 0.0;
+        cuts[1] = 1.0;
+        int count = 2;
         for (int cell = -8; cell <= 7; cell++) {
             double boundary = cell + 0.5;
             if (dx != 0.0) {
@@ -824,6 +825,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         }
     }
 
+    @Desugar
     private record ForceFieldStrip(double ax, double az, double bx, double bz, double leftU, double rightU) {}
 
     private static final class ForceFieldMesh {
@@ -844,6 +846,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         return new double[][] { min, max };
     }
 
+    @Desugar
     private record ForceFieldFit(double[] origin, double[] lowerScale, double[] upperScale) {
 
         private void apply(double[] vertex) {
