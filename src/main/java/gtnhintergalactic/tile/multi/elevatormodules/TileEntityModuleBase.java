@@ -330,7 +330,7 @@ public abstract class TileEntityModuleBase extends TTMultiblockBase implements I
 
     @Override
     protected boolean cyclicUpdate_EM() {
-        return !mMachine ? mUpdate <= -20 : super.cyclicUpdate_EM();
+        return !mMachine && !structureChecksObserved() ? mUpdate <= -20 : super.cyclicUpdate_EM();
     }
 
     @Override
