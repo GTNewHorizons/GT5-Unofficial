@@ -1,5 +1,8 @@
 package gtneioreplugin.plugin.gregtech5;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +19,7 @@ import com.mojang.realmsclient.gui.ChatFormatting;
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.StackInfo;
+import gregtech.common.UndergroundOil;
 import gtneioreplugin.plugin.PluginBase;
 import gtneioreplugin.plugin.item.ItemDimensionDisplay;
 import gtneioreplugin.util.GT5UndergroundFluidHelper;
@@ -88,7 +92,7 @@ public class PluginGT5UndergroundFluid extends PluginBase {
         drawTitle(recipe.title);
 
         int xChance = 85;
-        int xAmount = 140;
+        int xAmount = 134;
         int yHeader = HEADER_Y_POS + recipe.titleHeight;
 
         GuiDraw.drawStringC(
@@ -119,7 +123,10 @@ public class PluginGT5UndergroundFluid extends PluginBase {
                 LINE_VALUE_COLOR,
                 false);
             GuiDraw.drawStringC(
-                I18n.format("gtnop.gui.nei.fluidAmount.value", recipe.minAmounts.get(i), recipe.maxAmounts.get(i)),
+                I18n.format(
+                    "gtnop.gui.nei.fluidAmountPerOperation.value",
+                    formatNumber(UndergroundOil.toAmountPerOperation(recipe.minAmounts.get(i))),
+                    formatFluid(UndergroundOil.toAmountPerOperation(recipe.maxAmounts.get(i)))),
                 xAmount,
                 y,
                 LINE_VALUE_COLOR,
