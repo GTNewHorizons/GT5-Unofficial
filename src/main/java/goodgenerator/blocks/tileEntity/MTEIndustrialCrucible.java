@@ -59,7 +59,7 @@ import thaumic.tinkerer.common.item.ItemShareBook;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvivalConstructable {
 
-    public ArrayList<MTEEssentiaInputHatch> mEssentiaHatches = new ArrayList<>();
+    public ArrayList<MTEEssentiaInputHatch> essentiaHatches = new ArrayList<>();
 
     private static final String STRUCTURE_PIECE_BOTTOM = "bottom";
     private static final String STRUCTURE_PIECE_MIDDLE = "middle";
@@ -72,25 +72,25 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
     private IStructureDefinition<MTEIndustrialCrucible> STRUCTURE_DEFINITION = null;
 
-    private int mIgnisCentiVis = 0;
-    private int mOrdoCentiVis = 0;
-    private int mAquaCentiVis = 0;
+    private int ignisCentiVis = 0;
+    private int ordoCentiVis = 0;
+    private int aquaCentiVis = 0;
 
-    protected int mCasing = 0;
-    protected int pTier = -1;
-    protected int mCurrentLength = 0;
-    protected int mParallel = 0;
+    protected int casingCount = 0;
+    protected int cellTier = -1;
+    protected int currentLength = 0;
+    protected int maxParallel = 0;
 
-    public MTEIndustrialCrucible(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MTEIndustrialCrucible(int id, String name, String regionalName) {
+        super(id, name, regionalName);
     }
 
-    public MTEIndustrialCrucible(String aName) {
-        super(aName);
+    public MTEIndustrialCrucible(String name) {
+        super(name);
     }
 
     @Override
-    public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
+    public IMetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
         return new MTEIndustrialCrucible(this.mName);
     }
 
@@ -158,7 +158,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
                             MTEEssentiaInputHatch.class,
                             Loaders.essentiaInputHatch,
                             0),
-                        onElementPass(t -> t.mCasing++, ofBlock(Loaders.magicCasing, 0))))
+                        onElementPass(t -> t.casingCount++, ofBlock(Loaders.magicCasing, 0))))
                 .addElement('E', ofBlock(Loaders.essentiaFilterCasing, 0))
                 .addElement('W', ofBlock(ConfigBlocks.blockCosmeticOpaque, 2))
                 .addElement(
@@ -177,19 +177,19 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
                             Pair.of(Loaders.essentiaCell, 2),
                             Pair.of(Loaders.essentiaCell, 3)),
                         -1,
-                        (t, meta) -> t.pTier = meta,
-                        t -> t.pTier))
+                        (t, meta) -> t.cellTier = meta,
+                        t -> t.cellTier))
                 .build();
         }
         return STRUCTURE_DEFINITION;
     }
 
     @Override
-    public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        this.mCasing = 0;
-        this.pTier = -1;
-        this.mCurrentLength = 0;
-        this.mParallel = 0;
+    public void checkMachine(IGregTechTileEntity baseTileEntity, ItemStack stack, List<StructureError> errors) {
+        this.casingCount = 0;
+        this.cellTier = -1;
+        this.currentLength = 0;
+        this.maxParallel = 0;
 
         if (!checkPiece(STRUCTURE_PIECE_BOTTOM, 2, 0, 0, errors)) return;
 
@@ -204,15 +204,15 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
         }
 
         if (!checkPiece(STRUCTURE_PIECE_TOP, 2, middleLen + 2, 0, errors)) return;
-        checkCasingMin(errors, mCasing, 28);
+        checkCasingMin(errors, casingCount, 28);
         checkOneMaintenanceHatch(errors);
         checkOneMufflerHatch(errors);
         checkHasEnergyHatch(errors);
         if (!errors.isEmpty()) return;
 
         this.doPeriodicChecks = true;
-        this.mCurrentLength = middleLen;
-        this.mParallel = this.mCurrentLength * (1 << Math.max(0, this.pTier)) * 2;
+        this.currentLength = middleLen;
+        this.maxParallel = this.currentLength * (1 << Math.max(0, this.cellTier)) * 2;
     }
 
     @Override
@@ -292,10 +292,10 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
         }
 
         int visPerCraft = 50;
-        if (mIgnisCentiVis < visPerCraft || mOrdoCentiVis < visPerCraft || mAquaCentiVis < visPerCraft)
+        if (ignisCentiVis < visPerCraft || ordoCentiVis < visPerCraft || aquaCentiVis < visPerCraft)
             return SimpleCheckRecipeResult.ofFailure("ic.no_vis");
 
-        int maxP = Math.max(1, this.mParallel);
+        int maxP = Math.max(1, this.maxParallel);
         int totalCat = 0;
         for (ItemStack is : inputs) {
             if (info.matchesCatalyst(is)) totalCat += is.stackSize;
@@ -304,19 +304,19 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
         for (Map.Entry<thaumcraft.api.aspects.Aspect, Integer> entry : info.aspects.aspects.entrySet()) {
             int totalE = 0;
-            for (MTEEssentiaInputHatch h : mEssentiaHatches) totalE += h.containerContains(entry.getKey());
+            for (MTEEssentiaInputHatch h : essentiaHatches) totalE += h.containerContains(entry.getKey());
             if (totalE < entry.getValue()) return SimpleCheckRecipeResult.ofFailure("ic.no_aspects");
             crafts = Math.min(crafts, totalE / entry.getValue());
         }
 
-        crafts = Math.min(crafts, mIgnisCentiVis / visPerCraft);
-        crafts = Math.min(crafts, mOrdoCentiVis / visPerCraft);
-        crafts = Math.min(crafts, mAquaCentiVis / visPerCraft);
+        crafts = Math.min(crafts, ignisCentiVis / visPerCraft);
+        crafts = Math.min(crafts, ordoCentiVis / visPerCraft);
+        crafts = Math.min(crafts, aquaCentiVis / visPerCraft);
         if (crafts <= 0) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        mIgnisCentiVis -= crafts * visPerCraft;
-        mOrdoCentiVis -= crafts * visPerCraft;
-        mAquaCentiVis -= crafts * visPerCraft;
+        ignisCentiVis -= crafts * visPerCraft;
+        ordoCentiVis -= crafts * visPerCraft;
+        aquaCentiVis -= crafts * visPerCraft;
 
         int toCons = crafts;
         for (ItemStack in : inputs) {
@@ -330,7 +330,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
         for (Map.Entry<thaumcraft.api.aspects.Aspect, Integer> entry : info.aspects.aspects.entrySet()) {
             int needed = entry.getValue() * crafts;
-            for (MTEEssentiaInputHatch h : mEssentiaHatches) {
+            for (MTEEssentiaInputHatch h : essentiaHatches) {
                 int take = Math.min(needed, h.containerContains(entry.getKey()));
                 if (take > 0 && h.takeFromContainer(entry.getKey(), take)) needed -= take;
                 if (needed <= 0) break;
@@ -362,73 +362,73 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
     }
 
     @Override
-    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        super.onPostTick(aBaseMetaTileEntity, aTick);
-        if (aBaseMetaTileEntity.isServerSide() && mMachine && aTick % 10 == 0) {
+    public void onPostTick(IGregTechTileEntity baseTileEntity, long tick) {
+        super.onPostTick(baseTileEntity, tick);
+        if (baseTileEntity.isServerSide() && mMachine && tick % 10 == 0) {
             long v = getMaxInputVoltage();
             if (v >= V[HV]) {
                 int tier = GTUtility.getTier(v);
                 int maxBuf = tier * 100000;
                 int dr = (1 << (tier + 2)) * 25;
-                if (mIgnisCentiVis < maxBuf) mIgnisCentiVis += thaumcraft.api.visnet.VisNetHandler.drainVis(
-                    aBaseMetaTileEntity.getWorld(),
-                    aBaseMetaTileEntity.getXCoord(),
-                    aBaseMetaTileEntity.getYCoord(),
-                    aBaseMetaTileEntity.getZCoord(),
+                if (ignisCentiVis < maxBuf) ignisCentiVis += thaumcraft.api.visnet.VisNetHandler.drainVis(
+                    baseTileEntity.getWorld(),
+                    baseTileEntity.getXCoord(),
+                    baseTileEntity.getYCoord(),
+                    baseTileEntity.getZCoord(),
                     thaumcraft.api.aspects.Aspect.FIRE,
                     dr);
-                if (mOrdoCentiVis < maxBuf) mOrdoCentiVis += thaumcraft.api.visnet.VisNetHandler.drainVis(
-                    aBaseMetaTileEntity.getWorld(),
-                    aBaseMetaTileEntity.getXCoord(),
-                    aBaseMetaTileEntity.getYCoord(),
-                    aBaseMetaTileEntity.getZCoord(),
+                if (ordoCentiVis < maxBuf) ordoCentiVis += thaumcraft.api.visnet.VisNetHandler.drainVis(
+                    baseTileEntity.getWorld(),
+                    baseTileEntity.getXCoord(),
+                    baseTileEntity.getYCoord(),
+                    baseTileEntity.getZCoord(),
                     thaumcraft.api.aspects.Aspect.ORDER,
                     dr);
-                if (mAquaCentiVis < maxBuf) mAquaCentiVis += thaumcraft.api.visnet.VisNetHandler.drainVis(
-                    aBaseMetaTileEntity.getWorld(),
-                    aBaseMetaTileEntity.getXCoord(),
-                    aBaseMetaTileEntity.getYCoord(),
-                    aBaseMetaTileEntity.getZCoord(),
+                if (aquaCentiVis < maxBuf) aquaCentiVis += thaumcraft.api.visnet.VisNetHandler.drainVis(
+                    baseTileEntity.getWorld(),
+                    baseTileEntity.getXCoord(),
+                    baseTileEntity.getYCoord(),
+                    baseTileEntity.getZCoord(),
                     thaumcraft.api.aspects.Aspect.WATER,
                     dr);
             }
         }
     }
 
-    private boolean addNormalEssentiaHatch(MTEEssentiaInputHatch aTileEntity) {
-        return aTileEntity != null && this.mEssentiaHatches.add(aTileEntity);
+    private boolean addNormalEssentiaHatch(MTEEssentiaInputHatch tileEntity) {
+        return tileEntity != null && this.essentiaHatches.add(tileEntity);
     }
 
     @Override
     public void clearHatches() {
         super.clearHatches();
-        this.mEssentiaHatches.clear();
+        this.essentiaHatches.clear();
     }
 
     @Override
-    public void saveNBTData(NBTTagCompound aNBT) {
-        super.saveNBTData(aNBT);
-        aNBT.setInteger("mIgnis", mIgnisCentiVis);
-        aNBT.setInteger("mOrdo", mOrdoCentiVis);
-        aNBT.setInteger("mAqua", mAquaCentiVis);
+    public void saveNBTData(NBTTagCompound nbt) {
+        super.saveNBTData(nbt);
+        nbt.setInteger("mIgnis", ignisCentiVis);
+        nbt.setInteger("mOrdo", ordoCentiVis);
+        nbt.setInteger("mAqua", aquaCentiVis);
     }
 
     @Override
-    public void loadNBTData(NBTTagCompound aNBT) {
-        super.loadNBTData(aNBT);
-        mIgnisCentiVis = aNBT.getInteger("mIgnis");
-        mOrdoCentiVis = aNBT.getInteger("mOrdo");
-        mAquaCentiVis = aNBT.getInteger("mAqua");
+    public void loadNBTData(NBTTagCompound nbt) {
+        super.loadNBTData(nbt);
+        ignisCentiVis = nbt.getInteger("mIgnis");
+        ordoCentiVis = nbt.getInteger("mOrdo");
+        aquaCentiVis = nbt.getInteger("mAqua");
     }
 
     // ?
     @Override
-    public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
-        int colorIndex, boolean aActive, boolean aRedstone) {
+    public ITexture[] getTexture(IGregTechTileEntity baseTileEntity, ForgeDirection side, ForgeDirection facing,
+        int colorIndex, boolean active, boolean redstone) {
         if (side == facing) {
             return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(CASING_INDEX), TextureFactory.builder()
                 .addIcon(
-                    aActive ? Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE
+                    active ? Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE
                         : Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE)
                 .extFacing()
                 .build() };

@@ -13,7 +13,7 @@ import thaumcraft.api.aspects.IEssentiaTransport;
 public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectContainer, IEssentiaTransport {
 
     public static final int CAPACITY = 512;
-    public AspectList mAspects = new AspectList();
+    public AspectList storedAspects = new AspectList();
     private int count = 0;
 
     public MTEEssentiaInputHatch() {
@@ -21,7 +21,7 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
     }
 
     public void clear() {
-        this.mAspects = new AspectList();
+        this.storedAspects = new AspectList();
         this.markDirty();
     }
 
@@ -35,12 +35,12 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
 
     @Override
     public void readCustomNBT(NBTTagCompound nbt) {
-        this.mAspects.readFromNBT(nbt);
+        this.storedAspects.readFromNBT(nbt);
     }
 
     @Override
     public void writeCustomNBT(NBTTagCompound nbt) {
-        this.mAspects.writeToNBT(nbt);
+        this.storedAspects.writeToNBT(nbt);
     }
 
     @Override
@@ -52,7 +52,7 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
     }
 
     private void fillFromPipes() {
-        if (this.mAspects.visSize() >= CAPACITY) return;
+        if (this.storedAspects.visSize() >= CAPACITY) return;
 
         for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
             TileEntity te = this.worldObj
@@ -99,15 +99,15 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
 
     @Override
     public int getSuctionAmount(ForgeDirection face) {
-        return this.mAspects.visSize() < CAPACITY ? 128 : 0;
+        return this.storedAspects.visSize() < CAPACITY ? 128 : 0;
     }
 
     @Override
     public int takeEssentia(Aspect aspect, int amount, ForgeDirection face) {
-        int has = this.mAspects.getAmount(aspect);
+        int has = this.storedAspects.getAmount(aspect);
         int toTake = Math.min(amount, has);
         if (toTake > 0) {
-            this.mAspects.remove(aspect, toTake);
+            this.storedAspects.remove(aspect, toTake);
             this.markDirty();
             return toTake;
         }
@@ -126,7 +126,7 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
 
     @Override
     public int getEssentiaAmount(ForgeDirection face) {
-        return this.mAspects.visSize();
+        return this.storedAspects.visSize();
     }
 
     @Override
@@ -141,30 +141,30 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
 
     @Override
     public AspectList getAspects() {
-        return this.mAspects;
+        return this.storedAspects;
     }
 
     @Override
     public void setAspects(AspectList aspectList) {
-        this.mAspects = aspectList.copy();
+        this.storedAspects = aspectList.copy();
         this.markDirty();
     }
 
     @Override
     public boolean doesContainerAccept(Aspect aspect) {
-        return this.mAspects.visSize() < CAPACITY;
+        return this.storedAspects.visSize() < CAPACITY;
     }
 
     @Override
     public int addToContainer(Aspect aspect, int amount) {
         if (amount <= 0) return 0;
 
-        int current = this.mAspects.visSize();
+        int current = this.storedAspects.visSize();
         int spaceLeft = CAPACITY - current;
         if (spaceLeft <= 0) return amount;
 
         int toAdd = Math.min(amount, spaceLeft);
-        this.mAspects.add(aspect, toAdd);
+        this.storedAspects.add(aspect, toAdd);
         this.markDirty();
 
         return amount - toAdd;
@@ -172,8 +172,8 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
 
     @Override
     public boolean takeFromContainer(Aspect aspect, int amount) {
-        if (this.mAspects.getAmount(aspect) >= amount) {
-            this.mAspects.remove(aspect, amount);
+        if (this.storedAspects.getAmount(aspect) >= amount) {
+            this.storedAspects.remove(aspect, amount);
             this.markDirty();
             return true;
         }
@@ -184,7 +184,7 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
     public boolean takeFromContainer(AspectList aspects) {
         if (!this.doesContainerContain(aspects)) return false;
         for (Aspect aspect : aspects.getAspects()) {
-            this.mAspects.remove(aspect, aspects.getAmount(aspect));
+            this.storedAspects.remove(aspect, aspects.getAmount(aspect));
         }
         this.markDirty();
         return true;
@@ -192,13 +192,13 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
 
     @Override
     public boolean doesContainerContainAmount(Aspect aspect, int amount) {
-        return this.mAspects.getAmount(aspect) >= amount;
+        return this.storedAspects.getAmount(aspect) >= amount;
     }
 
     @Override
     public boolean doesContainerContain(AspectList aspectList) {
         for (Aspect aspect : aspectList.getAspects()) {
-            if (this.mAspects.getAmount(aspect) < aspectList.getAmount(aspect)) {
+            if (this.storedAspects.getAmount(aspect) < aspectList.getAmount(aspect)) {
                 return false;
             }
         }
@@ -207,6 +207,6 @@ public class MTEEssentiaInputHatch extends TileThaumcraft implements IAspectCont
 
     @Override
     public int containerContains(Aspect aspect) {
-        return this.mAspects.getAmount(aspect);
+        return this.storedAspects.getAmount(aspect);
     }
 }
