@@ -286,10 +286,10 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
                 if (recipeFilterReq == IntakeFilterType.Freezing && !cryoFilter)
                     return CheckRecipeResultRegistry.NO_RECIPE;
 
-                // otherwise, were good!
+                // otherwise, good to go.
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-        }.setSpeedBonusSupplier(() -> this.speed)
+        }.setSpeedBonusSupplier(() -> 1 / this.speed)
             .setEuModifierSupplier(() -> this.euEfficiency)
             .setMaxParallelSupplier(this::getTrueParallel);
     }
