@@ -76,6 +76,8 @@ public class AssemblerRecipes implements Runnable {
         this.withIC2NuclearControl();
         this.withBEC();
 
+        boolean forestryLoaded = Forestry.isModLoaded();
+
         {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hull_ULV.get(1), ItemList.Cover_SolarPanel.get(1))
@@ -1473,53 +1475,55 @@ public class AssemblerRecipes implements Runnable {
             .eut(4)
             .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(TwilightForest.ID, "item.charmOfLife1", 4L, 0))
-            .circuit(4)
-            .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfLife2", 1L, 0))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_ULV)
-            .addTo(assemblerRecipes);
+        if (TwilightForest.isModLoaded()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(TwilightForest.ID, "item.charmOfLife1", 4L, 0))
+                .circuit(4)
+                .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfLife2", 1L, 0))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_ULV)
+                .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(TwilightForest.ID, "item.charmOfKeeping1", 4L, 0))
-            .circuit(4)
-            .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfKeeping2", 1L, 0))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_ULV)
-            .addTo(assemblerRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(TwilightForest.ID, "item.charmOfKeeping1", 4L, 0))
+                .circuit(4)
+                .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfKeeping2", 1L, 0))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_ULV)
+                .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(TwilightForest.ID, "item.charmOfKeeping2", 4L, 0))
-            .circuit(4)
-            .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfKeeping3", 1L, 0))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_ULV)
-            .addTo(assemblerRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(TwilightForest.ID, "item.charmOfKeeping2", 4L, 0))
+                .circuit(4)
+                .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfKeeping3", 1L, 0))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_ULV)
+                .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(TwilightForest.ID, "item.charmOfLife2", 1L, 0))
-            .circuit(1)
-            .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfLife1", 4L, 0))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_ULV)
-            .addTo(assemblerRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(TwilightForest.ID, "item.charmOfLife2", 1L, 0))
+                .circuit(1)
+                .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfLife1", 4L, 0))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_ULV)
+                .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(TwilightForest.ID, "item.charmOfKeeping2", 1L, 0))
-            .circuit(1)
-            .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfKeeping1", 4L, 0))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_ULV)
-            .addTo(assemblerRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(TwilightForest.ID, "item.charmOfKeeping2", 1L, 0))
+                .circuit(1)
+                .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfKeeping1", 4L, 0))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_ULV)
+                .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(TwilightForest.ID, "item.charmOfKeeping3", 1L, 0))
-            .circuit(1)
-            .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfKeeping2", 4L, 0))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_ULV)
-            .addTo(assemblerRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(TwilightForest.ID, "item.charmOfKeeping3", 1L, 0))
+                .circuit(1)
+                .itemOutputs(getModItem(TwilightForest.ID, "item.charmOfKeeping2", 4L, 0))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_ULV)
+                .addTo(assemblerRecipes);
+        }
 
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -1590,38 +1594,40 @@ public class AssemblerRecipes implements Runnable {
             .eut(TierEU.RECIPE_ULV)
             .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.FR_Wax.get(6), new ItemStack(Items.string, 1, 32767))
-            .itemOutputs(getModItem(Forestry.ID, "candle", 24L, 0))
-            .fluidInputs(Materials.Water.getFluid(600))
-            .duration(3 * SECONDS + 4 * TICKS)
-            .eut(TierEU.RECIPE_ULV)
-            .addTo(assemblerRecipes);
+        if (forestryLoaded) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(ItemList.FR_Wax.get(6), new ItemStack(Items.string, 1, 32767))
+                .itemOutputs(getModItem(Forestry.ID, "candle", 24L, 0))
+                .fluidInputs(Materials.Water.getFluid(600))
+                .duration(3 * SECONDS + 4 * TICKS)
+                .eut(TierEU.RECIPE_ULV)
+                .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.FR_Wax.get(2), ItemList.FR_Silk.get(1))
-            .itemOutputs(getModItem(Forestry.ID, "candle", 8L, 0))
-            .fluidInputs(Materials.Water.getFluid(200))
-            .duration(16 * TICKS)
-            .eut(TierEU.RECIPE_ULV)
-            .addTo(assemblerRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(ItemList.FR_Wax.get(2), ItemList.FR_Silk.get(1))
+                .itemOutputs(getModItem(Forestry.ID, "candle", 8L, 0))
+                .fluidInputs(Materials.Water.getFluid(200))
+                .duration(16 * TICKS)
+                .eut(TierEU.RECIPE_ULV)
+                .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.FR_Silk.get(9))
-            .circuit(9)
-            .itemOutputs(getModItem(Forestry.ID, "craftingMaterial", 1L, 3))
-            .fluidInputs(Materials.Water.getFluid(500))
-            .duration(3 * SECONDS + 4 * TICKS)
-            .eut(TierEU.RECIPE_ULV)
-            .addTo(assemblerRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(ItemList.FR_Silk.get(9))
+                .circuit(9)
+                .itemOutputs(getModItem(Forestry.ID, "craftingMaterial", 1L, 3))
+                .fluidInputs(Materials.Water.getFluid(500))
+                .duration(3 * SECONDS + 4 * TICKS)
+                .eut(TierEU.RECIPE_ULV)
+                .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Forestry.ID, "propolis", 5L, 2))
-            .circuit(5)
-            .itemOutputs(getModItem(Forestry.ID, "craftingMaterial", 1L, 1))
-            .duration(16 * TICKS)
-            .eut(TierEU.RECIPE_ULV)
-            .addTo(assemblerRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Forestry.ID, "propolis", 5L, 2))
+                .circuit(5)
+                .itemOutputs(getModItem(Forestry.ID, "craftingMaterial", 1L, 1))
+                .duration(16 * TICKS)
+                .eut(TierEU.RECIPE_ULV)
+                .addTo(assemblerRecipes);
+        }
 
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -1633,7 +1639,7 @@ public class AssemblerRecipes implements Runnable {
             .eut(20)
             .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
+        if (forestryLoaded) GTValues.RA.stdBuilder()
             .itemInputs(getModItem(Forestry.ID, "craftingMaterial", 5L, 1))
             .circuit(5)
             .itemOutputs(GTOreDictUnificator.get(OrePrefixes.gem, Materials.EnderPearl, 1))
@@ -3509,8 +3515,9 @@ public class AssemblerRecipes implements Runnable {
      * Adds recipes for input buses from ULV to UHV
      */
     public void loadInputBusesRecipes() {
+        boolean ironChestsLoaded = IronChests.isModLoaded();
         // ULV input bus
-        {
+        if (NewHorizonsCoreMod.isModLoaded()) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hull_ULV.get(1), getModItem(NewHorizonsCoreMod.ID, "BabyChest", 1))
                 .circuit(1)
@@ -3588,7 +3595,7 @@ public class AssemblerRecipes implements Runnable {
         }
 
         // MV input bus
-        {
+        if (ironChestsLoaded) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 3))
                 .circuit(1)
@@ -3618,7 +3625,7 @@ public class AssemblerRecipes implements Runnable {
         }
 
         // HV input bus
-        {
+        if (ironChestsLoaded) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 0))
                 .circuit(1)
@@ -3648,7 +3655,7 @@ public class AssemblerRecipes implements Runnable {
         }
 
         // EV input bus
-        {
+        if (ironChestsLoaded) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hull_EV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 4))
                 .circuit(1)
@@ -3669,7 +3676,7 @@ public class AssemblerRecipes implements Runnable {
         }
 
         // IV input bus
-        {
+        if (ironChestsLoaded) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hull_IV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 1))
                 .circuit(1)
@@ -3690,7 +3697,7 @@ public class AssemblerRecipes implements Runnable {
         }
 
         // LuV input bus
-        {
+        if (ironChestsLoaded) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hull_LuV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 2))
                 .circuit(1)
@@ -3711,7 +3718,7 @@ public class AssemblerRecipes implements Runnable {
         }
 
         // ZPM input bus
-        {
+        if (ironChestsLoaded) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hull_ZPM.get(1), getModItem(IronChests.ID, "BlockIronChest", 2, 5))
                 .circuit(1)
@@ -3723,7 +3730,7 @@ public class AssemblerRecipes implements Runnable {
         }
 
         // UV input bus
-        {
+        if (ironChestsLoaded) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hull_UV.get(1), getModItem(IronChests.ID, "BlockIronChest", 2, 6))
                 .circuit(1)
@@ -3735,7 +3742,7 @@ public class AssemblerRecipes implements Runnable {
         }
 
         // UHV input bus
-        {
+        if (AvaritiaAddons.isModLoaded()) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hull_UHV.get(1), getModItem(AvaritiaAddons.ID, "CompressedChest", 1))
                 .circuit(1)
