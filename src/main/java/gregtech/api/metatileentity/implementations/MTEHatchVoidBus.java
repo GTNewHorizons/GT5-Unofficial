@@ -24,6 +24,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.hatch.MTEHatchVoidBusGui;
@@ -69,7 +70,7 @@ public class MTEHatchVoidBus extends MTEHatchOutputBus {
 
     @Override
     protected void setDataStickName(ItemStack dataStick) {
-        dataStick.setStackDisplayName("Void Bus Configuration");
+        DataStickDisplay.setName(dataStick, "void_bus");
     }
 
     @Override
