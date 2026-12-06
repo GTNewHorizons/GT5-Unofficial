@@ -325,12 +325,17 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
     }
 
     private void onPostTickServer(IGregTechTileEntity baseMetaTileEntity, long tick) {
+        tickStructureObservation(baseMetaTileEntity);
         mTotalRunTime++;
         checkRecipeProgress(baseMetaTileEntity);
 
-        if (tick % 20 == 0) {
-            mMachine = checkStructure(true, baseMetaTileEntity);
+        if (structureChecksObserved()) {
+            if (--mStartUpCheck == 0) checkStructure(true, baseMetaTileEntity);
+        } else if (tick % 20 == 0) {
+            checkStructure(true, baseMetaTileEntity);
+        }
 
+        if (tick % 20 == 0) {
             setErrorDisplayID(mMachine ? 0 : INCOMPLETE_STRUCTURE_ERROR);
 
             if (baseMetaTileEntity.isActive()) {
