@@ -49,7 +49,7 @@ public class MTEIntakePlantGui extends MTEMultiBlockBaseGui<MTEIntakePlant> {
                 SlotGroupWidget.builder()
                     .matrix("II", "II")
                     .key(
-                        '1',
+                        'I',
                         index -> new ItemSlot().slot(
                             new ModularSlot(multiblock.filterHolder, index).singletonSlotGroup(50 + index)
                                 .filter(multiblock::isFilter)))
