@@ -1,46 +1,42 @@
 package tectech.thing.metaTileEntity.hatch;
 
-import java.util.ArrayList;
-import java.util.List;
+import static gregtech.api.enums.Dyes.MACHINE_METAL;
 
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
+import javax.annotation.Nullable;
+
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import org.jetbrains.annotations.NotNull;
+
+import gregtech.api.enums.Dyes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
-import gregtech.api.util.GTRecipe.RecipeAssemblyLine;
-import mcp.mobius.waila.api.IWailaConfigHandler;
-import mcp.mobius.waila.api.IWailaDataAccessor;
+import gregtech.api.metatileentity.implementations.MTEHatchDataBase;
+import gregtech.api.render.TextureFactory;
+import gregtech.api.util.GTSplit;
 import tectech.mechanics.dataTransport.ALRecipeDataPacket;
+import tectech.mechanics.dataTransport.IALRecipeOutputHatch;
 import tectech.mechanics.pipe.IConnectsToDataPipe;
-import tectech.thing.metaTileEntity.pipe.MTEPipeData;
+import tectech.util.CommonValues;
 
-public class MTEHatchDataItemsOutput extends MTEHatchDataConnector<ALRecipeDataPacket> {
+@IMetaTileEntity.SkipGenerateDescription
+public class MTEHatchDataItemsOutput extends MTEHatchDataBase
+    implements IALRecipeOutputHatch, IConnectsToDataPipe<ALRecipeDataPacket> {
 
-    private ALRecipeDataPacket previousPacket;
+    public ALRecipeDataPacket previousPacket = null;
+    private ALRecipeDataPacket q = null;
+    private IConnectsToDataPipe<ALRecipeDataPacket> lastConnected = null;
 
     public MTEHatchDataItemsOutput(int aID, String aName, String aNameRegional, int aTier) {
-        super(
-            aID,
-            aName,
-            aNameRegional,
-            aTier,
-            new String[] { StatCollector.translateToLocal("gt.blockmachines.hatch.dataoutass.desc.0"),
-                StatCollector.translateToLocal("gt.blockmachines.hatch.dataoutass.desc.1"),
-                EnumChatFormatting.AQUA + StatCollector.translateToLocal("gt.blockmachines.hatch.dataoutass.desc.2") });
+        super(aID, aName, aNameRegional, aTier, 0, GTSplit.splitLocalized("gt.blockmachines.hatch.dataoutass.desc"));
     }
 
     public MTEHatchDataItemsOutput(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {
-        super(aName, aTier, aDescription, aTextures);
+        super(aName, aTier, 0, aDescription, aTextures);
     }
 
     @Override
@@ -59,8 +55,21 @@ public class MTEHatchDataItemsOutput extends MTEHatchDataConnector<ALRecipeDataP
     }
 
     @Override
-    protected ALRecipeDataPacket loadPacketFromNBT(NBTTagCompound nbt) {
-        return new ALRecipeDataPacket(nbt);
+    public ITexture[] getTexturesActive(ITexture aBaseTexture) {
+        return new ITexture[] { aBaseTexture,
+            TextureFactory.of(
+                MTEHatchDataConnector.EM_D_ACTIVE,
+                Dyes.getModulation(getBaseMetaTileEntity().getColorization(), MACHINE_METAL.getRGBA())),
+            TextureFactory.of(MTEHatchDataConnector.EM_D_CONN) };
+    }
+
+    @Override
+    public ITexture[] getTexturesInactive(ITexture aBaseTexture) {
+        return new ITexture[] { aBaseTexture,
+            TextureFactory.of(
+                MTEHatchDataConnector.EM_D_SIDES,
+                Dyes.getModulation(getBaseMetaTileEntity().getColorization(), MACHINE_METAL.getRGBA())),
+            TextureFactory.of(MTEHatchDataConnector.EM_D_CONN) };
     }
 
     @Override
@@ -69,83 +78,95 @@ public class MTEHatchDataItemsOutput extends MTEHatchDataConnector<ALRecipeDataP
     }
 
     @Override
+    public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
+        return false;
+    }
+
+    // region IConnectsToDataPipe
+
+    @Override
+    public @Nullable IConnectsToDataPipe<ALRecipeDataPacket> getLastConnected() {
+        return lastConnected;
+    }
+
+    @Override
+    public void setLastConnected(@Nullable IConnectsToDataPipe<ALRecipeDataPacket> connected) {
+        lastConnected = connected;
+    }
+
+    @Override
+    public ALRecipeDataPacket getQueued() {
+        return q;
+    }
+
+    @Override
+    public void setContent(@Nullable ALRecipeDataPacket content) {
+        if (content == null) content = ALRecipeDataPacket.EMPTY_PACKET;
+        this.q = content;
+    }
+
+    @Override
     public boolean canConnectData(ForgeDirection side) {
         return isOutputFacing(side);
     }
 
     @Override
-    public void moveAround(IGregTechTileEntity aBaseMetaTileEntity) {
-        IConnectsToDataPipe current = this, source = this, next;
-        int range = 0;
-        while ((next = current.getNext(source)) != null && range++ < 1000) {
-            if (next instanceof MTEHatchDataItemsInput) {
-                ((MTEHatchDataItemsInput) next).setContents(q);
-                break;
+    public CheckState moveAround(IGregTechTileEntity aBaseMetaTileEntity, CheckState checkState) {
+        var result = IConnectsToDataPipe.super.moveAround(aBaseMetaTileEntity, checkState);
+
+        switch (result) {
+            // these states should not modify this hatch or the connected one
+            case CONNECTION, DISCONNECTED, UNKNOWN -> {}
+            case NEW_DATA -> {
+                previousPacket = q;
+                q = ALRecipeDataPacket.EMPTY_PACKET;
             }
-            source = current;
-            current = next;
-        }
-        previousPacket = q;
-        q = null;
-    }
-
-    @Override
-    public IConnectsToDataPipe getNext(IConnectsToDataPipe source /* ==this */) {
-        IGregTechTileEntity base = getBaseMetaTileEntity();
-        byte color = base.getColorization();
-        if (color < 0) {
-            return null;
-        }
-        IGregTechTileEntity next = base.getIGregTechTileEntityAtSide(base.getFrontFacing());
-        if (next == null) {
-            return null;
-        }
-        IMetaTileEntity meta = next.getMetaTileEntity();
-        if (meta instanceof MTEPipeData) {
-            ((MTEPipeData) meta).markUsed();
-            return (IConnectsToDataPipe) meta;
-        } else if (meta instanceof MTEHatchDataItemsInput && ((MTEHatchDataItemsInput) meta).getColorization() == color
-            && ((MTEHatchDataItemsInput) meta).canConnectData(
-                base.getFrontFacing()
-                    .getOpposite())) {
-                        return (IConnectsToDataPipe) meta;
-                    }
-        return null;
-    }
-
-    @Override
-    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        super.getWailaNBTData(player, tile, tag, world, x, y, z);
-        tag.setInteger("recipeCount", previousPacket == null ? 0 : previousPacket.getContent().length);
-    }
-
-    @Override
-    public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
-        IWailaConfigHandler config) {
-        super.getWailaBody(itemStack, currenttip, accessor, config);
-
-        NBTTagCompound tag = accessor.getNBTData();
-        currenttip.add(translate("tt.keyphrase.AL_Recipe_Transmitting", tag.getInteger("recipeCount")));
-    }
-
-    @Override
-    public String[] getInfoData() {
-        ArrayList<String> lines = new ArrayList<>();
-
-        if (previousPacket != null) {
-            for (RecipeAssemblyLine recipe : previousPacket.getContent()) {
-                lines.add(
-                    IGregTechDeviceInformation.encode("tt.keyphrase.AL_Recipe_Desc", recipe.mOutput.getDisplayName()));
+            case CONNECTED -> {} // ((MTEHatchDataItemsInput) connected).setContents(q);
+            default -> {
+                // TODO: log this new state
             }
-        } else {
-            lines.add("tt.keyphrase.AL_Recipe_None");
         }
+        return result;
+    }
+    // endregion
 
-        lines.sort(String::compareTo);
+    @Override
+    protected String getWailaDataKey() {
+        return "tt.keyphrase.AL_Recipe_Transmitting";
+    }
 
-        lines.add(0, "tt.keyphrase.AL_Recipe_Header");
+    // region IALRecipeOutputHatch
 
-        return lines.toArray(new String[0]);
+    @Override
+    public @NotNull ALRecipeDataPacket getAssemblyLineRecipes() {
+        return previousPacket == null ? ALRecipeDataPacket.EMPTY_PACKET : previousPacket;
+    }
+
+    @Override
+    public void setAssemblyLineRecipes(ALRecipeDataPacket packet) {
+        enqueueAndMove(packet);
+    }
+
+    // endregion
+
+    // 5s connection polling, in case of pipes being broken, until pipes update hatches instantly
+    @Override
+    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
+        if (aBaseMetaTileEntity.isClientSide()) return;
+
+        aTick = MinecraftServer.getServer()
+            .getTickCounter();
+
+        if (CommonValues.MOVE_AT == aTick % IConnectsToDataPipe.TICKS_CONNECTION_POLLING) {
+            moveAround(aBaseMetaTileEntity, CheckState.CONNECTION);
+        }
+    }
+
+    @Override
+    public void onBlockDestroyed() {
+        super.onBlockDestroyed();
+        if (lastConnected == null) return;
+        // when "outputs" are broken, update the connected input's data
+        moveAround(this.getBaseMetaTileEntity(), CheckState.CONNECTION);
     }
 }
