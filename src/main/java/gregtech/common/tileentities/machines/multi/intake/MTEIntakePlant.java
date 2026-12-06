@@ -18,6 +18,8 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import java.util.List;
 import java.util.Optional;
 
+import gregtech.api.recipe.check.SimpleCheckRecipeResult;
+import gregtech.api.structure.error.StructureErrorRegistry;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -192,10 +194,17 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
         tier = -1;
+        mEnergyHatches.clear();
+        mExoticEnergyHatches.clear();
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 2, 0, errors)) return;
 
         tier = 1;
-        checkHasEnergyHatch(errors);
+        if(!mExoticEnergyHatches.isEmpty()) {
+            if (!mEnergyHatches.isEmpty()) errors.add(StructureErrorRegistry.ONE_ENERGY_HATCH_ON_MULTI_OR_LASER);
+            if (mExoticEnergyHatches.size() != 1) errors.add(StructureErrorRegistry.ONE_ENERGY_HATCH_ON_MULTI_OR_LASER);
+        } else {
+            checkHasEnergyHatch(errors);
+        }
         checkHasOutputHatch(errors);
         checkHasMaintenanceHatch(errors);
     }
@@ -203,7 +212,12 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
     int dimIndex = 0;
     boolean cryoFilter = false;
     boolean multiAmpFilter = false;
-
+    private static final int BASE_PARALLELS = 4;
+    private static final float BASE_SPEED = 1f;
+    private static final float BASE_EU_EFF = 1f;
+    int parallels = BASE_PARALLELS;
+    double speed = BASE_SPEED;
+    double euEfficiency = BASE_EU_EFF;
     public void updateDimension() {
         this.dimIndex = 0;
         World world = this.getBaseMetaTileEntity()
@@ -222,6 +236,13 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
     }
 
     @Override
+    public void onFirstTick(IGregTechTileEntity base) {
+        super.onFirstTick(base);
+        // update the machines dimension on the first tick
+        if(base.isServerSide()) updateDimension();
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -233,9 +254,6 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
                 String recipeName = recipeDimDef.modDimensionDef.getDimensionName();
                 DimensionHelper.Dimension recipeDim = DimensionHelper.REGISTRY.get(recipeName);
 
-                // update the machines dimension. this should be moved to not happen every recipe TODO
-                updateDimension();
-
                 // get the machines dimension
                 DimensionHelper.Dimension thisDim = DimensionHelper.getByIndex(dimIndex);
 
@@ -246,22 +264,32 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
                 if (!recipeDim.fullName()
                     .equals(thisDim.fullName())) return CheckRecipeResultRegistry.NO_RECIPE;
 
+                updateFilters(); // refresh filters from held filters
+                if(!mExoticEnergyHatches.isEmpty() && !multiAmpFilter) {
+                    return SimpleCheckRecipeResult.ofFailure("GT5U.gui.text.recipe_result.intake_plant_multiamp_wrong");
+                }
                 IntakeFilterType recipeFilterReq = recipe
                     .getMetadataOrDefault(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.None);
 
-                // if the recipe doesn't require any filter, good to process recipe
-                if (recipeFilterReq == IntakeFilterType.None) return CheckRecipeResultRegistry.SUCCESSFUL;
+                // if the recipe doesn't require any filter...
+                if (recipeFilterReq == IntakeFilterType.None ) {
+                    // if we have any special filter, then we need to get a different recipe instead
+                    // this will prevent needing to specify circuit numbers for recipes with 'conflicting' dimensions
+                    if(cryoFilter) return CheckRecipeResultRegistry.NO_RECIPE;
+                }
 
-                // otherwise, check if the required filter is in the filter list. TODO
+                // otherwise, were good!
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-        }.setSpeedBonus(1.0D)
+        }
+            .setSpeedBonusSupplier(()-> this.speed)
+            .setEuModifierSupplier( () -> this.euEfficiency)
             .setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Override
     public int getMaxParallelRecipes() {
-        return 4;
+        return parallels;
     }
 
     @Override
@@ -291,12 +319,44 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
         super.loadNBTData(nbt);
         this.tier = nbt.getInteger("tier");
         if (filterHolder != null) filterHolder.deserializeNBT(nbt.getCompoundTag("filters"));
+        if(getBaseMetaTileEntity().isServerSide()) updateDimension(); // this may not be needed ?
     }
 
     // custom inventory and gui
     private static final int FILTER_MAX = 4;
-    public final LimitingItemStackHandler filterHolder = new LimitingItemStackHandler(FILTER_MAX, 1);
+    public final LimitingItemStackHandler filterHolder = new LimitingItemStackHandler(FILTER_MAX, 1){
 
+        @Override
+        protected void onContentsChanged(int slot) {
+            super.onContentsChanged(slot);
+            updateFilters();
+        }
+    };
+
+    private void updateFilters () {
+        this.cryoFilter = false;
+        this.multiAmpFilter = false;
+        this.parallels = BASE_PARALLELS;
+        this.speed = BASE_SPEED;
+        this.euEfficiency = BASE_EU_EFF;
+        for(int i = 0; i < tier*2; i++) { // 2 slots per tier
+            ItemStack stack = filterHolder.getStackInSlot(i);
+            if(stack == null) continue;
+            int meta = stack.getItemDamage() - 32000;
+            IntakeFilterType type = switch(meta) {
+                case 337 ->  IntakeFilterType.Freezing;
+                case 338 ->  IntakeFilterType.Clean;
+                case 339 -> IntakeFilterType.Scope;
+                case 340 -> IntakeFilterType.Breadth;
+                case 341 -> IntakeFilterType.Causal;
+                case 342 -> IntakeFilterType.Voltage;
+                default -> IntakeFilterType.None;
+            };
+
+            type.modifier.accept(this);
+        }
+
+    }
     @Override
     protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
         return new MTEIntakePlantGui(this);

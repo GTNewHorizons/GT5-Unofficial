@@ -3451,6 +3451,7 @@ GT5U.gui.text.recipe_result.void_miner_wrong_dim=§4This dimension cannot be voi
 GT5U.gui.text.recipe_result.void_miner_no_ores=§4No ores available to mine in this dimension
 GT5U.gui.text.recipe_result.stocking_bus_fail_extraction=§4Failed to extract expected amount of items from stocking bus. This can be caused by attaching multiple storage buses to the same inventory.
 GT5U.gui.text.recipe_result.stocking_hatch_fail_extraction=§4Failed to extract expected amount of fluids from stocking hatch. This can be caused by attaching multiple storage fluid buses to the same tank.
+GT5U.gui.text.recipe_result.intake_plant_multiamp_wrong=Voltage Filter not present despite Multi-Amp Hatch found
 GT5U.gui.text.recipe_result.drone_noDrone=§4Can't find any drone in Input Buses!
 GT5U.gui.text.recipe_result.drone_operating=§aDrone operating normally!
 GT5U.gui.text.drone_title=Drone Control Centre
@@ -6658,8 +6659,8 @@ gt.item.filter.booster=Provides the following boosts when installed:\n%s
 gt.item.filter.freezing=Freezes incoming Air\n0.7x Speed, 1.5x EU Cost
 gt.item.filter.voltage=Allows for the usage of a singular Multi-Amp Energy Hatch
 gt.item.filter.clean=0.5x EU Cost
-gt.item.filter.scope=2x Speed, 1.5x EU Cost
-gt.item.filter.breadth=4x Parallels, 1.2x EU Cost
+gt.item.filter.scope=2x Speed, 1.4x EU Cost
+gt.item.filter.breadth=4x Parallels
 gt.item.filter.causal=16x Speed, 256x Parallels, 0.8x EU Cost\nLimit of 1 Causal Filter per Intake Plant
 
 # MetaItem02

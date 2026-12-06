@@ -10,18 +10,16 @@ public enum IntakeFilterType {
     None("", "", plant -> {}, false),
 
     // Behavior
-    Freezing("gt.item.filter.freezing", "gt.item.intake_plant_filter.freezing.sh.name", plant -> {}, false), // Liquid
+    Freezing("gt.item.filter.freezing", "gt.item.intake_plant_filter.freezing.sh.name", plant -> {plant.cryoFilter = true;}, false), // Liquid
                                                                                                              // Air
     // Processing Upgrades
-    Clean("gt.item.filter.clean", "gt.item.intake_plant_filter.clean.sh.name", plant -> {}, true), // EU Eff
-    Scope("gt.item.filter.scope", "gt.item.intake_plant_filter.scope.sh.name", plant -> {}, true), // Parallels
-    Breadth("gt.item.filter.breadth", "gt.item.intake_plant_filter.breadth.sh.name", plant -> {}, true), // Speed
-    Causal("gt.item.filter.causal", "gt.item.intake_plant_filter.causal.sh.name", plant -> {}, true), // Massive
-                                                                                                      // Production
-                                                                                                      // Increase
+    Clean("gt.item.filter.clean", "gt.item.intake_plant_filter.clean.sh.name", plant -> {plant.euEfficiency *= 0.5;}, true), // EU Eff
+    Scope("gt.item.filter.scope", "gt.item.intake_plant_filter.scope.sh.name", plant -> {plant.speed *= 2; plant.euEfficiency*=1.4;}, true), // Parallels
+    Breadth("gt.item.filter.breadth", "gt.item.intake_plant_filter.breadth.sh.name", plant -> {plant.parallels*=4;}, true), // Speed
+    Causal("gt.item.filter.causal", "gt.item.intake_plant_filter.causal.sh.name", plant -> {plant.parallels*=256; plant.speed*=16; plant.euEfficiency*=0.8; }, true),
 
     // Machine Upgrades
-    Voltage("gt.item.filter.voltage", "gt.item.intake_plant_filter.voltage.sh.name", plant -> {}, false), // Multi-Amp
+    Voltage("gt.item.filter.voltage", "gt.item.intake_plant_filter.voltage.sh.name", plant -> {plant.multiAmpFilter = true;}, false), // Multi-Amp
 
     ;
 

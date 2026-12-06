@@ -40,7 +40,7 @@ public class AirIntakeRecipes implements Runnable {
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
-            .circuit(1)
+            .circuit(0)
             .fluidOutputs(Materials.LiquidAir.getFluid(1000))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Freezing)
@@ -49,7 +49,7 @@ public class AirIntakeRecipes implements Runnable {
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
-            .circuit(1)
+            .circuit(0)
             .fluidOutputs(Materials.NetherSemiFluid.getFluid(1000))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Nether)
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Freezing)
