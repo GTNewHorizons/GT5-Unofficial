@@ -223,17 +223,6 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
         return 0;
     }
 
-    @Override
-    public void onPostTick(final IGregTechTileEntity aBaseMetaTileEntity, final long aTick) {
-        if (aBaseMetaTileEntity.isServerSide()) {
-            if (this.mUpdate == 1 || this.mStartUpCheck == 1) {
-                // looks completely useless to me, structure check will clear the hatch anyway...
-                clearHatches();
-            }
-        }
-        super.onPostTick(aBaseMetaTileEntity, aTick);
-    }
-
     /**
      * Called every tick the Machine runs
      */
