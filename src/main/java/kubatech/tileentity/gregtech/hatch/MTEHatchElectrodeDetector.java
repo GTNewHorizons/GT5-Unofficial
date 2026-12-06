@@ -83,7 +83,7 @@ public class MTEHatchElectrodeDetector extends MTEHatchRedstoneBase {
     private void recalculateRedstoneState() {
         IGregTechTileEntity baseTile = getBaseMetaTileEntity();
         if (!hasDurabilitySample || baseTile == null || !baseTile.isServerSide()) return;
-        setRedstoneSignal((getComparatorValue(lastDurability, lastMaxDurability) >= threshold) ^ inverted);
+        setRedstoneSignal(getComparatorValue(lastDurability, lastMaxDurability) >= threshold);
     }
 
     public int getComparatorValue(int durability, int maxDurability) {

@@ -37,6 +37,14 @@ public class ArmorActionManager {
 
         register(
             new ArmorAction(
+                "magnet",
+                "Magnet",
+                true,
+                SyncedKeybind.createConfigurable("key.gt.toggle_magnet", "Gregtech Armor", Keyboard.KEY_NONE),
+                BehaviorName.Magnet));
+
+        register(
+            new ArmorAction(
                 "jetpack_hover",
                 "Jetpack Hover",
                 true,
@@ -138,7 +146,7 @@ public class ArmorActionManager {
 
         register(
             "open_radial_menu",
-            SyncedKeybind.createConfigurable("key.gt.open_radial_menu", "Gregtech Armor", Keyboard.KEY_O));
+            SyncedKeybind.createConfigurable("key.gt.open_radial_menu", "Gregtech Armor", Keyboard.KEY_NONE));
 
         register(
             "VANILLA_JUMP",
