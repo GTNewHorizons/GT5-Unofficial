@@ -351,10 +351,8 @@ public class RecipeLoaderAlgaePond {
                 int targetTier = recipe.mSpecialValue;
                 if (targetTier < 2) continue;
 
-                ItemStack extract = GTModHandler.getModItem(Mods.NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 1, 0);
                 ItemStack algae = GTModHandler.getModItem(Mods.GalaxySpace.ID, "tcetiedandelions", 1, 0);
-                if (extract == null || algae == null || FluidRegistry.getFluidStack("unknownnutrientagar", 1) == null)
-                    continue;
+                if (algae == null || FluidRegistry.getFluidStack("unknownnutrientagar", 1) == null) continue;
 
                 int machineTier = targetTier - 2;
                 int culture = 100 * (machineTier > 1 ? (int) Math.min(64, GTUtility.powInt(2, machineTier - 1)) : 1);
@@ -367,7 +365,6 @@ public class RecipeLoaderAlgaePond {
                 if (expected <= 0) continue;
 
                 GTValues.RA.stdBuilder()
-                    .itemInputs(extract)
                     .fluidInputs(FluidRegistry.getFluidStack("unknownnutrientagar", culture))
                     .itemOutputs(GTUtility.copyAmountUnsafe((int) Math.round(expected), algae))
                     .duration(recipe.mDuration)
