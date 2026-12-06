@@ -22,6 +22,8 @@ public enum IntakeFilterType {
     Breadth("gt.item.filter.breadth", "gt.item.intake_plant_filter.breadth.sh.name", plant -> { plant.parallels *= 4; },
         true), // Speed
     Causal("gt.item.filter.causal", "gt.item.intake_plant_filter.causal.sh.name", plant -> {
+        if (plant.hasCausal) return;
+        plant.hasCausal = true;
         plant.parallels *= 256;
         plant.speed *= 16;
         plant.euEfficiency *= 0.8;

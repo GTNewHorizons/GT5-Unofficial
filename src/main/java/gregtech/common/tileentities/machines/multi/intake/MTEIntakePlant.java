@@ -1,17 +1,18 @@
 package gregtech.common.tileentities.machines.multi.intake;
 
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
+import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.HatchElement.MultiAmpEnergy;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_BREWERY;
-import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_BREWERY_ACTIVE;
-import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_BREWERY_ACTIVE_GLOW;
-import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_BREWERY_GLOW;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_AUTOCLAVE;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_AUTOCLAVE_ACTIVE;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_AUTOCLAVE_ACTIVE_GLOW;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_AUTOCLAVE_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -36,7 +37,6 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import galacticgreg.api.enums.DimensionDef;
-import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
@@ -57,9 +57,7 @@ import gregtech.api.recipe.metadata.DimensionRecipeKey;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.gui.modularui.multiblock.MTEIntakePlantGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.items.MetaGeneratedItem03;
@@ -111,55 +109,68 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
             side,
             aFacing,
             aActive,
-            OVERLAY_FRONT_MULTI_BREWERY,
-            OVERLAY_FRONT_MULTI_BREWERY_GLOW,
-            OVERLAY_FRONT_MULTI_BREWERY_ACTIVE,
-            OVERLAY_FRONT_MULTI_BREWERY_ACTIVE_GLOW);
+            OVERLAY_FRONT_MULTI_AUTOCLAVE,
+            OVERLAY_FRONT_MULTI_AUTOCLAVE_GLOW,
+            OVERLAY_FRONT_MULTI_AUTOCLAVE_ACTIVE,
+            OVERLAY_FRONT_MULTI_AUTOCLAVE_ACTIVE_GLOW);
     }
 
     @Override
     public ITexture getCasingTexture() {
-        return Textures.BlockIcons
-            .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings10, 15));
+        return Textures.BlockIcons.getCasingTextureForId(Casings.CleanStainlessSteelMachineCasing.textureId);
     }
 
+    /*
+     * Structure:
+     * Blocks:
+     * A-> addElement('A', Casings.PressureContainmentCasing.asElement())
+     * B-> addElement('B', Casings.PumpMachineCasing.asElement())
+     * C-> addElement('C', Casings.ReactiveGasContainmentCasing.asElement())
+     * D-> addElement('D', ofFrame(Materials.PolyvinylChloride)
+     * E -> ofBlock(gt.blocktintedglass, 0);
+     * Special Tiles:
+     * F -> ofSpecialTileAdder(gregtech.api.metatileentity.BaseMetaTileEntity);
+     * Offsets:
+     * 0, -1, 0
+     * Dimensions (Width, Height, Length)
+     * 3, 4, 5
+     * Transposed Scan:
+     * //spotless:off
+new String[][]{
+    {"AAA","AAA","AAA","CCC","CCC"},
+    {"AEA","E E","ABA","CBC","CFC"},
+    {"AEA","E E","ABA","CCC","CCC"},
+    {"AFA","AAA","D D","   ","D D"},
+
+}
+//spotless:on
+     */
     private static final String STRUCTURE_PIECE_MAIN = "main";
+    private static final int HORIZONTAL_OFFSET = 1;
+    private static final int VERTICAL_OFFSET = 3;
+    private static final int DEPTH_OFFSET = 0;
     private static final IStructureDefinition<MTEIntakePlant> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIntakePlant>builder()
+        // spotless:off
         .addShape(
             STRUCTURE_PIECE_MAIN,
-            // spotless:off
-            new String[][]{{
-                "BBB",
-                "BBB",
-                "B~B",
-                "BBB",
-                "C C"
-            },{
-                "BBB",
-                "A A",
-                "A A",
-                "BBB",
-                "   "
-            },{
-                "BBB",
-                "BAB",
-                "BAB",
-                "BBB",
-                "C C"
-            }})
-        //spotless:on
-        .addElement(
-            'B',
-            buildHatchAdder(MTEIntakePlant.class)
-                .atLeast(InputBus, InputHatch, OutputHatch, Maintenance, Energy.or(MultiAmpEnergy))
-                .casingIndex(((BlockCasings10) GregTechAPI.sBlockCasings10).getTextureIndex(15))
-                .hint(1)
-                .buildAndChain(onElementPass(MTEIntakePlant::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings10, 15))))
-        .addElement('A', chainAllGlasses())
-        .addElement('C', ofFrame(Materials.Steel))
+            transpose(new String[][]{
+                {"AAA","AAA","AAA","CCC","CCC"},
+                {"AEA","E E","ABA","CBC","CFC"},
+                {"AEA","E E","ABA","CCC","CCC"},
+                {"A~A","AAA","D D","   ","D D"}}))
+        .addElement('A', buildHatchAdder(MTEIntakePlant.class)
+            .atLeast(InputBus, InputHatch, OutputHatch, Maintenance, Energy.or(MultiAmpEnergy))
+            .casingIndex(Casings.CleanStainlessSteelMachineCasing.textureId)
+            .hint(1)
+            .buildAndChain(onElementPass(MTEIntakePlant::onCasingAdded, Casings.CleanStainlessSteelMachineCasing.asElement())))
+        .addElement('B',Casings.PumpMachineCasing.asElement())
+        .addElement('C', Casings.StainlessSteelTurbineCasing.asElement())
+        .addElement('D', ofFrame(Materials.PolyvinylChloride))
+        .addElement('E',chainAllGlasses())
+        .addElement('F', Muffler.newAny(Casings.StainlessSteelTurbineCasing.textureId, 2))
         .build();
-
+    //spotless:on
     @Override
     public IStructureDefinition<MTEIntakePlant> getStructureDefinition() {
         return STRUCTURE_DEFINITION;
@@ -167,13 +178,22 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 2, 0);
+        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 2, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(
+            STRUCTURE_PIECE_MAIN,
+            stackSize,
+            HORIZONTAL_OFFSET,
+            VERTICAL_OFFSET,
+            DEPTH_OFFSET,
+            elementBudget,
+            env,
+            false,
+            true);
     }
 
     private int casingAmount;
@@ -182,31 +202,20 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
         casingAmount++;
     }
 
-    int tier = 0;
-
-    public int getTier() {
-        return tier;
-    }
-
-    public void setTier(int tier) {
-        this.tier = tier;
-    }
-
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
-        tier = -1;
         mEnergyHatches.clear();
         mExoticEnergyHatches.clear();
-        if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 2, 0, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET, errors)) return;
 
-        tier = 1;
         if (!mExoticEnergyHatches.isEmpty()) {
             if (!mEnergyHatches.isEmpty()) errors.add(StructureErrorRegistry.ONE_ENERGY_HATCH_ON_MULTI_OR_LASER);
             if (mExoticEnergyHatches.size() != 1) errors.add(StructureErrorRegistry.ONE_ENERGY_HATCH_ON_MULTI_OR_LASER);
         } else {
             checkHasEnergyHatch(errors);
         }
+        checkCasingMin(errors, casingAmount, 10);
         checkHasOutputHatch(errors);
         checkHasMaintenanceHatch(errors);
     }
@@ -214,6 +223,7 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
     int dimIndex = 0;
     boolean cryoFilter = false;
     boolean multiAmpFilter = false;
+    boolean hasCausal = false;
     private static final int BASE_PARALLELS = 4;
     private static final float BASE_SPEED = 1f;
     private static final float BASE_EU_EFF = 1f;
@@ -317,14 +327,12 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
     @Override
     public void saveNBTData(NBTTagCompound nbt) {
         super.saveNBTData(nbt);
-        nbt.setInteger("tier", this.tier);
         if (filterHolder != null) nbt.setTag("filters", filterHolder.serializeNBT());
     }
 
     @Override
     public void loadNBTData(NBTTagCompound nbt) {
         super.loadNBTData(nbt);
-        this.tier = nbt.getInteger("tier");
         if (filterHolder != null) filterHolder.deserializeNBT(nbt.getCompoundTag("filters"));
         if (getBaseMetaTileEntity().isServerSide()) updateDimension(); // this may not be needed ?
     }
@@ -343,10 +351,11 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
     private void updateFilters() {
         this.cryoFilter = false;
         this.multiAmpFilter = false;
+        this.hasCausal = false;
         this.parallels = BASE_PARALLELS;
         this.speed = BASE_SPEED;
         this.euEfficiency = BASE_EU_EFF;
-        for (int i = 0; i < tier * 2; i++) { // 2 slots per tier
+        for (int i = 0; i < FILTER_MAX; i++) { // 2 slots per tier
             ItemStack stack = filterHolder.getStackInSlot(i);
             if (stack == null) continue;
             int meta = stack.getItemDamage() - 32000;
