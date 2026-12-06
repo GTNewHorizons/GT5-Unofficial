@@ -169,6 +169,15 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
     /** Depth offset of the extended structure piece */
     private static final int STRUCTURE_PIECE_EXTENDED_DEPTH_OFFSET = 20;
 
+    private static final int BASE_MODULE_CAPACITY = 12;
+    private static final int EXPANDED_MODULE_CAPACITY = 24;
+
+    private static final int MAX_MODULES_MK1 = 6;
+    private static final int MAX_MODULES_MK2 = 12;
+    private static final int MAX_MODULES_MK3 = 15;
+    private static final int MAX_MODULES_MK4 = 18;
+    private static final int MAX_MODULES_MK5 = 24;
+
     // spotless:off
     /** Structure definition of this machine */
     private static final IStructureDefinition<TileEntitySpaceElevator> STRUCTURE_DEFINITION =
@@ -866,7 +875,17 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.multimachine.ig.elevator.name"));
         if (TooltipUtil.elevatorLoreText != null) tt.addInfo(ITALIC + TooltipUtil.elevatorLoreText);
         // spotless:off
-        tt.addMarkdown(new ResourceLocation("gregtech", "space/elevator"))
+        tt.addMarkdown(
+                new ResourceLocation("gregtech", "space/elevator"),
+                ImmutableMap.<String, Object>builder()
+                    .put("baseModuleCapacity", BASE_MODULE_CAPACITY)
+                    .put("expandedModuleCapacity", EXPANDED_MODULE_CAPACITY)
+                    .put("maxModulesMk1", MAX_MODULES_MK1)
+                    .put("maxModulesMk2", MAX_MODULES_MK2)
+                    .put("maxModulesMk3", MAX_MODULES_MK3)
+                    .put("maxModulesMk4", MAX_MODULES_MK4)
+                    .put("maxModulesMk5", MAX_MODULES_MK5)
+                    .build())
             .addSupportAny()
             .beginVariableStructureBlock(35, 47, 48, 48, 35, 47, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_of_central_column_4th_layer"))
