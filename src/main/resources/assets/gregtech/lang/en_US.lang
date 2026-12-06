@@ -4760,6 +4760,7 @@ GT5U.armor.part.tooltip.Living=Supreme core for Mechanical Armor
 GT5U.armor.part.tooltip.Singularity=Perfected core for Mechanical Armor
 
 GT5U.armor.part.name.NightVision=Augment: Optical Brightness Adjuster
+GT5U.armor.part.name.Haste=Augment: Kinetic Actuators
 GT5U.armor.part.name.CreativeFlight=Augment: Gravitational Control Module
 GT5U.armor.part.name.Jetpack=Augment: Electric Jetpack
 GT5U.armor.part.name.VectoredJetpack=Augment: Vectored Jetpack
@@ -4788,6 +4789,7 @@ GT5U.armor.part.name.ArchmageStriders=Augment: Archmage Striders
 GT5U.armor.part.name.EldritchStriders=Augment: Eldritch Striders
 
 GT5U.armor.part.tooltip.NightVision=Allows user to see clearly at night and in the dark
+GT5U.armor.part.tooltip.Haste=Speeds up mining while active
 GT5U.armor.part.tooltip.CreativeFlight=Grants the user creative flight
 GT5U.armor.part.tooltip.Jetpack=Allows user to jet upwards and hover in midair
 GT5U.armor.part.tooltip.VectoredJetpack=An upgraded jetpack with improved flight stats
@@ -4816,6 +4818,7 @@ GT5U.armor.part.tooltip.ArchmageStriders=Allows the user to run faster, jump hig
 GT5U.armor.part.tooltip.EldritchStriders=Allows the user to run faster, jump higher, grants step assist and a vis discount
 
 GT5U.armor.behavior.NightVision=Night Vision
+GT5U.armor.behavior.Haste=Haste
 GT5U.armor.behavior.GogglesOfRevealing=Thaumic Sight
 GT5U.armor.behavior.CreativeFlight=Gravity Manipulation
 GT5U.armor.behavior.Jetpack=Jetpack
@@ -8481,6 +8484,7 @@ gt.time.second.plural=seconds
 
 #Armor keybinds
 key.gt.toggle_night_vision=Toggle Night Vision
+key.gt.toggle_haste=Toggle Haste
 key.gt.toggle_jetpack_hover=Toggle Jetpack Hover
 key.gt.toggle_jetpack=Toggle Jetpack Engine
 key.gt.toggle_goggles_of_revealing=Toggle Goggles of Revealing
