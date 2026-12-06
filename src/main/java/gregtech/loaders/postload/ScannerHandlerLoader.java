@@ -92,6 +92,8 @@ public class ScannerHandlerLoader {
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanPenicillin);
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanRottenFlesh);
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanRegenerationPotion);
+        RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanXenoxeneSynthase);
+        RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanTcetiEPSIII);
 
         ItemStack penicillinOrb = ItemList.Tool_DataOrb.get(1L);
         BehaviourDataOrb.setDataTitle(penicillinOrb, "DNA Sample");
@@ -131,6 +133,59 @@ public class ScannerHandlerLoader {
             .ignoreCollision()
             .fake()
             .addTo(RecipeMaps.scannerFakeRecipes);
+
+        ItemStack xenoxeneOrb = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(xenoxeneOrb, "DNA Sample");
+        BehaviourDataOrb.setDataName(xenoxeneOrb, BioDataEnum.XenoxeneSynthase.name);
+        GTValues.RA.stdBuilder()
+            .itemInputs(Materials.OilExtraHeavy.getCells(1))
+            .itemOutputs(xenoxeneOrb)
+            .special(ItemList.Tool_DataOrb.get(1L))
+            .duration(GENE_SCAN_DURATION)
+            .eut(GENE_SCAN_EUT)
+            .ignoreCollision()
+            .fake()
+            .addTo(RecipeMaps.scannerFakeRecipes);
+
+        ItemStack tcetiOrb = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(tcetiOrb, "DNA Sample");
+        BehaviourDataOrb.setDataName(tcetiOrb, BioDataEnum.TcetiEPSIII.name);
+        ItemStack algaeExtract = GTModHandler.getModItem(Mods.NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 1L, 0);
+        if (algaeExtract != null) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(algaeExtract)
+                .itemOutputs(tcetiOrb)
+                .special(ItemList.Tool_DataOrb.get(1L))
+                .duration(GENE_SCAN_DURATION)
+                .eut(GENE_SCAN_EUT)
+                .ignoreCollision()
+                .fake()
+                .addTo(RecipeMaps.scannerFakeRecipes);
+        }
+    }
+
+    public static final int GENE_SCAN_EUT = (int) TierEU.RECIPE_IV;
+    public static final int GENE_SCAN_DURATION = 25 * SECONDS;
+
+    public static @Nullable GTScannerResult scanXenoxeneSynthase(@Nonnull MetaTileEntity aScanner,
+        @Nonnull ItemStack aInput, @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
+        if (!ItemList.Tool_DataOrb.isStackEqual(aSpecialSlot, false, true)) return null;
+        if (!GTUtility.areStacksEqual(aInput, Materials.OilExtraHeavy.getCells(1))) return null;
+        ItemStack output = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(output, "DNA Sample");
+        BehaviourDataOrb.setDataName(output, BioDataEnum.XenoxeneSynthase.name);
+        return new GTScannerResult(GENE_SCAN_EUT, GENE_SCAN_DURATION, 1, 1, 0, output);
+    }
+
+    public static @Nullable GTScannerResult scanTcetiEPSIII(@Nonnull MetaTileEntity aScanner, @Nonnull ItemStack aInput,
+        @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
+        if (!ItemList.Tool_DataOrb.isStackEqual(aSpecialSlot, false, true)) return null;
+        ItemStack extract = GTModHandler.getModItem(Mods.NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 1L, 0);
+        if (extract == null || !GTUtility.areStacksEqual(aInput, extract)) return null;
+        ItemStack output = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(output, "DNA Sample");
+        BehaviourDataOrb.setDataName(output, BioDataEnum.TcetiEPSIII.name);
+        return new GTScannerResult(GENE_SCAN_EUT, GENE_SCAN_DURATION, 1, 1, 0, output);
     }
 
     public static final int PENICILLIN_SCAN_EUT = (int) TierEU.RECIPE_LV;

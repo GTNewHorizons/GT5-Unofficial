@@ -167,6 +167,7 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     public static Materials PrimordialSoup;
     public static Materials SterilizationFluid;
     public static Materials PsycofluxSubstrate;
+    public static Materials XenoxeneMedium;
     // endregion
 
     // region Random

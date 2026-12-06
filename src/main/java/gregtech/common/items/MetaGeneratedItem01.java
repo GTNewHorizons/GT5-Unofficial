@@ -454,6 +454,7 @@ import static gregtech.common.items.IDMetaItem01.Tool_MatchBox_Used;
 import static gregtech.common.items.IDMetaItem01.Tool_Matches;
 import static gregtech.common.items.IDMetaItem01.Tool_Scanner;
 import static gregtech.common.items.IDMetaItem01.Upgrade_Lock;
+import static gregtech.common.items.IDMetaItem01.Xenoxene_Stemcell;
 import static gregtech.common.items.IDMetaItem01.ZPM2;
 import static gregtech.common.items.IDMetaItem01.ZPM3;
 import static gregtech.common.items.IDMetaItem01.ZPM4;
@@ -3692,6 +3693,13 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.carbon_nanotube.name",
                 "gt.item.carbon_nanotube.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 4)));
+        ItemList.Xenoxene_Stemcell.set(
+            addItemWithLocalizationKeys(
+                Xenoxene_Stemcell.ID,
+                "gt.item.xenoxene_stemcell.name",
+                "gt.item.xenoxene_stemcell.tooltip",
+                new TCAspects.TC_AspectStack(TCAspects.CORPUS, 4),
+                new TCAspects.TC_AspectStack(TCAspects.METALLUM, 4)));
 
         // Empty battery hulls
         ItemList.BatteryHull_EV.set(

@@ -72,6 +72,7 @@ public enum IDMetaItem01 {
     Fibroblast_Differentiation_Agent(68),
     Glial_Differentiation_Agent(69),
     Carbon_Nanotube(70),
+    Xenoxene_Stemcell(71),
     NandChipArray(81),
     Component_Minecraft_Wheels_Iron(100),
     Component_Minecraft_Wheels_Steel(101),

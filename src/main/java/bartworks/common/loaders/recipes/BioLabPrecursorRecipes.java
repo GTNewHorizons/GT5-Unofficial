@@ -14,6 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
+import bartworks.API.enums.BioCultureEnum;
 import bartworks.API.enums.BioDataEnum;
 import bartworks.common.loaders.BioCultureLoader;
 import bartworks.common.loaders.FluidLoader;
@@ -103,7 +104,15 @@ public class BioLabPrecursorRecipes implements Runnable {
             new DNAPurification(
                 ItemList.Fibroblast_Cell_Cluster.get(1),
                 FluidLoader.FibroblastLysate,
-                BioDataEnum.MammalianGenome.DNASampleFlask.get(1)));
+                BioDataEnum.MammalianGenome.DNASampleFlask.get(1)),
+            new DNAPurification(
+                BioCultureEnum.BarnadafisArboriatoris.bioCulture.getFluid(),
+                FluidLoader.BarnadafisLysate,
+                BioDataEnum.BarnadafisArboriatoris.DNASampleFlask.get(1)),
+            new DNAPurification(
+                BioCultureEnum.TcetieisFucusSerratus.bioCulture.getFluid(),
+                FluidLoader.TcetieLysate,
+                BioDataEnum.TcetieisFucusSerratus.DNASampleFlask.get(1)));
         for (DNAPurification purification : purifications) {
             GTRecipeBuilder lysis = GTValues.RA.stdBuilder()
                 .itemInputs(

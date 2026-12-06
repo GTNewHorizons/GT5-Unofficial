@@ -19,6 +19,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import goodgenerator.api.recipe.GoodGeneratorRecipeMaps;
+import goodgenerator.items.GGMaterial;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
@@ -44,6 +45,33 @@ public class BioSynthesizerRecipes implements Runnable {
 
     @Override
     public void run() {
+        // Xenoxene Medium
+        GTValues.RA.stdBuilder()
+            .itemInputs(Materials.Osmium.getDust(1))
+            .fluidInputs(Materials.Oil.getFluid(1_000))
+            .fluidOutputs(Materials.XenoxeneMedium.getFluid(1_000))
+            .duration(20 * SECONDS)
+            .eut(RECIPE_HV)
+            .addTo(mixerRecipes);
+
+        // Osmium Tetroxide
+        GTValues.RA.stdBuilder()
+            .itemInputs(Materials.Osmium.getDust(1))
+            .fluidInputs(Materials.Oxygen.getGas(2_000))
+            .itemOutputs(Materials.OsmiumTetroxide.getDust(5))
+            .duration(20 * SECONDS)
+            .eut(RECIPE_IV)
+            .addTo(chemicalReactorRecipes);
+
+        // Xenoxene from Xenoxene Stemcells
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.Xenoxene_Stemcell.get(64), Materials.OsmiumTetroxide.getDust(1))
+            .fluidInputs(GGMaterial.naquadahEmulsion.getFluidOrGas(500))
+            .fluidOutputs(Materials.Xenoxene.getFluid(1_000))
+            .duration(20 * SECONDS)
+            .eut(RECIPE_UEV)
+            .addTo(chemicalReactorRecipes);
+
         // MIXER
 
         // Neural Differentiation Agent

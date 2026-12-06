@@ -2265,6 +2265,7 @@ public class MaterialsInit {
         Materials.PrimordialSoup = loadPrimordialSoup();
         Materials.SterilizationFluid = loadSterilizationFluid();
         Materials.PsycofluxSubstrate = loadPsycofluxSubstrate();
+        Materials.XenoxeneMedium = loadXenoxeneMedium();
     }
 
     private static Materials loadPrimordialSoup() {
@@ -2303,6 +2304,18 @@ public class MaterialsInit {
             .addCell()
             .addFluid()
             .addAspect(TCAspects.COGNITIO, 1)
+            .constructMaterial();
+    }
+
+    private static Materials loadXenoxeneMedium() {
+        return new MaterialBuilder().setName("XenoxeneMedium")
+            .setDefaultLocalName("Xenoxene Medium")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setMeltingPoint(273)
+            .setARGB(0x00858280)
+            .setColor(Dyes.dyeGray)
+            .addCell()
+            .addFluid()
             .constructMaterial();
     }
 
@@ -2615,6 +2628,8 @@ public class MaterialsInit {
     private static Materials loadOsmiumTetroxide() {
         return new MaterialBuilder().setName("OsmiumTetroxide")
             .setDefaultLocalName("Osmium Tetroxide")
+            .setIconSet(TextureSet.SET_DULL)
+            .setARGB(0x00e6e6e6)
             .addDustItems()
             .constructMaterial();
     }

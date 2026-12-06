@@ -104,6 +104,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     private DifferentiatedCellType differentiatedCellType;
     private int growthTicks;
     private int runningSeconds;
+    /** Xenoxene cultures grow on every other growth tick, exactly halving the growth speed. */
+    private boolean xenoxeneGrowthPhase;
 
     private enum DifferentiatedCellType {
 
@@ -236,6 +238,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         if (stored == null) return 0;
         if (stored.getFluid() == Materials.GrowthMediumSterilized.mFluid) return 1;
         if (stored.getFluid() == Materials.PsycofluxSubstrate.mFluid) return 2;
+        if (stored.getFluid() == Materials.XenoxeneMedium.mFluid) return 3;
         return 0;
     }
 
@@ -263,7 +266,17 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         int room = capacity - storedStemCells - storedDifferentiatedCells;
         if (room <= 0) return;
 
-        double growthRate = getStoredNutrientType() == 1 ? GROWTH_RATE_STERILE : GROWTH_RATE_PSYCOFLUX;
+        double growthRate;
+        int nutrientType = getStoredNutrientType();
+        if (nutrientType == 3) {
+            xenoxeneGrowthPhase = !xenoxeneGrowthPhase;
+            if (!xenoxeneGrowthPhase) return;
+            growthRate = GROWTH_RATE_PSYCOFLUX;
+        } else if (nutrientType == 1) {
+            growthRate = GROWTH_RATE_STERILE;
+        } else {
+            growthRate = GROWTH_RATE_PSYCOFLUX;
+        }
         int next = (int) Math.round(capacity * Math.pow((double) storedStemCells / capacity, 1 - growthRate));
         if (next <= storedStemCells) next = storedStemCells + 1;
         storedStemCells += Math.min(next - storedStemCells, room);
@@ -271,6 +284,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     }
 
     private void differentiateStemCells() {
+        if (getStoredNutrientType() == 3) return;
         if (structureTier != 2 || storedStemCells <= 0
             || storedDifferentiatedAgents <= 0
             || differentiatedCellType == null) return;
@@ -341,14 +355,21 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
 
     private static boolean isNutrientFluid(FluidStack stack) {
         return stack != null && (stack.getFluid() == Materials.GrowthMediumSterilized.mFluid
-            || stack.getFluid() == Materials.PsycofluxSubstrate.mFluid);
+            || stack.getFluid() == Materials.PsycofluxSubstrate.mFluid
+            || stack.getFluid() == Materials.XenoxeneMedium.mFluid);
+    }
+
+    private boolean isStemCellFor(Fluid nutrient, ItemStack stack) {
+        if (ItemList.Circuit_Chip_Stemcell.isStackEqual(stack, false, true)) return true;
+        return nutrient == Materials.XenoxeneMedium.mFluid
+            && ItemList.Xenoxene_Stemcell.isStackEqual(stack, false, true);
     }
 
     private void tryAbsorbInputs() {
         if (storedStemCells > 0 || nutrientTank.getFluidAmount() > 0) return;
 
         Fluid targetFluid = findInputNutrientFluid();
-        if (targetFluid == null || countInputStemCells() <= 0) return;
+        if (targetFluid == null || countInputStemCells(targetFluid) <= 0) return;
 
         int fluidRoom = getNutrientCapacity() - nutrientTank.getFluidAmount();
         if (fluidRoom > 0) {
@@ -360,7 +381,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
             for (int i = bus.getSizeInventory() - 1; i >= 0 && cellRoom > 0; i--) {
                 ItemStack stack = bus.getStackInSlot(i);
-                if (!ItemList.Circuit_Chip_Stemcell.isStackEqual(stack, false, true)) continue;
+                if (!isStemCellFor(targetFluid, stack)) continue;
                 int taken = Math.min(cellRoom, stack.stackSize);
                 bus.decrStackSize(i, taken);
                 storedStemCells += taken;
@@ -369,7 +390,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             if (cellRoom <= 0) break;
         }
 
-        if (structureTier == 2) {
+        if (structureTier == 2 && getStoredNutrientType() != 3) {
             if (differentiatedCellType == null) differentiatedCellType = findInputAgentType();
             if (differentiatedCellType != null) {
                 int agentCap = Math.max(
@@ -398,6 +419,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     }
 
     private Fluid findInputNutrientFluid() {
+        if (hasStoredFluid(Materials.XenoxeneMedium.mFluid, 1)) return Materials.XenoxeneMedium.mFluid;
         if (hasStoredFluid(Materials.PsycofluxSubstrate.mFluid, 1)) return Materials.PsycofluxSubstrate.mFluid;
         if (hasStoredFluid(Materials.GrowthMediumSterilized.mFluid, 1)) return Materials.GrowthMediumSterilized.mFluid;
         return null;
@@ -407,12 +429,12 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         return depleteInputQuantity(new FluidStack(fluid, amount), true) >= amount;
     }
 
-    private int countInputStemCells() {
+    private int countInputStemCells(Fluid nutrient) {
         int count = 0;
         for (MTEHatchInputBus bus : GTUtility.filterValidMTEs(mInputBusses)) {
             for (int i = 0; i < bus.getSizeInventory(); i++) {
                 ItemStack stack = bus.getStackInSlot(i);
-                if (ItemList.Circuit_Chip_Stemcell.isStackEqual(stack, false, true)) count += stack.stackSize;
+                if (isStemCellFor(nutrient, stack)) count += stack.stackSize;
             }
         }
         return count;
@@ -440,8 +462,10 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         if (depleteInputQuantity(request, true) < PROTEASE_FLUSH_AMOUNT) return false;
         depleteInputQuantity(request, false);
 
+        ItemList stemCellItem = getStoredNutrientType() == 3 ? ItemList.Xenoxene_Stemcell
+            : ItemList.Circuit_Chip_Stemcell;
         if (storedStemCells > 0) {
-            ItemStack cells = GTUtility.copyAmountUnsafe(storedStemCells, ItemList.Circuit_Chip_Stemcell.get(1));
+            ItemStack cells = GTUtility.copyAmountUnsafe(storedStemCells, stemCellItem.get(1));
             if (cells != null) {
                 addOutputPartial(cells);
                 storedStemCells = Math.max(0, cells.stackSize);
@@ -557,8 +581,10 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                     + " when both are present")
             .addInfo(
                 "Accepts " + coloredText("Sterilized Growth Medium", MISC_COLOR)
-                    + " or "
-                    + coloredText("Psycoflux Regenerative Substrate", MISC_COLOR))
+                    + ", "
+                    + coloredText("Psycoflux Regenerative Substrate", MISC_COLOR)
+                    + ", or "
+                    + coloredText("Xenoxene Medium", MISC_COLOR))
             .addInfo(
                 "Nutrient capacity: " + coloredText(formatNumber(NUTRIENT_CAPACITY) + " L", AMOUNT_COLOR)
                     + ", doubled per energy hatch tier above "
@@ -582,6 +608,10 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                     + " with Growth Medium, "
                     + coloredText("1.5%/s", SPEED_COLOR)
                     + " with Psycoflux Regenerative Substrate")
+            .addInfo(
+                coloredText("Xenoxene Medium", MISC_COLOR) + " grows "
+                    + coloredText("Xenoxene Stemcells", NAME_COLOR)
+                    + " at half the Psycoflux growth speed (one growth tick every 2 seconds)")
             .addSeparator()
             .addInfo(
                 "Tier 2 annex and AO Receiver Hatch are required for " + coloredText("differentiation", MECHANIC_COLOR))
@@ -687,6 +717,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setLong("crystalAdaptTicks", crystalAdaptTicks);
+        aNBT.setBoolean("xenoxeneGrowthPhase", xenoxeneGrowthPhase);
         aNBT.setInteger("structureTier", structureTier);
         aNBT.setInteger("storedStemCells", storedStemCells);
         aNBT.setInteger("storedDifferentiatedCells", storedDifferentiatedCells);
@@ -705,6 +736,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         crystalAdaptTicks = aNBT.getLong("crystalAdaptTicks");
+        xenoxeneGrowthPhase = aNBT.getBoolean("xenoxeneGrowthPhase");
         structureTier = aNBT.getInteger("structureTier");
         storedStemCells = aNBT.getInteger("storedStemCells");
         storedDifferentiatedCells = aNBT.getInteger("storedDifferentiatedCells");

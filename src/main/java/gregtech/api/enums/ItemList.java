@@ -1582,6 +1582,7 @@ public enum ItemList implements IItemContainer {
     Fibroblast_Cell_Cluster,
     Muscle_Cell_Cluster,
     Immortal_Cell,
+    Xenoxene_Stemcell,
     Infinite_Evolution_Matrix,
     Neural_Differentiation_Agent,
     Muscle_Differentiation_Agent,
@@ -3211,6 +3212,9 @@ public enum ItemList implements IItemContainer {
     DNAEscherichiaCadaver,
     DNAMammalianGenome,
     DNAOct4Sox2Klf4cMyc,
+    DNAXenoxeneSynthase,
+    DNATcetiEPSIII,
+    DNAXenoxeneTransformation,
 
     PlasmidBetaLactamase,
     PlasmidSaccharomycesCerevisiae,
@@ -3233,6 +3237,9 @@ public enum ItemList implements IItemContainer {
     PlasmidEscherichiaCadaver,
     PlasmidMammalianGenome,
     PlasmidOct4Sox2Klf4cMyc,
+    PlasmidXenoxeneSynthase,
+    PlasmidTcetiEPSIII,
+    PlasmidXenoxeneTransformation,
 
     EmptyPetriDish,
     EmptyPlasmid,

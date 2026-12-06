@@ -75,9 +75,12 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                                 nutrientAmount.getIntValue(),
                                 nutrientCapacity.getIntValue()))))
             .child(
-                new ItemDrawable(ItemList.Circuit_Chip_Stemcell.get(1)).asWidget()
-                    .size(16, 16)
-                    .pos(117, 14))
+                new DynamicDrawable(
+                    () -> new ItemDrawable(
+                        nutrientType.getIntValue() == 3 ? ItemList.Xenoxene_Stemcell.get(1)
+                            : ItemList.Circuit_Chip_Stemcell.get(1))).asWidget()
+                                .size(16, 16)
+                                .pos(117, 14))
             .child(
                 new ProgressWidget()
                     .value(
@@ -122,6 +125,8 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
         if (type == 1) return Materials.GrowthMediumSterilized.getFluid(1)
             .getLocalizedName();
         if (type == 2) return Materials.PsycofluxSubstrate.getFluid(1)
+            .getLocalizedName();
+        if (type == 3) return Materials.XenoxeneMedium.getFluid(1)
             .getLocalizedName();
         return StatCollector.translateToLocal("GT5U.artificialorganisms.progress.bio_nutrient_none");
     }

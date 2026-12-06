@@ -84,8 +84,8 @@ import gtPlusPlus.core.fluids.GTPPFluids;
 
 public class AdditionalRecipes {
 
-    private record GeneChain(BioDataEnum gene, ItemStack template, ItemStack vector, ItemStack transformInput,
-        ItemStack transformOutput, ItemStack selection) {}
+    private record GeneChain(BioDataEnum gene, ItemStack template, ItemStack vector, ItemStack plasmidOutput,
+        int transformChance, ItemStack transformInput, ItemStack transformOutput, ItemStack selection) {}
 
     private static void runBWRecipes() {
 
@@ -95,6 +95,8 @@ public class AdditionalRecipes {
                 BioDataEnum.PenicillinSynthase,
                 BioDataEnum.PenicilliumChrysogenum.DNASampleFlask.get(1),
                 BioDataEnum.BetaLactamase.plasmidCell.get(1),
+                BioDataEnum.PenicillinSynthase.plasmidCell.get(1),
+                75_00,
                 BioCultureEnum.getPetriDish(BioCultureEnum.SaccharomycesCerevisiae.bioCulture),
                 BioCultureEnum.getPetriDish(BioCultureEnum.SaccharomycesCerevisiaeVarPenicillium.bioCulture),
                 MetaGeneratedItem98.FluidCell.PENICILLIN.get()),
@@ -102,6 +104,8 @@ public class AdditionalRecipes {
                 BioDataEnum.BetaLactamase,
                 BioDataEnum.EscherichiaCadaver.DNASampleFlask.get(1),
                 BioDataEnum.EscherichiaKoli.DNASampleFlask.get(1),
+                BioDataEnum.BetaLactamase.plasmidCell.get(1),
+                0,
                 null,
                 null,
                 null),
@@ -109,8 +113,28 @@ public class AdditionalRecipes {
                 BioDataEnum.Oct4Sox2Klf4cMyc,
                 BioDataEnum.MammalianGenome.DNASampleFlask.get(1),
                 BioDataEnum.BetaLactamase.plasmidCell.get(1),
+                BioDataEnum.Oct4Sox2Klf4cMyc.plasmidCell.get(1),
+                75_00,
                 ItemList.Fibroblast_Cell_Cluster.get(1),
                 ItemList.Circuit_Chip_Stemcell.get(1),
+                MetaGeneratedItem98.FluidCell.PENICILLIN.get()),
+            new GeneChain(
+                BioDataEnum.XenoxeneSynthase,
+                BioDataEnum.BarnadafisArboriatoris.DNASampleFlask.get(1),
+                BioDataEnum.BetaLactamase.plasmidCell.get(1),
+                BioDataEnum.XenoxeneSynthase.plasmidCell.get(1),
+                0,
+                null,
+                null,
+                null),
+            new GeneChain(
+                BioDataEnum.TcetiEPSIII,
+                BioDataEnum.TcetieisFucusSerratus.DNASampleFlask.get(1),
+                BioDataEnum.XenoxeneSynthase.plasmidCell.get(1),
+                BioDataEnum.XenoxeneTransformation.plasmidCell.get(1),
+                5_00,
+                ItemList.Circuit_Chip_Stemcell.get(1),
+                ItemList.Xenoxene_Stemcell.get(1),
                 MetaGeneratedItem98.FluidCell.PENICILLIN.get()));
         chains.forEach(AdditionalRecipes::addGeneChain);
 
@@ -128,18 +152,9 @@ public class AdditionalRecipes {
 
                 GTValues.RA.stdBuilder()
                     .itemInputs(ItemList.EmptyPetriDish.get(1))
-                    .fluidInputs(Materials.Water.getFluid(1_000), new FluidStack(bioCulture.getFluid(), 1_000))
                     .itemOutputs(BioCultureEnum.getPetriDish(bioCulture))
                     .outputChances(bioCulture.getChance())
-                    .duration(25 * SECONDS)
-                    .eut(TierEU.RECIPE_HV)
-                    .addTo(bioLabRecipes);
-
-                GTValues.RA.stdBuilder()
-                    .itemInputs(ItemList.EmptyPetriDish.get(1))
-                    .fluidInputs(GTModHandler.getDistilledWater(1_000), new FluidStack(bioCulture.getFluid(), 1_000))
-                    .itemOutputs(BioCultureEnum.getPetriDish(bioCulture))
-                    .outputChances(bioCulture.getChance())
+                    .fluidInputs(new FluidStack(bioCulture.getFluid(), 1_000))
                     .duration(25 * SECONDS)
                     .eut(TierEU.RECIPE_HV)
                     .addTo(bioLabRecipes);
@@ -190,6 +205,7 @@ public class AdditionalRecipes {
 
     private static void addGeneChain(GeneChain chain) {
         BioDataEnum gene = chain.gene;
+        int plasmidChance = gene.plasmidChance;
         ItemStack databall = ItemList.Tool_DataOrb.get(0L);
         BehaviourDataOrb.setDataTitle(databall, "DNA Sample");
         BehaviourDataOrb.setDataName(databall, gene.name);
@@ -237,8 +253,8 @@ public class AdditionalRecipes {
                 chain.vector,
                 Materials.Magnesiumchloride.getDust(1))
             .fluidInputs(GTModHandler.getDistilledWater(1_000))
-            .itemOutputs(gene.plasmidCell.get(1), ItemList.Cell_Empty.get(2))
-            .outputChances(gene.chance, 100_00)
+            .itemOutputs(chain.plasmidOutput, ItemList.Cell_Empty.get(2))
+            .outputChances(plasmidChance, 100_00)
             .duration(25 * SECONDS)
             .eut(GTValues.VP[gene.tier + 1])
             .special(BioItemList.mBioLabParts[2])
@@ -251,12 +267,12 @@ public class AdditionalRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 chain.transformInput,
-                gene.plasmidCell.get(1),
+                chain.plasmidOutput,
                 chain.selection,
                 Materials.TricalciumPhosphate.getDust(1))
             .fluidInputs(GTModHandler.getDistilledWater(1_000))
             .itemOutputs(chain.transformOutput, ItemList.Cell_Empty.get(1))
-            .outputChances(gene.chance, 100_00)
+            .outputChances(chain.transformChance, 100_00)
             .duration(25 * SECONDS)
             .eut(GTValues.VP[gene.tier + 1])
             .special(BioItemList.mBioLabParts[3])

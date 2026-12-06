@@ -59,6 +59,12 @@ public enum BioDataEnum {
         ItemList.PlasmidMammalianGenome),
     Oct4Sox2Klf4cMyc("Oct4/Sox2/Klf4/c-Myc", 20, EnumRarity.rare, 75_00, VoltageIndex.IV, ItemList.DNAOct4Sox2Klf4cMyc,
         ItemList.PlasmidOct4Sox2Klf4cMyc),
+    XenoxeneSynthase("Xenoxene synthase", 21, EnumRarity.rare, 75_00, 15_00, VoltageIndex.UV,
+        ItemList.DNAXenoxeneSynthase, ItemList.PlasmidXenoxeneSynthase),
+    TcetiEPSIII("T Ceti E PSI/II", 22, EnumRarity.rare, 75_00, 15_00, VoltageIndex.UV, ItemList.DNATcetiEPSIII,
+        ItemList.PlasmidTcetiEPSIII),
+    XenoxeneTransformation("Xenoxene transformation plasmid", 23, EnumRarity.epic, 5_00, 5_00, VoltageIndex.UV,
+        ItemList.DNAXenoxeneTransformation, ItemList.PlasmidXenoxeneTransformation),
 
     ;
 
@@ -68,16 +74,23 @@ public enum BioDataEnum {
     public final int id;
     public final EnumRarity rarity;
     public final int chance;
+    public final int plasmidChance;
     public final int tier;
     public final ItemList DNASampleFlask;
     public final ItemList plasmidCell;
 
     BioDataEnum(String name, int id, EnumRarity rarity, int chance, int tier, ItemList DNASampleFlask,
         ItemList plasmidCell) {
+        this(name, id, rarity, chance, chance, tier, DNASampleFlask, plasmidCell);
+    }
+
+    BioDataEnum(String name, int id, EnumRarity rarity, int chance, int plasmidChance, int tier,
+        ItemList DNASampleFlask, ItemList plasmidCell) {
         this.name = name;
         this.id = id;
         this.rarity = rarity;
         this.chance = chance;
+        this.plasmidChance = plasmidChance;
         this.tier = tier;
         this.DNASampleFlask = DNASampleFlask;
         this.plasmidCell = plasmidCell;
