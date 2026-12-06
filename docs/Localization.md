@@ -9,7 +9,8 @@ rework, read this first.
 ## 1. Java API - Which Method to Use
 
 ### 1.1 `StatCollector.translateToLocal(key)`
-Use for any text that is **generated on the client side**, such as item tooltips, item names, GUI labels, WAILA/NEI output, anything inside a `@SideOnly(Side.CLIENT)` context, or any time when `world.isRemote` is true.
+Use for any text that is **generated on the client side**, such as item tooltips, item names, GUI labels,
+WAILA/NEI output, anything inside a `@SideOnly(Side.CLIENT)` context, or any time when `world.isRemote` is true.
 
 ```java
 import net.minecraft.util.StatCollector;
@@ -17,15 +18,21 @@ import net.minecraft.util.StatCollector;
 String name = StatCollector.translateToLocal("gt.item.item_name.name");
 ```
 
-> **Server-only logging**: It's fine to call `StatCollector.translateToLocal` on the server for text that is only ever written to the server log, since sometimes you need to log user-visible text.  
-> However, do not introduce translation keys for the sole purpose of server-only logging - dedicated servers only ever load `en_US.lang`, so there is no localization benefit to justify it.  
+> **Server-only logging**: It's fine to call `StatCollector.translateToLocal` on the server for text that is
+> only ever written to the server log, since sometimes you need to log user-visible text.
+>
+> However, do not introduce translation keys for the sole purpose of server-only logging - dedicated servers
+> only ever load `en_US.lang`, so there is no localization benefit to justify it.
+>
 > (Do note that server threads on LAN & Singleplayer will use the host client's language instead.)
 
 ### 1.2 `StatCollector.translateToLocalFormatted(key, args...)`
 Same as above but with format substitution. Use when the translated string contains `%s`
 placeholders.
 
-> **Never use these two methods in code that runs server-side for chat output.** On a server, the loaded language may differ from the client's, so the message will be translated to the wrong language. Use `GTUtility.sendChatTrans` or `ChatComponentTranslation` instead.
+> **Never use these two methods in code that runs server-side for chat output.** On a server, the loaded
+> language may differ from the client's, so the message will be translated to the wrong language. Use
+> `GTUtility.sendChatTrans` or `ChatComponentTranslation` instead.
 
 ### 1.3 `GTUtility.sendChatTrans(player, key, args...)` - Chat Messages
 Use for sending a single translated message to a player. Internally wraps `ChatComponentTranslation`,
@@ -40,18 +47,23 @@ GTUtility.sendChatTrans(player, "gt.chat.error.machine_broken", machineName);
 // lang: gt.chat.error.machine_broken=Your machine %s has broken!
 ```
 
-> **Singleplayer vs. Multiplayer:**  
-> `sendChatTrans` is safe in both environments. In singleplayer, the integrated server sends the `ChatComponentTranslation` to the local client.  
-> On a dedicated server, it is sent over the network.  
-> Either way, translation happens on the client in the player's own language.  
-> Never pre-translate the string with `StatCollector` before passing it to chat - this breaks multiplayer because translation would happen with the server's (possibly wrong) lang file.
+> **Singleplayer vs. Multiplayer:**
+>
+> `sendChatTrans` is safe in both environments. In singleplayer, the integrated server sends the
+> `ChatComponentTranslation` to the local client. On a dedicated server, it is sent over the network.
+> Either way, translation happens on the client in the player's own language.
+>
+> Never pre-translate the string with `StatCollector` before passing it to chat - this breaks multiplayer
+> because translation would happen with the server's (possibly wrong) lang file.
 
 > **Placeholders**: Like all lang keys, chat keys should use `%s` (or positional `%1$s`) for every
 > argument, with numbers formatted in Java first. To show a literal percent sign, write `%%`.
 > See [section 3](#3-format-placeholders) for why.
 
-> **Translating arguments (nesting)**: If an argument itself needs to be translated (e.g. a machine or mode name), pass a `ChatComponentTranslation` as the argument instead of a pre-translated string.  
-> `ChatComponentTranslation` accepts other `IChatComponent`s as arguments, so each nested key is also translated on the client. This works with `sendChatTrans` too, since it passes its arguments straight through.
+> **Translating arguments (nesting)**: If an argument itself needs to be translated (e.g. a machine or mode
+> name), pass a `ChatComponentTranslation` as the argument instead of a pre-translated string.
+> `ChatComponentTranslation` accepts other `IChatComponent`s as arguments, so each nested key is also
+> translated on the client. This works with `sendChatTrans` too, since it passes its arguments straight through.
 >
 > ```java
 > GTUtility.sendChatTrans(
@@ -102,7 +114,10 @@ tooltip.addLine(IKey.lang("gt.gui.my_tooltip"))
 > 3. **Last:** `§` codes in the lang file (only for multi-color sequences).
 
 ### 1.6 Scanner & Sensor Info Data - `IGregTechDeviceInformation`
-Machines show info to scanners and sensor cards through `getInfoData()`. It runs on the server, so it must **not** translate anything itself. Instead, each returned line is either a bare lang key or a string built with `IGregTechDeviceInformation.encode(key, args...)`, which is translated later by whoever reads it.
+Machines show info to scanners and sensor cards through `getInfoData()`. It runs on the server, so it
+must **not** translate anything itself. Instead, each returned line is either a bare lang key or a
+string built with `IGregTechDeviceInformation.encode(key, args...)`, which is translated later by
+whoever reads it.
 
 - `encode(key, args...)` - packs a key and its arguments into one string (`key\\arg1\\arg2`).
   With no arguments, it just returns the key.
@@ -273,7 +288,8 @@ gt.item.tooltip.my_item.name=...
 Both approaches can produce multi-line tooltips. Choose based on whether the lines are always shown
 together or can vary independently.
 
-> **`\n` is not a real line break on its own.**  
+> **`\n` is not a real line break on its own.**
+>
 > In a lang file, `\n` is read as the two literal characters `\` and `n`, so it shows up as-is in a tooltip.
 > Use `GTSplit` to translate, format and split the text into separate lines in one step:
 >
@@ -361,8 +377,9 @@ old translation until someone re-translates it.
 - the **number** of placeholders (`%s`, `%1$s`, etc.),
 - the **order of the arguments** the code passes for them.
 
-Translations that haven't been updated yet will still use the old placeholders, and many methods in our mods throw an exception when formatting fails. 
-If the placeholders or arguments need to change, add a new key and remove the old one in the same PR, across all shipped lang files.
+Translations that haven't been updated yet will still use the old placeholders, and many methods in our
+mods throw an exception when formatting fails. If the placeholders or arguments need to change, add a new
+key and remove the old one in the same PR, across all shipped lang files.
 
 ---
 
@@ -686,6 +703,10 @@ gt.config.pollution.enabled=Pollution Enabled
 1. [ ] Determine the correct method from the table above.
 2. [ ] Choose the key using `gt.<category>.<subcategory>.<identifier>` convention.
 3. [ ] Add the key to `en_US.lang` under the correct section header.
-4. [ ] Use `%s` (or positional `%1$s`) placeholders where values are substituted, and format numbers in Java first (see [section 3](#3-format-placeholders)). Never concatenate raw strings.
-5. [ ] Use `EnumChatFormatting` constants for color in Java. Hard-coded `§` codes are acceptable in the lang file itself, and also in Java when building multi-color sequences (e.g. rainbow strings) where constants would be impractical.
-6. [ ] For chat messages, use `sendChatTrans` (or `sendChatComp` for messages built from multiple components); never pre-translate on the server.
+4. [ ] Use `%s` (or positional `%1$s`) placeholders where values are substituted, and format numbers in
+   Java first (see [section 3](#3-format-placeholders)). Never concatenate raw strings.
+5. [ ] Use `EnumChatFormatting` constants for color in Java. Hard-coded `§` codes are acceptable in the
+   lang file itself, and also in Java when building multi-color sequences (e.g. rainbow strings) where
+   constants would be impractical.
+6. [ ] For chat messages, use `sendChatTrans` (or `sendChatComp` for messages built from multiple
+   components); never pre-translate on the server.
