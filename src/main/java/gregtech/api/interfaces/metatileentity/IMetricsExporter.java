@@ -4,12 +4,13 @@ import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
 
-import gregtech.api.metatileentity.BaseMetaTileEntity;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 
 /**
  * Metrics Transmitter covers look for this interface for retrieving custom metrics for a machine. If this interface is
- * not present on the machine housing the cover, it will use {@link BaseMetaTileEntity#getInfoData()} to retrieve info
- * instead.
+ * not present on the machine housing the cover, it will use
+ * {@link IGregTechDeviceInformation#addInfoDataComp(List)} and
+ * {@link IGregTechDeviceInformation#addExtraInfoDataComp(List)} to retrieve info instead.
  */
 public interface IMetricsExporter {
 

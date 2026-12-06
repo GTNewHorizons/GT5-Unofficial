@@ -334,11 +334,12 @@ public class ScannerHelper {
     private static void addMachineInfoComp(List<IChatComponent> list, TileEntity tileEntity) {
         try {
             if (tileEntity instanceof IGregTechDeviceInformation info && info.isGivingInformation()) {
-                final String[] data = info.getInfoData();
-                if (data == null || data.length == 0) return;
+                List<IChatComponent> chats = new ArrayList<>();
+                info.addInfoDataComp(chats);
+                if (chats.isEmpty()) return;
 
                 list.add(addTitleComp("title_machine_info"));
-                for (String s : data) list.add(IGregTechDeviceInformation.toComponent(s));
+                list.addAll(chats);
             }
         } catch (Exception e) {
             list.add(transComp("error_machine_info").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
@@ -349,12 +350,12 @@ public class ScannerHelper {
     private static void addCustomInfoComp(List<IChatComponent> list, TileEntity tileEntity) {
         try {
             if (tileEntity instanceof IGregTechDeviceInformation info && info.isGivingInformation()) {
-                final List<String> resultList = new ArrayList<>();
-                info.getExtraInfoData(resultList);
-                if (resultList.isEmpty()) return;
+                final List<IChatComponent> chats = new ArrayList<>();
+                info.addExtraInfoDataComp(chats);
+                if (chats.isEmpty()) return;
 
                 list.add(addTitleComp("title_custom_info"));
-                for (String s : resultList) list.add(IGregTechDeviceInformation.toComponent(s));
+                list.addAll(chats);
             }
         } catch (Exception e) {
             list.add(transComp("error_custom_info").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
