@@ -124,22 +124,6 @@ public class RecipesMachines {
                 ItemList.Casing_Grate, 'R', ItemList.FluidRegulator_IV, 'I', "circuitElite", 'H',
                 ItemList.Hatch_Input_IV });
 
-        // Extreme Air Intake Hatch
-        GTModHandler.addCraftingRecipe(
-            GregtechItemList.Hatch_Air_Intake_Extreme.get(1),
-            GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "PCP", "PRP", "IHI", 'P', MaterialsAlloy.PIKYONIUM.getPlate(1), 'C',
-                GregtechItemList.Hatch_Air_Intake, 'R', ItemList.FluidRegulator_ZPM, 'I', "circuitUltimate", 'H',
-                ItemList.Hatch_Input_ZPM });
-
-        // Atmospheric Intake Hatch
-        GTModHandler.addCraftingRecipe(
-            GregtechItemList.Hatch_Air_Intake_Atmospheric.get(1),
-            GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "PCP", "PRP", "IHI", 'P', MaterialsAlloy.OCTIRON.getPlate(1), 'C',
-                GregtechItemList.Hatch_Air_Intake_Extreme, 'R', ItemList.FluidRegulator_UHV, 'I', "circuitInfinite",
-                'H', ItemList.Hatch_Input_UHV });
-
         // Large Semifluid Burner
         GTModHandler.addCraftingRecipe(
             GregtechItemList.Controller_LargeSemifluidGenerator.get(1L),
