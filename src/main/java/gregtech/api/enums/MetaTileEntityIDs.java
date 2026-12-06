@@ -1493,13 +1493,13 @@ public enum MetaTileEntityIDs {
     CreativeScanner(12800),
     ResearchCompleter(13001),
     @Deprecated
-    sofc1Legacy(13101),
+    SOFC_MK1_LEGACY(13101),
     @Deprecated
-    sofc2Legacy(13102),
+    SOFC_MK2_LEGACY(13102),
     tfft(13104),
     lsc(13106),
-    sofc1(13107),
-    sofc2(13108),
+    SOFC_MK1(13107),
+    SOFC_MK2(13108),
     tfftHatch(13109),
     WORMHOLE_GENERATOR_CONTROLLER(13115),
     // UNUSED(13366),
