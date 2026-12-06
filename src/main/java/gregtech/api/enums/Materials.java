@@ -566,8 +566,6 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     // endregion
 
     // region Unclassified 03 materials
-    public static Materials BioMediumRaw;
-    public static Materials BioMediumSterilized;
     public static Materials ReinforcedGlass;
     // endregion
 

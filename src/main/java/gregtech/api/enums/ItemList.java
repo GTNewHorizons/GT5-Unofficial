@@ -2075,7 +2075,6 @@ public enum ItemList implements IItemContainer {
     Circuit_Chip_BioCPU,
     Circuit_Chip_Stemcell,
     Circuit_Parts_RawCrystalParts,
-    Circuit_Chip_Biocell,
     Circuit_Chip_Optical,
     Circuit_Parts_Chip_Bioware,
 
@@ -3135,7 +3134,6 @@ public enum ItemList implements IItemContainer {
     Wrap_NeuroProcessingUnits,
     Wrap_BioProcessingUnits,
     Wrap_Stemcells,
-    Wrap_Biocells,
     Wrap_OpticalSMDResistors,
     Wrap_OpticalSMDDiodes,
     Wrap_OpticalSMDTransistors,

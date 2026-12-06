@@ -55,7 +55,6 @@ import static gregtech.common.items.IDMetaItem03.Circuit_Board_Wetware;
 import static gregtech.common.items.IDMetaItem03.Circuit_Board_Wetware_Extreme;
 import static gregtech.common.items.IDMetaItem03.Circuit_Chip_APIC;
 import static gregtech.common.items.IDMetaItem03.Circuit_Chip_BioCPU;
-import static gregtech.common.items.IDMetaItem03.Circuit_Chip_Biocell;
 import static gregtech.common.items.IDMetaItem03.Circuit_Chip_CPU;
 import static gregtech.common.items.IDMetaItem03.Circuit_Chip_CrystalCPU;
 import static gregtech.common.items.IDMetaItem03.Circuit_Chip_CrystalSoC;
@@ -928,12 +927,6 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 implements IItemFi
                 Circuit_Parts_RawCrystalParts.ID,
                 "gt.item.circuit_part.raw_crystal_parts.name",
                 "gt.item.circuit_part.raw_crystal_parts.tooltip",
-                o));
-        ItemList.Circuit_Chip_Biocell.set(
-            addItemWithLocalizationKeys(
-                Circuit_Chip_Biocell.ID,
-                "gt.item.circuit.chip.biocell.name",
-                "gt.item.circuit.chip.biocell.tooltip",
                 o));
         ItemList.Circuit_Chip_BioCPU.set(
             addItemWithLocalizationKeys(

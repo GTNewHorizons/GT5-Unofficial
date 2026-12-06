@@ -8045,31 +8045,7 @@ public class MaterialsInit {
     }
 
     private static void loadUnclassified03() {
-        Materials.BioMediumRaw = loadBioMediumRaw();
-        Materials.BioMediumSterilized = loadBioMediumSterilized();
         Materials.ReinforcedGlass = loadReinforcedGlass();
-    }
-
-    private static Materials loadBioMediumRaw() {
-        return new MaterialBuilder().setName("BioMediumRaw")
-            .setDefaultLocalName("Raw Bio Catalyst Medium")
-            .setIconSet(TextureSet.SET_FLUID)
-            .setColor(Dyes.dyeLime)
-            .setARGB(0x0061932e)
-            .addCell()
-            .addFluid()
-            .constructMaterial();
-    }
-
-    private static Materials loadBioMediumSterilized() {
-        return new MaterialBuilder().setName("BiohMediumSterilized")
-            .setDefaultLocalName("Sterilized Bio Catalyst Medium")
-            .setIconSet(TextureSet.SET_FLUID)
-            .setColor(Dyes.dyeLime)
-            .setARGB(0x00a2fd35)
-            .addCell()
-            .addFluid()
-            .constructMaterial();
     }
 
     private static Materials loadReinforcedGlass() {

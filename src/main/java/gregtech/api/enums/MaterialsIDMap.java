@@ -416,8 +416,6 @@ public class MaterialsIDMap extends Int2ObjectOpenHashMap<Materials> {
         r(599, Materials.Polybenzimidazole);
         r(600, Materials.SoulInfusedMedium);
                r(602, Materials.ReinforcedGlass);
-        r(603, Materials.BioMediumRaw);
-        r(604, Materials.BioMediumSterilized);
         r(605, Materials.Chlorobenzene);
         r(606, Materials.DilutedHydrochloricAcid);
         r(607, Materials.Pyrochlore);

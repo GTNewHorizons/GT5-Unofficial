@@ -155,7 +155,7 @@ public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBa
             fakeFluids.add(Materials.GrowthMediumSterilized.getFluid(Integer.MAX_VALUE));
         }
         if (baseMulti.bioT3Active) {
-            fakeFluids.add(Materials.BioMediumSterilized.getFluid(Integer.MAX_VALUE));
+            fakeFluids.add(Materials.PsycofluxSubstrate.getFluid(Integer.MAX_VALUE));
         }
         FluidStack[] inputFluids = fakeFluids.toArray(new FluidStack[] {});
         this.fluidInputs = inputFluids;

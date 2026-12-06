@@ -143,17 +143,6 @@ public class ChemicalRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
-                ItemList.Circuit_Chip_Stemcell.get(32),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.CosmicNeutronium, 4))
-            .itemOutputs(ItemList.Circuit_Chip_Biocell.get(32))
-            .fluidInputs(Materials.BioMediumSterilized.getFluid(2_000))
-            .fluidOutputs(getFluidStack("mutagen", 2_000))
-            .duration(60 * SECONDS)
-            .eut(TierEU.RECIPE_UV)
-            .addTo(UniversalChemical);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(
                 new ItemStack(Items.sugar, 8),
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Polyethylene, 1))
             .itemOutputs(ItemList.GelledToluene.get(16))

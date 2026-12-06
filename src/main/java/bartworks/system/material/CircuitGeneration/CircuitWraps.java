@@ -71,7 +71,6 @@ public enum CircuitWraps {
     NeuroProcessingUnits(32715, ItemList.Circuit_Chip_NeuroCPU, ItemList.Wrap_NeuroProcessingUnits),
     BioProcessingUnits(32714, ItemList.Circuit_Chip_BioCPU, ItemList.Wrap_BioProcessingUnits),
     Stemcells(32713, ItemList.Circuit_Chip_Stemcell, ItemList.Wrap_Stemcells),
-    Biocells(32712, ItemList.Circuit_Chip_Biocell, ItemList.Wrap_Biocells),
     OpticalSMDResistors(32711, ItemList.Circuit_Parts_ResistorXSMD, ItemList.Wrap_OpticalSMDResistors),
     OpticalSMDDiodes(32710, ItemList.Circuit_Parts_DiodeXSMD, ItemList.Wrap_OpticalSMDDiodes),
     OpticalSMDTransistors(32709, ItemList.Circuit_Parts_TransistorXSMD, ItemList.Wrap_OpticalSMDTransistors),

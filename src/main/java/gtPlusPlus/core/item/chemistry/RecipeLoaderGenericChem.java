@@ -153,7 +153,7 @@ public class RecipeLoaderGenericChem {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GregtechItemList.InfiniteMutationCatalyst.get(0),
-                ItemList.Circuit_Chip_Biocell.get(64),
+                ItemList.Glial_Cell.get(32),
                 ItemList.Gravistar.get(8),
                 Materials.InfinityCatalyst.getDust(2))
             .fluidInputs(
