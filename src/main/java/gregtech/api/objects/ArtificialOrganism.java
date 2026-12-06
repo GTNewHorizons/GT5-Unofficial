@@ -1,7 +1,7 @@
 package gregtech.api.objects;
 
-import static gregtech.api.enums.Mods.GalaxySpace;
 import static gregtech.api.enums.Mods.GregTech;
+import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -437,9 +437,9 @@ public class ArtificialOrganism {
         return null;
     }
 
-    private static ItemStack tauCetiEAlgae() {
-        ItemStack algae = GTModHandler.getModItem(GalaxySpace.ID, "TCetiEBlockDandelions", 1, 0);
-        return algae != null ? algae : ItemList.IC2_Plantball.get(1);
+    private static ItemStack tauCetiESeaweedExtract() {
+        ItemStack extract = GTModHandler.getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 1, 0);
+        return extract != null ? extract : ItemList.IC2_Plantball.get(1);
     }
 
     private static ItemStack kevlarComb() {
@@ -449,7 +449,7 @@ public class ArtificialOrganism {
 
     public enum Trait {
 
-        Photosynthetic(tauCetiEAlgae(), 5, 5, 0, 1, "GT5U.artificialorganisms.traitname.photosynthetic",
+        Photosynthetic(tauCetiESeaweedExtract(), 5, 5, 0, 1, "GT5U.artificialorganisms.traitname.photosynthetic",
             "GT5U.artificialorganisms.traitdesc.photosynthetic", 0.25, 0.25, 0.25, 1.0, getDefaultNutritionFluid()),
         HiveMind(kevlarComb(), 8, 8, 8, 2, "GT5U.artificialorganisms.traitname.hivemind",
             "GT5U.artificialorganisms.traitdesc.hivemind", 1.0, 1.0, 1.0, 1.0, Materials.PsycofluxSubstrate.mFluid),

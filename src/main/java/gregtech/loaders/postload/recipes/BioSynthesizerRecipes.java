@@ -8,14 +8,17 @@ import static gregtech.api.enums.Mods.Witchery;
 import static gregtech.api.enums.TierEU.*;
 import static gregtech.api.recipe.RecipeMaps.*;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
+import static gregtech.api.util.GTModHandler.getDistilledWater;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeConstants.AO_DATA;
+import static gregtech.api.util.GTRecipeConstants.PRECISE_ASSEMBLER_CASING_TIER;
 
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import goodgenerator.api.recipe.GoodGeneratorRecipeMaps;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
@@ -25,6 +28,7 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.recipe.AORecipeData;
 import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.core.material.MaterialsAlloy;
+import gtPlusPlus.core.material.MaterialsElements;
 
 public class BioSynthesizerRecipes implements Runnable {
 
@@ -104,7 +108,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemInputs(
                 ItemList.Neuron_Cell_Cluster.get(32),
                 getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 4))
-            .fluidInputs(Materials.BioGrowthMediumBase.getFluid(8000))
+            .fluidInputs(Materials.BioGrowthMediumBase.getFluid(4000), getDistilledWater(4000))
             .fluidOutputs(Materials.PsycofluxSubstrate.getFluid(8000))
             .duration(60 * SECONDS)
             .eut(RECIPE_UHV)
@@ -129,19 +133,6 @@ public class BioSynthesizerRecipes implements Runnable {
             .eut(RECIPE_UV)
             .duration(5 * SECONDS)
             .metadata(AO_DATA, new AORecipeData(8, 5))
-            .addTo(bioProgrammerRecipes);
-
-        // Living Crystal chip
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Glial_Cell.get(1),
-                ItemList.Neuron_Cell_Cluster.get(16),
-                ItemList.Circuit_Chip_CrystalSoC2.get(4))
-            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(2000))
-            .itemOutputs(ItemList.Circuit_Parts_Crystal_Chip_Wetware.get(4))
-            .eut(RECIPE_UHV)
-            .duration(30 * SECONDS)
-            .metadata(AO_DATA, new AORecipeData(11, 25))
             .addTo(bioProgrammerRecipes);
 
         // Bio-Computing core
@@ -204,17 +195,32 @@ public class BioSynthesizerRecipes implements Runnable {
             .metadata(AO_DATA, new AORecipeData(9, 200))
             .addTo(bioProgrammerRecipes);
 
-        // Living Bio Chip (temporary)
+        // Immortal Cell
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.Infinite_Evolution_Matrix.get(1), ItemList.Circuit_Silicon_Wafer6.get(8))
-            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(4000))
-            .itemOutputs(ItemList.Circuit_Parts_Chip_Bioware.get(64), ItemList.Circuit_Parts_Chip_Bioware.get(64))
-            .duration(30 * SECONDS)
+            .itemInputs(
+                ItemList.Circuit_Chip_Stemcell.get(64),
+                ItemList.Neuron_Cell_Cluster.get(64),
+                ItemList.Muscle_Cell_Cluster.get(64),
+                ItemList.Fibroblast_Cell_Cluster.get(64),
+                ItemList.Glial_Cell.get(64))
+            .fluidInputs(MaterialsElements.STANDALONE.HYPOGEN.getFluidStack(1 * INGOTS))
+            .itemOutputs(ItemList.Immortal_Cell.get(1))
+            .duration(10 * SECONDS)
             .eut(RECIPE_UEV)
-            .metadata(AO_DATA, new AORecipeData(20, 200))
+            .metadata(AO_DATA, new AORecipeData(20, 10000))
             .addTo(bioProgrammerRecipes);
 
         // Asssembler Recipes
+
+        // Living Bio Wafer
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.Infinite_Evolution_Matrix.get(1), ItemList.Circuit_Silicon_Wafer6.get(4))
+            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(4000))
+            .itemOutputs(ItemList.Circuit_Wafer_Bioware.get(4))
+            .duration(10 * SECONDS)
+            .eut(RECIPE_UEV)
+            .metadata(PRECISE_ASSEMBLER_CASING_TIER, 3)
+            .addTo(GoodGeneratorRecipeMaps.preciseAssemblerRecipes);
 
         // Infinite Evolution Matrix
         GTValues.RA.stdBuilder()
