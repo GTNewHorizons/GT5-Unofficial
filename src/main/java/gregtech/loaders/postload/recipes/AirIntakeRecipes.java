@@ -13,48 +13,51 @@ import gregtech.common.tileentities.machines.multi.intake.IntakeFilterType;
 
 public class AirIntakeRecipes implements Runnable {
 
+    private final static int BASE_RECIPE_TIME = 1 * SECONDS;
+    private final static int BASE_RECIPE_AMOUNT = 1000;
+
     @Override
     public void run() {
         GTValues.RA.stdBuilder()
             .circuit(0)
-            .fluidOutputs(Materials.Air.getGas(1000))
+            .fluidOutputs(Materials.Air.getGas(BASE_RECIPE_AMOUNT))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
-            .duration(1 * SECONDS)
+            .duration(BASE_RECIPE_TIME)
             .eut(TierEU.RECIPE_LV)
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(0)
-            .fluidOutputs(Materials.NetherAir.getFluid(1000))
+            .fluidOutputs(Materials.NetherAir.getFluid(BASE_RECIPE_AMOUNT))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Nether)
-            .duration(1 * SECONDS)
+            .duration(BASE_RECIPE_TIME)
             .eut(TierEU.RECIPE_LV)
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(0)
-            .fluidOutputs(Materials.ToxicAir.getGas(1000))
+            .fluidOutputs(Materials.ToxicAir.getGas(BASE_RECIPE_AMOUNT))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Everglades)
-            .duration(1 * SECONDS)
+            .duration(BASE_RECIPE_TIME)
             .eut(TierEU.RECIPE_LV)
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(0)
-            .fluidOutputs(Materials.LiquidAir.getFluid(1000))
+            .fluidOutputs(Materials.LiquidAir.getFluid(BASE_RECIPE_AMOUNT / 2))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Freezing)
-            .duration(1 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
+            .duration(BASE_RECIPE_TIME * 2)
+            .eut(TierEU.RECIPE_HV)
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(0)
-            .fluidOutputs(Materials.NetherSemiFluid.getFluid(1000))
+            .fluidOutputs(Materials.NetherSemiFluid.getFluid(BASE_RECIPE_AMOUNT / 10))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Nether)
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Freezing)
-            .duration(1 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
+            .duration(BASE_RECIPE_TIME)
+            .eut(TierEU.RECIPE_MV)
             .addTo(airIntakePlantRecipes);
     }
 }
