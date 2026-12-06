@@ -25,7 +25,6 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
@@ -403,11 +402,6 @@ public class MTEMiner extends MTEBasicMachine implements IDrillingLogicDelegateO
                 radiusConfig = newRadius;
             }
         }
-    }
-
-    @Override
-    public String[] getInfoData() {
-        return GTValues.emptyStringArray;
     }
 
     @Override

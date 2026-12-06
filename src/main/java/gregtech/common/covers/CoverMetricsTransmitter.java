@@ -1,7 +1,6 @@
 package gregtech.common.covers;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,7 +36,8 @@ import io.netty.buffer.ByteBuf;
  * limit the number of total machines that transmit this data, for performance reasons.
  * <p>
  * This cover will retrieve information, preferentially, using {@link IMetricsExporter#reportMetrics()}. Absent this
- * method, it will resort to {@link BaseMetaTileEntity#getInfoData()} instead.
+ * method, it will resort to {@link IGregTechDeviceInformation#addInfoDataComp(List)} and
+ * {@link IGregTechDeviceInformation#addExtraInfoDataComp(List)} instead.
  */
 public class CoverMetricsTransmitter extends Cover {
 
@@ -103,13 +103,11 @@ public class CoverMetricsTransmitter extends Cover {
                 payload = metricsExporter.reportMetrics();
                 chatPayload = new ArrayList<>();
             } else {
-                // Stays encoded: ItemAdvancedSensorCard decodes it on the client in the reader's language.
-                final List<String> infoList = new ArrayList<>(Arrays.asList(baseMTE.getInfoData()));
-                baseMTE.getExtraInfoData(infoList);
-                payload = infoList;
+                payload = new ArrayList<>();
 
                 chatPayload = new ArrayList<>();
                 baseMTE.addInfoDataComp(chatPayload);
+                baseMTE.addExtraInfoDataComp(chatPayload);
             }
 
             MinecraftForge.EVENT_BUS.post(new MetricsCoverDataEvent(

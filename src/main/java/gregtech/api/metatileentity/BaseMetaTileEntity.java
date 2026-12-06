@@ -836,6 +836,13 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     }
 
     @Override
+    public void addExtraInfoDataComp(List<IChatComponent> components) {
+        if (canAccessData()) {
+            getMetaTileEntity().addExtraInfoDataComp(components);
+        }
+    }
+
+    @Override
     public Map<String, String> getInfoMap() {
         return canAccessData() ? getMetaTileEntity().getInfoMap() : Collections.emptyMap();
     }

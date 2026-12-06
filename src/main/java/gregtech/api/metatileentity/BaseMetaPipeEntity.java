@@ -529,6 +529,27 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     }
 
     @Override
+    public void addInfoDataComp(List<IChatComponent> components) {
+        if (canAccessData()) {
+            getMetaTileEntity().addInfoDataComp(components);
+        }
+    }
+
+    @Override
+    public void getExtraInfoData(List<String> info) {
+        if (canAccessData()) {
+            getMetaTileEntity().getExtraInfoData(info);
+        }
+    }
+
+    @Override
+    public void addExtraInfoDataComp(List<IChatComponent> components) {
+        if (canAccessData()) {
+            getMetaTileEntity().addExtraInfoDataComp(components);
+        }
+    }
+
+    @Override
     public Map<String, String> getInfoMap() {
         return canAccessData() ? getMetaTileEntity().getInfoMap() : Collections.emptyMap();
     }

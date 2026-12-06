@@ -2,6 +2,7 @@ package gregtech.api.interfaces.tileentity;
 
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -38,21 +39,66 @@ public interface IGregTechDeviceInformation {
      * <p>
      * A bare translation key (without calling {@link #encode}) is valid and will be translated directly by
      * {@link #decode}. Use {@link #encode} only when substitution arguments are needed.
+     * <p>
+     *
+     * @deprecated This is the legacy provider. It is only read by the default implementation of
+     *             {@link #addInfoDataComp(List)}; if a class overrides {@link #addInfoDataComp(List)} as well, this
+     *             override is ignored by scanners/sensor cards.
      *
      * @return an Array of Information Strings.
      */
+    @Deprecated
     default String[] getInfoData() {
         return GTValues.emptyStringArray;
     }
 
+    /**
+     * @deprecated Legacy provider, only read by the default implementation of {@link #addExtraInfoDataComp(List)}. If a
+     *             class overrides {@link #addExtraInfoDataComp(List)} as well, this override is ignored by
+     *             scanners/sensor cards.
+     */
+    @Deprecated
     default void getExtraInfoData(List<String> info) {}
 
     /**
      * Add additional information to the list.
      * <br>
-     * Will be rendered after the information from {@link #getInfoData()} and {@link #getExtraInfoData(List)}.
+     * This is the preferred entry point for providing scanner/sensor info: it accepts {@link IChatComponent} directly,
+     * so no explicit {@link #encode} is needed. Override this method (and/or {@link #addExtraInfoDataComp(List)}) to
+     * migrate away from {@link #getInfoData()}; there is no need to also override {@link #getInfoData()} to return an
+     * empty array.
+     * <br>
+     * The default implementation forwards to {@link #getInfoData()} and converts each entry via {@link #toComponent},
+     * so legacy overrides of {@link #getInfoData()} keep working until they are migrated.
+     * <p>
+     * If a class overrides <b>both</b> this method and {@link #getInfoData()}, only this method is used: scanners and
+     * sensor cards call this method directly, so the {@link #getInfoData()} override is ignored (and would be dead
+     * code) unless this override explicitly reads it, for example via {@code super.addInfoDataComp(components)}. The
+     * two methods are never merged automatically.
      */
-    default void addInfoDataComp(List<IChatComponent> components) {}
+    default void addInfoDataComp(List<IChatComponent> components) {
+        final String[] data = getInfoData();
+        if (data == null) return;
+        for (String s : data) components.add(toComponent(s));
+    }
+
+    /**
+     * Add more extra information.
+     * <br>
+     * The default implementation forwards to {@link #getExtraInfoData(List)} and converts each entry via
+     * {@link #toComponent}, so legacy overrides of {@link #getExtraInfoData(List)} keep working until they are
+     * migrated.
+     * <p>
+     * If a class overrides <b>both</b> this method and {@link #getExtraInfoData(List)}, only this method is used:
+     * scanners and sensor cards call this method directly, so the {@link #getExtraInfoData(List)} override is ignored
+     * (and would be dead code) unless this override explicitly reads it, for example via
+     * {@code super.addExtraInfoDataComp(components)}. The two methods are never merged automatically.
+     */
+    default void addExtraInfoDataComp(List<IChatComponent> components) {
+        final List<String> legacy = new ArrayList<>();
+        getExtraInfoData(legacy);
+        for (String s : legacy) components.add(toComponent(s));
+    }
 
     /**
      * Returns a map of key-value pairs containing device information.

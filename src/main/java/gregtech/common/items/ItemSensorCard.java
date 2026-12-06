@@ -1,7 +1,6 @@
 package gregtech.common.items;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
@@ -79,20 +78,15 @@ public class ItemSensorCard extends GTGenericItem implements IRemoteSensor, IPan
 
         TileEntity tTileEntity = world.getTileEntity(target.posX, target.posY, target.posZ);
         if (((tTileEntity instanceof IGregTechDeviceInformation info)) && (info.isGivingInformation())) {
-            List<String> tInfoList = new ArrayList<>(Arrays.asList(info.getInfoData()));
-            info.getExtraInfoData(tInfoList);
-            String[] tInfoData = tInfoList.toArray(new String[0]);
-            for (int i = 0; i < tInfoData.length; i++) {
-                aCard.setString("mString" + i, tInfoData[i]);
-            }
-            aCard.setInt("mString", strCount = tInfoData.length);
-
             List<IChatComponent> tChatInfoList = new ArrayList<>();
             info.addInfoDataComp(tChatInfoList);
+            info.addExtraInfoDataComp(tChatInfoList);
             for (int i = 0; i < tChatInfoList.size(); i++) {
                 aCard.setString("mChatString" + i, IGregTechDeviceInformation.encodeComp(tChatInfoList.get(i)));
             }
-            aCard.setInt("mChatString", tChatInfoList.size());
+            aCard.setInt("mChatString", strCount = tChatInfoList.size());
+            // Legacy entries are no longer written; clear the count so old data isn't rendered.
+            aCard.setInt("mString", 0);
 
             return CardState.OK;
         }
