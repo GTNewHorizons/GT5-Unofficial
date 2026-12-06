@@ -61,7 +61,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemOutputs(Materials.OsmiumTetroxide.getDust(5))
             .duration(20 * SECONDS)
             .eut(RECIPE_IV)
-            .addTo(chemicalReactorRecipes);
+            .addTo(multiblockChemicalReactorRecipes);
 
         // Xenoxene from Xenoxene Stemcells
         GTValues.RA.stdBuilder()
@@ -70,7 +70,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .fluidOutputs(Materials.Xenoxene.getFluid(1_000))
             .duration(20 * SECONDS)
             .eut(RECIPE_UEV)
-            .addTo(chemicalReactorRecipes);
+            .addTo(multiblockChemicalReactorRecipes);
 
         // MIXER
 
@@ -129,7 +129,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .fluidOutputs(Materials.SterilizationFluid.getFluid(1000))
             .duration(10 * SECONDS)
             .eut(RECIPE_LV)
-            .addTo(chemicalReactorRecipes);
+            .addTo(multiblockChemicalReactorRecipes);
 
         // Psycoflux Substrate: the substitue to Sterilized Bio Catalyst
         GTValues.RA.stdBuilder()

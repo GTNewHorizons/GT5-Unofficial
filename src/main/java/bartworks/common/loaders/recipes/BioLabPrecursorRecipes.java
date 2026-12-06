@@ -2,7 +2,6 @@ package bartworks.common.loaders.recipes;
 
 import static gregtech.api.recipe.RecipeMaps.autoclaveRecipes;
 import static gregtech.api.recipe.RecipeMaps.centrifugeNonCellRecipes;
-import static gregtech.api.recipe.RecipeMaps.chemicalReactorRecipes;
 import static gregtech.api.recipe.RecipeMaps.distilleryRecipes;
 import static gregtech.api.recipe.RecipeMaps.mixerRecipes;
 import static gregtech.api.recipe.RecipeMaps.multiblockChemicalReactorRecipes;
@@ -125,7 +124,7 @@ public class BioLabPrecursorRecipes implements Runnable {
             if (purification.source instanceof Fluid sourceFluid) {
                 lysis.fluidInputs(new FluidStack(sourceFluid, 1_000));
             }
-            lysis.addTo(chemicalReactorRecipes);
+            lysis.addTo(multiblockChemicalReactorRecipes);
 
             GTValues.RA.stdBuilder()
                 .itemInputs(Materials.RockSalt.getDust(1), ItemList.EmptyDNAFlask.get(1))
@@ -161,7 +160,7 @@ public class BioLabPrecursorRecipes implements Runnable {
             .itemOutputs(Materials.Sephadex.getDust(1))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_HV)
-            .addTo(chemicalReactorRecipes);
+            .addTo(multiblockChemicalReactorRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.Ice.getDust(1))
