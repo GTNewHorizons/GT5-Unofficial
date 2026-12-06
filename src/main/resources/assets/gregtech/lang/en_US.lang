@@ -7396,9 +7396,9 @@ GT5U.artificialorganisms.traitdesc.hivemind=AOs in a Hive Mind require Psycoflux
 GT5U.artificialorganisms.traitdesc.laborer=Laborer AOs can sustain a population eight times larger than normal.
 GT5U.artificialorganisms.traitdesc.cooperative=Cooperative AOs loss fewer in recipes
 GT5U.artificialorganisms.traitdesc.decaying=Decaying AOs cannot reproduce and will not die naturally, and cost no nutrient
-GT5U.artificialorganisms.traitdesc.genius=Genius AOs have a 10% chance to produce an extra copy of each output.
+GT5U.artificialorganisms.traitdesc.genius=Genius AOs have a 20% chance to produce an extra copy of each output.
 GT5U.artificialorganisms.traitdesc.cancerous=Cancerous AOs are strong and reproduce quickly, but consume sixteen times the nutrients and twice the power.
-GT5U.artificialorganisms.traitdesc.crystalline=Crystalline AOs strengthen while they run continuously, granting 4x parallel and quartered AO cost after an hour.
+GT5U.artificialorganisms.traitdesc.crystalline=Crystalline AOs strengthen while they run continuously, doubling the Bio Synthesizer's nutrient capacity after an hour. If the machine stops, this progress decays 100x faster.
 GT5U.artificialorganisms.traitdesc.immortal=Immortal AOs have no needs, are never consumed, and never die.
 
 GT5U.artificialorganisms.infopanelintro.header=Artificial Organisms Guide

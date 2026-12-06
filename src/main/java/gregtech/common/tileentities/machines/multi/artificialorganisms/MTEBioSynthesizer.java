@@ -92,10 +92,9 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     private static final int PROTEASE_FLUSH_AMOUNT = 1000;
     private static final String ACTIVATED_PROTEASE = "activatedprotease";
 
-    /** Ticks a Crystalline population must run continuously to fully strengthen (1 hour). */
+    /** Ticks a Crystalline population must run continuously to double the nutrient capacity (1 hour). */
     private static final long CRYSTAL_FULL_ADAPT_TICKS = 20L * 60L * 60L;
 
-    /** Ticks this machine has run continuously since its Crystalline population began strengthening. */
     private long crystalAdaptTicks;
     /** 1 for the base structure, 2 when the back annex with an AO Receiver Hatch is present. */
     private int structureTier;
@@ -183,29 +182,24 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
-        // A Crystalline population strengthens while its machine runs continuously
+
+        // A Crystalline population strengthens while its machine runs; stopping decays it 100x faster
         ArtificialOrganism organism = getAO();
-        if (organism == null || !organism.crystalline || !aBaseMetaTileEntity.isActive()) {
+        if (organism == null || !organism.crystalline) {
             crystalAdaptTicks = 0;
-        } else {
+        } else if (aBaseMetaTileEntity.isActive()) {
             crystalAdaptTicks = Math.min(crystalAdaptTicks + 1, CRYSTAL_FULL_ADAPT_TICKS);
+        } else {
+            crystalAdaptTicks = Math.max(0, crystalAdaptTicks - 100);
         }
 
         if (aBaseMetaTileEntity.isServerSide() && mMachine && aTick % 20 == 0) {
+            updateNutrientTankCapacity();
             if (!tryFlushWithProtease()) tryAbsorbInputs();
             if (storedStemCells > 0 && nutrientTank.getFluidAmount() > 0 && mMaxProgresstime <= 0) {
                 scheduleRecipeCheck(RecipeCheckReason.IMMEDIATE);
             }
         }
-    }
-
-    @Override
-    protected int getAORecipeParallelLevel() {
-        ArtificialOrganism organism = getAO();
-        if (organism == null || !organism.crystalline) return 1;
-        double progress = Math.min(1.0, (double) crystalAdaptTicks / CRYSTAL_FULL_ADAPT_TICKS);
-        // 1 -> 4 as the population strengthens: unadapted, then +1 level every 20 minutes up to a full hour.
-        return Math.min(4, 1 + (int) Math.floor(3.0 * progress));
     }
 
     public int getStructureTier() {
@@ -214,7 +208,19 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
 
     public int getNutrientCapacity() {
         int tier = GTUtility.getTier(getMaxInputVoltage());
-        return tier > VoltageIndex.UV ? NUTRIENT_CAPACITY << (tier - VoltageIndex.UV) : NUTRIENT_CAPACITY;
+        int capacity = tier > VoltageIndex.UV ? NUTRIENT_CAPACITY << (tier - VoltageIndex.UV) : NUTRIENT_CAPACITY;
+        ArtificialOrganism organism = getAO();
+        return organism != null && organism.crystalline && crystalAdaptTicks >= CRYSTAL_FULL_ADAPT_TICKS ? capacity * 2
+            : capacity;
+    }
+
+    private void updateNutrientTankCapacity() {
+        int capacity = getNutrientCapacity();
+        if (nutrientTank.getCapacity() == capacity) return;
+        nutrientTank.setCapacity(capacity);
+        int excess = nutrientTank.getFluidAmount() - capacity;
+        if (excess > 0) nutrientTank.drain(excess, true);
+        getBaseMetaTileEntity().markDirty();
     }
 
     public int getTotalCellCapacity() {
@@ -280,7 +286,10 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
 
         ArtificialOrganism organism = getAO();
         if (organism == null || organism.getIntelligence() < differentiatedCellType.requiredIntelligence) return;
-        int aoCost = (int) Math.round(DIFFERENTIATION_AO_COST_PER_SECOND * organism.getAOConsumptionMultiplier());
+        int tier = GTUtility.getTier(getMaxInputVoltage());
+        int aoCost = (int) Math.round(
+            DIFFERENTIATION_AO_COST_PER_SECOND * Math.pow(2, Math.max(0, tier - VoltageIndex.UV))
+                * organism.getAOConsumptionMultiplier());
         if (organism.consumeAOs(aoCost) < 0) return;
 
         storedStemCells -= converted;
@@ -554,6 +563,9 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                 "Nutrient capacity: " + coloredText(formatNumber(NUTRIENT_CAPACITY) + " L", AMOUNT_COLOR)
                     + ", doubled per energy hatch tier above "
                     + coloredText("UV", TIER_COLOR))
+            .addInfo(
+                coloredText("Crystalline", NAME_COLOR) + " AOs double the nutrient capacity after an hour of "
+                    + "continuous running")
             .addInfo("Total cell capacity: " + coloredText("current nutrient / " + NUTRIENT_PER_CELL, AMOUNT_COLOR))
             .addInfo("Stem cells and differentiated cells share this capacity")
             .addInfo("Nutrient is " + coloredText("not consumed in the machine", NOTE_COLOR))
@@ -595,8 +607,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                     + coloredText("10", AMOUNT_COLOR)
                     + " (muscle, fibroblast)")
             .addInfo(
-                "Consumes " + coloredText(DIFFERENTIATION_AO_COST_PER_SECOND + " AOs/s", EU_USAGE_COLOR)
-                    + " while differentiating")
+                "Consumes " + coloredText(DIFFERENTIATION_AO_COST_PER_SECOND + " AOs/s at UV", EU_USAGE_COLOR)
+                    + ", doubled per tier above UV, while differentiating")
             .addSeparator()
             .addInfo(
                 "Flush: supply " + coloredText(formatNumber(PROTEASE_FLUSH_AMOUNT) + " L", AMOUNT_COLOR)

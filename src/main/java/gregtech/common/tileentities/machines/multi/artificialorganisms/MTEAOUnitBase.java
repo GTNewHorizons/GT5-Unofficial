@@ -73,7 +73,7 @@ public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
                 ParallelHelper helper = super.createParallelHelper(recipe);
                 ArtificialOrganism organism = getAO();
                 if (organism != null && organism.genius) {
-                    helper.setChanceMultiplier(1.1);
+                    helper.setChanceMultiplier(1.2);
                 }
                 int parallelLevel = getAORecipeParallelLevel();
                 if (parallelLevel > 1) {
@@ -108,7 +108,7 @@ public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
     }
 
     protected ArtificialOrganism getAO() {
-        if (bioHatch != null) {
+        if (bioHatch != null && bioHatch.getNetwork() != null) {
             return bioHatch.getNetwork()
                 .getAO();
         }
