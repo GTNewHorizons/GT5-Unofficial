@@ -139,19 +139,21 @@ public class FluidExtractorRecipes implements Runnable {
             .eut(TierEU.RECIPE_EV)
             .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(NewHorizonsCoreMod.ID, "ReinforcedGlassPlate", 1L, 0))
-            .fluidOutputs(Materials.ReinforcedGlass.getMolten(1 * HALF_INGOTS))
-            .duration(2 * SECONDS + 10 * TICKS)
-            .eut(TierEU.RECIPE_EV)
-            .addTo(fluidExtractionRecipes);
+        if (NewHorizonsCoreMod.isModLoaded()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(NewHorizonsCoreMod.ID, "ReinforcedGlassPlate", 1L, 0))
+                .fluidOutputs(Materials.ReinforcedGlass.getMolten(1 * HALF_INGOTS))
+                .duration(2 * SECONDS + 10 * TICKS)
+                .eut(TierEU.RECIPE_EV)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(NewHorizonsCoreMod.ID, "ReinforcedGlassLense", 1L, 0))
-            .fluidOutputs(Materials.ReinforcedGlass.getMolten(54))
-            .duration(2 * SECONDS + 10 * TICKS)
-            .eut(TierEU.RECIPE_EV)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(NewHorizonsCoreMod.ID, "ReinforcedGlassLense", 1L, 0))
+                .fluidOutputs(Materials.ReinforcedGlass.getMolten(54))
+                .duration(2 * SECONDS + 10 * TICKS)
+                .eut(TierEU.RECIPE_EV)
+                .addTo(fluidExtractionRecipes);
+        }
 
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Long_Distance_Pipeline_Fluid.get(1L))
@@ -490,7 +492,7 @@ public class FluidExtractorRecipes implements Runnable {
             .eut(4)
             .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
+        if (Forestry.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(getModItem(Forestry.ID, "phosphor", 1L))
             .itemOutputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Phosphorus, 1L))
             .outputChances(1000)

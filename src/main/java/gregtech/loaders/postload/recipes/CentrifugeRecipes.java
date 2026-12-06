@@ -360,37 +360,39 @@ public class CentrifugeRecipes implements Runnable {
             .eut(5)
             .addTo(centrifugeRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(TwilightForest.ID, "item.meefRaw", 1L, 32767))
-            .circuit(1)
-            .fluidOutputs(Materials.Methane.getGas(48))
-            .duration(19 * SECONDS + 4 * TICKS)
-            .eut(5)
-            .addTo(centrifugeRecipes);
+        if (TwilightForest.isModLoaded()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(TwilightForest.ID, "item.meefRaw", 1L, 32767))
+                .circuit(1)
+                .fluidOutputs(Materials.Methane.getGas(48))
+                .duration(19 * SECONDS + 4 * TICKS)
+                .eut(5)
+                .addTo(centrifugeRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(TwilightForest.ID, "item.meefSteak", 1L, 32767))
-            .circuit(1)
-            .fluidOutputs(Materials.Methane.getGas(36))
-            .duration(14 * SECONDS + 8 * TICKS)
-            .eut(5)
-            .addTo(centrifugeRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(TwilightForest.ID, "item.meefSteak", 1L, 32767))
+                .circuit(1)
+                .fluidOutputs(Materials.Methane.getGas(36))
+                .duration(14 * SECONDS + 8 * TICKS)
+                .eut(5)
+                .addTo(centrifugeRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(TwilightForest.ID, "item.venisonRaw", 1L, 32767))
-            .circuit(1)
-            .fluidOutputs(Materials.Methane.getGas(48))
-            .duration(19 * SECONDS + 4 * TICKS)
-            .eut(5)
-            .addTo(centrifugeRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(TwilightForest.ID, "item.venisonRaw", 1L, 32767))
+                .circuit(1)
+                .fluidOutputs(Materials.Methane.getGas(48))
+                .duration(19 * SECONDS + 4 * TICKS)
+                .eut(5)
+                .addTo(centrifugeRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(TwilightForest.ID, "item.venisonCooked", 1L, 32767))
-            .circuit(1)
-            .fluidOutputs(Materials.Methane.getGas(36))
-            .duration(14 * SECONDS + 8 * TICKS)
-            .eut(5)
-            .addTo(centrifugeRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(TwilightForest.ID, "item.venisonCooked", 1L, 32767))
+                .circuit(1)
+                .fluidOutputs(Materials.Methane.getGas(36))
+                .duration(14 * SECONDS + 8 * TICKS)
+                .eut(5)
+                .addTo(centrifugeRecipes);
+        }
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.sand, 1, 1))
