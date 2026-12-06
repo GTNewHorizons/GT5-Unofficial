@@ -112,27 +112,25 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
     private static final double[][] FORCE_FIELD_PANEL_DIRECTIONS = { { 4, 6.65 }, { -4, 6.65 }, { -6.65, 4 },
         { -6.65, -4 }, { -4, -6.65 }, { 4, -6.65 }, { 6.65, -4 }, { 6.65, 4 } };
     private static final int FORCE_FIELD_PANEL_COUNT = FORCE_FIELD_PANEL_DIRECTIONS.length;
-    // Structure local B increases downwards. Row 17 ends at B = -2.5, row 20 is the base.
     private static final double FORCE_FIELD_TOP_B = -2.5 + 1.0 / 64.0;
-    // Keep the lower edge half a block above the bottom of the supporting pillars.
     private static final double FORCE_FIELD_BOTTOM_B = 0.0;
     // spotless:off
     private static final String[][] STRUCTURE_SHAPE = { // A - 142, B - 234, C - 177, D - 96, E - 224, H - 36, M - 21
-    {"               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "   BBBBABBBB   ", "   BAAAAAAAB   ", "   BABBABBAB   ", "   BA     AB   ", "    A     A    ", "    A     A    ", "    A     A    "},
-    {"               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "   AAABBBAAA   ", "  BAAAAAAAAAB  ", "  B         B  ", "  A         A  ", "  A         A  ", "               ", "               ", "               "},
-    {"               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "    AA   AA    ", "  AA       AA  ", " BAA       AAB ", " B           B ", " A           A ", " A           A ", "               ", "               ", "               "},
-    {"               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "     BAAAB     ", "   AA     AA   ", " AA         AA ", "BAA         AAB", "B             B", "A             A", "A             A", "A             A", "A             A", "A             A"},
-    {"      TTT      ", "      EEE      ", "      EEE      ", "      EEE      ", "      DDD      ", "      EEE      ", "      DDD      ", "      EEE      ", "      EEE      ", "      EEE      ", "      DDD      ", "    BAEEEAB    ", "  AA  EEE  AA  ", " A    EEE    A ", "BA    DDD    AB", "B     EEE     B", "B     DDD     B", "      EEE      ", "      EEE      ", "      EEE      ", "      H~H      "},
-    {"     TTTTT     ", "     ECCCE     ", "     ECCCE     ", "     ECCCE     ", "     D   D     ", "     ECCCE     ", "     D   D     ", "     ECCCE     ", "     ECCCE     ", "     ECCCE     ", "     D   D     ", "   BAECCCEAB   ", "  A  ECCCE  A  ", " A   ECCCE   A ", "BA   D   D   AB", "B    ECCCE    B", "B    D   D    B", "B    ECCCE    B", "     ECCCE     ", "     ECCCE     ", "     HHHHH     "},
-    {"    TTTTTTT    ", "    ECCCCCE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "  BAEC   CEAB  ", " B  EC   CE  B ", "BB  EC   CE  BB", "BA  D     D  AB", "A   EC   CE   A", "A   D     D   A", "A   EC   CE   A", "    EC   CE    ", "    EC   CE    ", "    HHHHHHH    "},
-    {"    TTTTTTT    ", "    ECCCCCE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "  AAEC   CEAA  ", " A  EC   CE  A ", "AB  EC   CE  BA", "AA  D     D  AA", "A   EC   CE   A", "A   D     D   A", "    EC   CE    ", "    EC   CE    ", "    EC   CE    ", "    HHHHHHH    "},
-    {"    TTTTTTT    ", "    ECCCCCE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "  BAEC   CEAB  ", " B  EC   CE  B ", "BB  EC   CE  BB", "BA  D     D  AB", "A   EC   CE   A", "A   D     D   A", "A   EC   CE   A", "    EC   CE    ", "    EC   CE    ", "    HHHHHHH    "},
-    {"     TTTTT     ", "     ECCCE     ", "     ECCCE     ", "     ECCCE     ", "     D   D     ", "     ECCCE     ", "     D   D     ", "     ECCCE     ", "     ECCCE     ", "     ECCCE     ", "     D   D     ", "   BAECCCEAB   ", "  A  ECCCE  A  ", " A   ECCCE   A ", "BA   D   D   AB", "B    ECCCE    B", "B    D   D    B", "B    ECCCE    B", "     ECCCE     ", "     ECCCE     ", "     HHHHH     "},
-    {"      TTT      ", "      EEE      ", "      EEE      ", "      EEE      ", "      DDD      ", "      EEE      ", "      DDD      ", "      EEE      ", "      EEE      ", "      EEE      ", "      DDD      ", "    BAEEEAB    ", "  AA  EEE  AA  ", " A    EEE    A ", "BA    DDD    AB", "B     EEE     B", "B     DDD     B", "      EEE      ", "      EEE      ", "      EEE      ", "      HHH      "},
-    {"               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "     BAAAB     ", "   AA     AA   ", " AA         AA ", "BAA         AAB", "B             B", "A             A", "A             A", "A             A", "A             A", "A             A"},
-    {"               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "    AA   AA    ", "  AA       AA  ", " BAA       AAB ", " B           B ", " A           A ", " A           A ", "               ", "               ", "               "},
-    {"               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "   AAABBBAAA   ", "  BAAAAAAAAAB  ", "  B         B  ", "  A         A  ", "  A         A  ", "               ", "               ", "               "},
-    {"               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "   BBBBABBBB   ", "   BBBAAABBB   ", "   ABBAAABBA   ", "   A BA AB A   ", "      A A      ", "      A A      ", "      A A      "},
+        { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "   BBBBABBBB   ", "   BAAAAAAAB   ", "   BABBABBAB   ", "   BA     AB   ", "    A     A    ", "    A     A    ", "    A     A    " },
+        { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "   AAABBBAAA   ", "  BAAAAAAAAAB  ", "  B         B  ", "  A         A  ", "  A         A  ", "               ", "               ", "               " },
+        { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "    AA   AA    ", "  AA       AA  ", " BAA       AAB ", " B           B ", " A           A ", " A           A ", "               ", "               ", "               " },
+        { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "     BAAAB     ", "   AA     AA   ", " AA         AA ", "BAA         AAB", "B             B", "A             A", "A             A", "A             A", "A             A", "A             A" },
+        { "      TTT      ", "      EEE      ", "      EEE      ", "      EEE      ", "      DDD      ", "      EEE      ", "      DDD      ", "      EEE      ", "      EEE      ", "      EEE      ", "      DDD      ", "    BAEEEAB    ", "  AA  EEE  AA  ", " A    EEE    A ", "BA    DDD    AB", "B     EEE     B", "B     DDD     B", "      EEE      ", "      EEE      ", "      EEE      ", "      H~H      " },
+        { "     TTTTT     ", "     ECCCE     ", "     ECCCE     ", "     ECCCE     ", "     D   D     ", "     ECCCE     ", "     D   D     ", "     ECCCE     ", "     ECCCE     ", "     ECCCE     ", "     D   D     ", "   BAECCCEAB   ", "  A  ECCCE  A  ", " A   ECCCE   A ", "BA   D   D   AB", "B    ECCCE    B", "B    D   D    B", "B    ECCCE    B", "     ECCCE     ", "     ECCCE     ", "     HHHHH     " },
+        { "    TTTTTTT    ", "    ECCCCCE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "  BAEC   CEAB  ", " B  EC   CE  B ", "BB  EC   CE  BB", "BA  D     D  AB", "A   EC   CE   A", "A   D     D   A", "A   EC   CE   A", "    EC   CE    ", "    EC   CE    ", "    HHHHHHH    " },
+        { "    TTTTTTT    ", "    ECCCCCE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "  AAEC   CEAA  ", " A  EC   CE  A ", "AB  EC   CE  BA", "AA  D     D  AA", "A   EC   CE   A", "A   D     D   A", "    EC   CE    ", "    EC   CE    ", "    EC   CE    ", "    HHHHHHH    " },
+        { "    TTTTTTT    ", "    ECCCCCE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    D     D    ", "    EC   CE    ", "    EC   CE    ", "    EC   CE    ", "    D     D    ", "  BAEC   CEAB  ", " B  EC   CE  B ", "BB  EC   CE  BB", "BA  D     D  AB", "A   EC   CE   A", "A   D     D   A", "A   EC   CE   A", "    EC   CE    ", "    EC   CE    ", "    HHHHHHH    " },
+        { "     TTTTT     ", "     ECCCE     ", "     ECCCE     ", "     ECCCE     ", "     D   D     ", "     ECCCE     ", "     D   D     ", "     ECCCE     ", "     ECCCE     ", "     ECCCE     ", "     D   D     ", "   BAECCCEAB   ", "  A  ECCCE  A  ", " A   ECCCE   A ", "BA   D   D   AB", "B    ECCCE    B", "B    D   D    B", "B    ECCCE    B", "     ECCCE     ", "     ECCCE     ", "     HHHHH     " },
+        { "      TTT      ", "      EEE      ", "      EEE      ", "      EEE      ", "      DDD      ", "      EEE      ", "      DDD      ", "      EEE      ", "      EEE      ", "      EEE      ", "      DDD      ", "    BAEEEAB    ", "  AA  EEE  AA  ", " A    EEE    A ", "BA    DDD    AB", "B     EEE     B", "B     DDD     B", "      EEE      ", "      EEE      ", "      EEE      ", "      HHH      " },
+        { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "     BAAAB     ", "   AA     AA   ", " AA         AA ", "BAA         AAB", "B             B", "A             A", "A             A", "A             A", "A             A", "A             A" },
+        { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "    AA   AA    ", "  AA       AA  ", " BAA       AAB ", " B           B ", " A           A ", " A           A ", "               ", "               ", "               " },
+        { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "   AAABBBAAA   ", "  BAAAAAAAAAB  ", "  B         B  ", "  A         A  ", "  A         A  ", "               ", "               ", "               " },
+        { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "   BBBBABBBB   ", "   BBBAAABBB   ", "   ABBAAABBA   ", "   A BA AB A   ", "      A A      ", "      A A      ", "      A A      " },
     };
     // spotless:on
     private static final IStructureDefinition<MTEQuantumForceTransformer> STRUCTURE_DEFINITION = StructureDefinition
@@ -763,10 +761,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
     private static List<ForceFieldStrip> buildForceFieldMesh() {
         List<ForceFieldStrip> strips = new ArrayList<>();
         double[] cuts = new double[2 + 2 * (STRUCTURE_SHAPE.length + 1)];
-        double[] curveX = new double[FORCE_FIELD_CURVE_SEGMENTS + 1];
-        double[] curveZ = new double[FORCE_FIELD_CURVE_SEGMENTS + 1];
-        double[] distances = new double[FORCE_FIELD_CURVE_SEGMENTS + 1];
-
         for (int panel = 0; panel < FORCE_FIELD_PANEL_COUNT; panel++) {
             double[] start = FORCE_FIELD_PANEL_DIRECTIONS[panel];
             double[] end = FORCE_FIELD_PANEL_DIRECTIONS[(panel + 1) % FORCE_FIELD_PANEL_COUNT];
@@ -774,35 +768,25 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
             double endAngle = Math.atan2(end[1], end[0]);
             if (endAngle <= startAngle) endAngle += 2.0 * Math.PI;
             double sweep = endAngle - startAngle;
-
-            curveX[0] = FORCE_FIELD_RADIUS * start[0] / Math.hypot(start[0], start[1]);
-            curveZ[0] = FORCE_FIELD_RADIUS * start[1] / Math.hypot(start[0], start[1]);
-            distances[0] = 0.0;
+            double startLength = Math.hypot(start[0], start[1]);
+            double endLength = Math.hypot(end[0], end[1]);
+            double ax = FORCE_FIELD_RADIUS * start[0] / startLength;
+            double az = FORCE_FIELD_RADIUS * start[1] / startLength;
+            double startU = (panel & 1) == 0 ? 1.0 : 0.0;
+            double u0 = startU;
             for (int segment = 1; segment <= FORCE_FIELD_CURVE_SEGMENTS; segment++) {
                 double angle = startAngle + sweep * segment / FORCE_FIELD_CURVE_SEGMENTS;
-                curveX[segment] = FORCE_FIELD_RADIUS * Math.cos(angle);
-                curveZ[segment] = FORCE_FIELD_RADIUS * Math.sin(angle);
+                double bx = FORCE_FIELD_RADIUS * Math.cos(angle);
+                double bz = FORCE_FIELD_RADIUS * Math.sin(angle);
                 if (segment == FORCE_FIELD_CURVE_SEGMENTS) {
-                    double endLength = Math.hypot(end[0], end[1]);
-                    curveX[segment] = FORCE_FIELD_RADIUS * end[0] / endLength;
-                    curveZ[segment] = FORCE_FIELD_RADIUS * end[1] / endLength;
+                    bx = FORCE_FIELD_RADIUS * end[0] / endLength;
+                    bz = FORCE_FIELD_RADIUS * end[1] / endLength;
                 }
-                distances[segment] = distances[segment - 1]
-                    + Math.hypot(curveX[segment] - curveX[segment - 1], curveZ[segment] - curveZ[segment - 1]);
-            }
-            double length = distances[FORCE_FIELD_CURVE_SEGMENTS];
-            // Alternate whole panels, not tiles within a panel. Both sides of each
-            // corner sample the same texture edge, including the closing corner.
-            double startU = (panel & 1) == 0 ? 1.0 : 0.0;
-            double endU = 1.0 - startU;
-            for (int segment = 1; segment <= FORCE_FIELD_CURVE_SEGMENTS; segment++) {
-                double ax = curveX[segment - 1];
-                double az = curveZ[segment - 1];
-                double dx = curveX[segment] - ax;
-                double dz = curveZ[segment] - az;
-                double u0 = startU + (endU - startU) * distances[segment - 1] / length;
-                double u1 = startU + (endU - startU) * distances[segment] / length;
-                addForceFieldSegment(strips, cuts, ax, az, dx, dz, u0, u1);
+                double u1 = startU + (1.0 - 2.0 * startU) * segment / FORCE_FIELD_CURVE_SEGMENTS;
+                addForceFieldSegment(strips, cuts, ax, az, bx - ax, bz - az, u0, u1);
+                ax = bx;
+                az = bz;
+                u0 = u1;
             }
         }
         return List.copyOf(strips);
@@ -813,7 +797,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         int count = 0;
         cuts[count++] = 0.0;
         cuts[count++] = 1.0;
-        // Split at block boundaries to omit the sections inside the pillars.
         for (int cell = -8; cell <= 7; cell++) {
             double boundary = cell + 0.5;
             if (dx != 0.0) {
@@ -833,8 +816,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
             double mid = (t0 + t1) * 0.5;
             int blockX = (int) Math.floor(ax + dx * mid + 0.5);
             int blockZ = (int) Math.floor(az + dz * mid + 0.5);
-            // All three lower structure rows have the same perimeter supports.
-            // Only omit the portions concealed by those supports, not the roof.
             if (isForceFieldSupport(blockX, blockZ)) continue;
 
             double leftU = u0 + (u1 - u0) * t0;
@@ -863,26 +844,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         return new double[][] { min, max };
     }
 
-    @SideOnly(Side.CLIENT)
-    private static double[][] getForceFieldSectionBounds(ExtendedFacing facing, double[] origin) {
-        double[] min = { Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
-        double[] max = { Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY };
-        double[] local = new double[3];
-        double[] world = new double[3];
-        for (int corner = 0; corner < 8; corner++) {
-            for (int axis = 0; axis < 3; axis++) {
-                local[axis] = ForceFieldMesh.BOUNDS[(corner >> axis) & 1][axis];
-            }
-            facing.getWorldOffset(local, world);
-            for (int axis = 0; axis < 3; axis++) {
-                double coordinate = origin[axis] + world[axis];
-                min[axis] = Math.min(min[axis], coordinate);
-                max[axis] = Math.max(max[axis], coordinate);
-            }
-        }
-        return new double[][] { min, max };
-    }
-
     private record ForceFieldFit(double[] origin, double[] lowerScale, double[] upperScale) {
 
         private void apply(double[] vertex) {
@@ -901,13 +862,16 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
 
     @SideOnly(Side.CLIENT)
     private static ForceFieldFit getForceFieldFit(ExtendedFacing facing, double[] origin) {
-        double[][] bounds = getForceFieldSectionBounds(facing, origin);
+        double[] first = new double[3];
+        double[] second = new double[3];
+        facing.getWorldOffset(ForceFieldMesh.BOUNDS[0], first);
+        facing.getWorldOffset(ForceFieldMesh.BOUNDS[1], second);
         double[] lowerScale = new double[3];
         double[] upperScale = new double[3];
         boolean needsFit = false;
         for (int axis = 0; axis < 3; axis++) {
-            double min = bounds[0][axis];
-            double max = bounds[1][axis];
+            double min = origin[axis] + Math.min(first[axis], second[axis]);
+            double max = origin[axis] + Math.max(first[axis], second[axis]);
             lowerScale[axis] = min < FORCE_FIELD_VERTEX_MIN ? FORCE_FIELD_VERTEX_MIN / min : 1.0;
             upperScale[axis] = max > FORCE_FIELD_VERTEX_MAX
                 ? (FORCE_FIELD_VERTEX_MAX - FORCE_FIELD_SECTION_SIZE) / (max - FORCE_FIELD_SECTION_SIZE)
@@ -927,8 +891,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         double maxV = forceField.getMaxV();
         double[] local = new double[3];
         double[][] vertices = { new double[3], new double[3], new double[3], new double[3] };
-        // Use one height for every panel, below the lowest roof casing.
-        // Retain the original vertical UV scale so the texture isnt stretched.
         double fullHeight = FORCE_FIELD_ORIGINAL_BOTTOM_B - FORCE_FIELD_ORIGINAL_TOP_B;
         double topV = maxV - (maxV - minV) * (FORCE_FIELD_TOP_B - FORCE_FIELD_ORIGINAL_TOP_B) / fullHeight;
         double bottomV = maxV - (maxV - minV) * (FORCE_FIELD_BOTTOM_B - FORCE_FIELD_ORIGINAL_TOP_B) / fullHeight;
