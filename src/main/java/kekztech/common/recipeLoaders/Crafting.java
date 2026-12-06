@@ -68,5 +68,13 @@ public class Crafting implements Runnable {
             OrePrefixes.plate.get(Materials.Lapis), 'O', ItemList.Energy_LapotronicOrb.get(1L) };
         GTModHandler.addCraftingRecipe(new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 1), lcIV_recipe);
 
+        // Deprecates SOFC controller -> New Controller
+        GTModHandler.addShapelessCraftingRecipe(
+            TileEntities.sofc1.getStackForm(1),
+            new Object[] { TileEntities.sofc1Legacy.getStackForm(1) });
+
+        GTModHandler.addShapelessCraftingRecipe(
+            TileEntities.sofc2.getStackForm(1),
+            new Object[] { TileEntities.sofc2Legacy.getStackForm(1) });
     }
 }
