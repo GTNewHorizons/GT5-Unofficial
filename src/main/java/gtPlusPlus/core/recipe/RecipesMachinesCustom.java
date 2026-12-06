@@ -440,7 +440,7 @@ public class RecipesMachinesCustom {
             .addTo(assemblerRecipes);
 
         // Quantum Force Transformer
-        TTRecipeAdder.addResearchableAssemblylineRecipe(
+        if (EternalSingularity.isModLoaded()) TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.Casing_Coil_QuantumForceTransformer.get(1),
             2048 * 120 * 20,
             2048,
@@ -1039,7 +1039,7 @@ public class RecipesMachinesCustom {
 
     private static void thermalBoiler() {
         // Thermal Boiler
-        GTModHandler.addCraftingRecipe(
+        if (RemoteIO.isModLoaded()) GTModHandler.addCraftingRecipe(
             ItemList.ThermalBoiler.get(1),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "LCL", "GIG", "LCL", 'L', getModItem(RemoteIO.ID, "tile.machine", 1, 1), 'C',

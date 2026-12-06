@@ -1870,6 +1870,7 @@ public class MTERecipeLoader implements Runnable {
     }
 
     private static void registerShapedCraftingRecipes() {
+        boolean buildCraftLoaded = BuildCraftFactory.isModLoaded();
         if (!Variants.checkIfActive(AlteredPricing)) {
             GTModHandler.addCraftingRecipe(
                 ItemList.Casing_Pipe_Polytetrafluoroethylene.get(1L),
@@ -2071,18 +2072,20 @@ public class MTERecipeLoader implements Runnable {
             GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "PSP", "PFP", "PSP", 'F', OrePrefixes.gear.get(Materials.Wood), 'P',
                 OrePrefixes.frameGt.get(Materials.Wood), 'S', OrePrefixes.screw.get(Materials.Wood) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Hatch_Output_ULV.get(1L),
-            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "ASA", "AFA", "APA", 'S', GTModHandler.getModItem(BuildCraftFactory.ID, "tankBlock", 1L, 0),
-                'F', ItemList.Hull_ULV.get(1L), 'A', OrePrefixes.plate.get(Materials.Rubber), 'P',
-                OrePrefixes.ring.get(Materials.Rubber) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Hatch_Input_ULV.get(1L),
-            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "ASA", "AFA", "APA", 'S', GTModHandler.getModItem(BuildCraftFactory.ID, "tankBlock", 1L, 0),
-                'F', ItemList.Hull_ULV.get(1L), 'A', OrePrefixes.plate.get(Materials.Rubber), 'P',
-                OrePrefixes.plate.get(Materials.Rubber) });
+        if (buildCraftLoaded) {
+            GTModHandler.addCraftingRecipe(
+                ItemList.Hatch_Output_ULV.get(1L),
+                GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+                new Object[] { "ASA", "AFA", "APA", 'S',
+                    GTModHandler.getModItem(BuildCraftFactory.ID, "tankBlock", 1L, 0), 'F', ItemList.Hull_ULV.get(1L),
+                    'A', OrePrefixes.plate.get(Materials.Rubber), 'P', OrePrefixes.ring.get(Materials.Rubber) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Hatch_Input_ULV.get(1L),
+                GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+                new Object[] { "ASA", "AFA", "APA", 'S',
+                    GTModHandler.getModItem(BuildCraftFactory.ID, "tankBlock", 1L, 0), 'F', ItemList.Hull_ULV.get(1L),
+                    'A', OrePrefixes.plate.get(Materials.Rubber), 'P', OrePrefixes.plate.get(Materials.Rubber) });
+        }
         GTModHandler.addCraftingRecipe(
             ItemList.Casing_Firebox_Steel.get(1L),
             GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
@@ -2478,7 +2481,7 @@ public class MTERecipeLoader implements Runnable {
             GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { aTextPlate, "PwP", "BFB", 'F', OreDictNames.craftingBlastFurnace, 'P',
                 OrePrefixes.plate.get(Materials.Steel), 'B', new ItemStack(Blocks.brick_block, 1) });
-        GTModHandler.addCraftingRecipe(
+        if (buildCraftLoaded) GTModHandler.addCraftingRecipe(
             ItemList.Machine_Steel_Boiler_Lava.get(1L),
             GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { aTextPlate, "PTP", aTextPlateMotor, 'M', ItemList.Hull_HP, 'P',

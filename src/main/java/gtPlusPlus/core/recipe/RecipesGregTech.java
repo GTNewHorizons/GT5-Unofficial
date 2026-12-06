@@ -1735,7 +1735,7 @@ public class RecipesGregTech {
     }
 
     private static void macerationRecipes() {
-        if (getModItem(Mods.Chisel.ID, "limestone", 1, 0) != null) {
+        if (Mods.Chisel.isModLoaded() && getModItem(Mods.Chisel.ID, "limestone", 1, 0) != null) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemUtils.getItemStackOfAmountFromOreDict("limestone", 1))
                 .itemOutputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Calcite, 4))

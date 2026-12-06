@@ -154,7 +154,7 @@ public class LoaderGTItemData implements Runnable {
         GTOreDictUnificator
             .addItemData(new ItemStack(Blocks.iron_bars, 8, 32767), new ItemData(Materials.Iron, 10886400L));
         ImmutableMap.of(
-            NewHorizonsCoreMod.ID,
+            NewHorizonsCoreMod,
             ImmutableMap.<String, Materials>builder()
                 .put("AluminiumBars", Materials.Aluminium)
                 .put("ChromeBars", Materials.Chrome)
@@ -166,15 +166,17 @@ public class LoaderGTItemData implements Runnable {
                 .put("TitaniumBars", Materials.Titanium)
                 .put("TungstenSteelBars", Materials.TungstenSteel)
                 .build(),
-            EnderIO.ID,
+            EnderIO,
             ImmutableMap.<String, Materials>builder()
                 .put("blockDarkIronBars", Materials.DarkSteel)
                 .put("blockEndSteelBars", Materials.EndSteel)
                 .put("blockSoulariumBars", Materials.Soularium)
                 .build())
-            .forEach(
-                (modId, items) -> items
-                    .forEach((item, material) -> registerMetalBarUnificationData(modId, item, material)));
+            .forEach((mod, items) -> {
+                if (mod.isModLoaded()) {
+                    items.forEach((item, material) -> registerMetalBarUnificationData(mod.ID, item, material));
+                }
+            });
         GTOreDictUnificator
             .addItemData(GTModHandler.getIC2Item("ironFurnace", 1L), new ItemData(Materials.Iron, 18144000L));
         GTOreDictUnificator.addItemData(ItemList.IC2_Food_Can_Empty.get(1L), new ItemData(Materials.Tin, 1814400L));

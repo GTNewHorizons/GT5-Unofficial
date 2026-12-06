@@ -285,7 +285,7 @@ public class LaserEngraverRecipes implements Runnable {
             .addTo(WaferEngravingRecipes);
 
         // From ProcessingCrafting - craftingLensRed
-        GTValues.RA.stdBuilder()
+        if (BuildCraftSilicon.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.Redstone, 1L),
                 new OreDictItemStack("craftingLensRed", 0))
@@ -294,7 +294,7 @@ public class LaserEngraverRecipes implements Runnable {
             .eut(TierEU.RECIPE_MV)
             .addTo(laserEngraverRecipes);
 
-        GTValues.RA.stdBuilder()
+        if (NewHorizonsCoreMod.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.RedAlloy, 1L),
                 new OreDictItemStack("craftingLensRed", 0))

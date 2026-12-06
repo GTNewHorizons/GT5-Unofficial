@@ -266,11 +266,13 @@ public class RecipeLoader {
             .eut(TierEU.RECIPE_IV)
             .addTo(assemblerRecipes);
 
-        ItemStack insulator = GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MicaInsulatorSheet", 1);
+        ItemStack insulator = NewHorizonsCoreMod.isModLoaded()
+            ? GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MicaInsulatorSheet", 1)
+            : null;
 
         // Coolant Delivery Casing
 
-        GTValues.RA.stdBuilder()
+        if (insulator != null) GTValues.RA.stdBuilder()
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Aluminium, 1),
                 Materials.Copper.getPlates(6),
@@ -428,7 +430,7 @@ public class RecipeLoader {
             .addTo(AssemblyLine);
 
         // Capillary Exchange
-        GTValues.RA.stdBuilder()
+        if (insulator != null) GTValues.RA.stdBuilder()
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.TungstenSteel, 8),
                 GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Copper, 2),
@@ -1023,7 +1025,7 @@ public class RecipeLoader {
 
         // IODINE-START
         // SeaweedAsh
-        GTModHandler.addSmeltingRecipe(
+        if (PamsHarvestCraft.isModLoaded()) GTModHandler.addSmeltingRecipe(
             GTModHandler.getModItem(PamsHarvestCraft.ID, "seaweedItem", 1),
             WerkstoffMaterialPool.SeaweedAsh.get(OrePrefixes.dust, 1));
 
@@ -2234,172 +2236,174 @@ public class RecipeLoader {
         // Get Extracting Nano Resin
 
         // Lanthanum
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Lanthanum.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(LanthanumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+        if (NewHorizonsCoreMod.isModLoaded()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Lanthanum.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(LanthanumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Praseodymium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Praseodymium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(PraseodymiumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Praseodymium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Praseodymium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(PraseodymiumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Cerium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Cerium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(CeriumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Cerium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Cerium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(CeriumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Neodymium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Neodymium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(NeodymiumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Neodymium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Neodymium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(NeodymiumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Sm
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Samarium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(SamariumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Sm
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Samarium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(SamariumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Europium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Europium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(EuropiumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Europium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Europium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(EuropiumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Gadolinium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Gadolinium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(GadoliniumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Gadolinium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Gadolinium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(GadoliniumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Terbium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Terbium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(TerbiumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Terbium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Terbium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(TerbiumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Dysprosium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Dysprosium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(DysprosiumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Dysprosium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Dysprosium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(DysprosiumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Holmium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Holmium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(HolmiumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Holmium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Holmium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(HolmiumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Erbium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Erbium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(ErbiumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Erbium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Erbium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(ErbiumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Thulium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Thulium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(ThuliumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Thulium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Thulium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(ThuliumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Ytterbium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Ytterbium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(YtterbiumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Ytterbium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Ytterbium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(YtterbiumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
 
-        // Lutetium
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
-                Materials.Lutetium.getDust(1),
-                Materials.Carbon.getNanite(1))
-            .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
-            .fluidOutputs(LutetiumExtractingNanoResin.getFluidOrGas(1_000))
-            .eut(TierEU.RECIPE_UV)
-            .duration(10 * SECONDS)
-            .addTo(laserEngraverRecipes);
+            // Lutetium
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
+                    Materials.Lutetium.getDust(1),
+                    Materials.Carbon.getNanite(1))
+                .fluidInputs(GGMaterial.P507.getFluidOrGas(4_000))
+                .fluidOutputs(LutetiumExtractingNanoResin.getFluidOrGas(1_000))
+                .eut(TierEU.RECIPE_UV)
+                .duration(10 * SECONDS)
+                .addTo(laserEngraverRecipes);
+        }
 
         // TODO Electrolyzer recycle Nano Resin and produce molten rare earth metal,
 

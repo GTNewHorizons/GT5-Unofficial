@@ -126,7 +126,7 @@ public class PlasmaForgeRecipes implements Runnable {
             .addTo(plasmaForgeRecipes);
 
         // Quantum anomaly recipe bypass for UEV+. Avoids RNG.
-        GTValues.RA.stdBuilder()
+        if (NewHorizonsCoreMod.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(
                 new ItemStack(ModItems.itemStandarParticleBase, 1, 24),
                 getModItem(NewHorizonsCoreMod.ID, "ChromaticLens", 0),
