@@ -63,7 +63,7 @@ public class CentrifugeRecipes implements Runnable {
             .eut(20)
             .addTo(centrifugeRecipes);
 
-        GTValues.RA.stdBuilder()
+        if (Thaumcraft.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.InfusedGold, 1))
             .itemOutputs(
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Gold, 1),

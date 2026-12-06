@@ -196,255 +196,257 @@ public class FluidExtractorRecipes implements Runnable {
             .eut(28)
             .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 0))
-            .fluidOutputs(Materials.Iron.getMolten(2 * INGOTS))
-            .duration(15 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+        if (Railcraft.isModLoaded()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 0))
+                .fluidOutputs(Materials.Iron.getMolten(2 * INGOTS))
+                .duration(15 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 1))
-            .fluidOutputs(Materials.Iron.getMolten(1 * INGOTS))
-            .duration(15 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 1))
+                .fluidOutputs(Materials.Iron.getMolten(1 * INGOTS))
+                .duration(15 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 2))
-            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.nugget, Materials.Iron, 6))
-            .outputChances(10000)
-            .fluidOutputs(Materials.Bronze.getMolten(1728))
-            .duration(15 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 2))
+                .itemOutputs(GTOreDictUnificator.get(OrePrefixes.nugget, Materials.Iron, 6))
+                .outputChances(10000)
+                .fluidOutputs(Materials.Bronze.getMolten(1728))
+                .duration(15 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 13))
-            .fluidOutputs(Materials.Steel.getMolten(2 * INGOTS))
-            .duration(20 * SECONDS)
-            .eut(90)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 13))
+                .fluidOutputs(Materials.Steel.getMolten(2 * INGOTS))
+                .duration(20 * SECONDS)
+                .eut(90)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 14))
-            .fluidOutputs(Materials.Steel.getMolten(1 * INGOTS))
-            .duration(20 * SECONDS)
-            .eut(90)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 14))
+                .fluidOutputs(Materials.Steel.getMolten(1 * INGOTS))
+                .duration(20 * SECONDS)
+                .eut(90)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 15))
-            .fluidOutputs(Materials.Steel.getMolten(1836))
-            .duration(20 * SECONDS)
-            .eut(90)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.beta", 1L, 15))
+                .fluidOutputs(Materials.Steel.getMolten(1836))
+                .duration(20 * SECONDS)
+                .eut(90)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 0))
-            .fluidOutputs(Materials.Aluminium.getMolten(2 * INGOTS))
-            .duration(25 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 0))
+                .fluidOutputs(Materials.Aluminium.getMolten(2 * INGOTS))
+                .duration(25 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 1))
-            .fluidOutputs(Materials.Aluminium.getMolten(1 * INGOTS))
-            .duration(25 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 1))
+                .fluidOutputs(Materials.Aluminium.getMolten(1 * INGOTS))
+                .duration(25 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 2))
-            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Ash, 12L))
-            .outputChances(10000)
-            .fluidOutputs(Materials.Aluminium.getMolten(108L))
-            .duration(25 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 2))
+                .itemOutputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Ash, 12L))
+                .outputChances(10000)
+                .fluidOutputs(Materials.Aluminium.getMolten(108L))
+                .duration(25 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 3))
-            .fluidOutputs(Materials.StainlessSteel.getMolten(2 * INGOTS))
-            .duration(30 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 3))
+                .fluidOutputs(Materials.StainlessSteel.getMolten(2 * INGOTS))
+                .duration(30 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 4))
-            .fluidOutputs(Materials.StainlessSteel.getMolten(1 * INGOTS))
-            .duration(30 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 4))
+                .fluidOutputs(Materials.StainlessSteel.getMolten(1 * INGOTS))
+                .duration(30 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 5))
-            .fluidOutputs(Materials.StainlessSteel.getMolten(1836))
-            .duration(30 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 5))
+                .fluidOutputs(Materials.StainlessSteel.getMolten(1836))
+                .duration(30 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 6))
-            .fluidOutputs(Materials.Titanium.getMolten(2 * INGOTS))
-            .duration(35 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 6))
+                .fluidOutputs(Materials.Titanium.getMolten(2 * INGOTS))
+                .duration(35 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 7))
-            .fluidOutputs(Materials.Titanium.getMolten(1 * INGOTS))
-            .duration(35 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 7))
+                .fluidOutputs(Materials.Titanium.getMolten(1 * INGOTS))
+                .duration(35 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 8))
-            .fluidOutputs(Materials.Titanium.getMolten(1836))
-            .duration(35 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 8))
+                .fluidOutputs(Materials.Titanium.getMolten(1836))
+                .duration(35 * SECONDS)
+                .eut(TierEU.RECIPE_MV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 9))
-            .fluidOutputs(Materials.TungstenSteel.getMolten(2 * INGOTS))
-            .duration(40 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 9))
+                .fluidOutputs(Materials.TungstenSteel.getMolten(2 * INGOTS))
+                .duration(40 * SECONDS)
+                .eut(TierEU.RECIPE_HV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 10))
-            .fluidOutputs(Materials.TungstenSteel.getMolten(1 * INGOTS))
-            .duration(40 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 10))
+                .fluidOutputs(Materials.TungstenSteel.getMolten(1 * INGOTS))
+                .duration(40 * SECONDS)
+                .eut(TierEU.RECIPE_HV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 11))
-            .fluidOutputs(Materials.TungstenSteel.getMolten(1836))
-            .duration(40 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 11))
+                .fluidOutputs(Materials.TungstenSteel.getMolten(1836))
+                .duration(40 * SECONDS)
+                .eut(TierEU.RECIPE_HV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 12))
-            .fluidOutputs(Materials.Palladium.getMolten(2 * INGOTS))
-            .duration(45 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 12))
+                .fluidOutputs(Materials.Palladium.getMolten(2 * INGOTS))
+                .duration(45 * SECONDS)
+                .eut(TierEU.RECIPE_HV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 13))
-            .fluidOutputs(Materials.Palladium.getMolten(1 * INGOTS))
-            .duration(45 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 13))
+                .fluidOutputs(Materials.Palladium.getMolten(1 * INGOTS))
+                .duration(45 * SECONDS)
+                .eut(TierEU.RECIPE_HV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 14))
-            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.nugget, Materials.Chrome, 6L))
-            .outputChances(10000)
-            .fluidOutputs(Materials.NiobiumTitanium.getMolten(1728))
-            .duration(45 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.zeta", 1L, 14))
+                .itemOutputs(GTOreDictUnificator.get(OrePrefixes.nugget, Materials.Chrome, 6L))
+                .outputChances(10000)
+                .fluidOutputs(Materials.NiobiumTitanium.getMolten(1728))
+                .duration(45 * SECONDS)
+                .eut(TierEU.RECIPE_HV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 0))
-            .fluidOutputs(Materials.Iridium.getMolten(2 * INGOTS))
-            .duration(50 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 0))
+                .fluidOutputs(Materials.Iridium.getMolten(2 * INGOTS))
+                .duration(50 * SECONDS)
+                .eut(TierEU.RECIPE_HV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 1))
-            .fluidOutputs(Materials.Iridium.getMolten(1 * INGOTS))
-            .duration(50 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 1))
+                .fluidOutputs(Materials.Iridium.getMolten(1 * INGOTS))
+                .duration(50 * SECONDS)
+                .eut(TierEU.RECIPE_HV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 2))
-            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.nugget, Materials.Iridium, 6L))
-            .outputChances(10000)
-            .fluidOutputs(Materials.Enderium.getMolten(1728))
-            .duration(50 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 2))
+                .itemOutputs(GTOreDictUnificator.get(OrePrefixes.nugget, Materials.Iridium, 6L))
+                .outputChances(10000)
+                .fluidOutputs(Materials.Enderium.getMolten(1728))
+                .duration(50 * SECONDS)
+                .eut(TierEU.RECIPE_HV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 3))
-            .fluidOutputs(Materials.Osmium.getMolten(2 * INGOTS))
-            .duration(55 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 3))
+                .fluidOutputs(Materials.Osmium.getMolten(2 * INGOTS))
+                .duration(55 * SECONDS)
+                .eut(TierEU.RECIPE_EV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 4))
-            .fluidOutputs(Materials.Osmium.getMolten(1 * INGOTS))
-            .duration(55 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 4))
+                .fluidOutputs(Materials.Osmium.getMolten(1 * INGOTS))
+                .duration(55 * SECONDS)
+                .eut(TierEU.RECIPE_EV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 5))
-            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.nugget, Materials.Osmium, 6L))
-            .outputChances(10000)
-            .fluidOutputs(Materials.Naquadah.getMolten(1728))
-            .duration(55 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 5))
+                .itemOutputs(GTOreDictUnificator.get(OrePrefixes.nugget, Materials.Osmium, 6L))
+                .outputChances(10000)
+                .fluidOutputs(Materials.Naquadah.getMolten(1728))
+                .duration(55 * SECONDS)
+                .eut(TierEU.RECIPE_EV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 6))
-            .fluidOutputs(Materials.Neutronium.getMolten(2 * INGOTS))
-            .duration(60 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 6))
+                .fluidOutputs(Materials.Neutronium.getMolten(2 * INGOTS))
+                .duration(60 * SECONDS)
+                .eut(TierEU.RECIPE_EV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 7))
-            .fluidOutputs(Materials.Neutronium.getMolten(1 * INGOTS))
-            .duration(60 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 7))
+                .fluidOutputs(Materials.Neutronium.getMolten(1 * INGOTS))
+                .duration(60 * SECONDS)
+                .eut(TierEU.RECIPE_EV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 8))
-            .fluidOutputs(Materials.Neutronium.getMolten(1836))
-            .duration(60 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .recipeCategory(RecipeCategories.fluidExtractorRecycling)
-            .addTo(fluidExtractionRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(getModItem(Railcraft.ID, "machine.eta", 1L, 8))
+                .fluidOutputs(Materials.Neutronium.getMolten(1836))
+                .duration(60 * SECONDS)
+                .eut(TierEU.RECIPE_EV)
+                .recipeCategory(RecipeCategories.fluidExtractorRecycling)
+                .addTo(fluidExtractionRecipes);
+        }
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.wheat_seeds, 1, 32767))

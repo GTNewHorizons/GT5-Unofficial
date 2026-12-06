@@ -180,15 +180,17 @@ public class LoaderGTItemData implements Runnable {
         GTOreDictUnificator.addItemData(
             new ItemStack(Blocks.heavy_weighted_pressure_plate, 1, 32767),
             new ItemData(Materials.Iron, 7257600L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 0),
-            new ItemData(Materials.Steel, 108864000L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 1),
-            new ItemData(Materials.Steel, 72576000L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 2),
-            new ItemData(Materials.Steel, 36288000L));
+        if (Railcraft.isModLoaded()) {
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 0),
+                new ItemData(Materials.Steel, 108864000L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 1),
+                new ItemData(Materials.Steel, 72576000L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 2),
+                new ItemData(Materials.Steel, 36288000L));
+        }
         GTOreDictUnificator.addItemData(new ItemStack(Blocks.anvil, 1, 0), new ItemData(Materials.Iron, 108864000L));
         GTOreDictUnificator.addItemData(new ItemStack(Blocks.anvil, 1, 1), new ItemData(Materials.Iron, 72576000L));
         GTOreDictUnificator.addItemData(new ItemStack(Blocks.anvil, 1, 2), new ItemData(Materials.Iron, 36288000L));
@@ -353,18 +355,20 @@ public class LoaderGTItemData implements Runnable {
         GTOreDictUnificator.addItemData(
             new ItemStack(Blocks.dropper, 1, 32767),
             new ItemData(Materials.Stone, 25401600L, new MaterialStack(Materials.Redstone, 3628800L)));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetChicken", 1L, 32767),
-            new ItemData(Materials.MeatCooked, 403200L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetBeef", 1L, 32767),
-            new ItemData(Materials.MeatCooked, 403200L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetPork", 1L, 32767),
-            new ItemData(Materials.MeatCooked, 403200L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetFish", 1L, 32767),
-            new ItemData(Materials.MeatCooked, 403200L));
+        if (Thaumcraft.isModLoaded()) {
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetChicken", 1L, 32767),
+                new ItemData(Materials.MeatCooked, 403200L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetBeef", 1L, 32767),
+                new ItemData(Materials.MeatCooked, 403200L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetPork", 1L, 32767),
+                new ItemData(Materials.MeatCooked, 403200L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetFish", 1L, 32767),
+                new ItemData(Materials.MeatCooked, 403200L));
+        }
 
         for (ItemStack tItem : new ItemStack[] { GTModHandler.getModItem(TwilightForest.ID, "item.meefRaw", 1L, 0),
             GTModHandler.getModItem(TwilightForest.ID, "item.venisonRaw", 1L, 0),
