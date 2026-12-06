@@ -18,7 +18,9 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import java.util.List;
 import java.util.Optional;
 
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
@@ -26,6 +28,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.cleanroommc.modularui.utils.item.LimitingItemStackHandler;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -54,6 +57,9 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings10;
+import gregtech.common.gui.modularui.multiblock.MTEIntakePlantGui;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.items.MetaGeneratedItem03;
 import gregtech.common.misc.GTStructureChannels;
 import gtneioreplugin.util.DimensionHelper;
 
@@ -166,16 +172,29 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
         return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 2, 0, elementBudget, env, false, true);
     }
 
-    private int mCasingAmount;
+    private int casingAmount;
 
     private void onCasingAdded() {
-        mCasingAmount++;
+        casingAmount++;
+    }
+
+    int tier = 0;
+
+    public int getTier() {
+        return tier;
+    }
+
+    public void setTier(int tier) {
+        this.tier = tier;
     }
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+        casingAmount = 0;
+        tier = -1;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 2, 0, errors)) return;
 
+        tier = 1;
         checkHasEnergyHatch(errors);
         checkHasOutputHatch(errors);
         checkHasMaintenanceHatch(errors);
@@ -259,4 +278,75 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
     public boolean supportsInputSeparation() {
         return true;
     }
+
+    @Override
+    public void saveNBTData(NBTTagCompound nbt) {
+        super.saveNBTData(nbt);
+        nbt.setInteger("tier", this.tier);
+        if (filterHolder != null) nbt.setTag("filters", filterHolder.serializeNBT());
+    }
+
+    @Override
+    public void loadNBTData(NBTTagCompound nbt) {
+        super.loadNBTData(nbt);
+        this.tier = nbt.getInteger("tier");
+        if (filterHolder != null) filterHolder.deserializeNBT(nbt.getCompoundTag("filters"));
+    }
+
+    // custom inventory and gui
+    private static final int FILTER_MAX = 4;
+    public final LimitingItemStackHandler filterHolder = new LimitingItemStackHandler(FILTER_MAX, 1);
+
+    @Override
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new MTEIntakePlantGui(this);
+    }
+
+    public boolean isFilter(ItemStack stack) {
+        if (stack == null) return false;
+        if (!(stack.getItem() instanceof MetaGeneratedItem03)) return false;
+        return stack.getItemDamage() >= 32336 && stack.getItemDamage() <= 32360; // bounds for filters
+    }
+
+    @Override
+    public void onBlockDestroyed() {
+
+        final IGregTechTileEntity meta = getBaseMetaTileEntity();
+        final World w = meta.getWorld();
+        final int x = meta.getXCoord(), y = meta.getYCoord(), z = meta.getZCoord();
+        for (int i = 0; i < FILTER_MAX; i++) {
+            if (filterHolder.getStackInSlot(i) != null) {
+                ItemStack item = filterHolder.extractItem(i, 1, false);
+                w.spawnEntityInWorld(new EntityItem(w, x, y, z, item));
+            }
+        }
+        super.onBlockDestroyed();
+    }
+
+    @Override
+    public int getSizeInventory() {
+        return 2 + FILTER_MAX;
+    }
+
+    @Override
+    public boolean isItemValidForSlot(int index, ItemStack itemStack) {
+        if (index < 2) return super.isItemValidForSlot(index, itemStack);
+        else return isFilter(itemStack);
+    }
+
+    @Override
+    public void setInventorySlotContents(int index, ItemStack stack) {
+        if (index < 2) super.setInventorySlotContents(index, stack);
+        else {
+            filterHolder.setStackInSlot(index - 2, stack);
+            markDirty();
+        }
+    }
+
+    @Override
+    public ItemStack getStackInSlot(int index) {
+        if (index < 2) return super.getStackInSlot(index);
+        else return filterHolder.getStackInSlot(index - 2);
+    }
+
 }

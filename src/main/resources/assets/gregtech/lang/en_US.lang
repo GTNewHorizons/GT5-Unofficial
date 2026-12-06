@@ -3360,6 +3360,7 @@ GT5U.gui.button.max_parallel=Always use maximum
 GT5U.gui.button.compressed_bus_settings=Open Bus Settings
 GT5U.gui.button.calculator=Open Machine Calculator
 GT5U.gui.button.probtable=Open Probabilities
+GT5U.gui.button.intake_filter=Open Filters
 
 GT5U.gui.text.rangedvalue=Range: %s-%s
 GT5U.gui.text.lockedvalue=Locked: %s
@@ -6654,7 +6655,7 @@ gt.Item_Toolbox.tooltip=A container to hold your tools!
 gt.item.filter.base=Used in the §2Air Intake Plant\n§7
 gt.item.filter.behavior=Changes the running behavior of the plant when installed:\n%s
 gt.item.filter.booster=Provides the following boosts when installed:\n%s
-gt.item.filter.freezing=Freezes incoming Air into Liquid Air\n1.5x EU cost and 0.7x Speed
+gt.item.filter.freezing=Freezes incoming Air\n0.7x Speed, 1.5x EU Cost
 gt.item.filter.voltage=Allows for the usage of a singular Multi-Amp Energy Hatch
 gt.item.filter.clean=0.5x EU Cost
 gt.item.filter.scope=2x Speed, 1.5x EU Cost
