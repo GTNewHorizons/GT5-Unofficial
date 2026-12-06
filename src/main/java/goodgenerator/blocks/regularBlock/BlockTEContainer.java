@@ -179,7 +179,7 @@ public class BlockTEContainer extends BlockContainer {
                     if (player.isSneaking()) {
                         if (player.getHeldItem() == null) {
                             hatch.clear();
-                            GTUtility.sendChatTrans(player, "Cleared");
+                            GTUtility.sendChatTrans(player, "essentiaoutputhatch.chat.0");
                         }
                     }
                     return true;
