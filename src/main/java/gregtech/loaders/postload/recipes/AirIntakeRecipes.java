@@ -27,7 +27,6 @@ public class AirIntakeRecipes implements Runnable {
             .circuit(0)
             .fluidOutputs(Materials.NetherAir.getFluid(1000))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Nether)
-            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Sulfurous)
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(airIntakePlantRecipes);
@@ -36,7 +35,6 @@ public class AirIntakeRecipes implements Runnable {
             .circuit(0)
             .fluidOutputs(Materials.ToxicAir.getGas(1000))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Everglades)
-            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Caustic)
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(airIntakePlantRecipes);
@@ -44,6 +42,16 @@ public class AirIntakeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidOutputs(Materials.LiquidAir.getFluid(1000))
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
+            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Freezing)
+            .duration(1 * SECONDS)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(airIntakePlantRecipes);
+
+        GTValues.RA.stdBuilder()
+            .circuit(1)
+            .fluidOutputs(Materials.NetherSemiFluid.getFluid(1000))
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Nether)
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Freezing)
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_LV)

@@ -228,11 +228,9 @@ import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_WINTER
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Base;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Breadth;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Causal;
-import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Caustic;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Clean;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Freezing;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Scope;
-import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Sulfurous;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Voltage;
 import static gregtech.common.items.IDMetaItem03.Intensely_Bonded_Netherite_Nanoparticles;
 import static gregtech.common.items.IDMetaItem03.Isolated_BDM_Strands;
@@ -2041,29 +2039,6 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 implements IItemFi
                 IntakePlant_Filter_Base.ID,
                 "gt.item.intake_plant_filter.base.name",
                 "gt.item.intake_plant_filter.base.tooltip"));
-
-        ItemList.IntakePlant_Filter_Sulfurous.set(
-            addItem(
-                IntakePlant_Filter_Sulfurous.ID,
-                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.sulfurous.name"),
-                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Sulfurous)));
-
-        // uncomment when Ender Air and any Space air is to be added.
-        // ItemList.IntakePlant_Filter_Chronic.set(
-        // addItem(IntakePlant_Filter_Chronic.ID,
-        // _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.chronic.name"),
-        // _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Chronic)));
-        //
-        // ItemList.IntakePlant_Filter_Cosmic.set(
-        // addItem(IntakePlant_Filter_Cosmic.ID,
-        // _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.cosmic.name"),
-        // _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Cosmic)));
-
-        ItemList.IntakePlant_Filter_Caustic.set(
-            addItem(
-                IntakePlant_Filter_Caustic.ID,
-                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.caustic.name"),
-                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Caustic)));
 
         ItemList.IntakePlant_Filter_Freezing.set(
             addItem(

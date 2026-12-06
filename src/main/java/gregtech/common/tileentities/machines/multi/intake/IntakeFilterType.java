@@ -7,20 +7,11 @@ import java.util.function.Consumer;
 
 public enum IntakeFilterType {
 
-    // Behavior
     None("", "", plant -> {}, false),
-    Sulfurous("gt.item.filter.sulfurous", "gt.item.intake_plant_filter.sulfurous.sh.name", plant -> {}, false), // Nether
-                                                                                                                // Air
-    Chronic("gt.item.filter.chronic", "gt.item.intake_plant_filter.chronic.sh.name", plant -> {}, false), // Ender Air,
-                                                                                                          // disabled
-    Cosmic("gt.item.filter.cosmic", "gt.item.intake_plant_filter.cosmic.sh.name", plant -> {}, false), // T1 Space Air,
-                                                                                                       // disabled
-    Caustic("gt.item.filter.caustic", "gt.item.intake_plant_filter.caustic.sh.name", plant -> {}, false), // Toxic
-                                                                                                          // Everglades
-                                                                                                          // Air
+
+    // Behavior
     Freezing("gt.item.filter.freezing", "gt.item.intake_plant_filter.freezing.sh.name", plant -> {}, false), // Liquid
                                                                                                              // Air
-
     // Processing Upgrades
     Clean("gt.item.filter.clean", "gt.item.intake_plant_filter.clean.sh.name", plant -> {}, true), // EU Eff
     Scope("gt.item.filter.scope", "gt.item.intake_plant_filter.scope.sh.name", plant -> {}, true), // Parallels
