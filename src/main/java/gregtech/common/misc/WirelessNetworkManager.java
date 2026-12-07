@@ -128,7 +128,7 @@ public class WirelessNetworkManager {
 
     public void addHatch(IWirelessEnergyHatch hatch) {
         // Use a counter so that the work is spread evenly
-        final long interval = hatch.getTicksBetweenEnergyAddition();
+        final long interval = getRefillInterval(hatch);
         if (interval == TICKS_BETWEEN_ENERGY_ADDITION) {
             refillBuckets.get((int) (registeredHatchCount++ % TICKS_BETWEEN_ENERGY_ADDITION))
                 .add(hatch);
@@ -165,7 +165,7 @@ public class WirelessNetworkManager {
                 continue;
             }
             hatch.tryFetchingEnergy();
-            final long interval = hatch.getTicksBetweenEnergyAddition();
+            final long interval = getRefillInterval(hatch);
             if (interval != TICKS_BETWEEN_ENERGY_ADDITION) {
                 it.remove();
                 scheduleRefill(hatch, tick + interval);
@@ -176,6 +176,10 @@ public class WirelessNetworkManager {
     private void scheduleRefill(IWirelessEnergyHatch hatch, long refillTick) {
         refillBuckets.get((int) (refillTick % TICKS_BETWEEN_ENERGY_ADDITION))
             .add(hatch);
+    }
+
+    private static long getRefillInterval(IWirelessEnergyHatch hatch) {
+        return Math.max(1, Math.min(hatch.getTicksBetweenEnergyAddition(), TICKS_BETWEEN_ENERGY_ADDITION));
     }
 
 }
