@@ -6,16 +6,21 @@ import static gregtech.api.items.armor.ArmorHelper.SLOT_CHEST;
 import java.util.ListIterator;
 import java.util.WeakHashMap;
 
+import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
+import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent;
 import net.minecraftforge.event.entity.player.PlayerDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
@@ -29,6 +34,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.hazards.Hazard;
 import gregtech.api.hazards.HazardProtection;
 import gregtech.api.items.armor.behaviors.BehaviorName;
+import gregtech.api.items.armor.behaviors.CloakBehavior;
 import gregtech.api.util.GTUtility;
 import gregtech.common.items.armor.MechArmorBase;
 import ic2.core.IC2DamageSource;
@@ -97,6 +103,67 @@ public class ArmorEventHandlers {
         if (event.phase == TickEvent.Phase.START && !(event.player instanceof FakePlayer)) {
             onPlayerTick(event);
         }
+    }
+
+    private EntityPlayer cloakedRenderPlayer;
+
+    @SubscribeEvent
+    @SideOnly(Side.CLIENT)
+    public void onRenderPlayer(RenderPlayerEvent.Pre event) {
+        CloakWaveRenderer.setPartialTicks(event.partialRenderTick);
+    }
+
+    @SubscribeEvent
+    @SideOnly(Side.CLIENT)
+    public void onRenderLiving(RenderLivingEvent.Pre event) {
+        if (!(event.entity instanceof AbstractClientPlayer player)) return;
+        boolean cloaked = isCloaked(player);
+        if (CloakWaveRenderer.renderWave(player, cloaked, event.x, event.y, event.z)) {
+            event.setCanceled(true);
+        } else if (cloaked) {
+            cloakedRenderPlayer = player;
+        }
+    }
+
+    @SubscribeEvent
+    @SideOnly(Side.CLIENT)
+    public void onRenderLivingPost(RenderLivingEvent.Post event) {
+        cloakedRenderPlayer = null;
+    }
+
+    @SubscribeEvent
+    @SideOnly(Side.CLIENT)
+    public void onRenderArmor(RenderPlayerEvent.SetArmorModel event) {
+        if (event.entityPlayer == cloakedRenderPlayer) {
+            event.result = -2;
+        }
+    }
+
+    @SubscribeEvent
+    @SideOnly(Side.CLIENT)
+    public void onRenderSpecials(RenderPlayerEvent.Specials.Pre event) {
+        if (event.entityPlayer == cloakedRenderPlayer) {
+            event.renderHelmet = false;
+            event.renderCape = false;
+            event.renderItem = false;
+        }
+    }
+
+    @SubscribeEvent
+    public void onMobTarget(LivingSetAttackTargetEvent event) {
+        if (!(event.target instanceof EntityPlayer player)) return;
+        if (!(event.entityLiving instanceof EntityLiving mob)) return;
+        if (isCloaked(player)) {
+            CloakBehavior.forgetPlayer(mob, player);
+        }
+    }
+
+    private static boolean isCloaked(EntityPlayer player) {
+        if (!player.isInvisible()) return false;
+        ItemStack chest = player.getCurrentArmor(SLOT_CHEST);
+        if (chest == null || !(chest.getItem() instanceof MechArmorBase)) return false;
+        return MechArmorBase.load(player, chest)
+            .isBehaviorActive(BehaviorName.Cloak);
     }
 
     private static final float MAGIC_STEP_HEIGHT = 1.0023f;
