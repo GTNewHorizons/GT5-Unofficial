@@ -581,10 +581,10 @@ public enum MetaTileEntityIDs {
     Transformer_HA_ZPM_LuV(883),
     Transformer_HA_UV_ZPM(884),
     Transformer_HA_MAX_UV(885),
-    Hatch_Input_Battery_MV(886),
-    Hatch_Input_Battery_EV(887),
-    Hatch_Output_Battery_MV(888),
-    Hatch_Output_Battery_EV(889),
+    // UNUSED(886),
+    // UNUSED(887),
+    // UNUSED(888),
+    // UNUSED(889),
     Charger_LV(890),
     Charger_MV(891),
     Charger_HV(892),
@@ -1351,7 +1351,7 @@ public enum MetaTileEntityIDs {
     CropsPPCropSynthesiserUHV_retired(12527),
     @Deprecated
     CropsPPCropWeedPicker_retired(12528),
-    LESU(12600),
+    // unused(12600)
     EnergyDistributor_ULV(12601),
     EnergyDistributor_LV(12602),
     EnergyDistributor_MV(12603),
