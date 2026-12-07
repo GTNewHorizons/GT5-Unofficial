@@ -29,7 +29,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.metatileentity.IWirelessEnergyHatch;
+import gregtech.api.interfaces.metatileentity.IWirelessHatch;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -37,7 +37,7 @@ import gregtech.common.gui.modularui.hatch.MTEHatchWirelessMultiGui;
 
 @IMetaTileEntity.SkipGenerateDescription
 @IMetaTileEntity.SkipGenerateName
-public class MTEHatchWirelessMulti extends MTEHatchEnergyMulti implements IWirelessEnergyHatch {
+public class MTEHatchWirelessMulti extends MTEHatchEnergyMulti implements IWirelessHatch {
 
     public final long precisionMultiplier = LongMath.pow(10, 15);
     public final BigInteger eu_transferred_per_operation = BigInteger.valueOf(Amperes * V[mTier])

@@ -12,17 +12,17 @@ import com.gtnewhorizon.gtnhlib.teams.TeamManager;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import gregtech.GTLoggers;
-import gregtech.api.interfaces.metatileentity.IWirelessEnergyHatch;
+import gregtech.api.interfaces.metatileentity.IWirelessHatch;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 
 public class WirelessNetworkManager {
 
-    private final List<List<IWirelessEnergyHatch>> refillBuckets = new ArrayList<>();
+    private final List<List<IWirelessHatch>> transferBuckets = new ArrayList<>();
     private long registeredHatchCount = 0;
     private long tick = 0;
 
     public WirelessNetworkManager() {
-        for (int i = 0; i < TICKS_BETWEEN_ENERGY_ADDITION; i++) refillBuckets.add(new ArrayList<>());
+        for (int i = 0; i < TICKS_BETWEEN_ENERGY_ADDITION; i++) transferBuckets.add(new ArrayList<>());
     }
 
     public static void strongCheckOrAddUser(UUID user_uuid) {
@@ -126,14 +126,13 @@ public class WirelessNetworkManager {
             });
     }
 
-    public void addHatch(IWirelessEnergyHatch hatch) {
-        // Use a counter so that the work is spread evenly
-        final long interval = getRefillInterval(hatch);
+    public void addHatch(IWirelessHatch hatch) {
+        final long interval = getTransferInterval(hatch);
         if (interval == TICKS_BETWEEN_ENERGY_ADDITION) {
-            refillBuckets.get((int) (registeredHatchCount++ % TICKS_BETWEEN_ENERGY_ADDITION))
-                .add(hatch);
+            // hatches in chunks that load together register in one tick. A counter spreads the hatches over the buckets
+            getTransferBucket(registeredHatchCount++).add(hatch);
         } else {
-            scheduleRefill(hatch, tick + interval);
+            getTransferBucket(tick + interval).add(hatch);
         }
     }
 
@@ -155,30 +154,31 @@ public class WirelessNetworkManager {
         // This is set up in a way to be as optimized as possible.
         // If a user has a relatively plentiful energy network, it should make no difference to them.
         // Minimizing the number of operations on BigInteger is essential.
-        final List<IWirelessEnergyHatch> dueHatches = refillBuckets.get((int) (tick % TICKS_BETWEEN_ENERGY_ADDITION));
+        final List<IWirelessHatch> dueHatches = getTransferBucket(tick);
         if (dueHatches.isEmpty()) return;
-        Iterator<IWirelessEnergyHatch> it = dueHatches.iterator();
-        while (it.hasNext()) {
-            IWirelessEnergyHatch hatch = it.next();
+        Iterator<IWirelessHatch> hatchIterator = dueHatches.iterator();
+        while (hatchIterator.hasNext()) {
+            IWirelessHatch hatch = hatchIterator.next();
             if (!hatch.isValid()) {
-                it.remove();
+                hatchIterator.remove();
                 continue;
             }
             hatch.transferEnergy();
-            final long interval = getRefillInterval(hatch);
+            final long interval = getTransferInterval(hatch);
             if (interval != TICKS_BETWEEN_ENERGY_ADDITION) {
-                it.remove();
-                scheduleRefill(hatch, tick + interval);
+                hatchIterator.remove();
+                getTransferBucket(tick + interval).add(hatch);
             }
         }
     }
 
-    private void scheduleRefill(IWirelessEnergyHatch hatch, long refillTick) {
-        refillBuckets.get((int) (refillTick % TICKS_BETWEEN_ENERGY_ADDITION))
-            .add(hatch);
+    private List<IWirelessHatch> getTransferBucket(long transferTick) {
+        return transferBuckets.get((int) (transferTick % TICKS_BETWEEN_ENERGY_ADDITION));
     }
 
-    private static long getRefillInterval(IWirelessEnergyHatch hatch) {
+    // onServerTick() moves a hatch to a later bucket during iteration of the current bucket. An interval of 0 would add
+    // the hatch to the current bucket and throw ConcurrentModificationException
+    private static long getTransferInterval(IWirelessHatch hatch) {
         return Math.max(1, Math.min(hatch.getTicksBetweenEnergyAddition(), TICKS_BETWEEN_ENERGY_ADDITION));
     }
 
