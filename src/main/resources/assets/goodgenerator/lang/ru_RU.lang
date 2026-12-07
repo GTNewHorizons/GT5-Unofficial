@@ -524,6 +524,7 @@ gt.blockmachines.yottafluidtank.name=YOTТанк
 gt.blockmachines.neutron_accelerator.name=%s Ускоритель нейтронов
 gt.blockmachines.neutron_accelerator.desc=Введите энергию для ускорения нейтронов!\nМакс. потребление: §e%s§f EU/t\nEU преобразуется в 10-20 eV кинетическую энергию нейтронов.
 
+gt.blockmachines.industrialcrucible.name=Промышленный тигель
 gg.tooltip.industrial_crucible.type=Промышленный тигель
 gg.tooltip.industrial_crucible.controller=Спереди по центру, на втором слое
 gg.tooltip.industrial_crucible.magic_casing=Магический корпус

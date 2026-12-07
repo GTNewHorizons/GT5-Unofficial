@@ -531,6 +531,7 @@ gt.blockmachines.yottafluidtank.name=YOTTank
 gt.blockmachines.neutron_accelerator.name=%s Neutron Accelerator
 gt.blockmachines.neutron_accelerator.desc=Uses Energy to Accelerate the Neutrons!\nMax consumption: §e%s§f EU/t\nEvery EU gets converted into 10-20 eV Neutron Kinetic Energy.
 
+gt.blockmachines.industrialcrucible.name=Industrial Crucible
 gg.tooltip.industrial_crucible.type=Industrial Crucible
 gg.tooltip.industrial_crucible.controller=Front center, 2nd layer
 gg.tooltip.industrial_crucible.magic_casing=Magic Casing
