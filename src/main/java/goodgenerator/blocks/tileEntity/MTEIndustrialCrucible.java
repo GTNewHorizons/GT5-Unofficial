@@ -212,7 +212,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
         this.doPeriodicChecks = true;
         this.currentLength = middleLen;
-        this.maxParallel = this.currentLength * (1 << Math.max(0, this.cellTier)) * 2;
+        this.maxParallel = this.currentLength * (int) GTUtility.powInt(2, Math.max(0, this.cellTier) + 1);
     }
 
     @Override
