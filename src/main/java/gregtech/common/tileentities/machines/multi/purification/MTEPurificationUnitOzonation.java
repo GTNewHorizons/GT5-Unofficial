@@ -73,6 +73,7 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
     // spotless:on
 
     private static final int MAIN_CASING_INDEX = getTextureIndex(GregTechAPI.sBlockCasings9, 10);
+    private static final FluidStack OZONE = Materials.Ozone.getGas(1);
 
     private static final int OFFSET_X = 6;
     private static final int OFFSET_Y = 9;
@@ -232,13 +233,12 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
 
     @Override
     public ArrayList<FluidStack> getStoredFluids() {
-        FluidStack ozone = Materials.Ozone.getGas(1);
         ArrayList<FluidStack> waterInputs = getStoredFluidsForColor(
             Optional.empty(),
             hatch -> !ozoneInputHatches.contains(hatch));
-        waterInputs.removeIf(ozone::isFluidEqual);
+        waterInputs.removeIf(OZONE::isFluidEqual);
         ArrayList<FluidStack> ozoneInputs = getStoredFluidsForColor(Optional.empty(), ozoneInputHatches::contains);
-        ozoneInputs.removeIf(fluid -> !ozone.isFluidEqual(fluid));
+        ozoneInputs.removeIf(fluid -> !OZONE.isFluidEqual(fluid));
         waterInputs.addAll(ozoneInputs);
         return waterInputs;
     }
@@ -246,8 +246,7 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
     @Override
     public long depleteInputQuantity(FluidStack fluid, boolean simulate) {
         if (fluid == null) return 0;
-        boolean ozone = Materials.Ozone.getGas(1)
-            .isFluidEqual(fluid);
+        boolean ozone = OZONE.isFluidEqual(fluid);
         return depleteInputQuantity(fluid, simulate, hatch -> ozoneInputHatches.contains(hatch) == ozone);
     }
 
@@ -259,7 +258,7 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
         if (!result.wasSuccessful()) return result;
         // Look for ozone, blow up if more than max allowed
         for (FluidStack fluid : super.getStoredFluids()) {
-            if (fluid.isFluidEqual(Materials.Ozone.getGas(1L))) {
+            if (fluid.isFluidEqual(OZONE)) {
                 if (fluid.amount > MAX_OZONE_GAS_FOR_EXPLOSION) {
                     this.explodeMultiblock();
                 }
