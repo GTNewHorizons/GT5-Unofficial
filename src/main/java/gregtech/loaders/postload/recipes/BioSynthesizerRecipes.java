@@ -100,7 +100,7 @@ public class BioSynthesizerRecipes implements Runnable {
         // Fibroblast Differentiation Agent
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Osmiridium, 64),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Osmiridium, 16),
                 Materials.CosmicNeutronium.getDust(64),
                 GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Bedrockium, 64))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))

@@ -163,16 +163,8 @@ public class BioLabPrecursorRecipes implements Runnable {
             .addTo(multiblockChemicalReactorRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(Materials.Ice.getDust(1))
+            .itemInputs(Materials.Sephadex.getDust(1), Materials.Ice.getDust(1))
             .fluidInputs(new FluidStack(BioCultureLoader.eColi.getFluid(), 1_000))
-            .fluidOutputs(new FluidStack(FluidLoader.EcoliProteinExtract, 1_000))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .addTo(mixerRecipes);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(Materials.Sephadex.getDust(1))
-            .fluidInputs(new FluidStack(FluidLoader.EcoliProteinExtract, 1_000))
             .fluidOutputs(
                 new FluidStack(FluidLoader.BioLabFluidMaterials[1], 250),
                 new FluidStack(FluidLoader.RestrictionEndonuclease, 250),

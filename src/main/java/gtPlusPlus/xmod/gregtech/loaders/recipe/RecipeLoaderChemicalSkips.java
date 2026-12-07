@@ -398,20 +398,23 @@ public class RecipeLoaderChemicalSkips {
         if (GalaxySpace.isModLoaded()) {
             // Seaweed
             ItemStack seaweed = GTUtility
-                .copyAmountUnsafe(64 * 32, getModItem(GalaxySpace.ID, "tcetiedandelions", 1, 4));
-            GTValues.RA.stdBuilder()
-                .itemInputs(
-                    WerkstoffMaterialPool.Iodine.get(OrePrefixes.dust, 64),
-                    Materials.Mytryl.getDust(16),
-                    getModItem(NewHorizonsCoreMod.ID, "GTNHBioItems", 16, 2))
-                .itemOutputs(seaweed, getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 16))
-                .fluidInputs(FluidRegistry.getFluidStack("unknowwater", 25_000))
-                .fluidOutputs(FluidRegistry.getFluidStack("unknownnutrientagar", 32_000))
-                .duration(20 * SECONDS)
-                .eut(TierEU.RECIPE_UIV)
-                .metadata(QFT_CATALYST, GregtechItemList.AlgagenicGrowthPromoterCatalyst.get(0))
-                .metadata(QFT_FOCUS_TIER, 4)
-                .addTo(quantumForceTransformerRecipes);
+                .copyAmountUnsafe(64 * 64, getModItem(GalaxySpace.ID, "tcetiedandelions", 1, 4));
+            FluidStack sterileunknownwater = FluidRegistry.getFluidStack("sterileunknownliquid", 25_000);
+            if (sterileunknownwater != null) {
+                GTValues.RA.stdBuilder()
+                    .itemInputs(
+                        WerkstoffMaterialPool.Iodine.get(OrePrefixes.dust, 16),
+                        Materials.Mytryl.getDust(4),
+                        getModItem(NewHorizonsCoreMod.ID, "GTNHBioItems", 64, 2))
+                    .itemOutputs(seaweed, getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 64))
+                    .fluidInputs(sterileunknownwater)
+                    .fluidOutputs(FluidRegistry.getFluidStack("unknownnutrientagar", 64_000))
+                    .duration(20 * SECONDS)
+                    .eut(TierEU.RECIPE_UIV)
+                    .metadata(QFT_CATALYST, GregtechItemList.AlgagenicGrowthPromoterCatalyst.get(0))
+                    .metadata(QFT_FOCUS_TIER, 4)
+                    .addTo(quantumForceTransformerRecipes);
+            }
 
         }
     }

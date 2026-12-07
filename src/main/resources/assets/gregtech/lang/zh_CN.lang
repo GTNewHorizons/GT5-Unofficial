@@ -1188,7 +1188,6 @@ fluid.restrictionendonuclease=限制性内切酶
 fluid.dnaexonuclease=DNA外切酶
 fluid.benzenesulfonicacid=苯磺酸
 fluid.penicilliumlysate=青霉菌裂解液
-fluid.ecoliproteinextract=大肠杆菌蛋白粗提液
 fluid.fibroblastlysate=成纤维细胞裂解液
 gt.item.fibroblast_cell_cluster.name=成纤维细胞簇
 gt.item.fibroblast_cell_cluster.tooltip=活的成纤维细胞组织

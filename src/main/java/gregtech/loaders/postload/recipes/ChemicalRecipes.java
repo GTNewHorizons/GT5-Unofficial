@@ -4622,7 +4622,7 @@ public class ChemicalRecipes implements Runnable {
                 .itemOutputs(ItemList.Fibroblast_Cell_Cluster.get(1))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_LuV)
-                .addTo(chemicalReactorRecipes);
+                .addTo(multiblockChemicalReactorRecipes);
         }
     }
 

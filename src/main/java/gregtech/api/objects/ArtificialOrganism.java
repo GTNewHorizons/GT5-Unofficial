@@ -1,7 +1,9 @@
 package gregtech.api.objects;
 
+import static gregtech.api.enums.Mods.Forestry;
 import static gregtech.api.enums.Mods.GregTech;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
+import static gregtech.api.util.GTModHandler.getModItem;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -442,16 +444,16 @@ public class ArtificialOrganism {
         return extract != null ? extract : ItemList.IC2_Plantball.get(1);
     }
 
-    private static ItemStack kevlarComb() {
-        if (GTBees.combs == null) return ItemList.Honeycomb.get(1);
-        return GTBees.combs.getStackForType(CombType.KEVLAR);
+    private static ItemStack royalJelly() {
+        if (Forestry.isModLoaded()) return getModItem(Forestry.ID, "royalJelly", 1, 0);
+        return ItemList.Honeycomb.get(1);
     }
 
     public enum Trait {
 
         Photosynthetic(tauCetiESeaweedExtract(), 5, 5, 0, 1, "GT5U.artificialorganisms.traitname.photosynthetic",
             "GT5U.artificialorganisms.traitdesc.photosynthetic", 0.25, 0.25, 0.25, 1.0, getDefaultNutritionFluid()),
-        HiveMind(kevlarComb(), 8, 8, 8, 2, "GT5U.artificialorganisms.traitname.hivemind",
+        HiveMind(royalJelly(), 8, 8, 8, 2, "GT5U.artificialorganisms.traitname.hivemind",
             "GT5U.artificialorganisms.traitdesc.hivemind", 1.0, 1.0, 1.0, 1.0, Materials.PsycofluxSubstrate.mFluid),
         Laborer(Materials.Unstable.getDust(1), 8, 0, 5, 3, "GT5U.artificialorganisms.traitname.laborer",
             "GT5U.artificialorganisms.traitdesc.laborer", 1.0, 1.0, 1.0, 8.0, getDefaultNutritionFluid()),
