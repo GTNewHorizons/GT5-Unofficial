@@ -1,7 +1,6 @@
 package tectech.thing.metaTileEntity.hatch;
 
 import static gregtech.api.enums.GTValues.V;
-import static gregtech.common.misc.WirelessNetworkManager.TICKS_BETWEEN_ENERGY_ADDITION;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.strongCheckOrAddUser;
 
@@ -118,11 +117,6 @@ public class MTEHatchWirelessDynamoMulti extends MTEHatchDynamoMulti implements 
                 aBaseMetaTileEntity.tryDisableTicking();
             }
         }
-    }
-
-    @Override
-    public long getTicksBetweenEnergyAddition() {
-        return TICKS_BETWEEN_ENERGY_ADDITION;
     }
 
     @Override

@@ -124,11 +124,6 @@ public class MTEWirelessEnergy extends MTEHatchEnergy implements IWirelessEnergy
     }
 
     @Override
-    public long getTicksBetweenEnergyAddition() {
-        return TICKS_BETWEEN_ENERGY_ADDITION;
-    }
-
-    @Override
     public final void transferEnergy() {
         long currentEU = getBaseMetaTileEntity().getStoredEU();
         long maxEU = maxEUStore();
