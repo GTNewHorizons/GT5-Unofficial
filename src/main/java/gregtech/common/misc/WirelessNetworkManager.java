@@ -164,7 +164,7 @@ public class WirelessNetworkManager {
                 it.remove();
                 continue;
             }
-            hatch.tryFetchingEnergy();
+            hatch.transferEnergy();
             final long interval = getRefillInterval(hatch);
             if (interval != TICKS_BETWEEN_ENERGY_ADDITION) {
                 it.remove();

@@ -157,7 +157,7 @@ public class MTEHatchWirelessMulti extends MTEHatchEnergyMulti implements IWirel
 
             strongCheckOrAddUser(owner_uuid);
 
-            tryFetchingEnergy();
+            transferEnergy();
 
             GTMod.proxy.wirelessNetworkManager.addHatch(this);
         }
@@ -186,7 +186,7 @@ public class MTEHatchWirelessMulti extends MTEHatchEnergyMulti implements IWirel
     }
 
     @Override
-    public void tryFetchingEnergy() {
+    public void transferEnergy() {
         long currentEU = getBaseMetaTileEntity().getStoredEU();
         long maxEU = maxEUStore();
         long euToTransfer = min(maxEU - currentEU, eu_transferred_per_operation_long);

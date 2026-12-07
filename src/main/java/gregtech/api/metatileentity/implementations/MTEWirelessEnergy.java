@@ -98,7 +98,7 @@ public class MTEWirelessEnergy extends MTEHatchEnergy implements IWirelessEnergy
 
         WirelessNetworkManager.processInitialSettings(getBaseMetaTileEntity());
 
-        tryFetchingEnergy();
+        transferEnergy();
 
         GTMod.proxy.wirelessNetworkManager.addHatch(this);
     }
@@ -129,7 +129,7 @@ public class MTEWirelessEnergy extends MTEHatchEnergy implements IWirelessEnergy
     }
 
     @Override
-    public final void tryFetchingEnergy() {
+    public final void transferEnergy() {
         long currentEU = getBaseMetaTileEntity().getStoredEU();
         long maxEU = maxEUStore();
         long euToTransfer = min(maxEU - currentEU, eu_transferred_per_operation_long);
