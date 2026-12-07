@@ -251,7 +251,8 @@ gt.chat.machine-broken=...
 
 ### 4.3 Suffix Conventions
 Suffixes always come **last** in the key. `.tooltip` in particular must never appear in the
-middle of a key. The only thing allowed after it is a line number (`.tooltip.1`, `.tooltip.2`, ...).
+middle of a key. The only things allowed after it are a line number (`.tooltip.1`, `.tooltip.2`, ...)
+and the `.s` marker for replaced keys (see [4.7](#47-changing-renaming-or-removing-keys)).
 
 | Suffix | Meaning |
 |---|---|
@@ -380,6 +381,19 @@ old translation until someone re-translates it.
 Translations that haven't been updated yet will still use the old placeholders, and many methods in our
 mods throw an exception when formatting fails. If the placeholders or arguments need to change, add a new
 key and remove the old one in the same PR, across all shipped lang files.
+
+If you can't think of a better name for the new key, the convention is to reuse the old key's name and
+append `.s`. `.s` always goes **last**, after every other segment, including `.tooltip` and line numbers:
+
+```properties
+# Before (old key, removed in the same PR)
+gt.machine.ebf.heat=Heat capacity: %s K
+# After (one more placeholder, so a new key is needed)
+gt.machine.ebf.heat.s=Heat capacity: %s K (max %s K)
+
+gt.item.cable.tooltip.s=...
+gt.item.battery.lv.tooltip.1.s=...
+```
 
 ---
 
