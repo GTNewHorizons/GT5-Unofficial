@@ -1,4 +1,4 @@
-package gregtech.common.gui.modularui.multiblock.dronecentre;
+package gregtech.common.gui.modularui.multiblock.dronecenter;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -42,22 +42,22 @@ import appeng.client.render.highlighter.BlockPosHighlighter;
 import gregtech.api.enums.TickTime;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.common.gui.modularui.multiblock.dronecentre.sync.DroneConnectionListSyncHandler;
-import gregtech.common.gui.modularui.multiblock.dronecentre.sync.ProductionStatsSyncHandler;
+import gregtech.common.gui.modularui.multiblock.dronecenter.sync.DroneConnectionListSyncHandler;
+import gregtech.common.gui.modularui.multiblock.dronecenter.sync.ProductionStatsSyncHandler;
 import gregtech.common.tileentities.machines.multi.drone.DroneConnection;
-import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
+import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
 import mcp.mobius.waila.api.SpecialChars;
 
-public class DroneCentreGuiUtil {
+public class DroneCenterGuiUtil {
 
     public static final Map<Integer, String> TIME_OPTIONS = new LinkedHashMap<>();
     static {
-        DroneCentreGuiUtil.TIME_OPTIONS.put(10, "10s");
-        DroneCentreGuiUtil.TIME_OPTIONS.put(60, "1min");
-        DroneCentreGuiUtil.TIME_OPTIONS.put(600, "10min");
-        DroneCentreGuiUtil.TIME_OPTIONS.put(3600, "1h");
-        DroneCentreGuiUtil.TIME_OPTIONS.put(86400, "24h");
-        DroneCentreGuiUtil.TIME_OPTIONS.put(-1, "All");
+        DroneCenterGuiUtil.TIME_OPTIONS.put(10, "10s");
+        DroneCenterGuiUtil.TIME_OPTIONS.put(60, "1min");
+        DroneCenterGuiUtil.TIME_OPTIONS.put(600, "10min");
+        DroneCenterGuiUtil.TIME_OPTIONS.put(3600, "1h");
+        DroneCenterGuiUtil.TIME_OPTIONS.put(86400, "24h");
+        DroneCenterGuiUtil.TIME_OPTIONS.put(-1, "All");
     }
 
     public static ButtonWidget<?> createHighLightButton(DroneConnection conn, PanelSyncManager dynamicSyncManager) {
@@ -68,14 +68,14 @@ public class DroneCentreGuiUtil {
                 () -> new InteractionSyncHandler().setOnMousePressed(var -> {
                     EntityPlayer player = dynamicSyncManager.getPlayer();
                     if (!NetworkUtils.isClient() && var.mouseButton == 1
-                        && conn.getLinkedCentre() instanceof MTEDroneCentre dc) {
+                        && conn.getLinkedCenter() instanceof MTEDroneCenter dc) {
                         int level = dc.getDroneLevel();
                         if (level < 4) {
                             player.addChatMessage(new ChatComponentTranslation("GT5U.gui.chat.drone_level_low"));
                             player.closeScreen();
                             return;
                         }
-                        DroneCentreGuiUtil.teleportPlayerToMachine(conn, player);
+                        DroneCenterGuiUtil.teleportPlayerToMachine(conn, player);
                         player.closeScreen();
                     } else if (var.mouseButton == 0) {
                         if (NetworkUtils.isClient()) {
@@ -193,7 +193,7 @@ public class DroneCentreGuiUtil {
         playerMP.playerNetServerHandler.setPlayerLocation(frontX, frontY, frontZ, yaw, pitch);
     }
 
-    public static void syncDroneValues(PanelSyncManager syncManager, MTEDroneCentre multiblock) {
+    public static void syncDroneValues(PanelSyncManager syncManager, MTEDroneCenter multiblock) {
         syncManager.syncValue("onall", new InteractionSyncHandler().setOnMousePressed(var -> {
             if (!NetworkUtils.isClient()) {
                 multiblock.turnOnAll();
@@ -222,7 +222,7 @@ public class DroneCentreGuiUtil {
         DroneConnectionListSyncHandler droneConnectionListSyncHandler = new DroneConnectionListSyncHandler(
             multiblock::getConnectionList);
         EnumSyncValue<SortMode, ?> sortModeSyncHandler = new EnumSyncValue<>(
-            DroneCentreGuiUtil.SortMode.class,
+            DroneCenterGuiUtil.SortMode.class,
             multiblock::getSortMode,
             multiblock::setSortMode).allowC2S();
         StringSyncValue searchFilterSyncHandler = new StringSyncValue(
@@ -411,8 +411,8 @@ public class DroneCentreGuiUtil {
             .translateToLocalFormatted("GT5U.gui.text.drone_output_item", stack.getDisplayName(), amount);
     }
 
-    public static boolean matchesSearchFilter(DroneConnection conn, MTEDroneCentre centre) {
-        String searchText = centre.getSearchBarText();
+    public static boolean matchesSearchFilter(DroneConnection conn, MTEDroneCenter center) {
+        String searchText = center.getSearchBarText();
         if (searchText == null || searchText.isEmpty()) return true;
         String searchTextLower = searchText.toLowerCase();
 
@@ -421,7 +421,7 @@ public class DroneCentreGuiUtil {
         if (customNameLower.contains(searchTextLower)) {
             return true;
         }
-        if (centre.getSearchOriginalName()) {
+        if (center.getSearchOriginalName()) {
             String locName = conn.getLocalizedName();
             String locNameLower = locName == null ? "" : locName.toLowerCase();
             return locNameLower.contains(searchTextLower);

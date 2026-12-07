@@ -1,4 +1,4 @@
-package gregtech.common.gui.modularui.multiblock.dronecentre.widget;
+package gregtech.common.gui.modularui.multiblock.dronecenter.widget;
 
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;

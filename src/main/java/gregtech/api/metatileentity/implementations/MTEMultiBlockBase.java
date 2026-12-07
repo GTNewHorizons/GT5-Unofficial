@@ -155,7 +155,7 @@ import gregtech.common.tileentities.machines.MTEHatchCraftingInputSlave;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
 import gregtech.common.tileentities.machines.RecipeCheckReason;
-import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
+import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
 import gregtech.common.tileentities.machines.multi.drone.MTEHatchDroneDownLink;
 import gregtech.common.tileentities.machines.multi.drone.production.ProductionRecord;
 import gregtech.common.tileentities.machines.multi.turbines.MTELargeTurbineBase;
@@ -851,9 +851,9 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                         // Record production data
                         if (!mMaintenanceHatches.isEmpty()
                             && mMaintenanceHatches.get(0) instanceof MTEHatchDroneDownLink ddl) {
-                            MTEDroneCentre centre = ddl.getCentre();
-                            if (centre != null) {
-                                ProductionRecord pdr = centre.productionDataRecorder;
+                            MTEDroneCenter center = ddl.getCenter();
+                            if (center != null) {
+                                ProductionRecord pdr = center.productionDataRecorder;
                                 if (pdr.isActive())
                                     pdr.addRecord(((long) mMaxProgresstime) * mEUt, mOutputItems, mOutputFluids);
                             }

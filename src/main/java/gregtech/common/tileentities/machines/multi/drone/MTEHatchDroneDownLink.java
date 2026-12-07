@@ -55,7 +55,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataCopyable {
 
     private Vec3Impl downlinkCoord;
-    private MTEDroneCentre centre;
+    private MTEDroneCenter center;
     private String key = "";
     private final List<DroneConnection> connections = new ArrayList<>();
     private final List<MTEMultiBlockBase> unlinkedMachines = new ArrayList<>();
@@ -120,7 +120,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
-            // We are not sure centre or downlink will be registered first, so we try to find it on the second tick.
+            // We are not sure center or downlink will be registered first, so we try to find it on the second tick.
             if (aTick == 2) tryFindDroneCenter();
             // validate that all connections to the center and the machines are still valid every 5s
             if (aTick % 100 == 0) {
@@ -128,9 +128,9 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
             }
             // if we don't have a connection to a center, search for one every 10s
             if (aTick % 200 == 0) {
-                if (centre == null || !centre.isValid()) {
+                if (center == null || !center.isValid()) {
                     tryFindDroneCenter();
-                    if (centre == null) return;
+                    if (center == null) return;
                 }
                 // In rare cases, this status may not refresh to the connection. Manually refresh it.
                 for (DroneConnection conn : connections) {
@@ -141,8 +141,8 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
             }
 
             // Maintain
-            if (hasConnection() && centre.getBaseMetaTileEntity() != null
-                && centre.getBaseMetaTileEntity()
+            if (hasConnection() && center.getBaseMetaTileEntity() != null
+                && center.getBaseMetaTileEntity()
                     .isActive()) {
                 doNormalMaintain();
             }
@@ -154,7 +154,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
             boolean result = entry.isValid();
             if (!result) {
                 unlinkedMachines.add(entry.getLinkedMachine());
-                centre.getConnectionList()
+                center.getConnectionList()
                     .remove(entry);
             }
             return !result;
@@ -223,7 +223,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
                 int cY = targetBase.getYCoord();
                 int cZ = targetBase.getZCoord();
 
-                int level = (centre != null) ? centre.getDroneLevel() : 1;
+                int level = (center != null) ? center.getDroneLevel() : 1;
                 if (level <= 0) level = 1;
 
                 EntityDrone drone = new EntityDrone(world);
@@ -247,15 +247,15 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
 
     @Override
     public void onRemoval() {
-        if (centre == null) return;
-        centre.getConnectionList()
+        if (center == null) return;
+        center.getConnectionList()
             .removeAll(connections);
     }
 
     @Override
     public void onUnload() {
-        if (centre == null) return;
-        centre.getConnectionList()
+        if (center == null) return;
+        center.getConnectionList()
             .removeAll(connections);
     }
 
@@ -268,20 +268,20 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
      * dimension and find one in range.
      */
     private void tryFindDroneCenter() {
-        centre = null;
+        center = null;
         if (!key.isEmpty()) {
-            Set<MTEDroneCentre> t4Centres = MTEDroneCentre.getCentreMap()
+            Set<MTEDroneCenter> t4Centers = MTEDroneCenter.getCenterMap()
                 .get(Integer.MAX_VALUE);
-            if (!t4Centres.isEmpty()) t4Centres.stream()
+            if (!t4Centers.isEmpty()) t4Centers.stream()
                 .filter(
                     target -> target.getKey()
                         .equals(this.key))
                 .findFirst()
-                .ifPresent(target -> this.centre = target);
+                .ifPresent(target -> this.center = target);
         }
-        if (centre == null && MTEDroneCentre.getCentreMap()
+        if (center == null && MTEDroneCenter.getCenterMap()
             .containsKey(getBaseMetaTileEntity().getWorld().provider.dimensionId)) {
-            MTEDroneCentre.getCentreMap()
+            MTEDroneCenter.getCenterMap()
                 .get(getBaseMetaTileEntity().getWorld().provider.dimensionId)
                 .stream()
                 .filter(
@@ -291,10 +291,10 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
                     Comparator.comparing(
                         target -> target.getKey()
                             .equals(this.key) ? 0 : 1))
-                .ifPresent(target -> this.centre = target);
+                .ifPresent(target -> this.center = target);
         }
-        if (this.centre != null) {
-            if (centre.getBaseMetaTileEntity() != null && centre.getBaseMetaTileEntity()
+        if (this.center != null) {
+            if (center.getBaseMetaTileEntity() != null && center.getBaseMetaTileEntity()
                 .isActive()) {
                 clearConnections();
                 unlinkedMachines.removeIf(this::addConnection);
@@ -303,14 +303,14 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     }
 
     private boolean addConnection(MTEMultiBlockBase machine) {
-        if (centre == null || findConnection(machine).isPresent()
+        if (center == null || findConnection(machine).isPresent()
             || machine.getBaseMetaTileEntity() == null
-            || centre.getBaseMetaTileEntity() == null) {
+            || center.getBaseMetaTileEntity() == null) {
             return false;
         }
-        DroneConnection connection = new DroneConnection(machine, centre);
+        DroneConnection connection = new DroneConnection(machine, center);
         connections.add(connection);
-        centre.getConnectionList()
+        center.getConnectionList()
             .add(connection);
         return true;
     }
@@ -318,7 +318,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     private void clearConnections() {
         connections.removeIf(conn -> {
             unlinkedMachines.add(conn.getLinkedMachine());
-            centre.getConnectionList()
+            center.getConnectionList()
                 .remove(conn);
             return true;
         });
@@ -362,8 +362,8 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
             .findFirst();
     }
 
-    public MTEDroneCentre getCentre() {
-        return centre;
+    public MTEDroneCenter getCenter() {
+        return center;
     }
 
     @Override
@@ -392,21 +392,21 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         if (hasConnection()) {
             tag.setInteger(
                 "x",
-                centre.getCoords()
+                center.getCoords()
                     .get0());
             tag.setInteger(
                 "y",
-                centre.getCoords()
+                center.getCoords()
                     .get1());
             tag.setInteger(
                 "z",
-                centre.getCoords()
+                center.getCoords()
                     .get2());
-            // A T4 centre can be linked across dimensions, where the distance between both means nothing
-            if (isInSameDimension(centre, world)) {
-                tag.setInteger("distance", getDistanceTo(centre, x, y, z));
-                tag.setInteger("range", centre.getRange());
-                tag.setBoolean("inRange", isInRange(centre, x, y, z));
+            // A T4 center can be linked across dimensions, where the distance between both means nothing
+            if (isInSameDimension(center, world)) {
+                tag.setInteger("distance", getDistanceTo(center, x, y, z));
+                tag.setInteger("range", center.getRange());
+                tag.setBoolean("inRange", isInRange(center, x, y, z));
             }
 
             int i = 0;
@@ -421,7 +421,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
                 i++;
             }
         } else {
-            MTEDroneCentre nearest = findNearestCentre(world, x, y, z);
+            MTEDroneCenter nearest = findNearestCenter(world, x, y, z);
             if (nearest != null) {
                 tag.setInteger(
                     "nearestX",
@@ -442,32 +442,32 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         }
     }
 
-    /** Nearest loaded centre in the same dimension, ignoring its range. Null when none is loaded. */
-    private @Nullable MTEDroneCentre findNearestCentre(World world, int x, int y, int z) {
-        return MTEDroneCentre.getCentreMap()
+    /** Nearest loaded center in the same dimension, ignoring its range. Null when none is loaded. */
+    private @Nullable MTEDroneCenter findNearestCenter(World world, int x, int y, int z) {
+        return MTEDroneCenter.getCenterMap()
             .get(world.provider.dimensionId)
             .stream()
-            .filter(MTEDroneCentre::isValid)
+            .filter(MTEDroneCenter::isValid)
             .min(Comparator.comparingDouble(target -> distanceSqTo(target, x, y, z)))
             .orElse(null);
     }
 
-    private static double distanceSqTo(MTEDroneCentre target, int x, int y, int z) {
+    private static double distanceSqTo(MTEDroneCenter target, int x, int y, int z) {
         return target.getCoords()
             .distanceSq(x, y, z, false);
     }
 
-    private static int getDistanceTo(MTEDroneCentre target, int x, int y, int z) {
+    private static int getDistanceTo(MTEDroneCenter target, int x, int y, int z) {
         return (int) Math.sqrt(distanceSqTo(target, x, y, z));
     }
 
-    // Same test as the one deciding whether a centre can be linked, so the tooltip never contradicts it
-    private static boolean isInRange(MTEDroneCentre target, int x, int y, int z) {
+    // Same test as the one deciding whether a center can be linked, so the tooltip never contradicts it
+    private static boolean isInRange(MTEDroneCenter target, int x, int y, int z) {
         int range = target.getRange();
         return distanceSqTo(target, x, y, z) < (double) range * range;
     }
 
-    /** Distance line with the distance itself green when the centre can reach this module and red when it cannot. */
+    /** Distance line with the distance itself green when the center can reach this module and red when it cannot. */
     private static String formatDistance(NBTTagCompound tag, String distanceKey, String rangeKey, String inRangeKey) {
         EnumChatFormatting distanceColor = tag.getBoolean(inRangeKey) ? EnumChatFormatting.GREEN
             : EnumChatFormatting.RED;
@@ -481,7 +481,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         return color + String.valueOf(value) + EnumChatFormatting.RESET;
     }
 
-    private static boolean isInSameDimension(MTEDroneCentre target, World world) {
+    private static boolean isInSameDimension(MTEDroneCenter target, World world) {
         IGregTechTileEntity base = target.getBaseMetaTileEntity();
         return base != null && base.getWorld().provider.dimensionId == world.provider.dimensionId;
     }

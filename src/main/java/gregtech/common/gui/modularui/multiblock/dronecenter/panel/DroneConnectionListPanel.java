@@ -1,4 +1,4 @@
-package gregtech.common.gui.modularui.multiblock.dronecentre.panel;
+package gregtech.common.gui.modularui.multiblock.dronecenter.panel;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -41,18 +41,18 @@ import gregtech.GTMod;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.data.drone.CameraViewportClientManager;
-import gregtech.common.gui.modularui.multiblock.dronecentre.DroneCentreGuiUtil;
-import gregtech.common.gui.modularui.multiblock.dronecentre.sync.DroneConnectionListSyncHandler;
-import gregtech.common.gui.modularui.multiblock.dronecentre.widget.DroneListWidget;
+import gregtech.common.gui.modularui.multiblock.dronecenter.DroneCenterGuiUtil;
+import gregtech.common.gui.modularui.multiblock.dronecenter.sync.DroneConnectionListSyncHandler;
+import gregtech.common.gui.modularui.multiblock.dronecenter.widget.DroneListWidget;
 import gregtech.common.gui.modularui.widget.UpdatableToggleButton;
 import gregtech.common.modularui2.sync.LinkedBoolValue;
 import gregtech.common.modularui2.widget.SelectButton;
 import gregtech.common.tileentities.machines.multi.drone.DroneConnection;
-import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
+import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
 
 public class DroneConnectionListPanel extends ModularPanel {
 
-    private final MTEDroneCentre centre;
+    private final MTEDroneCenter center;
     private final DynamicSyncHandler droneListHandler;
     private final DynamicSyncHandler groupHandler;
     private final DynamicSyncHandler titleBarHandler;
@@ -61,10 +61,10 @@ public class DroneConnectionListPanel extends ModularPanel {
     private final IPanelHandler machineListPanel;
     private int lastScroll;
 
-    public DroneConnectionListPanel(PanelSyncManager syncManager, MTEDroneCentre centre, IPanelHandler productionPanel,
+    public DroneConnectionListPanel(PanelSyncManager syncManager, MTEDroneCenter center, IPanelHandler productionPanel,
         IPanelHandler cameraObservePanel, IPanelHandler machineListPanel) {
         super("machineListPanel");
-        this.centre = centre;
+        this.center = center;
         this.productionPanel = productionPanel;
         this.cameraObservePanel = cameraObservePanel;
         this.machineListPanel = machineListPanel;
@@ -125,13 +125,13 @@ public class DroneConnectionListPanel extends ModularPanel {
             .setChangeListener(() -> droneListHandler.notifyUpdate(packet -> {}));
         syncManager.findSyncHandler("activeGroup", IntSyncValue.class)
             .setChangeListener(() -> {
-                centre.setRenamingActiveGroup(false);
+                center.setRenamingActiveGroup(false);
                 titleBarHandler.notifyUpdate(packet -> {});
                 droneListHandler.notifyUpdate(packet -> {});
             });
         syncManager.findSyncHandler("droneList", DroneConnectionListSyncHandler.class)
             .setChangeListener(() -> {
-                if (!this.centre.shouldUpdate()) return;
+                if (!this.center.shouldUpdate()) return;
                 droneListHandler.notifyUpdate(packet -> {});
             });
         syncManager.findSyncHandler("groupNameList", GenericListSyncHandler.class)
@@ -190,14 +190,14 @@ public class DroneConnectionListPanel extends ModularPanel {
             .child(
                 new CycleButtonWidget().size(16)
                     .value(syncManager.findSyncHandler("sortMode", EnumSyncValue.class))
-                    .stateOverlay(DroneCentreGuiUtil.SortMode.NAME, GTGuiTextures.OVERLAY_BUTTON_TRANSPOSE)
-                    .stateOverlay(DroneCentreGuiUtil.SortMode.DISTANCE, GTGuiTextures.OVERLAY_BUTTON_SORTING_MODE)
-                    .stateOverlay(DroneCentreGuiUtil.SortMode.STATUS, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_OFF)
+                    .stateOverlay(DroneCenterGuiUtil.SortMode.NAME, GTGuiTextures.OVERLAY_BUTTON_TRANSPOSE)
+                    .stateOverlay(DroneCenterGuiUtil.SortMode.DISTANCE, GTGuiTextures.OVERLAY_BUTTON_SORTING_MODE)
+                    .stateOverlay(DroneCenterGuiUtil.SortMode.STATUS, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_OFF)
                     .tooltipBuilder(
                         t -> t.addLine(
                             IKey.dynamic(
                                 () -> StatCollector.translateToLocal(
-                                    "GT5U.gui.button.drone_" + centre.getSortMode()
+                                    "GT5U.gui.button.drone_" + center.getSortMode()
                                         .toString()
                                         .toLowerCase())))))
             .child(
@@ -295,7 +295,7 @@ public class DroneConnectionListPanel extends ModularPanel {
     }
 
     private IWidget createTitleBar(PanelSyncManager syncManager, PanelSyncManager dynamicSyncManager) {
-        int activeGroup = centre.getActiveGroup();
+        int activeGroup = center.getActiveGroup();
         if (activeGroup == 0) {
             return Flow.row()
                 .fullWidth()
@@ -309,7 +309,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                         .expanded());
         }
 
-        if (centre.getRenamingActiveGroup()) {
+        if (center.getRenamingActiveGroup()) {
             StringSyncValue nameSyncValue = dynamicSyncManager.getOrCreateSyncHandler(
                 "groupName" + activeGroup,
                 StringSyncValue.class,
@@ -321,7 +321,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                         if (!syncManager.isClient()) {
                             if (var != null && !var.trim()
                                 .isEmpty()) {
-                                centre.group.set(activeGroup, var);
+                                center.group.set(activeGroup, var);
                             }
                             syncManager.findSyncHandler("groupNameList", GenericListSyncHandler.class)
                                 .notifyUpdate();
@@ -336,7 +336,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                     @Override
                     public void onRemoveFocus(ModularGuiContext context) {
                         super.onRemoveFocus(context);
-                        centre.setRenamingActiveGroup(false);
+                        center.setRenamingActiveGroup(false);
                         syncManager.findSyncHandler("renamingActiveGroup", BooleanSyncValue.class)
                             .notifyUpdate();
                         titleBarHandler.notifyUpdate(packet -> {});
@@ -353,7 +353,7 @@ public class DroneConnectionListPanel extends ModularPanel {
             .fullWidth()
             .height(18)
             .childPadding(4);
-        if (centre.getEditMode()) {
+        if (center.getEditMode()) {
             row.child(
                 new ButtonWidget<>().size(16)
                     .overlay(GTGuiTextures.OVERLAY_BUTTON_CHECKMARK)
@@ -365,7 +365,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                 .overlay(GTGuiTextures.OVERLAY_BUTTON_PRINT)
                 .onMousePressed(mouseButton -> {
                     if (mouseButton == 0) {
-                        centre.setRenamingActiveGroup(true);
+                        center.setRenamingActiveGroup(true);
                         syncManager.findSyncHandler("renamingActiveGroup", BooleanSyncValue.class)
                             .notifyUpdate();
                         titleBarHandler.notifyUpdate(packet -> {});
@@ -401,7 +401,7 @@ public class DroneConnectionListPanel extends ModularPanel {
         }
 
         ListWidget<IWidget, ?> droneListWidget = new DroneListWidget<>(lastScroll).full();
-        final Comparator<DroneConnection> sorter = switch (centre.getSortMode()) {
+        final Comparator<DroneConnection> sorter = switch (center.getSortMode()) {
             case NAME -> (o1, o2) -> Collator.getInstance(Locale.UK)
                 .compare(o1.getCustomName(), o2.getCustomName());
             case DISTANCE -> Comparator.comparing(DroneConnection::getDistanceSquared);
@@ -410,7 +410,7 @@ public class DroneConnectionListPanel extends ModularPanel {
         };
 
         List<Flow> rows = clientConnections.stream()
-            .filter(conn -> DroneCentreGuiUtil.matchesSearchFilter(conn, centre) && isInActiveGroup(conn))
+            .filter(conn -> DroneCenterGuiUtil.matchesSearchFilter(conn, center) && isInActiveGroup(conn))
             .sorted(sorter)
             .map(connection -> {
                 Flow row = Flow.row()
@@ -419,7 +419,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                     .childPadding(4)
                     .paddingRight(4)
                     .marginBottom(2);
-                if (centre.getEditMode()) row.child(
+                if (center.getEditMode()) row.child(
                     createGroupButton(connection, droneConnectionListSyncHandler, dynamicSyncManager, syncManager));
                 row.child(
                     new ItemDisplayWidget().disableThemeBackground(true)
@@ -428,8 +428,8 @@ public class DroneConnectionListPanel extends ModularPanel {
                         .item(connection.getMachineItem())
                         .size(16)
                         .tooltipBuilder(
-                            var -> DroneCentreGuiUtil.getTooltipFromItemSafely(var, connection.getMachineItem())))
-                    .child(DroneCentreGuiUtil.createHighLightButton(connection, dynamicSyncManager))
+                            var -> DroneCenterGuiUtil.getTooltipFromItemSafely(var, connection.getMachineItem())))
+                    .child(DroneCenterGuiUtil.createHighLightButton(connection, dynamicSyncManager))
                     .child(createObserveButton(connection, dynamicSyncManager))
                     .child(createTextButton(connection, droneConnectionListSyncHandler, dynamicSyncManager))
                     .child(createPowerControlButton(connection, droneConnectionListSyncHandler, dynamicSyncManager));
@@ -457,18 +457,18 @@ public class DroneConnectionListPanel extends ModularPanel {
                     .stream()
                     .filter(c -> c.uuid.equals(conn.uuid))
                     .map(
-                        con -> centre.getActiveGroup() != 0
-                            && (con.getGroupMask() & (1L << centre.getActiveGroup())) != 0)
+                        con -> center.getActiveGroup() != 0
+                            && (con.getGroupMask() & (1L << center.getActiveGroup())) != 0)
                     .findFirst()
                     .orElse(false),
                 bool -> {
                     if (!dynamicSyncManager.isClient()) {
-                        centre.getConnectionList()
+                        center.getConnectionList()
                             .stream()
                             .filter(c -> c.uuid.equals(conn.uuid))
                             .findFirst()
                             .ifPresent(con -> {
-                                int active = centre.getActiveGroup();
+                                int active = center.getActiveGroup();
                                 if (active == 0) return;
                                 long mask = con.getGroupMask();
                                 if (bool) {
@@ -485,7 +485,7 @@ public class DroneConnectionListPanel extends ModularPanel {
             .disableThemeBackground(true)
             .disableHoverThemeBackground(true)
             .tooltipDynamic(builder -> {
-                if (centre.getActiveGroup() == 0) {
+                if (center.getActiveGroup() == 0) {
                     builder.addLine(IKey.lang("GT5U.gui.tooltip.drone_cannot_add_all_group"));
                 } else {
                     builder.addLine(IKey.lang("GT5U.gui.button.drone_select_group"));
@@ -504,7 +504,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                             .orElse(conn.getGroupMask());
                     }
                     List<String> inGroups = new ArrayList<>();
-                    int maxGroups = Math.min(groupNames.size(), MTEDroneCentre.MAX_GROUPS);
+                    int maxGroups = Math.min(groupNames.size(), MTEDroneCenter.MAX_GROUPS);
                     for (int i = 1; i < maxGroups; i++) {
                         if ((mask & (1L << i)) != 0) {
                             String name = groupNames.get(i);
@@ -540,7 +540,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                     .map(DroneConnection::isSelected)
                     .findFirst()
                     .orElse(false),
-                bool -> centre.getConnectionList()
+                bool -> center.getConnectionList()
                     .stream()
                     .filter(c -> c.uuid.equals(conn.uuid))
                     .findFirst()
@@ -566,7 +566,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                     .map(DroneConnection::isActive)
                     .findFirst()
                     .orElse(false),
-                bool -> centre.getConnectionList()
+                bool -> center.getConnectionList()
                     .stream()
                     .filter(c -> c.uuid.equals(conn.uuid))
                     .findFirst()
@@ -608,7 +608,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                     if (!dynamicSyncManager.isClient()) {
                         if (var != null && !var.trim()
                             .isEmpty()) {
-                            centre.getConnectionList()
+                            center.getConnectionList()
                                 .stream()
                                 .filter(connection -> connection.uuid.equals(conn.uuid))
                                 .findFirst()
@@ -649,7 +649,7 @@ public class DroneConnectionListPanel extends ModularPanel {
     }
 
     private boolean isInActiveGroup(DroneConnection conn) {
-        return centre.getActiveGroup() == 0 || (conn.getGroupMask() & (1L << centre.getActiveGroup())) != 0
-            || centre.getEditMode();
+        return center.getActiveGroup() == 0 || (conn.getGroupMask() & (1L << center.getActiveGroup())) != 0
+            || center.getEditMode();
     }
 }

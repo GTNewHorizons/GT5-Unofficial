@@ -105,7 +105,7 @@ public class DetravScannerGUI extends GuiScreen {
         mvY = aY + (mapH - viewH) / 2;
 
         if (!panInit) {
-            // start centred on the player marker
+            // start centered on the player marker
             panX = map.packet.posX - (map.packet.chunkX - map.packet.size) * 16 - 1 - viewW / 2;
             panY = map.packet.posZ - (map.packet.chunkZ - map.packet.size) * 16 - 1 - viewH / 2;
             panInit = true;
@@ -246,12 +246,12 @@ public class DetravScannerGUI extends GuiScreen {
         wasMouseDown = down;
     }
 
-    /** Centres the horizontal view on the cursor position along the bottom scrollbar. */
+    /** Centers the horizontal view on the cursor position along the bottom scrollbar. */
     private void dragToHBar(int mx) {
         panX = clamp(Math.round((mx - mvX) / (float) viewW * map.width - viewW / 2f), 0, maxPanX);
     }
 
-    /** Centres the vertical view on the cursor position along the right scrollbar. */
+    /** Centers the vertical view on the cursor position along the right scrollbar. */
     private void dragToVBar(int my) {
         panY = clamp(Math.round((my - mvY) / (float) viewH * map.height - viewH / 2f), 0, maxPanY);
     }

@@ -1,4 +1,4 @@
-package gregtech.common.gui.modularui.multiblock.dronecentre.panel;
+package gregtech.common.gui.modularui.multiblock.dronecenter.panel;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
@@ -47,29 +47,29 @@ import codechicken.nei.SearchField;
 import codechicken.nei.api.ItemFilter;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.util.GTUtility;
-import gregtech.common.gui.modularui.multiblock.dronecentre.DroneCentreGuiUtil;
-import gregtech.common.gui.modularui.multiblock.dronecentre.sync.DroneConnectionListSyncHandler;
-import gregtech.common.gui.modularui.multiblock.dronecentre.sync.ProductionStatsSyncHandler;
+import gregtech.common.gui.modularui.multiblock.dronecenter.DroneCenterGuiUtil;
+import gregtech.common.gui.modularui.multiblock.dronecenter.sync.DroneConnectionListSyncHandler;
+import gregtech.common.gui.modularui.multiblock.dronecenter.sync.ProductionStatsSyncHandler;
 import gregtech.common.gui.modularui.widget.UpdatableToggleButton;
 import gregtech.common.modularui2.sync.LinkedBoolValue;
 import gregtech.common.modularui2.widget.SelectButton;
 import gregtech.common.tileentities.machines.multi.drone.DroneConnection;
-import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
+import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
 import gregtech.common.tileentities.machines.multi.drone.production.RecordUtil;
 import gregtech.common.tileentities.machines.multi.drone.production.StatsBundle;
 import it.unimi.dsi.fastutil.objects.Object2LongLinkedOpenHashMap;
 
 public class ProductionPanel extends ModularPanel {
 
-    private final MTEDroneCentre centre;
+    private final MTEDroneCenter center;
 
     private int pageIndex;
     private final DynamicSyncHandler productionHandler;
     private final ProductionStatsSyncHandler statsSyncHandler;
 
-    public ProductionPanel(PanelSyncManager syncManager, MTEDroneCentre centre) {
+    public ProductionPanel(PanelSyncManager syncManager, MTEDroneCenter center) {
         super("productionPanel");
-        this.centre = centre;
+        this.center = center;
         productionHandler = new DynamicSyncHandler().widgetProvider((pSyncManager, packet) -> {
             if (packet == null) {
                 return new EmptyWidget();
@@ -105,8 +105,8 @@ public class ProductionPanel extends ModularPanel {
                                     .overlay(false, GTGuiTextures.OVERLAY_BUTTON_CROSS)
                                     .value(
                                         new BooleanSyncValue(
-                                            () -> this.centre.productionDataRecorder.isActive(),
-                                            var -> this.centre.productionDataRecorder.setActive(var)).allowC2S()))
+                                            () -> this.center.productionDataRecorder.isActive(),
+                                            var -> this.center.productionDataRecorder.setActive(var)).allowC2S()))
                             .child(
                                 IKey.lang("GT5U.gui.text.drone_active_production")
                                     .asWidget()
@@ -159,7 +159,7 @@ public class ProductionPanel extends ModularPanel {
         productionPage.controller(controller)
             .widthRel(1f)
             .expanded()
-            .setEnabledIf(w -> centre.productionDataRecorder.isActive());
+            .setEnabledIf(w -> center.productionDataRecorder.isActive());
         createPages(syncManager, productionPage);
 
         return Flow.column()
@@ -173,7 +173,7 @@ public class ProductionPanel extends ModularPanel {
                     .fullWidth()
                     .height(18)
                     .marginBottom(4)
-                    .setEnabledIf(w -> centre.productionDataRecorder.isActive())
+                    .setEnabledIf(w -> center.productionDataRecorder.isActive())
                     .child(
                         new PageButton(0, controller).widthRel(0.25f)
                             .overlay(IKey.lang("GT5U.gui.text.drone_production_connection")))
@@ -195,7 +195,7 @@ public class ProductionPanel extends ModularPanel {
             .findSyncHandler("droneList", DroneConnectionListSyncHandler.class)
             .getValue();
 
-        int selectedTime = centre.getSelectedTime();
+        int selectedTime = center.getSelectedTime();
 
         long euConsumedRaw = 0;
         Map<ItemStack, Long> itemProducedUnsorted = new HashMap<>();
@@ -236,7 +236,7 @@ public class ProductionPanel extends ModularPanel {
                     .reversed())
             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
 
-        String time = DroneCentreGuiUtil.TIME_OPTIONS.get(selectedTime);
+        String time = DroneCenterGuiUtil.TIME_OPTIONS.get(selectedTime);
         productionPage.addPage(
             Flow.column()
                 .childPadding(2)
@@ -300,9 +300,9 @@ public class ProductionPanel extends ModularPanel {
             .height(18)
             .childPadding(4)
             .mainAxisAlignment(Alignment.MainAxis.CENTER)
-            .setEnabledIf(w -> centre.productionDataRecorder.isActive());
+            .setEnabledIf(w -> center.productionDataRecorder.isActive());
 
-        DroneCentreGuiUtil.TIME_OPTIONS.forEach(
+        DroneCenterGuiUtil.TIME_OPTIONS.forEach(
             (time, label) -> row.child(
                 new SelectButton().value(LinkedBoolValue.of(selectTime, time))
                     .width(TIME_HEIGHT)
@@ -314,7 +314,7 @@ public class ProductionPanel extends ModularPanel {
                     InteractionSyncHandler.class,
                     () -> new InteractionSyncHandler().setOnMousePressed(var -> {
                         if (!NetworkUtils.isClient()) {
-                            centre.productionDataRecorder.clear();
+                            center.productionDataRecorder.clear();
                             statsSyncHandler.notifyUpdate();
                         }
                     })))
@@ -349,7 +349,7 @@ public class ProductionPanel extends ModularPanel {
                     new ItemDisplayWidget().item(itemStack)
                         .displayAmount(false)
                         .size(16)
-                        .tooltipBuilder(builder -> DroneCentreGuiUtil.getTooltipFromItemSafely(builder, itemStack)));
+                        .tooltipBuilder(builder -> DroneCenterGuiUtil.getTooltipFromItemSafely(builder, itemStack)));
             cell.child(new TextWidget<>(": " + itemStack.stackSize));
             cells.add(cell);
         });
@@ -372,7 +372,7 @@ public class ProductionPanel extends ModularPanel {
             itemStack -> new ItemDisplayWidget().item(itemStack)
                 .displayAmount(false)
                 .size(16)
-                .tooltipBuilder(builder -> DroneCentreGuiUtil.getTooltipFromItemSafely(builder, itemStack)));
+                .tooltipBuilder(builder -> DroneCenterGuiUtil.getTooltipFromItemSafely(builder, itemStack)));
     }
 
     private IWidget createFluidGrid(Map<FluidStack, Long> fluidList) {
@@ -409,7 +409,7 @@ public class ProductionPanel extends ModularPanel {
                     .paddingRight(2)
                     .child(displayWidgetFactory.apply(item))
                     .child(
-                        new TextWidget<>(DroneCentreGuiUtil.formatValueWithUnits(stackSize))
+                        new TextWidget<>(DroneCenterGuiUtil.formatValueWithUnits(stackSize))
                             .tooltipBuilder(builder -> builder.add(formatNumber(stackSize)))));
         }
 
@@ -422,7 +422,7 @@ public class ProductionPanel extends ModularPanel {
     }
 
     private boolean matchesSearchFilter(Object obj) {
-        String filterText = centre.getProductionSearchFilter();
+        String filterText = center.getProductionSearchFilter();
         if (filterText == null || filterText.isEmpty()) {
             return true;
         }

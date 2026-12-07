@@ -22,8 +22,8 @@ import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.modularui2.GTGuis;
 import gregtech.common.gui.modularui.hatch.base.MTEHatchBaseGui;
-import gregtech.common.gui.modularui.multiblock.dronecentre.DroneCentreGuiUtil;
-import gregtech.common.gui.modularui.multiblock.dronecentre.sync.DroneConnectionListSyncHandler;
+import gregtech.common.gui.modularui.multiblock.dronecenter.DroneCenterGuiUtil;
+import gregtech.common.gui.modularui.multiblock.dronecenter.sync.DroneConnectionListSyncHandler;
 import gregtech.common.tileentities.machines.multi.drone.DroneConnection;
 import gregtech.common.tileentities.machines.multi.drone.MTEHatchDroneDownLink;
 
@@ -69,7 +69,7 @@ public class MTEHatchDroneDownLinkGui extends MTEHatchBaseGui<MTEHatchDroneDownL
         IPanelHandler keyPanel = syncManager.syncedPanel(
             "keyPanel",
             true,
-            (p_syncManager, syncHandler) -> DroneCentreGuiUtil.createConnectionKeyPanel(syncManager, parent));
+            (p_syncManager, syncHandler) -> DroneCenterGuiUtil.createConnectionKeyPanel(syncManager, parent));
         return new ButtonWidget<>().size(12)
             .topRel(0)
             .rightRel(0)
@@ -136,7 +136,7 @@ public class MTEHatchDroneDownLinkGui extends MTEHatchBaseGui<MTEHatchDroneDownL
                     Flow.row()
                         .coverChildren()
                         .childPadding(3)
-                        .child(DroneCentreGuiUtil.createHighLightButton(conn, syncManager1))
+                        .child(DroneCenterGuiUtil.createHighLightButton(conn, syncManager1))
                         .child(
                             new TextFieldWidget().value(nameSyncValue)
                                 .hintText(conn.getLocalizedName())

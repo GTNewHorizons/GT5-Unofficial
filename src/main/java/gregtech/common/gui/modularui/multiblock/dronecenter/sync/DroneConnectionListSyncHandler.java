@@ -1,4 +1,4 @@
-package gregtech.common.gui.modularui.multiblock.dronecentre.sync;
+package gregtech.common.gui.modularui.multiblock.dronecenter.sync;
 
 import java.util.List;
 import java.util.function.Supplier;

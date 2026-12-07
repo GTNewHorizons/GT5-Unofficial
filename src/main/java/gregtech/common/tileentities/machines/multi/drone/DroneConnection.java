@@ -28,8 +28,8 @@ public class DroneConnection {
     private final String unlocalizedName;
     private final ItemStack machineItem;
     private final ChunkCoordinates machineCoord;
-    private final ChunkCoordinates centreCoord;
-    private final int centreWorld;
+    private final ChunkCoordinates centerCoord;
+    private final int centerWorld;
     private final int machineWorld;
     private final int machineFacing;
 
@@ -39,18 +39,18 @@ public class DroneConnection {
     private boolean isSelected;
     private long groupMask;
 
-    private final MTEMultiBlockBase cachedCentre;
+    private final MTEMultiBlockBase cachedCenter;
     private final MTEMultiBlockBase cachedMachine;
 
-    public DroneConnection(MTEMultiBlockBase machine, MTEDroneCentre centre) {
+    public DroneConnection(MTEMultiBlockBase machine, MTEDroneCenter center) {
         this.machineItem = machine.getStackForm(1);
         this.machineCoord = machine.getBaseMetaTileEntity()
             .getCoords();
-        this.centreCoord = centre.getBaseMetaTileEntity()
+        this.centerCoord = center.getBaseMetaTileEntity()
             .getCoords();
-        this.cachedCentre = centre;
+        this.cachedCenter = center;
         this.cachedMachine = machine;
-        this.centreWorld = centre.getBaseMetaTileEntity()
+        this.centerWorld = center.getBaseMetaTileEntity()
             .getWorld().provider.dimensionId;
         this.machineWorld = machine.getBaseMetaTileEntity()
             .getWorld().provider.dimensionId;
@@ -60,8 +60,8 @@ public class DroneConnection {
         this.uuid = UUID.nameUUIDFromBytes((machineCoord.toString() + machineWorld).getBytes());
         this.unlocalizedName = machine.mName;
         // Empty means no custom name; the machine name is localized on the client
-        this.customName = centre.getConnectionName(uuid, "");
-        this.groupMask = centre.getConnectionGroups(uuid);
+        this.customName = center.getConnectionName(uuid, "");
+        this.groupMask = center.getConnectionGroups(uuid);
         this.machineStatus = machine.isAllowedToWork();
         this.shutdownReason = machine.getBaseMetaTileEntity()
             .getLastShutDownReason();
@@ -69,8 +69,8 @@ public class DroneConnection {
 
     public DroneConnection(NBTTagCompound aNBT) {
         NBTTagCompound machineTag = aNBT.getCompoundTag("machine");
-        NBTTagCompound centreTag = aNBT.getCompoundTag("centre");
-        this.centreWorld = aNBT.getInteger("centreWorld");
+        NBTTagCompound centerTag = aNBT.getCompoundTag("centre");
+        this.centerWorld = aNBT.getInteger("centreWorld");
         this.machineWorld = aNBT.getInteger("machineWorld");
         this.machineFacing = aNBT.getInteger("machineFacing");
         machineItem = ItemStack.loadItemStackFromNBT(aNBT.getCompoundTag("item"));
@@ -78,10 +78,10 @@ public class DroneConnection {
             machineTag.getInteger("x"),
             machineTag.getInteger("y"),
             machineTag.getInteger("z"));
-        centreCoord = new ChunkCoordinates(
-            centreTag.getInteger("x"),
-            centreTag.getInteger("y"),
-            centreTag.getInteger("z"));
+        centerCoord = new ChunkCoordinates(
+            centerTag.getInteger("x"),
+            centerTag.getInteger("y"),
+            centerTag.getInteger("z"));
         this.customName = aNBT.getString("name");
         this.unlocalizedName = aNBT.getString("unlocalizedName");
         this.uuid = UUID.fromString(aNBT.getString("uuid"));
@@ -93,10 +93,10 @@ public class DroneConnection {
         this.isSelected = aNBT.getBoolean("isSelected");
         this.groupMask = aNBT.getLong("groupMask");
         if (!NetworkUtils.isClient()) {
-            this.cachedCentre = getLoadedGTBaseMachineAt(centreCoord, DimensionManager.getWorld(centreWorld), false);
+            this.cachedCenter = getLoadedGTBaseMachineAt(centerCoord, DimensionManager.getWorld(centerWorld), false);
             this.cachedMachine = getLoadedGTBaseMachineAt(machineCoord, DimensionManager.getWorld(machineWorld), false);
         } else {
-            this.cachedCentre = null;
+            this.cachedCenter = null;
             this.cachedMachine = null;
         }
     }
@@ -105,8 +105,8 @@ public class DroneConnection {
         return cachedMachine;
     }
 
-    public MTEMultiBlockBase getLinkedCentre() {
-        return cachedCentre;
+    public MTEMultiBlockBase getLinkedCenter() {
+        return cachedCenter;
     }
 
     public String getCustomName() {
@@ -121,8 +121,8 @@ public class DroneConnection {
         return "gt.blockmachines." + unlocalizedName + ".name";
     }
 
-    public ChunkCoordinates getCentreCoord() {
-        return centreCoord;
+    public ChunkCoordinates getCenterCoord() {
+        return centerCoord;
     }
 
     public ChunkCoordinates getMachineCoord() {
@@ -138,12 +138,12 @@ public class DroneConnection {
     }
 
     public float getDistanceSquared() {
-        return centreCoord.getDistanceSquaredToChunkCoordinates(machineCoord);
+        return centerCoord.getDistanceSquaredToChunkCoordinates(machineCoord);
     }
 
     public void setCustomName(String name) {
         customName = name;
-        if (cachedCentre instanceof MTEDroneCentre dc) {
+        if (cachedCenter instanceof MTEDroneCenter dc) {
             dc.setConnectionName(uuid, name);
         }
     }
@@ -160,9 +160,9 @@ public class DroneConnection {
     public NBTTagCompound writeToNBT() {
         NBTTagCompound aNBT = new NBTTagCompound();
         aNBT.setTag("machine", transCoordsToNBT(machineCoord));
-        aNBT.setTag("centre", transCoordsToNBT(centreCoord));
+        aNBT.setTag("centre", transCoordsToNBT(centerCoord));
         aNBT.setTag("item", machineItem.writeToNBT(new NBTTagCompound()));
-        aNBT.setInteger("centreWorld", centreWorld);
+        aNBT.setInteger("centreWorld", centerWorld);
         aNBT.setInteger("machineWorld", machineWorld);
         aNBT.setInteger("machineFacing", machineFacing);
         aNBT.setString("name", customName);
@@ -192,7 +192,7 @@ public class DroneConnection {
     }
 
     public boolean isValid() {
-        return cachedCentre != null && cachedMachine != null && cachedCentre.isValid() && cachedMachine.isValid();
+        return cachedCenter != null && cachedMachine != null && cachedCenter.isValid() && cachedMachine.isValid();
     }
 
     public void setShutdownReason(ShutDownReason reason) {
@@ -250,7 +250,7 @@ public class DroneConnection {
 
     public void setGroupMask(long groupMask) {
         this.groupMask = groupMask;
-        if (cachedCentre instanceof MTEDroneCentre dc) {
+        if (cachedCenter instanceof MTEDroneCenter dc) {
             dc.setConnectionGroups(uuid, groupMask);
         }
     }
