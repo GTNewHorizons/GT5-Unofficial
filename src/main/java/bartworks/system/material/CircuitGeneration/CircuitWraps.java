@@ -69,7 +69,6 @@ public enum CircuitWraps {
     CrystalSoCs(32717, ItemList.Circuit_Chip_CrystalSoC, ItemList.Wrap_CrystalSoCs),
     RawAdvancedCrystalChips(32716, ItemList.Circuit_Chip_CrystalSoC2, ItemList.Wrap_RawAdvancedCrystalChips),
     NeuroProcessingUnits(32715, ItemList.Circuit_Chip_NeuroCPU, ItemList.Wrap_NeuroProcessingUnits),
-    BioProcessingUnits(32714, ItemList.Circuit_Chip_BioCPU, ItemList.Wrap_BioProcessingUnits),
     Stemcells(32713, ItemList.Circuit_Chip_Stemcell, ItemList.Wrap_Stemcells),
     OpticalSMDResistors(32711, ItemList.Circuit_Parts_ResistorXSMD, ItemList.Wrap_OpticalSMDResistors),
     OpticalSMDDiodes(32710, ItemList.Circuit_Parts_DiodeXSMD, ItemList.Wrap_OpticalSMDDiodes),

@@ -1140,7 +1140,7 @@ public class RecipeLoader2 {
                 .itemInputs(
                     ItemRefer.HiC_T4.get(2),
                     GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EngravedManyullynCrystalChip", 8),
-                    ItemList.Circuit_Chip_BioCPU.get(1),
+                    ItemList.Bio_Computing_Core.get(1),
                     Ic2Items.reactorVentSpread)
                 .itemOutputs(ItemRefer.HiC_T5.get(1))
                 .fluidInputs(
@@ -1156,7 +1156,7 @@ public class RecipeLoader2 {
                 .itemInputs(
                     ItemRefer.HiC_T4.get(2),
                     GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EngravedManyullynCrystalChip", 8),
-                    ItemList.Circuit_Chip_BioCPU.get(1),
+                    ItemList.Bio_Computing_Core.get(1),
                     GTOreDictUnificator.get(OrePrefixes.rotor, Materials.TungstenCarbide, 2))
                 .itemOutputs(ItemRefer.HiC_T5.get(1))
                 .fluidInputs(

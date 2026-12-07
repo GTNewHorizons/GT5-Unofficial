@@ -57,8 +57,8 @@ public class FluidLoader {
 
     // BioLab module reagents
     public static Fluid DMTMononucleotides, Mononucleotides, DNALigase, RestrictionEndonuclease, DNAExonuclease,
-        BenzenesulfonicAcid, PenicilliumLysate, EscherichiaCadaverLysate, EcoliLysate,
-        FibroblastLysate, BarnadafisLysate, TcetieLysate;
+        BenzenesulfonicAcid, PenicilliumLysate, EscherichiaCadaverLysate, EcoliLysate, FibroblastLysate,
+        BarnadafisLysate, TcetieLysate;
 
     public static void run(FMLInitializationEvent event) {
         ff = new Fluid("BWfakeFluid");

@@ -63,7 +63,6 @@ public enum IDMetaItem03 {
     Circuit_Chip_Stemcell(73),
     Circuit_Parts_RawCrystalParts(74),
     NandChip(75),
-    Circuit_Chip_BioCPU(77),
     Circuit_Microprocessor(78),
     Circuit_Integrated_Good(79),
     Circuit_Processor(80),

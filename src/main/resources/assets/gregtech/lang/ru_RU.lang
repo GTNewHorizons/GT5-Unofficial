@@ -3783,7 +3783,6 @@ gt.circuitcomponent.processed.board.wetwarelifesupport=Очищаем печат
 gt.circuitcomponent.processed.board.biomutated=Очищаем ультра био мутировавшую печатную плату
 gt.circuitcomponent.processed.board.optical=Очищаем оптическую печатную плату
 gt.circuitcomponent.processed.neuroprocessingunit=Координируем нейро-процессорное устройство
-gt.circuitcomponent.processed.board.bioprocessingunit=Координируем био процессорное устройство
 gt.circuitcomponent.processed.board.livingbiochip=Координируем живой био чип
 
 gt.circuitcomponent.processed.chipnanocpu=Вырезаем нанокомпонентные центральные процессоры
@@ -6276,8 +6275,6 @@ gt.item.circuit_part.raw_crystal_parts.name=Части сырого криста
 gt.item.circuit_part.raw_crystal_parts.tooltip=Части сырого кристаллического процессора
 gt.item.circuit.chip.biocell.name=Живые клетки
 gt.item.circuit.chip.biocell.tooltip=Мутировавший сырой интеллект
-gt.item.circuit.chip.bio_cpu.name=Био процессорное устройство
-gt.item.circuit.chip.bio_cpu.tooltip=Био ЦП
 gt.item.circuit.chip.optical.name=Необработанный незащищенный оптический чип
 gt.item.circuit.chip.optical.tooltip=Необработанный оптический чип
 
@@ -7119,8 +7116,6 @@ achievement.gt.blockmachines.fusioncomputer.tier.08=Компьютер терм�
 achievement.gt.blockmachines.fusioncomputer.tier.08.desc=Просто посмотри рецепт в NEI
 
 achievement.gt.metaitem.03.32072=Нейро-процессорное устройство
-achievement.gt.metaitem.03.32077.desc=Просто посмотри рецепт в NEI
-achievement.gt.metaitem.03.32077=Био процессорное устройство
 achievement.gt.metaitem.03.32072.desc=Просто посмотри рецепт в NEI
 achievement.gt.metaitem.03.32095=Мейнфрейм на базе нейронов
 achievement.gt.metaitem.03.32095.desc=Просто посмотри рецепт в NEI
