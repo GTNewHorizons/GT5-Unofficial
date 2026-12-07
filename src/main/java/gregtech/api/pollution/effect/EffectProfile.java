@@ -66,6 +66,11 @@ public final class EffectProfile {
 
         private Builder() {}
 
+        public Builder include(EffectProfile profile) {
+            effects.addAll(profile.effects);
+            return this;
+        }
+
         public Builder stat(PollutionType type, Stat stat, Response response) {
             return stat(type, Sampler.POINT, stat, response);
         }

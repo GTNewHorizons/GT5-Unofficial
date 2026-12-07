@@ -22,6 +22,7 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizons.pvnrt.Gases;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
@@ -34,6 +35,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.pollution.ExhaustMix;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
@@ -45,6 +47,11 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MTEAdvImplosionCompressor>
     implements ISurvivalConstructable, ICasingTextureProvider {
+
+    private static final ExhaustMix EXHAUST_MIX = ExhaustMix.builder()
+        .add(Gases.CARBON_DIOXIDE, 50)
+        .add(Gases.CARBON_MONOXIDE, 50)
+        .build();
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final int OFFSET_X = 3;
@@ -198,6 +205,11 @@ public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MT
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
         return PollutionConfig.pollutionPerSecondMultiAdvImplosion;
+    }
+
+    @Override
+    protected ExhaustMix getExhaustMix() {
+        return EXHAUST_MIX;
     }
 
     @Override

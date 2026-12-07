@@ -31,6 +31,7 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizons.pvnrt.Gases;
 
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
@@ -43,6 +44,7 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
+import gregtech.api.pollution.ExhaustMix;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -57,6 +59,12 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTELargeCombustionEngine>
     implements ISurvivalConstructable, ICasingTextureProvider {
+
+    private static final ExhaustMix EXHAUST_MIX = ExhaustMix.builder()
+        .add(Gases.CARBON_DIOXIDE, 95)
+        .add(Gases.CARBON_MONOXIDE, 4)
+        .add(Gases.SULFUR_DIOXIDE, 1)
+        .build();
 
     private static final int LUBRICANT_PER_HOUR = 1000;
     private static final int OXYGEN_RATE = 40;
@@ -334,6 +342,11 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
         return GTMod.proxy.mPollutionLargeCombustionEnginePerSecond;
+    }
+
+    @Override
+    protected ExhaustMix getExhaustMix() {
+        return EXHAUST_MIX;
     }
 
     @Override

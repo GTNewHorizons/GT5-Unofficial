@@ -37,6 +37,7 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizons.pvnrt.Gases;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -53,8 +54,10 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.pollution.ExhaustMix;
 import gregtech.api.pollution.PollutionTypes;
 import gregtech.api.pollution.effect.EffectProfile;
+import gregtech.api.pollution.effect.EffectProfiles;
 import gregtech.api.pollution.effect.MachineStats;
 import gregtech.api.pollution.effect.Response;
 import gregtech.api.pollution.effect.Sampler;
@@ -76,6 +79,12 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectricBlastFurnace>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
+    private static final ExhaustMix EXHAUST_MIX = ExhaustMix.builder()
+        .add(Gases.CARBON_DIOXIDE, 85)
+        .add(Gases.CARBON_MONOXIDE, 12)
+        .add(Gases.SULFUR_DIOXIDE, 3)
+        .build();
+
     /** Extra heat granted for every voltage tier above {@link #BASE_TIER_FOR_HEAT_INCREASE} */
     public static final int HEAT_PER_VOLTAGE_TIER = 100;
     /** Voltage tier above which the per-tier heat bonus starts */
@@ -84,6 +93,7 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
     private static final double EMITTED_HEAT_PER_SECOND = 21;
     private static final int EMITTED_HEAT_RADIUS = 16;
     private static final EffectProfile EFFECT_PROFILE = EffectProfile.builder()
+        .include(EffectProfiles.MAINTENANCE)
         .stat(
             PollutionTypes.HEAT,
             Sampler.FROM_OTHERS,
@@ -189,6 +199,11 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
         return GTMod.proxy.mPollutionEBFPerSecond;
+    }
+
+    @Override
+    protected ExhaustMix getExhaustMix() {
+        return EXHAUST_MIX;
     }
 
     @Override

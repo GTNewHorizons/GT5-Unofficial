@@ -29,6 +29,7 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizons.pvnrt.Gases;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -45,6 +46,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.pollution.ExhaustMix;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
@@ -54,6 +56,11 @@ import gregtech.common.misc.GTStructureChannels;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEPyrolyseOven extends MTEExtendedPowerMultiBlockBase<MTEPyrolyseOven>
     implements ISurvivalConstructable, ICasingTextureProvider {
+
+    private static final ExhaustMix EXHAUST_MIX = ExhaustMix.builder()
+        .add(Gases.CARBON_DIOXIDE, 40)
+        .add(Gases.CARBON_MONOXIDE, 60)
+        .build();
 
     private static final float SPEED_BONUS_PER_COIL_TIER = 2.0f;
 
@@ -195,6 +202,11 @@ public class MTEPyrolyseOven extends MTEExtendedPowerMultiBlockBase<MTEPyrolyseO
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
         return GTMod.proxy.mPollutionPyrolyseOvenPerSecond;
+    }
+
+    @Override
+    protected ExhaustMix getExhaustMix() {
+        return EXHAUST_MIX;
     }
 
     @Override

@@ -338,7 +338,6 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
         eAmpereFlow = 0;
         eRequiredData = 0;
         mEfficiencyIncrease = 0;
-        mPollution = 0;
         mOutputItems = null;
         mOutputFluids = null;
 

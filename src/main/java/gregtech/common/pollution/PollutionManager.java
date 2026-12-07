@@ -22,7 +22,7 @@ public final class PollutionManager {
 
     @SubscribeEvent
     public void onWorldLoad(WorldEvent.Load event) {
-        if (event.world.isRemote || !GTMod.proxy.mPollution) return;
+        if (event.world.isRemote) return;
         for (PollutionType type : PollutionTypes.all()) type.onWorldLoad(event.world);
     }
 

@@ -16,16 +16,19 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.pollution.Exhaust;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.WorldSpawnedEventBuilder;
 import gregtech.api.util.tooltip.TooltipHelper;
-import gregtech.common.pollution.Pollution;
+import gregtech.common.pollution.pvnrt.ExhaustVenting;
 
 @SuppressWarnings("unused") // Unused API is expected within scope
 @IMetaTileEntity.SkipGenerateDescription
 @IMetaTileEntity.SkipGenerateName
 public class MTEHatchMuffler extends MTEHatch {
+
+    protected static final int EXHAUST_FRACTION_PRECISION = 10_000;
 
     public MTEHatchMuffler(int aID, String aName, String aNameRegional, int aTier) {
         super(aID, aName, aNameRegional, aTier, 0, "");
@@ -159,21 +162,18 @@ public class MTEHatchMuffler extends MTEHatch {
         return (int) ((float) aPollution * ((100F - 12.5F * ((float) mTier - 1F)) / 100F));
     }
 
-    private boolean airCheck() {
-        return getBaseMetaTileEntity().getAirAtSide(getBaseMetaTileEntity().getFrontFacing());
+    public double getExhaustFraction() {
+        return calculatePollutionReduction(EXHAUST_FRACTION_PRECISION) / (double) EXHAUST_FRACTION_PRECISION;
     }
 
-    /**
-     * @param mte             The multi-block controller's {@link MetaTileEntity} MetaTileEntity is passed so newer
-     *                        muffler hatches can do wacky things with the multis
-     * @param pollutionAmount How much pollution to output. Reduced by muffler efficiency.
-     * @return pollution success
-     */
-    public boolean polluteEnvironment(MetaTileEntity mte, int pollutionAmount) {
-        if (airCheck()) {
-            Pollution.addPollution(getBaseMetaTileEntity(), calculatePollutionReduction(pollutionAmount));
-            return true;
-        }
-        return false;
+    protected boolean canVent() {
+        return getBaseMetaTileEntity().getAirAtSide(getBaseMetaTileEntity().getFrontFacing())
+            && ExhaustVenting.canVent(getBaseMetaTileEntity());
+    }
+
+    public boolean ventExhaust(MetaTileEntity mte, Exhaust exhaust) {
+        if (!canVent()) return false;
+        ExhaustVenting.vent(getBaseMetaTileEntity(), exhaust.scaled(getExhaustFraction()));
+        return true;
     }
 }

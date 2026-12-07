@@ -41,7 +41,6 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import goodgenerator.loader.Loaders;
-import gregtech.GTMod;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
@@ -51,6 +50,7 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchMuffler;
 import gregtech.api.objects.XSTR;
+import gregtech.api.pollution.Exhaust;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
@@ -65,7 +65,7 @@ import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.gui.modularui.multiblock.MTELargeEssentiaSmelteryGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
-import gregtech.common.pollution.Pollution;
+import gregtech.common.pollution.pvnrt.ExhaustVenting;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -555,31 +555,12 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
     }
 
     @Override
-    public boolean polluteEnvironment(int aPollutionLevel) {
-        // Since this multi places gas blocks on top of its mufflers
-        // we need to override default behavior to not fail if there is no air
-
-        // This function is similar to the base method but does no air check
-
-        final int VENT_AMOUNT = 10_000;
-        // Early exit if pollution is disabled
-        if (!GTMod.proxy.mPollution) return true;
-        mPollution += aPollutionLevel;
-        if (mPollution < VENT_AMOUNT) return true;
-        if (mMufflerHatches.isEmpty()) {
-            // No muffler present. Fail.
-            return false;
-        }
-
-        int pollutionBatch = mPollution / mMufflerHatches.size();
-        int reducedPollution = 0;
-
+    protected boolean ventExhaust(Exhaust exhaust) {
+        if (mMufflerHatches.isEmpty()) return false;
+        Exhaust share = exhaust.scaled(1.0 / mMufflerHatches.size());
         for (MTEHatchMuffler muffler : validMTEList(mMufflerHatches)) {
-            mPollution -= pollutionBatch;
-            reducedPollution += muffler.calculatePollutionReduction(pollutionBatch);
+            ExhaustVenting.vent(getBaseMetaTileEntity(), share.scaled(muffler.getExhaustFraction()));
         }
-
-        Pollution.addPollution(getBaseMetaTileEntity(), reducedPollution);
         return true;
     }
 

@@ -18,6 +18,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.tileentity.IRecipeLockable;
 import gregtech.api.interfaces.tileentity.IVoidable;
 import gregtech.api.objects.GTDualInputPattern;
+import gregtech.api.pollution.Exhaust;
 import gregtech.api.pollution.effect.MachineStat;
 import gregtech.api.pollution.effect.Modifiers;
 import gregtech.api.pollution.effect.Stat;
@@ -26,6 +27,8 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SingleRecipeCheck;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTRecipeConstants;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
@@ -55,6 +58,7 @@ public class ProcessingLogic {
     protected Modifiers pollutionModifiers = Modifiers.NONE;
     protected long availableVoltage;
     protected long availableAmperage;
+    protected long maxConsumption;
     protected int maxTierSkips = 1;
     protected boolean protectItems;
     protected boolean protectFluids;
@@ -69,6 +73,7 @@ public class ProcessingLogic {
     protected long calculatedEut;
     protected int duration;
     protected int calculatedParallels = 0;
+    protected Exhaust exhaust = Exhaust.NONE;
 
     // Cache
     protected RecipeMap<?> lastRecipeMap;
@@ -261,6 +266,11 @@ public class ProcessingLogic {
         return this;
     }
 
+    public ProcessingLogic setMaxConsumption(long maxConsumption) {
+        this.maxConsumption = maxConsumption;
+        return this;
+    }
+
     /**
      * Sets the max amount of tier skips, which is how many voltage tiers above the input voltage a recipe is valid. For
      * unlimited tier skips, use {@link #setUnlimitedTierSkips()}
@@ -360,6 +370,7 @@ public class ProcessingLogic {
         this.calculatedEut = 0;
         this.duration = 0;
         this.calculatedParallels = 0;
+        this.exhaust = Exhaust.NONE;
         this.activeDualInv = null;
         return this;
     }
@@ -489,6 +500,8 @@ public class ProcessingLogic {
 
     private void applyPollutionModifiers(ParallelHelper helper, OverclockCalculator calculator) {
         if (pollutionModifiers.isNone()) return;
+        calculator.setConsumptionLimit(
+            maxConsumption > 0 ? maxConsumption : GTUtility.mulSafe(availableVoltage, availableAmperage));
         for (Reference2DoubleMap.Entry<Stat> entry : pollutionModifiers.asMap()
             .reference2DoubleEntrySet()) {
             if (entry.getKey() instanceof MachineStat stat) stat.apply(helper, calculator, entry.getDoubleValue());
@@ -508,6 +521,8 @@ public class ProcessingLogic {
             lastRecipe = null;
         }
         calculatedParallels = helper.getCurrentParallel();
+        exhaust = recipe.getMetadataOrDefault(GTRecipeConstants.EXHAUST, Exhaust.NONE)
+            .scaled(calculatedParallels);
 
         if (calculator.getConsumption() == Long.MAX_VALUE) {
             return CheckRecipeResultRegistry.POWER_OVERFLOW;
@@ -648,6 +663,13 @@ public class ProcessingLogic {
 
     public int getCurrentParallels() {
         return calculatedParallels;
+    }
+
+    /**
+     * Gas the found recipe vents over its whole run, all parallels included.
+     */
+    public Exhaust getExhaust() {
+        return exhaust;
     }
 
     /** Returns the recipe power limit for pattern matching from the configured voltage, amperage and tier skips. */

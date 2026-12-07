@@ -22,10 +22,12 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.NaniteTier;
 import gregtech.api.interfaces.IRecipeMap;
+import gregtech.api.pollution.Exhaust;
 import gregtech.api.recipe.RecipeCategories;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.api.recipe.metadata.CompressionTierKey;
+import gregtech.api.recipe.metadata.ExhaustKey;
 import gregtech.api.recipe.metadata.SimpleRecipeMetadataKey;
 import gregtech.api.util.recipe.QuantumComputerRecipeData;
 import gregtech.api.util.recipe.Scanning;
@@ -195,6 +197,11 @@ public class GTRecipeConstants {
      * 2: Black Hole
      */
     public static final RecipeMetadataKey<Integer> COMPRESSION_TIER = CompressionTierKey.INSTANCE;
+
+    /**
+     * Gas vented through the mufflers per recipe run, scaled by parallels.
+     */
+    public static final RecipeMetadataKey<Exhaust> EXHAUST = ExhaustKey.INSTANCE;
 
     /**
      * Dissolution Tank Ratio.

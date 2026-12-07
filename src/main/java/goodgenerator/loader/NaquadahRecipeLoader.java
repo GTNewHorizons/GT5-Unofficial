@@ -20,6 +20,7 @@ import static gregtech.api.util.GTRecipeBuilder.TICKS;
 import static gregtech.api.util.GTRecipeConstants.ADDITIVE_AMOUNT;
 import static gregtech.api.util.GTRecipeConstants.BlastFurnaceWithGas;
 import static gregtech.api.util.GTRecipeConstants.COIL_HEAT;
+import static gregtech.api.util.GTRecipeConstants.EXHAUST;
 import static gregtech.api.util.GTRecipeConstants.NKE_RANGE;
 import static gregtech.api.util.GTRecipeConstants.QFT_CATALYST;
 import static gregtech.api.util.GTRecipeConstants.QFT_FOCUS_TIER;
@@ -27,6 +28,8 @@ import static gregtech.api.util.GTRecipeConstants.UniversalChemical;
 import static gregtech.common.items.MetaGeneratedItem01.registerCauldronCleaningFor;
 
 import net.minecraftforge.fluids.FluidStack;
+
+import com.gtnewhorizons.pvnrt.Gases;
 
 import bartworks.system.material.WerkstoffLoader;
 import goodgenerator.items.GGMaterial;
@@ -37,6 +40,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.pollution.Exhaust;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
@@ -247,11 +251,11 @@ public class NaquadahRecipeLoader {
             .itemInputs(
                 GGMaterial.naquadahine.get(OrePrefixes.dust, 3),
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Carbon, 1))
-            .fluidOutputs(Materials.CarbonDioxide.getGas(1_000))
             .itemOutputs(GTOreDictUnificator.get(OrePrefixes.ingotHot, Materials.Naquadah, 1))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .metadata(COIL_HEAT, 5000)
+            .metadata(EXHAUST, Exhaust.ofLiters(Gases.CARBON_DIOXIDE, 1_000))
             .addTo(blastFurnaceRecipes);
 
         GTValues.RA.stdBuilder()

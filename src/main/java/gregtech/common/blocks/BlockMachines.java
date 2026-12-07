@@ -33,6 +33,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.cricketcraft.chisel.api.IFacade;
+import com.gtnewhorizons.pvnrt.api.GasAwareBlock;
 
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
@@ -68,7 +69,13 @@ import gregtech.common.tileentities.storage.MTEQuantumChest;
 import gtPlusPlus.xmod.gregtech.common.tileentities.redstone.MTERedstoneLamp;
 
 @Optional.Interface(iface = "com.cricketcraft.chisel.api.IFacade", modid = Mods.ModIDs.CHISEL_API)
-public class BlockMachines extends GTGenericBlock implements IDebugableBlock, ITileEntityProvider, IFacade {
+public class BlockMachines extends GTGenericBlock
+    implements IDebugableBlock, ITileEntityProvider, IFacade, GasAwareBlock {
+
+    private static final int GAS_VOLUME_LITRES = 1000;
+    private static final int ALL_SIDES_GAS_FLOW_MASK = 0b111111;
+    private static final int FIRST_PIPE_META = 4;
+    private static final int LAST_PIPE_META = 11;
 
     private static final ThreadLocal<IGregTechTileEntity> mTemporaryTileEntity = new ThreadLocal<>();
     private boolean renderAsNormalBlock;
@@ -348,6 +355,20 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
     @Override
     public void setBlockBoundsForItemRender() {
         super.setBlockBounds(0, 0, 0, 1, 1, 1);
+    }
+
+    @Override
+    public int pvnrt$getBlockVolume(World world, int x, int y, int z, int meta) {
+        return isPipeMeta(meta) ? GAS_VOLUME_LITRES : 0;
+    }
+
+    @Override
+    public int pvnrt$getGasFlowMask(World world, int x, int y, int z, int meta) {
+        return isPipeMeta(meta) ? ALL_SIDES_GAS_FLOW_MASK : 0;
+    }
+
+    private static boolean isPipeMeta(int meta) {
+        return meta >= FIRST_PIPE_META && meta <= LAST_PIPE_META;
     }
 
     @Override

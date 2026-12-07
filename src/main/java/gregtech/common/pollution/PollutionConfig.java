@@ -18,8 +18,37 @@ public class PollutionConfig {
 
     @Config.Comment("Pollution every point of a dimension starts from, as dimension:type=value, e.g. -31:air=500000.")
     @Config.DefaultStringList({})
-    @Config.RequiresMcRestart
     public static String[] dimensionBaselines;
+
+    @Config.Comment("How much one point of each gas counts toward air pollution, as gas=weight. Gases left out do not count. Machines and effects only see the weighted sum.")
+    @Config.DefaultStringList({ "co2=1", "co=5", "so2=20" })
+    public static String[] airGasWeights;
+
+    @Config.Comment("Joules one point of emitted heat puts into the air.")
+    @Config.DefaultDouble(10_000)
+    @Config.RangeDouble(min = 0.001, max = 1_000_000)
+    public static double pvnrtJoulesPerHeat;
+
+    @Config.Comment("Heat points that one kelvin above the dimension's air counts as.")
+    @Config.DefaultDouble(100)
+    @Config.RangeDouble(min = 0.001, max = 1_000_000)
+    public static double pvnrtHeatPerKelvin;
+
+    @Config.Comment("Micromoles of gas one point of gas pollution (co2, so2, co) stands for. A machine vents its gas mix scaled so that one point of its base pollution adds one point of air. A chunk reads its region's pollution shared over the region's 256 chunks.")
+    @Config.DefaultDouble(10_000)
+    @Config.RangeDouble(min = 1, max = 1_000_000_000)
+    public static double pvnrtMicromolesPerPollution;
+
+    @Config.Comment("Micromoles of gas one liter of a GregTech gas stands for, both when a recipe vents gas and when gas is captured back into fluid. 1000 makes 1000 L one mole, like GregTech's recipe balancing. About 42300 is a real liter at 1 atm and 15 C.")
+    @Config.DefaultDouble(1_000)
+    @Config.RangeDouble(min = 1, max = 1_000_000)
+    @Config.RequiresMcRestart
+    public static double pvnrtMicromolesPerLiter;
+
+    @Config.Comment("Highest air pressure in kPa a muffler can vent into. Above it, or with no air in front of the muffler, the multiblock shuts down.")
+    @Config.DefaultDouble(200)
+    @Config.RangeDouble(min = 1, max = 1_000_000)
+    public static double pvnrtMaxVentPressure;
 
     @Config.Comment("Controls the pollution released by an explosion.")
     @Config.DefaultInt(100_000)

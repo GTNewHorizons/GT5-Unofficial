@@ -529,6 +529,7 @@ public enum Mods implements IMod {
             PROJECT_RED_INTEGRATION = "ProjRed|Integration",
             PROJECT_RED_TRANSMISSION = "ProjRed|Transmission",
             PROJECT_RED_TRANSPORTATION = "ProjRed|Transportation";
+        public static final String PVNRT = "pvnrt";
         public static final String RAILCRAFT = "Railcraft";
         public static final String RANDOM_BOUBLES = "randomboubles";
         public static final String RANDOM_THINGS = "RandomThings";

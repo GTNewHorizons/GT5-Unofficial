@@ -979,7 +979,7 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
                         if (mMaxProgresstime > 0 && doRandomMaintenanceDamage()) { // Start
                             if (onRunningTick(mInventory[1])) { // Compute EU
                                 markDirty();
-                                if (!polluteEnvironment(getPollutionPerTick(mInventory[1]))) {
+                                if (!tickExhaust()) {
                                     stopMachine(ShutDownReasonRegistry.POLLUTION_FAIL);
                                 }
 
@@ -1061,8 +1061,7 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
                     | (eCertainStatus == 0 ? 0 : 128)
                     | (eParameters ? 0 : 256));
             aBaseMetaTileEntity.setActive(mMaxProgresstime > 0);
-            boolean active = aBaseMetaTileEntity.isActive() && mPollution > 0;
-            setMufflersIfChanged(active);
+            setMufflersIfChanged(aBaseMetaTileEntity.isActive());
         }
     }
 

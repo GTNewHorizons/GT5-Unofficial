@@ -27,6 +27,15 @@ public final class Modifiers {
         return multipliers;
     }
 
+    public Modifiers without(Stat stat) {
+        if (!multipliers.containsKey(stat)) return this;
+        Builder builder = new Builder();
+        for (Reference2DoubleMap.Entry<Stat> entry : multipliers.reference2DoubleEntrySet()) {
+            if (entry.getKey() != stat) builder.multiply(entry.getKey(), entry.getDoubleValue());
+        }
+        return builder.build();
+    }
+
     public static final class Builder {
 
         private final Reference2DoubleLinkedOpenHashMap<Stat> multipliers = new Reference2DoubleLinkedOpenHashMap<>();

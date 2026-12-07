@@ -17,6 +17,7 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.google.common.primitives.Ints;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -27,12 +28,11 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
-import gregtech.api.pollution.FieldPollutionType;
-import gregtech.api.pollution.LegacyChunkPollutionType;
+import gregtech.api.pollution.ChunkPollutionType;
+import gregtech.api.pollution.EmittingPollutionType;
 import gregtech.api.pollution.PollutionType;
 import gregtech.api.pollution.PollutionTypes;
 import gregtech.api.render.TextureFactory;
-import gregtech.api.util.GTUtility;
 import tectech.TecTech;
 import tectech.thing.gui.MTEDebugPollutorGui;
 
@@ -40,6 +40,8 @@ import tectech.thing.gui.MTEDebugPollutorGui;
  * Created by Tec on 23.03.2017.
  */
 public class MTEDebugPollutor extends MTETieredMachineBlock {
+
+    public static final double MAX_AMOUNT = 1e9;
 
     private static final int EMIT_INTERVAL_TICKS = TickTime.SECOND;
     private static final int DEFAULT_RADIUS = 16;
@@ -51,6 +53,7 @@ public class MTEDebugPollutor extends MTETieredMachineBlock {
 
     private static ITexture POLLUTOR;
     private final Map<String, Emission> emissions = new LinkedHashMap<>();
+    private boolean emitting;
 
     public MTEDebugPollutor(int aID, String aName, String aNameRegional, int aTier) {
         super(
@@ -60,7 +63,7 @@ public class MTEDebugPollutor extends MTETieredMachineBlock {
             aTier,
             0,
             new String[] { translateToLocal("gt.blockmachines.debug.tt.pollutor.desc.0"),
-                EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.pollutor.desc.1"),
+                EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.pollutor.desc.emission"),
                 EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.pollutor.desc.2") });
     }
 
@@ -123,13 +126,14 @@ public class MTEDebugPollutor extends MTETieredMachineBlock {
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         emissions.clear();
+        emitting = false;
         if (aNBT.hasKey(NBT_LEGACY_POLLUTION_PER_TICK)) {
             double perSecond = (double) aNBT.getInteger(NBT_LEGACY_POLLUTION_PER_TICK) * EMIT_INTERVAL_TICKS;
-            emission(PollutionTypes.AIR).amount = aNBT.getBoolean(NBT_LEGACY_POLLUTING) ? perSecond : -perSecond;
+            setAmount(PollutionTypes.CO2, aNBT.getBoolean(NBT_LEGACY_POLLUTING) ? perSecond : -perSecond);
             return;
         }
         NBTTagCompound tag = aNBT.getCompoundTag(NBT_EMISSIONS);
-        for (PollutionType type : PollutionTypes.all()) {
+        for (PollutionType type : PollutionTypes.leaves()) {
             if (!tag.hasKey(type.getId())) continue;
             NBTTagCompound emissionTag = tag.getCompoundTag(type.getId());
             setAmount(type, emissionTag.getDouble(NBT_AMOUNT));
@@ -142,7 +146,7 @@ public class MTEDebugPollutor extends MTETieredMachineBlock {
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
-            aBaseMetaTileEntity.setActive(isEmitting());
+            if (aBaseMetaTileEntity.isActive() != emitting) aBaseMetaTileEntity.setActive(emitting);
             if (aBaseMetaTileEntity.isAllowedToWork() && aTick % EMIT_INTERVAL_TICKS == 0) emit(aBaseMetaTileEntity);
         } else if (aBaseMetaTileEntity.isAllowedToWork() && aBaseMetaTileEntity.isActive() && particleCooldown-- < 0) {
             particleCooldown = 10; // the effects are overwhelming without a cooldown
@@ -160,19 +164,19 @@ public class MTEDebugPollutor extends MTETieredMachineBlock {
         int x = base.getXCoord();
         int y = base.getYCoord();
         int z = base.getZCoord();
-        for (PollutionType type : PollutionTypes.all()) {
+        for (PollutionType type : PollutionTypes.leaves()) {
             Emission emission = emission(type);
             if (emission.amount == 0) continue;
-            if (type instanceof FieldPollutionType field) {
+            if (type instanceof EmittingPollutionType field) {
                 field.emit(world, x, y, z, emission.amount, emission.radius);
-            } else if (type instanceof LegacyChunkPollutionType chunkType) {
-                chunkType.add(world, x >> 4, z >> 4, GTUtility.safeInt(Math.round(emission.amount)));
+            } else if (type instanceof ChunkPollutionType chunkType) {
+                chunkType.addAt(world, x, y, z, Ints.saturatedCast(Math.round(emission.amount)));
             }
         }
     }
 
     public static boolean isSupported(PollutionType type) {
-        return type instanceof FieldPollutionType || type instanceof LegacyChunkPollutionType;
+        return type instanceof EmittingPollutionType || type instanceof ChunkPollutionType;
     }
 
     @Override
@@ -196,7 +200,13 @@ public class MTEDebugPollutor extends MTETieredMachineBlock {
     }
 
     public void setAmount(PollutionType type, double amount) {
-        if (Double.isFinite(amount)) emission(type).amount = amount;
+        if (!Double.isFinite(amount)) return;
+        double clamped = Math.max(-MAX_AMOUNT, Math.min(amount, MAX_AMOUNT));
+        Emission emission = emission(type);
+        boolean stopped = clamped == 0 && emission.amount != 0;
+        emission.amount = clamped == 0 ? 0 : clamped;
+        emitting = isEmitting();
+        if (stopped) removeSource(type);
     }
 
     public int getRadius(PollutionType type) {
@@ -204,7 +214,7 @@ public class MTEDebugPollutor extends MTETieredMachineBlock {
     }
 
     public void setRadius(PollutionType type, int radius) {
-        int maxRadius = type instanceof FieldPollutionType field ? field.getMaxRadius() : Integer.MAX_VALUE;
+        int maxRadius = type instanceof EmittingPollutionType field ? field.getMaxRadius() : Integer.MAX_VALUE;
         emission(type).radius = Math.max(1, Math.min(radius, maxRadius));
     }
 
@@ -213,6 +223,22 @@ public class MTEDebugPollutor extends MTETieredMachineBlock {
             if (emission.amount != 0) return true;
         }
         return false;
+    }
+
+    private void removeSource(PollutionType type) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || base.getWorld() == null || !base.isServerSide()) return;
+        if (type instanceof EmittingPollutionType field) {
+            field.remove(base.getWorld(), base.getXCoord(), base.getYCoord(), base.getZCoord());
+        }
+    }
+
+    @Override
+    public void onBlockDestroyed() {
+        for (PollutionType type : PollutionTypes.leaves()) {
+            removeSource(type);
+        }
+        super.onBlockDestroyed();
     }
 
     private Emission emission(PollutionType type) {

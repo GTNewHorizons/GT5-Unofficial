@@ -7,6 +7,7 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.encode;
 import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.translatable;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.pollution.effect.MachineStats.MAINTENANCE;
 import static gregtech.api.recipe.check.SingleRecipeCheck.getDisplayString;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
 import static gregtech.api.util.GTUtility.formatShortenedLong;
@@ -29,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -112,7 +114,10 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.pollution.Exhaust;
+import gregtech.api.pollution.ExhaustMix;
 import gregtech.api.pollution.effect.EffectProfile;
+import gregtech.api.pollution.effect.EffectProfiles;
 import gregtech.api.pollution.effect.IPollutionAffected;
 import gregtech.api.pollution.effect.Modifiers;
 import gregtech.api.pollution.effect.Stat;
@@ -192,8 +197,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         mSolderingTool = false, mCrowbar = false, mRunningOnLoad = false;
     public boolean mStructureChanged = false;
     private int errorDisplayID;
-    public int mPollution = 0, mProgresstime = 0, mMaxProgresstime = 0, mEUt = 0, mEfficiencyIncrease = 0,
-        mStartUpCheck = 100, mRuntime = 0, mEfficiency = 0, lastParallel = 0, efficiencyDecrease = 1000;
+    public int mProgresstime = 0, mMaxProgresstime = 0, mEUt = 0, mEfficiencyIncrease = 0, mStartUpCheck = 100,
+        mRuntime = 0, mEfficiency = 0, lastParallel = 0, efficiencyDecrease = 1000;
     public long recipesDone = 0;
     public volatile boolean mUpdated = false;
     public int mUpdate = 0;
@@ -274,8 +279,12 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
     private static final int CHECK_INTERVAL = 100; // How often should we check for a new recipe on an idle machine?
     private static final int FIELD_POLLUTION_INTERVAL_TICKS = TickTime.SECOND;
     private static final int POLLUTION_MODIFIERS_REFRESH_TICKS = 5 * TickTime.SECOND;
+    private static final int MAINTENANCE_ISSUE_ODDS = 6000;
+    private static final double SCANNER_NEUTRAL_MULTIPLIER_MARGIN = 0.005;
     private Modifiers pollutionModifiers = Modifiers.NONE;
     private long pollutionModifiersValidUntil;
+    private int exhaustTicks;
+    private Exhaust recipeExhaust = Exhaust.NONE;
     private final int randomTickOffset = (int) (Math.random() * CHECK_INTERVAL + 1);
 
     /**
@@ -367,7 +376,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         aNBT.setInteger("mMaxProgresstime", mMaxProgresstime);
         aNBT.setInteger("mEfficiencyIncrease", mEfficiencyIncrease);
         aNBT.setInteger("mEfficiency", mEfficiency);
-        aNBT.setInteger("mPollution", mPollution);
         aNBT.setInteger("mRuntime", mRuntime);
         aNBT.setInteger("powerPanelMaxParallel", powerPanelMaxParallel);
         aNBT.setLong("mTotalRunTime", mTotalRunTime);
@@ -402,6 +410,9 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         if (processingLogic != null) {
             aNBT.setInteger("lastParallel", processingLogic.getCurrentParallels());
         }
+        if (!recipeExhaust.isEmpty()) {
+            aNBT.setTag("recipeExhaust", recipeExhaust.writeToNBT());
+        }
         aNBT.setBoolean("mWrench", mWrench);
         aNBT.setBoolean("mScrewdriver", mScrewdriver);
         aNBT.setBoolean("mSoftMallet", mSoftMallet);
@@ -425,7 +436,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         if (mMaxProgresstime > 0) mRunningOnLoad = true;
         mEfficiencyIncrease = aNBT.getInteger("mEfficiencyIncrease");
         mEfficiency = aNBT.getInteger("mEfficiency");
-        mPollution = aNBT.getInteger("mPollution");
         mRuntime = aNBT.getInteger("mRuntime");
         mTotalRunTime = aNBT.getLong("mTotalRunTime");
         mLastWorkingTick = aNBT.getLong("mLastWorkingTick");
@@ -483,6 +493,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         if (processingLogic != null) {
             lastParallel = aNBT.getInteger("lastParallel");
         }
+        recipeExhaust = Exhaust.readFromNBT(aNBT, "recipeExhaust");
         if (shouldCheckMaintenance()) {
             mWrench = aNBT.getBoolean("mWrench");
             mScrewdriver = aNBT.getBoolean("mScrewdriver");
@@ -682,7 +693,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
                     | (mMachine ? 0 : 64));
 
             aBaseMetaTileEntity.setActive(mMaxProgresstime > 0);
-            setMufflersIfChanged(aBaseMetaTileEntity.isActive() && mPollution > 0);
+            setMufflersIfChanged(aBaseMetaTileEntity.isActive());
 
             boolean isActive = mMaxProgresstime > 0;
 
@@ -780,6 +791,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         endRecipeProcessing();
         // Don't use `result` here because `endRecipeProcessing()` might mutate `this.checkRecipeResult`
         boolean success = this.checkRecipeResult.wasSuccessful();
+        recipeExhaust = success && processingLogic != null && mMaxProgresstime > 0 ? processingLogic.getExhaust()
+            .scaled((double) TickTime.SECOND / mMaxProgresstime) : Exhaust.NONE;
         // Arm the fail cooldown (see recipeCheckFailCooldown) that defers THROTTLED rechecks (ME restock, power
         // trickle). IMMEDIATE pushes ignore it, so only machines with throttleable sources are affected, and the
         // default of 0 keeps everything instant.
@@ -858,7 +871,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         if (mMaxProgresstime > 0 && doRandomMaintenanceDamage()) {
             if (onRunningTick(mInventory[1])) {
                 markDirty();
-                if (!polluteEnvironment(getPollutionPerTick(mInventory[1]))) {
+                if (!tickExhaust()) {
                     stopMachine(ShutDownReasonRegistry.POLLUTION_FAIL);
                 }
                 if (mMaxProgresstime > 0) {
@@ -926,53 +939,31 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         mProgresstime++;
     }
 
-    public boolean polluteEnvironment(int aPollutionLevel) {
-        final int VENT_AMOUNT = 10_000;
-        // Early exit if pollution is disabled
-        if (!GTMod.proxy.mPollution) return true;
-        mPollution += aPollutionLevel;
-        if (mPollution < VENT_AMOUNT) return true;
-        if (mMufflerHatches.isEmpty()) {
-            // No muffler present. Fail.
-            return false;
-        } else if (mMufflerHatches.size() == 1) {
-            // One muffler, use simple method for performance.
-            MTEHatchMuffler muffler = mMufflerHatches.get(0);
-            if (muffler == null || !muffler.isValid()) {
-                // Muffler invalid. Fail.
-                mMufflerHatches.remove(0);
-                return false;
-            } else {
-                if (muffler.polluteEnvironment(this, VENT_AMOUNT)) {
-                    mPollution -= VENT_AMOUNT;
-                } else {
-                    // Muffler blocked. Fail.
-                    return false;
-                }
-            }
-        } else {
-            // Multiple mufflers, split pollution output evenly between all of them.
-            int mufflerCount = 0;
-            int ventAmount = 0; // Allow venting of up to VENT_AMOUNT of pollution per muffler.
-            for (MTEHatchMuffler muffler : validMTEList(mMufflerHatches)) {
-                mufflerCount++;
-                if (ventAmount + VENT_AMOUNT <= mPollution) {
-                    ventAmount += VENT_AMOUNT;
-                }
-            }
-            // This might lose some small amount of pollution due to rounding, this is fine.
-            ventAmount /= mufflerCount;
+    protected boolean tickExhaust() {
+        if (++exhaustTicks < TickTime.SECOND) return true;
+        exhaustTicks = 0;
+        return ventExhaust(getExhaust());
+    }
 
-            for (MTEHatchMuffler muffler : validMTEList(mMufflerHatches)) {
-                if (muffler.polluteEnvironment(this, ventAmount)) {
-                    mPollution -= ventAmount;
-                } else {
-                    // Muffler blocked. Fail.
-                    return false;
-                }
-            }
+    public Exhaust getExhaust() {
+        return getExhaustMix().toExhaust(getPollutionPerSecond(mInventory[1]))
+            .plus(recipeExhaust);
+    }
+
+    protected ExhaustMix getExhaustMix() {
+        return ExhaustMix.CARBON_DIOXIDE;
+    }
+
+    protected boolean ventExhaust(Exhaust exhaust) {
+        if (!GTMod.proxy.mPollution || exhaust.isEmpty()) return true;
+        int mufflerCount = 0;
+        for (MTEHatchMuffler ignored : validMTEList(mMufflerHatches)) mufflerCount++;
+        if (mufflerCount == 0) return false;
+        Exhaust share = exhaust.scaled(1.0 / mufflerCount);
+        for (MTEHatchMuffler muffler : validMTEList(mMufflerHatches)) {
+            if (!muffler.ventExhaust(this, share)) return false;
         }
-        return mPollution < VENT_AMOUNT;
+        return true;
     }
 
     /**
@@ -1192,7 +1183,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
 
     @Override
     public EffectProfile getEffectProfile() {
-        return EffectProfile.EMPTY;
+        return shouldCheckMaintenance() ? EffectProfiles.MAINTENANCE : EffectProfile.EMPTY;
     }
 
     @Override
@@ -1205,6 +1196,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         long now = world.getTotalWorldTime();
         if (now >= pollutionModifiersValidUntil) {
             pollutionModifiers = profile.evaluate(world, base.getXCoord(), base.getYCoord(), base.getZCoord());
+            if (!shouldCheckMaintenance()) pollutionModifiers = pollutionModifiers.without(MAINTENANCE);
             pollutionModifiersValidUntil = now + POLLUTION_MODIFIERS_REFRESH_TICKS;
         }
         return pollutionModifiers;
@@ -1218,6 +1210,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         logic.setAvailableVoltage(getAverageInputVoltage());
         logic.setAvailableAmperage(getProcessingAmperage());
         logic.setAmperageOC(true);
+        logic.setMaxConsumption(getMaxInputEu());
     }
 
     private long getProcessingAmperage() {
@@ -1652,6 +1645,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         mLastWorkingTick = mTotalRunTime;
         mOutputItems = null;
         mOutputFluids = null;
+        recipeExhaust = Exhaust.NONE;
         mEUt = 0;
         mEfficiency = 0;
         mProgresstime = 0;
@@ -1703,7 +1697,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         }
         if (mRuntime++ > 1000) {
             mRuntime = 0;
-            if (shouldCheckMaintenance() && getBaseMetaTileEntity().getRandomNumber(6000) == 0) {
+            if (shouldCheckMaintenance() && rollMaintenanceIssue(1)) {
                 causeMaintenanceIssue();
             }
             if (mInventory[1] != null && getBaseMetaTileEntity().getRandomNumber(2) == 0
@@ -1720,6 +1714,12 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
             }
         }
         return true;
+    }
+
+    protected boolean rollMaintenanceIssue(int threshold) {
+        double odds = threshold * getPollutionModifiers().get(MAINTENANCE);
+        return ThreadLocalRandom.current()
+            .nextDouble() * MAINTENANCE_ISSUE_ODDS < odds;
     }
 
     public void causeMaintenanceIssue() {
@@ -2747,13 +2747,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
             .reference2DoubleEntrySet()) {
             Stat stat = entry.getKey();
             double multiplier = entry.getDoubleValue();
+            if (Math.abs(multiplier - 1) < SCANNER_NEUTRAL_MULTIPLIER_MARGIN) continue;
             EnumChatFormatting color = stat.isBeneficial(multiplier) ? EnumChatFormatting.GREEN
                 : EnumChatFormatting.RED;
             info.add(
                 encode(
                     "GT5U.multiblock.scanner.pollution_effect",
                     translatable(stat.getUnlocalizedName()),
-                    color + "x" + formatNumber(multiplier) + EnumChatFormatting.RESET));
+                    color + formatNumber(multiplier) + EnumChatFormatting.RESET));
         }
 
         if (mProgresstime > 0) {

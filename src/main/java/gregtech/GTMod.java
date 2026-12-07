@@ -157,6 +157,7 @@ import ic2.api.recipe.RecipeOutput;
         + "required-after:postea@[1.2.7,);"
         + "required-after:modularui@[1.1.12,);"
         + "required-after:appliedenergistics2;"
+        + "required-after:pvnrt;"
         + "after:dreamcraft;"
         + "after:Forestry;"
         + "after:PFAAGeologica;"

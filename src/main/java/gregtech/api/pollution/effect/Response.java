@@ -18,6 +18,9 @@ public interface Response {
         for (int i = 0; i < values.length; i++) {
             values[i] = valueResultPairs[2 * i];
             results[i] = valueResultPairs[2 * i + 1];
+            if (!Double.isFinite(values[i]) || !Double.isFinite(results[i])) {
+                throw new IllegalArgumentException("Values and results must be finite");
+            }
             if (i > 0 && values[i] <= values[i - 1]) {
                 throw new IllegalArgumentException("Values must be strictly increasing");
             }

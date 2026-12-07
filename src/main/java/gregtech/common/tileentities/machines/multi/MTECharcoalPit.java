@@ -38,12 +38,13 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETooltipMultiBlockBase;
+import gregtech.api.pollution.Exhaust;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.WorldSpawnedEventBuilder;
-import gregtech.common.pollution.Pollution;
+import gregtech.common.pollution.pvnrt.ExhaustVenting;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTECharcoalPit extends MTETooltipMultiBlockBase implements ICasingTextureProvider {
@@ -87,8 +88,6 @@ public class MTECharcoalPit extends MTETooltipMultiBlockBase implements ICasingT
             mEfficiencyIncrease = 10000;
             mMaxProgresstime = Math.max(1, mMaxProgresstime);
 
-            // adds all the pollution at once when the recipe starts
-            Pollution.addPollution(getBaseMetaTileEntity(), mMaxProgresstime * getPollutionPerTick(null));
             return CheckRecipeResultRegistry.SUCCESSFUL;
         } else {
             mEfficiency = 0;
@@ -276,9 +275,8 @@ public class MTECharcoalPit extends MTETooltipMultiBlockBase implements ICasingT
     }
 
     @Override
-    public boolean polluteEnvironment(int aPollutionLevel) {
-        // Do nothing and don't choke on pollution. This is fine because we add
-        // all the pollution at once when the recipe starts
+    protected boolean ventExhaust(Exhaust exhaust) {
+        ExhaustVenting.vent(getBaseMetaTileEntity(), exhaust);
         return true;
     }
 

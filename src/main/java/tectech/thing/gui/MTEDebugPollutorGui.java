@@ -14,8 +14,8 @@ import com.cleanroommc.modularui.widgets.PagedWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 
-import gregtech.api.pollution.FieldPollutionType;
-import gregtech.api.pollution.LegacyChunkPollutionType;
+import gregtech.api.pollution.ChunkPollutionType;
+import gregtech.api.pollution.EmittingPollutionType;
 import gregtech.api.pollution.PollutionType;
 import gregtech.api.pollution.PollutionTypes;
 import gregtech.common.gui.modularui.singleblock.base.MTETieredMachineBlockBaseGui;
@@ -24,6 +24,7 @@ import tectech.thing.metaTileEntity.single.MTEDebugPollutor;
 public class MTEDebugPollutorGui extends MTETieredMachineBlockBaseGui<MTEDebugPollutor> {
 
     private static final int ROW_HEIGHT = 14;
+    private static final int TAB_HEIGHT = 12;
     private static final int TAB_WIDTH = 50;
     private static final int CORNER_BUTTONS_WIDTH = 20;
 
@@ -44,7 +45,7 @@ public class MTEDebugPollutorGui extends MTETieredMachineBlockBaseGui<MTEDebugPo
             .marginRight(CORNER_BUTTONS_WIDTH);
 
         int index = 0;
-        for (PollutionType type : PollutionTypes.all()) {
+        for (PollutionType type : PollutionTypes.leaves()) {
             if (!MTEDebugPollutor.isSupported(type)) continue;
             tabs.child(createTab(type, index++, controller));
             pages.addPage(createPage(type, syncManager));
@@ -58,16 +59,17 @@ public class MTEDebugPollutorGui extends MTETieredMachineBlockBaseGui<MTEDebugPo
     }
 
     private static PageButton createTab(PollutionType type, int index, PagedWidget.Controller controller) {
-        return new PageButton(index, controller).size(TAB_WIDTH, ROW_HEIGHT)
+        return new PageButton(index, controller).size(TAB_WIDTH, TAB_HEIGHT)
             .marginBottom(1)
-            .overlay(IKey.dynamic(type::getLocalizedName));
+            .overlay(IKey.dynamic(type::getShortName))
+            .tooltipBuilder(t -> t.addLine(type.getLocalizedName()));
     }
 
     private Flow createPage(PollutionType type, PanelSyncManager syncManager) {
         InputForm form = new InputForm();
-        if (type instanceof FieldPollutionType field) {
+        if (type instanceof EmittingPollutionType field) {
             addFieldInputs(form, field, syncManager);
-        } else if (type instanceof LegacyChunkPollutionType chunkType) {
+        } else if (type instanceof ChunkPollutionType chunkType) {
             addChunkInputs(form, chunkType, syncManager);
         }
         return Flow.column()
@@ -81,17 +83,17 @@ public class MTEDebugPollutorGui extends MTETieredMachineBlockBaseGui<MTEDebugPo
             .child(form.build());
     }
 
-    private void addChunkInputs(InputForm form, LegacyChunkPollutionType type, PanelSyncManager syncManager) {
+    private void addChunkInputs(InputForm form, ChunkPollutionType type, PanelSyncManager syncManager) {
         form.add("tt.gui.text.debug_pollutor.rate", createAmountInput(type, syncManager));
     }
 
-    private void addFieldInputs(InputForm form, FieldPollutionType type, PanelSyncManager syncManager) {
+    private void addFieldInputs(InputForm form, EmittingPollutionType type, PanelSyncManager syncManager) {
         IntSyncValue radiusSyncer = new IntSyncValue(
             () -> machine.getRadius(type),
             radius -> machine.setRadius(type, radius)).allowC2S();
         syncManager.syncValue("radius_" + type.getId(), radiusSyncer);
 
-        form.add("tt.gui.text.debug_pollutor.strength", createAmountInput(type, syncManager))
+        form.add("tt.gui.text.debug_pollutor.rate", createAmountInput(type, syncManager))
             .add(
                 "tt.gui.text.debug_pollutor.radius",
                 new TextFieldWidget().value(radiusSyncer)
@@ -106,7 +108,7 @@ public class MTEDebugPollutorGui extends MTETieredMachineBlockBaseGui<MTEDebugPo
             amount -> machine.setAmount(type, amount)).allowC2S();
         syncManager.syncValue("amount_" + type.getId(), amountSyncer);
         return new TextFieldWidget().value(amountSyncer)
-            .numbersDouble()
+            .numbersDouble(-MTEDebugPollutor.MAX_AMOUNT, MTEDebugPollutor.MAX_AMOUNT)
             .defaultNumber(0);
     }
 

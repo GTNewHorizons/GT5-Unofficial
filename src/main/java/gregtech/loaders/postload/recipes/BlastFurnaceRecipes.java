@@ -9,10 +9,13 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeConstants.ADDITIVE_AMOUNT;
 import static gregtech.api.util.GTRecipeConstants.BlastFurnaceWithGas;
 import static gregtech.api.util.GTRecipeConstants.COIL_HEAT;
+import static gregtech.api.util.GTRecipeConstants.EXHAUST;
 import static gregtech.api.util.GTRecipeConstants.NO_GAS;
 import static gregtech.api.util.GTRecipeConstants.NO_GAS_CIRCUIT_CONFIG;
 
 import net.minecraft.item.ItemStack;
+
+import com.gtnewhorizons.pvnrt.Gases;
 
 import bartworks.common.loaders.ItemRegistry;
 import bartworks.system.material.WerkstoffLoader;
@@ -23,6 +26,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.pollution.Exhaust;
 import gregtech.api.util.GTOreDictUnificator;
 import gtPlusPlus.core.material.MaterialsElements;
 
@@ -534,7 +538,7 @@ public class BlastFurnaceRecipes implements Runnable {
                 .itemInputs(Materials.Chalcopyrite.getDust(1), silicon)
                 .itemOutputs(Materials.RoastedCopper.getDust(1), Materials.Ferrosilite.getDust(5))
                 .fluidInputs(Materials.Oxygen.getGas(3_000))
-                .fluidOutputs(Materials.SulfurDioxide.getGas(2_000))
+                .metadata(EXHAUST, Exhaust.ofLiters(Gases.SULFUR_DIOXIDE, 2_000))
                 .duration(6 * SECONDS)
                 .eut(TierEU.RECIPE_MV)
                 .metadata(COIL_HEAT, 1200)
@@ -545,7 +549,7 @@ public class BlastFurnaceRecipes implements Runnable {
             .itemInputs(Materials.Tetrahedrite.getDust(1))
             .itemOutputs(Materials.RoastedCopper.getDust(1), Materials.RoastedAntimony.getDustTiny(3))
             .fluidInputs(Materials.Oxygen.getGas(3_000))
-            .fluidOutputs(Materials.SulfurDioxide.getGas(2_000))
+            .metadata(EXHAUST, Exhaust.ofLiters(Gases.SULFUR_DIOXIDE, 2_000))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 1200)
@@ -555,7 +559,7 @@ public class BlastFurnaceRecipes implements Runnable {
             .itemOutputs(Materials.RoastedIron.getDust(1), Materials.Ash.getDust(1))
             .outputChances(10000, 1111)
             .fluidInputs(Materials.Oxygen.getGas(3_000))
-            .fluidOutputs(Materials.SulfurDioxide.getGas(2_000))
+            .metadata(EXHAUST, Exhaust.ofLiters(Gases.SULFUR_DIOXIDE, 2_000))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 1200)
@@ -565,7 +569,7 @@ public class BlastFurnaceRecipes implements Runnable {
             .itemOutputs(Materials.RoastedNickel.getDust(1), Materials.Ash.getDust(1))
             .outputChances(10000, 1111)
             .fluidInputs(Materials.Oxygen.getGas(3_000))
-            .fluidOutputs(Materials.SulfurDioxide.getGas(2_000))
+            .metadata(EXHAUST, Exhaust.ofLiters(Gases.SULFUR_DIOXIDE, 2_000))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 1200)
@@ -575,7 +579,7 @@ public class BlastFurnaceRecipes implements Runnable {
             .itemOutputs(Materials.RoastedZinc.getDust(1), Materials.Ash.getDust(1))
             .outputChances(10000, 1111)
             .fluidInputs(Materials.Oxygen.getGas(3_000))
-            .fluidOutputs(Materials.SulfurDioxide.getGas(1_000))
+            .metadata(EXHAUST, Exhaust.ofLiters(Gases.SULFUR_DIOXIDE, 1_000))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 1200)
@@ -584,7 +588,7 @@ public class BlastFurnaceRecipes implements Runnable {
             .itemInputs(Materials.Cobaltite.getDust(1))
             .itemOutputs(Materials.RoastedCobalt.getDust(1), Materials.RoastedArsenic.getDust(1))
             .fluidInputs(Materials.Oxygen.getGas(3_000))
-            .fluidOutputs(Materials.SulfurDioxide.getGas(1_000))
+            .metadata(EXHAUST, Exhaust.ofLiters(Gases.SULFUR_DIOXIDE, 1_000))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 1200)
@@ -594,7 +598,7 @@ public class BlastFurnaceRecipes implements Runnable {
             .itemOutputs(Materials.RoastedAntimony.getDust(1), Materials.Ash.getDust(1))
             .outputChances(10000, 1111)
             .fluidInputs(Materials.Oxygen.getGas(3_000))
-            .fluidOutputs(Materials.SulfurDioxide.getGas(1_500))
+            .metadata(EXHAUST, Exhaust.ofLiters(Gases.SULFUR_DIOXIDE, 1_500))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 1200)
@@ -604,7 +608,7 @@ public class BlastFurnaceRecipes implements Runnable {
             .itemOutputs(Materials.RoastedLead.getDust(1), Materials.Ash.getDust(1))
             .outputChances(10000, 1111)
             .fluidInputs(Materials.Oxygen.getGas(3_000))
-            .fluidOutputs(Materials.SulfurDioxide.getGas(1_000))
+            .metadata(EXHAUST, Exhaust.ofLiters(Gases.SULFUR_DIOXIDE, 1_000))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 1200)

@@ -29,6 +29,8 @@ public class OverclockCalculator {
     protected double durationModifier = 1.00;
     /** Energy modifier that is applied to the consumption after overclocks are calculated */
     protected double consumptionModifier = 1.00;
+    /** Highest consumption the machine can draw, which an energy modifier above 1 must stay within */
+    protected long consumptionLimit = Long.MAX_VALUE;
 
     // Overclock parameters
     /** How much the energy would be multiplied by per overclock available */
@@ -195,6 +197,16 @@ public class OverclockCalculator {
 
     public double getConsumptionModifier() {
         return consumptionModifier;
+    }
+
+    @Nonnull
+    public OverclockCalculator setConsumptionLimit(long consumptionLimit) {
+        this.consumptionLimit = consumptionLimit;
+        return this;
+    }
+
+    public long getConsumptionLimit() {
+        return consumptionLimit;
     }
 
     public double getDurationModifier() {
@@ -377,6 +389,11 @@ public class OverclockCalculator {
         return GTUtility.powInt(heatDiscountExponent, heatDiscounts);
     }
 
+    private double limitByConsumption(double machinePower) {
+        if (consumptionModifier <= 1) return machinePower;
+        return Math.min(machinePower, consumptionLimit / consumptionModifier);
+    }
+
     private ResultLaserOCs calculateLaserOCs(double recipePower, double machinePower) {
         final double powForTiers = Math.max(recipePower, 32);
         int regularOCs;
@@ -409,7 +426,8 @@ public class OverclockCalculator {
 
         // Treat ULV (tier 0) as LV (tier 1) for overclocking calculations.
         double recipePower = recipeEUt * parallel * eutModifier * calculateHeatDiscountMultiplier();
-        double machinePower = machineVoltage * (amperageOC ? machineAmperage : Math.min(machineAmperage, parallel));
+        double machinePower = limitByConsumption(
+            machineVoltage * (amperageOC ? machineAmperage : Math.min(machineAmperage, parallel)));
         int tiersAbove = getTiersAbove(machinePower, recipePower);
 
         // If overclocking is disabled, use the base values and return.
@@ -466,8 +484,8 @@ public class OverclockCalculator {
 
         // Treat ULV (tier 0) as LV (tier 1) for overclocking calculations.
         final double recipePower = recipeEUt * parallel * eutModifier * calculateHeatDiscountMultiplier();
-        final double machinePower = machineVoltage
-            * (amperageOC ? machineAmperage : Math.min(machineAmperage, parallel));
+        final double machinePower = limitByConsumption(
+            machineVoltage * (amperageOC ? machineAmperage : Math.min(machineAmperage, parallel)));
 
         final int voltageTierRecipe = (int) Math.max(GTUtility.log4ceil(recipeEUt / 8), 1);
         final int voltageTierMachine = (int) Math.max(GTUtility.log4ceil(machineVoltage / 8), 1);

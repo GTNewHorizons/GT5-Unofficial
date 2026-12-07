@@ -23,6 +23,7 @@ public abstract class PollutionEffect<T> {
     }
 
     public final void applySample(T target, double sample) {
+        if (Double.isNaN(sample)) return;
         apply(target, response.at(sample));
     }
 

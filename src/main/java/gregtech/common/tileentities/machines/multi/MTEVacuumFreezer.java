@@ -38,6 +38,7 @@ import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.pollution.PollutionTypes;
 import gregtech.api.pollution.effect.EffectProfile;
+import gregtech.api.pollution.effect.EffectProfiles;
 import gregtech.api.pollution.effect.MachineStats;
 import gregtech.api.pollution.effect.Response;
 import gregtech.api.recipe.RecipeMap;
@@ -50,6 +51,7 @@ public class MTEVacuumFreezer extends MTEExtendedPowerMultiBlockBase<MTEVacuumFr
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final EffectProfile EFFECT_PROFILE = EffectProfile.builder()
+        .include(EffectProfiles.MAINTENANCE)
         .stat(PollutionTypes.HEAT, MachineStats.ENERGY, Response.points(-5_000, 0.9, 0, 1, 10_000, 2))
         .build();
 

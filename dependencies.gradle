@@ -47,6 +47,8 @@ dependencies {
     api("com.github.GTNewHorizons:Postea:1.3.0:dev")
     api("com.github.GTNewHorizons:Draconic-Evolution:1.6.2-GTNH:dev")
 
+    implementation("com.github.GTNewHorizons:pVnRT:dd4c56f:dev") { transitive = false }
+
     compileOnlyApi('com.github.GTNewHorizons:ThaumicTinkerer:2.13.2:dev')
     compileOnlyApi("com.github.GTNewHorizons:Mobs-Info:0.6.0-GTNH:dev")
     compileOnlyApi("com.github.GTNewHorizons:Navigator:1.2.0:dev")

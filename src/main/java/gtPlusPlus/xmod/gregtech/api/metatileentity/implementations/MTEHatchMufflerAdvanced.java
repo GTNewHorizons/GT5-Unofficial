@@ -1,5 +1,7 @@
 package gtPlusPlus.xmod.gregtech.api.metatileentity.implementations;
 
+import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
@@ -20,12 +22,14 @@ import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.metatileentity.implementations.MTEHatchMuffler;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
+import gregtech.api.pollution.Exhaust;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.hatch.MTEHatchMufflerAdvancedGui;
-import gregtech.common.pollution.Pollution;
+import gregtech.common.pollution.PollutionConfig;
+import gregtech.common.pollution.pvnrt.ExhaustVenting;
 import gtPlusPlus.core.item.general.ItemAirFilter;
 import gtPlusPlus.core.lib.GTPPCore;
 import gtPlusPlus.xmod.gregtech.api.gui.GTPPUITextures;
@@ -34,6 +38,8 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 @IMetaTileEntity.SkipGenerateDescription
 @IMetaTileEntity.SkipGenerateName
 public class MTEHatchMufflerAdvanced extends MTEHatchMuffler {
+
+    private static final int FILTER_WEAR_POLLUTION = 10_000;
 
     protected int SLOT_FILTER = 0;
 
@@ -99,21 +105,15 @@ public class MTEHatchMufflerAdvanced extends MTEHatchMuffler {
     }
 
     @Override
-    public boolean polluteEnvironment(MetaTileEntity parentTileEntity, int pollutionAmount) {
-        if (!airCheck()) return false; // Muffler obstructed.
-        if (pollutionAmount < 10000 && pollutionAmount <= parentTileEntity.getBaseMetaTileEntity()
-            .getRandomNumber(10000)) {
-            // If we are venting less than the maximum amount of pollution, damage filter with a lower chance.
-            // This happens if a multiblock has more than one muffler.
-            pollutionAmount = calculatePollutionReduction(pollutionAmount, true);
-        } else if (damageAirFilter(parentTileEntity)) {
-            // damageAirFilter already checks that we have a valid filter.
-            pollutionAmount = calculatePollutionReduction(pollutionAmount, true);
-        } else {
-            // Revert to reduction of the basic muffler.
-            pollutionAmount = super.calculatePollutionReduction(pollutionAmount);
-        }
-        Pollution.addPollution(getBaseMetaTileEntity(), pollutionAmount);
+    public boolean ventExhaust(MetaTileEntity parentTileEntity, Exhaust exhaust) {
+        if (!canVent()) return false;
+        boolean filtered = XSTR_INSTANCE.nextDouble()
+            < exhaust.getTotalMicromoles() / (FILTER_WEAR_POLLUTION * PollutionConfig.pvnrtMicromolesPerPollution)
+                ? damageAirFilter(parentTileEntity)
+                : findAirFilter(parentTileEntity);
+        int reduced = filtered ? calculatePollutionReduction(EXHAUST_FRACTION_PRECISION, true)
+            : super.calculatePollutionReduction(EXHAUST_FRACTION_PRECISION);
+        ExhaustVenting.vent(getBaseMetaTileEntity(), exhaust.scaled(reduced / (double) EXHAUST_FRACTION_PRECISION));
         return true;
     }
 
@@ -144,15 +144,13 @@ public class MTEHatchMufflerAdvanced extends MTEHatchMuffler {
         return (int) (aPollution * GTUtility.powInt(0.64D, mTier - 1));
     }
 
-    /**
-     *
-     * @return True if enough blocks in front of the muffler are air.
-     */
-    private boolean airCheck() {
+    @Override
+    protected boolean canVent() {
         IGregTechTileEntity bmte = getBaseMetaTileEntity();
         ForgeDirection facing = bmte.getFrontFacing();
         return bmte.getAirAtSide(facing) && bmte.getAirAtSideAndDistance(facing, 1)
-            && bmte.getAirAtSideAndDistance(facing, 2);
+            && bmte.getAirAtSideAndDistance(facing, 2)
+            && ExhaustVenting.canVent(bmte);
     }
 
     /**
