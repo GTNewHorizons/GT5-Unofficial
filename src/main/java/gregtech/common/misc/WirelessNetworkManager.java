@@ -12,15 +12,18 @@ import com.gtnewhorizon.gtnhlib.teams.TeamManager;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import gregtech.GTLoggers;
+import gregtech.api.interfaces.metatileentity.IWirelessEnergyHatch;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEWirelessEnergy;
 
 public class WirelessNetworkManager {
 
-    private final List<MTEWirelessEnergy> hatches = new ArrayList<>();
+    private final List<List<IWirelessEnergyHatch>> refillBuckets = new ArrayList<>();
+    private long registeredHatchCount = 0;
     private long tick = 0;
 
-    public WirelessNetworkManager() {}
+    public WirelessNetworkManager() {
+        for (int i = 0; i < TICKS_BETWEEN_ENERGY_ADDITION; i++) refillBuckets.add(new ArrayList<>());
+    }
 
     public static void strongCheckOrAddUser(UUID user_uuid) {
         // a player always is in a team, and a teams' data always is initialized if registered.
@@ -123,8 +126,15 @@ public class WirelessNetworkManager {
             });
     }
 
-    public void addHatch(MTEWirelessEnergy e) {
-        hatches.add(e);
+    public void addHatch(IWirelessEnergyHatch hatch) {
+        // Use a counter so that the work is spread evenly
+        final long interval = hatch.getTicksBetweenEnergyAddition();
+        if (interval == TICKS_BETWEEN_ENERGY_ADDITION) {
+            refillBuckets.get((int) (registeredHatchCount++ % TICKS_BETWEEN_ENERGY_ADDITION))
+                .add(hatch);
+        } else {
+            scheduleRefill(hatch, tick + interval);
+        }
     }
 
     // endregion
@@ -145,18 +155,27 @@ public class WirelessNetworkManager {
         // This is set up in a way to be as optimized as possible.
         // If a user has a relatively plentiful energy network, it should make no difference to them.
         // Minimizing the number of operations on BigInteger is essential.
-        // Every ticks_between_energy_addition adds eu_transferred_per_operation to internal EU storage from the
-        // network.
-        if (tick % TICKS_BETWEEN_ENERGY_ADDITION != 0L) return;
-        Iterator<MTEWirelessEnergy> it = hatches.iterator();
+        final List<IWirelessEnergyHatch> dueHatches = refillBuckets.get((int) (tick % TICKS_BETWEEN_ENERGY_ADDITION));
+        if (dueHatches.isEmpty()) return;
+        Iterator<IWirelessEnergyHatch> it = dueHatches.iterator();
         while (it.hasNext()) {
-            MTEWirelessEnergy hatch = it.next();
+            IWirelessEnergyHatch hatch = it.next();
             if (!hatch.isValid()) {
                 it.remove();
                 continue;
             }
             hatch.tryFetchingEnergy();
+            final long interval = hatch.getTicksBetweenEnergyAddition();
+            if (interval != TICKS_BETWEEN_ENERGY_ADDITION) {
+                it.remove();
+                scheduleRefill(hatch, tick + interval);
+            }
         }
+    }
+
+    private void scheduleRefill(IWirelessEnergyHatch hatch, long refillTick) {
+        refillBuckets.get((int) (refillTick % TICKS_BETWEEN_ENERGY_ADDITION))
+            .add(hatch);
     }
 
 }

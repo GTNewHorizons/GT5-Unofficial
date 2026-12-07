@@ -24,10 +24,12 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.google.common.math.LongMath;
 
+import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.metatileentity.IWirelessEnergyHatch;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -35,7 +37,7 @@ import gregtech.common.gui.modularui.hatch.MTEHatchWirelessMultiGui;
 
 @IMetaTileEntity.SkipGenerateDescription
 @IMetaTileEntity.SkipGenerateName
-public class MTEHatchWirelessMulti extends MTEHatchEnergyMulti {
+public class MTEHatchWirelessMulti extends MTEHatchEnergyMulti implements IWirelessEnergyHatch {
 
     public final long precisionMultiplier = LongMath.pow(10, 15);
     public final BigInteger eu_transferred_per_operation = BigInteger.valueOf(Amperes * V[mTier])
@@ -156,6 +158,8 @@ public class MTEHatchWirelessMulti extends MTEHatchEnergyMulti {
             strongCheckOrAddUser(owner_uuid);
 
             tryFetchingEnergy();
+
+            GTMod.proxy.wirelessNetworkManager.addHatch(this);
         }
     }
 
@@ -165,19 +169,23 @@ public class MTEHatchWirelessMulti extends MTEHatchEnergyMulti {
         super.onPreTick(aBaseMetaTileEntity, aTick);
 
         if (aBaseMetaTileEntity.isServerSide()) {
-
-            // This is set up in a way to be as optimised as possible. If a user has a relatively plentiful energy
-            // network
-            // it should make no difference to them. Minimising the number of operations on BigInteger is essential.
-
-            // Every actualTicksBetweenEnergyAddition add eu_transferred_per_operation to internal EU storage from
-            // network.
-            if (aTick % actualTicksBetweenEnergyAddition == 0L) {
-                tryFetchingEnergy();
+            if (aTick % 20 == 0L) {
+                aBaseMetaTileEntity.tryDisableTicking();
             }
         }
     }
 
+    @Override
+    public long getTicksBetweenEnergyAddition() {
+        return actualTicksBetweenEnergyAddition;
+    }
+
+    @Override
+    public boolean willExplodeInRain() {
+        return false;
+    }
+
+    @Override
     public void tryFetchingEnergy() {
         long currentEU = getBaseMetaTileEntity().getStoredEU();
         long maxEU = maxEUStore();
