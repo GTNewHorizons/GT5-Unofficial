@@ -888,11 +888,11 @@ public enum Casings implements ICasing {
     TeslaContainmentCasing
         (() -> ModBlocks.blockSpecialMultiCasings, 5, gtpp(1, 5)),
     StructuralSolarCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 6, gtpp(1, 6)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 6, gtpp(3, 9)),
     SaltContainmentCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 7, gtpp(1, 7)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 7, gtpp(0, 12)),
     ThermallyInsulatedCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 8, gtpp(1, 8)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 8, gtpp(0, 10)),
     FlotationCellCasings
         (() -> ModBlocks.blockSpecialMultiCasings, 9, gtpp(1, 9)),
     ReinforcedEngineCasing
@@ -904,7 +904,7 @@ public enum Casings implements ICasing {
     ParticleContainmentCasing
         (() -> ModBlocks.blockSpecialMultiCasings, 13, gtpp(1, 13)),
     ReinforcedHeatExchangerCasing
-        (() -> ModBlocks.blockSpecialMultiCasings, 14, gtpp(1, 14)),
+        (() -> ModBlocks.blockSpecialMultiCasings, 14, gtpp(1, 12)),
     ReinforcedSCTurbineCasing
         (() -> ModBlocks.blockSpecialMultiCasings, 15, 1538),
 
