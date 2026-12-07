@@ -28,6 +28,7 @@ import static gregtech.api.util.tooltip.TooltipHelper.TIER_COLOR;
 import static gregtech.api.util.tooltip.TooltipHelper.TIME_COLOR;
 import static gregtech.api.util.tooltip.TooltipHelper.coloredText;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
@@ -91,6 +92,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     private static final int SHARD_INTERVAL_SECONDS = 10;
     private static final int PROTEASE_FLUSH_AMOUNT = 1000;
     private static final String ACTIVATED_PROTEASE = "activatedprotease";
+    private static final int SIMULATION_SAMPLE_LIMIT = 400;
+    private static final int MAX_SIMULATION_SECONDS = 2_000_000;
 
     /** Ticks a Crystalline population must run continuously to double the nutrient capacity (1 hour). */
     private static final long CRYSTAL_FULL_ADAPT_TICKS = 20L * 60L * 60L;
@@ -258,6 +261,71 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         DifferentiatedCellType[] types = DifferentiatedCellType.values();
         if (typeId < 0 || typeId >= types.length) typeId = 0;
         return types[typeId].cellItem.get(1);
+    }
+
+    public record GrowthSimulation(List<Double> stemCells, List<Double> differentiatedCells, int capacity,
+        int seconds) {}
+
+    /** Predicts cell counts per second. */
+    public static GrowthSimulation simulateCellGrowth(int initialStemCells, int nutrientAmount, int agents,
+        int nutrientType) {
+        int capacity = Math.max(0, nutrientAmount) / NUTRIENT_PER_CELL;
+        int stemCells = Math.min(Math.max(0, initialStemCells), capacity);
+        int differentiatedCells = 0;
+
+        List<Double> stemSeries = new ArrayList<>();
+        List<Double> diffSeries = new ArrayList<>();
+        addSimulationPoint(stemSeries, diffSeries, stemCells, differentiatedCells);
+
+        int seconds = 0;
+        int sampleEvery = 1;
+        int lastRecorded = 0;
+        while (capacity > 0 && stemCells > 0
+            && stemCells + differentiatedCells < capacity
+            && seconds < MAX_SIMULATION_SECONDS) {
+            seconds++;
+            boolean xenoxene = nutrientType == 2;
+            if (!xenoxene || seconds % 2 == 1) {
+                int room = capacity - stemCells - differentiatedCells;
+                double growthRate = nutrientType == 0 ? GROWTH_RATE_STERILE : GROWTH_RATE_PSYCOFLUX;
+                int next = (int) Math.round(capacity * Math.pow((double) stemCells / capacity, 1 - growthRate));
+                if (next <= stemCells) next = stemCells + 1;
+                stemCells += Math.min(next - stemCells, room);
+            }
+            if (!xenoxene && agents > 0 && stemCells + differentiatedCells < capacity) {
+                double fraction = Math
+                    .min(MAX_DIFFERENTIATION_FRACTION, (double) agents / nutrientAmount * DIFFERENTIATION_RATE_SCALE);
+                int converted = Math.min((int) Math.round(stemCells * fraction), stemCells);
+                stemCells -= converted;
+                differentiatedCells += converted;
+            }
+            if (seconds % sampleEvery == 0) {
+                addSimulationPoint(stemSeries, diffSeries, stemCells, differentiatedCells);
+                lastRecorded = seconds;
+            }
+            if (stemSeries.size() > SIMULATION_SAMPLE_LIMIT) {
+                decimateSimulationSeries(stemSeries, diffSeries);
+                sampleEvery *= 2;
+            }
+        }
+        if (lastRecorded != seconds) {
+            addSimulationPoint(stemSeries, diffSeries, stemCells, differentiatedCells);
+        }
+        return new GrowthSimulation(stemSeries, diffSeries, capacity, seconds);
+    }
+
+    private static void addSimulationPoint(List<Double> stemSeries, List<Double> diffSeries, int stemCells,
+        int differentiatedCells) {
+        stemSeries.add((double) stemCells);
+        diffSeries.add((double) differentiatedCells);
+    }
+
+    private static void decimateSimulationSeries(List<Double> stemSeries, List<Double> diffSeries) {
+        for (int i = stemSeries.size() - 1; i >= 0; i--) {
+            if (i % 2 == 0) continue;
+            stemSeries.remove(i);
+            diffSeries.remove(i);
+        }
     }
 
     private void growStemCells() {

@@ -7440,6 +7440,16 @@ GT5U.artificialorganisms.progress.bio_nutrient=%s: %d/%d L
 GT5U.artificialorganisms.progress.bio_stemcells=Stem Cells: %d/%d
 GT5U.artificialorganisms.progress.bio_differentiated_cells=Differentiated Cells: %d/%d
 GT5U.artificialorganisms.progress.bio_nutrient_none=None
+GT5U.artificialorganisms.bio_calculator.title=Bio Synthesizer Calculator
+GT5U.artificialorganisms.bio_calculator.stem_cells=Stem Cells
+GT5U.artificialorganisms.bio_calculator.nutrient=Nutrient (L)
+GT5U.artificialorganisms.bio_calculator.agents=Agents
+GT5U.artificialorganisms.bio_calculator.nutrient_type=Nutrient Type
+GT5U.artificialorganisms.bio_calculator.legend.stem_cells=Stem
+GT5U.artificialorganisms.bio_calculator.legend.differentiated=Differentiated
+GT5U.artificialorganisms.bio_calculator.hover.time=Time: %d s
+GT5U.artificialorganisms.bio_calculator.hover.stem=Stem Cells: %d
+GT5U.artificialorganisms.bio_calculator.hover.differentiated=Differentiated Cells: %d
 GT5U.gui.text.recipe_result.insufficient_mysterious_crystal=§7Not enough Mysterious Crystal
 
 achievement.gettingstartedwithgt=Getting Started with GT
