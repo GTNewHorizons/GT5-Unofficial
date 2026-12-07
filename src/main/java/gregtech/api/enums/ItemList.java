@@ -1853,6 +1853,7 @@ public enum ItemList implements IItemContainer {
     FluidFilter,
     ItemFilter_Export,
     ItemFilter_Import,
+    ItemFilterCover,
     CuringOven,
     Machine_Multi_Assemblyline,
     QuantumEye,
@@ -2888,6 +2889,7 @@ public enum ItemList implements IItemContainer {
     Augment_HoloInventory,
     Augment_Terrasteel,
     Augment_Soulbound,
+    Augment_Cloak,
 
     CompressedOutputBusLuV,
     CompressedOutputBusZPM,
