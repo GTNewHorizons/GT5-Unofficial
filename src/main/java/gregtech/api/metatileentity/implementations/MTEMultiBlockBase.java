@@ -720,6 +720,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             for (MTEHatchMaintenance tHatch : validMTEList(mMaintenanceHatches)) {
                 boolean tDidRepair = false;
 
+                tHatch.onRepairNeeded();
                 if (tHatch.mAuto) tDidRepair = tHatch.autoMaintainance();
 
                 // For each tool, only if needed, collect the tool flags

@@ -268,6 +268,8 @@ public class MTEHatchMaintenance extends MTEHatch implements IAlignment {
         return isRecipeInputEqual(true);
     }
 
+    public void onRepairNeeded() {}
+
     /**
      * Sets the sound resource to use in the next maintenance performed by this hatch.
      *

@@ -2,6 +2,7 @@ package gregtech.common.tileentities.machines.multi.drone;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -62,6 +63,9 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
 
     public static final String COPIED_DATA_IDENTIFIER = "droneDownLink";
 
+    // a T4 center can link a downlink with a key in any dimension, so the set has the downlinks of every dimension
+    private static final Set<MTEHatchDroneDownLink> unlinkedDownlinks = new HashSet<>();
+
     private static final IIconContainer moduleActive = Textures.BlockIcons
         .custom(Mods.GregTech.resourceDomain, "iconsets/OVERLAY_DRONE_MODULE_ACTIVE");
 
@@ -115,41 +119,25 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
             aBaseMetaTileEntity.getXCoord(),
             aBaseMetaTileEntity.getYCoord(),
             aBaseMetaTileEntity.getZCoord());
+        // when no center is found, `linkUnlinkedDownlinks()` retries the search later
+        if (aBaseMetaTileEntity.isServerSide()) tryFindDroneCenter();
     }
 
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        if (aBaseMetaTileEntity.isServerSide()) {
-            // We are not sure center or downlink will be registered first, so we try to find it on the second tick.
-            if (aTick == 2) tryFindDroneCenter();
-            // validate that all connections to the center and the machines are still valid every 5s
-            if (aTick % 100 == 0) {
-                validateConnections();
-            }
-            // if we don't have a connection to a center, search for one every 10s
-            if (aTick % 200 == 0) {
-                if (center == null || !center.isValid()) {
-                    tryFindDroneCenter();
-                    if (center == null) return;
-                }
-                // In rare cases, this status may not refresh to the connection. Manually refresh it.
-                for (DroneConnection conn : connections) {
-                    conn.setActive(
-                        conn.getLinkedMachine()
-                            .isAllowedToWork());
-                }
-            }
+        if (aBaseMetaTileEntity.isServerSide() && aTick % 20 == 0) aBaseMetaTileEntity.tryDisableTicking();
+    }
 
-            // Maintain
-            if (hasConnection() && center.getBaseMetaTileEntity() != null
-                && center.getBaseMetaTileEntity()
-                    .isActive()) {
-                doNormalMaintain();
-            }
+    @Override
+    public void onRepairNeeded() {
+        if (hasConnection() && center.getBaseMetaTileEntity() != null
+            && center.getBaseMetaTileEntity()
+                .isActive()) {
+            doNormalMaintain();
         }
     }
 
-    private void validateConnections() {
+    void validateConnections() {
         connections.removeIf(entry -> {
             boolean result = entry.isValid();
             if (!result) {
@@ -247,16 +235,37 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
 
     @Override
     public void onRemoval() {
-        if (center == null) return;
-        center.getConnectionList()
-            .removeAll(connections);
+        leaveNetwork();
     }
 
     @Override
     public void onUnload() {
+        leaveNetwork();
+    }
+
+    private void leaveNetwork() {
+        unlinkedDownlinks.remove(this);
         if (center == null) return;
         center.getConnectionList()
             .removeAll(connections);
+        center.removeDownlink(this);
+    }
+
+    void releaseCenter() {
+        clearConnections();
+        center = null;
+        unlinkedDownlinks.add(this);
+    }
+
+    static void linkUnlinkedDownlinks() {
+        if (unlinkedDownlinks.isEmpty()) return;
+        for (MTEHatchDroneDownLink downlink : new ArrayList<>(unlinkedDownlinks)) {
+            downlink.tryFindDroneCenter();
+        }
+    }
+
+    public static void clearUnlinkedDownlinks() {
+        unlinkedDownlinks.clear();
     }
 
     private boolean hasConnection() {
@@ -268,6 +277,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
      * dimension and find one in range.
      */
     private void tryFindDroneCenter() {
+        if (center != null) center.removeDownlink(this);
         center = null;
         if (!key.isEmpty()) {
             Set<MTEDroneCenter> t4Centers = MTEDroneCenter.getCenterMap()
@@ -293,12 +303,16 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
                             .equals(this.key) ? 0 : 1))
                 .ifPresent(target -> this.center = target);
         }
-        if (this.center != null) {
-            if (center.getBaseMetaTileEntity() != null && center.getBaseMetaTileEntity()
-                .isActive()) {
-                clearConnections();
-                unlinkedMachines.removeIf(this::addConnection);
-            }
+        if (center == null) {
+            unlinkedDownlinks.add(this);
+            return;
+        }
+        unlinkedDownlinks.remove(this);
+        center.addDownlink(this);
+        if (center.getBaseMetaTileEntity() != null && center.getBaseMetaTileEntity()
+            .isActive()) {
+            clearConnections();
+            unlinkedMachines.removeIf(this::addConnection);
         }
     }
 
