@@ -311,11 +311,8 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         }
         unlinkedDownlinks.remove(this);
         center.addDownlink(this);
-        if (center.getBaseMetaTileEntity() != null && center.getBaseMetaTileEntity()
-            .isActive()) {
-            clearConnections();
-            unlinkedMachines.removeIf(this::addConnection);
-        }
+        clearConnections();
+        unlinkedMachines.removeIf(this::addConnection);
     }
 
     private boolean addConnection(MTEMultiBlockBase machine) {
