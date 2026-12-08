@@ -3,6 +3,7 @@ package gregtech.common.gui.modularui.multiblock.dronecenter.panel;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -48,7 +49,7 @@ import codechicken.nei.api.ItemFilter;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.multiblock.dronecenter.DroneCenterGuiUtil;
-import gregtech.common.gui.modularui.multiblock.dronecenter.sync.DroneConnectionListSyncHandler;
+import gregtech.common.gui.modularui.multiblock.dronecenter.sync.DroneConnectionSyncHandler;
 import gregtech.common.gui.modularui.multiblock.dronecenter.sync.ProductionStatsSyncHandler;
 import gregtech.common.gui.modularui.widget.UpdatableToggleButton;
 import gregtech.common.modularui2.sync.LinkedBoolValue;
@@ -191,9 +192,9 @@ public class ProductionPanel extends ModularPanel {
 
     private void createPages(PanelSyncManager syncManager, PagedWidget<?> productionPage) {
         StatsBundle clientStatsBundle = statsSyncHandler.getValue();
-        List<DroneConnection> droneConnectionList = syncManager
-            .findSyncHandler("droneList", DroneConnectionListSyncHandler.class)
-            .getValue();
+        Collection<DroneConnection> droneConnectionList = syncManager
+            .findSyncHandler("droneList", DroneConnectionSyncHandler.class)
+            .getConnections();
 
         int selectedTime = center.getSelectedTime();
 
@@ -322,7 +323,7 @@ public class ProductionPanel extends ModularPanel {
                 .tooltipBuilder(t -> t.addLine(IKey.lang("GT5U.gui.tooltip.drone_production_clear"))));
     }
 
-    private IWidget createMachineGrid(List<DroneConnection> connections) {
+    private IWidget createMachineGrid(Collection<DroneConnection> connections) {
         HashMap<String, ItemStack> machineStack = new HashMap<>();
         connections.forEach(connection -> {
             if (!matchesSearchFilter(connection)) {

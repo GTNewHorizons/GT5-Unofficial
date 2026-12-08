@@ -5,18 +5,25 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 
-import com.cleanroommc.modularui.api.IPacketWriter;
+import org.jetbrains.annotations.Nullable;
+
 import com.cleanroommc.modularui.api.IPanelHandler;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.ModularScreen;
+import com.cleanroommc.modularui.screen.RichTooltip;
 import com.cleanroommc.modularui.screen.viewport.ModularGuiContext;
 import com.cleanroommc.modularui.utils.Alignment;
+import com.cleanroommc.modularui.value.BoolValue;
+import com.cleanroommc.modularui.value.ObjectValue;
+import com.cleanroommc.modularui.value.StringValue;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.DynamicSyncHandler;
 import com.cleanroommc.modularui.value.sync.EnumSyncValue;
@@ -39,10 +46,9 @@ import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 
 import gregtech.GTMod;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.data.drone.CameraViewportClientManager;
 import gregtech.common.gui.modularui.multiblock.dronecenter.DroneCenterGuiUtil;
-import gregtech.common.gui.modularui.multiblock.dronecenter.sync.DroneConnectionListSyncHandler;
+import gregtech.common.gui.modularui.multiblock.dronecenter.sync.DroneConnectionSyncHandler;
 import gregtech.common.gui.modularui.multiblock.dronecenter.widget.DroneListWidget;
 import gregtech.common.gui.modularui.widget.UpdatableToggleButton;
 import gregtech.common.modularui2.sync.LinkedBoolValue;
@@ -52,55 +58,31 @@ import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
 
 public class DroneConnectionListPanel extends ModularPanel {
 
+    private static final int BUTTON_SIZE = 16;
+    private static final int ROW_HEIGHT = 18;
+
     private final MTEDroneCenter center;
-    private final DynamicSyncHandler droneListHandler;
+    private final boolean isClient;
+    private final DroneConnectionSyncHandler connectionSync;
+    private final GenericListSyncHandler<String> groupNamesSync;
     private final DynamicSyncHandler groupHandler;
     private final DynamicSyncHandler titleBarHandler;
+    private final DroneListWidget listWidget;
+    private final List<DroneConnection> shownConnections = new ArrayList<>();
     IPanelHandler productionPanel;
     IPanelHandler cameraObservePanel;
     private final IPanelHandler machineListPanel;
-    private int lastScroll;
 
     public DroneConnectionListPanel(PanelSyncManager syncManager, MTEDroneCenter center, IPanelHandler productionPanel,
         IPanelHandler cameraObservePanel, IPanelHandler machineListPanel) {
         super("machineListPanel");
         this.center = center;
+        this.isClient = syncManager.isClient();
         this.productionPanel = productionPanel;
         this.cameraObservePanel = cameraObservePanel;
         this.machineListPanel = machineListPanel;
-        DynamicSyncedWidget<?> dynamicWidget = new DynamicSyncedWidget<>().widthRel(0.95f)
-            .expanded();
-        droneListHandler = new DynamicSyncHandler() {
-
-            // save scroll data before executing update (runs while old widget is still on-screen and fully resized)
-            @Override
-            public void notifyUpdate(IPacketWriter packetWriter) {
-                if (dynamicWidget.hasChildren()) {
-                    IWidget child = dynamicWidget.getChildren()
-                        .getFirst();
-                    if (child instanceof DroneListWidget<?, ?>list && list.getScrollData()
-                        .getScrollSize() != 0) {
-                        lastScroll = list.getScrollY();
-                    }
-                }
-                super.notifyUpdate(packetWriter);
-            }
-        }.widgetProvider((pSyncManager, packet) -> {
-            if (packet == null) {
-                return new EmptyWidget();
-            }
-            if (dynamicWidget.hasChildren()) {
-                IWidget child = dynamicWidget.getChildren()
-                    .getFirst();
-                if (child instanceof DroneListWidget<?, ?>list && list.getScrollData()
-                    .getScrollSize() != 0) {
-                    lastScroll = list.getScrollY();
-                }
-            }
-            return createListArea(syncManager, pSyncManager);
-        })
-            .allowC2S();
-        dynamicWidget.syncHandler(droneListHandler);
+        connectionSync = syncManager.findSyncHandler("droneList", DroneConnectionSyncHandler.class);
+        groupNamesSync = syncManager.findSyncHandler("groupNameList", GenericListSyncHandler.class);
 
         DynamicSyncedWidget<?> titleBarWidget = new DynamicSyncedWidget<>().widthRel(0.95f)
             .coverChildrenHeight();
@@ -122,26 +104,38 @@ public class DroneConnectionListPanel extends ModularPanel {
             .allowC2S();
 
         syncManager.findSyncHandler("sortMode", EnumSyncValue.class)
-            .setChangeListener(() -> droneListHandler.notifyUpdate(packet -> {}));
+            .setChangeListener(this::refreshRows);
         syncManager.findSyncHandler("activeGroup", IntSyncValue.class)
             .setChangeListener(() -> {
                 center.setRenamingActiveGroup(false);
                 titleBarHandler.notifyUpdate(packet -> {});
-                droneListHandler.notifyUpdate(packet -> {});
+                refreshRows();
             });
-        syncManager.findSyncHandler("droneList", DroneConnectionListSyncHandler.class)
-            .setChangeListener(() -> {
-                if (!this.center.shouldUpdate()) return;
-                droneListHandler.notifyUpdate(packet -> {});
+        connectionSync.setChangeListener(
+            change -> {
+                if (change == DroneConnectionSyncHandler.Change.STRUCTURE || center.shouldUpdate()) refreshRows();
             });
-        syncManager.findSyncHandler("groupNameList", GenericListSyncHandler.class)
-            .setChangeListener(() -> {
-                groupHandler.notifyUpdate(packet -> {});
-                titleBarHandler.notifyUpdate(packet -> {});
-                droneListHandler.notifyUpdate(packet -> {});
-            });
+        groupNamesSync.setChangeListener(() -> {
+            groupHandler.notifyUpdate(packet -> {});
+            titleBarHandler.notifyUpdate(packet -> {});
+        });
+        syncManager.findSyncHandler("editMode", BooleanSyncValue.class)
+            .setChangeListener(this::refreshRows);
+        syncManager.findSyncHandler("searchOri", BooleanSyncValue.class)
+            .setChangeListener(this::refreshRows);
+        syncManager.findSyncHandler("update", BooleanSyncValue.class)
+            .setChangeListener(this::refreshRows);
 
-        int heightCoff = syncManager.isClient() ? Minecraft.getMinecraft().currentScreen.height - 40 : 0;
+        int heightCoff = isClient ? Minecraft.getMinecraft().currentScreen.height - 40 : 0;
+        // the list is shorter than the panel, so `rowSlotCount` covers the rows on screen and a partly scrolled row at
+        // each edge
+        int rowSlotCount = isClient ? heightCoff / ROW_HEIGHT + 1 : 0;
+        listWidget = new DroneListWidget(ROW_HEIGHT, rowSlotCount, this::createRow).widthRel(0.95f)
+            .expanded()
+            .setEnabledIf(
+                list -> !connectionSync.getConnections()
+                    .isEmpty());
+
         this.width(270)
             .height(heightCoff)
             .background(GTGuiTextures.BACKGROUND_STANDARD)
@@ -158,20 +152,29 @@ public class DroneConnectionListPanel extends ModularPanel {
                     .center()
                     .padding(8, 4)
                     .heightRel(0.95f)
+                    .collapseDisabledChild()
                     .child(
                         IKey.lang("GT5U.gui.text.drone_title")
                             .asWidget()
                             .scale(2))
                     .child(createFunctionArea(syncManager))
                     .child(titleBarWidget)
-                    .child(dynamicWidget));
-
+                    .child(listWidget)
+                    .child(
+                        IKey.lang("GT5U.gui.text.drone_no_connection")
+                            .asWidget()
+                            .textAlign(Alignment.CENTER)
+                            .widthRel(0.95f)
+                            .scale(2)
+                            .setEnabledIf(
+                                label -> connectionSync.getConnections()
+                                    .isEmpty())));
     }
 
     @Override
     public void onOpen(ModularScreen screen) {
         super.onOpen(screen);
-        droneListHandler.notifyUpdate(packet -> {});
+        refreshRows();
         titleBarHandler.notifyUpdate(packet -> {});
         groupHandler.notifyUpdate(packet -> {});
     }
@@ -179,6 +182,27 @@ public class DroneConnectionListPanel extends ModularPanel {
     @Override
     public boolean isDraggable() {
         return false;
+    }
+
+    private void refreshRows() {
+        if (!isClient) return;
+        shownConnections.clear();
+        for (DroneConnection connection : connectionSync.getConnections()) {
+            if (DroneCenterGuiUtil.matchesSearchFilter(connection, center) && isInActiveGroup(connection)) {
+                shownConnections.add(connection);
+            }
+        }
+        shownConnections.sort(createSorter());
+        listWidget.setRowCount(shownConnections.size());
+    }
+
+    private Comparator<DroneConnection> createSorter() {
+        return switch (center.getSortMode()) {
+            case NAME -> Comparator.comparing(DroneConnection::getCustomName, Collator.getInstance(Locale.UK));
+            case DISTANCE -> Comparator.comparing(DroneConnection::getDistanceSquared);
+            case STATUS -> Comparator.comparing(DroneConnection::isMachineShutdown)
+                .reversed();
+        };
     }
 
     private IWidget createFunctionArea(PanelSyncManager syncManager) {
@@ -201,7 +225,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                                         .toString()
                                         .toLowerCase())))))
             .child(
-                new UpdatableToggleButton(droneListHandler).size(16)
+                new ToggleButton().size(16)
                     .value(syncManager.findSyncHandler("searchOri", BooleanSyncValue.class))
                     .overlay(true, GTGuiTextures.OVERLAY_BUTTON_WHITELIST)
                     .overlay(false, GTGuiTextures.OVERLAY_BUTTON_BLACKLIST)
@@ -217,7 +241,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                     })
                     .tooltipBuilder(t -> t.addLine(IKey.lang("GT5U.gui.button.drone_production"))))
             .child(
-                new UpdatableToggleButton(droneListHandler, groupHandler, titleBarHandler).size(16)
+                new UpdatableToggleButton(groupHandler, titleBarHandler).size(16)
                     .value(syncManager.findSyncHandler("editMode", BooleanSyncValue.class))
                     .overlay(true, GTGuiTextures.OVERLAY_BUTTON_BATCH_MODE_ON)
                     .overlay(false, GTGuiTextures.OVERLAY_BUTTON_BATCH_MODE_OFF)
@@ -234,7 +258,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                 @Override
                 public void onRemoveFocus(ModularGuiContext context) {
                     super.onRemoveFocus(context);
-                    droneListHandler.notifyUpdate(packet -> {});
+                    refreshRows();
                 }
             }.height(16)
                 .expanded()
@@ -387,265 +411,178 @@ public class DroneConnectionListPanel extends ModularPanel {
         return row;
     }
 
-    private IWidget createListArea(PanelSyncManager syncManager, PanelSyncManager dynamicSyncManager) {
-        DroneConnectionListSyncHandler droneConnectionListSyncHandler = syncManager
-            .findSyncHandler("droneList", DroneConnectionListSyncHandler.class);
-        List<DroneConnection> clientConnections = droneConnectionListSyncHandler.getValue();
-        if (clientConnections.isEmpty()) {
-            return IKey.lang("GT5U.gui.text.drone_no_connection")
-                .asWidget()
-                .textAlign(Alignment.CENTER)
-                .center()
-                .widthRel(0.95f)
-                .scale(2);
-        }
-
-        ListWidget<IWidget, ?> droneListWidget = new DroneListWidget<>(lastScroll).full();
-        final Comparator<DroneConnection> sorter = switch (center.getSortMode()) {
-            case NAME -> (o1, o2) -> Collator.getInstance(Locale.UK)
-                .compare(o1.getCustomName(), o2.getCustomName());
-            case DISTANCE -> Comparator.comparing(DroneConnection::getDistanceSquared);
-            case STATUS -> Comparator.comparing(DroneConnection::isMachineShutdown)
-                .reversed();
-        };
-
-        List<Flow> rows = clientConnections.stream()
-            .filter(conn -> DroneCenterGuiUtil.matchesSearchFilter(conn, center) && isInActiveGroup(conn))
-            .sorted(sorter)
-            .map(connection -> {
-                Flow row = Flow.row()
-                    .fullWidth()
-                    .coverChildrenHeight()
-                    .childPadding(4)
-                    .paddingRight(4)
-                    .marginBottom(2);
-                if (center.getEditMode()) row.child(
-                    createGroupButton(connection, droneConnectionListSyncHandler, dynamicSyncManager, syncManager));
-                row.child(
-                    new ItemDisplayWidget().disableThemeBackground(true)
-                        .disableHoverThemeBackground(true)
-                        .displayAmount(false)
-                        .item(connection.getMachineItem())
-                        .size(16)
-                        .tooltipBuilder(
-                            var -> DroneCenterGuiUtil.getTooltipFromItemSafely(var, connection.getMachineItem())))
-                    .child(DroneCenterGuiUtil.createHighLightButton(connection, dynamicSyncManager))
-                    .child(createObserveButton(connection, dynamicSyncManager))
-                    .child(createTextButton(connection, droneConnectionListSyncHandler, dynamicSyncManager))
-                    .child(createPowerControlButton(connection, droneConnectionListSyncHandler, dynamicSyncManager));
-                if (connection.isMachineShutdown()) row.child(
-                    new Widget<>().background(GTGuiTextures.OVERLAY_POWER_LOSS)
-                        .tooltipBuilder(var -> var.add(connection.getShutdownReason())));
-                row.child(createCustomNameTextField(connection, dynamicSyncManager, droneConnectionListSyncHandler));
-                return row;
+    private IWidget createRow(int slot) {
+        Supplier<@Nullable DroneConnection> shown = () -> getShownConnection(slot);
+        return Flow.row()
+            .fullWidth()
+            .height(BUTTON_SIZE)
+            .childPadding(4)
+            .paddingRight(4)
+            .marginBottom(ROW_HEIGHT - BUTTON_SIZE)
+            .collapseDisabledChild()
+            .setEnabledIf(row -> shown.get() != null)
+            .child(createGroupButton(shown))
+            .child(
+                new ItemDisplayWidget().disableThemeBackground(true)
+                    .disableHoverThemeBackground(true)
+                    .displayAmount(false)
+                    .item(new ObjectValue.Dynamic<>(ItemStack.class, () -> {
+                        DroneConnection connection = shown.get();
+                        return connection == null ? null : connection.getMachineItem();
+                    }, null))
+                    .size(BUTTON_SIZE)
+                    .tooltipDynamic(tooltip -> {
+                        DroneConnection connection = shown.get();
+                        if (connection != null) {
+                            DroneCenterGuiUtil.getTooltipFromItemSafely(tooltip, connection.getMachineItem());
+                        }
+                    })
+                    .tooltipAutoUpdate(true))
+            .child(DroneCenterGuiUtil.createHighLightButton(shown, connectionSync))
+            .child(createObserveButton(shown))
+            .child(
+                new ToggleButton().size(BUTTON_SIZE)
+                    .value(new BoolValue.Dynamic(() -> {
+                        DroneConnection connection = shown.get();
+                        return connection != null && connection.isSelected();
+                    }, isSelected -> {
+                        DroneConnection connection = shown.get();
+                        if (connection != null) connectionSync.setSelected(connection, isSelected);
+                    }))
+                    .overlay(GTGuiTextures.OVERLAY_BUTTON_PRINT)
+                    .tooltipBuilder(t -> t.add(IKey.lang("GT5U.gui.button.drone_setname"))))
+            .child(
+                new ToggleButton().size(BUTTON_SIZE)
+                    .value(new BoolValue.Dynamic(() -> {
+                        DroneConnection connection = shown.get();
+                        return connection != null && connection.isActive();
+                    }, isOn -> {
+                        DroneConnection connection = shown.get();
+                        if (connection != null) connectionSync.setPower(connection, isOn);
+                    }))
+                    .overlay(true, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_ON)
+                    .overlay(false, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_OFF))
+            .child(
+                new Widget<>().size(BUTTON_SIZE)
+                    .background(GTGuiTextures.OVERLAY_POWER_LOSS)
+                    .setEnabledIf(icon -> {
+                        DroneConnection connection = shown.get();
+                        return connection != null && connection.isMachineShutdown();
+                    })
+                    .tooltipDynamic(tooltip -> {
+                        DroneConnection connection = shown.get();
+                        if (connection != null) tooltip.add(connection.getShutdownReason());
+                    })
+                    .tooltipAutoUpdate(true))
+            .child(IKey.dynamic(() -> {
+                DroneConnection connection = shown.get();
+                return connection == null ? "" : connection.getCustomName();
             })
-            .toList();
-
-        rows.forEach(droneListWidget::child);
-
-        return droneListWidget;
+                .asWidget()
+                .expanded()
+                .setEnabledIf(label -> {
+                    DroneConnection connection = shown.get();
+                    return connection != null && !connection.isSelected();
+                }))
+            .child(
+                new TextFieldWidget().expanded()
+                    .value(new StringValue.Dynamic(() -> {
+                        DroneConnection connection = shown.get();
+                        return connection == null ? "" : connection.getCustomName();
+                    }, name -> {
+                        DroneConnection connection = shown.get();
+                        if (connection != null && !name.trim()
+                            .isEmpty()) connectionSync.rename(connection, name);
+                    }))
+                    .setEnabledIf(field -> {
+                        DroneConnection connection = shown.get();
+                        return connection != null && connection.isSelected();
+                    }));
     }
 
-    private IWidget createGroupButton(DroneConnection conn,
-        DroneConnectionListSyncHandler droneConnectionListSyncHandler, PanelSyncManager dynamicSyncManager,
-        PanelSyncManager syncManager) {
-        BooleanSyncValue groupSyncHandler = dynamicSyncManager.getOrCreateSyncHandler(
-            "group" + conn.uuid.toString(),
-            BooleanSyncValue.class,
-            () -> new BooleanSyncValue(
-                () -> droneConnectionListSyncHandler.getValue()
-                    .stream()
-                    .filter(c -> c.uuid.equals(conn.uuid))
-                    .map(
-                        con -> center.getActiveGroup() != 0
-                            && (con.getGroupMask() & (1L << center.getActiveGroup())) != 0)
-                    .findFirst()
-                    .orElse(false),
-                bool -> {
-                    if (!dynamicSyncManager.isClient()) {
-                        center.getConnectionList()
-                            .stream()
-                            .filter(c -> c.uuid.equals(conn.uuid))
-                            .findFirst()
-                            .ifPresent(con -> {
-                                int active = center.getActiveGroup();
-                                if (active == 0) return;
-                                long mask = con.getGroupMask();
-                                if (bool) {
-                                    con.setGroupMask(mask | (1L << active));
-                                } else {
-                                    con.setGroupMask(mask & ~(1L << active));
-                                }
-                                droneConnectionListSyncHandler.notifyUpdate();
-                            });
-                    }
-                }).allowC2S());
-        return new ToggleButton().value(groupSyncHandler)
-            .size(16)
+    private @Nullable DroneConnection getShownConnection(int slot) {
+        int index = listWidget.getFirstRow() + slot;
+        return index < shownConnections.size() ? shownConnections.get(index) : null;
+    }
+
+    private IWidget createGroupButton(Supplier<@Nullable DroneConnection> shown) {
+        return new ToggleButton().value(new BoolValue.Dynamic(() -> {
+            DroneConnection connection = shown.get();
+            return connection != null && center.getActiveGroup() != 0
+                && (connection.getGroupMask() & (1L << center.getActiveGroup())) != 0;
+        }, isInGroup -> {
+            DroneConnection connection = shown.get();
+            if (connection != null) connectionSync.setInActiveGroup(connection, isInGroup);
+        }))
+            .size(BUTTON_SIZE)
             .disableThemeBackground(true)
             .disableHoverThemeBackground(true)
-            .tooltipDynamic(builder -> {
-                if (center.getActiveGroup() == 0) {
-                    builder.addLine(IKey.lang("GT5U.gui.tooltip.drone_cannot_add_all_group"));
-                } else {
-                    builder.addLine(IKey.lang("GT5U.gui.button.drone_select_group"));
-                }
-                GenericListSyncHandler<String> groupSyncValue = syncManager
-                    .findSyncHandler("groupNameList", GenericListSyncHandler.class);
-                if (groupSyncValue != null && groupSyncValue.getValue() != null) {
-                    List<String> groupNames = groupSyncValue.getValue();
-                    List<DroneConnection> connList = droneConnectionListSyncHandler.getValue();
-                    long mask = conn.getGroupMask();
-                    if (connList != null) {
-                        mask = connList.stream()
-                            .filter(c -> c.uuid.equals(conn.uuid))
-                            .map(DroneConnection::getGroupMask)
-                            .findFirst()
-                            .orElse(conn.getGroupMask());
-                    }
-                    List<String> inGroups = new ArrayList<>();
-                    int maxGroups = Math.min(groupNames.size(), MTEDroneCenter.MAX_GROUPS);
-                    for (int i = 1; i < maxGroups; i++) {
-                        if ((mask & (1L << i)) != 0) {
-                            String name = groupNames.get(i);
-                            if (name == null || name.isEmpty()) {
-                                name = String.valueOf(i);
-                            }
-                            inGroups.add(name);
-                        }
-                    }
-                    if (inGroups.isEmpty()) {
-                        builder.addLine(IKey.lang("GT5U.gui.tooltip.drone_in_no_group"));
-                    } else {
-                        builder.addLine(IKey.lang("GT5U.gui.tooltip.drone_in_groups"));
-                        for (String groupName : inGroups) {
-                            builder.addLine(IKey.str("  - " + groupName));
-                        }
-                    }
-                }
+            .setEnabledIf(button -> center.getEditMode())
+            .tooltipDynamic(tooltip -> {
+                DroneConnection connection = shown.get();
+                if (connection != null) addGroupTooltip(tooltip, connection);
             })
+            .tooltipAutoUpdate(true)
             .overlay(true, GTGuiTextures.OVERLAY_BUTTON_CHECKMARK)
             .overlay(false, GTGuiTextures.OVERLAY_BUTTON_CROSS);
     }
 
-    private IWidget createTextButton(DroneConnection conn,
-        DroneConnectionListSyncHandler droneConnectionListSyncHandler, PanelSyncManager dynamicSyncManager) {
-        BooleanSyncValue selectSyncValue = dynamicSyncManager.getOrCreateSyncHandler(
-            "select" + conn.uuid.toString(),
-            BooleanSyncValue.class,
-            () -> new BooleanSyncValue(
-                () -> droneConnectionListSyncHandler.getValue()
-                    .stream()
-                    .filter(c -> c.uuid.equals(conn.uuid))
-                    .map(DroneConnection::isSelected)
-                    .findFirst()
-                    .orElse(false),
-                bool -> center.getConnectionList()
-                    .stream()
-                    .filter(c -> c.uuid.equals(conn.uuid))
-                    .findFirst()
-                    .ifPresent(con -> {
-                        con.setSelect(bool);
-                        droneConnectionListSyncHandler.notifyUpdate();
-                    })).allowC2S());
-        return new UpdatableToggleButton(droneListHandler).size(16)
-            .value(selectSyncValue)
-            .overlay(GTGuiTextures.OVERLAY_BUTTON_PRINT)
-            .tooltipBuilder(t -> t.add(IKey.lang("GT5U.gui.button.drone_setname")));
-    }
-
-    private IWidget createPowerControlButton(DroneConnection conn,
-        DroneConnectionListSyncHandler droneConnectionListSyncHandler, PanelSyncManager dynamicSyncManager) {
-        BooleanSyncValue powerSwitchSyncer = dynamicSyncManager.getOrCreateSyncHandler(
-            "power" + conn.uuid.toString(),
-            BooleanSyncValue.class,
-            () -> new BooleanSyncValue(
-                () -> droneConnectionListSyncHandler.getValue()
-                    .stream()
-                    .filter(c -> c.uuid.equals(conn.uuid))
-                    .map(DroneConnection::isActive)
-                    .findFirst()
-                    .orElse(false),
-                bool -> center.getConnectionList()
-                    .stream()
-                    .filter(c -> c.uuid.equals(conn.uuid))
-                    .findFirst()
-                    .map(DroneConnection::getLinkedMachine)
-                    .ifPresent(mte -> {
-                        if (bool) mte.enableWorking();
-                        else if (mte.isAllowedToWork()) {
-                            if (mte.maxProgresstime() > 0) {
-                                mte.disableWorking();
-                                mte.getBaseMetaTileEntity()
-                                    .setShutdownStatus(true);
-                                mte.getBaseMetaTileEntity()
-                                    .setShutDownReason(ShutDownReasonRegistry.NONE);
-                            } else mte.stopMachine(ShutDownReasonRegistry.NONE);
-                        }
-                    })).allowC2S());
-        return new UpdatableToggleButton(droneListHandler).value(powerSwitchSyncer)
-            .size(16)
-            .overlay(true, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_ON)
-            .overlay(false, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_OFF);
-    }
-
-    private IWidget createCustomNameTextField(DroneConnection conn, PanelSyncManager dynamicSyncManager,
-        DroneConnectionListSyncHandler droneConnectionListSyncHandler) {
-        if (!conn.isSelected()) return IKey.str(conn.getCustomName())
-            .asWidget()
-            .expanded();
-        StringSyncValue nameSyncValue = dynamicSyncManager.getOrCreateSyncHandler(
-            "name" + conn.uuid.toString(),
-            StringSyncValue.class,
-            () -> new StringSyncValue(
-                () -> droneConnectionListSyncHandler.getValue()
-                    .stream()
-                    .filter(c -> c.uuid.equals(conn.uuid))
-                    .findFirst()
-                    .map(DroneConnection::getCustomName)
-                    .orElse(""),
-                var -> {
-                    if (!dynamicSyncManager.isClient()) {
-                        if (var != null && !var.trim()
-                            .isEmpty()) {
-                            center.getConnectionList()
-                                .stream()
-                                .filter(connection -> connection.uuid.equals(conn.uuid))
-                                .findFirst()
-                                .ifPresent(c -> {
-                                    c.setCustomName(var);
-                                    droneConnectionListSyncHandler.notifyUpdate();
-                                });
-                        } else {
-                            droneConnectionListSyncHandler.notifyUpdate();
-                        }
-                    }
-                }).allowC2S());
-        return new TextFieldWidget().expanded()
-            .value(nameSyncValue);
-    }
-
-    private IWidget createObserveButton(DroneConnection conn, PanelSyncManager dynamicSyncManager) {
-        boolean sameDim = conn.getMachineWorld() == dynamicSyncManager.getPlayer().dimension;
-        ButtonWidget<?> button = new ButtonWidget<>().size(16)
-            .overlay(GTGuiTextures.OVERLAY_BUTTON_HIGHLIGHT_BLOCK);
-
-        if (!sameDim) {
-            button.tooltipBuilder(t -> t.addLine(IKey.lang("GT5U.gui.button.drone_observe.diff_dim")));
+    private void addGroupTooltip(RichTooltip tooltip, DroneConnection connection) {
+        if (center.getActiveGroup() == 0) {
+            tooltip.addLine(IKey.lang("GT5U.gui.tooltip.drone_cannot_add_all_group"));
         } else {
-            button.tooltipBuilder(t -> t.addLine(IKey.lang("GT5U.gui.button.drone_observe")))
-                .onMousePressed(mouseButton -> {
-                    if (mouseButton == 0) {
-                        ((CameraViewportClientManager) GTMod.proxy.cameraViewportManager).startObserving(conn);
-                        cameraObservePanel.openPanel();
-                        if (machineListPanel != null) {
-                            machineListPanel.closePanel();
-                        }
-                    }
-                    return true;
-                });
+            tooltip.addLine(IKey.lang("GT5U.gui.button.drone_select_group"));
         }
-        return button;
+        List<String> groupNames = groupNamesSync.getValue();
+        long mask = connection.getGroupMask();
+        List<String> inGroups = new ArrayList<>();
+        int maxGroups = Math.min(groupNames.size(), MTEDroneCenter.MAX_GROUPS);
+        for (int i = 1; i < maxGroups; i++) {
+            if ((mask & (1L << i)) != 0) {
+                String name = groupNames.get(i);
+                if (name == null || name.isEmpty()) {
+                    name = String.valueOf(i);
+                }
+                inGroups.add(name);
+            }
+        }
+        if (inGroups.isEmpty()) {
+            tooltip.addLine(IKey.lang("GT5U.gui.tooltip.drone_in_no_group"));
+        } else {
+            tooltip.addLine(IKey.lang("GT5U.gui.tooltip.drone_in_groups"));
+            for (String groupName : inGroups) {
+                tooltip.addLine(IKey.str("  - " + groupName));
+            }
+        }
+    }
+
+    private IWidget createObserveButton(Supplier<@Nullable DroneConnection> shown) {
+        return new ButtonWidget<>().size(BUTTON_SIZE)
+            .overlay(GTGuiTextures.OVERLAY_BUTTON_HIGHLIGHT_BLOCK)
+            .tooltipDynamic(tooltip -> {
+                DroneConnection connection = shown.get();
+                if (connection == null) return;
+                tooltip.addLine(
+                    IKey.lang(
+                        isInPlayerDimension(connection) ? "GT5U.gui.button.drone_observe"
+                            : "GT5U.gui.button.drone_observe.diff_dim"));
+            })
+            .tooltipAutoUpdate(true)
+            .onMousePressed(mouseButton -> {
+                DroneConnection connection = shown.get();
+                if (mouseButton == 0 && connection != null && isInPlayerDimension(connection)) {
+                    ((CameraViewportClientManager) GTMod.proxy.cameraViewportManager).startObserving(connection);
+                    cameraObservePanel.openPanel();
+                    if (machineListPanel != null) {
+                        machineListPanel.closePanel();
+                    }
+                }
+                return true;
+            });
+    }
+
+    private boolean isInPlayerDimension(DroneConnection connection) {
+        return connection.getMachineWorld() == Minecraft.getMinecraft().thePlayer.dimension;
     }
 
     private boolean isInActiveGroup(DroneConnection conn) {

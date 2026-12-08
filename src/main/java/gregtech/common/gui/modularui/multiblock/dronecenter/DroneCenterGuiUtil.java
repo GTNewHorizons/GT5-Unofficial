@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -19,6 +20,8 @@ import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import org.jetbrains.annotations.Nullable;
 
 import com.cleanroommc.modularui.api.MCHelper;
 import com.cleanroommc.modularui.api.drawable.IKey;
@@ -42,7 +45,7 @@ import appeng.client.render.highlighter.BlockPosHighlighter;
 import gregtech.api.enums.TickTime;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.common.gui.modularui.multiblock.dronecenter.sync.DroneConnectionListSyncHandler;
+import gregtech.common.gui.modularui.multiblock.dronecenter.sync.DroneConnectionSyncHandler;
 import gregtech.common.gui.modularui.multiblock.dronecenter.sync.ProductionStatsSyncHandler;
 import gregtech.common.tileentities.machines.multi.drone.DroneConnection;
 import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
@@ -60,47 +63,43 @@ public class DroneCenterGuiUtil {
         DroneCenterGuiUtil.TIME_OPTIONS.put(-1, "All");
     }
 
-    public static ButtonWidget<?> createHighLightButton(DroneConnection conn, PanelSyncManager dynamicSyncManager) {
-        return new ButtonWidget<>().syncHandler(
-            dynamicSyncManager.getOrCreateSyncHandler(
-                "teleportPlayer" + conn.uuid.toString(),
-                InteractionSyncHandler.class,
-                () -> new InteractionSyncHandler().setOnMousePressed(var -> {
-                    EntityPlayer player = dynamicSyncManager.getPlayer();
-                    if (!NetworkUtils.isClient() && var.mouseButton == 1
-                        && conn.getLinkedCenter() instanceof MTEDroneCenter dc) {
-                        int level = dc.getDroneLevel();
-                        if (level < 4) {
-                            player.addChatMessage(new ChatComponentTranslation("GT5U.gui.chat.drone_level_low"));
-                            player.closeScreen();
-                            return;
-                        }
-                        DroneCenterGuiUtil.teleportPlayerToMachine(conn, player);
-                        player.closeScreen();
-                    } else if (var.mouseButton == 0) {
-                        if (NetworkUtils.isClient()) {
-                            ChunkCoordinates machineCoord = conn.getMachineCoord();
-                            DimensionalCoord blockPos = new DimensionalCoord(
-                                machineCoord.posX,
-                                machineCoord.posY,
-                                machineCoord.posZ,
-                                player.dimension);
-                            BlockPosHighlighter
-                                .highlightBlocks(player, Collections.singletonList(blockPos), null, null);
-                        } else {
-                            player.closeScreen();
-                        }
-                    }
-                })))
+    /**
+     * The button highlights the machine when left-clicked. When right-clicked, the server teleports the player to the
+     * machine if the drone center is T4.
+     */
+    public static ButtonWidget<?> createHighLightButton(Supplier<@Nullable DroneConnection> shown,
+        DroneConnectionSyncHandler connectionSync) {
+        return new ButtonWidget<>().onMousePressed(mouseButton -> {
+            DroneConnection connection = shown.get();
+            if (connection == null) return true;
+            if (mouseButton == 0) {
+                EntityPlayer player = MCHelper.getPlayer();
+                ChunkCoordinates machineCoord = connection.getMachineCoord();
+                DimensionalCoord blockPos = new DimensionalCoord(
+                    machineCoord.posX,
+                    machineCoord.posY,
+                    machineCoord.posZ,
+                    player.dimension);
+                BlockPosHighlighter.highlightBlocks(player, Collections.singletonList(blockPos), null, null);
+                connectionSync.highlight(connection);
+            } else if (mouseButton == 1) {
+                connectionSync.teleport(connection);
+            }
+            return true;
+        })
             .size(16)
             .overlay(GTGuiTextures.OVERLAY_BUTTON_REDSTONE_ON)
-            .tooltipBuilder(
-                t -> t.addLine("x:" + conn.getMachineCoord().posX)
-                    .addLine("y:" + conn.getMachineCoord().posY)
-                    .addLine("z:" + conn.getMachineCoord().posZ)
-                    .addLine(IKey.lang("GT5U.infodata.dimension", conn.getMachineWorld()))
+            .tooltipDynamic(t -> {
+                DroneConnection connection = shown.get();
+                if (connection == null) return;
+                t.addLine("x:" + connection.getMachineCoord().posX)
+                    .addLine("y:" + connection.getMachineCoord().posY)
+                    .addLine("z:" + connection.getMachineCoord().posZ)
+                    .addLine(IKey.lang("GT5U.infodata.dimension", connection.getMachineWorld()))
                     .addLine(IKey.lang("GT5U.gui.button.drone_highlight"))
-                    .addLine(IKey.lang("GT5U.gui.button.drone_teleport")));
+                    .addLine(IKey.lang("GT5U.gui.button.drone_teleport"));
+            })
+            .tooltipAutoUpdate(true);
     }
 
     public static ModularPanel createConnectionKeyPanel(PanelSyncManager syncManager, ModularPanel parent) {
@@ -219,8 +218,7 @@ public class DroneCenterGuiUtil {
             }
         }));
 
-        DroneConnectionListSyncHandler droneConnectionListSyncHandler = new DroneConnectionListSyncHandler(
-            multiblock::getConnectionList);
+        DroneConnectionSyncHandler connectionSync = new DroneConnectionSyncHandler(multiblock::getConnectionList);
         EnumSyncValue<SortMode, ?> sortModeSyncHandler = new EnumSyncValue<>(
             DroneCenterGuiUtil.SortMode.class,
             multiblock::getSortMode,
@@ -252,7 +250,7 @@ public class DroneCenterGuiUtil {
             String::equals,
             null);
 
-        syncManager.syncValue("droneList", droneConnectionListSyncHandler);
+        syncManager.syncValue("droneList", connectionSync);
         syncManager.syncValue("sortMode", sortModeSyncHandler);
         syncManager.syncValue("searchFilter", searchFilterSyncHandler);
         syncManager.syncValue("productionSearchFilter", productionSearchFilterSyncHandler);
@@ -277,8 +275,7 @@ public class DroneCenterGuiUtil {
                     .notifyUpdate();
                 syncManager.findSyncHandler("groupNameList", GenericListSyncHandler.class)
                     .notifyUpdate();
-                syncManager.findSyncHandler("droneList", DroneConnectionListSyncHandler.class)
-                    .notifyUpdate();
+                connectionSync.markDirty();
             }
         }));
         syncManager.syncValue("toggleSelectAll", new InteractionSyncHandler().setOnMousePressed(var -> {
@@ -302,8 +299,7 @@ public class DroneCenterGuiUtil {
                         conn.setGroupMask(mask | groupBit);
                     }
                 }
-                syncManager.findSyncHandler("droneList", DroneConnectionListSyncHandler.class)
-                    .notifyUpdate();
+                connectionSync.markDirty();
             }
         }));
 
