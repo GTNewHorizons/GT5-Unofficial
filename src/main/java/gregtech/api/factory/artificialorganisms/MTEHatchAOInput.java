@@ -91,19 +91,10 @@ public class MTEHatchAOInput extends MTEBaseFactoryHatch implements AOFactoryEle
 
         if (base == null || base.isDead()) return;
         ForgeDirection dir = base.getFrontFacing();
-        if (base.getTileEntityAtSide(dir) instanceof IGregTechTileEntity igte) {
-            if (igte.getMetaTileEntity() instanceof AOFactoryElement element) {
-                // Handle pipes separately because of connection check
-                if (element instanceof MTEBioPipe pipe) {
-                    if (!pipe.isRuined && pipe.isConnectedAtSide(dir.getOpposite())) {
-                        neighbours.add(element);
-                    }
-                }
-                // Hatches can just check facing direction
-                else if (element.canConnectOnSide(dir)) {
-                    neighbours.add(element);
-                }
-            }
+        if (base.getTileEntityAtSide(dir) instanceof IGregTechTileEntity igte
+            && igte.getMetaTileEntity() instanceof AOFactoryElement element
+            && element.canConnectOnSide(dir.getOpposite())) {
+            neighbours.add(element);
         }
     }
 

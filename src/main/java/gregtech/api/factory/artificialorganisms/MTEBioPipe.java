@@ -16,18 +16,14 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.GTMod;
 import gregtech.api.enums.Textures;
-import gregtech.api.enums.ToolModes;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.items.MetaGeneratedTool;
+import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.render.TextureFactory;
-import gregtech.api.util.GTUtility;
-import gregtech.common.config.Other;
 import gregtech.common.covers.Cover;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -133,58 +129,6 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
     }
 
     @Override
-    public boolean onWrenchRightClick(ForgeDirection side, ForgeDirection wrenchingSide, EntityPlayer entityPlayer,
-        float aX, float aY, float aZ, ItemStack aTool) {
-
-        if (GTMod.gregtechproxy.gt6Pipe) {
-            final int mode = MetaGeneratedTool.getToolMode(aTool);
-            IGregTechTileEntity currentPipeBase = getBaseMetaTileEntity();
-            MTEBioPipe currentPipe = (MTEBioPipe) currentPipeBase.getMetaTileEntity();
-            final ForgeDirection tSide = GTUtility.determineWrenchingSide(side, aX, aY, aZ);
-
-            if (mode == ToolModes.REGULAR.get()) {
-                currentPipe.connectPipeOnSide(tSide, entityPlayer);
-                return true;
-            }
-
-            if (mode == ToolModes.WRENCH_LINE.get()) {
-
-                boolean wasActionPerformed = false;
-
-                int limit = Other.pipeWrenchingChainRange;
-                for (int connected = 0; connected < limit; connected++) {
-
-                    TileEntity nextPipeBaseTile = currentPipeBase.getTileEntityAtSide(tSide);
-
-                    // if next tile doesn't exist or if next tile is not GT tile
-                    if (!(nextPipeBaseTile instanceof IGregTechTileEntity nextPipeBase)) {
-                        return wasActionPerformed;
-                    }
-
-                    MTEBioPipe nextPipe = nextPipeBase.getMetaTileEntity() instanceof MTEBioPipe
-                        ? (MTEBioPipe) nextPipeBase.getMetaTileEntity()
-                        : null;
-
-                    // if next tile entity is not a pipe
-                    if (nextPipe == null) {
-                        return wasActionPerformed;
-                    }
-
-                    currentPipe.connectPipeOnSide(tSide, entityPlayer);
-
-                    wasActionPerformed = true;
-
-                    currentPipeBase = (IGregTechTileEntity) nextPipeBase;
-                    currentPipe = nextPipe;
-
-                }
-                return wasActionPerformed;
-            }
-        }
-        return false;
-    }
-
-    @Override
     public boolean letsIn(Cover cover) {
         return true;
     }
@@ -199,24 +143,6 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
         return false;
     }
 
-    public void connectPipeOnSide(ForgeDirection side, EntityPlayer entityPlayer) {
-        if (!isConnectedAtSide(side)) {
-            if (connect(side) > 0) {
-                GTUtility.sendChatToPlayer(entityPlayer, GTUtility.trans("214", "Connected"));
-            }
-        } else {
-            disconnect(side);
-            GTUtility.sendChatToPlayer(entityPlayer, GTUtility.trans("215", "Disconnected"));
-        }
-        AOFactoryGrid.INSTANCE.updateElement(this);
-    }
-
-    @Override
-    public boolean getGT6StyleConnection() {
-        // Yes if GT6 pipes are enabled
-        return GTMod.gregtechproxy.gt6Pipe;
-    }
-
     @Override
     public boolean canConnectOnSide(ForgeDirection side) {
         return true;
@@ -228,15 +154,34 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
     }
 
     @Override
-    public boolean canConnect(ForgeDirection side, TileEntity tileEntity) {
-        final IGregTechTileEntity baseMetaTile = getBaseMetaTileEntity();
-        TileEntity tTileEntity = baseMetaTile.getTileEntityAtSide(side);
-        if (tTileEntity != null) {
-            IMetaTileEntity meta = ((IGregTechTileEntity) tTileEntity).getMetaTileEntity();
-            if (meta == null) return false;
-            return meta instanceof AOFactoryElement;
+    public void checkConnections() {
+        mCheckConnections = false;
+        mConnections = 0;
+
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || base.isDead()) return;
+
+        for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
+            if (!(base.getTileEntityAtSide(dir) instanceof IGregTechTileEntity igte)) continue;
+            if (!(igte.getMetaTileEntity() instanceof AOFactoryElement element)) continue;
+            if (!canConnectOnSide(dir) || !element.canConnectOnSide(dir.getOpposite())) continue;
+            mConnections |= dir.flag;
         }
-        return false;
+
+        if (base instanceof BaseMetaPipeEntity pipe) {
+            pipe.updateConnections();
+            pipe.syncConnectionToClient();
+        }
+    }
+
+    @Override
+    public void onAdjacentBlockChange(int x, int y, int z) {
+        setCheckConnections();
+    }
+
+    @Override
+    public void onEdgeChanged(AOFactoryElement adjacent) {
+        setCheckConnections();
     }
 
     @Override
@@ -247,19 +192,16 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
         }
     }
 
-    // Only detect connected neighbors instead of any
-    // Ruined pipes don't connect to anything and cannot be connected to
     @Override
     public void getNeighbours(Collection<AOFactoryElement> neighbours) {
         IGregTechTileEntity base = getBaseMetaTileEntity();
-        if (isRuined || base == null || base.isDead()) return;
+        if (base == null || base.isDead()) return;
+
         for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
-            if (base.getTileEntityAtSide(dir) instanceof IGregTechTileEntity igte) {
-                if (igte.getMetaTileEntity() instanceof AOFactoryElement element) {
-                    if (element instanceof MTEBioPipe pipe && pipe.isRuined) return;
-                    if (isConnectedAtSide(dir)) neighbours.add(element);
-                }
-            }
+            if (!(base.getTileEntityAtSide(dir) instanceof IGregTechTileEntity igte)) continue;
+            if (!(igte.getMetaTileEntity() instanceof AOFactoryElement element)) continue;
+            if (!canConnectOnSide(dir) || !element.canConnectOnSide(dir.getOpposite())) continue;
+            neighbours.add(element);
         }
     }
 
@@ -276,7 +218,6 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
     @Override
     public void setNetwork(AOFactoryNetwork network) {
         this.network = network;
-        mCheckConnections = true;
     }
 
     @Override
