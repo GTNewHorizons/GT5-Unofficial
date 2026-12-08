@@ -76,7 +76,7 @@ public class AirIntakeRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidOutputs(WerkstoffLoader.Krypton.getFluidOrGas(BASE_RECIPE_AMOUNT / 10))
+            .fluidOutputs(WerkstoffLoader.Neon.getFluidOrGas(BASE_RECIPE_AMOUNT / 10))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Noble)
             .duration(BASE_RECIPE_TIME * 10)
