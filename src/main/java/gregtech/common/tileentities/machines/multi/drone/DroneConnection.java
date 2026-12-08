@@ -1,6 +1,8 @@
 package gregtech.common.tileentities.machines.multi.drone;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.item.ItemStack;
@@ -35,6 +37,7 @@ public class DroneConnection {
 
     private final MTEMultiBlockBase cachedCenter;
     private final MTEMultiBlockBase cachedMachine;
+    private final List<DroneConnections> owners = new ArrayList<>();
 
     public DroneConnection(MTEMultiBlockBase machine, MTEDroneCenter center) {
         this.machineItem = machine.getStackForm(1);
@@ -120,10 +123,12 @@ public class DroneConnection {
     }
 
     public void setCustomName(String name) {
+        if (customName.equals(name)) return;
         customName = name;
         if (cachedCenter instanceof MTEDroneCenter dc) {
             dc.setConnectionName(uuid, name);
         }
+        notifyOwners();
     }
 
     public boolean isMachineShutdown() {
@@ -187,8 +192,14 @@ public class DroneConnection {
         return cachedCenter != null && cachedMachine != null && cachedCenter.isValid() && cachedMachine.isValid();
     }
 
+    /**
+     * {@link ShutDownReason} doesn't override {@code equals}, so shutdown reasons are compared by identity. An equal
+     * reason in a new object counts as a change.
+     */
     public void setShutdownReason(ShutDownReason reason) {
+        if (shutdownReason == reason) return;
         shutdownReason = reason;
+        notifyOwners();
     }
 
     public State getState() {
@@ -196,19 +207,8 @@ public class DroneConnection {
     }
 
     /**
-     * {@link ShutDownReason} doesn't override {@code equals}, so shutdown reasons are compared by identity. An equal
-     * reason in a new object counts as a change.
-     */
-    public boolean hasState(State state) {
-        return customName.equals(state.customName()) && machineStatus == state.active()
-            && shutdownReason == state.shutdownReason()
-            && isSelected == state.selected()
-            && groupMask == state.groupMask();
-    }
-
-    /**
-     * Sets the fields of {@link State} without the side effects of the setters. The drone center doesn't store the name
-     * or the group mask.
+     * Sets the fields of {@link State} without the side effects of the setters. {@link DroneConnections} listeners
+     * aren't notified, and the drone center doesn't store the name or the group mask.
      */
     public void setState(State state) {
         customName = state.customName();
@@ -223,11 +223,15 @@ public class DroneConnection {
     }
 
     public void setActive(boolean active) {
+        if (machineStatus == active) return;
         machineStatus = active;
+        notifyOwners();
     }
 
     public void setSelect(boolean bool) {
+        if (isSelected == bool) return;
         isSelected = bool;
+        notifyOwners();
     }
 
     public boolean isSelected() {
@@ -239,10 +243,24 @@ public class DroneConnection {
     }
 
     public void setGroupMask(long groupMask) {
+        if (this.groupMask == groupMask) return;
         this.groupMask = groupMask;
         if (cachedCenter instanceof MTEDroneCenter dc) {
             dc.setConnectionGroups(uuid, groupMask);
         }
+        notifyOwners();
+    }
+
+    void addOwner(DroneConnections connections) {
+        owners.add(connections);
+    }
+
+    void removeOwner(DroneConnections connections) {
+        owners.remove(connections);
+    }
+
+    private void notifyOwners() {
+        for (DroneConnections owner : owners) owner.onStateChanged(this);
     }
 
     public int getMachineWorld() {

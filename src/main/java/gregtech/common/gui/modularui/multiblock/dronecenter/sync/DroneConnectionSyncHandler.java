@@ -1,18 +1,14 @@
 package gregtech.common.gui.modularui.multiblock.dronecenter.sync;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.PacketBuffer;
@@ -27,85 +23,55 @@ import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.dronecenter.DroneCenterGuiUtil;
 import gregtech.common.tileentities.machines.multi.drone.DroneConnection;
+import gregtech.common.tileentities.machines.multi.drone.DroneConnections;
 import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
 
 /**
  * Syncs the connections of a drone center or a downlink to the client, and applies the row actions that the client
- * sends. The server sends each connection when the GUI opens. After that, the server scans for connections that were
- * added, removed or changed every {@link #SCAN_INTERVAL_TICKS} ticks, and sends them. A scan without a change doesn't
- * send a packet.
+ * sends. The server sends each connection when the GUI opens. After that, the server sends the connections that were
+ * added, removed or changed since the last packet. A tick without a change doesn't send a packet.
  */
 public class DroneConnectionSyncHandler extends SyncHandler<DroneConnectionSyncHandler> {
 
     private static final int CONNECTIONS_PACKET = 0;
     private static final int ACTION_PACKET = 1;
-    private static final int SCAN_INTERVAL_TICKS = 5;
 
-    private final Supplier<List<DroneConnection>> source;
-
-    private final Map<UUID, DroneConnection.State> sentStates = new HashMap<>();
-    private final Map<UUID, DroneConnection> serverConnections = new HashMap<>();
-    private final Set<UUID> scannedUuids = new HashSet<>();
-    private long ticksSinceScan;
-    private boolean isDirty;
+    private final DroneConnections source;
+    private final PendingChanges pending = new PendingChanges();
+    private boolean isListening;
 
     private final Map<UUID, DroneConnection> clientConnections = new LinkedHashMap<>();
     private Consumer<Change> changeListener = change -> {};
 
-    public DroneConnectionSyncHandler(Supplier<List<DroneConnection>> source) {
+    public DroneConnectionSyncHandler(DroneConnections source) {
         this.source = source;
         allowC2S();
     }
 
     @Override
     public void detectAndSendChanges(boolean init) {
-        if (!(init || isDirty || ++ticksSinceScan >= SCAN_INTERVAL_TICKS)) return;
-        ticksSinceScan = 0;
-        isDirty = false;
         if (init) {
-            sentStates.clear();
-            serverConnections.clear();
-        }
-
-        List<DroneConnection> added = new ArrayList<>();
-        List<DroneConnection> changed = new ArrayList<>();
-        scannedUuids.clear();
-        for (DroneConnection connection : source.get()) {
-            if (!scannedUuids.add(connection.uuid)) continue;
-            serverConnections.put(connection.uuid, connection);
-            DroneConnection.State sent = sentStates.get(connection.uuid);
-            if (sent == null) {
-                added.add(connection);
-            } else if (!connection.hasState(sent)) {
-                changed.add(connection);
-            } else {
-                continue;
+            if (!isListening) {
+                source.addListener(pending);
+                isListening = true;
             }
-            sentStates.put(connection.uuid, connection.getState());
+            pending.clear();
+            for (DroneConnection connection : source.values()) pending.onAdded(connection);
+        } else if (pending.isEmpty()) {
+            return;
         }
-
-        List<UUID> removed = new ArrayList<>();
-        for (UUID uuid : sentStates.keySet()) {
-            if (!scannedUuids.contains(uuid)) removed.add(uuid);
-        }
-        for (UUID uuid : removed) {
-            sentStates.remove(uuid);
-            serverConnections.remove(uuid);
-        }
-
-        if (!init && added.isEmpty() && changed.isEmpty() && removed.isEmpty()) return;
         syncToClient(CONNECTIONS_PACKET, buffer -> {
             buffer.writeBoolean(init);
-            buffer.writeVarIntToBuffer(removed.size());
-            for (UUID uuid : removed) DroneConnection.writeUuid(buffer, uuid);
-            buffer.writeVarIntToBuffer(added.size());
-            for (DroneConnection connection : added) connection.writeToBuffer(buffer);
-            buffer.writeVarIntToBuffer(changed.size());
-            for (DroneConnection connection : changed) {
-                DroneConnection.writeUuid(buffer, connection.uuid);
-                DroneConnection.writeState(buffer, sentStates.get(connection.uuid));
-            }
+            pending.write(buffer);
         });
+        pending.clear();
+    }
+
+    @Override
+    public void dispose() {
+        source.removeListener(pending);
+        isListening = false;
+        super.dispose();
     }
 
     @Override
@@ -135,7 +101,7 @@ public class DroneConnectionSyncHandler extends SyncHandler<DroneConnectionSyncH
     @Override
     public void readOnServer(int id, PacketBuffer buffer) throws IOException {
         if (id != ACTION_PACKET) return;
-        DroneConnection connection = serverConnections.get(DroneConnection.readUuid(buffer));
+        DroneConnection connection = source.get(DroneConnection.readUuid(buffer));
         Action action = Action.fromName(buffer.readStringFromBuffer(Short.MAX_VALUE));
         if (connection == null || action == null) return;
 
@@ -153,29 +119,20 @@ public class DroneConnectionSyncHandler extends SyncHandler<DroneConnectionSyncH
             case HIGHLIGHT -> player.closeScreen();
             case TELEPORT -> teleportPlayer(connection, player);
         }
-        isDirty = true;
     }
 
     public void setChangeListener(Consumer<Change> changeListener) {
         this.changeListener = changeListener;
     }
 
-    /**
-     * On the client, returns the connections that the server sent. On the server, returns the connections of the last
-     * scan.
-     */
+    /** On the client, returns the connections that the server sent. On the server, returns {@link #source}. */
     public Collection<DroneConnection> getConnections() {
-        return Collections.unmodifiableCollection(
-            getSyncManager().isClient() ? clientConnections.values() : serverConnections.values());
+        return getSyncManager().isClient() ? Collections.unmodifiableCollection(clientConnections.values())
+            : source.values();
     }
 
     public @Nullable DroneConnection findConnection(UUID uuid) {
         return clientConnections.get(uuid);
-    }
-
-    /** Scans for changes on the next server tick. */
-    public void markDirty() {
-        isDirty = true;
     }
 
     public void setPower(DroneConnection connection, boolean isOn) {
@@ -246,6 +203,57 @@ public class DroneConnectionSyncHandler extends SyncHandler<DroneConnectionSyncH
             DroneCenterGuiUtil.teleportPlayerToMachine(connection, player);
         }
         player.closeScreen();
+    }
+
+    /**
+     * Collects the changes since the last packet. A connection is in {@code removed}, {@code added} or {@code changed},
+     * or in none of them.
+     */
+    private static final class PendingChanges implements DroneConnections.Listener {
+
+        private final Set<UUID> removed = new LinkedHashSet<>();
+        private final Map<UUID, DroneConnection> added = new LinkedHashMap<>();
+        private final Set<DroneConnection> changed = new LinkedHashSet<>();
+
+        @Override
+        public void onAdded(DroneConnection connection) {
+            removed.remove(connection.uuid);
+            added.put(connection.uuid, connection);
+        }
+
+        @Override
+        public void onRemoved(DroneConnection connection) {
+            added.remove(connection.uuid);
+            changed.remove(connection);
+            removed.add(connection.uuid);
+        }
+
+        @Override
+        public void onChanged(DroneConnection connection) {
+            if (!added.containsKey(connection.uuid)) changed.add(connection);
+        }
+
+        private boolean isEmpty() {
+            return removed.isEmpty() && added.isEmpty() && changed.isEmpty();
+        }
+
+        private void clear() {
+            removed.clear();
+            added.clear();
+            changed.clear();
+        }
+
+        private void write(PacketBuffer buffer) throws IOException {
+            buffer.writeVarIntToBuffer(removed.size());
+            for (UUID uuid : removed) DroneConnection.writeUuid(buffer, uuid);
+            buffer.writeVarIntToBuffer(added.size());
+            for (DroneConnection connection : added.values()) connection.writeToBuffer(buffer);
+            buffer.writeVarIntToBuffer(changed.size());
+            for (DroneConnection connection : changed) {
+                DroneConnection.writeUuid(buffer, connection.uuid);
+                DroneConnection.writeState(buffer, connection.getState());
+            }
+        }
     }
 
     /** Whether a packet from the server added or removed connections, or only changed the state of connections. */

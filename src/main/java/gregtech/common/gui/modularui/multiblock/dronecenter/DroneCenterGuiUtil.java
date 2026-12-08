@@ -1,5 +1,6 @@
 package gregtech.common.gui.modularui.multiblock.dronecenter;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -218,7 +219,7 @@ public class DroneCenterGuiUtil {
             }
         }));
 
-        DroneConnectionSyncHandler connectionSync = new DroneConnectionSyncHandler(multiblock::getConnectionList);
+        DroneConnectionSyncHandler connectionSync = new DroneConnectionSyncHandler(multiblock.getConnections());
         EnumSyncValue<SortMode, ?> sortModeSyncHandler = new EnumSyncValue<>(
             DroneCenterGuiUtil.SortMode.class,
             multiblock::getSortMode,
@@ -275,15 +276,15 @@ public class DroneCenterGuiUtil {
                     .notifyUpdate();
                 syncManager.findSyncHandler("groupNameList", GenericListSyncHandler.class)
                     .notifyUpdate();
-                connectionSync.markDirty();
             }
         }));
         syncManager.syncValue("toggleSelectAll", new InteractionSyncHandler().setOnMousePressed(var -> {
             if (!NetworkUtils.isClient()) {
                 int activeGroup = multiblock.getActiveGroup();
                 if (activeGroup == 0) return;
-                List<DroneConnection> allConnections = multiblock.getConnectionList();
-                if (allConnections == null || allConnections.isEmpty()) return;
+                Collection<DroneConnection> allConnections = multiblock.getConnections()
+                    .values();
+                if (allConnections.isEmpty()) return;
                 List<DroneConnection> filtered = allConnections.stream()
                     .filter(conn -> matchesSearchFilter(conn, multiblock))
                     .toList();
@@ -299,7 +300,6 @@ public class DroneCenterGuiUtil {
                         conn.setGroupMask(mask | groupBit);
                     }
                 }
-                connectionSync.markDirty();
             }
         }));
 

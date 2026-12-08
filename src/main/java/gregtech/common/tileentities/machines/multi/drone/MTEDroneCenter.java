@@ -125,7 +125,7 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
     private final HashMap<UUID, Long> connectionGroups = new HashMap<>();
     private boolean renamingActiveGroup = false;
     public ProductionRecord productionDataRecorder = new ProductionRecord();
-    public List<DroneConnection> connectionList = new ArrayList<>();
+    private final DroneConnections connections = new DroneConnections();
     private final Set<MTEHatchDroneDownLink> downlinks = new HashSet<>();
 
     // Save center by dimID
@@ -331,9 +331,9 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
                 productionDataRecorder.update();
                 for (MTEHatchDroneDownLink downlink : downlinks) downlink.validateConnections();
                 // In rare cases, invalid connection may stay on the list, so we need to a check here too.
-                connectionList.removeIf(connection -> !connection.isValid());
+                connections.removeIf(connection -> !connection.isValid());
                 // In rare cases, this status may not refresh to the connection. Manually refresh it.
-                for (DroneConnection connection : connectionList) {
+                for (DroneConnection connection : connections.values()) {
                     connection.setActive(
                         connection.getLinkedMachine()
                             .isAllowedToWork());
@@ -425,7 +425,7 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setInteger("connectionCount", connectionList.size());
+        tag.setInteger("connectionCount", connections.size());
         if (droneLevel != 0) {
             tag.setInteger("droneLevel", droneLevel);
         }
@@ -472,7 +472,7 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
 
     @Override
     public void onBlockDestroyed() {
-        connectionList.clear();
+        connections.clear();
         if (droneLevel != 0) spawnDroneItem();
         super.onBlockDestroyed();
     }
@@ -579,7 +579,7 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
     }
 
     public void turnOnAll() {
-        for (DroneConnection droneConnection : connectionList) {
+        for (DroneConnection droneConnection : connections.values()) {
             if (droneConnection.isValid()
                 && (activeGroup == 0 || (droneConnection.getGroupMask() & (1L << activeGroup)) != 0)) {
                 MTEMultiBlockBase linkedMachine = droneConnection.getLinkedMachine();
@@ -595,7 +595,7 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
     }
 
     public void turnOffAll(boolean force) {
-        for (DroneConnection droneConnection : connectionList) {
+        for (DroneConnection droneConnection : connections.values()) {
             if (droneConnection.isValid()
                 && (activeGroup == 0 || (droneConnection.getGroupMask() & (1L << activeGroup)) != 0)) {
                 MTEMultiBlockBase linkedMachine = droneConnection.getLinkedMachine();
@@ -661,18 +661,12 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
         return false;
     }
 
-    public List<DroneConnection> getConnectionList() {
-        return connectionList;
-    }
-
-    public void setConnectionList(List<DroneConnection> connectionList) {
-        this.connectionList = connectionList;
+    public DroneConnections getConnections() {
+        return connections;
     }
 
     public Optional<MTEMultiBlockBase> findConnection(UUID uuid) {
-        return connectionList.stream()
-            .filter(connection -> connection.uuid.equals(uuid))
-            .findFirst()
+        return Optional.ofNullable(connections.get(uuid))
             .map(DroneConnection::getLinkedMachine);
     }
 
@@ -733,7 +727,7 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
     public void deleteGroup(int index) {
         if (index > 0 && index < group.size()) {
             group.remove(index);
-            for (DroneConnection conn : connectionList) {
+            for (DroneConnection conn : connections.values()) {
                 long mask = conn.getGroupMask();
                 long lowerBits = mask & ((1L << index) - 1);
                 long upperBits = (mask >> 1) & -(1L << index);

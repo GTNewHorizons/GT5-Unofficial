@@ -135,7 +135,7 @@ public class MTEHatchDroneDownLinkGui extends MTEHatchBaseGui<MTEHatchDroneDownL
 
     @Override
     public void registerSyncValues(PanelSyncManager syncManager) {
-        connectionSync = new DroneConnectionSyncHandler(machine::getConnections);
+        connectionSync = new DroneConnectionSyncHandler(machine.getConnections());
         syncManager.syncValue("droneConnections", connectionSync);
         syncManager.syncValue("setkey", new StringSyncValue(machine::getKey, machine::setKey).allowC2S());
     }

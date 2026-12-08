@@ -58,7 +58,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     private Vec3Impl downlinkCoord;
     private MTEDroneCenter center;
     private String key = "";
-    private final List<DroneConnection> connections = new ArrayList<>();
+    private final DroneConnections connections = new DroneConnections();
     private final List<MTEMultiBlockBase> unlinkedMachines = new ArrayList<>();
 
     public static final String COPIED_DATA_IDENTIFIER = "droneDownLink";
@@ -142,7 +142,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
             boolean result = entry.isValid();
             if (!result) {
                 unlinkedMachines.add(entry.getLinkedMachine());
-                center.getConnectionList()
+                center.getConnections()
                     .remove(entry);
             }
             return !result;
@@ -246,8 +246,10 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     private void leaveNetwork() {
         unlinkedDownlinks.remove(this);
         if (center == null) return;
-        center.getConnectionList()
-            .removeAll(connections);
+        for (DroneConnection connection : connections.values()) {
+            center.getConnections()
+                .remove(connection);
+        }
         center.removeDownlink(this);
     }
 
@@ -324,7 +326,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         }
         DroneConnection connection = new DroneConnection(machine, center);
         connections.add(connection);
-        center.getConnectionList()
+        center.getConnections()
             .add(connection);
         return true;
     }
@@ -332,19 +334,14 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     private void clearConnections() {
         connections.removeIf(conn -> {
             unlinkedMachines.add(conn.getLinkedMachine());
-            center.getConnectionList()
+            center.getConnections()
                 .remove(conn);
             return true;
         });
     }
 
-    public List<DroneConnection> getConnections() {
+    public DroneConnections getConnections() {
         return connections;
-    }
-
-    public void setConnections(List<DroneConnection> connections) {
-        this.connections.clear();
-        this.connections.addAll(connections);
     }
 
     public String getKey() {
@@ -363,7 +360,8 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     }
 
     public Optional<DroneConnection> findConnection(MTEMultiBlockBase machine) {
-        return connections.stream()
+        return connections.values()
+            .stream()
             .filter(
                 connection -> connection.getLinkedMachine()
                     .equals(machine))
@@ -371,9 +369,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     }
 
     public Optional<DroneConnection> findConnection(UUID uuid1) {
-        return connections.stream()
-            .filter(connection -> connection.uuid.equals(uuid1))
-            .findFirst();
+        return Optional.ofNullable(connections.get(uuid1));
     }
 
     public MTEDroneCenter getCenter() {
@@ -424,7 +420,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
             }
 
             int i = 0;
-            for (DroneConnection connection : connections) {
+            for (DroneConnection connection : connections.values()) {
                 // Send the lang key for unnamed machines so the client localizes it
                 if (connection.hasCustomName()) {
                     tag.setString("name" + i, connection.getCustomName());
