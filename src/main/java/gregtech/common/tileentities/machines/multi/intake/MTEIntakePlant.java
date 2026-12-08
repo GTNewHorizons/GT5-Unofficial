@@ -299,8 +299,8 @@ new String[][]{
                 // otherwise, good to go.
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-        }.setSpeedBonusSupplier(() -> 1 / this.speed)
-            .setEuModifierSupplier(() -> this.euEfficiency)
+        }.setSpeedBonus(1 / this.speed)
+            .setEuModifier(this.euEfficiency)
             .setMaxParallelSupplier(this::getTrueParallel);
     }
 
