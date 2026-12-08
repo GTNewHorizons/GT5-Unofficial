@@ -222,6 +222,7 @@ new String[][]{
 
     int dimIndex = 0;
     boolean cryoFilter = false;
+    boolean nobleFilter = false;
     boolean multiAmpFilter = false;
     boolean hasCausal = false;
     private static final int BASE_PARALLELS = 4;
@@ -290,17 +291,21 @@ new String[][]{
                 if (recipeFilterReq == IntakeFilterType.None) {
                     // if we have any special filter, then we need to get a different recipe instead
                     // this will prevent needing to specify circuit numbers for recipes with 'conflicting' dimensions
-                    if (cryoFilter) return CheckRecipeResultRegistry.NO_RECIPE;
+                    if (cryoFilter || nobleFilter) return CheckRecipeResultRegistry.NO_RECIPE;
                 }
 
+                // todo: refactor for extensibility
                 if (recipeFilterReq == IntakeFilterType.Freezing && !cryoFilter)
+                    return CheckRecipeResultRegistry.NO_RECIPE;
+
+                if (recipeFilterReq == IntakeFilterType.Noble && !nobleFilter)
                     return CheckRecipeResultRegistry.NO_RECIPE;
 
                 // otherwise, good to go.
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-        }.setSpeedBonus(1 / this.speed)
-            .setEuModifier(this.euEfficiency)
+        }.setSpeedBonusSupplier(() -> 1 / this.speed)
+            .setEuModifierSupplier(() -> this.euEfficiency)
             .setMaxParallelSupplier(this::getTrueParallel);
     }
 
@@ -350,6 +355,7 @@ new String[][]{
 
     private void updateFilters() {
         this.cryoFilter = false;
+        this.nobleFilter = false;
         this.multiAmpFilter = false;
         this.hasCausal = false;
         this.parallels = BASE_PARALLELS;
@@ -358,20 +364,24 @@ new String[][]{
         for (int i = 0; i < FILTER_MAX; i++) { // 2 slots per tier
             ItemStack stack = filterHolder.getStackInSlot(i);
             if (stack == null) continue;
-            int meta = stack.getItemDamage() - 32000;
-            IntakeFilterType type = switch (meta) {
-                case 337 -> IntakeFilterType.Freezing;
-                case 338 -> IntakeFilterType.Clean;
-                case 339 -> IntakeFilterType.Scope;
-                case 340 -> IntakeFilterType.Breadth;
-                case 341 -> IntakeFilterType.Causal;
-                case 342 -> IntakeFilterType.Voltage;
-                default -> IntakeFilterType.None;
-            };
-
+            IntakeFilterType type = getFilterType(stack);
             type.modifier.accept(this);
         }
 
+    }
+
+    private static @NotNull IntakeFilterType getFilterType(ItemStack stack) {
+        int meta = stack.getItemDamage() - 32000;
+        return switch (meta) {
+            case 337 -> IntakeFilterType.Freezing;
+            case 338 -> IntakeFilterType.Clean;
+            case 339 -> IntakeFilterType.Scope;
+            case 340 -> IntakeFilterType.Breadth;
+            case 341 -> IntakeFilterType.Causal;
+            case 342 -> IntakeFilterType.Voltage;
+            case 343 -> IntakeFilterType.Noble;
+            default -> IntakeFilterType.None;
+        };
     }
 
     @Override

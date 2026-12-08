@@ -12,6 +12,8 @@ public enum IntakeFilterType {
     // Behavior
     Freezing("gt.item.filter.freezing", "gt.item.intake_plant_filter.freezing.sh.name",
         plant -> { plant.cryoFilter = true; }, false),
+    Noble("gt.item.filter.noble", "gt.item.intake_plant_filter.noble.sh.name", plant -> { plant.nobleFilter = true; },
+        false),
     // Processing Upgrades
     Clean("gt.item.filter.clean", "gt.item.intake_plant_filter.clean.sh.name", plant -> { plant.euEfficiency *= 0.5; },
         true), // EU Eff

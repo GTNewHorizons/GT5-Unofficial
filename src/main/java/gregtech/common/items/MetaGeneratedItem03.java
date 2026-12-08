@@ -230,6 +230,7 @@ import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Breadth;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Causal;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Clean;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Freezing;
+import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Noble;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Scope;
 import static gregtech.common.items.IDMetaItem03.IntakePlant_Filter_Voltage;
 import static gregtech.common.items.IDMetaItem03.Intensely_Bonded_Netherite_Nanoparticles;
@@ -2045,6 +2046,12 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 implements IItemFi
                 IntakePlant_Filter_Freezing.ID,
                 _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.freezing.name"),
                 _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Freezing)));
+
+        ItemList.IntakePlant_Filter_Noble.set(
+            addItem(
+                IntakePlant_Filter_Noble.ID,
+                _ -> StatCollector.translateToLocal("gt.item.intake_plant_filter.noble.name"),
+                _ -> IntakeFilterType.buildTooltip(IntakeFilterType.Noble)));
 
         ItemList.IntakePlant_Filter_Clean.set(
             addItem(

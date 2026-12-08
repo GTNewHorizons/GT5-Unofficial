@@ -287,6 +287,7 @@ public enum IDMetaItem03 {
     IntakePlant_Filter_Breadth(340),
     IntakePlant_Filter_Causal(341),
     IntakePlant_Filter_Voltage(342),
+    IntakePlant_Filter_Noble(343),
 
     Circuit_Silicon_Ingot6(721),
     Circuit_Silicon_Wafer6(722),

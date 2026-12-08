@@ -3346,6 +3346,7 @@ public enum ItemList implements IItemContainer {
     IntakePlant,
     IntakePlant_Filter_Base,
     IntakePlant_Filter_Freezing,
+    IntakePlant_Filter_Noble,
     IntakePlant_Filter_Clean,
     IntakePlant_Filter_Scope,
     IntakePlant_Filter_Breadth,
