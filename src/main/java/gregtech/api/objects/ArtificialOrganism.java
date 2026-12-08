@@ -467,7 +467,7 @@ public class ArtificialOrganism {
             1.0, 1.0, 1.0, getDefaultNutritionFluid()),
         Immortal(ItemList.Infinite_Evolution_Matrix.get(1), 10, 10, 10, 10,
             "GT5U.artificialorganisms.traitname.immortal", "GT5U.artificialorganisms.traitdesc.immortal", 0.0, 0.0, 1.0,
-            1.0, getDefaultNutritionFluid());
+            8.0, getDefaultNutritionFluid());
 
         public final ItemStack cultureItem;
         public final int baseInt, baseStr, baseRep;

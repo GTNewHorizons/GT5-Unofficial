@@ -156,7 +156,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemOutputs(ItemList.Circuit_Chip_NeuroCPU.get(4))
             .eut(RECIPE_UV)
             .duration(5 * SECONDS)
-            .metadata(AO_DATA, new AORecipeData(8, 5))
+            .metadata(AO_DATA, new AORecipeData(8, 100))
             .addTo(bioProgrammerRecipes);
 
         // Bio-Computing core
@@ -172,7 +172,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemOutputs(ItemList.Bio_Computing_Core.get(1))
             .duration(10 * SECONDS)
             .eut(RECIPE_UHV)
-            .metadata(AO_DATA, new AORecipeData(15, 200))
+            .metadata(AO_DATA, new AORecipeData(15, 800))
             .addTo(bioProgrammerRecipes);
 
         // Artificial Heart - Dragon Heart
@@ -187,7 +187,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemOutputs(ItemList.Artificial_Heart.get(6))
             .duration(40 * SECONDS)
             .eut(RECIPE_UHV)
-            .metadata(AO_DATA, new AORecipeData(9, 1600))
+            .metadata(AO_DATA, new AORecipeData(9, 6400))
             .addTo(bioProgrammerRecipes);
 
         // Artificial Heart - Demon Heart
@@ -202,7 +202,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemOutputs(ItemList.Artificial_Heart.get(8))
             .duration(40 * SECONDS)
             .eut(RECIPE_UHV)
-            .metadata(AO_DATA, new AORecipeData(9, 1600))
+            .metadata(AO_DATA, new AORecipeData(9, 6400))
             .addTo(bioProgrammerRecipes);
 
         // Axon Bus
@@ -216,7 +216,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemOutputs(ItemList.Axon_Bus.get(1))
             .duration(5 * SECONDS)
             .eut(RECIPE_UHV)
-            .metadata(AO_DATA, new AORecipeData(9, 200))
+            .metadata(AO_DATA, new AORecipeData(9, 800))
             .addTo(bioProgrammerRecipes);
 
         // Immortal Cell
@@ -231,7 +231,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemOutputs(ItemList.Immortal_Cell.get(1))
             .duration(10 * SECONDS)
             .eut(RECIPE_UEV)
-            .metadata(AO_DATA, new AORecipeData(20, 10000))
+            .metadata(AO_DATA, new AORecipeData(20, 1000000))
             .addTo(bioProgrammerRecipes);
 
         // Asssembler Recipes
