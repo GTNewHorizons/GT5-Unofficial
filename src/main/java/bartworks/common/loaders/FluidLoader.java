@@ -56,9 +56,8 @@ public class FluidLoader {
     public static Fluid fulvicAcid, heatedfulvicAcid, Kerogen;
 
     // BioLab module reagents
-    public static Fluid DMTMononucleotides, Mononucleotides, DNALigase, RestrictionEndonuclease, DNAExonuclease,
-        BenzenesulfonicAcid, PenicilliumLysate, EscherichiaCadaverLysate, EcoliLysate, FibroblastLysate,
-        BarnadafisLysate, TcetieLysate;
+    public static Fluid ProtectedMononucleotides, Mononucleotides, DNALigase, RestrictionEndonuclease, DNAExonuclease,
+        BenzenesulfonicAcid, Hexachloroacetone;
 
     public static void run(FMLInitializationEvent event) {
         ff = new Fluid("BWfakeFluid");
@@ -71,18 +70,13 @@ public class FluidLoader {
         BioLabFluidMaterials = new Fluid[] { createAndRegisterFluid("Penicillin", new Color(255, 255, 255)),
             createAndRegisterFluid("Polymerase", new Color(110, 180, 110)) };
 
-        DMTMononucleotides = createAndRegisterFluid("DMTMononucleotides", new Color(210, 180, 90));
+        ProtectedMononucleotides = createAndRegisterFluid("ProtectedMononucleotides", new Color(210, 180, 90));
         Mononucleotides = createAndRegisterFluid("Mononucleotides", new Color(120, 200, 220));
         DNALigase = createAndRegisterFluid("DNALigase", new Color(120, 220, 150));
         RestrictionEndonuclease = createAndRegisterFluid("RestrictionEndonuclease", new Color(220, 120, 160));
         DNAExonuclease = createAndRegisterFluid("DNAExonuclease", new Color(180, 140, 220));
         BenzenesulfonicAcid = createAndRegisterFluid("BenzenesulfonicAcid", new Color(230, 230, 240));
-        PenicilliumLysate = createAndRegisterFluid("PenicilliumLysate", new Color(160, 208, 128));
-        EscherichiaCadaverLysate = createAndRegisterFluid("EscherichiaCadaverLysate", new Color(165, 80, 60));
-        EcoliLysate = createAndRegisterFluid("EcoliLysate", new Color(185, 168, 110));
-        FibroblastLysate = createAndRegisterFluid("FibroblastLysate", new Color(232, 205, 195));
-        BarnadafisLysate = createAndRegisterFluid("BarnadafisLysate", new Color(133, 0, 128));
-        TcetieLysate = createAndRegisterFluid("TcetieLysate", new Color(27, 153, 94));
+        Hexachloroacetone = createAndRegisterFluid("Hexachloroacetone", new Color(200, 205, 210));
 
         BioLabFluidCells = new ItemStack[BioLabFluidMaterials.length];
 

@@ -7393,7 +7393,7 @@ GT5U.artificialorganisms.traitname.genius=Genius
 GT5U.artificialorganisms.traitname.cancerous=Cancerous
 GT5U.artificialorganisms.traitname.crystalline=Crystalline
 GT5U.artificialorganisms.traitname.immortal=Immortal
-GT5U.artificialorganisms.traitdesc.photosynthetic=Photosynthetic AOs use a quarter of the power and nutrients, but reproduce slowly.
+GT5U.artificialorganisms.traitdesc.photosynthetic=Photosynthetic AOs use a quarter of the power and no nutrients, but reproduce slowly.
 GT5U.artificialorganisms.traitdesc.hivemind=AOs in a Hive Mind require Psycoflux Regenerative Substrate instead of Nutritious Medium.
 GT5U.artificialorganisms.traitdesc.laborer=Laborer AOs can sustain a population eight times larger than normal.
 GT5U.artificialorganisms.traitdesc.cooperative=Cooperative AOs loss fewer in recipes
@@ -8307,8 +8307,6 @@ fluid.dye.watermixed.dyeyellow=Water Mixed Yellow Dye
 
 fluid.escherichiakolifluid=eColi Bacteria Fluid
 fluid.escherichiacadaverfluid=Rotten Flesh Bacteria Fluid
-fluid.escherichiacadaverlysate=Rotten Flesh Bacteria Lysate
-fluid.ecolilysate=E. coli Lysate
 fluid.fermentation.base=Fermentation Base
 fluid.fieryblood=Fiery Blood
 fluid.fluid.2ethylanthrahydroquinone=2-Ethylanthrahydroquinone
@@ -8372,14 +8370,13 @@ fluid.penicillin=Penicillin
 fluid.pineoil=Pine Oil
 fluid.polymerase=Polymerase
 fluid.polyurethane=Polyurethane
-fluid.dmtmononucleotides=DMT Mononucleotides
+fluid.protectedmononucleotides=Protected Mononucleotides
+fluid.hexachloroacetone=Hexachloroacetone
 fluid.mononucleotides=Mononucleotides
 fluid.dnaligase=DNA Ligase
 fluid.restrictionendonuclease=Restriction Endonuclease
 fluid.dnaexonuclease=DNA Exonuclease
 fluid.benzenesulfonicacid=Benzenesulfonic Acid
-fluid.penicilliumlysate=Penicillium Lysate
-fluid.fibroblastlysate=Fibroblast Lysate
 
 # Potions
 fluid.potion.alcopops=Alcopops

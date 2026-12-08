@@ -32,6 +32,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
@@ -183,6 +184,12 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.bioProgrammerRecipes;
+    }
+
+    @Override
+    protected int getAORecipeParallelLevel() {
+        ArtificialOrganism organism = getAO();
+        return organism == null ? 1 : 1 + (int) Math.ceil(organism.getIntelligence() / 10d);
     }
 
     @Override

@@ -15,7 +15,6 @@ import static gregtech.api.util.GTRecipeConstants.UniversalChemical;
 import static gtPlusPlus.core.fluids.GTPPFluids.Formaldehyde;
 import static gtPlusPlus.core.material.MaterialMisc.SODIUM_NITRATE;
 import static gtPlusPlus.core.util.minecraft.FluidUtils.getFilledCellFromFluidName;
-import static net.minecraftforge.fluids.FluidRegistry.getFluidStack;
 
 import java.util.Locale;
 
@@ -4613,17 +4612,6 @@ public class ChemicalRecipes implements Runnable {
             .eut(TierEU.RECIPE_HV)
             .addTo(chemicalReactorRecipes);
 
-        // Fibroblast Cell Cluster
-        FluidStack activatedProtease = getFluidStack("activatedprotease", 50);
-        if (activatedProtease != null) {
-            GTValues.RA.stdBuilder()
-                .itemInputs(new ItemStack(Items.leather, 1))
-                .fluidInputs(activatedProtease)
-                .itemOutputs(ItemList.Fibroblast_Cell_Cluster.get(1))
-                .duration(10 * SECONDS)
-                .eut(TierEU.RECIPE_LuV)
-                .addTo(multiblockChemicalReactorRecipes);
-        }
     }
 
     public void multiblockOnly() {

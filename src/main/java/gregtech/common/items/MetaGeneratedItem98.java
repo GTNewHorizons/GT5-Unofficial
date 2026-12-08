@@ -111,13 +111,13 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         ENDER_GOO(4, "endergoo", CellType.REGULAR),
 
         // BioLab module reagents
-        DMT_MONONUCLEOTIDES(40, "dmtmononucleotides", CellType.REGULAR),
+        PROTECTED_MONONUCLEOTIDES(40, "protectedmononucleotides", CellType.REGULAR),
         MONONUCLEOTIDES(41, "mononucleotides", CellType.REGULAR),
         DNA_LIGASE(42, "dnaligase", CellType.REGULAR),
         RESTRICTION_ENDONUCLEASE(43, "restrictionendonuclease", CellType.REGULAR),
         BENZENESULFONIC_ACID(44, "benzenesulfonicacid", CellType.REGULAR),
         DNA_EXONUCLEASE(45, "dnaexonuclease", CellType.REGULAR),
-        PENICILLIUM_LYSATE(46, "penicilliumlysate", CellType.REGULAR);
+        HEXACHLOROACETONE(46, "hexachloroacetone", CellType.REGULAR);
 
         private final int mId;
         /** This is the Forge internal fluid name. */

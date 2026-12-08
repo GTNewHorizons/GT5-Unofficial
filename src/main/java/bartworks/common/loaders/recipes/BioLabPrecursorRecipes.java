@@ -2,10 +2,10 @@ package bartworks.common.loaders.recipes;
 
 import static gregtech.api.recipe.RecipeMaps.autoclaveRecipes;
 import static gregtech.api.recipe.RecipeMaps.centrifugeNonCellRecipes;
-import static gregtech.api.recipe.RecipeMaps.distilleryRecipes;
 import static gregtech.api.recipe.RecipeMaps.multiblockChemicalReactorRecipes;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
@@ -20,61 +20,32 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
-import gregtech.api.util.GTRecipeBuilder;
-import gtPlusPlus.core.material.MaterialMisc;
+import gtPlusPlus.core.fluids.GTPPFluids;
 
 public class BioLabPrecursorRecipes implements Runnable {
 
-    private record DNAPurification(Object source, Fluid lysate, ItemStack dnaFlask) {}
+    private record DNAPurification(Object source, ItemStack dnaFlask) {}
 
     @Override
     public void run() {
         GTValues.RA.stdBuilder()
-            .itemInputs(Materials.Chrome.getDust(1))
-            .fluidInputs(Materials.SeedOil.getFluid(1_000), Materials.Hydrogen.getGas(6_000))
-            .fluidOutputs(Materials.Glycerol.getFluid(1_000), Materials.FattyAlcoholMixture.getFluid(2_000))
-            .duration(20 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .addTo(multiblockChemicalReactorRecipes);
-
-        GTValues.RA.stdBuilder()
-            .fluidInputs(Materials.FattyAlcoholMixture.getFluid(1_000))
-            .fluidOutputs(Materials.LaurylAlcohol.getFluid(500))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .addTo(distilleryRecipes);
-
-        GTValues.RA.stdBuilder()
-            .fluidInputs(Materials.LaurylAlcohol.getFluid(1_000), Materials.SulfurTrioxide.getGas(1_000))
-            .itemOutputs(Materials.SDS.getDust(1))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .addTo(multiblockChemicalReactorRecipes);
-
-        GTValues.RA.stdBuilder()
-            .fluidInputs(Materials.EthyleneOxide.getGas(1_000), MaterialMisc.HYDROGEN_CYANIDE.getFluidStack(1_000))
-            .fluidOutputs(Materials.Hydroxypropionitrile.getFluid(1_000))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .addTo(multiblockChemicalReactorRecipes);
-
-        GTValues.RA.stdBuilder()
-            .fluidInputs(
-                Materials.Acetone.getFluid(2_000),
-                Materials.Ammonia.getGas(1_000),
-                Materials.Hydrogen.getGas(1_000))
-            .fluidOutputs(Materials.Diisopropylamine.getFluid(1_000), Materials.Water.getFluid(2_000))
+            .fluidInputs(Materials.Acetone.getFluid(1_000), Materials.Chlorine.getGas(6_000))
+            .fluidOutputs(
+                new FluidStack(FluidLoader.Hexachloroacetone, 1_000),
+                Materials.HydrochloricAcid.getFluid(6_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
+                new FluidStack(FluidLoader.Hexachloroacetone, 1_000),
                 Materials.PhosphorusTrichloride.getFluid(1_000),
-                Materials.Diisopropylamine.getFluid(2_000),
-                Materials.Hydroxypropionitrile.getFluid(1_000),
+                Materials.HydrofluoricAcid.getFluid(6_000),
                 new FluidStack(FluidLoader.Mononucleotides, 1_000))
-            .fluidOutputs(new FluidStack(FluidLoader.DMTMononucleotides, 1_000))
+            .fluidOutputs(
+                new FluidStack(FluidLoader.ProtectedMononucleotides, 1_000),
+                Materials.HydrochloricAcid.getFluid(9_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -89,56 +60,46 @@ public class BioLabPrecursorRecipes implements Runnable {
         List<DNAPurification> purifications = List.of(
             new DNAPurification(
                 BioCultureLoader.Penicillium.getFluid(),
-                FluidLoader.PenicilliumLysate,
                 BioDataEnum.PenicilliumChrysogenum.DNASampleFlask.get(1)),
             new DNAPurification(
                 BioCultureLoader.rottenFleshBacteria.getFluid(),
-                FluidLoader.EscherichiaCadaverLysate,
                 BioDataEnum.EscherichiaCadaver.DNASampleFlask.get(1)),
-            new DNAPurification(
-                BioCultureLoader.eColi.getFluid(),
-                FluidLoader.EcoliLysate,
-                BioDataEnum.EscherichiaKoli.DNASampleFlask.get(1)),
+            new DNAPurification(BioCultureLoader.eColi.getFluid(), BioDataEnum.EscherichiaKoli.DNASampleFlask.get(1)),
             new DNAPurification(
                 ItemList.Fibroblast_Cell_Cluster.get(1),
-                FluidLoader.FibroblastLysate,
                 BioDataEnum.MammalianGenome.DNASampleFlask.get(1)),
             new DNAPurification(
                 BioCultureEnum.BarnadafisArboriatoris.bioCulture.getFluid(),
-                FluidLoader.BarnadafisLysate,
                 BioDataEnum.BarnadafisArboriatoris.DNASampleFlask.get(1)),
             new DNAPurification(
                 BioCultureEnum.TcetieisFucusSerratus.bioCulture.getFluid(),
-                FluidLoader.TcetieLysate,
                 BioDataEnum.TcetieisFucusSerratus.DNASampleFlask.get(1)));
         for (DNAPurification purification : purifications) {
-            GTRecipeBuilder lysis = GTValues.RA.stdBuilder()
-                .itemInputs(
-                    purification.source instanceof ItemStack sourceItem
-                        ? new ItemStack[] { sourceItem, Materials.SDS.getDust(1), Materials.SodiumHydroxide.getDust(1) }
-                        : new ItemStack[] { Materials.SDS.getDust(1), Materials.SodiumHydroxide.getDust(1) })
-                .fluidOutputs(new FluidStack(purification.lysate, 1_000))
-                .duration(10 * SECONDS)
-                .eut(TierEU.RECIPE_EV);
-            if (purification.source instanceof Fluid sourceFluid) {
-                lysis.fluidInputs(new FluidStack(sourceFluid, 1_000));
+            List<ItemStack> itemInputs = new ArrayList<>();
+            itemInputs.add(ItemList.EmptyDNAFlask.get(1));
+            List<FluidStack> fluidInputs = new ArrayList<>();
+            if (purification.source instanceof ItemStack sourceItem) {
+                itemInputs.add(sourceItem);
+            } else if (purification.source instanceof Fluid sourceFluid) {
+                fluidInputs.add(new FluidStack(sourceFluid, 1_000));
             }
-            lysis.addTo(multiblockChemicalReactorRecipes);
+            fluidInputs.add(Materials.Phenol.getFluid(1_000));
+            fluidInputs.add(Materials.Chloroform.getFluid(1_000));
+            fluidInputs.add(Materials.Ethanol.getFluid(1_000));
+            fluidInputs.add(new FluidStack(GTPPFluids.Urea, 1_000));
 
             GTValues.RA.stdBuilder()
-                .itemInputs(Materials.RockSalt.getDust(1), ItemList.EmptyDNAFlask.get(1))
-                .fluidInputs(
-                    new FluidStack(purification.lysate, 1_000),
-                    Materials.AceticAcid.getFluid(1_000),
-                    Materials.Ethanol.getFluid(1_000))
+                .itemInputs(itemInputs.toArray(new ItemStack[0]))
+                .fluidInputs(fluidInputs.toArray(new FluidStack[0]))
                 .itemOutputs(purification.dnaFlask)
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_EV)
-                .addTo(centrifugeNonCellRecipes);
+                .addTo(multiblockChemicalReactorRecipes);
 
             GTValues.RA.stdBuilder()
                 .itemInputs(purification.dnaFlask.copy())
                 .fluidInputs(new FluidStack(FluidLoader.DNAExonuclease, 1_000))
+                .itemOutputs(ItemList.EmptyDNAFlask.get(1))
                 .fluidOutputs(new FluidStack(FluidLoader.Mononucleotides, 1_000))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_EV)

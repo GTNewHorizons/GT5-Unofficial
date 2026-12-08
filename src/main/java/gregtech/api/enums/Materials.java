@@ -950,11 +950,6 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     // endregion
 
     // region BioLab Precursor Line
-    public static Materials FattyAlcoholMixture;
-    public static Materials LaurylAlcohol;
-    public static Materials SDS;
-    public static Materials Hydroxypropionitrile;
-    public static Materials Diisopropylamine;
     public static Materials Dextran;
     public static Materials Sephadex;
     // endregion

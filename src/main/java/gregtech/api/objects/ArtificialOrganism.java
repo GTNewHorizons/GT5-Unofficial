@@ -192,10 +192,7 @@ public class ArtificialOrganism {
      * Calculates the default speed bonus given to AO Units based on strength and traits.
      */
     public float calculateSpeedBonus() {
-        float durationModifier = 1f / (1f + STRENGTH_SPEED_PER_LEVEL * strength);
-        durationModifier *= 2;
-
-        return durationModifier;
+        return 1f / (1f + STRENGTH_SPEED_PER_LEVEL * strength);
     }
 
     public void increaseSentience(int amount) {
@@ -437,9 +434,9 @@ public class ArtificialOrganism {
         return null;
     }
 
-    private static ItemStack tauCetiESeaweedExtract() {
-        ItemStack extract = GTModHandler.getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 1, 0);
-        return extract != null ? extract : ItemList.IC2_Plantball.get(1);
+    private static ItemStack enrichedNaquadriaSunnariumAlloy() {
+        ItemStack alloy = GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EnrichedNaquadriaSunnariumAlloy", 1, 0);
+        return alloy != null ? alloy : Materials.Naquadria.getIngots(1);
     }
 
     private static ItemStack royalJelly() {
@@ -449,8 +446,9 @@ public class ArtificialOrganism {
 
     public enum Trait {
 
-        Photosynthetic(tauCetiESeaweedExtract(), 5, 5, 0, 1, "GT5U.artificialorganisms.traitname.photosynthetic",
-            "GT5U.artificialorganisms.traitdesc.photosynthetic", 0.25, 0.25, 0.25, 1.0, getDefaultNutritionFluid()),
+        Photosynthetic(enrichedNaquadriaSunnariumAlloy(), 5, 5, 0, 1,
+            "GT5U.artificialorganisms.traitname.photosynthetic", "GT5U.artificialorganisms.traitdesc.photosynthetic",
+            0.25, 0.0, 0.25, 1.0, getDefaultNutritionFluid()),
         HiveMind(royalJelly(), 8, 8, 8, 2, "GT5U.artificialorganisms.traitname.hivemind",
             "GT5U.artificialorganisms.traitdesc.hivemind", 1.0, 1.0, 1.0, 1.0, Materials.PsycofluxSubstrate.mFluid),
         Laborer(Materials.Unstable.getDust(1), 8, 0, 5, 3, "GT5U.artificialorganisms.traitname.laborer",
@@ -467,8 +465,9 @@ public class ArtificialOrganism {
         Crystalline(Materials.MysteriousCrystal.getDust(1), 5, 5, 0, 8,
             "GT5U.artificialorganisms.traitname.crystalline", "GT5U.artificialorganisms.traitdesc.crystalline", 1.0,
             1.0, 1.0, 1.0, getDefaultNutritionFluid()),
-        Immortal(ItemList.Immortal_Cell.get(1), 10, 10, 10, 10, "GT5U.artificialorganisms.traitname.immortal",
-            "GT5U.artificialorganisms.traitdesc.immortal", 0.0, 0.0, 1.0, 1.0, getDefaultNutritionFluid());
+        Immortal(ItemList.Infinite_Evolution_Matrix.get(1), 10, 10, 10, 10,
+            "GT5U.artificialorganisms.traitname.immortal", "GT5U.artificialorganisms.traitdesc.immortal", 0.0, 0.0, 1.0,
+            1.0, getDefaultNutritionFluid());
 
         public final ItemStack cultureItem;
         public final int baseInt, baseStr, baseRep;

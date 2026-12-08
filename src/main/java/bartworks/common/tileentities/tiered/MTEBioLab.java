@@ -269,7 +269,7 @@ public class MTEBioLab extends MTEBasicMachine {
                 stack -> GTUtility.areStacksEqual(stack, Materials.Ammonia.getCells(1)),
                 stack -> GTOreDictUnificator.isItemStackInstanceOf(stack, "dustIodine")));
         if (slots == null) return MTEBasicMachine.DID_NOT_FIND_RECIPE;
-        if (!hasFluid(new FluidStack(FluidLoader.DMTMononucleotides, 1_000), 1_000))
+        if (!hasFluid(new FluidStack(FluidLoader.ProtectedMononucleotides, 1_000), 1_000))
             return MTEBasicMachine.DID_NOT_FIND_RECIPE;
 
         BioData gene = getBioDataFromOrb(this.mInventory[slots[0]]);

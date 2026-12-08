@@ -220,7 +220,7 @@ public class AdditionalRecipes {
                 MetaGeneratedItem98.FluidCell.BENZENESULFONIC_ACID.get(),
                 Materials.Ammonia.getCells(1),
                 GTOreDictUnificator.get("dustIodine", 1))
-            .fluidInputs(new FluidStack(FluidLoader.DMTMononucleotides, 1_000))
+            .fluidInputs(new FluidStack(FluidLoader.ProtectedMononucleotides, 1_000))
             .itemOutputs(primer, ItemList.Cell_Empty.get(2))
             .duration(25 * SECONDS)
             .eut(GTValues.VP[gene.tier])

@@ -66,7 +66,7 @@ public class BioSynthesizerRecipes implements Runnable {
         // Xenoxene from Xenoxene Stemcells
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Xenoxene_Stemcell.get(64), Materials.OsmiumTetroxide.getDust(1))
-            .fluidInputs(GGMaterial.naquadahEmulsion.getFluidOrGas(500))
+            .fluidInputs(GGMaterial.acidNaquadahEmulsion.getFluidOrGas(500))
             .fluidOutputs(Materials.Xenoxene.getFluid(1_000))
             .duration(20 * SECONDS)
             .eut(RECIPE_UEV)
@@ -77,9 +77,9 @@ public class BioSynthesizerRecipes implements Runnable {
         // Neural Differentiation Agent
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.RubberSilicone, 64),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.RubberSilicone, 64),
                 ItemList.Circuit_Parts_Crystal_Chip_Master.get(64),
-                Materials.Adamantium.getDust(64))
+                GGMaterial.signalium.get(OrePrefixes.dust, 64))
             .itemOutputs(ItemList.Neural_Differentiation_Agent.get(1))
             .duration(5 * SECONDS)
             .eut(RECIPE_UV)
@@ -89,7 +89,7 @@ public class BioSynthesizerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 ItemList.Carbon_Nanotube.get(64),
-                getModItem(Avaritia.ID, "Resource", 4, 5),
+                GTOreDictUnificator.get(OrePrefixes.dust, Materials.InfinityCatalyst, 64),
                 GTOreDictUnificator.get(OrePrefixes.spring, Materials.NiobiumTitanium, 64))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
             .itemOutputs(ItemList.Muscle_Differentiation_Agent.get(1))
@@ -101,8 +101,8 @@ public class BioSynthesizerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.Osmiridium, 16),
-                Materials.CosmicNeutronium.getDust(64),
-                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Bedrockium, 64))
+                Materials.Adamantium.getDust(64),
+                ItemList.WovenKevlar.get(64))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
             .itemOutputs(ItemList.Fibroblast_Differentiation_Agent.get(1))
             .duration(5 * SECONDS)
@@ -148,7 +148,7 @@ public class BioSynthesizerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 ItemList.Circuit_Board_Wetware_Extreme.get(4),
-                ItemList.Neuron_Cell_Cluster.get(64),
+                ItemList.Circuit_Chip_Stemcell.get(64),
                 getModItem(NewHorizonsCoreMod.ID, "ReinforcedGlassPlate", 8L, 0),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Polybenzimidazole, 32),
                 new Object[] { OrePrefixes.foil.get(Materials.AnySyntheticRubber), 64 },
@@ -170,7 +170,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 ItemList.Neuron_Cell_Cluster.get(32),
                 ItemList.WovenKevlar.get(1),
                 ItemList.Glial_Cell.get(16),
-                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.ElectrumFlux, 64),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.ElectrumFlux, 16),
                 ItemList.Circuit_Chip_CrystalSoC2.get(1))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
             .itemOutputs(ItemList.Bio_Computing_Core.get(1))
@@ -185,7 +185,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 getModItem(DraconicEvolution.ID, "dragonHeart", 0, 0),
                 ItemList.Fibroblast_Cell_Cluster.get(64),
                 ItemList.Muscle_Cell_Cluster.get(64),
-                ItemList.Electric_Pump_ZPM.get(1),
+                ItemList.Electric_Pump_LuV.get(1),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.HSSS, 64))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(8000))
             .itemOutputs(ItemList.Artificial_Heart.get(6))
@@ -200,7 +200,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 getModItem(Witchery.ID, "ingredient", 0, 23),
                 ItemList.Fibroblast_Cell_Cluster.get(64),
                 ItemList.Muscle_Cell_Cluster.get(64),
-                ItemList.Electric_Pump_ZPM.get(1),
+                ItemList.Electric_Pump_LuV.get(1),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.HSSS, 64))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(8000))
             .itemOutputs(ItemList.Artificial_Heart.get(8))
