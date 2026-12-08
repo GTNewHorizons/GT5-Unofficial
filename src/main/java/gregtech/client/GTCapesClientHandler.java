@@ -1,8 +1,5 @@
 package gregtech.client;
 
-import static gregtech.api.enums.Mods.Angelica;
-import static gregtech.api.enums.Mods.GregTech;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,13 +8,10 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -44,14 +38,13 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent;
 import cpw.mods.fml.relauncher.Side;
+import gregtech.common.GTCapesLoader;
 import gregtech.common.config.Client;
 import gregtech.mixin.interfaces.accessors.AbstractClientPlayerAccessor;
 
 @EventBusSubscriber(side = Side.CLIENT)
 @ParametersAreNonnullByDefault
 public class GTCapesClientHandler {
-
-    private static boolean angelicaRegistered;
 
     private static final Map<UUID, ResourceLocation> CAPE_CACHE = new HashMap<>();
 
@@ -160,7 +153,6 @@ public class GTCapesClientHandler {
 
     @SubscribeEvent
     public static void onInitGui(GuiScreenEvent.InitGuiEvent.Post event) {
-        registerAngelicaOption();
         if (!(event.gui instanceof GuiVideoSettings)) {
             return;
         }
@@ -179,33 +171,6 @@ public class GTCapesClientHandler {
         Client.render.renderAnimatedCapes = !Client.render.renderAnimatedCapes;
         ConfigurationManager.save(Client.class);
         event.button.displayString = animatedCapesLabel();
-    }
-
-    private static void registerAngelicaOption() {
-        if (angelicaRegistered) {
-            return;
-        }
-        angelicaRegistered = true;
-        if (!Angelica.isModLoaded()) {
-            return;
-        }
-        try {
-            Class<?> api = Class.forName("com.gtnewhorizons.angelica.api.options.VideoSettings");
-            Object builder = api.getMethod("booleanOption", String.class, String.class)
-                .invoke(null, GregTech.ID, "GT5U.options.animated_capes");
-            Class<?> type = builder.getClass();
-            type.getMethod("tooltip", String.class)
-                .invoke(builder, "GT5U.options.animated_capes.tooltip");
-            type.getMethod("binding", BooleanSupplier.class, Consumer.class)
-                .invoke(
-                    builder,
-                    (BooleanSupplier) () -> Client.render.renderAnimatedCapes,
-                    (Consumer<Boolean>) value -> Client.render.renderAnimatedCapes = value);
-            type.getMethod("onSave", Runnable.class)
-                .invoke(builder, (Runnable) () -> ConfigurationManager.save(Client.class));
-            type.getMethod("register")
-                .invoke(builder);
-        } catch (ReflectiveOperationException | LinkageError ignored) {}
     }
 
     private static String animatedCapesLabel() {
@@ -257,7 +222,7 @@ public class GTCapesClientHandler {
         }
         out.sort(
             Comparator.comparing((String cape) -> cape.endsWith("GC") || cape.endsWith("GS"))
-                .thenComparing(cape -> cape.toLowerCase(Locale.ROOT)));
+                .thenComparing(GTCapesLoader::shortName));
         return out;
     }
 
@@ -273,10 +238,11 @@ public class GTCapesClientHandler {
         for (int i = 0; i < sorted.size(); i++) {
             String cape = sorted.get(i);
             boolean worn = cape.equals(current);
-            IChatComponent entry = new ChatComponentText(cape);
+            String name = GTCapesLoader.shortName(cape);
+            IChatComponent entry = new ChatComponentText(name);
             entry.getChatStyle()
                 .setColor(worn ? EnumChatFormatting.GREEN : EnumChatFormatting.AQUA)
-                .setChatClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cape " + cape))
+                .setChatClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cape " + name))
                 .setChatHoverEvent(
                     new HoverEvent(
                         HoverEvent.Action.SHOW_TEXT,

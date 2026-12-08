@@ -2,7 +2,6 @@ package gregtech.common.misc;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.command.CommandBase;
@@ -25,7 +24,7 @@ public class GTCapeCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/cape <cape name|list|remove>";
+        return "/cape <name>";
     }
 
     @Override
@@ -35,14 +34,15 @@ public class GTCapeCommand extends CommandBase {
 
     @Override
     public List<String> addTabCompletionOptions(ICommandSender sender, String[] args) {
-        if (args.length == 1) {
-            List<String> options = new ArrayList<>(
-                GTCapesClientHandler.sortedCapes(GTCapesLoader.getAvailableCapes(Minecraft.getMinecraft().thePlayer)));
-            options.add("list");
-            options.add("remove");
-            return getListOfStringsFromIterableMatchingLastWord(args, options);
+        if (args.length != 1) {
+            return null;
         }
-        return null;
+        List<String> names = new ArrayList<>();
+        for (String cape : GTCapesClientHandler
+            .sortedCapes(GTCapesLoader.getAvailableCapes(Minecraft.getMinecraft().thePlayer))) {
+            names.add(GTCapesLoader.shortName(cape));
+        }
+        return getListOfStringsFromIterableMatchingLastWord(args, names);
     }
 
     @Override
@@ -51,15 +51,10 @@ public class GTCapeCommand extends CommandBase {
             String current = Client.preference.selectedCape;
             sender.addChatMessage(
                 "cape_mc".equals(current) ? new ChatComponentTranslation("GT5U.chat.cape.current_none")
-                    : new ChatComponentTranslation("GT5U.chat.cape.current", current));
-            sender.addChatMessage(new ChatComponentTranslation("commands.generic.usage", this.getCommandUsage(sender)));
+                    : new ChatComponentTranslation("GT5U.chat.cape.current", GTCapesLoader.shortName(current)));
             GTValues.NW.sendToServer(new GTPacketListCapes());
             return;
         }
-        switch (args[0].toLowerCase(Locale.ROOT)) {
-            case "list" -> GTValues.NW.sendToServer(new GTPacketListCapes());
-            case "remove" -> GTValues.NW.sendToServer(new GTPacketSetCape("cape_mc", true));
-            default -> GTValues.NW.sendToServer(new GTPacketSetCape(args[0], true));
-        }
+        GTValues.NW.sendToServer(new GTPacketSetCape(args[0], true));
     }
 }

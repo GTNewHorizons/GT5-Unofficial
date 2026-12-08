@@ -67,12 +67,16 @@ public class GTPacketSetCape extends GTPacket {
             return;
         }
 
+        if (this.announce && resolved.equals(GTCapesLoader.getSelectedCape(this.player))) {
+            resolved = "cape_mc";
+        }
+
         GTCapesLoader.setSelectedCape(this.player, resolved);
         GTValues.NW.sendToAll(new GTPacketBroadcastCapes(this.player.getUniqueID(), resolved));
         if (this.announce) {
             this.player.addChatMessage(
                 ("cape_mc".equals(resolved) ? new ChatComponentTranslation("GT5U.chat.cape.removed")
-                    : new ChatComponentTranslation("GT5U.chat.cape.now_wearing", resolved))
+                    : new ChatComponentTranslation("GT5U.chat.cape.now_wearing", GTCapesLoader.shortName(resolved)))
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));
         }
     }
