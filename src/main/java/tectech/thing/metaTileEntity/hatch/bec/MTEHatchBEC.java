@@ -16,6 +16,7 @@ import com.gtnewhorizon.gtnhlib.util.data.Lazy;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.util.GTUtility;
@@ -26,6 +27,7 @@ import tectech.mechanics.boseEinsteinCondensate.BECFactoryNetwork;
 import tectech.thing.metaTileEntity.hatch.MTEBaseFactoryHatch;
 import tectech.thing.metaTileEntity.multi.base.MTEBECMultiblockBase;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchBEC extends MTEBaseFactoryHatch implements BECFactoryElement {
 
     private BECFactoryNetwork network;

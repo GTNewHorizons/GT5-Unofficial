@@ -486,6 +486,7 @@ gt.blockmachines.pollutioncreator.01.tier.single.tooltip=Загрязнение 
 gt.blockmachines.pollutiondetector.01.tier.single.name=Устройство обнаружения загрязнения
 gt.blockmachines.pollutiondetector.01.tier.single.tooltip=Сообщает вам, живете ли вы уже в Гвалиоре.\nПКМ для проверки уровня загрязнения.\nНастройте с помощью отвёртки количество выходного редстоун сигнала.\nНе потребляет энергию.\nДобавлено: §2Alkalus §7- §c[GT++]
 
+gt.blockmachines.quantum.chest.debug.name=Отладочный сундук
 gt.blockmachines.quantum.tank.debug.name=Отладочный жидкостный резервуар
 
 gt.blockmachines.redstone.lamp.name=Лампа управляемая красным камнем
@@ -3820,6 +3821,9 @@ gt.circuitcomponent.plate.processed.hexanite=Обработанная пласт
 
 # NAC Machines
 gt.blockmachines.vacuum.pipe.name=Труба вакуумного конвейера
+gt.blockmachines.vacuum.pipe.desc.paint=Для работы необходимо §cп§eо§aк§2р§3а§bс§dи§5т§6ь§7
+gt.blockmachines.vacuum.pipe.desc.transport=Перемещает §e%s§7 между вакуумными конвейерами
+gt.blockmachines.vacuum.pipe.desc.components=компоненты электросхем
 
 GT5U.gui.hoverable.runningfine=Работает отлично.
 GT5U.gui.hoverable.incomplete=Незавершённая структура.
@@ -7527,6 +7531,8 @@ entity.gregtech.GT_Entity_Arrow.name= стрела GregTech
 
 # Fluids
 fluid.aniline=Анилин
+fluid.barnadafisarboriatorisfluid=Колония Barnadafis Arboriatoris
+fluid.binnibacteriafluid=Колония Binni Bacteria
 fluid.bioethanol=Биоэтанол
 fluid.biomass=Биомасса
 fluid.boricacid=Борная кислота
@@ -7765,6 +7771,7 @@ fluid.steam=Пар
 fluid.sulfuricapatite=Апатит-сульфатная смесь
 fluid.sulfuriclithium=Литий-сульфатная смесь
 fluid.sulfurousacid=Сернистая кислота
+fluid.tcetieisfucusserratusfluid=Колония TCetiEis Fucus Serratus
 fluid.ureamix=Смесь мочевины
 fluid.uuamplifier=Катализатор материи
 fluid.wet.concrete=Жидкий бетон
@@ -10010,6 +10017,7 @@ gt.blockmachines.multimachine.purificationunitphadjustment.name=Установк
 gt.blockmachines.multimachine.purificationunitplasmaheater.name=Установка циклической термической очистки воды
 gt.blockmachines.multimachine.purificationunituvtreatment.name=Установка высокоэнергетической лазерной очистки воды
 gt.blockmachines.multimachine.pyro.name=Пиролизная печь
+gt.blockmachines.multimachine.quadcell_plasma_collider.name=Четырёхъячеечный плазменный коллайдер
 gt.blockmachines.multimachine.solarfactory.name=Солнечная фабрика
 gt.blockmachines.multimachine.solidifier.name=Промышленный отвердитель
 gt.blockmachines.multimachine.spinmatron.name=Спинматрон-2737

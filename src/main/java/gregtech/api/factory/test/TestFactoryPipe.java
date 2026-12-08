@@ -17,6 +17,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.metaTileEntity.pipe.MTEBaseFactoryPipe;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class TestFactoryPipe extends MTEBaseFactoryPipe implements TestFactoryElement {
 
     public TestFactoryPipe(int aID, String aName) {
