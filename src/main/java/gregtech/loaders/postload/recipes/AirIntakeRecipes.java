@@ -3,6 +3,7 @@ package gregtech.loaders.postload.recipes;
 import static gregtech.api.recipe.RecipeMaps.airIntakePlantRecipes;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
+import bartworks.system.material.WerkstoffLoader;
 import galacticgreg.api.enums.DimensionDef;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
@@ -18,6 +19,8 @@ public class AirIntakeRecipes implements Runnable {
 
     @Override
     public void run() {
+
+        // base intake recipes
         GTValues.RA.stdBuilder()
             .circuit(0)
             .fluidOutputs(Materials.Air.getGas(BASE_RECIPE_AMOUNT))
@@ -42,6 +45,7 @@ public class AirIntakeRecipes implements Runnable {
             .eut(TierEU.RECIPE_LV)
             .addTo(airIntakePlantRecipes);
 
+        // behavior freezing
         GTValues.RA.stdBuilder()
             .circuit(0)
             .fluidOutputs(Materials.LiquidAir.getFluid(BASE_RECIPE_AMOUNT / 2))
@@ -58,6 +62,43 @@ public class AirIntakeRecipes implements Runnable {
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Freezing)
             .duration(BASE_RECIPE_TIME)
             .eut(TierEU.RECIPE_MV)
+            .addTo(airIntakePlantRecipes);
+
+        // behavior Noble
+        GTValues.RA.stdBuilder()
+            .circuit(1)
+            .fluidOutputs(Materials.Argon.getGas(BASE_RECIPE_AMOUNT / 10))
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
+            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Noble)
+            .duration(BASE_RECIPE_TIME * 5)
+            .eut(TierEU.RECIPE_IV)
+            .addTo(airIntakePlantRecipes);
+
+        GTValues.RA.stdBuilder()
+            .circuit(2)
+            .fluidOutputs(WerkstoffLoader.Krypton.getFluidOrGas(BASE_RECIPE_AMOUNT / 10))
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
+            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Noble)
+            .duration(BASE_RECIPE_TIME * 10)
+            .eut(TierEU.RECIPE_LuV)
+            .addTo(airIntakePlantRecipes);
+
+        GTValues.RA.stdBuilder()
+            .circuit(3)
+            .fluidOutputs(WerkstoffLoader.Krypton.getFluidOrGas(BASE_RECIPE_AMOUNT / 25))
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
+            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Noble)
+            .duration(BASE_RECIPE_TIME * 10)
+            .eut(TierEU.RECIPE_ZPM)
+            .addTo(airIntakePlantRecipes);
+
+        GTValues.RA.stdBuilder()
+            .circuit(4)
+            .fluidOutputs(WerkstoffLoader.Xenon.getFluidOrGas(BASE_RECIPE_AMOUNT / 100))
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
+            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Noble)
+            .duration(BASE_RECIPE_TIME * 10)
+            .eut(TierEU.RECIPE_UV)
             .addTo(airIntakePlantRecipes);
     }
 }

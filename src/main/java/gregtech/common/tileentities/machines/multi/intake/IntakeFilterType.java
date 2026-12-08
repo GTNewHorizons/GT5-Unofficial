@@ -26,8 +26,8 @@ public enum IntakeFilterType {
     Causal("gt.item.filter.causal", "gt.item.intake_plant_filter.causal.sh.name", plant -> {
         if (plant.hasCausal) return;
         plant.hasCausal = true;
-        plant.parallels *= 256;
-        plant.speed *= 16;
+        plant.parallels *= 16;
+        plant.speed *= 4;
         plant.euEfficiency *= 0.8;
     }, true),
 
