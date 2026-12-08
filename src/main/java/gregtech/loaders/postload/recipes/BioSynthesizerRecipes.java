@@ -24,7 +24,6 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.recipe.AORecipeData;
 import gtPlusPlus.core.material.MaterialMisc;
@@ -150,12 +149,9 @@ public class BioSynthesizerRecipes implements Runnable {
                 ItemList.Circuit_Board_Wetware_Extreme.get(4),
                 ItemList.Circuit_Chip_Stemcell.get(64),
                 getModItem(NewHorizonsCoreMod.ID, "ReinforcedGlassPlate", 8L, 0),
-                GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Polybenzimidazole, 32),
-                new Object[] { OrePrefixes.foil.get(Materials.AnySyntheticRubber), 64 },
                 GTOreDictUnificator.get(OrePrefixes.stick, Materials.VanadiumGallium, 8))
             .fluidInputs(
                 Materials.GrowthMediumSterilized.getFluid(1000),
-                new FluidStack(ArtificialOrganism.getDefaultNutritionFluid(), 8000),
                 new FluidStack(FluidRegistry.getFluid("ic2coolant"), 4000))
             .itemOutputs(ItemList.Circuit_Chip_NeuroCPU.get(4))
             .eut(RECIPE_UV)

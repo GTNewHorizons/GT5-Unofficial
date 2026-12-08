@@ -425,7 +425,7 @@ public class ChemicalBathRecipes implements Runnable {
             .addTo(chemicalBathRecipes);
 
         // Fibroblast Cell Cluster
-        FluidStack activatedProtease = getFluidStack("activatedprotease", 50);
+        FluidStack activatedProtease = FluidRegistry.getFluidStack("activatedprotease", 50);
         if (activatedProtease != null) {
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(Items.leather, 1))

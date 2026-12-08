@@ -7,6 +7,7 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
+import static gregtech.api.enums.HatchElement.MultiAmpEnergy;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER;
@@ -15,6 +16,11 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
+import static gregtech.api.util.tooltip.TooltipHelper.MISC_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.NAME_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.PARALLEL_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.SPEED_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.coloredText;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -59,7 +65,7 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
                     .buildAndChain(
                         onElementPass(MTEBioProgrammer::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings2, 0))),
                 buildHatchAdder(MTEBioProgrammer.class)
-                    .atLeast(InputBus, OutputBus, Maintenance, Energy, InputHatch, OutputHatch)
+                    .atLeast(InputBus, OutputBus, Maintenance, Energy, MultiAmpEnergy, InputHatch, OutputHatch)
                     .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
                     .hint(1)
                     .buildAndChain(
@@ -140,16 +146,26 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
         tt.addMachineType("Bio Programmer")
             .addInfo("Uses Artificial Organisms to design living circuitry")
             .addSeparator()
-            .beginStructureBlock(7, 5, 7, true)
+            .addInfo("Requires an " + coloredText("AO Receiver Hatch", MISC_COLOR) + " connected to an AO network")
+            .addInfo("Some recipes require a minimum " + coloredText("AO Intelligence", NAME_COLOR))
+            .addInfo("Speed: " + coloredText("100% + 10% x AO Strength", SPEED_COLOR))
+            .addSeparator()
+            .addInfo("Parallel: " + coloredText("16 x (1 + 0.1 x AO Intelligence)", PARALLEL_COLOR))
+            .addInfo(
+                coloredText("Immortal", NAME_COLOR) + " AOs grant " + coloredText("unlimited parallel", PARALLEL_COLOR))
+            .addInfo("Can accept exactly one " + coloredText("Multi-Amp Energy Hatch", MISC_COLOR))
+            .addSeparator()
+            .beginStructureBlock(3, 3, 3, true)
             .addController("Front Center")
-            .addCasingInfoMin("Solid Steel Machine Casing", 85, false)
-            .addCasingInfoExactly("Steel Pipe Casing", 24, false)
+            .addCasingInfo("17", "Solid Steel Machine Casing", false)
+            .addCasingInfo("9", "Any Glass", false)
             .addInputBus("Any Solid Steel Casing", 1)
             .addOutputBus("Any Solid Steel Casing", 1)
             .addInputHatch("Any Solid Steel Casing", 1)
             .addOutputHatch("Any Solid Steel Casing", 1)
             .addEnergyHatch("Any Solid Steel Casing", 1)
             .addMaintenanceHatch("Any Solid Steel Casing", 1)
+            .addMiscHatch("1", "AO Receiver Hatch", "Any Solid Steel Casing", 2)
             .toolTipFinisher("GregTech");
         return tt;
     }
@@ -178,6 +194,8 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
         mEnergyHatches.clear();
 
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 2, 0)) return false;
+        if (mExoticEnergyHatches.size() > 1) return false;
+        if (!mExoticEnergyHatches.isEmpty() && !mEnergyHatches.isEmpty()) return false;
         return mCasingAmount >= 0;
     }
 
@@ -189,7 +207,10 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
     @Override
     protected int getAORecipeParallelLevel() {
         ArtificialOrganism organism = getAO();
-        return organism == null ? 1 : 1 + (int) Math.ceil(organism.getIntelligence() / 10d);
+        if (organism == null) return 1;
+        if (organism.immortal) return Integer.MAX_VALUE;
+        // floor(16 * (1 + 0.1 * intelligence))
+        return 16 + 8 * organism.getIntelligence() / 5;
     }
 
     @Override
@@ -215,7 +236,9 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
     @Override
     protected void setProcessingLogicPower(ProcessingLogic logic) {
         logic.setAvailableVoltage(GTUtility.roundUpVoltage(this.getMaxInputVoltage()));
-        logic.setAvailableAmperage(1L);
+        logic.setAvailableAmperage(
+            !debugEnergyPresent && mEnergyHatches.size() == 1 && mExoticEnergyHatches.isEmpty() ? 1
+                : getMaxInputAmps());
     }
 
 }

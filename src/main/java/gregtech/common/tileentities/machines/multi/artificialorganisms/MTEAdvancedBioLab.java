@@ -16,6 +16,11 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
+import static gregtech.api.util.tooltip.TooltipHelper.AMOUNT_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.AMP_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.MISC_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.SPEED_COLOR;
+import static gregtech.api.util.tooltip.TooltipHelper.coloredText;
 
 import javax.annotation.Nonnull;
 
@@ -147,17 +152,25 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType("Advanced Bio Lab")
             .addInfo("Uses Artificial Organisms to form organic materials")
+            .addInfo("Multiblock version of the Bio Lab")
             .addSeparator()
-            .beginStructureBlock(7, 5, 7, true)
+            .addInfo("Requires an " + coloredText("AO Receiver Hatch", MISC_COLOR) + " connected to an AO network")
+            .addInfo("Consumes " + coloredText("500 AOs", AMOUNT_COLOR) + " per recipe")
+            .addInfo("Speed: " + coloredText("100% + 10% x AO Strength", SPEED_COLOR))
+            .addInfo(coloredText("3x", SPEED_COLOR) + " chanced output than single-block version, capped to 100%")
+            .addInfo("Uses " + coloredText("1A", AMP_COLOR) + " at the input voltage")
+            .addSeparator()
+            .beginStructureBlock(3, 3, 3, true)
             .addController("Front Center")
-            .addCasingInfoMin("Solid Steel Machine Casing", 85, false)
-            .addCasingInfoExactly("Steel Pipe Casing", 24, false)
+            .addCasingInfo("17", "Solid Steel Machine Casing", false)
+            .addCasingInfo("9", "Any Glass", false)
             .addInputBus("Any Solid Steel Casing", 1)
             .addOutputBus("Any Solid Steel Casing", 1)
             .addInputHatch("Any Solid Steel Casing", 1)
             .addOutputHatch("Any Solid Steel Casing", 1)
             .addEnergyHatch("Any Solid Steel Casing", 1)
             .addMaintenanceHatch("Any Solid Steel Casing", 1)
+            .addMiscHatch("1", "AO Receiver Hatch", "Any Solid Steel Casing", 2)
             .toolTipFinisher("GregTech");
         return tt;
     }
