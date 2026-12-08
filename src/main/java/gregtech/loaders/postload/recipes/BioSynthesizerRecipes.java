@@ -229,7 +229,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 ItemList.Glial_Cell.get(64))
             .fluidInputs(MaterialsElements.STANDALONE.HYPOGEN.getFluidStack(1 * INGOTS))
             .itemOutputs(ItemList.Immortal_Cell.get(1))
-            .duration(10 * SECONDS)
+            .duration(5 * SECONDS)
             .eut(RECIPE_UEV)
             .metadata(AO_DATA, new AORecipeData(20, 1000000))
             .addTo(bioProgrammerRecipes);
@@ -241,7 +241,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemInputs(ItemList.Infinite_Evolution_Matrix.get(1), ItemList.Circuit_Silicon_Wafer6.get(4))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(4000))
             .itemOutputs(ItemList.Circuit_Wafer_Bioware.get(4))
-            .duration(10 * SECONDS)
+            .duration(5 * SECONDS)
             .eut(RECIPE_UEV)
             .metadata(PRECISE_ASSEMBLER_CASING_TIER, 3)
             .addTo(GoodGeneratorRecipeMaps.preciseAssemblerRecipes);
@@ -251,7 +251,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemInputs(ItemList.Immortal_Cell.get(1), ItemList.Tesseract.get(1), ItemList.NuclearStar.get(1))
             .fluidInputs(MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(16 * INGOTS))
             .itemOutputs(ItemList.Infinite_Evolution_Matrix.get(1))
-            .duration(30 * SECONDS)
+            .duration(10 * SECONDS)
             .eut(RECIPE_UEV)
             .addTo(assemblerRecipes);
 
