@@ -4137,3 +4137,4 @@ gtplusplus.item.itemVibrantShaft.tooltip.0=Часть для улучшенно�
 gtplusplus.item.magicfeather.tooltip.0=Позволяет летать вокруг маяков
 MU-metaitem.01.overflow_valve.name=Перепускной клапан (%s)
 MU-metaitem.01.transmission_component.name=Компонент передачи (%s)
+MU-metaitem.01.transmission_component.tooltip=УСТАРЕЛО! Будет удалён в следующем крупном обновлении!

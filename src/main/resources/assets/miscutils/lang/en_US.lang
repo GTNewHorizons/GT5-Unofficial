@@ -4340,3 +4340,4 @@ gtplusplus.item.itemVibrantShaft.tooltip.0=A part for an advanced Kinetic Rotor
 gtplusplus.item.magicfeather.tooltip.0=Lets you fly around Beacons
 MU-metaitem.01.overflow_valve.name=Overflow Valve (%s)
 MU-metaitem.01.transmission_component.name=Transmission Component (%s)
+MU-metaitem.01.transmission_component.tooltip=DEPRECATED, Removal In Next Major Update

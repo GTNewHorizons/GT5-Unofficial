@@ -39,7 +39,9 @@ import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Transmi
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_UV;
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_ZPM;
 
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 
 import gregtech.api.covers.CoverRegistry;
 import gregtech.api.enums.GTValues;
@@ -63,6 +65,7 @@ public class MetaGeneratedGregtechItems extends GTMetaItemX32 {
 
     private static final String OVERFLOW_VALVE_NAME_KEY = "MU-metaitem.01.overflow_valve.name";
     private static final String TRANSMISSION_COMPONENT_NAME_KEY = "MU-metaitem.01.transmission_component.name";
+    private static final String TRANSMISSION_COMPONENT_TOOLTIP_KEY = "MU-metaitem.01.transmission_component.tooltip";
 
     static {
         INSTANCE = new MetaGeneratedGregtechItems();
@@ -291,7 +294,7 @@ public class MetaGeneratedGregtechItems extends GTMetaItemX32 {
                     IDs[tier - 1],
                     TRANSMISSION_COMPONENT_NAME_KEY,
                     new Object[] { GTValues.VN[tier] },
-                    EnumChatFormatting.RED + "DEPRECATED, Removal In Next Major Update",
+                    null,
                     new TC_AspectStack(TCAspects.ELECTRUM, tier),
                     new TC_AspectStack(TCAspects.MACHINA, tier),
                     new TC_AspectStack(TCAspects.MAGNETO, tier)));
@@ -308,6 +311,15 @@ public class MetaGeneratedGregtechItems extends GTMetaItemX32 {
         registerTieredTooltips();
         registerFuelRTGRecipes();
         registerCovers();
+    }
+
+    @Override
+    protected String getDescriptionTooltip(ItemStack stack) {
+        final int id = getDamage(stack) - mOffset;
+        if (id >= TransmissionComponent_LV.ID && id <= TransmissionComponent_UHV.ID) {
+            return EnumChatFormatting.RED + StatCollector.translateToLocal(TRANSMISSION_COMPONENT_TOOLTIP_KEY);
+        }
+        return super.getDescriptionTooltip(stack);
     }
 
     private void setAllElectricStats() {

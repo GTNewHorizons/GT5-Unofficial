@@ -47,10 +47,9 @@ public abstract class GTMetaItemBase extends GTGenericItem
     @Override
     public final void addInformation(final ItemStack stack, final EntityPlayer player, List<String> tooltip,
         final boolean aF3_H) {
-        final String tKey = this.getUnlocalizedName(stack) + ".tooltip",
-            tString = GTLanguageManager.getTranslation(tKey);
-        if (GTUtility.isStringValid(tString) && !tKey.equals(tString)) {
-            tooltip.add(tString);
+        final String description = getDescriptionTooltip(stack);
+        if (description != null) {
+            tooltip.add(description);
         }
 
         Long[] tStats = this.getElectricStats(stack);
@@ -93,6 +92,12 @@ public abstract class GTMetaItemBase extends GTGenericItem
                     + (formatNumber(tFluid == null ? 0 : tFluid.amount) + "L / " + formatNumber(tStats[0]) + "L")
                     + EnumChatFormatting.GRAY);
         }
+    }
+
+    protected String getDescriptionTooltip(ItemStack stack) {
+        final String key = getUnlocalizedName(stack) + ".tooltip";
+        final String translation = GTLanguageManager.getTranslation(key);
+        return GTUtility.isStringValid(translation) && !key.equals(translation) ? translation : null;
     }
 
     @Override
