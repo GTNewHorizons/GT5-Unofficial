@@ -1,7 +1,6 @@
 package gregtech.common.tileentities.machines.multi.artificialorganisms;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputBus;
@@ -15,7 +14,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
+import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.tooltip.TooltipHelper.MISC_COLOR;
 import static gregtech.api.util.tooltip.TooltipHelper.NAME_COLOR;
 import static gregtech.api.util.tooltip.TooltipHelper.PARALLEL_COLOR;
@@ -24,6 +23,7 @@ import static gregtech.api.util.tooltip.TooltipHelper.coloredText;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -31,7 +31,9 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
-import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
+import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
 import gregtech.api.interfaces.ITexture;
@@ -44,7 +46,7 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.blocks.BlockCasings2;
+import gtnhlanth.common.register.LanthItemList;
 
 public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements ISurvivalConstructable {
 
@@ -53,24 +55,39 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
         .<MTEBioProgrammer>builder()
         .addShape(
             STRUCTURE_PIECE_MAIN,
-            new String[][] { { "BBB", "AAA", "B~B" }, { "BBB", "A A", "BBB" }, { "BBB", "AAA", "BBB" } })
+            new String[][] { { "     ", " JJJ ", " F~F ", " FFF " }, { "     ", "FFFFF", "FHHHF", "FGGGF" },
+                { "     ", "FKKKF", "FCJBF", "FGGGF" }, { "     ", " KKK ", "FC BF", "BGGGB" },
+                { "     ", " KKK ", "FCJBF", "BGGGB" }, { "     ", " KKK ", "FADAF", "BGGGB" },
+                { "     ", " KKK ", "FEDEF", "BGGGB" }, { "     ", " KKK ", "FEDEF", "BGGGB" },
+                { "     ", " KKK ", "FEDEF", "BGGGB" }, { "     ", " KKK ", "FADAF", "BGGGB" },
+                { "     ", " KKK ", "FCJBF", "BGGGB" }, { "     ", " KKK ", "FC BF", "BGGGB" },
+                { "     ", "FKKKF", "FCJBF", "FGGGF" }, { "J   J", "FFFFF", "FHHHF", "FGGGF" },
+                { "JJJJJ", "FIIIF", "FIMIF", "FIIIF" } })
+        .addElement('A', ofBlock(LanthItemList.ELECTRODE_CASING, 0))
+        .addElement('B', Casings.PressureContainmentCasing.asElement())
+        .addElement('C', Casings.InsulatedFluidPipeCasing.asElement())
+        .addElement('D', Casings.AssemblyLineCasing.asElement())
+        .addElement('E', Casings.AssemblerMachineCasing.asElement())
         .addElement(
-            'B',
-            ofChain(
-                buildHatchAdder(MTEBioProgrammer.class).adder(MTEAOUnitBase::addBioHatch)
-                    .hatchClass(MTEHatchAOInput.class)
-                    .shouldReject(t -> !(t.bioHatch == null))
-                    .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
-                    .hint(2)
-                    .buildAndChain(
-                        onElementPass(MTEBioProgrammer::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings2, 0))),
-                buildHatchAdder(MTEBioProgrammer.class)
-                    .atLeast(InputBus, OutputBus, Maintenance, Energy, MultiAmpEnergy, InputHatch, OutputHatch)
-                    .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
-                    .hint(1)
-                    .buildAndChain(
-                        onElementPass(MTEBioProgrammer::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings2, 0)))))
-        .addElement('A', chainAllGlasses())
+            'F',
+            buildHatchAdder(MTEBioProgrammer.class)
+                .atLeast(InputBus, OutputBus, Maintenance, Energy, MultiAmpEnergy, InputHatch, OutputHatch)
+                .casingIndex(Casings.HazardShieldedCasing.getTextureId())
+                .hint(1)
+                .buildAndChain(
+                    onElementPass(MTEBioProgrammer::onCasingAdded, Casings.HazardShieldedCasing.asElement())))
+        .addElement('G', Casings.RadiantNaquadahAlloyCasing.asElement())
+        .addElement('H', Casings.PBIPipeCasing.asElement())
+        .addElement('I', Casings.NaquadriaReinforcedWaterPlantCasing.asElement())
+        .addElement('J', ofFrame(Materials.Adamantium))
+        .addElement('K', Casings.ChemicalGradeGlass.asElement())
+        .addElement(
+            'M',
+            buildHatchAdder(MTEBioProgrammer.class).adder(MTEAOUnitBase::addBioHatch)
+                .hatchClass(MTEHatchAOInput.class)
+                .casingIndex(Casings.NaquadriaReinforcedWaterPlantCasing.getTextureId())
+                .hint(2)
+                .build())
         .build();
 
     @Override
@@ -108,8 +125,7 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
         if (side == aFacing) {
             if (aActive) {
                 rTexture = new ITexture[] {
-                    Textures.BlockIcons
-                        .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings2, 0)),
+                    Textures.BlockIcons.getCasingTextureForId(Casings.HazardShieldedCasing.getTextureId()),
                     TextureFactory.builder()
                         .addIcon(OVERLAY_FRONT_MULTI_CANNER_ACTIVE)
                         .extFacing()
@@ -121,8 +137,7 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
                         .build() };
             } else {
                 rTexture = new ITexture[] {
-                    Textures.BlockIcons
-                        .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings2, 0)),
+                    Textures.BlockIcons.getCasingTextureForId(Casings.HazardShieldedCasing.getTextureId()),
                     TextureFactory.builder()
                         .addIcon(OVERLAY_FRONT_MULTI_CANNER)
                         .extFacing()
@@ -134,8 +149,8 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
                         .build() };
             }
         } else {
-            rTexture = new ITexture[] { Textures.BlockIcons
-                .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings2, 0)) };
+            rTexture = new ITexture[] {
+                Textures.BlockIcons.getCasingTextureForId(Casings.HazardShieldedCasing.getTextureId()) };
         }
         return rTexture;
     }
@@ -155,30 +170,39 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
                 coloredText("Immortal", NAME_COLOR) + " AOs grant " + coloredText("unlimited parallel", PARALLEL_COLOR))
             .addInfo("Can accept exactly one " + coloredText("Multi-Amp Energy Hatch", MISC_COLOR))
             .addSeparator()
-            .beginStructureBlock(3, 3, 3, true)
-            .addController("Front Center")
-            .addCasingInfo("17", "Solid Steel Machine Casing", false)
-            .addCasingInfo("9", "Any Glass", false)
-            .addInputBus("Any Solid Steel Casing", 1)
-            .addOutputBus("Any Solid Steel Casing", 1)
-            .addInputHatch("Any Solid Steel Casing", 1)
-            .addOutputHatch("Any Solid Steel Casing", 1)
-            .addEnergyHatch("Any Solid Steel Casing", 1)
-            .addMaintenanceHatch("Any Solid Steel Casing", 1)
-            .addMiscHatch("1", "AO Receiver Hatch", "Any Solid Steel Casing", 2)
+            .beginStructureBlock(5, 4, 15, true)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
+            .addCasingInfoExactly("Hazard-Shielded Casing", 59, false)
+            .addCasingInfoExactly("Radiant Naquadah Alloy Casing", 39, false)
+            .addCasingInfoExactly("Chemical Grade Glass", 33, false)
+            .addCasingInfoExactly("Pressure Containment Casing", 24, false)
+            .addCasingInfoExactly("Adamantium Frame", 14, false)
+            .addCasingInfoExactly("Naquadria Reinforced Water Plant Casing", 8, false)
+            .addCasingInfoExactly("Insulated Fluid Pipe Casing", 6, false)
+            .addCasingInfoExactly("Assembler Machine Casing", 6, false)
+            .addCasingInfoExactly("PBI Pipe Casing", 6, false)
+            .addCasingInfoExactly("Assembly Line Casing", 5, false)
+            .addCasingInfoExactly("Electrode Casing", 4, false)
+            .addInputBus("Any Hazard-Shielded Casing", 1)
+            .addOutputBus("Any Hazard-Shielded Casing", 1)
+            .addInputHatch("Any Hazard-Shielded Casing", 1)
+            .addOutputHatch("Any Hazard-Shielded Casing", 1)
+            .addEnergyHatch("Any Hazard-Shielded Casing", 1)
+            .addMaintenanceHatch("Any Hazard-Shielded Casing", 1)
+            .addMiscHatch("1", "AO Receiver Hatch", "Centre of the far end", 2)
             .toolTipFinisher("GregTech");
         return tt;
     }
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 2, 0);
+        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 2, 2, 0);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 2, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 2, 2, 0, elementBudget, env, false, true);
     }
 
     private int mCasingAmount;
@@ -193,7 +217,7 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
         bioHatch = null;
         mEnergyHatches.clear();
 
-        if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 2, 0)) return false;
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, 2, 2, 0)) return false;
         if (mExoticEnergyHatches.size() > 1) return false;
         if (!mExoticEnergyHatches.isEmpty() && !mEnergyHatches.isEmpty()) return false;
         return mCasingAmount >= 0;

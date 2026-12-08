@@ -588,6 +588,12 @@ public enum Casings implements ICasing {
         (() -> GregTechAPI.sBlockCasingsNH, 5, gt(8, 4, 5)),
     SuperAirFilterVentCasing
         (() -> GregTechAPI.sBlockCasingsNH, 6, gt(8, 4, 6)),
+    HazardShieldedCasing
+        (() -> GregTechAPI.sBlockCasingsNH, 7, gt(8, 4, 7)),
+    DynamicBioRegulationCasing
+        (() -> GregTechAPI.sBlockCasingsNH, 8, gt(8, 4, 8)),
+    SymbioticVatCasing
+        (() -> GregTechAPI.sBlockCasingsNH, 9, gt(8, 4, 9)),
     UEVMachineCasing
         (() -> GregTechAPI.sBlockCasingsNH, 10, gt(8, 4, 10)),
     UIVMachineCasing

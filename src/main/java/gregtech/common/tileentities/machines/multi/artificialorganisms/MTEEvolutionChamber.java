@@ -28,6 +28,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -50,6 +51,7 @@ import com.gtnewhorizon.structurelib.structure.StructureUtility;
 import cpw.mods.fml.common.network.ByteBufUtils;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.TierEU;
 import gregtech.api.factory.artificialorganisms.MTEHatchAOOutput;
@@ -179,6 +181,10 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     public static final int BASE_NUTRIENT_USAGE = 25;
     /** Ticks between maintenance cycles. */
     public static final int CYCLE_TICKS = 5;
+    /** Minimum vat casings; the remaining casing positions may hold hatches. */
+    public static final int MIN_CASING_COUNT = 200;
+    /** Maximum vat casings: 269 casing positions minus the 4 mandatory hatches. */
+    public static final int MAX_CASING_COUNT = 265;
 
     public ArtificialOrganism currentSpecies = new ArtificialOrganism();
 
@@ -319,10 +325,11 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
                     + " L of Nutritious Medium/s, scaled by traits and overclock")
             .addInfo("Without nutrients, loses " + (BASE_DECAY * 20 / CYCLE_TICKS) + " AOs/s, scaled by traits")
             .addSeparator()
-            .beginStructureBlock(3, 5, 3, true)
-            .addController("Front Center")
-            .addCasingInfoMin("Solid Steel Machine Casing", 85, false)
-            .addCasingInfoExactly("Steel Pipe Casing", 24, false)
+            .beginStructureBlock(11, 10, 11, true)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
+            .addCasingInfoExactly("Any Glass", 172, false)
+            .addCasing(MIN_CASING_COUNT + "-" + MAX_CASING_COUNT, "Vat Casing", true)
+            .addCasingInfoExactly("Netherite Frame", 120, false)
             .addInputHatch("Any Vat Casing", 1)
             .addEnergyHatch("Any Vat Casing", 1, 2)
             .addMaintenanceHatch("Any Vat Casing", 1)
@@ -371,6 +378,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 5, 9, 1, errors)) return;
         if (casingTier < 1) return;
 
+        checkCasingMin(errors, mCasingAmount, MIN_CASING_COUNT);
         checkHatchMin(errors, InputHatch, 1);
         checkHatchMin(errors, Energy, 1);
         checkHatchMax(errors, Energy, 2);

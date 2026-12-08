@@ -15,7 +15,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
+import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.tooltip.TooltipHelper.AMOUNT_COLOR;
 import static gregtech.api.util.tooltip.TooltipHelper.AMP_COLOR;
 import static gregtech.api.util.tooltip.TooltipHelper.EU_USAGE_COLOR;
@@ -47,9 +47,10 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
-import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
@@ -71,10 +72,10 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.blocks.BlockCasings2;
 import gregtech.common.gui.modularui.multiblock.MTEBioSynthesizerGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.tileentities.machines.RecipeCheckReason;
+import gtnhlanth.common.register.LanthItemList;
 
 public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implements ISurvivalConstructable {
 
@@ -146,31 +147,69 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             return super.fill(resource, doFill);
         }
     };
-    // WIP structure
+    // T1 uses a subset of the T2 element letters.
     private static final IStructureDefinition<MTEBioSynthesizer> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEBioSynthesizer>builder()
         .addShape(
             STRUCTURE_TIER_1,
-            new String[][] { { "BBB", "AAA", "B~B" }, { "BBB", "A A", "BBB" }, { "BBB", "AAA", "BBB" } })
+            new String[][] {
+                { "           ", "           ", "           ", "           ", "    BBB    ", "    B~B    ",
+                    "    BBB    " },
+                { " MFKKKKKFM ", "BCF     FCB", " CNNNNNNNC ", "BCNNNNNNNCB", " CNNNNNNNC ", "BCF BDB FCB",
+                    " MF BBB FM " },
+                { "BBB     BBB", "BCFNNNNNFCB", "BH       HB", "BH       HB", "BH       HB", "BCFNNDNNFCB",
+                    "BBBBBBBBBBB" },
+                { "BBBIIIIIBBB", "BCANNNNNACB", "BH       HB", "BHM     MHB", "BD       DB", "BCANNNNNACB",
+                    "BBBBBBBBBBB" },
+                { "BBB     BBB", "BCFNNNNNFCB", "BH       HB", "BH       HB", "BH       HB", "BCFNNNNNFCB",
+                    "BBBBBBBBBBB" },
+                { " MFKKKKKFM ", "BCF     FCB", " CNNNNNNNC ", "BCNNNNNNNCB", " CNNNNNNNC ", "BCF     FCB",
+                    " MF     FM " } })
         .addShape(
             STRUCTURE_TIER_2,
-            new String[][] { { "BBB", "AAA", "B~B" }, { "BBB", "A A", "BBB" }, { "BBB", "AAA", "BBB" },
-                { "BBB", "B B", "BBB" }, { "BBB", "B B", "BBB" }, { "BBB", "BHB", "BBB" } })
+            new String[][] {
+                { "           CCC ", "           NNN ", "           NNN ", "           NNN ", "           NNN ",
+                    "           NNN ", "           CCC " },
+                { "          FCCCF", "          F J F", "          F J F", "          F J F", "    BBB   F J F",
+                    "    B~B   F J F", "    BBB   FCCCF" },
+                { " MFKKKKKFM CCC ", "BCF     FCEBABE", " CNNNNNNNCEBBBE", "BCNNNNNNNCEBABE", " CNNNNNNNCEBBBE",
+                    "BCF BDB FCEBABE", " MF BBB FM CCC " },
+                { "BBB     BBBBBBB", "BCFNNNNNFCB   B", "BH       HBGGGB", "BH       HB   B", "BH       HBGGGB",
+                    "BCFNNDNNFCB   B", "BBBBBBBBBBBBBBB" },
+                { "BBBIIIIIBBBBBBB", "BCANNNNNACB L N", "BH       HBGGGN", "BHM     MHB L P", "BD       DBGGGN",
+                    "BCANNNNNACB L N", "BBBBBBBBBBBBBBB" },
+                { "BBB     BBBBBBB", "BCFNNNNNFCB   B", "BH       HBGGGB", "BH       HB   B", "BH       HBGGGB",
+                    "BCFNNDNNFCB   B", "BBBBBBBBBBBBBBB" },
+                { " MFKKKKKFM BBB ", "BCF     FCBBNBB", " CNNNNNNNC BNB ", "BCNNNNNNNCBBNBB", " CNNNNNNNC BNB ",
+                    "BCF     FCBBNBB", " MF     FM BBB " } })
+        .addElement('A', ofBlock(LanthItemList.ELECTRODE_CASING, 0))
         .addElement(
             'B',
             buildHatchAdder(MTEBioSynthesizer.class)
                 .atLeast(InputBus, OutputBus, Maintenance, Energy, InputHatch, OutputHatch)
-                .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
+                .casingIndex(Casings.HazardShieldedCasing.getTextureId())
                 .hint(1)
-                .buildAndChain(onElementPass(MTEBioSynthesizer::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings2, 0))))
+                .buildAndChain(
+                    onElementPass(MTEBioSynthesizer::onCasingAdded, Casings.HazardShieldedCasing.asElement())))
+        .addElement('C', Casings.RadiantNaquadahAlloyCasing.asElement())
+        .addElement('D', Casings.PBIPipeCasing.asElement())
+        .addElement('E', Casings.AdvancedFilterCasing.asElement())
+        .addElement('F', Casings.SlickSterileFlocculationCasing.asElement())
+        .addElement('G', Casings.ReactiveGasContainmentCasing.asElement())
+        .addElement('H', Casings.NaquadriaReinforcedWaterPlantCasing.asElement())
+        .addElement('I', Casings.HighEnergyUltravioletEmitterCasing.asElement())
+        .addElement('J', Casings.DynamicBioRegulationCasing.asElement())
+        .addElement('K', ofFrame(Materials.Adamantium))
+        .addElement('L', ofFrame(Materials.Naquadria))
+        .addElement('M', ofFrame(Materials.BlackPlutonium))
+        .addElement('N', Casings.ChemicalGradeGlass.asElement())
         .addElement(
-            'H',
+            'P',
             buildHatchAdder(MTEBioSynthesizer.class).adder(MTEAOUnitBase::addBioHatch)
                 .hatchClass(MTEHatchAOInput.class)
-                .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
+                .casingIndex(Casings.HazardShieldedCasing.getTextureId())
                 .hint(2)
                 .build())
-        .addElement('A', chainAllGlasses())
         .build();
 
     @Override
@@ -604,8 +643,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         if (side == aFacing) {
             if (aActive) {
                 rTexture = new ITexture[] {
-                    Textures.BlockIcons
-                        .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings2, 0)),
+                    Textures.BlockIcons.getCasingTextureForId(Casings.HazardShieldedCasing.getTextureId()),
                     TextureFactory.builder()
                         .addIcon(OVERLAY_FRONT_MULTI_CANNER_ACTIVE)
                         .extFacing()
@@ -617,8 +655,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                         .build() };
             } else {
                 rTexture = new ITexture[] {
-                    Textures.BlockIcons
-                        .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings2, 0)),
+                    Textures.BlockIcons.getCasingTextureForId(Casings.HazardShieldedCasing.getTextureId()),
                     TextureFactory.builder()
                         .addIcon(OVERLAY_FRONT_MULTI_CANNER)
                         .extFacing()
@@ -630,8 +667,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                         .build() };
             }
         } else {
-            rTexture = new ITexture[] { Textures.BlockIcons
-                .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings2, 0)) };
+            rTexture = new ITexture[] {
+                Textures.BlockIcons.getCasingTextureForId(Casings.HazardShieldedCasing.getTextureId()) };
         }
         return rTexture;
     }
@@ -715,17 +752,43 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             .addInfo("Ejects all stored cells and clears the nutrient and differentiation agent")
             .addInfo("Use it to stop the batch or to switch the " + coloredText("differentiated cell type", NAME_COLOR))
             .addSeparator()
-            .beginStructureBlock(3, 3, 6, true)
-            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
-            .addCasingInfoMin("Solid Steel Machine Casing", 20, false)
-            .addCasingInfoExactly("Any Glass", 8, false)
-            .addInputBus("Any Solid Steel Casing", 1)
-            .addOutputBus("Any Solid Steel Casing", 1)
-            .addInputHatch("Any Solid Steel Casing", 1)
-            .addOutputHatch("Any Solid Steel Casing", 1)
-            .addEnergyHatch("Any Solid Steel Casing", 1)
-            .addMaintenanceHatch("Any Solid Steel Casing", 1)
-            .addMiscHatch("1", "AO Receiver Hatch", "Back wall centre of the Tier 2 annex", 2)
+            .beginStructureBlock(15, 7, 7, true)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
+            .addInputBus("Any Hazard-Shielded Casing", 1)
+            .addOutputBus("Any Hazard-Shielded Casing", 1)
+            .addInputHatch("Any Hazard-Shielded Casing", 1)
+            .addOutputHatch("Any Hazard-Shielded Casing", 1)
+            .addEnergyHatch("Any Hazard-Shielded Casing", 1)
+            .addMaintenanceHatch("Any Hazard-Shielded Casing", 1)
+            .addMiscHatch("1", "AO Receiver Hatch", "Right side face centre of the Tier 2 structure", 2)
+            .addStructureInfo("")
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.One") + " (11x7x6)")
+            .addCasingInfoExactly("Hazard-Shielded Casing", 106, false)
+            .addCasingInfoExactly("Chemical-Grade Glass", 71, false)
+            .addCasingInfoExactly("Radiant Naquadah Alloy Casing", 32, false)
+            .addCasingInfoExactly("Slick Sterile Flocculation Casing", 24, false)
+            .addCasingInfoExactly("Naquadria-Reinforced Water Plant Casing", 16, false)
+            .addCasingInfoExactly("Netherite Frame", 10, false)
+            .addCasingInfoExactly("Black Plutonium Frame", 10, false)
+            .addCasingInfoExactly("High-Energy Ultraviolet Emitter Casing", 5, false)
+            .addCasingInfoExactly("Electrode Casing", 4, false)
+            .addCasingInfoExactly("PBI Pipe Casing", 4, false)
+            .addStructureInfo("")
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Two") + " (15x7x7, includes Tier 1)")
+            .addCasingInfoExactly("Hazard-Shielded Casing", 168, false)
+            .addCasingInfoExactly("Chemical-Grade Glass", 94, false)
+            .addCasingInfoExactly("Radiant Naquadah Alloy Casing", 50, false)
+            .addCasingInfoExactly("Slick Sterile Flocculation Casing", 38, false)
+            .addCasingInfoExactly("Reactive Gas Containment Casing", 18, false)
+            .addCasingInfoExactly("Naquadria-Reinforced Water Plant Casing", 16, false)
+            .addCasingInfoExactly("Advanced Filter Casing", 10, false)
+            .addCasingInfoExactly("Netherite Frame", 10, false)
+            .addCasingInfoExactly("Black Plutonium Frame", 10, false)
+            .addCasingInfoExactly("Electrode Casing", 7, false)
+            .addCasingInfoExactly("High-Energy Ultraviolet Emitter Casing", 5, false)
+            .addCasingInfoExactly("Dynamic Bio Regulation Casing", 5, false)
+            .addCasingInfoExactly("PBI Pipe Casing", 5, false)
+            .addCasingInfoExactly("Naquadria Frame", 3, false)
             .toolTipFinisher("GregTech");
         return tt;
     }
@@ -733,9 +796,9 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         if (stackSize.stackSize == 1) {
-            buildPiece(STRUCTURE_TIER_1, stackSize, hintsOnly, 1, 2, 0);
+            buildPiece(STRUCTURE_TIER_1, stackSize, hintsOnly, 5, 5, 0);
         } else {
-            buildPiece(STRUCTURE_TIER_2, stackSize, hintsOnly, 1, 2, 0);
+            buildPiece(STRUCTURE_TIER_2, stackSize, hintsOnly, 5, 5, 1);
         }
     }
 
@@ -744,9 +807,9 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         // A partially built T2 is already a valid T1, so keep building the annex until tier 2 is reached.
         if (mMachine && (stackSize.stackSize < 2 || structureTier >= 2)) return -1;
         if (stackSize.stackSize == 1) {
-            return survivalBuildPiece(STRUCTURE_TIER_1, stackSize, 1, 2, 0, elementBudget, env, false, true);
+            return survivalBuildPiece(STRUCTURE_TIER_1, stackSize, 5, 5, 0, elementBudget, env, false, true);
         }
-        return survivalBuildPiece(STRUCTURE_TIER_2, stackSize, 1, 2, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_TIER_2, stackSize, 5, 5, 1, elementBudget, env, false, true);
     }
 
     private int mCasingAmount;
@@ -761,12 +824,12 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         mCasingAmount = 0;
         structureTier = 0;
 
-        if (checkPiece(STRUCTURE_TIER_2, 1, 2, 0, null)) {
+        if (checkPiece(STRUCTURE_TIER_2, 5, 5, 1, null)) {
             structureTier = 2;
         } else {
             clearHatches();
             mCasingAmount = 0;
-            if (!checkPiece(STRUCTURE_TIER_1, 1, 2, 0, errors)) return;
+            if (!checkPiece(STRUCTURE_TIER_1, 5, 5, 0, errors)) return;
             structureTier = 1;
         }
 
