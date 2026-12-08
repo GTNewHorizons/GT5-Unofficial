@@ -5652,8 +5652,6 @@ public class MaterialsInit {
         Materials.Water = Materials.Steam = loadWater();
         Materials.DistilledWater = loadDistilledWater();
         Materials.Zincite = loadZincite();
-        Materials.SodiumBromide = loadSodiumBromide();
-        Materials.PotassiumIodide = loadPotassiumIodide();
     }
 
     private static Materials loadAceticAcid() {
@@ -7671,28 +7669,6 @@ public class MaterialsInit {
             .addElectrolyzerRecipe()
             .addMaterial(Materials.Sodium, 2)
             .addMaterial(Materials.Sulfur, 1)
-            .constructMaterial();
-    }
-
-    private static Materials loadSodiumBromide() {
-        return new MaterialBuilder().setName("SodiumBromide")
-            .setDefaultLocalName("Sodium Bromide")
-            .setChemicalFormula("NaBr")
-            .setIconSet(TextureSet.SET_FLUID)
-            .setColor(Dyes.dyeOrange)
-            .setARGB(0x00ffe680)
-            .addDustItems()
-            .constructMaterial();
-    }
-
-    private static Materials loadPotassiumIodide() {
-        return new MaterialBuilder().setName("PotassiumIodide")
-            .setDefaultLocalName("Potassium Iodide")
-            .setChemicalFormula("KI")
-            .setIconSet(TextureSet.SET_FLUID)
-            .setColor(Dyes.dyePurple)
-            .setARGB(0x00e6cfe6)
-            .addDustItems()
             .constructMaterial();
     }
 

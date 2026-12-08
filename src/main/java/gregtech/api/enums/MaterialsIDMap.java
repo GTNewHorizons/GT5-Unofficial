@@ -758,8 +758,6 @@ public class MaterialsIDMap extends Int2ObjectOpenHashMap<Materials> {
         r(949, Materials.GlauconiteSand);
         r(951, Materials.Vyroxeres);
         r(952, Materials.Ceruclase);
-        r(953, Materials.SodiumBromide);
-        r(954, Materials.PotassiumIodide);
         r(955, Materials.Glucose);
         r(956, Materials.Tartarite);
         r(957, Materials.BioGrowthMediumBase);

@@ -534,8 +534,6 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     public static Materials Water, Steam; // Steam.getGas(..) reads better than Water.getGas(..)
     public static Materials DistilledWater;
     public static Materials Zincite;
-    public static Materials SodiumBromide;
-    public static Materials PotassiumIodide;
     // endregion
 
     // region Unclassified 01 materials

@@ -6137,25 +6137,6 @@ public class ChemicalRecipes implements Runnable {
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
 
-        // Na + Br = NaBr
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(Materials.Sodium.getDust(1))
-            .itemOutputs(Materials.SodiumBromide.getDust(2))
-            .fluidInputs(new FluidStack(MaterialsElements.getInstance().BROMINE.getFluid(), 1_000))
-            .duration(2 * SECONDS)
-            .eut(TierEU.RECIPE_MV)
-            .addTo(UniversalChemical);
-
-        // K + I = KI
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(Materials.Potassium.getDust(1), MaterialsElements.getInstance().IODINE.getDust(1))
-            .itemOutputs(Materials.PotassiumIodide.getDust(2))
-            .duration(2 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .addTo(UniversalChemical);
-
         // Flawless Amalgatite
         GTValues.RA.stdBuilder()
             .itemInputs(

@@ -51,7 +51,6 @@ import com.gtnewhorizon.structurelib.structure.StructureUtility;
 import cpw.mods.fml.common.network.ByteBufUtils;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
-import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.TierEU;
 import gregtech.api.factory.artificialorganisms.MTEHatchAOOutput;
