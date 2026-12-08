@@ -2,8 +2,10 @@ package gregtech.common.misc;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.gtnewhorizon.gtnhlib.teams.Team;
@@ -17,13 +19,10 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 
 public class WirelessNetworkManager {
 
-    private final List<List<IWirelessHatch>> transferBuckets = new ArrayList<>();
-    private long registeredHatchCount = 0;
+    private final Map<Long, List<IWirelessHatch>> hatchesByInterval = new HashMap<>();
     private long tick = 0;
 
-    public WirelessNetworkManager() {
-        for (int i = 0; i < TICKS_BETWEEN_ENERGY_ADDITION; i++) transferBuckets.add(new ArrayList<>());
-    }
+    public WirelessNetworkManager() {}
 
     public static void strongCheckOrAddUser(UUID user_uuid) {
         // a player always is in a team, and a teams' data always is initialized if registered.
@@ -127,13 +126,17 @@ public class WirelessNetworkManager {
     }
 
     public void addHatch(IWirelessHatch hatch) {
-        final long interval = getTransferInterval(hatch);
-        if (interval == TICKS_BETWEEN_ENERGY_ADDITION) {
-            // hatches in chunks that load together register in one tick. A counter spreads the hatches over the buckets
-            getTransferBucket(registeredHatchCount++).add(hatch);
-        } else {
-            getTransferBucket(tick + interval).add(hatch);
+        final long interval = hatch.getTicksBetweenEnergyAddition();
+        if (interval < 1) {
+            throw new AssertionError(
+                hatch.getClass()
+                    .getName() + ".getTicksBetweenEnergyAddition() returned "
+                    + interval
+                    + ", expected 1 or more");
         }
+
+        hatchesByInterval.computeIfAbsent(interval, _interval -> new ArrayList<>())
+            .add(hatch);
     }
 
     // endregion
@@ -154,32 +157,19 @@ public class WirelessNetworkManager {
         // This is set up in a way to be as optimized as possible.
         // If a user has a relatively plentiful energy network, it should make no difference to them.
         // Minimizing the number of operations on BigInteger is essential.
-        final List<IWirelessHatch> dueHatches = getTransferBucket(tick);
-        if (dueHatches.isEmpty()) return;
-        Iterator<IWirelessHatch> hatchIterator = dueHatches.iterator();
-        while (hatchIterator.hasNext()) {
-            IWirelessHatch hatch = hatchIterator.next();
-            if (!hatch.isValid()) {
-                hatchIterator.remove();
-                continue;
-            }
-            hatch.transferEnergy();
-            final long interval = getTransferInterval(hatch);
-            if (interval != TICKS_BETWEEN_ENERGY_ADDITION) {
-                hatchIterator.remove();
-                getTransferBucket(tick + interval).add(hatch);
+        for (Map.Entry<Long, List<IWirelessHatch>> intervalHatches : hatchesByInterval.entrySet()) {
+            if (tick % intervalHatches.getKey() != 0L) continue;
+            Iterator<IWirelessHatch> it = intervalHatches.getValue()
+                .iterator();
+            while (it.hasNext()) {
+                IWirelessHatch hatch = it.next();
+                if (!hatch.isValid()) {
+                    it.remove();
+                    continue;
+                }
+                hatch.transferEnergy();
             }
         }
-    }
-
-    private List<IWirelessHatch> getTransferBucket(long transferTick) {
-        return transferBuckets.get((int) (transferTick % TICKS_BETWEEN_ENERGY_ADDITION));
-    }
-
-    // onServerTick() moves a hatch to a later bucket during iteration of the current bucket. An interval of 0 would add
-    // the hatch to the current bucket and throw ConcurrentModificationException
-    private static long getTransferInterval(IWirelessHatch hatch) {
-        return Math.max(1, Math.min(hatch.getTicksBetweenEnergyAddition(), TICKS_BETWEEN_ENERGY_ADDITION));
     }
 
 }

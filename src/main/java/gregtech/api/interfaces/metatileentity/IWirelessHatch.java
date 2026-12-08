@@ -9,6 +9,10 @@ public interface IWirelessHatch {
 
     void transferEnergy();
 
+    /**
+     * The period of {@link #transferEnergy()} in ticks, at least 1. The value must not change during the life of the
+     * hatch.
+     */
     default long getTicksBetweenEnergyAddition() {
         return TICKS_BETWEEN_ENERGY_ADDITION;
     }
