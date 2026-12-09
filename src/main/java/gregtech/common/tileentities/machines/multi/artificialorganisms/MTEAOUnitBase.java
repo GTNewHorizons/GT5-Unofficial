@@ -4,7 +4,6 @@ import org.jetbrains.annotations.NotNull;
 
 import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
 import gregtech.api.gui.modularui.GUITextureSet;
-import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -17,7 +16,7 @@ import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.recipe.AORecipeData;
 
 public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
-    extends MTEExtendedPowerMultiBlockBase<T> {
+    extends MTEExtendedPowerMultiBlockBase<T> implements MTEHatchAOInput.BioHatchHolder {
 
     protected MTEHatchAOInput bioHatch;
 
@@ -107,17 +106,17 @@ public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
     }
 
     protected boolean addBioHatch(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
-        if (aTileEntity != null) {
-            final IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-            if (aMetaTileEntity instanceof MTEHatchAOInput) {
-                ((MTEHatchAOInput) aMetaTileEntity).updateTexture(aBaseCasingIndex);
-                if (bioHatch == null) {
-                    bioHatch = (MTEHatchAOInput) aMetaTileEntity;
-                    return true;
-                }
-            }
-        }
-        return false;
+        return MTEHatchAOInput.addBioHatch(this, aTileEntity, aBaseCasingIndex);
+    }
+
+    @Override
+    public MTEHatchAOInput getBioHatch() {
+        return bioHatch;
+    }
+
+    @Override
+    public void setBioHatch(MTEHatchAOInput hatch) {
+        bioHatch = hatch;
     }
 
     @Override

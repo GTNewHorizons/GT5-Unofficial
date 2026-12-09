@@ -436,6 +436,7 @@ public class PCBFactoryRecipes {
                 .eut((int) GTValues.VP[tier] * 3 / 4)
                 .metadata(TIER, 1)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(3, 100))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
         for (int tier = 5; tier <= PCBFactoryManager.mTiersOfPlastics; tier++) {
@@ -465,6 +466,7 @@ public class PCBFactoryRecipes {
                 .metadata(TIER, 2)
                 .metadata(PCB_NANITE_MATERIAL, Materials.Silver)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(3, 100))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
         for (int tier = 5; tier <= PCBFactoryManager.mTiersOfPlastics; tier++) {
@@ -494,6 +496,7 @@ public class PCBFactoryRecipes {
                 .metadata(TIER, 3)
                 .metadata(PCB_NANITE_MATERIAL, Materials.Gold)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(3, 100))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
 
@@ -554,6 +557,7 @@ public class PCBFactoryRecipes {
                 .metadata(TIER, 2)
                 .metadata(PCB_NANITE_MATERIAL, Materials.Silver)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(8, 250))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
         for (int tier = 6; tier <= PCBFactoryManager.mTiersOfPlastics; tier++) {
@@ -583,6 +587,7 @@ public class PCBFactoryRecipes {
                 .metadata(TIER, 3)
                 .metadata(PCB_NANITE_MATERIAL, Materials.Gold)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(8, 250))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
 

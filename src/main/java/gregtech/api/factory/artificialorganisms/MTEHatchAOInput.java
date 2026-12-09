@@ -22,6 +22,13 @@ import tectech.thing.metaTileEntity.hatch.MTEBaseFactoryHatch;
 
 public class MTEHatchAOInput extends MTEBaseFactoryHatch implements AOFactoryElement {
 
+    public interface BioHatchHolder {
+
+        MTEHatchAOInput getBioHatch();
+
+        void setBioHatch(MTEHatchAOInput hatch);
+    }
+
     private AOFactoryNetwork network;
 
     public MTEHatchAOInput(int aID, String aName, String aNameRegional, int aTier) {
@@ -36,10 +43,23 @@ public class MTEHatchAOInput extends MTEBaseFactoryHatch implements AOFactoryEle
     public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
-        ArtificialOrganism AO = network.getAO();
+        ArtificialOrganism AO = getAO();
 
         tag.setString("species", AO != null ? AO.toString() : "INVALID");
         tag.setString("network", network == null ? "null" : network.toString());
+    }
+
+    public ArtificialOrganism getAO() {
+        return network == null ? null : network.getAO();
+    }
+
+    public static <T extends BioHatchHolder> boolean addBioHatch(T machine, IGregTechTileEntity aTileEntity,
+        int aBaseCasingIndex) {
+        if (aTileEntity == null || machine.getBioHatch() != null) return false;
+        if (!(aTileEntity.getMetaTileEntity() instanceof MTEHatchAOInput hatch)) return false;
+        hatch.updateTexture(aBaseCasingIndex);
+        machine.setBioHatch(hatch);
+        return true;
     }
 
     @Override

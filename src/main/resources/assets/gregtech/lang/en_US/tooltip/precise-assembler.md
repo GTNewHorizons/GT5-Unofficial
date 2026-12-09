@@ -2,6 +2,7 @@ Has Two Modes: {color_mode:Precise} and {color_mode:Normal}
 {hr}
 {color_mode:Precise Mode} unlocks the ability to assemble precise components
 {color_name:Casing Tier} determines Maximum Recipe Tier
+An {color_name:AO Receiver Hatch} grants {color_parallel:Sqrt(Normal Mode Parallels)} Parallels in Precise Mode while consuming {color_cold:200 AOs/s}
 {hr}
 {color_mode:Normal Mode} allows standard assembler recipes
 {color_name:Precise Casing} Tier determines {color_parallel:Parallels}

@@ -2048,3 +2048,4 @@ GT5U.artificialorganisms.bio_calculator.hover.time=时间：%d s
 GT5U.artificialorganisms.bio_calculator.hover.stem=干细胞：%d
 GT5U.artificialorganisms.bio_calculator.hover.differentiated=分化细胞：%d
 GT5U.gui.text.recipe_result.insufficient_mysterious_crystal=§7神秘水晶不足
+GT5U.gui.text.shutdown_reason.insufficient_ao=§4人工生物不足，已停机
