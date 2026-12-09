@@ -2280,8 +2280,7 @@ gt.mbtt.structure.any_turbine_casing=Any turbine casing
 gt.mbtt.structure.any_back_turbine_casing=Any back turbine casing
 gt.mbtt.structure.back_center_turbine_casing=Back center turbine casing
 gt.mbtt.structure.area_3x3_in_front_of_controller=3x3 area in front of controller
-gt.mbtt.structure.any_clean_stainless_steel_machine_casing=Any clean stainless steel machine casing
-
+gt.mbtt.structure.any_intake_plant_casing=Any intake plant casing
 
 # Generic machine types
 gt.mbtt.machine_type.spacetime_manipulator=Spacetime Manipulator, EOH
@@ -10031,6 +10030,9 @@ gt.blockcasings14.12.name=Neutronium Pipe Casing
 gt.blockcasings14.13.name=Infinity Pipe Casing
 gt.blockcasings14.14.name=Transcendent Metal Pipe Casing
 gt.blockcasings14.15.name=SpaceTime Pipe Casing
+
+gt.blockcasings15.0.name=Intake Plant Casing
+gt.blockcasings15.1.name=Intake Plant Filter Casing
 
 gt.blockcasingsNH.0.name=Air Filter Turbine Casing
 gt.blockcasingsNH.1.name=Air Filter Vent Casing

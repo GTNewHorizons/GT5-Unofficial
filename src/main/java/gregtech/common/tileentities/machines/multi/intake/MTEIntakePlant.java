@@ -85,31 +85,16 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
             .addInfo(EnumChatFormatting.RED + StatCollector.translateToLocal("gt.mbtt.flavor.intake_plant"))
             .beginStructureBlock(3, 4, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center"))
-            .addCasing("10-22", Casings.CleanStainlessSteelMachineCasing.getLocalizedName(), false)
-            .addCasing("16", Casings.StainlessSteelTurbineCasing.getLocalizedName(), false)
+            .addCasing("10-22", Casings.IntakePlantCasing.getLocalizedName(), false)
+            .addCasing("16", Casings.IntakePlantFilterCasing.getLocalizedName(), false)
             .addCasing("6", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
             .addCasing("4", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.PolyvinylChloride), false)
             .addCasing("3", Casings.PumpMachineCasing.getLocalizedName(), false)
-            .addEnergyHatch(
-                "1+",
-                StatCollector.translateToLocal("gt.mbtt.structure.any_clean_stainless_steel_machine_casing"),
-                1)
-            .addMaintenanceHatch(
-                "1",
-                StatCollector.translateToLocal("gt.mbtt.structure.any_clean_stainless_steel_machine_casing"),
-                1)
-            .addInputBus(
-                "1+",
-                StatCollector.translateToLocal("gt.mbtt.structure.any_clean_stainless_steel_machine_casing"),
-                1)
-            .addInputHatch(
-                "1+",
-                StatCollector.translateToLocal("gt.mbtt.structure.any_clean_stainless_steel_machine_casing"),
-                1)
-            .addOutputHatch(
-                "1+",
-                StatCollector.translateToLocal("gt.mbtt.structure.any_clean_stainless_steel_machine_casing"),
-                1)
+            .addEnergyHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_intake_plant_casing"), 1)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_intake_plant_casing"), 1)
+            .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_intake_plant_casing"), 1)
+            .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_intake_plant_casing"), 1)
+            .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_intake_plant_casing"), 1)
             .addMufflerHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.back_center_turbine_casing"), 2)
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.BOROGLASS)
@@ -146,7 +131,7 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
 
     @Override
     public ITexture getCasingTexture() {
-        return Textures.BlockIcons.getCasingTextureForId(Casings.CleanStainlessSteelMachineCasing.textureId);
+        return Textures.BlockIcons.getCasingTextureForId(Casings.IntakePlantCasing.textureId);
     }
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -165,14 +150,14 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
                 {"A~A","AAA","D D","   ","D D"}}))
         .addElement('A', buildHatchAdder(MTEIntakePlant.class)
             .atLeast(InputBus, InputHatch, OutputHatch, Maintenance, Energy.or(MultiAmpEnergy))
-            .casingIndex(Casings.CleanStainlessSteelMachineCasing.textureId)
+            .casingIndex(Casings.IntakePlantCasing.textureId)
             .hint(1)
-            .buildAndChain(onElementPass(MTEIntakePlant::onCasingAdded, Casings.CleanStainlessSteelMachineCasing.asElement())))
+            .buildAndChain(onElementPass(MTEIntakePlant::onCasingAdded, Casings.IntakePlantCasing.asElement())))
         .addElement('B',Casings.PumpMachineCasing.asElement())
-        .addElement('C', Casings.StainlessSteelTurbineCasing.asElement())
+        .addElement('C', Casings.IntakePlantFilterCasing.asElement())
         .addElement('D', ofFrame(Materials.PolyvinylChloride))
         .addElement('E',chainAllGlasses())
-        .addElement('F', Muffler.newAny(Casings.StainlessSteelTurbineCasing.textureId, 2))
+        .addElement('F', Muffler.newAny(Casings.IntakePlantFilterCasing.textureId, 2))
         .build();
     //spotless:on
     @Override

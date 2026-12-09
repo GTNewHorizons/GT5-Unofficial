@@ -3317,6 +3317,8 @@ public enum ItemList implements IItemContainer {
     Ice_Cream_Trophy,
     QuadcellPlasmaCollider,
     IntakePlant,
+    IntakePlantCasing,
+    IntakePlantFilterCasing,
     IntakePlant_Filter_Base,
     IntakePlant_Filter_Freezing,
     IntakePlant_Filter_Noble,
