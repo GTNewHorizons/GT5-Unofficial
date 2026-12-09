@@ -138,12 +138,12 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
         .addElement(
             'J',
             GTStructureChannels.STRUCTURE_TIER.use(
-            ofBlocksTiered(
-                MTEEndothermicFridge::getTierFromBlock,
-                ImmutableList.of(Pair.of(GregTechAPI.sBlockCasings2, 1), Pair.of(GregTechAPI.sBlockCasings8, 14)),
-                -1,
-                MTEEndothermicFridge::setMachineTier,
-                MTEEndothermicFridge::getMachineTier)))
+                ofBlocksTiered(
+                    MTEEndothermicFridge::getTierFromBlock,
+                    ImmutableList.of(Pair.of(GregTechAPI.sBlockCasings2, 1), Pair.of(GregTechAPI.sBlockCasings8, 14)),
+                    -1,
+                    MTEEndothermicFridge::setMachineTier,
+                    MTEEndothermicFridge::getMachineTier)))
         .build();
 
     public MTEEndothermicFridge(final int aID, final String aName, final String aNameRegional) {

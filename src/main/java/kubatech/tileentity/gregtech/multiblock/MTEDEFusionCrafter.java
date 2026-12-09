@@ -82,7 +82,8 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     // tier 1-3 use the mk1 casing, tier 4-5 use the mk2
-    // this is for visualisation only and does not impact the logic or prevent mk2 casing from being used across all tiers
+    // this is for visualisation only and does not impact the logic or prevent mk2 casing from being used across all
+    // tiers
     private static final List<Pair<Block, Integer>> fusionCasingTiers = Arrays.asList(
         Pair.of(GregTechAPI.sBlockCasings4, 6),
         Pair.of(GregTechAPI.sBlockCasings4, 6),

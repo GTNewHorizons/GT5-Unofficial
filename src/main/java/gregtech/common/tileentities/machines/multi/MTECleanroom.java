@@ -21,13 +21,6 @@ import java.util.Set;
 
 import javax.annotation.Nonnull;
 
-import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
-import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
-import com.gtnewhorizon.structurelib.structure.IStructureElement;
-import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
-import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.gtnewhorizon.structurelib.structure.StructureUtility;
-import gregtech.common.misc.GTStructureChannels;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -41,6 +34,12 @@ import org.jetbrains.annotations.NotNull;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.gtnhlib.capability.Capabilities;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
+import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
+import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.IStructureElement;
+import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
@@ -72,6 +71,7 @@ import gregtech.api.util.OverclockCalculator;
 import gregtech.common.config.MachineStats;
 import gregtech.common.gui.modularui.multiblock.MTECleanRoomGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTECleanroom extends MTETooltipMultiBlockBase
@@ -732,10 +732,8 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
     }
 
     // Lazy because CASING_BLOCK / FILTER_BLOCK are only assigned in onConfigLoad().
-    private static final IStructureElement<MTECleanroom> CASING_ELEMENT = lazy(
-        t -> ofBlock(CASING_BLOCK, CASING_META));
-    private static final IStructureElement<MTECleanroom> FILTER_ELEMENT = lazy(
-        t -> ofBlock(FILTER_BLOCK, FILTER_META));
+    private static final IStructureElement<MTECleanroom> CASING_ELEMENT = lazy(t -> ofBlock(CASING_BLOCK, CASING_META));
+    private static final IStructureElement<MTECleanroom> FILTER_ELEMENT = lazy(t -> ofBlock(FILTER_BLOCK, FILTER_META));
 
     /**
      * Offsets from the controller to each wall for the given hologram channel values.
@@ -744,11 +742,17 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
      * structure check accepts (|min + max| <= 1).
      */
     private record BuildBounds(int xMin, int xMax, int zMin, int zMax, int yMin) {
+
         static BuildBounds of(ItemStack holoStack) {
             int width = GTStructureChannels.STRUCTURE_WIDTH.getValueLimited(holoStack, 3, MAX_WIDTH);
             int length = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(holoStack, 3, MAX_WIDTH);
             int height = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(holoStack, 4, MAX_HEIGHT);
-            return new BuildBounds(-(width / 2), width - 1 - width / 2, -(length / 2), length - 1 - length / 2, -(height - 1));
+            return new BuildBounds(
+                -(width / 2),
+                width - 1 - width / 2,
+                -(length / 2),
+                length - 1 - length / 2,
+                -(height - 1));
         }
     }
 
@@ -825,15 +829,8 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
                     boolean filter = element == FILTER_ELEMENT;
                     Block block = filter ? FILTER_BLOCK : CASING_BLOCK;
                     int meta = filter ? FILTER_META : CASING_META;
-                    IStructureElement.PlaceResult result = StructureUtility.survivalPlaceBlock(
-                        block,
-                        meta,
-                        world,
-                        wx,
-                        wy,
-                        wz,
-                        env.getSource(),
-                        env.getActor());
+                    IStructureElement.PlaceResult result = StructureUtility
+                        .survivalPlaceBlock(block, meta, world, wx, wy, wz, env.getSource(), env.getActor());
                     switch (result) {
                         case ACCEPT_STOP -> {
                             return placed + 1;

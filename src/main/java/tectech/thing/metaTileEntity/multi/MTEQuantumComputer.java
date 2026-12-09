@@ -19,7 +19,6 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
-import gregtech.common.misc.GTStructureChannels;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -62,6 +61,7 @@ import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.WirelessComputationPacket;
 import gregtech.common.gui.modularui.multiblock.MTEQuantumComputerGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.misc.GTStructureChannels;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.mechanics.dataTransport.QuantumDataPacket;
@@ -517,7 +517,9 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
         buildPiece("cap", stackSize, hintsOnly, 1, 2, -1);
 
         byte offset = -2;
-        int sliceCount = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH) - MIN_LENGTH + 1;
+        int sliceCount = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH)
+            - MIN_LENGTH
+            + 1;
         for (int rackSlices = sliceCount; rackSlices > 0; rackSlices--) {
             buildPiece("slice", stackSize, hintsOnly, 1, 2, offset--);
         }
@@ -536,7 +538,9 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
         if (built >= 0) return built;
 
         byte offset = -2;
-        int sliceCount = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH) - MIN_LENGTH + 1;
+        int sliceCount = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH)
+            - MIN_LENGTH
+            + 1;
         for (int rackSlices = sliceCount; rackSlices > 0; rackSlices--) {
             built = survivalBuildPiece("slice", stackSize, 1, 2, offset--, elementBudget, source, actor, false, true);
             if (built >= 0) return built;
