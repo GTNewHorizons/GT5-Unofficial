@@ -19,8 +19,10 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkPosition;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidBlock;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
@@ -791,40 +793,59 @@ public class MTEPump extends MTEBasicMachine {
                 }
                 this.mPumpTimer = Math.max(1, (160 >> this.mTier) / 4);
 
-            } else if (getDrainableStack() == null) {
-                // The pump has no internal fluid
-                if (this.mPrimaryPumpedBlock == Blocks.water) setDrainableStack(Materials.Water.getFluid(1_000));
-                else if (this.mPrimaryPumpedBlock == Blocks.lava) setDrainableStack(Materials.Lava.getFluid(1_000));
-                else {
-                    // Not water or lava; try to drain and set to air
+            } else if (isWaterOrLava) {
+                if (getDrainableStack() == null) {
+                    // The pump has no internal fluid
                     setDrainableStack(
-                        ((IFluidBlock) aBlock).drain(getBaseMetaTileEntity().getWorld(), aX, aY, aZ, true));
+                        (this.mPrimaryPumpedBlock == Blocks.water ? Materials.Water : Materials.Lava).getFluid(1_000));
+                } else if (GTModHandler.isWater(getDrainableStack()) || GTModHandler.isLava(getDrainableStack())) {
+                    getDrainableStack().amount += 1000;
+                } else {
+                    return couldNotConsume(aBlock);
                 }
 
-            } else if (GTModHandler.isWater(getDrainableStack()) || GTModHandler.isLava(getDrainableStack())
-                || getDrainableStack().isFluidEqual(
-                    ((IFluidBlock) aBlock).drain(getBaseMetaTileEntity().getWorld(), aX, aY, aZ, false))) {
-                        if (!isWaterOrLava) {
-                            // Only set Block to Air for non lava/water fluids
-                            this.getBaseMetaTileEntity()
-                                .getWorld()
-                                .setBlockToAir(aX, aY, aZ);
-                        }
-                        getDrainableStack().amount += 1000;
-
-                    } else {
-                        if (debugBlockPump) {
-                            GT_FML_LOGGER.debug("PUMP: Couldn't consume {}", aBlock);
-                        }
-                        // We didn't do anything
-                        return false;
-                    }
+            } else if (!drainFluidBlock((IFluidBlock) aBlock, aX, aY, aZ)) {
+                return couldNotConsume(aBlock);
+            }
 
             getBaseMetaTileEntity()
                 .decreaseStoredEnergyUnits(this.getEuUsagePerAction() / (isFlowingFluid ? 4 : 1), true);
-            getBaseMetaTileEntity().getWorld()
-                .setBlock(aX, aY, aZ, Blocks.air, 0, 2);
+
+            // Draining an IFluidBlock removes the block itself, if it needs removing
+            if (isWaterOrLava || isFlowingFluid) {
+                getBaseMetaTileEntity().getWorld()
+                    .setBlock(aX, aY, aZ, Blocks.air, 0, 2);
+            }
             return true;
+        }
+        return false;
+    }
+
+    /**
+     * Drains a fluid block into the pump's internal fluid, adding however much the block actually gave.
+     *
+     * @return true if anything was drained
+     */
+    private boolean drainFluidBlock(IFluidBlock aBlock, int aX, int aY, int aZ) {
+        World world = getBaseMetaTileEntity().getWorld();
+        FluidStack stored = getDrainableStack();
+
+        FluidStack simulated = aBlock.drain(world, aX, aY, aZ, false);
+        if (simulated == null || simulated.amount <= 0) return false;
+        if (stored != null && !stored.isFluidEqual(simulated)) return false;
+
+        FluidStack drained = aBlock.drain(world, aX, aY, aZ, true);
+        if (drained == null || drained.amount <= 0) return false;
+
+        if (stored == null) setDrainableStack(drained);
+        else stored.amount += drained.amount;
+
+        return true;
+    }
+
+    private boolean couldNotConsume(Block aBlock) {
+        if (debugBlockPump) {
+            GT_FML_LOGGER.debug("PUMP: Couldn't consume {}", aBlock);
         }
         return false;
     }
