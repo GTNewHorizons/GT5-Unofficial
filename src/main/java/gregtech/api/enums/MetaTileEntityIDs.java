@@ -787,6 +787,7 @@ public enum MetaTileEntityIDs {
     AO_ASSEMBLER(4004),
     AO_PROGRAMMER(4005),
     AO_BIOLAB(4006),
+    BIO_HATCH_WIRELESS_INPUT(4007),
     DraconicEvolutionFusionCrafterController(5001),
     CHEST_BUFFER_ULV(9230),
     CHEST_BUFFER_LV(9231),

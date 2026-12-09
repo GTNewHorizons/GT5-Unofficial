@@ -22,10 +22,12 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
@@ -50,6 +52,7 @@ import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
 import gregtech.api.GregTechAPI;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.TierEU;
@@ -69,6 +72,7 @@ import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -627,6 +631,30 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     @Override
     protected IAlignmentLimits getInitialAlignmentLimits() {
         return (d, r, f) -> d != ForgeDirection.UP && d != ForgeDirection.DOWN;
+    }
+
+    @Override
+    public void onLeftclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
+        if (aPlayer instanceof EntityPlayerMP) {
+            ItemStack dataStick = aPlayer.inventory.getCurrentItem();
+            if (ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) {
+                NBTTagCompound tag = new NBTTagCompound();
+                tag.setString("type", "EvolutionChamber");
+                tag.setInteger("x", aBaseMetaTileEntity.getXCoord());
+                tag.setInteger("y", aBaseMetaTileEntity.getYCoord());
+                tag.setInteger("z", aBaseMetaTileEntity.getZCoord());
+                DataStickDisplay.write(
+                    dataStick,
+                    tag,
+                    "evolution_link",
+                    tag.getInteger("x"),
+                    tag.getInteger("y"),
+                    tag.getInteger("z"));
+                aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.saved"));
+                return;
+            }
+        }
+        super.onLeftclick(aBaseMetaTileEntity, aPlayer);
     }
 
     public void createNewAOs() {
