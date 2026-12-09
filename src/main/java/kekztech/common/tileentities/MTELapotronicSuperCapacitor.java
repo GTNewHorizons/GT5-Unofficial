@@ -1099,6 +1099,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         ItemStack aTool) {
         if (canUseWireless()) {
             wireless_mode = !wireless_mode;
+            canRebalance = true;
             GTUtility.sendChatTrans(
                 aPlayer,
                 wireless_mode ? "GT5U.chat.wireless_mode.enabled" : "GT5U.chat.wireless_mode.disabled");
@@ -1149,7 +1150,8 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
     public boolean pasteCopiedData(EntityPlayer player, @Nullable NBTTagCompound nbt) {
         if (nbt == null) return false;
         if (!COPY_PASTE_IDENTIFIER.equals(nbt.getString("type"))) return false;
-        this.wireless_mode = nbt.getBoolean("wireless_mode");
+        wireless_mode = nbt.getBoolean("wireless_mode");
+        canRebalance = true;
         return true;
     }
 
