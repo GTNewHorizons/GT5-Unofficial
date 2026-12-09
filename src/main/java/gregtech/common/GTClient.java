@@ -99,6 +99,7 @@ import gregtech.api.util.GTPlayedSound;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.client.DynamicLangManager;
 import gregtech.api.util.client.ResourceUtils;
+import gregtech.client.AngelicaCapeOption;
 import gregtech.client.BlockOverlayRenderer;
 import gregtech.client.GTMouseEventHandler;
 import gregtech.client.GTPowerfailRenderer;
@@ -205,6 +206,9 @@ public class GTClient extends GTProxy {
         ClientCommandHandler.instance.registerCommand(new GTPowerfailCommandClient());
         ClientCommandHandler.instance.registerCommand(new PowerGogglesCommand());
         ClientCommandHandler.instance.registerCommand(new GTCapeCommand());
+        if (Mods.Angelica.isModLoaded()) {
+            AngelicaCapeOption.register();
+        }
 
         if (Mods.Navigator.isModLoaded()) {
             registerMapLayers();
