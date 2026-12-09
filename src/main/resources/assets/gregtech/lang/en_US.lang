@@ -5784,11 +5784,11 @@ gt.item.item_filter.import.tooltip=Right click with an item to set filter (Only 
 gt.item.cover.fluid_limiter.name=Fluid Limiter Cover
 gt.item.cover.fluid_limiter.tooltip=Limits fluid input depending on fill level
 gt.item.tin_can.empty.name=Tin Can
-gt.item.tin_can.empty.tooltip=Fill it with food in a Canning Machine
+gt.item.tin_can.empty.tooltip=Empty CanNH
 gt.item.tin_can.filled.name=Tin Can (Filled)
-gt.item.tin_can.filled.tooltip=Right-click to consume can
+gt.item.tin_can.filled.tooltip=Canned FoodNH: A standardized and efficient food format
 gt.item.tin_can.spoiled.name=Tin Can (Spoiled)
-gt.item.tin_can.spoiled.tooltip=Hmmm this can definitely has botulism. Would not eat it if i were you.
+gt.item.tin_can.spoiled.tooltip=Ew, what did you put in this?
 
 ## Conveyor Modules
 gt.item.conveyor_module.lv.name=Conveyor Module (LV)
