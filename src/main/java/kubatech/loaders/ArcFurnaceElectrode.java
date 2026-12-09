@@ -102,6 +102,7 @@ public enum ArcFurnaceElectrode {
         }
     });
 
+    private static final String DURABILITY_TAG = "durability";
     private static final Int2ObjectOpenHashMap<ArcFurnaceElectrode> ID_MAP = new Int2ObjectOpenHashMap<>();
     private static final Map<Material, ArcFurnaceElectrode> MATERIAL_MAP = new IdentityHashMap<>();
 
@@ -164,6 +165,34 @@ public enum ArcFurnaceElectrode {
 
     public static ArcFurnaceElectrode getById(int id) {
         return ID_MAP.get(id);
+    }
+
+    public static ArcFurnaceElectrode getByMaterial(Material material) {
+        return MATERIAL_MAP.get(material);
+    }
+
+    public static int usedDurability(ItemStack stack) {
+        if (stack.stackTagCompound == null) return 0;
+        return stack.stackTagCompound.getInteger(DURABILITY_TAG);
+    }
+
+    public static int remainingDurability(ItemStack stack) {
+        ArcFurnaceElectrode electrode = getByStack(stack);
+        if (electrode == null) return 0;
+        return electrode.durability - usedDurability(stack);
+    }
+
+    /// Uses up `damage` durability of `stack`. Returns true when the electrode is spent and should be removed.
+    public static boolean damageElectrode(ItemStack stack, int damage) {
+        ArcFurnaceElectrode electrode = getByStack(stack);
+        if (electrode == null) return false;
+        int used = Math.max(0, usedDurability(stack) + damage);
+        if (used >= electrode.durability) return true;
+        if (stack.stackTagCompound == null) {
+            stack.stackTagCompound = new NBTTagCompound();
+        }
+        stack.stackTagCompound.setInteger(DURABILITY_TAG, used);
+        return false;
     }
 
     /// The electrode `stack` is, or null when it is not a [Shapes#electrode] stack.

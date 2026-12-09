@@ -2,11 +2,13 @@ package gregtech.api.enums.materials;
 
 import static gregtech.api.enums.materials.GTShapeStore.reg;
 
+import net.minecraft.util.StatCollector;
+
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
 
-import gregtech.common.items.GTNaniteShapeItem;
-import kubatech.loaders.item.arcfurnace.ElectrodeItem;
+import gregtech.api.enums.NaniteTier;
+import kubatech.loaders.ArcFurnaceElectrode;
 
 /// Item [Shape] declarations for GregTech's material parts, from dusts and ingots to tool heads.
 public class Shapes {
@@ -102,8 +104,16 @@ public class Shapes {
                 .localizationFormatKey("gt.oreprefix.tiny_pile_of_material_dust")
                 .build());
         electrode = reg(
-            MaterialLibAPI.registerItemShape(new ElectrodeItem("gregtech", "electrode", "electrode"))
-                .setLocalizationFormatKey("gt.oreprefix.material_electrode"));
+            MaterialLibAPI.newItemShape("gregtech", "electrode")
+                .oreDict("electrode")
+                .maxStackSize(1)
+                .localizationFormatKey("gt.oreprefix.material_electrode")
+                .tooltip((stack, material, lines) -> {
+                    ArcFurnaceElectrode electrode = ArcFurnaceElectrode.getByMaterial(material);
+                    if (electrode != null)
+                        electrode.addInformation(lines, ArcFurnaceElectrode.remainingDurability(stack));
+                })
+                .build());
         foil = reg(
             MaterialLibAPI.newItemShape("gregtech", "foil")
                 .localizationFormatKey("gt.oreprefix.material_foil")
@@ -157,8 +167,15 @@ public class Shapes {
                 .localizationFormatKey("gt.oreprefix.milled_material")
                 .build());
         nanite = reg(
-            MaterialLibAPI.registerItemShape(new GTNaniteShapeItem("gregtech", "nanite", "nanite"))
-                .setLocalizationFormatKey("gt.oreprefix.material_nanites"));
+            MaterialLibAPI.newItemShape("gregtech", "nanite")
+                .oreDict("nanite")
+                .localizationFormatKey("gt.oreprefix.material_nanites")
+                .tooltip((stack, material, lines) -> {
+                    NaniteTier tier = NaniteTier.fromMaterial(material);
+                    if (tier != null)
+                        lines.add(StatCollector.translateToLocalFormatted("gt.tooltip.nanite-tier", tier.tier));
+                })
+                .build());
         nugget = reg(
             MaterialLibAPI.newItemShape("gregtech", "nugget")
                 .localizationFormatKey("gt.oreprefix.material_nugget")
