@@ -119,6 +119,7 @@ import gregtech.common.entity.EntityDrone;
 import gregtech.common.entity.EntityPowderBarrelPrimed;
 import gregtech.common.items.ItemFluidDisplay;
 import gregtech.common.items.ItemGTToolbox;
+import gregtech.common.items.armor.MechArmorTexture;
 import gregtech.common.items.toolbox.ToolboxUtil;
 import gregtech.common.misc.GTCapeCommand;
 import gregtech.common.misc.GTPowerfailCommandClient;
@@ -228,6 +229,7 @@ public class GTClient extends GTProxy {
     public void onInitialization(FMLInitializationEvent event) {
         // spotless:off
         super.onInitialization(event);
+        MechArmorTexture.register(Minecraft.getMinecraft().getTextureManager());
         RenderingRegistry.registerBlockHandler(new GTRendererBlock());
         RenderingRegistry.registerBlockHandler(new GTRendererCasing());
 

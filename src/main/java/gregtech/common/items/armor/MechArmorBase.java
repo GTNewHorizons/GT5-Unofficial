@@ -76,6 +76,15 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
 
     protected String type;
 
+    public static final String OPEN_FACE_TAG = "MechArmorOpenFace";
+    public static final String SLEEVELESS_TAG = "MechArmorSleeveless";
+    public static final String LAYER_1_TEXTURE = GregTech.getResourcePath("textures/models/mech_armor/layer1");
+    public static final String LAYER_2_TEXTURE = GregTech.getResourcePath("textures/models/mech_armor/layer2");
+    private static final String SKELETON_1_TEXTURE = GregTech
+        .getResourcePath("textures/items/mech_armor/mech_armor_skeleton1.png");
+    private static final String SKELETON_2_TEXTURE = GregTech
+        .getResourcePath("textures/items/mech_armor/mech_armor_skeleton2.png");
+
     @SideOnly(Side.CLIENT)
     private ModelMechArmor modelLegs;
     @SideOnly(Side.CLIENT)
@@ -268,31 +277,19 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
 
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, int slot, String type) {
-        if (getFrame(stack) == null) {
-            if (slot == 2) return GregTech.getResourcePath("textures/items/mech_armor/texture_layer_skeleton2.png");
-            return GregTech.getResourcePath("textures/items/mech_armor/texture_layer_skeleton1.png");
-        }
-
-        if (slot == 2) return GregTech.getResourcePath("textures/items/mech_armor/texture_layer_combined2.png");
-        return GregTech.getResourcePath("textures/items/mech_armor/texture_layer_combined1.png");
+        if (getFrame(stack) == null) return slot == 2 ? SKELETON_2_TEXTURE : SKELETON_1_TEXTURE;
+        return slot == 2 ? LAYER_2_TEXTURE : LAYER_1_TEXTURE;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public ModelBiped getArmorModel(EntityLivingBase entityLiving, ItemStack itemStack, int armorSlot) {
-        if (modelLegs == null) modelLegs = new ModelMechArmor(0.25F);
-        if (modelOther == null) modelOther = new ModelMechArmor(0.5F);
+        if (modelLegs == null) modelLegs = new ModelMechArmor(true);
+        if (modelOther == null) modelOther = new ModelMechArmor(false);
 
         ModelMechArmor model = (armorSlot == 2) ? modelLegs : modelOther;
 
-        if (getFrame(itemStack) != null) {
-            model.setColor(getFrame(itemStack).getColor());
-        } else {
-            model.setColor(new short[] { -1 });
-        }
-
         model.bipedHead.showModel = (armorType == 0);
-        model.bipedHeadwear.showModel = (armorType == 0);
         model.bipedBody.showModel = ((armorType == 1) || (armorType == 2));
         model.bipedLeftArm.showModel = (armorType == 1);
         model.bipedRightArm.showModel = (armorType == 1);
@@ -300,21 +297,16 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
         model.bipedRightLeg.showModel = (armorType == 2 || armorType == 3);
 
         ArmorState state = ArmorState.load(itemStack);
+        Frames frame = getFrame(itemStack);
 
-        model.jettank1.showModel = (armorSlot == 1 && state.hasBehavior(BehaviorName.Jetpack));
-
-        model.core1.showModel = false;
-        model.core2.showModel = false;
-        model.core3.showModel = false;
-        model.core4.showModel = false;
-        if (state.core != null) {
-            switch (state.core.getTier()) {
-                case 1 -> model.core1.showModel = true;
-                case 2 -> model.core2.showModel = true;
-                case 3 -> model.core3.showModel = true;
-                case 4 -> model.core4.showModel = true;
-            }
-        }
+        NBTTagCompound tag = itemStack.getTagCompound();
+        model.setState(
+            frame != null ? frame.getColor() : new short[] { -1 },
+            state.core != null ? state.core.getTier() : 0,
+            state.augments.values(),
+            state::isActive,
+            tag != null && tag.getBoolean(OPEN_FACE_TAG),
+            tag != null && tag.getBoolean(SLEEVELESS_TAG));
 
         if (entityLiving != null) {
             model.isSneak = entityLiving.isSneaking();
