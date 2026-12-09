@@ -160,7 +160,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                     "BBBBBBBBBBB" },
                 { "BBBIIIIIBBB", "BCANNNNNACB", "BH       HB", "BHM     MHB", "BD       DB", "BCANNNNNACB",
                     "BBBBBBBBBBB" },
-                { "BBB     BBB", "BCFNNNNNFCB", "BH       HB", "BH       HB", "BH       HB", "BCFNNNNNFCB",
+                { "BBB     BBB", "BCFNNNNNFCB", "BH       HB", "BH       HB", "BH       HB", "BCFNNDNNFCB",
                     "BBBBBBBBBBB" },
                 { " MFKKKKKFM ", "BCF     FCB", " CNNNNNNNC ", "BCNNNNNNNCB", " CNNNNNNNC ", "BCF     FCB",
                     " MF     FM " } })
@@ -171,8 +171,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                     "           NNN ", "           CCC " },
                 { "          FCCCF", "          F J F", "          F J F", "          F J F", "    BBB   F J F",
                     "    B~B   F J F", "    BBB   FCCCF" },
-                { " MFKKKKKFM CCC ", "BCF     FCEBABE", " CNNNNNNNCEBBBE", "BCNNNNNNNCEBABE", " CNNNNNNNCEBBBE",
-                    "BCF BDB FCEBABE", " MF BBB FM CCC " },
+                { " MFKKKKKFM CCC ", "BCF     FCBBABE", " CNNNNNNNC BBBE", "BCNNNNNNNCBBABE", " CNNNNNNNC BBBE",
+                    "BCF BDB FCBBABE", " MF BBB FM CCC " },
                 { "BBB     BBBBBBB", "BCFNNNNNFCB   B", "BH       HBGGGB", "BH       HB   B", "BH       HBGGGB",
                     "BCFNNDNNFCB   B", "BBBBBBBBBBBBBBB" },
                 { "BBBIIIIIBBBBBBB", "BCANNNNNACB L N", "BH       HBGGGN", "BHM     MHB L P", "BD       DBGGGN",
@@ -770,23 +770,18 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             .addCasingInfoExactly("Netherite Frame", 10, false)
             .addCasingInfoExactly("Black Plutonium Frame", 10, false)
             .addCasingInfoExactly("High-Energy Ultraviolet Emitter Casing", 5, false)
-            .addCasingInfoExactly("Electrode Casing", 4, false)
-            .addCasingInfoExactly("PBI Pipe Casing", 4, false)
-            .addStructureInfo("")
-            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Two") + " (15x7x7, includes Tier 1)")
-            .addCasingInfoExactly("Hazard-Shielded Casing", 168, false)
-            .addCasingInfoExactly("Chemical-Grade Glass", 94, false)
-            .addCasingInfoExactly("Radiant Naquadah Alloy Casing", 50, false)
-            .addCasingInfoExactly("Slick Sterile Flocculation Casing", 38, false)
-            .addCasingInfoExactly("Reactive Gas Containment Casing", 18, false)
-            .addCasingInfoExactly("Naquadria-Reinforced Water Plant Casing", 16, false)
-            .addCasingInfoExactly("Advanced Filter Casing", 10, false)
-            .addCasingInfoExactly("Netherite Frame", 10, false)
-            .addCasingInfoExactly("Black Plutonium Frame", 10, false)
-            .addCasingInfoExactly("Electrode Casing", 7, false)
-            .addCasingInfoExactly("High-Energy Ultraviolet Emitter Casing", 5, false)
-            .addCasingInfoExactly("Dynamic Bio Regulation Casing", 5, false)
             .addCasingInfoExactly("PBI Pipe Casing", 5, false)
+            .addCasingInfoExactly("Electrode Casing", 4, false)
+            .addStructureInfo("")
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Two") + " (excludes Tier 1)")
+            .addCasingInfoExactly("Hazard-Shielded Casing", 62, false)
+            .addCasingInfoExactly("Chemical-Grade Glass", 23, false)
+            .addCasingInfoExactly("Radiant Naquadah Alloy Casing", 18, false)
+            .addCasingInfoExactly("Slick Sterile Flocculation Casing", 14, false)
+            .addCasingInfoExactly("Reactive Gas Containment Casing", 18, false)
+            .addCasingInfoExactly("Electrode Casing", 7, false)
+            .addCasingInfoExactly("Advanced Filter Casing", 5, false)
+            .addCasingInfoExactly("Dynamic Bio Regulation Casing", 5, false)
             .addCasingInfoExactly("Naquadria Frame", 3, false)
             .toolTipFinisher("GregTech");
         return tt;
