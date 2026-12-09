@@ -641,6 +641,7 @@ public class RecipeLoaderChemicalSkips {
     }
 
     private static void tieredCasingRecipes() {
+        // T1 - Neutron Pulse Manipulator
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.ForceFieldGlass.get(1),
             1024 * 30 * 20,
@@ -648,16 +649,17 @@ public class RecipeLoaderChemicalSkips {
             (int) TierEU.RECIPE_ZPM,
             32,
             new ItemStack[] { GregtechItemList.ForceFieldGlass.get(1), Materials.Carbon.getNanite(4),
-                ItemList.Emitter_UV.get(4),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUHV, 8),
+                ItemList.Emitter_UHV.get(4),
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUHV, 10),
                 GregtechItemList.Laser_Lens_Special.get(1), new ItemStack(advancedRadiationProtectionPlate, 2) },
-            new FluidStack[] { Materials.Thulium.getMolten(144 * 10), Materials.ExcitedDTCC.getFluid(5_000),
+            new FluidStack[] { MaterialsAlloy.QUANTUM.getFluidStack(10 * INGOTS), Materials.ExcitedDTCC.getFluid(1_000),
                 new FluidStack(MaterialsElements.getInstance().NEPTUNIUM.getPlasma(), 500),
                 new FluidStack(MaterialsElements.getInstance().FERMIUM.getPlasma(), 500) },
             GregtechItemList.NeutronPulseManipulator.get(1),
             60 * 20,
             (int) TierEU.RECIPE_UEV);
 
+        // T2 - Cosmic Fabric Manipulator
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.NeutronPulseManipulator.get(1),
             2048 * 30 * 20,
@@ -666,16 +668,18 @@ public class RecipeLoaderChemicalSkips {
             32,
             new ItemStack[] { GregtechItemList.ForceFieldGlass.get(2), Materials.Carbon.getNanite(8),
                 ItemList.Emitter_UEV.get(4),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 8),
-                GregtechItemList.Laser_Lens_Special.get(1), new ItemStack(advancedRadiationProtectionPlate, 4),
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 10),
+                GregtechItemList.Laser_Lens_Special.get(1),
+                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.CosmicNeutronium, 4),
                 ItemList.StableAdhesive.get(4) },
-            new FluidStack[] { Materials.Thulium.getMolten(144 * 12), Materials.ExcitedDTPC.getFluid(5_000),
+            new FluidStack[] { MaterialsAlloy.QUANTUM.getFluidStack(16 * INGOTS), Materials.ExcitedDTPC.getFluid(1_000),
                 new FluidStack(MaterialsElements.getInstance().NEPTUNIUM.getPlasma(), 2_500),
                 new FluidStack(MaterialsElements.getInstance().FERMIUM.getPlasma(), 2_500) },
             GregtechItemList.CosmicFabricManipulator.get(1),
             75 * 20,
             (int) TierEU.RECIPE_UIV);
 
+        // T3 - Infinity Infused Manipulator
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.CosmicFabricManipulator.get(1),
             4096 * 30 * 20,
@@ -684,15 +688,18 @@ public class RecipeLoaderChemicalSkips {
             32,
             new ItemStack[] { GregtechItemList.ForceFieldGlass.get(4), Materials.Carbon.getNanite(16),
                 ItemList.Emitter_UIV.get(4),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUIV, 8),
-                GregtechItemList.Laser_Lens_Special.get(1), new ItemStack(advancedRadiationProtectionPlate, 8),
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUIV, 10),
+                GregtechItemList.Laser_Lens_Special.get(1),
+                GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Infinity, 8),
                 ItemList.SuperconductorComposite.get(4) },
-            new FluidStack[] { Materials.Thulium.getMolten(144 * 15), Materials.ExcitedDTRC.getFluid(5_000),
+            new FluidStack[] { MaterialsAlloy.QUANTUM.getFluidStack(20 * INGOTS), Materials.ExcitedDTRC.getFluid(1_000),
                 new FluidStack(MaterialsElements.getInstance().NEPTUNIUM.getPlasma(), 10_000),
                 new FluidStack(MaterialsElements.getInstance().FERMIUM.getPlasma(), 10_000) },
             GregtechItemList.InfinityInfusedManipulator.get(1),
             90 * 20,
             (int) TierEU.RECIPE_UMV);
+
+        // T4 - SpaceTime Continuum Ripper
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.InfinityInfusedManipulator.get(1),
             1024 * 30 * 20,
@@ -701,16 +708,18 @@ public class RecipeLoaderChemicalSkips {
             32,
             new ItemStack[] { GregtechItemList.ForceFieldGlass.get(8), Materials.Carbon.getNanite(32),
                 ItemList.Emitter_UMV.get(4),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUMV, 8),
-                GregtechItemList.Laser_Lens_Special.get(1), new ItemStack(advancedRadiationProtectionPlate, 16),
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUMV, 10),
+                GregtechItemList.Laser_Lens_Special.get(1),
+                GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.SpaceTime, 8),
                 ItemList.NaquadriaSupersolid.get(4) },
-            new FluidStack[] { Materials.Thulium.getMolten(20 * INGOTS), Materials.ExcitedDTEC.getFluid(5_000),
+            new FluidStack[] { MaterialsAlloy.QUANTUM.getFluidStack(32 * INGOTS), Materials.ExcitedDTEC.getFluid(1_000),
                 new FluidStack(MaterialsElements.getInstance().NEPTUNIUM.getPlasma(), 20_000),
                 new FluidStack(MaterialsElements.getInstance().FERMIUM.getPlasma(), 20_000) },
             GregtechItemList.SpaceTimeContinuumRipper.get(1),
             60 * 20,
             (int) TierEU.RECIPE_UXV);
 
+        // T1 - Neutron Shielding Core
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             ItemList.Casing_AdvancedRadiationProof.get(1),
             1024 * 30 * 20,
@@ -718,14 +727,15 @@ public class RecipeLoaderChemicalSkips {
             (int) TierEU.RECIPE_ZPM,
             32,
             new ItemStack[] { MaterialsAlloy.QUANTUM.getFrameBox(1),
-                GTOreDictUnificator.get("plateDensePreciousMetalsAlloy", 4),
+                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 4),
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Netherite, 2),
-                ItemList.Field_Generator_UV.get(1), MaterialsElements.STANDALONE.CHRONOMATIC_GLASS.getScrew(16) },
-            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(10 * INGOTS), },
+                ItemList.Field_Generator_UHV.get(1), MaterialsElements.STANDALONE.CHRONOMATIC_GLASS.getScrew(16) },
+            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(12 * INGOTS) },
             GregtechItemList.NeutronShieldingCore.get(1),
             60 * 20,
             (int) TierEU.RECIPE_UEV);
 
+        // T2 - Cosmic Fabric Shielding Core
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.NeutronShieldingCore.get(1),
             2048 * 30 * 20,
@@ -733,17 +743,17 @@ public class RecipeLoaderChemicalSkips {
             (int) TierEU.RECIPE_UV,
             32,
             new ItemStack[] { MaterialsAlloy.QUANTUM.getFrameBox(2),
-                GTOreDictUnificator.get("plateDenseEnrichedNaquadahAlloy", 4),
+                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.CosmicNeutronium, 4),
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Infinity, 2),
                 ItemList.Field_Generator_UEV.get(1),
-                // Radox polymer screw.
                 GTOreDictUnificator.get(OrePrefixes.screw, Materials.get("RadoxPoly"), 16),
                 ItemList.StableAdhesive.get(4) },
-            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(20 * INGOTS), },
+            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(24 * INGOTS) },
             GregtechItemList.CosmicFabricShieldingCore.get(1),
             75 * 20,
             (int) TierEU.RECIPE_UIV);
 
+        // T3 - Infinity Infused Shielding Core
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.CosmicFabricShieldingCore.get(1),
             4096 * 30 * 20,
@@ -751,35 +761,37 @@ public class RecipeLoaderChemicalSkips {
             (int) TierEU.RECIPE_UHV,
             32,
             new ItemStack[] { MaterialsAlloy.QUANTUM.getFrameBox(4),
-                MaterialsElements.STANDALONE.HYPOGEN.getPlateDense(4),
+                MaterialsElements.STANDALONE.HYPOGEN.getPlateDense(5),
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.ProtoHalkonite, 2),
                 ItemList.Field_Generator_UIV.get(1), GTOreDictUnificator.get("screwMetastableOganesson", 16),
                 ItemList.SuperconductorComposite.get(4) },
-            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(40 * INGOTS), },
+            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(48 * INGOTS) },
             GregtechItemList.InfinityInfusedShieldingCore.get(1),
             90 * 20,
             (int) TierEU.RECIPE_UMV);
 
+        // T4 - SpaceTime Bending Core
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.InfinityInfusedShieldingCore.get(1),
             8192 * 30 * 20,
             8192,
             (int) TierEU.RECIPE_UEV,
             32,
-            new ItemStack[] { MaterialsAlloy.QUANTUM.getFrameBox(8), GTOreDictUnificator.get("plateDenseShirabon", 4),
+            new ItemStack[] { MaterialsAlloy.QUANTUM.getFrameBox(8), GTOreDictUnificator.get("plateDenseShirabon", 5),
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.SpaceTime, 2),
                 ItemList.Field_Generator_UMV.get(1),
-                GTOreDictUnificator.get(OrePrefixes.screw, Materials.Dilithium, 16),
+                GTOreDictUnificator.get(OrePrefixes.screw, Materials.SpaceTime, 16),
                 ItemList.NaquadriaSupersolid.get(4) },
-            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(1 * STACKS + 16 * INGOTS), },
+            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(96 * INGOTS) },
             GregtechItemList.SpaceTimeBendingCore.get(1),
             120 * 20,
             (int) TierEU.RECIPE_UXV);
 
+        // Force Field Glass
         GTValues.RA.stdBuilder()
             .itemInputs(
                 new ItemStack(BlockQuantumGlass.INSTANCE, 1),
-                ItemList.Field_Generator_ZPM.get(1),
+                ItemList.Field_Generator_UHV.get(1),
                 MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getLongRod(4),
                 GTOreDictUnificator.get(OrePrefixes.stickLong, Materials.Netherite, 4),
                 MaterialsElements.STANDALONE.CHRONOMATIC_GLASS.getPlate(6))
@@ -788,6 +800,5 @@ public class RecipeLoaderChemicalSkips {
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_UEV)
             .addTo(assemblerRecipes);
-
     }
 }

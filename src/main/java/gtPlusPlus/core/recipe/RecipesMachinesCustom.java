@@ -430,8 +430,8 @@ public class RecipesMachinesCustom {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 ItemList.Casing_Coil_Infinity.get(1),
-                ItemList.Reactor_Coolant_Sp_6.get(4),
-                MaterialsAlloy.LAURENIUM.getPlateDouble(2),
+                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 4),
+                GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Infinity, 2),
                 CustomItemList.eM_Coil.get(1))
             .itemOutputs(GregtechItemList.Casing_Coil_QuantumForceTransformer.get(1))
             .fluidInputs(MaterialsAlloy.QUANTUM.getFluidStack(4 * INGOTS))
@@ -448,10 +448,10 @@ public class RecipesMachinesCustom {
             16,
             new Object[] { ItemList.MolecularTransformer.get(1),
                 GTModHandler.getModItem(EternalSingularity.ID, "eternal_singularity", 1),
-                new Object[] { OrePrefixes.circuit.get(Materials.UEV), 8 }, ItemList.Electric_Pump_UEV.get(4),
+                new Object[] { OrePrefixes.circuit.get(Materials.UEV), 16 }, ItemList.Emitter_UEV.get(4),
                 ItemList.Field_Generator_UEV.get(4), GregtechItemList.Laser_Lens_Special.get(1) },
             new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(10 * INGOTS),
-                MaterialsAlloy.PIKYONIUM.getFluidStack(32 * INGOTS) },
+                Materials.Infinity.getMolten(32 * INGOTS) },
             GregtechItemList.QuantumForceTransformer.get(1),
             3 * MINUTES,
             (int) TierEU.RECIPE_UIV);
