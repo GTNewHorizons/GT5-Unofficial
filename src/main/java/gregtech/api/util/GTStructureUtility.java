@@ -241,8 +241,8 @@ public class GTStructureUtility {
         return charX >= 0 && charX < row.length() && row.charAt(charX) == c;
     }
 
-    /// The storage block structure element, matching the `block` shape ([BlockShapes#block]) at
-    /// the target material's index.
+    /// The storage block structure element, matching the `block` shape ([BlockShapes#block]) at the target material's
+    /// index.
     public static <T> IStructureElement<T> ofStorageBlock(Material material) {
         return ofMaterialBlock(material, BlockShapes.block, "block");
     }
@@ -253,8 +253,8 @@ public class GTStructureUtility {
         return ofMaterialBlock(material, BlockShapes.sheetmetal, "sheetmetal");
     }
 
-    /// The bolted casing structure element, matching the `blockCasing` shape ([BlockShapes#blockCasing])
-    /// at the target material's index.
+    /// The bolted casing structure element, matching the `blockCasing` shape ([BlockShapes#blockCasing]) at the target
+    /// material's index.
     public static <T> IStructureElement<T> ofBlockCasing(Material material) {
         return ofMaterialBlock(material, BlockShapes.blockCasing, "blockCasing");
     }

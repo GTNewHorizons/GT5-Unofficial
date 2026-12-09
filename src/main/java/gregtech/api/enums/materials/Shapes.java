@@ -110,8 +110,9 @@ public class Shapes {
                 .localizationFormatKey("gt.oreprefix.material_electrode")
                 .tooltip((stack, material, lines) -> {
                     ArcFurnaceElectrode electrode = ArcFurnaceElectrode.getByMaterial(material);
-                    if (electrode != null)
+                    if (electrode != null) {
                         electrode.addInformation(lines, ArcFurnaceElectrode.remainingDurability(stack));
+                    }
                 })
                 .build());
         foil = reg(
@@ -172,8 +173,9 @@ public class Shapes {
                 .localizationFormatKey("gt.oreprefix.material_nanites")
                 .tooltip((stack, material, lines) -> {
                     NaniteTier tier = NaniteTier.fromMaterial(material);
-                    if (tier != null)
+                    if (tier != null) {
                         lines.add(StatCollector.translateToLocalFormatted("gt.tooltip.nanite-tier", tier.tier));
+                    }
                 })
                 .build());
         nugget = reg(

@@ -1,13 +1,15 @@
 package gregtech.common.oredict;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.ruling_0.materiallib.MaterialLib;
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.ShapeBlock;
+import com.ruling_0.materiallib.api.ShapeItem;
 
-import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.OreDictUtils;
@@ -16,9 +18,10 @@ import gregtech.loaders.oreprocessing.ForeignPartRecipes;
 /// One buffered oredict registration: the stack, the prefix its name resolved to, and the material its name names
 /// (the `NULL` placeholder under a prefix that is not material-based).
 ///
-/// A MaterialLib item reaches [ForeignPartRecipes#run] only when its ore name is the target of an [OreDictAliases]
-/// prefix alias (`plankWood`, ...). [gregtech.loaders.oreprocessing.ShapeRecipeTable] makes the recipes of every
-/// MaterialLib item once per (shape, material), but not those under an alias prefix.
+/// A MaterialLib shape's item, whichever mod registered it with the game, reaches [ForeignPartRecipes#run] only when
+/// its ore name is the target of an [OreDictAliases] prefix alias (`plankWood`, ...).
+/// [gregtech.loaders.oreprocessing.ShapeRecipeTable] makes the recipes of every MaterialLib shape's item once per
+/// (shape, material), but not those under an alias prefix.
 final class OreDictRegistration {
 
     @NotNull
@@ -39,7 +42,7 @@ final class OreDictRegistration {
     }
 
     /// Passes this registration to [ForeignPartRecipes#run], unless the stack has no item, the prefix ignores the
-    /// material, the stack is a MaterialLib item outside an alias prefix, or it is a unified copy.
+    /// material, the stack is a MaterialLib shape's item outside an alias prefix, or it is a unified copy.
     void registerRecipes() {
         if (stack.getItem() == null || prefix.isIgnored(material)
             || isMaterialLibItem(stack) && !OreDictAliases.isPrefixAlias(oreName)
@@ -52,10 +55,10 @@ final class OreDictRegistration {
         ForeignPartRecipes.run(prefix, material, oreName, GTUtility.copyAmount(1, stack));
     }
 
-    /// Whether `stack`'s item belongs to MaterialLib, by the item's own registered domain rather than the mod active
-    /// when the `OreDictionary.OreRegisterEvent` fired.
+    /// Whether `stack`'s item is a [ShapeItem] or the item of a [ShapeBlock].
     private static boolean isMaterialLibItem(ItemStack stack) {
-        GameRegistry.UniqueIdentifier id = GameRegistry.findUniqueIdentifierFor(stack.getItem());
-        return id != null && MaterialLib.MODID.equals(id.modId);
+        Item item = stack.getItem();
+        return item instanceof ShapeItem
+            || item instanceof ItemBlock itemBlock && itemBlock.field_150939_a instanceof ShapeBlock;
     }
 }

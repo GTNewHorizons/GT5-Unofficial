@@ -39,7 +39,8 @@ public class BlockShapes {
                 .setLocalizationFormatKey("gt.oreprefix.material_sheetmetal"));
     }
 
-    /// Registers `sheetmetal` with the game under the `gregtech` domain. Called from GregTech's preInit.
+    /// Registers `sheetmetal` with the game under the `gregtech` domain. Call at the start of GregTech's preInit,
+    /// before its oredict catch-up.
     public static void registerWithGame() {
         MaterialLibAPI.registerShapeWithGame(sheetmetal);
     }

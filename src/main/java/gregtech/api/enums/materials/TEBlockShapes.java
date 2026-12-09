@@ -86,7 +86,8 @@ public class TEBlockShapes {
         // spotless:on
     }
 
-    /// Registers every shape declared here with the game under the `gregtech` domain. Called from GregTech's preInit.
+    /// Registers every shape declared here with the game under the `gregtech` domain. Call at the start of GregTech's
+    /// preInit, before its oredict catch-up.
     public static void registerWithGame() {
         MaterialLibAPI.registerShapeWithGame(wireGt01);
         MaterialLibAPI.registerShapeWithGame(wireGt02);
