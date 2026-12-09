@@ -185,7 +185,13 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     /** Maximum vat casings: 269 casing positions minus the 4 mandatory hatches. */
     public static final int MAX_CASING_COUNT = 265;
 
+    public static final int MAINTENANCE_OK = 0;
+    public static final int MAINTENANCE_NO_POWER = 1;
+    public static final int MAINTENANCE_NO_NUTRIENTS = 2;
+
     public ArtificialOrganism currentSpecies = new ArtificialOrganism();
+
+    private int maintenanceStatus = MAINTENANCE_OK;
 
     private int casingTier;
     public int maxAOs;
@@ -219,6 +225,15 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
 
     public int getCasingTier() {
         return casingTier;
+    }
+
+    public int getMaintenanceStatus() {
+        return maintenanceStatus;
+    }
+
+    @Override
+    public boolean shouldDisplayCheckRecipeResult() {
+        return false;
     }
 
     public void setCasingTier(int i) {
@@ -453,6 +468,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
      */
     private void runMaintenanceCycle(IGregTechTileEntity aBaseMetaTileEntity, double overclock) {
         if (trySterilize()) {
+            maintenanceStatus = MAINTENANCE_OK;
             aBaseMetaTileEntity.issueTileUpdate();
             return;
         }
@@ -473,10 +489,12 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
         int nutrientAmount = (int) Math.round(BASE_NUTRIENT_USAGE * currentSpecies.getNutritionModifier() * overclock);
         FluidStack nutrient = new FluidStack(currentSpecies.getNutritionFluid(), nutrientAmount);
         if (!useNutrients(nutrient)) {
+            maintenanceStatus = MAINTENANCE_NO_NUTRIENTS;
             triggerNutrientLoss();
             return;
         }
 
+        maintenanceStatus = MAINTENANCE_OK;
         currentSpecies.doReproduction((int) Math.round(BASE_REGEN * overclock));
     }
 
@@ -486,12 +504,16 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
 
         if (!mMachine || !aBaseMetaTileEntity.isServerSide()
             || currentSpecies == null
-            || !currentSpecies.getFinalized()) return;
+            || !currentSpecies.getFinalized()) {
+            maintenanceStatus = MAINTENANCE_OK;
+            return;
+        }
 
         currentSpecies.setMaxAOs(maxAOs);
 
         double overclock = getOverclockMultiplier();
         if (overclock <= 0) {
+            maintenanceStatus = MAINTENANCE_NO_POWER;
             if (aTick % CYCLE_TICKS == 0) triggerElectricityLoss();
             return;
         }
@@ -499,6 +521,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
         long energyUsage = Math
             .round(getMaintenancePower() * overclock * overclock * currentSpecies.getPowerModifier());
         if (!drainEnergyInput(energyUsage)) {
+            maintenanceStatus = MAINTENANCE_NO_POWER;
             if (aTick % CYCLE_TICKS == 0) triggerElectricityLoss();
             return;
         }

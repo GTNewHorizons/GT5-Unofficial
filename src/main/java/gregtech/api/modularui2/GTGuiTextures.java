@@ -1201,11 +1201,6 @@ public final class GTGuiTextures {
         .adaptable(1)
         .imageSize(16, 128)
         .build();
-    public static final UITexture AO_PROGRESS_SENTIENCE = UITexture.builder()
-        .location(GregTech.ID, "gui/progressbar/aos_sentience_progress")
-        .adaptable(1)
-        .imageSize(32, 64)
-        .build();
     public static final UITexture AO_PROGRESS_INT = UITexture.builder()
         .location(GregTech.ID, "gui/progressbar/aos_intelligence_bar")
         .adaptable(1)

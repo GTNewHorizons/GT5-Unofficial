@@ -98,15 +98,6 @@ public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
         return 1;
     }
 
-    @Override
-    public void onRecipeEnd() {
-        ArtificialOrganism currentOrganism = getAO();
-        if (currentOrganism != null) {
-            currentOrganism.increaseSentience(10);
-        }
-        super.onRecipeEnd();
-    }
-
     protected ArtificialOrganism getAO() {
         if (bioHatch != null && bioHatch.getNetwork() != null) {
             return bioHatch.getNetwork()

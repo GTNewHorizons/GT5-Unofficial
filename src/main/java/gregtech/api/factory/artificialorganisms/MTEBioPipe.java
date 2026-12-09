@@ -4,12 +4,10 @@ import java.util.Collection;
 import java.util.List;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -32,11 +30,8 @@ import tectech.thing.metaTileEntity.pipe.MTEBaseFactoryPipe;
 public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
 
     private static IIconContainer pipeTexture;
-    private static IIconContainer pipeTextureRuined;
 
     private AOFactoryNetwork network;
-    boolean isRuined = false;
-    boolean queuedHavoc = false;
 
     public MTEBioPipe(int aID, String aName) {
         super(aID, aName);
@@ -57,7 +52,6 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
         ArtificialOrganism AO = network.getAO();
 
-        tag.setBoolean("ruined", isRuined);
         tag.setString("species", AO != null ? AO.toString() : "INVALID");
         tag.setString("network", network == null ? "null" : network.toString());
     }
@@ -67,58 +61,21 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
         IWailaConfigHandler config) {
         super.getWailaBody(itemStack, currenttip, accessor, config);
         NBTTagCompound tag = accessor.getNBTData();
-        if (!tag.getBoolean("ruined")) {
-            currenttip.add("Species: " + tag.getString("species"));
-            currenttip.add("Network: " + tag.getString("network"));
-        } else {
-            currenttip.add(EnumChatFormatting.RED + "DESTROYED");
-            currenttip.add("Connections broken...");
-        }
-    }
-
-    @Override
-    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        getNetwork().initiateHavoc();
+        currenttip.add("Species: " + tag.getString("species"));
+        currenttip.add("Network: " + tag.getString("network"));
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister aBlockIconRegister) {
         pipeTexture = Textures.BlockIcons.custom("iconsets/BIOPIPE");
-        pipeTextureRuined = Textures.BlockIcons.custom("iconsets/BIOPIPE_RUINED");
         super.registerIcons(aBlockIconRegister);
     }
 
     @Override
     public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, int aConnections,
         int colorIndex, boolean aConnected, boolean aRedstone) {
-        return new ITexture[] { TextureFactory.of(isRuined ? pipeTextureRuined : pipeTexture) };
-    }
-
-    // TODO: uncomment when dropped item pr merges
-
-    /*
-     * @Override
-     * public ArrayList<ItemStack> getDroppedItem() {
-     * if (!isRuined) return null;
-     * ArrayList<ItemStack> drops = new ArrayList<>();
-     * drops.add(Gangue.get(OrePrefixes.dust, 8));
-     * drops.add(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Iron, 2));
-     * return drops;
-     * }
-     */
-
-    @Override
-    public void onValueUpdate(byte aValue) {
-        boolean oldValue = isRuined;
-        isRuined = (aValue & 1) == 1;
-        if (oldValue != isRuined) getBaseMetaTileEntity().issueTextureUpdate();
-    }
-
-    @Override
-    public byte getUpdateData() {
-        return (byte) (isRuined ? 1 : 0);
+        return new ITexture[] { TextureFactory.of(pipeTexture) };
     }
 
     @Override
@@ -146,11 +103,6 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
     @Override
     public boolean canConnectOnSide(ForgeDirection side) {
         return true;
-    }
-
-    @Override
-    public void sentienceEvent() {
-        queuedHavoc = true;
     }
 
     @Override
@@ -182,14 +134,6 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
     @Override
     public void onEdgeChanged(AOFactoryElement adjacent) {
         setCheckConnections();
-    }
-
-    @Override
-    public void onPostTick(IGregTechTileEntity base, long aTick) {
-        super.onPostTick(base, aTick);
-        if (queuedHavoc) {
-            isRuined = true;
-        }
     }
 
     @Override
@@ -232,17 +176,5 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
         super.onRemoval();
 
         AOFactoryGrid.INSTANCE.removeElement(this);
-    }
-
-    @Override
-    public void saveNBTData(NBTTagCompound nbtTagCompound) {
-        super.saveNBTData(nbtTagCompound);
-        nbtTagCompound.setBoolean("isRuined", isRuined);
-    }
-
-    @Override
-    public void loadNBTData(NBTTagCompound nbtTagCompound) {
-        super.loadNBTData(nbtTagCompound);
-        isRuined = nbtTagCompound.getBoolean("isRuined");
     }
 }

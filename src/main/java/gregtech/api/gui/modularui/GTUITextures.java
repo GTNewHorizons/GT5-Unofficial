@@ -165,8 +165,6 @@ public class GTUITextures {
     public static final UITexture PROGRESSBAR_OZONATION = UITexture.fullImage(GregTech.ID, "gui/progressbar/ozonation");
     public static final UITexture PROGRESSBAR_PLASMA_HEATER = UITexture.fullImage(GregTech.ID, "gui/progressbar/water_plasma_heater");
     public static final UITexture PROGRESSBAR_UV_TREATMENT = UITexture.fullImage(GregTech.ID, "gui/progressbar/uvtreatment");
-    public static final UITexture PROGRESSBAR_SENTIENCE = UITexture
-        .fullImage(GregTech.ID, "gui/progressbar/sentience_progress");
     public static final UITexture PROGRESSBAR_STEAM_FILL = UITexture.fullImage(GregTech.ID, "gui/progressbar/steam_fill");
     public static final UITexture PROGRESSBAR_STEAM_FILL_STEEL = UITexture.fullImage(GregTech.ID, "gui/progressbar/steam_fill_steel");
     public static final UITexture STEAM_GAUGE_BG = UITexture.fullImage(GregTech.ID, "gui/background/steam_dial");

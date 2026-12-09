@@ -6,7 +6,6 @@ import static gregtech.api.modularui2.GTGuiTextures.AO_PROGRESS_COUNT;
 import static gregtech.api.modularui2.GTGuiTextures.AO_PROGRESS_INT;
 import static gregtech.api.modularui2.GTGuiTextures.AO_PROGRESS_NUTRIENTS;
 import static gregtech.api.modularui2.GTGuiTextures.AO_PROGRESS_REP;
-import static gregtech.api.modularui2.GTGuiTextures.AO_PROGRESS_SENTIENCE;
 import static gregtech.api.modularui2.GTGuiTextures.AO_PROGRESS_STR;
 import static gregtech.api.modularui2.GTGuiTextures.OVERLAY_BUTTON_ADDITION;
 import static gregtech.api.modularui2.GTGuiTextures.OVERLAY_BUTTON_CHECKMARK;
@@ -90,7 +89,6 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
         list.child(createInfoTextWidget("GT5U.artificialorganisms.infopanelhmc.3", null));
         list.child(createInfoTextWidget("GT5U.artificialorganisms.infopanelhmc.4", null));
         list.child(createInfoTextWidget("GT5U.artificialorganisms.infopanelhmc.5", null));
-        list.child(createInfoTextWidget("GT5U.artificialorganisms.infopanelhmc.6", null));
         list.child(new TextWidget<>(""));
         list.child(
             createInfoTextWidget("GT5U.artificialorganisms.infopanelnetworks.header", EnumChatFormatting.UNDERLINE));
@@ -226,6 +224,7 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
         IntSyncValue internalTankCapacitySyncer = new IntSyncValue(() -> multiblock.INTERNAL_FLUID_TANK_SIZE);
         syncManager.syncValue("internalTankCapacity", internalTankCapacitySyncer);
 
+        syncManager.syncValue("aoMaintenanceStatus", new IntSyncValue(multiblock::getMaintenanceStatus));
     }
 
     @SuppressWarnings("unchecked")
@@ -271,6 +270,22 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
         IntSyncValue fillLevelSyncer = syncManager.findSyncHandler("fillLevel", IntSyncValue.class);
         IntSyncValue internalTankCapacitySyncer = syncManager
             .findSyncHandler("internalTankCapacity", IntSyncValue.class);
+        IntSyncValue maintenanceStatusSyncer = syncManager.findSyncHandler("aoMaintenanceStatus", IntSyncValue.class);
+
+        ListWidget<IWidget, ?> terminal = createTerminalTextWidget(syncManager, panel);
+        terminal.child(
+            IKey.dynamic(
+                () -> EnumChatFormatting.RED + StatCollector.translateToLocal(
+                    maintenanceStatusSyncer.getIntValue() == MTEEvolutionChamber.MAINTENANCE_NO_POWER
+                        ? "GT5U.artificialorganisms.status.no_power"
+                        : "GT5U.artificialorganisms.status.no_nutrients"))
+                .asWidget()
+                .fullWidth()
+                .marginBottom(2)
+                .setEnabledIf(w -> maintenanceStatusSyncer.getIntValue() != MTEEvolutionChamber.MAINTENANCE_OK));
+        panel.child(
+            terminal.size(52, 64)
+                .pos(64, 14));
 
         panel
             // AO count progressbar
@@ -282,7 +297,7 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
                     .texture(AO_PROGRESS_COUNT, 16)
                     .direction(ProgressWidget.Direction.UP)
                     .size(16, 64)
-                    .pos(100, 14)
+                    .pos(117, 14)
                     .tooltipDynamic(tt -> {
                         tt.addLine(
                             StatCollector.translateToLocalFormatted(
@@ -305,7 +320,7 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
                     .texture(AO_PROGRESS_NUTRIENTS, 16)
                     .direction(ProgressWidget.Direction.UP)
                     .size(16, 64)
-                    .pos(117, 14)
+                    .pos(134, 14)
                     .tooltipDynamic(tt -> {
                         tt.addLine(
                             StatCollector.translateToLocalFormatted(
@@ -318,24 +333,6 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
                             StatCollector.translateToLocalFormatted(
                                 "GT5U.artificialorganisms.progress.nutrient_rate",
                                 nutrientUsageRateSyncer.getIntValue()));
-                    }))
-
-            // Sentience progressbar
-            .child(
-                new ProgressWidget().value(
-                    new DoubleSyncValue(
-                        () -> (double) organismSyncer.getValue()
-                            .getSentience() / 100))
-                    .texture(AO_PROGRESS_SENTIENCE, 32)
-                    .direction(ProgressWidget.Direction.UP)
-                    .size(32, 32)
-                    .pos(135, 14)
-                    .tooltipDynamic(tt -> {
-                        tt.add(
-                            StatCollector.translateToLocalFormatted(
-                                "GT5U.artificialorganisms.progress.sentience",
-                                organismSyncer.getValue()
-                                    .getSentience()));
                     }))
 
             // The actual itemslot for inserting cultures
@@ -517,7 +514,6 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
             buffer.writeInt(organism.getStrength());
             buffer.writeInt(organism.getReproduction());
             buffer.writeInt(organism.getCount());
-            buffer.writeInt(organism.getSentience());
             buffer.writeBoolean(organism.getFinalized());
 
             buffer.writeInt(organism.traits.size());
@@ -542,7 +538,6 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
             result.setStrength(buffer.readInt());
             result.setReproduction(buffer.readInt());
             result.setCount(buffer.readInt());
-            result.setSentience(buffer.readInt());
             result.setFinalized(buffer.readBoolean());
 
             int traitCount = buffer.readInt();

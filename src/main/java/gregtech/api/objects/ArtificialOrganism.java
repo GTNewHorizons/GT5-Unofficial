@@ -41,7 +41,6 @@ public class ArtificialOrganism {
     private int reproduction;
 
     private int count;
-    private int sentience;
 
     private int maxAOs;
 
@@ -65,7 +64,6 @@ public class ArtificialOrganism {
         this.strength = strength;
         this.reproduction = reproduction;
         count = 500;
-        sentience = 0;
     }
 
     /**
@@ -195,12 +193,6 @@ public class ArtificialOrganism {
         return 1f / (1f + STRENGTH_SPEED_PER_LEVEL * strength);
     }
 
-    public void increaseSentience(int amount) {
-        if (sentience < 100) {
-            sentience = Math.min(100, sentience + amount);
-        }
-    }
-
     public int getIntelligence() {
         return intelligence;
     }
@@ -211,10 +203,6 @@ public class ArtificialOrganism {
 
     public int getReproduction() {
         return reproduction;
-    }
-
-    public int getSentience() {
-        return sentience;
     }
 
     public boolean getFinalized() {
@@ -244,10 +232,6 @@ public class ArtificialOrganism {
 
     public void setCount(int count) {
         this.count = count;
-    }
-
-    public void setSentience(int sentience) {
-        this.sentience = sentience;
     }
 
     public void setFinalized(boolean finalized) {
@@ -303,7 +287,6 @@ public class ArtificialOrganism {
         strength = 0;
         reproduction = 0;
         count = 0;
-        sentience = 0;
         maxAOs = 0;
         finalized = false;
         traits.clear();
@@ -326,7 +309,6 @@ public class ArtificialOrganism {
         strength = 0;
         reproduction = 0;
         count = 0;
-        sentience = 0;
     }
 
     public NBTTagCompound saveAOToCompound(NBTTagCompound tag) {
@@ -335,7 +317,6 @@ public class ArtificialOrganism {
         tag.setInteger("reproduction", reproduction);
 
         tag.setInteger("count", count);
-        tag.setInteger("sentience", sentience);
 
         tag.setBoolean("finalized", finalized);
 
@@ -357,7 +338,6 @@ public class ArtificialOrganism {
         reproduction = tag.getInteger("reproduction");
 
         count = tag.getInteger("count");
-        sentience = tag.getInteger("sentience");
 
         finalized = tag.getBoolean("finalized");
 
@@ -365,14 +345,6 @@ public class ArtificialOrganism {
         for (Object t : traitList.tagList) {
             addTrait(Trait.valueOf(((NBTTagString) t).func_150285_a_()), true);
         }
-    }
-
-    public ArtificialOrganism(int intelligence, int strength, int reproduction, int count, int sentience) {
-        this.intelligence = intelligence;
-        this.strength = strength;
-        this.reproduction = reproduction;
-        this.count = count;
-        this.sentience = sentience;
     }
 
     @Override
@@ -392,9 +364,9 @@ public class ArtificialOrganism {
         if (obj == null) return false;
         if (!(obj instanceof ArtificialOrganism organism)) return false;
 
-        int[] thisInts = new int[] { this.intelligence, this.strength, this.reproduction, this.count, this.sentience };
+        int[] thisInts = new int[] { this.intelligence, this.strength, this.reproduction, this.count };
         int[] organismInts = new int[] { organism.intelligence, organism.strength, organism.reproduction,
-            organism.count, organism.sentience };
+            organism.count };
         if (!Arrays.equals(thisInts, organismInts)) return false;
 
         boolean[] thisBools = new boolean[] { this.finalized, this.photosynthetic, this.hiveMind, this.laborer,
@@ -412,7 +384,6 @@ public class ArtificialOrganism {
             strength,
             reproduction,
             count,
-            sentience,
             finalized,
             photosynthetic,
             hiveMind,
