@@ -349,6 +349,9 @@ public class GTMod {
 
         BlockShapes.registerWithGame();
         TEBlockShapes.registerWithGame();
+        GregTechAPI.registerMachineBlock(MaterialLibAPI.getBlock(BlockShapes.block), -1);
+        GregTechAPI.registerMachineBlock(MaterialLibAPI.getBlock(BlockShapes.blockCasing), -1);
+        GregTechAPI.registerMachineBlock(MaterialLibAPI.getBlock(BlockShapes.blockCasingAdvanced), -1);
 
         for (Runnable tRunnable : GregTechAPI.sBeforeGTPreload) {
             tRunnable.run();
