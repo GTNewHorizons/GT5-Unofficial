@@ -2297,6 +2297,8 @@ gt.mbtt.structure.any_turbine_casing=Any turbine casing
 gt.mbtt.structure.any_back_turbine_casing=Any back turbine casing
 gt.mbtt.structure.back_center_turbine_casing=Back center turbine casing
 gt.mbtt.structure.area_3x3_in_front_of_controller=3x3 area in front of controller
+gt.mbtt.structure.any_clean_stainless_steel_machine_casing=Any clean stainless steel machine casing
+
 
 # Generic machine types
 gt.mbtt.machine_type.spacetime_manipulator=Spacetime Manipulator, EOH
@@ -2469,7 +2471,7 @@ gt.mbtt.flavor.latex=AKA Laminate Application and Thermal Enclosure eXocoater
 gt.mbtt.flavor.exo_foundry=Glorious Evolution!
 gt.mbtt.flavor.mega_distillation_tower=Big Oil will be pleased with this!
 gt.mbtt.flavor.mega_oil_cracker=Thermally cracks heavy hydrocarbons into lighter fractions
-
+gt.mbtt.flavor.intake_plant=Do you really need §othis§r§c much Air???
 # Tooltip formulas
 gt.mbtt.formula.voltage_tier_times_coil_tier=Voltage Tier * Coil Tier
 

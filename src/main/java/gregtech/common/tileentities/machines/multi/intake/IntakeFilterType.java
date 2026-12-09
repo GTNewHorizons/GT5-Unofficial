@@ -10,10 +10,8 @@ public enum IntakeFilterType {
     None("", "", plant -> {}, false, false),
 
     // Behavior
-    Freezing("gt.item.filter.freezing", "gt.item.intake_plant_filter.freezing.sh.name",
-        plant -> {  }, false, true),
-    Noble("gt.item.filter.noble", "gt.item.intake_plant_filter.noble.sh.name", plant -> {  },
-        false, true),
+    Freezing("gt.item.filter.freezing", "gt.item.intake_plant_filter.freezing.sh.name", plant -> {}, false, true),
+    Noble("gt.item.filter.noble", "gt.item.intake_plant_filter.noble.sh.name", plant -> {}, false, true),
     // Processing Upgrades
     Clean("gt.item.filter.clean", "gt.item.intake_plant_filter.clean.sh.name", plant -> { plant.euEfficiency *= 0.5; },
         true, false), // EU Eff
@@ -37,7 +35,8 @@ public enum IntakeFilterType {
 
     ;
 
-    IntakeFilterType(String tooltipKey, String itemKey, Consumer<MTEIntakePlant> modifier, boolean simple, boolean modifiesOutput) {
+    IntakeFilterType(String tooltipKey, String itemKey, Consumer<MTEIntakePlant> modifier, boolean simple,
+        boolean modifiesOutput) {
         this.tooltipKey = tooltipKey;
         this.itemKey = itemKey;
         this.modifier = modifier;

@@ -23,6 +23,8 @@ import java.util.Optional;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
@@ -31,6 +33,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.NotNull;
 
 import com.cleanroommc.modularui.utils.item.LimitingItemStackHandler;
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -72,16 +75,42 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.intake_plant"))
-            .beginStructureBlock(3, 5, 3, true)
-            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
-            .addCasing("14-22", Casings.ReinforcedWoodenCasing.getLocalizedName(), false)
+            .addStaticParallelInfo(BASE_PARALLELS)
+            .addMarkdown(
+                new ResourceLocation("gregtech", "intakeplant"),
+                ImmutableMap.<String, Object>builder()
+                    .build())
+            .addSupportMultiAmp()
+            .addSeparator()
+            .addInfo(EnumChatFormatting.RED + StatCollector.translateToLocal("gt.mbtt.flavor.intake_plant"))
+            .beginStructureBlock(3, 4, 5, false)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center"))
+            .addCasing("10-22", Casings.CleanStainlessSteelMachineCasing.getLocalizedName(), false)
+            .addCasing("16", Casings.StainlessSteelTurbineCasing.getLocalizedName(), false)
             .addCasing("6", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
-            .addCasing("4", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Steel), false)
-            .addEnergyHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addCasing("4", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.PolyvinylChloride), false)
+            .addCasing("3", Casings.PumpMachineCasing.getLocalizedName(), false)
+            .addEnergyHatch(
+                "1+",
+                StatCollector.translateToLocal("gt.mbtt.structure.any_clean_stainless_steel_machine_casing"),
+                1)
+            .addMaintenanceHatch(
+                "1",
+                StatCollector.translateToLocal("gt.mbtt.structure.any_clean_stainless_steel_machine_casing"),
+                1)
+            .addInputBus(
+                "1+",
+                StatCollector.translateToLocal("gt.mbtt.structure.any_clean_stainless_steel_machine_casing"),
+                1)
+            .addInputHatch(
+                "1+",
+                StatCollector.translateToLocal("gt.mbtt.structure.any_clean_stainless_steel_machine_casing"),
+                1)
+            .addOutputHatch(
+                "1+",
+                StatCollector.translateToLocal("gt.mbtt.structure.any_clean_stainless_steel_machine_casing"),
+                1)
+            .addMufflerHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.back_center_turbine_casing"), 2)
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
@@ -263,7 +292,7 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
                     .getMetadataOrDefault(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.None);
 
                 // active type is None by default and is set to the last behavior-changing filter in the inventory
-                if(recipeFilterReq != activeType) {
+                if (recipeFilterReq != activeType) {
                     return CheckRecipeResultRegistry.NO_RECIPE;
                 }
 
@@ -332,7 +361,7 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
             IntakeFilterType type = getFilterType(stack);
             type.modifier.accept(this);
 
-            if(type.modifiesOutput) { // only one type that modifies output can be present.
+            if (type.modifiesOutput) { // only one type that modifies output can be present.
                 this.activeType = type;
             }
         }
