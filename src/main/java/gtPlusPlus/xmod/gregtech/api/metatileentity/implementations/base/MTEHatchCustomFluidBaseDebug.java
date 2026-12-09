@@ -1,6 +1,6 @@
 package gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import net.minecraft.item.ItemStack;
@@ -140,7 +140,7 @@ public class MTEHatchCustomFluidBaseDebug extends MTEHatchCustomFluidBase {
             StatCollector.translateToLocal("gt.blockmachines.hatch.steam.input.debug.desc.refill"),
             StatCollector.translateToLocalFormatted(
                 "gt.blockmachines.hatch.steam.input.debug.desc.capacity",
-                formatNumber(getCapacity())),
+                formatFluid(getCapacity())),
             fluidLine };
     }
 
