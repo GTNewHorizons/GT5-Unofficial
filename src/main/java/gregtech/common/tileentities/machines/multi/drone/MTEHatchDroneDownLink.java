@@ -45,6 +45,7 @@ import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchMaintenance;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTUtility;
 import gregtech.common.entity.EntityDrone;
 import gregtech.common.gui.modularui.hatch.MTEHatchDroneDownLinkGui;
@@ -58,6 +59,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     private String key = "";
     private final List<DroneConnection> connections = new ArrayList<>();
     private final List<MTEMultiBlockBase> unlinkedMachines = new ArrayList<>();
+    private boolean useRender = true;
 
     public static final String COPIED_DATA_IDENTIFIER = "droneDownLink";
 
@@ -169,8 +171,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         if (!(player instanceof EntityPlayerMP)) return;
         ItemStack heldItem = player.getHeldItem();
         if (!ItemList.Tool_DataStick.isStackEqual(heldItem, false, true)) return;
-        heldItem.setTagCompound(getCopiedData(player));
-        heldItem.setStackDisplayName(StatCollector.translateToLocal("GT5U.gui.text.drone_key") + ": " + this.key);
+        DataStickDisplay.write(heldItem, getCopiedData(player), "drone_key", this.key);
         player.addChatComponentMessage(new ChatComponentTranslation("GT5U.machines.controller_hatch.saved"));
     }
 
@@ -198,13 +199,21 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     }
 
     @Override
+    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
+        ItemStack aTool) {
+        super.onScrewdriverRightClick(side, aPlayer, aX, aY, aZ, aTool);
+        useRender = !useRender;
+        GTUtility.sendChatTrans(aPlayer, "GT5U.machines.dronecentre." + (useRender ? "enableRender" : "disableRender"));
+    }
+
+    @Override
     public void onMaintenancePerformed(MTEMultiBlockBase aMaintenanceTarget) {
         if (mMaintenanceSound == null) {
             setMaintenanceSound(SoundResource.GT_MAINTENANCE_DRONE_DOWNLINK_HATCH, 1.0F, 1.0F);
         }
 
         super.onMaintenancePerformed(aMaintenanceTarget);
-
+        if (!useRender) return;
         IGregTechTileEntity base = getBaseMetaTileEntity();
         if (base != null && !base.getWorld().isRemote) {
             World world = base.getWorld();
@@ -375,12 +384,16 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         key = aNBT.getString("key");
+        if (aNBT.hasKey("useRender")) {
+            useRender = aNBT.getBoolean("useRender");
+        }
     }
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setString("key", key);
+        aNBT.setBoolean("useRender", useRender);
     }
 
     @Override
@@ -535,6 +548,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         final NBTTagCompound nbt = new NBTTagCompound();
         nbt.setString("type", COPIED_DATA_IDENTIFIER);
         nbt.setString("key", key);
+        nbt.setBoolean("useRender", useRender);
         return nbt;
     }
 
@@ -542,6 +556,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     public boolean pasteCopiedData(EntityPlayer player, @Nullable NBTTagCompound nbt) {
         if (nbt == null || !nbt.hasKey("type") || !COPIED_DATA_IDENTIFIER.equals(nbt.getString("type"))) return false;
         if (nbt.hasKey("key")) this.key = nbt.getString("key");
+        if (nbt.hasKey("useRender")) this.useRender = nbt.getBoolean("useRender");
         return true;
     }
 

@@ -1,5 +1,6 @@
 package gregtech.api.metatileentity.implementations;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.V;
@@ -807,12 +808,10 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
     }
 
     protected boolean isOutputEmpty() {
-        boolean rIsEmpty = true;
-        for (ItemStack tOutputSlotContent : getAllOutputs()) if (tOutputSlotContent != null) {
-            rIsEmpty = false;
-            break;
+        for (int i = 0; i < mOutputItems.length; i++) {
+            if (getOutputAt(i) != null) return false;
         }
-        return rIsEmpty;
+        return true;
     }
 
     @Override
@@ -1318,7 +1317,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
                         currenttip.add(
                             translateToLocalFormatted(
                                 "GT5U.waila.machine.use_steam",
-                                formatNumber(Math.abs(euT) * 40L)));
+                                formatFluid(Math.abs(euT) * 40L)));
                     }
                 }
             }

@@ -35,6 +35,7 @@ public enum BehaviorName {
     Soulbound(EnumRarity.common),
     AutoFeeder(EnumRarity.uncommon),
     Levitation(EnumRarity.epic),
+    Cloak(EnumRarity.uncommon),
     Magnet(EnumRarity.uncommon)
     //
     ;

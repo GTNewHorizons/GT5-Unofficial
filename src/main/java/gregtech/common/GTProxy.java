@@ -128,8 +128,7 @@ import gregtech.api.objects.GTChunkManager;
 import gregtech.api.objects.GTUODimensionList;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.threads.RunnableCableUpdate;
-import gregtech.api.threads.RunnableMachineUpdate;
+import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.api.util.GTBlockMap;
 import gregtech.api.util.GTChunkAssociatedData;
 import gregtech.api.util.GTClientPreference;
@@ -357,11 +356,12 @@ public class GTProxy implements IFuelHandler {
     // Locking
     public final ReentrantLock TICK_LOCK = new ReentrantLock();
 
+    private final RunnableUpdateManager runnableUpdateManager = new RunnableUpdateManager();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
-    private static Map<UUID, EntityPlayerMP> PLAYERS_BY_UUID;
-    private static Map<String, UUID> UUID_BY_NAME;
+    private Map<UUID, EntityPlayerMP> PLAYERS_BY_UUID;
+    private Map<String, UUID> UUID_BY_NAME;
     public WirelessChargerManager wirelessChargerManager;
     public GTSpawnEventHandler spawnEventHandler;
     public GTPowerfailTracker powerfailTracker;
@@ -920,6 +920,7 @@ public class GTProxy implements IFuelHandler {
 
     public void onServerStopped(FMLServerStoppedEvent event) {
         BaseMetaPipeEntity.clearManagedCables();
+        runnableUpdateManager.clear();
         // spotless:off
         if (wirelessChargerManager != null) {
             FMLCommonHandler.instance().bus().unregister(wirelessChargerManager);
@@ -1194,9 +1195,9 @@ public class GTProxy implements IFuelHandler {
                 TICK_LOCK.lock();
             } else {
                 TICK_LOCK.unlock();
-                RunnableMachineUpdate.endTick();
+                runnableUpdateManager.endTick();
                 BaseMetaPipeEntity.tickManagedCables();
-                RunnableCableUpdate.endTick();
+                runnableUpdateManager.endCableTick();
                 GTMusicSystem.ServerSystem.tick();
             }
         }
@@ -1665,7 +1666,7 @@ public class GTProxy implements IFuelHandler {
             .getId();
         if (UUID != null) {
             PLAYERS_BY_UUID.remove(UUID);
-            UUID_BY_NAME.remove(UUID);
+            UUID_BY_NAME.remove(player.getCommandSenderName());
         }
     }
 
@@ -1734,6 +1735,10 @@ public class GTProxy implements IFuelHandler {
         } else {
             throw new NullPointerException("UUID_BY_NAME is null because the server is not running!");
         }
+    }
+
+    public RunnableUpdateManager getRunnableUpdateManager() {
+        return runnableUpdateManager;
     }
 
 }
