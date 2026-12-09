@@ -120,31 +120,6 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
         return Textures.BlockIcons.getCasingTextureForId(Casings.CleanStainlessSteelMachineCasing.textureId);
     }
 
-    /*
-     * Structure:
-     * Blocks:
-     * A-> addElement('A', Casings.PressureContainmentCasing.asElement())
-     * B-> addElement('B', Casings.PumpMachineCasing.asElement())
-     * C-> addElement('C', Casings.ReactiveGasContainmentCasing.asElement())
-     * D-> addElement('D', ofFrame(Materials.PolyvinylChloride)
-     * E -> ofBlock(gt.blocktintedglass, 0);
-     * Special Tiles:
-     * F -> ofSpecialTileAdder(gregtech.api.metatileentity.BaseMetaTileEntity);
-     * Offsets:
-     * 0, -1, 0
-     * Dimensions (Width, Height, Length)
-     * 3, 4, 5
-     * Transposed Scan:
-     * //spotless:off
-new String[][]{
-    {"AAA","AAA","AAA","CCC","CCC"},
-    {"AEA","E E","ABA","CBC","CFC"},
-    {"AEA","E E","ABA","CCC","CCC"},
-    {"AFA","AAA","D D","   ","D D"},
-
-}
-//spotless:on
-     */
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final int HORIZONTAL_OFFSET = 1;
     private static final int VERTICAL_OFFSET = 3;
@@ -221,8 +196,8 @@ new String[][]{
     }
 
     int dimIndex = 0;
-    boolean cryoFilter = false;
-    boolean nobleFilter = false;
+    // the active filter type, these change machine behavior, only one can be active at a time.
+    IntakeFilterType activeType = IntakeFilterType.None;
     boolean multiAmpFilter = false;
     boolean hasCausal = false;
     private static final int BASE_PARALLELS = 4;
@@ -287,19 +262,10 @@ new String[][]{
                 IntakeFilterType recipeFilterReq = recipe
                     .getMetadataOrDefault(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.None);
 
-                // if the recipe doesn't require any filter...
-                if (recipeFilterReq == IntakeFilterType.None) {
-                    // if we have any special filter, then we need to get a different recipe instead
-                    // this will prevent needing to specify circuit numbers for recipes with 'conflicting' dimensions
-                    if (cryoFilter || nobleFilter) return CheckRecipeResultRegistry.NO_RECIPE;
+                // active type is None by default and is set to the last behavior-changing filter in the inventory
+                if(recipeFilterReq != activeType) {
+                    return CheckRecipeResultRegistry.NO_RECIPE;
                 }
-
-                // todo: refactor for extensibility
-                if (recipeFilterReq == IntakeFilterType.Freezing && !cryoFilter)
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-
-                if (recipeFilterReq == IntakeFilterType.Noble && !nobleFilter)
-                    return CheckRecipeResultRegistry.NO_RECIPE;
 
                 // otherwise, good to go.
                 return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -354,8 +320,7 @@ new String[][]{
     };
 
     private void updateFilters() {
-        this.cryoFilter = false;
-        this.nobleFilter = false;
+        this.activeType = IntakeFilterType.None;
         this.multiAmpFilter = false;
         this.hasCausal = false;
         this.parallels = BASE_PARALLELS;
@@ -366,6 +331,10 @@ new String[][]{
             if (stack == null) continue;
             IntakeFilterType type = getFilterType(stack);
             type.modifier.accept(this);
+
+            if(type.modifiesOutput) { // only one type that modifies output can be present.
+                this.activeType = type;
+            }
         }
 
     }
