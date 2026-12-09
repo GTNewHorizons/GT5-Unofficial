@@ -170,9 +170,9 @@ public class BioSynthesizerRecipes implements Runnable {
                 ItemList.Circuit_Chip_CrystalSoC2.get(1))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
             .itemOutputs(ItemList.Bio_Computing_Core.get(1))
-            .duration(10 * SECONDS)
+            .duration(2 * SECONDS)
             .eut(RECIPE_UHV)
-            .metadata(AO_DATA, new AORecipeData(15, 800))
+            .metadata(AO_DATA, new AORecipeData(15, 160))
             .addTo(bioProgrammerRecipes);
 
         // Artificial Heart - Dragon Heart
@@ -185,24 +185,24 @@ public class BioSynthesizerRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.HSSS, 64))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(8000))
             .itemOutputs(ItemList.Artificial_Heart.get(6))
-            .duration(40 * SECONDS)
+            .duration(10 * SECONDS)
             .eut(RECIPE_UHV)
-            .metadata(AO_DATA, new AORecipeData(9, 6400))
+            .metadata(AO_DATA, new AORecipeData(9, 1500))
             .addTo(bioProgrammerRecipes);
 
         // Artificial Heart - Demon Heart
         GTValues.RA.stdBuilder()
             .itemInputs(
-                getModItem(Witchery.ID, "ingredient", 0, 23),
+                getModItem(Witchery.ID, "ingredient", 1, 23),
                 ItemList.Fibroblast_Cell_Cluster.get(64),
                 ItemList.Muscle_Cell_Cluster.get(64),
                 ItemList.Electric_Pump_LuV.get(1),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.HSSS, 64))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(8000))
             .itemOutputs(ItemList.Artificial_Heart.get(8))
-            .duration(40 * SECONDS)
+            .duration(8 * SECONDS)
             .eut(RECIPE_UHV)
-            .metadata(AO_DATA, new AORecipeData(9, 6400))
+            .metadata(AO_DATA, new AORecipeData(9, 1200))
             .addTo(bioProgrammerRecipes);
 
         // Axon Bus
@@ -214,9 +214,9 @@ public class BioSynthesizerRecipes implements Runnable {
                 ItemList.Glial_Cell.get(16))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
             .itemOutputs(ItemList.Axon_Bus.get(1))
-            .duration(5 * SECONDS)
+            .duration(1 * SECONDS)
             .eut(RECIPE_UHV)
-            .metadata(AO_DATA, new AORecipeData(9, 800))
+            .metadata(AO_DATA, new AORecipeData(9, 160))
             .addTo(bioProgrammerRecipes);
 
         // Immortal Cell

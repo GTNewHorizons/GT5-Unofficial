@@ -1585,6 +1585,7 @@ public enum ItemList implements IItemContainer {
     Immortal_Cell,
     Xenoxene_Stemcell,
     Infinite_Evolution_Matrix,
+    Eternal_Transcendent_Matrix,
     Neural_Differentiation_Agent,
     Muscle_Differentiation_Agent,
     Fibroblast_Differentiation_Agent,

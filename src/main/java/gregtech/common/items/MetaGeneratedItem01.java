@@ -243,6 +243,7 @@ import static gregtech.common.items.IDMetaItem01.Energy_Cluster;
 import static gregtech.common.items.IDMetaItem01.Energy_Lapotronic_Orb;
 import static gregtech.common.items.IDMetaItem01.Energy_Lapotronic_orb_2;
 import static gregtech.common.items.IDMetaItem01.Energy_Module;
+import static gregtech.common.items.IDMetaItem01.Eternal_Transcendent_Matrix;
 import static gregtech.common.items.IDMetaItem01.Fibroblast_Cell_Cluster;
 import static gregtech.common.items.IDMetaItem01.Fibroblast_Differentiation_Agent;
 import static gregtech.common.items.IDMetaItem01.Field_Generator_EV;
@@ -3663,6 +3664,12 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.infinite_evolution_matrix.name",
                 "gt.item.infinite_evolution_matrix.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.STRONTIO, 16)));
+        ItemList.Eternal_Transcendent_Matrix.set(
+            addItemWithLocalizationKeys(
+                Eternal_Transcendent_Matrix.ID,
+                "gt.item.eternal_transcendent_matrix.name",
+                "gt.item.eternal_transcendent_matrix.tooltip",
+                new TCAspects.TC_AspectStack(TCAspects.STRONTIO, 64)));
         ItemList.Neural_Differentiation_Agent.set(
             addItemWithLocalizationKeys(
                 Neural_Differentiation_Agent.ID,

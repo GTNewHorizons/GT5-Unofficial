@@ -436,7 +436,7 @@ public class ArtificialOrganism {
         Crystalline(Materials.MysteriousCrystal.getDust(1), 5, 5, 0, 8,
             "GT5U.artificialorganisms.traitname.crystalline", "GT5U.artificialorganisms.traitdesc.crystalline", 1.0,
             1.0, 1.0, 1.0, getDefaultNutritionFluid()),
-        Immortal(ItemList.Infinite_Evolution_Matrix.get(1), 10, 10, 10, 10,
+        Immortal(ItemList.Eternal_Transcendent_Matrix.get(1), 10, 10, 10, 10,
             "GT5U.artificialorganisms.traitname.immortal", "GT5U.artificialorganisms.traitdesc.immortal", 0.0, 0.0, 1.0,
             8.0, getDefaultNutritionFluid());
 
