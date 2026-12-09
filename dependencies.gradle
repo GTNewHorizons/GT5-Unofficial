@@ -153,8 +153,8 @@ dependencies {
     // runtimeOnlyNonPublishable("com.github.GTNewHorizons:Electro-Magic-Tools:1.8.2:dev") { transitive = false }
 
     // For testing ctm and animation interpolation
-    // runtimeOnlyNonPublishable('com.github.GTNewHorizons:Angelica:2.2.46:dev') { transitive = false }
-    compileOnly('com.github.GTNewHorizons:Angelica:2.2.46:api')
+    // runtimeOnlyNonPublishable('com.github.GTNewHorizons:Angelica:2.2.52:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:Angelica:2.2.52:api')
     compileOnly("com.github.GTNewHorizons:LiquidLogged:0.2.4:dev") { transitive = false }
 
     // Speeds up mod identification and loading in dev
