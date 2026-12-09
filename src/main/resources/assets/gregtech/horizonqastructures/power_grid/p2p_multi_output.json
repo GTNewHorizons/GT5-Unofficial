@@ -6,7 +6,7 @@
     "B": {"name": "appliedenergistics2:tile.BlockCreativeEnergyCell", "meta": 0, "label": "Creative Energy Cell"},
     "C": {"name": "gregtech:gt.blockmachines", "meta": 1, "label": "Bronze Hull"},
     "D": {"name": "gregtech:gt.blockmachines", "meta": 3, "label": "Steel Hull"},
-    "E": {"name": "materiallib:cableGt04", "meta": 998, "label": "4x Redstone Alloy Cable"}
+    "E": {"name": "gregtech:cableGt04", "meta": 998, "label": "4x Redstone Alloy Cable"}
   },
   "layers": [
     [

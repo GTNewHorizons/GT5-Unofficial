@@ -63,10 +63,12 @@ import gregtech.api.enums.MaterialSystem;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.StoneType;
+import gregtech.api.enums.materials.BlockShapes;
 import gregtech.api.enums.materials.LegacyMaterialIDIndex;
 import gregtech.api.enums.materials.LegacyWerkstoffIndex;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
+import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.gui.modularui.GTUIInfos;
 import gregtech.api.material.MaterialData;
 import gregtech.api.material.MaterialDeclarationValidator;
@@ -344,6 +346,9 @@ public class GTMod {
         if (GregTechAPI.sPreloadStarted) {
             return;
         }
+
+        BlockShapes.registerWithGame();
+        TEBlockShapes.registerWithGame();
 
         for (Runnable tRunnable : GregTechAPI.sBeforeGTPreload) {
             tRunnable.run();
