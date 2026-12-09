@@ -706,7 +706,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
                     + coloredText(SHARD_INTERVAL_SECONDS + " s", TIME_COLOR))
             .addInfo(
                 "Stem cells grow while running: Each second, stem cells will be multiplied by "
-                    + coloredText("(stemcells before / capacity) ^ (1 - growth rate)", AMOUNT_COLOR))
+                    + coloredText("1 + (stemcells / capacity) ^ (1 - growth rate)", AMOUNT_COLOR))
             .addInfo(
                 "Growth rate equals to " + coloredText("1.2%/s", SPEED_COLOR)
                     + " with Growth Medium, "
