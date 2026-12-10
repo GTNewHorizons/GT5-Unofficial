@@ -2373,7 +2373,9 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
 
     @Override
     public double getMaxRenderDistanceSquared() {
-        return getMetaTileEntity() instanceof IMTERenderer mteRenderer ? mteRenderer.getMaxRenderDistanceSquared()
-            : super.getMaxRenderDistanceSquared();
+        final IMetaTileEntity metaTileEntity = getMetaTileEntity();
+        if (metaTileEntity instanceof IMTERenderer mteRenderer) return mteRenderer.getMaxRenderDistanceSquared();
+        if (metaTileEntity != null) return 0;
+        return super.getMaxRenderDistanceSquared();
     }
 }
