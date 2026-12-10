@@ -94,17 +94,6 @@ public class PurifiedWaterRecipes {
             .eut(TierEU.RECIPE_IV)
             .addTo(assemblerRecipes);
 
-        // Grade 2 - Ozonation
-        for (ItemStack lens : GTOreDictUnificator.getOres("craftingLensBlue")) {
-            GTValues.RA.stdBuilder()
-                .itemInputs(GTUtility.copyAmount(0, lens))
-                .fluidInputs(Materials.Air.getGas(10_000))
-                .fluidOutputs(Materials.Ozone.getGas(2_000))
-                .duration(1 * SECONDS)
-                .eut(TierEU.RECIPE_LuV)
-                .addTo(laserEngraverRecipes);
-        }
-
         // Recipes for ozonation, uses 128kL, 256kL, 512kL, 1m kL at each tier
         // 20% boost per tier
         // Gets you up to 80%, need to water boost for 95%

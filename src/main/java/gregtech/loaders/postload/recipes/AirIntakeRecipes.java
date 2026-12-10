@@ -30,6 +30,14 @@ public class AirIntakeRecipes implements Runnable {
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
+            .circuit(1)
+            .fluidOutputs(Materials.Ozone.getGas(BASE_RECIPE_AMOUNT / 2))
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
+            .duration(BASE_RECIPE_TIME)
+            .eut(TierEU.RECIPE_IV)
+            .addTo(airIntakePlantRecipes);
+
+        GTValues.RA.stdBuilder()
             .circuit(0)
             .fluidOutputs(Materials.NetherAir.getFluid(BASE_RECIPE_AMOUNT))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Nether)
