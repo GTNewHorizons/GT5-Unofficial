@@ -278,7 +278,8 @@ gt.blockmachines.input_hatch.desc=Fluid Input for Multiblocks\nRight click with 
 gt.blockmachines.input_hatch_multislot.desc=Fluid Input for Multiblocks\nCapacity: %s\nCan hold %s types of fluid.
 gt.blockmachines.input_hatch_generator.desc=Fluid Input for Multiblocks\nCapacity: %s\nHatch Tier: %s
 gt.blockmachines.input_hatch_generator.airintake.desc=§cDO NOT OBSTRUCT THE INPUT!\nDraws in Air from the surrounding environment\nCreates %s of Air every %s ticks
-gt.blockmachines.input_hatch_generator.atmosphere.desc=§cDO NOT OBSTRUCT THE INPUT!\nDraws in Air from the surrounding environment\nCompletely fills up every %s ticks
+gt.blockmachines.input_hatch_generator.airintake.extreme.desc=§4DEPRECATED! Will be removed in the next major update.\n§cDO NOT OBSTRUCT THE INPUT!\nDraws in Air from the surrounding environment\nCreates %s of Air every %s ticks
+gt.blockmachines.input_hatch_generator.atmosphere.desc=§4DEPRECATED! Will be removed in the next major update.\n§cDO NOT OBSTRUCT THE INPUT!\nDraws in Air from the surrounding environment\nCompletely fills up every %s ticks
 gt.blockmachines.input_hatch_generator.reservoir.desc=Infinite water supply hatch\nFills to max capacity every 5 seconds
 gt.blockmachines.input_hatch_me.desc=Machine Type: §eSIH§r\nNext-gen fluid input for Multiblocks\nHatch Tier: %s\nRetrieves directly from ME\nKeeps 16 fluid types in stock\nChange ME connection behavior by right-clicking with wire cutter.\nConfiguration data can be copy/pasted using a data stick.
 gt.blockmachines.input_hatch_me.autopull.desc=Machine Type: §eASIH§r\nAdvanced fluid input for Multiblocks\nHatch Tier: %s\nRetrieves directly from ME\nKeeps 16 fluid types in stock\nAuto-Pull from ME mode will automatically stock the first\n16 fluid in the ME system, updated every 5 seconds.\nToggle by right-clicking with screwdriver, or use the GUI.\nUse the GUI to limit the minimum stack size for Auto-Pulling\nand adjust the slot refresh timer.\nChange ME connection behavior by right-clicking with wire cutter.\nConfiguration data can be copy/pasted using a data stick.
@@ -2279,6 +2280,7 @@ gt.mbtt.structure.any_turbine_casing=Any turbine casing
 gt.mbtt.structure.any_back_turbine_casing=Any back turbine casing
 gt.mbtt.structure.back_center_turbine_casing=Back center turbine casing
 gt.mbtt.structure.area_3x3_in_front_of_controller=3x3 area in front of controller
+gt.mbtt.structure.any_intake_plant_casing=Any intake plant casing
 
 # Generic machine types
 gt.mbtt.machine_type.spacetime_manipulator=Spacetime Manipulator, EOH
@@ -2436,6 +2438,7 @@ gt.mbtt.machine_type.quantum_force_transformer=Quantum Force Transformer, QFT
 gt.mbtt.machine_type.steam_turbine=Steam Turbine, %s
 gt.mbtt.machine_type.gas_turbine=Gas Turbine, %s
 gt.mbtt.machine_type.plasma_turbine=Plasma Turbine, %s
+gt.mbtt.machine_type.intake_plant=Air Intake Plant
 
 # BartWorks multiblock structure text
 GT5U.tooltip.manual_trafo.winding_layers=1 Layer for each tier transformed
@@ -2453,7 +2456,7 @@ gt.mbtt.flavor.latex=AKA Laminate Application and Thermal Enclosure eXocoater
 gt.mbtt.flavor.exo_foundry=Glorious Evolution!
 gt.mbtt.flavor.mega_distillation_tower=Big Oil will be pleased with this!
 gt.mbtt.flavor.mega_oil_cracker=Thermally cracks heavy hydrocarbons into lighter fractions
-
+gt.mbtt.flavor.intake_plant=Do you really need §othis§r§c much Air???
 # Tooltip formulas
 gt.mbtt.formula.voltage_tier_times_coil_tier=Voltage Tier * Coil Tier
 
@@ -2839,6 +2842,7 @@ gt.recipe.treefarm=Tree Growth Simulator
 gt.recipe.algae_pond=Algae Pond
 gt.recipe.multiblockrockbreaker=Boldarnator
 gt.recipe.voidminer=Void Miner
+gt.recipe.airintakeplant=Air Intake Plant
 gt.recipe.category.abs_non_alloy_recipes=ABS Non-Alloy Recipes
 
 # NEI keys
@@ -3378,6 +3382,7 @@ GT5U.gui.button.max_parallel=Always use maximum
 GT5U.gui.button.compressed_bus_settings=Open Bus Settings
 GT5U.gui.button.calculator=Open Machine Calculator
 GT5U.gui.button.probtable=Open Probabilities
+GT5U.gui.button.intake_filter=Open Filters
 
 GT5U.gui.text.rangedvalue=Range: %s-%s
 GT5U.gui.text.lockedvalue=Locked: %s
@@ -3468,6 +3473,7 @@ GT5U.gui.text.recipe_result.void_miner_wrong_dim=§4This dimension cannot be voi
 GT5U.gui.text.recipe_result.void_miner_no_ores=§4No ores available to mine in this dimension
 GT5U.gui.text.recipe_result.stocking_bus_fail_extraction=§4Failed to extract expected amount of items from stocking bus. This can be caused by attaching multiple storage buses to the same inventory.
 GT5U.gui.text.recipe_result.stocking_hatch_fail_extraction=§4Failed to extract expected amount of fluids from stocking hatch. This can be caused by attaching multiple storage fluid buses to the same tank.
+GT5U.gui.text.recipe_result.intake_missing_voltage_filter=Voltage Filter not present despite Multi-Amp Hatch found
 GT5U.gui.text.recipe_result.drone_noDrone=§4Can't find any drone in Input Buses!
 GT5U.gui.text.recipe_result.drone_operating=§aDrone operating normally!
 GT5U.gui.text.drone_title=Drone Control Centre
@@ -6613,6 +6619,17 @@ gt.Item_Chaos_Locator.name=Chaos Locator
 gt.Item_Chaos_Locator.tooltip=Warps to areas with extreme entropy
 gt.Item_Toolbox.name=Field Engineer's Toolbox
 gt.Item_Toolbox.tooltip=A container to hold your tools!
+gt.item.filter.base=Used in the §2Air Intake Plant\n§7
+gt.item.filter.behavior=Changes the running behavior of the plant when installed:\n%s
+gt.item.filter.booster=Provides the following boosts when installed:\n%s
+gt.item.filter.freezing=Freezes incoming Air
+gt.item.filter.noble=Filters out incoming Air to prioritize Noble Gases
+
+gt.item.filter.voltage=Allows for the usage of a singular Multi-Amp Energy Hatch
+gt.item.filter.clean=0.5x EU Cost
+gt.item.filter.scope=2x Speed, 1.4x EU Cost
+gt.item.filter.breadth=4x Parallels
+gt.item.filter.causal=64x Parallels, 4x Speed, 0.8x EU Cost\nLimit of 1 Causal Filter per Intake Plant
 
 # MetaItem02
 ## Power Goggles
@@ -7161,6 +7178,8 @@ GT5U.nei.display.average=Average: %s EU/t %s
 GT5U.nei.display.windmill=Windmill
 GT5U.nei.display.require_heavy_mode=Requires Heavy Mode
 GT5U.nei.display.casing_tier=Casing Tier: %s
+GT5U.nei.display.dimension=Dimension: %s
+GT5U.nei.display.intake_filter_type=Filter required: %s
 GT5U.biomes.humidity=Humidity:
 
 # NEI options
@@ -10022,6 +10041,9 @@ gt.blockcasings14.13.name=Infinity Pipe Casing
 gt.blockcasings14.14.name=Transcendent Metal Pipe Casing
 gt.blockcasings14.15.name=SpaceTime Pipe Casing
 
+gt.blockcasings15.0.name=Intake Plant Casing
+gt.blockcasings15.1.name=Intake Plant Filter Casing
+
 gt.blockcasingsNH.0.name=Air Filter Turbine Casing
 gt.blockcasingsNH.1.name=Air Filter Vent Casing
 gt.blockcasingsNH.2.name=Pyrolyse Oven Casing
@@ -10409,6 +10431,23 @@ gt.item.lost_quantum_circuit_rack.name=Lost Quantum Mainframe Rack
 gt.item.lost_quantum_circuit_rack.tooltip=
 gt.item.realized_quantum_circuit_rack.name=Realized Quantum Mainframe Rack
 gt.item.realized_quantum_circuit_rack.tooltip=Realized potential!
+
+gt.item.intake_plant_filter.base.name=Intake Plant Base Filter
+gt.item.intake_plant_filter.base.tooltip=
+gt.item.intake_plant_filter.freezing.name=Intake Plant Filter: Cryo
+gt.item.intake_plant_filter.noble.name=Intake Plant Filter: Noble
+gt.item.intake_plant_filter.clean.name=Intake Plant Filter: Clean
+gt.item.intake_plant_filter.scope.name=Intake Plant Filter: Scope
+gt.item.intake_plant_filter.breadth.name=Intake Plant Filter: Breadth
+gt.item.intake_plant_filter.causal.name=Intake Plant Filter: Causal
+gt.item.intake_plant_filter.voltage.name=Intake Plant Filter: Voltage
+gt.item.intake_plant_filter.freezing.sh.name=Cryo
+gt.item.intake_plant_filter.noble.sh.name=Noble
+gt.item.intake_plant_filter.clean.sh.name=Clean
+gt.item.intake_plant_filter.scope.sh.name=Scope
+gt.item.intake_plant_filter.breadth.sh.name=Breadth
+gt.item.intake_plant_filter.causal.sh.name=Causal
+gt.item.intake_plant_filter.voltage.sh.name=Voltage
 
 # BEC Meta Materials
 gt.item.meta_material.energy_conduit.perfected.name=Perfected Energy Conduit

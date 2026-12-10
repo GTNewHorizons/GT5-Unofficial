@@ -245,6 +245,7 @@ import gregtech.common.tileentities.machines.multi.compressor.MTENeutroniumCompr
 import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
 import gregtech.common.tileentities.machines.multi.drone.MTEHatchDroneDownLink;
 import gregtech.common.tileentities.machines.multi.foundry.MTEExoFoundry;
+import gregtech.common.tileentities.machines.multi.intake.MTEIntakePlant;
 import gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyComplex;
 import gregtech.common.tileentities.machines.multi.nanochip.MTEVacuumConveyorPipe;
 import gregtech.common.tileentities.machines.multi.nanochip.hatches.MTEHatchNanochipRedstone;
@@ -954,6 +955,9 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 QuadcellPlasmaCollider.ID,
                 "multimachine.quadcell_plasma_collider",
                 "Quad-Cell Plasma Collider").getStackForm(1));
+
+        ItemList.IntakePlant
+            .set(new MTEIntakePlant(IntakePlant.ID, "multimachine.intake_plant", "Air Intake Plant").getStackForm(1));
     }
 
     private static void registerSteamMachines() {

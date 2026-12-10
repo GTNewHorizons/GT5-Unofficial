@@ -1830,6 +1830,7 @@ public enum MetaTileEntityIDs {
     DroneCentre(15568),
     MegaOilCracker(15569),
     QuadcellPlasmaCollider(15570),
+    IntakePlant(15571),
     ENTROPIC_PROCESSOR(15750),
     DECAY_WAREHOUSE(15751),
     LATEX(15752),

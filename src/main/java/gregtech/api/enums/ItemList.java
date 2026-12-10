@@ -3318,6 +3318,18 @@ public enum ItemList implements IItemContainer {
     // Reserved for Ice creams, don't you dare (to 700)
     Ice_Cream_Trophy,
     QuadcellPlasmaCollider,
+    IntakePlant,
+    IntakePlantCasing,
+    IntakePlantFilterCasing,
+    IntakePlant_Filter_Base,
+    IntakePlant_Filter_Freezing,
+    IntakePlant_Filter_Noble,
+    IntakePlant_Filter_Clean,
+    IntakePlant_Filter_Scope,
+    IntakePlant_Filter_Breadth,
+    IntakePlant_Filter_Causal,
+    IntakePlant_Filter_Voltage,
+
     // semicolon after the comment to reduce merge conflicts
     ;
 
