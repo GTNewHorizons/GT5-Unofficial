@@ -820,7 +820,7 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.BorosilicateGlass, 1),
-                ItemList.Field_Generator_UHV.get(4),
+                ItemList.Field_Generator_UHV.get(1),
                 MaterialsElements.STANDALONE.CHRONOMATIC_GLASS.getPlate(6),
                 GTOreDictUnificator.get(OrePrefixes.ring, Materials.Neutronium, 32))
             .circuit(6)

@@ -15,6 +15,7 @@ package bwcrossmod.tectech;
 
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
+import static gregtech.api.util.GTRecipeBuilder.STACKS;
 
 import net.minecraftforge.fluids.FluidStack;
 
@@ -25,6 +26,7 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTOreDictUnificator;
+import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import tectech.recipe.TTRecipeAdder;
 
@@ -73,14 +75,16 @@ public class TecTechResearchLoader {
             48,
             (int) TierEU.RECIPE_UV,
             8,
-            new Object[] { ItemList.Machine_Multi_ImplosionCompressor.get(1L),
-                GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Neutronium, 1),
-                GTOreDictUnificator.get(OrePrefixes.stickLong, Materials.Osmium, 64),
-                GTOreDictUnificator.get(OrePrefixes.ring, Materials.Osmium, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHV, 64),
-                ItemList.Electric_Piston_UV.get(64), },
-            new FluidStack[] { MaterialsAlloy.INDALLOY_140.getFluidStack(10 * INGOTS),
-                Materials.Osmium.getMolten(10 * INGOTS), Materials.Neutronium.getMolten(10 * INGOTS) },
+            new Object[] { ItemList.Machine_Multi_ImplosionCompressor.get(1L), ItemList.Electric_Piston_UHV.get(32),
+                ItemList.Electric_Motor_UHV.get(16), ItemList.Field_Generator_UHV.get(16),
+                new Object[] { OrePrefixes.circuit.get(Materials.UEV), 16L },
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUHV, 16),
+                GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Neutronium, 8),
+                GTOreDictUnificator.get(OrePrefixes.stickLong, Materials.Neutronium, 64),
+                GTOreDictUnificator.get(OrePrefixes.ring, Materials.Neutronium, 64) },
+            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(2 * STACKS),
+                Materials.Neutronium.getMolten(4 * STACKS), Materials.Quantium.getMolten(2 * STACKS),
+                Materials.DraconiumAwakened.getMolten(2 * STACKS) },
             ItemList.ElectricImplosionCompressor.get(1L),
             2 * MINUTES,
             (int) TierEU.RECIPE_UV);
