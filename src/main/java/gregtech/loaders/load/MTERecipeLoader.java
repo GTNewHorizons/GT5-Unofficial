@@ -1666,6 +1666,7 @@ public class MTERecipeLoader implements Runnable {
             .addTo(assemblerRecipes);
 
         // Deprecates SOFC controller -> New Controller
+        // TODO: Remove after 2.10
         GTModHandler.addShapelessCraftingRecipe(
             ItemList.Sofc_Mk1.get(1),
             new Object[] { TileEntities.sofc1Legacy.getStackForm(1) });
