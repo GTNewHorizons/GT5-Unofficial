@@ -138,7 +138,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
-import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
@@ -3054,9 +3053,9 @@ public class GTUtility {
             }
 
             tNBT.setString("prospection_oils", joinListToString(tOilsTransformed));
-            // The unit goes in the page header, the lines are too long for a book page with it. Data written before
-            // the amounts were per operation has no unit stored and keeps it in the lines.
-            tNBT.setString("prospection_oils_unit", NumberFormatUtil.getFluidUnit() + "/Op");
+            // The book text is built here on the server, so it can not follow the reader's fluid unit setting. The
+            // header just says per operation. Data written before has no flag and keeps the old unit in the lines.
+            tNBT.setBoolean("prospection_oils_per_op", true);
 
             String tOilsPosStr = getProspectionOilPosStr(aX, aZ);
 
@@ -3156,8 +3155,7 @@ public class GTUtility {
 
                 if (tOres != null) fillBookWithList(tNBTList, "Ores Found %s\n\n", "\n", 7, tOres);
 
-                String tOilsUnit = tNBT.getString("prospection_oils_unit");
-                String tOilsHeader = tOilsUnit.isEmpty() ? "Oils%s\n\n" : "Oils (" + tOilsUnit + ")%s\n\n";
+                String tOilsHeader = tNBT.getBoolean("prospection_oils_per_op") ? "Oils (per Op)%s\n\n" : "Oils%s\n\n";
                 if (tOils != null) fillBookWithList(tNBTList, tOilsHeader, "\n", 9, tOils);
 
                 tNBTList.appendTag(new NBTTagString(getProspectionGridPage()));
