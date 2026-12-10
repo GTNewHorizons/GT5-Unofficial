@@ -2239,7 +2239,7 @@ public final class RecipeMaps {
         .of("gt.recipe.airintakeplant")
         .maxIO(2, 1, 2, 2)
         .minInputs(1, 0)
-        .progressBar(GTUITextures.PROGRESSBAR_ARROW)
+        .progressBar(GTUITextures.PROGRESSBAR_MIXER)
         .build();
 
     private static void addElectricImplosionRecipe(GTRecipeBuilder sourceBuilder) {
