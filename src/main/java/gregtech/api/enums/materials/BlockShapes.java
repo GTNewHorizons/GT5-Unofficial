@@ -39,10 +39,11 @@ public class BlockShapes {
                 .setLocalizationFormatKey("gt.oreprefix.material_sheetmetal"));
     }
 
-    /// Registers `sheetmetal` with the game under the `gregtech` domain. Call at the start of GregTech's preInit,
-    /// before its oredict catch-up.
+    /// Registers `sheetmetal` with the game under the `gregtech` domain, then its dynamic lang names. Call at the start
+    /// of GregTech's preInit, before its oredict catch-up.
     public static void registerWithGame() {
         MaterialLibAPI.registerShapeWithGame(sheetmetal);
+        ((SheetmetalShapeBlock) MaterialLibAPI.getBlock(sheetmetal)).registerDynamicNames();
     }
 
     private static Shape casingShape(String name, String displayFormatKey) {
