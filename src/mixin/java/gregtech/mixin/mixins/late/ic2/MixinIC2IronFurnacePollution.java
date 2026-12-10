@@ -26,6 +26,7 @@ public abstract class MixinIC2IronFurnacePollution extends TileEntity {
             furnaceAddPollutionOnUpdate(
                 this.worldObj,
                 this.xCoord,
+                this.yCoord,
                 this.zCoord,
                 FurnacePollution.IRON_FURNACE.getPollution());
         }

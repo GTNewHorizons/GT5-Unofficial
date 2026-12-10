@@ -25,6 +25,7 @@ public abstract class MixinTileEntitySmokerPollution extends TileEntity {
             furnaceAddPollutionOnUpdate(
                 this.worldObj,
                 this.xCoord,
+                this.yCoord,
                 this.zCoord,
                 FurnacePollution.SMOKER.getPollution());
         }

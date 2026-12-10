@@ -53,6 +53,7 @@ import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchCokeOven;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
@@ -337,7 +338,8 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
             setErrorDisplayID(mMachine ? 0 : 64);
 
             if (baseMetaTileEntity.isActive()) {
-                Pollution.addPollution(baseMetaTileEntity, GTMod.proxy.mPollutionCokeOvenPerSecond);
+                Pollution
+                    .vent(baseMetaTileEntity, FuelExhaust.COKE_OVEN.toExhaust(GTMod.proxy.mPollutionCokeOvenPerSecond));
             }
         }
 

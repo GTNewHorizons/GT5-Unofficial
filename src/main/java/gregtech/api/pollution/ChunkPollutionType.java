@@ -6,6 +6,10 @@ public interface ChunkPollutionType extends PollutionType {
 
     int get(World world, int chunkX, int chunkZ);
 
+    default double getChunkValue(World world, int chunkX, int chunkZ) {
+        return get(world, chunkX, chunkZ);
+    }
+
     default boolean has(World world, int chunkX, int chunkZ) {
         return get(world, chunkX, chunkZ) > 0;
     }

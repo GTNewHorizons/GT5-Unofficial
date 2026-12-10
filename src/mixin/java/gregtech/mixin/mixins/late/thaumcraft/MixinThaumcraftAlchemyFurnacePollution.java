@@ -26,6 +26,7 @@ public abstract class MixinThaumcraftAlchemyFurnacePollution extends TileEntity 
             furnaceAddPollutionOnUpdate(
                 this.worldObj,
                 this.xCoord,
+                this.yCoord,
                 this.zCoord,
                 FurnacePollution.ALCHEMICAL_FURNACE.getPollution());
         }

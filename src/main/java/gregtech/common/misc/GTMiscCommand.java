@@ -364,7 +364,7 @@ public final class GTMiscCommand extends GTBaseCommand {
             sender,
             String.format(
                 Locale.ROOT,
-                "%s in chunk %d, %d: %d",
+                "%s in chunk %d, %d: %d ppm",
                 target.getId(),
                 chunkX,
                 chunkZ,
@@ -374,7 +374,7 @@ public final class GTMiscCommand extends GTBaseCommand {
                 sender,
                 String.format(
                     Locale.ROOT,
-                    "%s in chunk %d, %d: %d",
+                    "%s in chunk %d, %d: %d ppm",
                     type.getId(),
                     chunkX,
                     chunkZ,
@@ -390,7 +390,7 @@ public final class GTMiscCommand extends GTBaseCommand {
             for (ChunkPollutionType component : composite.getComponents()) ids.add(component.getId());
             gas = " [" + String.join("|", ids) + "]";
         }
-        sendChatToPlayer(sender, "Usage: gt pollution " + id + gas + " <amount> | " + id + gas + " set <amount>");
+        sendChatToPlayer(sender, "Usage: gt pollution " + id + gas + " <ppm> | " + id + gas + " set <ppm>");
     }
 
     private void placeHeatSource(ICommandSender sender, String[] args) {

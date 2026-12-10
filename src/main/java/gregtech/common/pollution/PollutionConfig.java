@@ -16,11 +16,11 @@ public class PollutionConfig {
     @Config.RequiresMcRestart
     public static boolean pollution;
 
-    @Config.Comment("Pollution every point of a dimension starts from, as dimension:type=value, e.g. -31:air=500000.")
+    @Config.Comment("Pollution every point of a dimension starts from, as dimension:type=value, e.g. -31:air=500. Gases and air read in ppm above clean air.")
     @Config.DefaultStringList({})
     public static String[] dimensionBaselines;
 
-    @Config.Comment("How much one point of each gas counts toward air pollution, as gas=weight. Gases left out do not count. Machines and effects only see the weighted sum.")
+    @Config.Comment("How much one ppm of each gas counts toward air pollution, as gas=weight. Gases left out do not count. Machines and effects only see the weighted sum.")
     @Config.DefaultStringList({ "co2=1", "co=5", "so2=20" })
     public static String[] airGasWeights;
 
@@ -34,7 +34,7 @@ public class PollutionConfig {
     @Config.RangeDouble(min = 0.001, max = 1_000_000)
     public static double pvnrtHeatPerKelvin;
 
-    @Config.Comment("Micromoles of gas one point of gas pollution (co2, so2, co) stands for. A machine vents its gas mix scaled so that one point of its base pollution adds one point of air. A chunk reads its region's pollution shared over the region's 256 chunks.")
+    @Config.Comment("Micromoles of gas one point of machine pollution (the gibbl/s rates below) stands for, weighted by airGasWeights. Air pollution reads in ppm above clean air, so this sets how fast machines raise it.")
     @Config.DefaultDouble(10_000)
     @Config.RangeDouble(min = 1, max = 1_000_000_000)
     public static double pvnrtMicromolesPerPollution;

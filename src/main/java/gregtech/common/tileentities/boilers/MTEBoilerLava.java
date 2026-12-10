@@ -48,6 +48,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.modularui2.GTWidgetThemes;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
@@ -144,6 +145,11 @@ public class MTEBoilerLava extends MTEBoiler {
     @Override
     protected int getPollution() {
         return GTMod.proxy.mPollutionHighPressureLavaBoilerPerSecond;
+    }
+
+    @Override
+    protected FuelExhaust getFuelExhaust() {
+        return FuelExhaust.LAVA;
     }
 
     @Override

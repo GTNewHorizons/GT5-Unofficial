@@ -116,6 +116,7 @@ import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.pollution.Exhaust;
 import gregtech.api.pollution.ExhaustMix;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.pollution.effect.EffectProfile;
 import gregtech.api.pollution.effect.EffectProfiles;
 import gregtech.api.pollution.effect.IPollutionAffected;
@@ -1737,7 +1738,10 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
 
         GTLog.writeExplosionLog(this, "MultiBlockExplosion");
 
-        Pollution.addPollution(getBaseMetaTileEntity(), GTMod.proxy.mPollutionOnExplosion);
+        Pollution.addPollution(
+            (TileEntity) getBaseMetaTileEntity(),
+            GTMod.proxy.mPollutionOnExplosion,
+            FuelExhaust.EXPLOSION);
         mInventory[1] = null;
         // noinspection unchecked // In this case, the inspection only indicates that the array can be abused in runtime
         Iterable<MetaTileEntity> allHatches = Iterables.concat(

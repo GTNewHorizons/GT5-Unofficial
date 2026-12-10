@@ -22,7 +22,10 @@ import static gregtech.api.enums.Textures.BlockIcons.GAS_TURBINE_TOP_ACTIVE_GLOW
 import static gregtech.api.enums.Textures.BlockIcons.GAS_TURBINE_TOP_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAYS_ENERGY_OUT;
 
+import javax.annotation.Nullable;
+
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidStack;
 
 import gregtech.GTMod;
 import gregtech.api.interfaces.ITexture;
@@ -30,6 +33,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
@@ -187,6 +191,13 @@ public class MTEGasTurbine extends MTEBasicGenerator {
                     .addIcon(GAS_TURBINE_SIDE_ACTIVE_GLOW)
                     .glow()
                     .build()) };
+    }
+
+    @Override
+    protected FuelExhaust getFuelExhaust(@Nullable FluidStack fuel) {
+        return fuel != null && fuel.getFluid()
+            .getName()
+            .contains("hydrogen") ? FuelExhaust.HYDROGEN : FuelExhaust.GAS;
     }
 
     @Override

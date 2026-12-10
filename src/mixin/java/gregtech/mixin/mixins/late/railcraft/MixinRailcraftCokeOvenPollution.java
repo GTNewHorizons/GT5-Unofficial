@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
 import mods.railcraft.common.blocks.machine.MultiBlockPattern;
@@ -33,7 +34,8 @@ public abstract class MixinRailcraftCokeOvenPollution extends TileMultiBlock {
             final int pollution = (((TileMultiBlock) this) instanceof TileBlastFurnace)
                 ? PollutionConfig.advancedCokeOvenPollutionAmount
                 : PollutionConfig.cokeOvenPollutionAmount;
-            Pollution.addPollution(this.worldObj.getChunkFromBlockCoords(this.xCoord, this.zCoord), pollution);
+            Pollution
+                .addPollution(this.worldObj, this.xCoord, this.yCoord, this.zCoord, pollution, FuelExhaust.COKE_OVEN);
         }
     }
 }

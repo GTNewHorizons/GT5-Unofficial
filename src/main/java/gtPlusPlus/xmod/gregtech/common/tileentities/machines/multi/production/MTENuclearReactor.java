@@ -17,6 +17,7 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -46,6 +47,7 @@ import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchMuffler;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -363,7 +365,10 @@ public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclear
     public void explodeMultiblock() {
         GTLog.writeExplosionLog(this, "MultiBlockExplosion");
 
-        Pollution.addPollution(getBaseMetaTileEntity(), GTMod.proxy.mPollutionOnExplosion);
+        Pollution.addPollution(
+            (TileEntity) getBaseMetaTileEntity(),
+            GTMod.proxy.mPollutionOnExplosion,
+            FuelExhaust.EXPLOSION);
         mInventory[1] = null;
         // noinspection unchecked
         Iterable<MetaTileEntity> allHatches = Iterables

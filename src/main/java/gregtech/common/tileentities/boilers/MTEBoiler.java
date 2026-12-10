@@ -43,6 +43,7 @@ import gregtech.api.metatileentity.implementations.MTEBasicTank;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.modularui2.GTWidgetThemes;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
@@ -69,6 +70,7 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
         this::getSteamCapacity);
     public boolean mHadNoWater = false;
     private int mExcessWater = 0;
+    private FuelExhaust fuelExhaust = FuelExhaust.COAL;
     public boolean playBoiling = false;
     @SideOnly(Side.CLIENT)
     protected GTSoundLoop mHeatingSound;
@@ -203,6 +205,7 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
         aNBT.setInteger("mProcessingEnergy", this.mProcessingEnergy);
         aNBT.setInteger("fuelMaxEnergy", this.fuelMaxEnergy);
         aNBT.setInteger("mExcessWater", this.mExcessWater);
+        aNBT.setString("fuelExhaust", this.fuelExhaust.name());
         if (mSteam != null) {
             aNBT.setTag("mSteam", this.mSteam.writeToNBT(new NBTTagCompound()));
         }
@@ -217,6 +220,7 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
         this.fuelMaxEnergy = aNBT.getInteger("fuelMaxEnergy") > 0 ? aNBT.getInteger("fuelMaxEnergy")
             : this.mProcessingEnergy;
         this.mExcessWater = aNBT.getInteger("mExcessWater");
+        this.fuelExhaust = parseFuelExhaust(aNBT.getString("fuelExhaust"));
         this.mSteam = FluidStack.loadFluidStackFromNBT(aNBT.getCompoundTag("mSteam"));
     }
 
@@ -257,10 +261,7 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
         calculateCooldown();
         pushSteamToInventories(aBaseMetaTileEntity);
 
-        if (canNotCreateSteam(aBaseMetaTileEntity, aTick)) {
-            pollute(aTick);
-            return;
-        }
+        if (canNotCreateSteam(aBaseMetaTileEntity, aTick)) return;
 
         ventSteamIfTankIsFull();
         updateFuelTimed(aBaseMetaTileEntity, aTick);
@@ -322,9 +323,17 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
     }
 
     private void pollute(long aTick) {
-        if (this.mProcessingEnergy > 0 && (aTick % 20L == 0L)) {
-            Pollution.addPollution(getBaseMetaTileEntity(), getPollution());
-        }
+        if (aTick % 20L != 0L || getBaseMetaTileEntity().isClientSide()) return;
+        if (this.mProcessingEnergy <= 0 || getPollution() <= 0) return;
+        Pollution.vent(getBaseMetaTileEntity(), getFuelExhaust().toExhaust(getPollution()));
+    }
+
+    protected FuelExhaust getFuelExhaust() {
+        return fuelExhaust;
+    }
+
+    protected void setFuelExhaust(FuelExhaust fuelExhaust) {
+        this.fuelExhaust = fuelExhaust;
     }
 
     private void calculateHeatUp(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
@@ -455,6 +464,14 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
     }
 
     protected abstract int getPollution();
+
+    private static FuelExhaust parseFuelExhaust(String name) {
+        for (FuelExhaust fuel : FuelExhaust.values()) {
+            if (fuel.name()
+                .equals(name)) return fuel;
+        }
+        return FuelExhaust.COAL;
+    }
 
     @Override
     public int getCapacity() {

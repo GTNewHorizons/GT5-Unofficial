@@ -25,6 +25,7 @@ public abstract class MixinTileEntityBlastFurnacePollution extends TileEntity {
             furnaceAddPollutionOnUpdate(
                 this.worldObj,
                 this.xCoord,
+                this.yCoord,
                 this.zCoord,
                 FurnacePollution.BLAST_FURNACE.getPollution());
         }

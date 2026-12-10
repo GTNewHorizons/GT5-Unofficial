@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
 import mods.railcraft.common.carts.EntityTunnelBore;
@@ -28,7 +29,11 @@ public abstract class MixinRailcraftTunnelBorePollution extends EntityMinecart {
     private void gt5u$addPollution(CallbackInfo ci) {
         if (!worldObj.isRemote || !active) return;
         Pollution.addPollution(
-            worldObj.getChunkFromBlockCoords((int) posX, (int) posZ),
-            PollutionConfig.tunnelBorePollutionAmount);
+            worldObj,
+            (int) Math.floor(posX),
+            (int) Math.floor(posY),
+            (int) Math.floor(posZ),
+            PollutionConfig.tunnelBorePollutionAmount,
+            FuelExhaust.COAL);
     }
 }

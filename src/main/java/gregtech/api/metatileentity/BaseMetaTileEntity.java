@@ -70,6 +70,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.metatileentity.implementations.MTEBasicMachine;
 import gregtech.api.metatileentity.implementations.MTECable;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
@@ -1403,7 +1404,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
                     }
                 }
             }
-            Pollution.addPollution((TileEntity) this, GTMod.proxy.mPollutionOnExplosion);
+            Pollution.addPollution((TileEntity) this, GTMod.proxy.mPollutionOnExplosion, FuelExhaust.EXPLOSION);
             tMetaTileEntity.doExplosion(aAmount);
         }
     }

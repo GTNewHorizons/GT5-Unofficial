@@ -2,6 +2,8 @@ package gregtech.api.metatileentity.implementations;
 
 import static gregtech.api.enums.GTValues.V;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
@@ -22,6 +24,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.RecipeMapWorkable;
 import gregtech.api.objects.ItemData;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.maps.FuelBackend;
 import gregtech.api.util.GTOreDictUnificator;
@@ -211,8 +214,7 @@ public abstract class MTEBasicGenerator extends MTEBasicTank implements RecipeMa
                         (maxEUStore() - aBaseMetaTileEntity.getUniversalEnergyStored()) / tFuelValue);
                     if (tFluidAmountToUse > 0
                         && aBaseMetaTileEntity.increaseStoredEnergyUnits(tFluidAmountToUse * tFuelValue, true)) {
-                        // divided by two because this is called every 10 ticks, not 20
-                        Pollution.addPollution(getBaseMetaTileEntity(), getPollution() / 2);
+                        ventFuel(mFluid);
                         mFluid.amount -= tFluidAmountToUse * tConsumed;
                     }
                 }
@@ -227,11 +229,11 @@ public abstract class MTEBasicGenerator extends MTEBasicTank implements RecipeMa
 
                 if (tFuelValue > 0) {
                     ItemStack tEmptyContainer = getEmptyContainer(mInventory[getInputSlot()]);
+                    FluidStack tFuel = GTUtility.getFluidForFilledItem(mInventory[getInputSlot()], true);
                     if (aBaseMetaTileEntity.addStackToSlot(getOutputSlot(), tEmptyContainer)) {
                         aBaseMetaTileEntity.increaseStoredEnergyUnits(tFuelValue, true);
                         aBaseMetaTileEntity.decrStackSize(getInputSlot(), 1);
-                        // divided by two because this is called every 10 ticks, not 20
-                        Pollution.addPollution(getBaseMetaTileEntity(), getPollution() / 2);
+                        ventFuel(tFuel);
                     }
                 }
             }
@@ -268,6 +270,19 @@ public abstract class MTEBasicGenerator extends MTEBasicTank implements RecipeMa
     }
 
     public abstract int getPollution();
+
+    /**
+     * What burning this fuel vents. Null when the fuel is a solid item.
+     */
+    protected FuelExhaust getFuelExhaust(@Nullable FluidStack fuel) {
+        return FuelExhaust.GENERIC;
+    }
+
+    private void ventFuel(@Nullable FluidStack fuel) {
+        if (getPollution() <= 0) return;
+        // halved because this runs every 10 ticks, not 20
+        Pollution.vent(getBaseMetaTileEntity(), getFuelExhaust(fuel).toExhaust(getPollution() / 2.0));
+    }
 
     public abstract int getEfficiency();
 

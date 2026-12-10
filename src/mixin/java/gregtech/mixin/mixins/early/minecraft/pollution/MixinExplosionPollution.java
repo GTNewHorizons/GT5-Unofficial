@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
 
@@ -26,14 +27,21 @@ public class MixinExplosionPollution {
     public double explosionX;
 
     @Shadow
+    public double explosionY;
+
+    @Shadow
     public double explosionZ;
 
     @Inject(method = "doExplosionA", at = @At(value = "TAIL"))
     public void gt5u$addExplosionPollution(CallbackInfo ci) {
         if (!this.worldObj.isRemote) {
             Pollution.addPollution(
-                this.worldObj.getChunkFromBlockCoords((int) this.explosionX, (int) this.explosionZ),
-                (int) Math.ceil(explosionSize * PollutionConfig.explosionPollutionAmount));
+                this.worldObj,
+                (int) Math.floor(this.explosionX),
+                (int) Math.floor(this.explosionY),
+                (int) Math.floor(this.explosionZ),
+                (int) Math.ceil(explosionSize * PollutionConfig.explosionPollutionAmount),
+                FuelExhaust.EXPLOSION);
         }
     }
 }

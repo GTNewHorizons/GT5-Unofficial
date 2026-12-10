@@ -1,7 +1,10 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.generators;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -11,6 +14,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
@@ -27,6 +31,11 @@ public class MTESemiFluidGenerator extends MTEBasicGenerator {
 
     public MTESemiFluidGenerator(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {
         super(aName, aTier, aDescription, aTextures);
+    }
+
+    @Override
+    protected FuelExhaust getFuelExhaust(@Nullable FluidStack fuel) {
+        return FuelExhaust.OIL;
     }
 
     @Override

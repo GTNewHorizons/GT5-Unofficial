@@ -5,6 +5,7 @@ import static gregtech.GTLoggers.GT_FML_LOGGER;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -71,8 +72,18 @@ public final class PvnrtAirPollutionType implements CompositePollutionType {
     }
 
     @Override
+    public String formatValue(World world, int x, int y, int z) {
+        return String.format(Locale.ROOT, "%.1f ppm", getValue(world, x, y, z));
+    }
+
+    @Override
     public int get(World world, int chunkX, int chunkZ) {
-        return GTUtility.safeInt(Math.round(weightedChunkValue(world, chunkX, chunkZ, null)), 0);
+        return GTUtility.safeInt(Math.round(getChunkValue(world, chunkX, chunkZ)), 0);
+    }
+
+    @Override
+    public double getChunkValue(World world, int chunkX, int chunkZ) {
+        return weightedChunkValue(world, chunkX, chunkZ, null);
     }
 
     @Override
@@ -98,7 +109,7 @@ public final class PvnrtAirPollutionType implements CompositePollutionType {
         for (ChunkPollutionType component : components) {
             if (component == skip) continue;
             double weight = getWeight(component);
-            if (weight != 0) value += weight * component.get(world, chunkX, chunkZ);
+            if (weight != 0) value += weight * component.getChunkValue(world, chunkX, chunkZ);
         }
         return value;
     }

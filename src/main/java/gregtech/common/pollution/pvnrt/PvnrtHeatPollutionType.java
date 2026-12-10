@@ -7,11 +7,8 @@ import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import com.gtnewhorizons.pvnrt.Gases;
-import com.gtnewhorizons.pvnrt.api.GasStash;
 import com.gtnewhorizons.pvnrt.api.GasState;
 import com.gtnewhorizons.pvnrt.api.GasWorld;
-import com.gtnewhorizons.pvnrt.volumes.VolumeTicker;
 
 import gregtech.GTMod;
 import gregtech.api.pollution.EmittingPollutionType;
@@ -22,7 +19,6 @@ import gregtech.common.pollution.PollutionConfig;
 public final class PvnrtHeatPollutionType implements EmittingPollutionType {
 
     private static final int MAX_RADIUS = 64;
-    private static final long CARRIER_MICROMOLES = 1_000;
     private static final double MILLIJOULES_PER_JOULE = 1_000;
     private static final double MAX_EMITTED_MILLIJOULES = 1e12;
 
@@ -52,10 +48,7 @@ public final class PvnrtHeatPollutionType implements EmittingPollutionType {
         GasWorld gas = GasWorld.get(world);
         ChunkCoordinates vent = VentPosition.find(world, gas, x, y, z);
         if (vent == null) return;
-        GasStash carrier = GasStash.create(Gases.NITROGEN, CARRIER_MICROMOLES, airTemperature(world, x, y, z));
-        carrier.getMixture()
-            .addEnergy(emittedMillijoules(strength));
-        gas.vent(vent.posX, vent.posY, vent.posZ, carrier);
+        gas.heat(vent.posX, vent.posY, vent.posZ, emittedMillijoules(strength));
     }
 
     @Override
@@ -102,9 +95,9 @@ public final class PvnrtHeatPollutionType implements EmittingPollutionType {
     }
 
     private static double airTemperature(World world, int x, int y, int z) {
-        return VolumeTicker.get(world)
-            .getState().atmosphere.getAir(x >> 4, y >> 4, z >> 4)
-                .getTemperature();
+        return GasWorld.get(world)
+            .getAir(x, y, z)
+            .getTemperature();
     }
 
     private static boolean hasGas(@Nullable GasState state) {

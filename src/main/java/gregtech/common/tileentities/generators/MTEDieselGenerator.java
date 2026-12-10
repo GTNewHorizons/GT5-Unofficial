@@ -23,9 +23,12 @@ import static gregtech.api.enums.Textures.BlockIcons.DIESEL_GENERATOR_TOP_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAYS_ENERGY_OUT;
 import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidStack;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
@@ -38,6 +41,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
@@ -239,6 +243,11 @@ public class MTEDieselGenerator extends MTEBasicGenerator {
                     .addIcon(DIESEL_GENERATOR_SIDE_ACTIVE_GLOW)
                     .glow()
                     .build()) };
+    }
+
+    @Override
+    protected FuelExhaust getFuelExhaust(@Nullable FluidStack fuel) {
+        return FuelExhaust.OIL;
     }
 
     @Override

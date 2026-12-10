@@ -2,12 +2,16 @@ package gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.generat
 
 import static gregtech.api.enums.GTValues.V;
 
+import javax.annotation.Nullable;
+
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.ArrayUtils;
 
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.util.GTSplit;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.core.lib.GTPPCore;
@@ -60,6 +64,11 @@ public abstract class MTERocketFuelGeneratorBase extends MTEBasicGenerator {
     @Override
     public long maxEUStore() {
         return Math.max(this.getEUVar(), (V[this.mTier] * 500) + this.getMinimumStoredEU());
+    }
+
+    @Override
+    protected FuelExhaust getFuelExhaust(@Nullable FluidStack fuel) {
+        return FuelExhaust.OIL;
     }
 
     @Override

@@ -51,6 +51,7 @@ import bartworks.API.modularUI.BWUITextures;
 import bartworks.MainMod;
 import bartworks.common.configs.Configuration;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.util.GTUtility;
 import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
@@ -184,13 +185,9 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
     }
 
     private void causePollution() {
-        Optional.ofNullable(this.worldObj)
-            .ifPresent(e -> {
-                if (e.getTotalWorldTime() % 20 == 0) {
-                    Optional.ofNullable(e.getChunkFromBlockCoords(this.xCoord, this.zCoord))
-                        .ifPresent(c -> Pollution.addPollution(c, PollutionConfig.pollutionHeatedWaterPumpSecond));
-                }
-            });
+        if (this.worldObj != null && this.worldObj.getTotalWorldTime() % 20 == 0) {
+            Pollution.addPollution(this, PollutionConfig.pollutionHeatedWaterPumpSecond, FuelExhaust.WOOD);
+        }
     }
 
     @Override

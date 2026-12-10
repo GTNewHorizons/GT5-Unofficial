@@ -3,6 +3,8 @@ package gregtech.common.pollution;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.WorldEvent;
 
+import com.gtnewhorizons.pvnrt.api.GasProtection;
+
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
@@ -10,10 +12,12 @@ import gregtech.GTMod;
 import gregtech.api.pollution.PollutionType;
 import gregtech.api.pollution.PollutionTypes;
 import gregtech.api.pollution.effect.DimensionProfiles;
+import gregtech.common.pollution.pvnrt.HazmatGasProtection;
 
 public final class PollutionManager {
 
     public void register() {
+        GasProtection.register(new HazmatGasProtection());
         MinecraftForge.EVENT_BUS.register(this);
         FMLCommonHandler.instance()
             .bus()

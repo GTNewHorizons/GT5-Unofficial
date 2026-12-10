@@ -39,11 +39,11 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.objects.XSTR;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.WorldSpawnedEventBuilder.ParticleEventBuilder;
-import gregtech.common.pollution.Pollution;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -150,16 +150,6 @@ public class MTEBoilerBronze extends MTEBoiler {
     }
 
     @Override
-    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        super.onPostTick(aBaseMetaTileEntity, aTick);
-        if ((aBaseMetaTileEntity.isServerSide()) && (aTick > 20L)
-            && this.mProcessingEnergy > 0
-            && (aTick % 20L == 0L)) {
-            Pollution.addPollution(getBaseMetaTileEntity(), getPollution());
-        }
-    }
-
-    @Override
     protected int getPollution() {
         return GTMod.proxy.mPollutionSmallCoalBoilerPerSecond;
     }
@@ -189,6 +179,7 @@ public class MTEBoilerBronze extends MTEBoiler {
         ItemStack fuel = mInventory[2];
         int burnTime = TileEntityFurnace.getItemBurnTime(fuel);
         getCombustionPotential(fuel, burnTime).ifPresent(ashMaterial -> {
+            setFuelExhaust(classifyFuel(fuel));
             aBaseMetaTileEntity.decrStackSize(2, 1);
             addProcessingEnergy(burnTime / 10);
             boolean isABlock = !Block.getBlockFromItem(fuel.getItem())
@@ -212,6 +203,21 @@ public class MTEBoilerBronze extends MTEBoiler {
             return Optional.of(Materials.Ash);
         }
         return Optional.empty();
+    }
+
+    private static FuelExhaust classifyFuel(ItemStack fuel) {
+        String name = Block.getBlockFromItem(fuel.getItem())
+            .getUnlocalizedName()
+            .toLowerCase();
+        if (GTUtility.isPartOfMaterials(fuel, Materials.Coal) || GTUtility.isPartOfMaterials(fuel, Materials.Lignite)
+            || name.contains("compressedcoal")) return FuelExhaust.COAL;
+        if (name.contains("coke") || Stream.of("fuelCoke", "fuelCactusCoke", "fuelSugarCoke")
+            .anyMatch(dict -> GTOreDictUnificator.isItemStackInstanceOf(fuel, dict))) return FuelExhaust.COKE;
+        if (GTUtility.isPartOfMaterials(fuel, Materials.Charcoal) || name.contains("charcoal")
+            || Stream.of("fuelCactusCharcoal", "fuelSugarCharcoal")
+                .anyMatch(dict -> GTOreDictUnificator.isItemStackInstanceOf(fuel, dict)))
+            return FuelExhaust.CHARCOAL;
+        return FuelExhaust.WOOD;
     }
 
     private static boolean couldProduceDarkAshes(ItemStack fuel, String lowerCaseBlockName) {

@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType;
@@ -44,7 +45,13 @@ public abstract class MixinGalacticraftRocketPollution extends EntityAutoRocket 
             return;
         }
 
-        Pollution.addPollution(worldObj.getChunkFromBlockCoords((int) posX, (int) posZ), pollutionAmount);
+        Pollution.addPollution(
+            worldObj,
+            (int) Math.floor(posX),
+            (int) Math.floor(posY),
+            (int) Math.floor(posZ),
+            pollutionAmount,
+            FuelExhaust.OIL);
     }
 
 }

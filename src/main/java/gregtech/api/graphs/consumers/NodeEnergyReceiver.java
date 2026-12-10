@@ -12,6 +12,7 @@ import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.SoundResource;
+import gregtech.api.pollution.FuelExhaust;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.WorldSpawnedEventBuilder;
 import gregtech.common.pollution.Pollution;
@@ -65,7 +66,7 @@ public class NodeEnergyReceiver extends ConsumerNode {
                 tZ + .5);
             tWorld.setBlock(tX, tY, tZ, Blocks.air);
             if (GregTechAPI.sMachineExplosions) if (GTMod.proxy.mPollution)
-                Pollution.addPollution(tWorld.getChunkFromBlockCoords(tX, tZ), GTMod.proxy.mPollutionOnExplosion);
+                Pollution.addPollution(tWorld, tX, tY, tZ, GTMod.proxy.mPollutionOnExplosion, FuelExhaust.EXPLOSION);
 
             new WorldSpawnedEventBuilder.ExplosionEffectEventBuilder().setStrength(tStrength)
                 .setSmoking(true)
