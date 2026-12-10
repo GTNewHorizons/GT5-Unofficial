@@ -55,6 +55,7 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.recipe.Scanning;
 import gtPlusPlus.core.fluids.GTPPFluids;
+import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.core.material.nuclear.MaterialsFluorides;
@@ -663,21 +664,22 @@ public class RecipeLoader {
                     .copy())
             .metadata(SCANNING, new Scanning(2 * MINUTES + 30 * SECONDS, TierEU.RECIPE_UV))
             .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Osmiridium, 8),
-                ItemRefer.Advanced_Radiation_Protection_Plate.get(64),
-                ItemList.Field_Generator_UV.get(8),
-                ItemList.Electric_Pump_UHV.get(2),
-                new Object[] { OrePrefixes.circuit.get(Materials.UEV), 4 },
-                GTOreDictUnificator.get(OrePrefixes.pipeHuge, Materials.MysteriousCrystal, 8),
-                ItemList.Circuit_Wafer_NPIC.get(16),
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 32),
+                ItemList.Field_Generator_UHV.get(32),
+                ItemList.Electric_Pump_UHV.get(64),
+                ItemList.Sensor_UHV.get(32),
+                new Object[] { OrePrefixes.circuit.get(Materials.UEV), 32L },
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUHV, 64),
+                GTOreDictUnificator.get(OrePrefixes.pipeHuge, Materials.MysteriousCrystal, 32),
                 ItemList.UHV_Coil.get(64),
-                new Object[] { "craftingLensYellow", 16 },
-                GTOreDictUnificator.get(OrePrefixes.screw, Materials.Thulium, 64))
+                ItemRefer.Advanced_Radiation_Protection_Plate.get(64),
+                GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Neutronium, 8),
+                GTOreDictUnificator.get(OrePrefixes.screw, Materials.Neutronium, 64))
             .fluidInputs(
-                Materials.Quantium.getMolten(1 * STACKS),
-                Materials.DraconiumAwakened.getMolten(32 * INGOTS),
-                GGMaterial.extremelyUnstableNaquadah.getMolten(10 * INGOTS),
-                MaterialsAlloy.INDALLOY_140.getFluidStack(1 * STACKS + 36 * INGOTS))
+                Materials.Quantium.getMolten(8 * STACKS),
+                Materials.DraconiumAwakened.getMolten(4 * STACKS),
+                GGMaterial.extremelyUnstableNaquadah.getMolten(8 * STACKS),
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(4 * STACKS))
             .itemOutputs(ItemList.NaquadahFuelRefinery.get(1))
             .eut(TierEU.RECIPE_UHV)
             .duration(60 * SECONDS)
@@ -706,16 +708,17 @@ public class RecipeLoader {
             .metadata(RESEARCH_ITEM, ItemRefer.Field_Restriction_Casing.get(1))
             .metadata(SCANNING, new Scanning(30 * SECONDS, TierEU.RECIPE_IV))
             .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Thulium, 1),
-                ItemRefer.Advanced_Radiation_Protection_Plate.get(6),
-                ItemList.Field_Generator_IV.get(2),
-                GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Naquadah, 16),
-                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.NaquadahAlloy, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Manyullyn, 64),
-                GGMaterial.orundum.get(OrePrefixes.plate, 4))
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 1),
+                ItemList.Field_Generator_UV.get(2),
+                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 4),
+                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Naquadah, 8),
+                ItemRefer.Advanced_Radiation_Protection_Plate.get(8),
+                GGMaterial.orundum.get(OrePrefixes.plate, 8),
+                GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Neutronium, 4))
             .fluidInputs(
-                Materials.TungstenSteel.getMolten(8 * INGOTS),
-                MaterialsAlloy.INDALLOY_140.getFluidStack(16 * INGOTS))
+                GGMaterial.extremelyUnstableNaquadah.getMolten(16 * INGOTS),
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(16 * INGOTS),
+                Materials.Quantium.getMolten(8 * INGOTS))
             .itemOutputs(ItemRefer.Naquadah_Fuel_Refinery_Casing.get(1))
             .eut(TierEU.RECIPE_ZPM / 2)
             .duration(25 * SECONDS)
@@ -726,18 +729,19 @@ public class RecipeLoader {
             .metadata(RESEARCH_ITEM, GGMaterial.extremelyUnstableNaquadah.get(OrePrefixes.ingot))
             .metadata(SCANNING, new Scanning(40 * SECONDS, TierEU.RECIPE_ZPM))
             .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Osmium, 1),
-                ItemList.Field_Generator_UV.get(2),
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 1),
+                ItemList.Field_Generator_UV.get(4),
                 ItemList.Electric_Pump_UV.get(8),
-                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorZPM, 64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Americium, 8),
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.BlackPlutonium, 16),
-                ItemList.Circuit_Wafer_PPIC.get(32),
-                new Object[] { OrePrefixes.circuit.get(Materials.UHV), 1L })
+                new Object[] { OrePrefixes.circuit.get(Materials.UHV), 2L },
+                ItemList.Circuit_Wafer_PPIC.get(64),
+                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUV, 16),
+                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 4),
+                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.BlackPlutonium, 32))
             .fluidInputs(
-                WerkstoffLoader.Krypton.getFluidOrGas(1_000),
-                Materials.ElectrumFlux.getMolten(1 * STACKS),
-                Materials.Lubricant.getFluid(128_000))
+                WerkstoffLoader.Krypton.getFluidOrGas(4_000),
+                Materials.Quantium.getMolten(2 * STACKS),
+                Materials.Lubricant.getFluid(256_000),
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(32 * INGOTS))
             .itemOutputs(ItemRefer.Field_Restriction_Coil_T1.get(1))
             .eut(TierEU.RECIPE_ZPM)
             .duration(60 * SECONDS)
@@ -749,17 +753,18 @@ public class RecipeLoader {
             .metadata(SCANNING, new Scanning(50 * SECONDS, TierEU.RECIPE_UV))
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 1),
-                ItemList.Field_Generator_UHV.get(2),
-                ItemList.Electric_Pump_UHV.get(8),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUV, 64),
+                ItemList.Field_Generator_UHV.get(8),
+                ItemList.Electric_Pump_UHV.get(16),
+                new Object[] { OrePrefixes.circuit.get(Materials.UEV), 4L },
+                ItemList.Circuit_Wafer_QPIC.get(64),
+                GTOreDictUnificator.get(OrePrefixes.wireGt08, Materials.SuperconductorUHV, 32),
                 GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Infinity, 8),
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Neutronium, 16),
-                ItemList.Circuit_Wafer_QPIC.get(32),
-                new Object[] { OrePrefixes.circuit.get(Materials.UEV), 1L })
+                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Neutronium, 32))
             .fluidInputs(
-                Materials.Radon.getPlasma(1_000),
-                Materials.DraconiumAwakened.getMolten(1 * STACKS),
-                Materials.Lubricant.getFluid(128_000))
+                Materials.Radon.getPlasma(4_000),
+                Materials.DraconiumAwakened.getMolten(2 * STACKS),
+                Materials.Lubricant.getFluid(256_000),
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(1 * STACKS))
             .itemOutputs(ItemRefer.Field_Restriction_Coil_T2.get(1))
             .eut(TierEU.RECIPE_UV)
             .duration(60 * SECONDS)
@@ -771,17 +776,18 @@ public class RecipeLoader {
             .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_UHV))
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Infinity, 1),
-                ItemList.Field_Generator_UEV.get(2),
-                ItemList.Electric_Pump_UEV.get(8),
-                GTOreDictUnificator.get(OrePrefixes.wireGt08, Materials.SuperconductorUHV, 64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.TranscendentMetal, 8),
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Infinity, 16),
-                ItemList.Circuit_Wafer_FPIC.get(32),
-                new Object[] { OrePrefixes.circuit.get(Materials.UIV), 1L })
+                ItemList.Field_Generator_UEV.get(8),
+                ItemList.Electric_Pump_UEV.get(16),
+                new Object[] { OrePrefixes.circuit.get(Materials.UIV), 8L },
+                ItemList.Circuit_Wafer_FPIC.get(64),
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 32),
+                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.TranscendentMetal, 16),
+                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Infinity, 32))
             .fluidInputs(
-                WerkstoffLoader.Oganesson.getFluidOrGas(1_000),
-                Materials.Neutronium.getMolten(1 * STACKS),
-                Materials.DimensionallyShiftedSuperfluid.getFluid(64_000))
+                WerkstoffLoader.Oganesson.getFluidOrGas(4_000),
+                Materials.Neutronium.getMolten(2 * STACKS),
+                Materials.DimensionallyShiftedSuperfluid.getFluid(128_000),
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(2 * STACKS))
             .itemOutputs(ItemRefer.Field_Restriction_Coil_T3.get(1))
             .eut(TierEU.RECIPE_UHV)
             .duration(60 * SECONDS)
@@ -793,31 +799,32 @@ public class RecipeLoader {
             .metadata(SCANNING, new Scanning(1 * MINUTES + 10 * SECONDS, TierEU.RECIPE_UEV))
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.SpaceTime, 1),
-                ItemList.Field_Generator_UIV.get(2),
-                ItemList.Electric_Pump_UIV.get(8),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUEV, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUEV, 64),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.SpaceTime, 8),
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.SpaceTime, 16),
-                ItemList.Circuit_Wafer_PPIC.get(64),
-                new Object[] { OrePrefixes.circuit.get(Materials.UXV), 1L })
+                ItemList.Field_Generator_UIV.get(8),
+                ItemList.Electric_Pump_UIV.get(16),
+                new Object[] { OrePrefixes.circuit.get(Materials.UXV), 8L },
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUIV, 32),
+                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.SpaceTime, 16),
+                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.SpaceTime, 32),
+                Materials.TranscendentMetal.getNanite(4))
             .fluidInputs(
-                GGMaterial.metastableOganesson.getMolten(1_000),
-                Materials.TranscendentMetal.getMolten(1 * STACKS),
-                Materials.DimensionallyShiftedSuperfluid.getFluid(64_000))
+                GGMaterial.metastableOganesson.getMolten(4_000),
+                Materials.TranscendentMetal.getMolten(4 * STACKS),
+                Materials.DimensionallyShiftedSuperfluid.getFluid(256_000),
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(4 * STACKS))
             .itemOutputs(ItemRefer.Field_Restriction_Coil_T4.get(1))
             .eut(TierEU.RECIPE_UEV)
             .duration(60 * SECONDS)
             .addTo(AssemblyLine);
 
+        // Field Restriction Glass
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.BorosilicateGlass, 1),
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.ReinforcedGlass, 6),
-                GTOreDictUnificator.get(OrePrefixes.ring, Materials.NaquadahAlloy, 32),
-                ItemList.Field_Generator_HV.get(4))
+                ItemList.Field_Generator_UHV.get(4),
+                MaterialsElements.STANDALONE.CHRONOMATIC_GLASS.getPlate(6),
+                GTOreDictUnificator.get(OrePrefixes.ring, Materials.Neutronium, 32))
             .circuit(6)
-            .fluidInputs(Materials.Naquadria.getMolten(2 * INGOTS))
+            .fluidInputs(Materials.Naquadria.getMolten(8 * INGOTS))
             .itemOutputs(ItemRefer.Field_Restriction_Glass.get(1))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_ZPM)
