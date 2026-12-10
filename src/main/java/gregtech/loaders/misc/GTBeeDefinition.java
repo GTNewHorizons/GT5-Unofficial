@@ -1722,7 +1722,7 @@ public enum GTBeeDefinition implements IBeeDefinition {
                 .registerMutation(getSpecies(FORESTRY, "Industrious"), getSpecies(FORESTRY, "Imperial"), 1);
             tMutation.addMutationCondition(new GTBees.ActiveGTMachineMutationCondition());
         }),
-    MECHANIC(GTBranchDefinition.ORGANIC, "Mechanic", "Mechanic's", true, new Color(0xC2C2D6), new Color(0xFDB927),
+    MECHANIC(GTBranchDefinition.ORGANIC, "Mechanic", "Mechanic's", true, new Color(0xFFE05A), new Color(0xBFC5CB),
         beeSpecies -> {
             for (SingleUseTool tool : SingleUseTool.values()) {
                 beeSpecies.addProduct(tool.tool.get(1L), 0.125f);
