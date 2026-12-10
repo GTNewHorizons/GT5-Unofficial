@@ -414,6 +414,20 @@ public class Cover implements IGuiHolder<CoverGuiData> {
     }
 
     /**
+     * Check's if a cover allows an given itemstack to be inserted through it.
+     */
+    public boolean allowsItemInsert(ItemStack stack) {
+        return true;
+    }
+
+    /**
+     * check's if a cover allows an given itemstack to be extracted through it.
+     */
+    public boolean allowsItemExtract(ItemStack stack) {
+        return true;
+    }
+
+    /**
      * if this Cover should let Pipe Connections look connected even if it is not the case.
      */
     public boolean alwaysLookConnected() {
