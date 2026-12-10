@@ -1,5 +1,7 @@
 package gregtech.api.metatileentity.implementations;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluidCompact;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.GTValues.VN;
@@ -8,7 +10,6 @@ import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.enco
 import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.translatable;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.pollution.effect.MachineStats.MAINTENANCE;
-import static gregtech.api.recipe.check.SingleRecipeCheck.getDisplayString;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
 import static gregtech.api.util.GTUtility.formatShortenedLong;
 import static gregtech.api.util.GTUtility.min;
@@ -44,6 +45,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
@@ -2934,13 +2936,12 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         }
 
         boolean isLockedToRecipe = tag.getBoolean("isLockedToRecipe");
-        String lockedRecipe = tag.getString("lockedRecipeName");
-
-        if (!isActive && isLockedToRecipe && !lockedRecipe.isEmpty()) {
-            // Display locked recipe when the machine is idle
-            currentTip.add(translateToLocal("GT5U.waila.multiblock.status.locked_recipe"));
-            String[] lines = lockedRecipe.split("\n");
-            currentTip.addAll(Arrays.asList(lines));
+        if (!isActive && isLockedToRecipe) {
+            List<String> lockedOutputs = GTWaila.getLockedRecipeOutputLines(tag);
+            if (!lockedOutputs.isEmpty()) {
+                currentTip.add(translateToLocal("GT5U.waila.multiblock.status.locked_recipe"));
+                currentTip.addAll(lockedOutputs);
+            }
         } else if (isActive) {
             int outputItemLength = tag.getInteger("outputItemLength");
             int outputFluidLength = tag.getInteger("outputFluidLength");
@@ -2976,8 +2977,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
                             + EnumChatFormatting.RESET
                             + " x "
                             + EnumChatFormatting.GOLD
-                            + formatNumber(tag.getLong("outputFluidCount" + i))
-                            + "L");
+                            + formatFluid(tag.getLong("outputFluidCount" + i)));
                 }
                 if (totalOutputs > 3) {
                     currentTip.add(
@@ -3055,11 +3055,27 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         tag.setInteger("maxProgress", mMaxProgresstime);
         tag.setBoolean("incompleteStructure", (getErrorDisplayID() & 64) != 0);
         tag.setInteger("maxParallelRecipes", localMaxParallel);
-        tag.setBoolean("isLockedToRecipe", isRecipeLockingEnabled());
+        boolean recipeLocked = isRecipeLockingEnabled();
+        tag.setBoolean("isLockedToRecipe", recipeLocked);
         SingleRecipeCheck lockedRecipe = getSingleRecipeCheck();
-        tag.setString(
-            "lockedRecipeName",
-            lockedRecipe != null ? getDisplayString(lockedRecipe.getRecipe(), false, true, false, true) : "");
+        if (recipeLocked && lockedRecipe != null) {
+            GTRecipe recipe = lockedRecipe.getRecipe();
+            NBTTagList lockedItems = new NBTTagList();
+            if (recipe.mOutputs != null) {
+                for (ItemStack stack : recipe.mOutputs) {
+                    if (stack != null) lockedItems.appendTag(stack.writeToNBT(new NBTTagCompound()));
+                }
+            }
+            tag.setTag("lockedRecipeItems", lockedItems);
+
+            NBTTagList lockedFluids = new NBTTagList();
+            if (recipe.mFluidOutputs != null) {
+                for (FluidStack fluid : recipe.mFluidOutputs) {
+                    if (fluid != null) lockedFluids.appendTag(fluid.writeToNBT(new NBTTagCompound()));
+                }
+            }
+            tag.setTag("lockedRecipeFluids", lockedFluids);
+        }
 
         if (localPowerPanelParallel != localMaxParallel) {
             tag.setInteger("powerPanelMaxParallel", localPowerPanelParallel);
@@ -3879,7 +3895,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
                 Long itemCount = entry.getValue();
                 String itemName = entry.getKey()
                     .getDisplayName();
-                String shortenedCount = formatShortenedLong(itemCount);
+                String shortenedCount = formatFluidCompact(itemCount);
                 String rateShort = appendRate(false, itemCount, true);
                 int amountLen = (translateToLocalFormatted("GT5U.gui.text.item_amount_display", "", shortenedCount)
                     + rateShort).length();
@@ -3972,6 +3988,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         final String perHourText = translateToLocal("GT5U.gui.text.per_hour") + " ";
         final String perDayText = translateToLocal("GT5U.gui.text.per_day") + " ";
 
+        final Function<Number, String> formatAmount = value -> isLiquid ? formatFluid(value) : formatNumber(value);
+
         final Function<Double, Double> roundNumber = (number) -> {
             if (Math.abs(number) < 10) {
                 return Math.round(number * 100) / 100.0;
@@ -3992,37 +4010,29 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
                     perSecond > 1 ? formatShortenedLong((long) perSecond) : df.format(perSecond)));
         } else {
             ret.append(EnumChatFormatting.RESET);
-            ret.append(
-                amountText + EnumChatFormatting.GOLD
-                    + formatNumber(amount)
-                    + (isLiquid ? "L" : "")
-                    + EnumChatFormatting.RESET);
+            ret.append(amountText + EnumChatFormatting.GOLD + formatAmount.apply(amount) + EnumChatFormatting.RESET);
             ret.append("\n");
             ret.append(
                 perSecondText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perSecond))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perSecond))
                     + largeSuffix.apply(perSecond)
                     + EnumChatFormatting.RESET);
             ret.append("\n");
             ret.append(
                 perMinuteText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perMinute))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perMinute))
                     + largeSuffix.apply(perMinute)
                     + EnumChatFormatting.RESET);
             ret.append("\n");
             ret.append(
                 perHourText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perHour))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perHour))
                     + largeSuffix.apply(perHour)
                     + EnumChatFormatting.RESET);
             ret.append("\n");
             ret.append(
                 perDayText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perDay))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perDay))
                     + largeSuffix.apply(perDay)
                     + EnumChatFormatting.RESET);
         }
