@@ -23,7 +23,6 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.STACKS;
 import static gtPlusPlus.core.material.MaterialsAlloy.CINOBITE;
 import static gtPlusPlus.core.material.MaterialsAlloy.LAFIUM;
-import static gtPlusPlus.core.material.MaterialsAlloy.LAURENIUM;
 import static gtPlusPlus.core.material.MaterialsAlloy.PIKYONIUM;
 import static gtPlusPlus.core.material.MaterialsAlloy.QUANTUM;
 import static gtPlusPlus.core.material.MaterialsAlloy.TITANSTEEL;
@@ -640,26 +639,23 @@ public class ResearchStationAssemblyLine implements Runnable {
                 4096,
                 (int) TierEU.RECIPE_UIV,
                 1,
-                new Object[] { ItemList.Casing_Dim_Bridge.get(4), ItemList.ExothermicHearth.get(16),
-                    ItemList.Hatch_Energy_UEV.get(4L),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 6),
-                    ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Reactor_Coolant_Sp_6.get(1L),
-                    ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Reactor_Coolant_Sp_6.get(1L),
-                    new Object[] { OrePrefixes.circuit.get(Materials.UIV), 20L }, ItemList.Field_Generator_UEV.get(4),
-                    getModItem(EternalSingularity.ID, "eternal_singularity", 4L),
-                    GregtechItemList.Laser_Lens_Special.get(1),
-                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Osmiridium, 4L),
-                    ItemList.Electric_Pump_UEV.get(4), ItemList.ZPM3.get(1),
-                    getModItem(IndustrialCraft2.ID, "blockMachine2", 1, 0) },
-                new FluidStack[] { new FluidStack(FluidRegistry.getFluid("oganesson"), 128_000),
-                    MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(8 * STACKS),
-                    new FluidStack(FluidRegistry.getFluid("molten.californium"), 4 * STACKS),
-                    Materials.NaquadahEnriched.getMolten(4 * STACKS) },
+                new Object[] { ItemList.Casing_Dim_Bridge.get(16), ItemList.Hull_UEV.get(16),
+                    ItemList.ExothermicHearth.get(32), ItemList.Hatch_Energy_UEV.get(16),
+                    ItemList.Electric_Pump_UEV.get(32), ItemList.Emitter_UEV.get(32),
+                    ItemList.Field_Generator_UEV.get(32), new Object[] { OrePrefixes.circuit.get(Materials.UIV), 64L },
+                    GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUEV, 32),
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Infinity, 8), ItemList.ZPM3.get(4),
+                    GregtechItemList.Laser_Lens_Special.get(4),
+                    getModItem(EternalSingularity.ID, "eternal_singularity", 8L) },
+                new FluidStack[] { new FluidStack(FluidRegistry.getFluid("oganesson"), 512_000),
+                    MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(32 * STACKS),
+                    new FluidStack(FluidRegistry.getFluid("molten.californium"), 16 * STACKS),
+                    QUANTUM.getFluidStack(16 * STACKS) },
                 ItemList.Machine_Multi_PlasmaForge.get(1),
                 5 * MINUTES,
                 (int) TierEU.RECIPE_UIV);
 
-            // Dimensional bridge.
+            // Dimensional Bridge.
             TTRecipeAdder.addResearchableAssemblylineRecipe(
                 ItemList.Casing_Dim_Injector.get(1),
                 8_000_000,
@@ -667,10 +663,10 @@ public class ResearchStationAssemblyLine implements Runnable {
                 (int) TierEU.RECIPE_UIV,
                 1,
                 new Object[] { ItemList.Casing_Dim_Trans.get(1), ItemList.MicroTransmitter_UV.get(1),
-                    new Object[] { OrePrefixes.circuit.get(Materials.UV), 2L },
-                    getModItem(Avaritia.ID, "Singularity", 2L, 0),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHV, 6),
-                    ItemList.Circuit_Wafer_FPIC.get(4), ItemList.Field_Generator_UHV.get(1L) },
+                    ItemList.Field_Generator_UEV.get(1), new Object[] { OrePrefixes.circuit.get(Materials.UHV), 2L },
+                    ItemList.Circuit_Wafer_FPIC.get(4),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUEV, 6),
+                    getModItem(Avaritia.ID, "Singularity", 2L, 0) },
                 new FluidStack[] { new FluidStack(FluidRegistry.getFluid("oganesson"), 8_000),
                     MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(1 * STACKS),
                     Materials.NaquadahEnriched.getMolten(9 * INGOTS) },
@@ -678,20 +674,21 @@ public class ResearchStationAssemblyLine implements Runnable {
                 240 * 20,
                 (int) TierEU.RECIPE_UIV);
 
-            // Dimensional injection casing.
+            // Dimensional Injection Casing.
             TTRecipeAdder.addResearchableAssemblylineRecipe(
                 ItemList.Casing_Dim_Trans.get(1),
                 2_000_000,
                 2048,
                 (int) TierEU.RECIPE_UIV,
                 1,
-                new Object[] { GTOreDictUnificator.get(OrePrefixes.plate, Materials.Osmiridium, 4),
+                new Object[] { GTOreDictUnificator.get(OrePrefixes.plate, Materials.CosmicNeutronium, 4),
                     GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Ledox, 1),
                     GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.CallistoIce, 1),
-                    ItemList.Reactor_Coolant_Sp_6.get(1L), LAURENIUM.getScrew(12),
-                    new Object[] { OrePrefixes.circuit.get(Materials.IV), 2L },
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHV, 2),
-                    ItemList.Super_Chest_IV.get(1), ItemList.Super_Tank_IV.get(1), ItemList.Circuit_Wafer_FPIC.get(2) },
+                    GTOreDictUnificator.get(OrePrefixes.screw, Materials.Infinity, 2),
+                    MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getLongRod(2), ItemList.Super_Chest_IV.get(1),
+                    ItemList.Super_Tank_IV.get(1), new Object[] { OrePrefixes.circuit.get(Materials.UV), 2L },
+                    ItemList.Circuit_Wafer_FPIC.get(2),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHV, 4) },
                 new FluidStack[] { new FluidStack(FluidRegistry.getFluid("oganesson"), 1_000),
                     MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(4 * INGOTS),
                     Materials.NaquadahEnriched.getMolten(2 * INGOTS) },
@@ -706,9 +703,10 @@ public class ResearchStationAssemblyLine implements Runnable {
                 2048,
                 (int) TierEU.RECIPE_UIV,
                 1,
-                new Object[] { GTOreDictUnificator.get(OrePrefixes.plate, Materials.Osmiridium, 6),
-                    LAURENIUM.getScrew(12), ItemList.Reactor_Coolant_Sp_6.get(1L),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHV, 1), },
+                new Object[] { GTOreDictUnificator.get(OrePrefixes.plate, Materials.CosmicNeutronium, 6),
+                    GTOreDictUnificator.get(OrePrefixes.screw, Materials.Infinity, 2),
+                    MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getLongRod(2),
+                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHV, 2) },
                 new FluidStack[] { new FluidStack(FluidRegistry.getFluid("oganesson"), 500),
                     MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(2 * INGOTS),
                     Materials.NaquadahEnriched.getMolten(1 * INGOTS) },
