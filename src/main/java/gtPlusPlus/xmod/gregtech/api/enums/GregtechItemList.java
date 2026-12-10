@@ -2,7 +2,6 @@ package gtPlusPlus.xmod.gregtech.api.enums;
 
 import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
 
-import ggfab.GGItemList;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;

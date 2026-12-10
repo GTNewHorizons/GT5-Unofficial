@@ -54,7 +54,6 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
-import gtPlusPlus.xmod.gregtech.common.tileentities.misc.MTESolarHeater;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
@@ -243,10 +242,9 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
 
     private int heatLevel = 0;
     private int casingAmount;
+    private int solarHeatersAmount;
     private Fluid coldSalt = null;
     private Fluid hotSalt = null;
-
-    public ArrayList<MTESolarHeater> solarHeaters = new ArrayList<>();
 
     private static final int CYCLE_TICKS = 200;
     private static final int HEAT_CAP = 100_000;
@@ -314,62 +312,9 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
                 .addShape(STRUCTURE_PIECE_HEATER_RING_3, STRUCTURE_STRING_HEATER_RING_3)
                 .addShape(STRUCTURE_PIECE_HEATER_RING_4, STRUCTURE_STRING_HEATER_RING_4)
                 .addShape(STRUCTURE_PIECE_HEATER_RING_5, STRUCTURE_STRING_HEATER_RING_5)
-                  .addElement('G', lazy(t -> Casings.SolarTowerReflector.asElement()))
-/*                .addElement('G', lazy(t -> {
-                    IStructureElement<MTESolarTower> delegate = buildHatchAdder(MTESolarTower.class)
-                        .hatchId(MetaTileEntityIDs.SolarTower_Reflector.ID)
-                        .adder(MTESolarTower::addSolarHeater)
-                        // Use a positive casing index to make adder builder happy
-                        .casingIndex(1)
-                        .hint(1)
-                        .continueIfSuccess()
-                        .build();
-                    return new IStructureElement<MTESolarTower>() {
-
-                        @Override
-                        public boolean check(MTESolarTower t, World world, int x, int y, int z) {
-                            return delegate.check(t, world, x, y, z);
-                        }
-
-                        @Override
-                        public boolean spawnHint(MTESolarTower t, World world, int x, int y, int z, ItemStack trigger) {
-                            return delegate.spawnHint(t, world, x, y, z, trigger);
-                        }
-
-                        @Override
-                        public boolean placeBlock(MTESolarTower t, World world, int x, int y, int z,
-                            ItemStack trigger) {
-                            ItemStack stack = GregtechItemList.SolarTower_Reflector.get(1);
-                            if (stack == null) return false;
-                            if (!(stack.getItem() instanceof ItemBlock itemBlock)) return false;
-                            boolean success = itemBlock.placeBlockAt(stack, null, world, x, y, z, 0, 0, 0, 0, 0);
-                            if (!success) return false;
-                            if (world.getTileEntity(x, y, z) instanceof ITurnable turnable) {
-                                IGregTechTileEntity base = t.getBaseMetaTileEntity();
-                                int dx = x - base.getXCoord();
-                                int dz = z - base.getZCoord();
-                                ForgeDirection facing;
-                                if (Math.abs(dx) > Math.abs(dz)) {
-                                    facing = dx > 0 ? ForgeDirection.EAST : ForgeDirection.WEST;
-                                } else if (Math.abs(dz) > Math.abs(dx)) {
-                                    facing = dz > 0 ? ForgeDirection.SOUTH : ForgeDirection.NORTH;
-                                } else {
-                                    // Corner: pick horizontal based on dx
-                                    facing = dx > 0 ? ForgeDirection.EAST : ForgeDirection.WEST;
-                                }
-                                turnable.setFrontFacing(facing);
-                            }
-                            return true;
-                        }
-
-                        @Override
-                        public PlaceResult survivalPlaceBlock(MTESolarTower t, World world, int x, int y, int z,
-                            ItemStack trigger, AutoPlaceEnvironment env) {
-                            return delegate.survivalPlaceBlock(t, world, x, y, z, trigger, env);
-                        }
-                    };
-                }))
- */
+                .addElement(
+                    'G',
+                    lazy(t -> onElementPass(x -> ++x.solarHeatersAmount, Casings.SolarTowerReflector.asElement())))
                 // casingAmount is shared with the element `h`, this counting can be removed as well
                 // but I would need to count how many `t` occurs in the structure.
                 .addElement(
@@ -398,7 +343,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        resetSolarHeaters();
+        checkSolarHeaters();
         this.mMaintenanceHatches.clear();
         this.mInputHatches.clear();
         this.mOutputHatches.clear();
@@ -520,7 +465,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     }
 
     private int getHeaterTierIndex() {
-        return switch (this.solarHeaters.size()) {
+        return switch (solarHeatersAmount) {
             case 36 -> 0;
             case 88 -> 1;
             case 156 -> 2;
@@ -530,29 +475,16 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         };
     }
 
-    public void connectSolarHeaters() {
-        resetSolarHeaters();
+    public void checkSolarHeaters() {
+        solarHeatersAmount = 0;
         List<StructureError> ignored = new ArrayList<>();
 
         for (int i = 0; i < HEATERS_PER_RING.length; i++) {
             int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
             checkPiece(HEATER_RING_PIECES[i], offset, offset, HEATER_RING_OFFSET_Z, ignored);
 
-            if (solarHeaters.size() < HEATERS_PER_RING[i]) break;
+            if (solarHeatersAmount < HEATERS_PER_RING[i]) break;
         }
-    }
-
-    private boolean addSolarHeater(IGregTechTileEntity igte, int a) {
-        if (igte == null) return false;
-
-        IMetaTileEntity imte = igte.getMetaTileEntity();
-        if (imte instanceof MTESolarHeater heater) {
-            if (!heater.hasSolarTower() && heater.canSeeSky()) {
-                heater.setSolarTower(this);
-                return this.solarHeaters.add(heater);
-            }
-        }
-        return false;
     }
 
     @Override
@@ -565,9 +497,8 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         this.mEfficiencyIncrease = 100;
         this.mMaxProgresstime = CYCLE_TICKS;
 
-        if (this.solarHeaters.isEmpty() || this.solarHeaters.size() < 340
-            || this.getTotalRuntimeInTicks() % CYCLE_TICKS == 0) {
-            connectSolarHeaters();
+        if (solarHeatersAmount < 340 || this.getTotalRuntimeInTicks() % CYCLE_TICKS == 0) {
+            checkSolarHeaters();
         }
 
         int tierIndex = getHeaterTierIndex();
@@ -644,31 +575,19 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setInteger("mHeatLevel", heatLevel);
+        aNBT.setInteger("solarHeatersAmount", solarHeatersAmount);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         heatLevel = aNBT.getInteger("mHeatLevel");
+        solarHeatersAmount = aNBT.getInteger("solarHeatersAmount");
     }
 
     @Override
     public void onRemoval() {
-        resetSolarHeaters();
         super.onRemoval();
-    }
-
-    private void resetSolarHeaters() {
-        for (MTESolarHeater heater : this.solarHeaters) {
-            heater.clearSolarTower();
-        }
-        this.solarHeaters.clear();
-    }
-
-    public void checkSolarHeaters() {
-
-        connectSolarHeaters();
-
     }
 
     @Override
