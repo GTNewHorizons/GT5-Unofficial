@@ -7171,7 +7171,7 @@ public class AssemblerRecipes implements Runnable {
                         hatch16A[i],
                         new ItemStack(compactFusionCoil, 1, 2),
                         GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 16),
-                        GGMaterial.shirabon.get(OrePrefixes.plateTriple, 64),
+                        GGMaterial.shirabon.get(OrePrefixes.plateTriple, 16),
                         GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.TranscendentMetal, 4),
                         circuits[i + 4],
                         ItemList.EnergisedTesseract.get(1))
@@ -7191,7 +7191,7 @@ public class AssemblerRecipes implements Runnable {
                         new ItemStack(compactFusionCoil, 1, 3),
                         GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 64),
                         GGMaterial.shirabon.get(OrePrefixes.plateTriple, 64),
-                        GGMaterial.metastableOganesson.get(OrePrefixes.plateTriple, 4),
+                        GGMaterial.metastableOganesson.get(OrePrefixes.plateDense, 4),
                         circuits[i + 4],
                         ItemList.EnergisedTesseract.get(1))
                     .fluidInputs(Materials.ExcitedDTEC.getFluid(32000))
