@@ -54,7 +54,6 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.enums.Variants;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
-import gregtech.api.util.GTUtility;
 import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.core.material.MaterialsElements;
@@ -164,23 +163,19 @@ public class ResearchStationAssemblyLine implements Runnable {
             2 * 16_384, // comp/s
             (int) TierEU.RECIPE_MAX, // eu/t
             64, // amperage
-            new Object[] { ItemList.SpaceElevatorController.get(16), CustomItemList.Machine_Multi_ForgeOfGods.get(4),
-                ItemList.Machine_Multi_PlasmaForge.get(4),
-
-                CustomItemList.EOH_Infinite_Energy_Casing.get(1),
-                CustomItemList.TimeAccelerationFieldGeneratorTier0.get(1),
-                CustomItemList.SpacetimeCompressionFieldGeneratorTier0.get(1),
-                CustomItemList.StabilisationFieldGeneratorTier0.get(1),
-
-                CustomItemList.Machine_Multi_Computer.get(64), ItemList.AcceleratorUV.get(64),
-                ItemList.Quantum_Chest_IV.get(64),
-                // Void miner III.
-                GTUtility.copyAmount(64, ItemRegistry.voidminer[2]), ItemList.InfiniteFluidDrillingRig.get(64),
-
-                ItemList.Field_Generator_UMV.get(16), ItemList.Robot_Arm_UMV.get(16), ItemList.ZPM5.get(4),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUMV, 64) },
-            new FluidStack[] { Materials.Time.getMolten(144_000), Materials.Space.getMolten(144_000),
-                GGMaterial.metastableOganesson.getMolten(16 * STACKS), GGMaterial.shirabon.getMolten(16 * STACKS), },
+            new Object[] { ItemList.SpaceElevatorController.get(64), CustomItemList.Machine_Multi_ForgeOfGods.get(8),
+                ItemList.Machine_Multi_PlasmaForge.get(8), CustomItemList.EOH_Infinite_Energy_Casing.get(16),
+                CustomItemList.TimeAccelerationFieldGeneratorTier0.get(16),
+                CustomItemList.SpacetimeCompressionFieldGeneratorTier0.get(16),
+                CustomItemList.StabilisationFieldGeneratorTier0.get(16), ItemList.Field_Generator_UMV.get(64),
+                ItemList.Emitter_UMV.get(64), ItemList.Sensor_UMV.get(64),
+                new Object[] { OrePrefixes.circuit.get(Materials.UXV), 64L },
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUMV, 64),
+                GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.SpaceTime, 64),
+                GGMaterial.shirabon.get(OrePrefixes.plateSuperdense, 64), ItemList.WormholeGenerator.get(64),
+                Materials.SixPhasedCopper.getNanite(64) },
+            new FluidStack[] { Materials.Space.getMolten(2_304_000), Materials.Time.getMolten(2_304_000),
+                GGMaterial.shirabon.getMolten(128 * STACKS), GGMaterial.metastableOganesson.getMolten(128 * STACKS) },
             CustomItemList.Machine_Multi_EyeOfHarmony.get(1),
             400 * MINUTES,
             (int) TierEU.RECIPE_UMV);
