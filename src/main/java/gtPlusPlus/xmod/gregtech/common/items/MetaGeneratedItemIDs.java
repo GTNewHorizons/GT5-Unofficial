@@ -2,7 +2,8 @@ package gtPlusPlus.xmod.gregtech.common.items;
 
 public enum MetaGeneratedItemIDs {
 
-    Shape_Extruder_WindmillShaft(40),
+    // Deprecated during 2.10.0 development cycle (#8771)
+    // Shape_Extruder_WindmillShaft(40),
     Pellet_RTG_PU238(41),
     Pellet_RTG_SR90(42),
     Pellet_RTG_PO210(43),
@@ -27,15 +28,15 @@ public enum MetaGeneratedItemIDs {
     Battery_Casing_Gem_4(109),
     Battery_Gem_4(110),
     Laser_Lens_WoodsGlass(140),
-    TransmissionComponent_LV(142),
-    TransmissionComponent_MV(143),
-    TransmissionComponent_HV(144),
-    TransmissionComponent_EV(145),
-    TransmissionComponent_IV(146),
-    TransmissionComponent_LuV(147),
-    TransmissionComponent_ZPM(148),
-    TransmissionComponent_UV(149),
-    TransmissionComponent_UHV(150),
+    // UNUSED(142),
+    // UNUSED(143),
+    // UNUSED(144),
+    // UNUSED(145),
+    // UNUSED(146),
+    // UNUSED(147),
+    // UNUSED(148),
+    // UNUSED(149),
+    // UNUSED(150),
     Maceration_Upgrade_Chip(152);
 
     public final int ID;

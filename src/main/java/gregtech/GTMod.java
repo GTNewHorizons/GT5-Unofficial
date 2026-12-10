@@ -33,7 +33,6 @@ import org.apache.logging.log4j.Logger;
 
 import com.falsepattern.chunk.api.DataRegistry;
 import com.google.common.base.Stopwatch;
-import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
 import bwcrossmod.galacticgreg.VoidMinerLoader;
@@ -152,7 +151,9 @@ import ic2.api.recipe.RecipeOutput;
     version = GT_Version.VERSION,
     guiFactory = "gregtech.client.GTGuiFactory",
     dependencies = "required-after:IC2;" + "required-after:structurelib;"
-        + "required-after:gtnhlib@[0.6.35,);"
+        + "required-after:gtnhlib@[0.12.4,);"
+        + "required-after:endlessids@[1.7.3,);"
+        + "required-after:postea@[1.2.7,);"
         + "required-after:modularui@[1.1.12,);"
         + "required-after:appliedenergistics2;"
         + "after:dreamcraft;"
@@ -195,31 +196,32 @@ import ic2.api.recipe.RecipeOutput;
         + "before:computronics;")
 public class GTMod {
 
-    static {
-        try {
-            // Client
-            ConfigurationManager.registerConfig(Client.class);
+    public static final int NBT_VERSION = calculateTotalGTVersion(VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
 
-            // GregTech.cfg
-            ConfigurationManager.registerConfig(Gregtech.class);
+    @Mod.Instance(Mods.ModIDs.GREG_TECH)
+    public static GTMod GT;
 
-            // MachineStats.cfg
-            ConfigurationManager.registerConfig(MachineStats.class);
+    @SidedProxy(
+        modId = Mods.ModIDs.GREG_TECH,
+        clientSide = "gregtech.common.GTClient",
+        serverSide = "gregtech.common.GTProxy")
+    public static GTProxy proxy;
+    /** Field renamed, reference {@link gregtech.GTMod#proxy} instead */
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    @Deprecated // should be removed after all mods have updated..
+    public static GTProxy gregtechproxy;
+    public static final boolean DEBUG = Boolean.getBoolean("gt.debug");
 
-            // OverPoweredStuff
-            ConfigurationManager.registerConfig(OPStuff.class);
+    public static GTAchievements achievements;
 
-            // Other
-            ConfigurationManager.registerConfig(Other.class);
-
-            // WorldGeneration
-            ConfigurationManager.registerConfig(Worldgen.class);
-
-        } catch (ConfigException e) {
-            throw new RuntimeException(e);
-        }
-
-        File minecraftHome = Launch.minecraftHome == null ? new File(".") : Launch.minecraftHome;
+    public GTMod() {
+        ConfigurationManager.registerConfig(Client.class);
+        ConfigurationManager.registerConfig(Gregtech.class);
+        ConfigurationManager.registerConfig(MachineStats.class);
+        ConfigurationManager.registerConfig(OPStuff.class);
+        ConfigurationManager.registerConfig(Other.class);
+        ConfigurationManager.registerConfig(Worldgen.class);
+        final File minecraftHome = Launch.minecraftHome == null ? new File(".") : Launch.minecraftHome;
         try {
             GTLog.configureExplosionLogger(minecraftHome);
         } catch (RuntimeException e) {
@@ -240,27 +242,7 @@ public class GTMod {
         } catch (RuntimeException e) {
             GT_FML_LOGGER.error("Failed to configure recipe removal logger", e);
         }
-    }
 
-    public static final int NBT_VERSION = calculateTotalGTVersion(VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
-
-    @Mod.Instance(Mods.ModIDs.GREG_TECH)
-    public static GTMod GT;
-
-    @SidedProxy(
-        modId = Mods.ModIDs.GREG_TECH,
-        clientSide = "gregtech.common.GTClient",
-        serverSide = "gregtech.common.GTProxy")
-    public static GTProxy proxy;
-    /** Field renamed, reference {@link gregtech.GTMod#proxy} instead */
-    @SuppressWarnings("DeprecatedIsStillUsed")
-    @Deprecated // should be removed after all mods have updated..
-    public static GTProxy gregtechproxy;
-    public static final boolean DEBUG = Boolean.getBoolean("gt.debug");
-
-    public static GTAchievements achievements;
-
-    public GTMod() {
         GTValues.DW = new GTDummyWorld();
         GTValues.NW = new GTNetwork();
         GTValues.RA = new RecipeAdder();

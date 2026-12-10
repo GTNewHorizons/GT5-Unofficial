@@ -29,18 +29,6 @@ import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Pellet_
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Pellet_RTG_PO210;
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Pellet_RTG_PU238;
 import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Pellet_RTG_SR90;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.Shape_Extruder_WindmillShaft;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_EV;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_HV;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_IV;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_LV;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_LuV;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_MV;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_UHV;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_UV;
-import static gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs.TransmissionComponent_ZPM;
-
-import net.minecraft.util.EnumChatFormatting;
 
 import gregtech.api.covers.CoverRegistry;
 import gregtech.api.enums.GTValues;
@@ -63,7 +51,6 @@ public class MetaGeneratedGregtechItems extends GTMetaItemX32 {
     public static final MetaGeneratedGregtechItems INSTANCE;
 
     private static final String OVERFLOW_VALVE_NAME_KEY = "MU-metaitem.01.overflow_valve.name";
-    private static final String TRANSMISSION_COMPONENT_NAME_KEY = "MU-metaitem.01.transmission_component.name";
 
     static {
         INSTANCE = new MetaGeneratedGregtechItems();
@@ -74,13 +61,6 @@ public class MetaGeneratedGregtechItems extends GTMetaItemX32 {
     }
 
     public void generateMetaItems() {
-
-        // Extruder Shape
-        GregtechItemList.Shape_Extruder_WindmillShaft.set(
-            this.addItem(
-                Shape_Extruder_WindmillShaft.ID,
-                "Extruder Shape (Shaft)",
-                "Extruder Shape for making Windmill Shafts"));
 
         // Batteries
         GregtechItemList.Battery_RE_EV_Sodium.set(
@@ -283,27 +263,6 @@ public class MetaGeneratedGregtechItems extends GTMetaItemX32 {
                 Laser_Lens_WoodsGlass.ID,
                 "Wood's Glass Lens",
                 "Allows UV & IF to pass through, blocks visible light spectrums"));
-
-        GregtechItemList[] aTransParts = new GregtechItemList[] { GregtechItemList.TransmissionComponent_LV,
-            GregtechItemList.TransmissionComponent_MV, GregtechItemList.TransmissionComponent_HV,
-            GregtechItemList.TransmissionComponent_EV, GregtechItemList.TransmissionComponent_IV,
-            GregtechItemList.TransmissionComponent_LuV, GregtechItemList.TransmissionComponent_ZPM,
-            GregtechItemList.TransmissionComponent_UV, GregtechItemList.TransmissionComponent_UHV, };
-
-        int[] IDs = new int[] { TransmissionComponent_LV.ID, TransmissionComponent_MV.ID, TransmissionComponent_HV.ID,
-            TransmissionComponent_EV.ID, TransmissionComponent_IV.ID, TransmissionComponent_LuV.ID,
-            TransmissionComponent_ZPM.ID, TransmissionComponent_UV.ID, TransmissionComponent_UHV.ID, };
-        for (int tier = 1; tier < aTransParts.length + 1; tier++) {
-            aTransParts[tier - 1].set(
-                this.addItemWithNameKey(
-                    IDs[tier - 1],
-                    TRANSMISSION_COMPONENT_NAME_KEY,
-                    new Object[] { GTValues.VN[tier] },
-                    EnumChatFormatting.RED + "DEPRECATED, Removal In Next Major Update",
-                    new TC_AspectStack(TCAspects.ELECTRUM, tier),
-                    new TC_AspectStack(TCAspects.MACHINA, tier),
-                    new TC_AspectStack(TCAspects.MAGNETO, tier)));
-        }
 
         // Maceration Stack Upgrade Chip
         GregtechItemList.Maceration_Upgrade_Chip.set(

@@ -159,6 +159,13 @@ public class Gregtech {
         @Config.DefaultBoolean(true)
         public boolean explosiveFoodDamage;
 
+        @Config.Comment("If true, entities can climb the uncovered horizontal sides of frame boxes like ladders.")
+        @Config.DefaultBoolean(true)
+        @Config.Name("ClimbableFrameBox")
+        @Config.Sync
+        @Config.RequiresWorldRestart
+        public boolean climbableFrameBox;
+
         @Config.Comment("Control percentage of filled 3x3 chunks. Lower number means less oreveins spawn.")
         @Config.DefaultInt(100)
         @Config.RequiresMcRestart
@@ -510,11 +517,6 @@ public class Gregtech {
         @Config.RequiresMcRestart
         public boolean alwaysReloadChunkloaders;
 
-        @Config.Comment("If true, then digital chest with AE2 storage bus will be accessible only through AE2")
-        @Config.DefaultBoolean(false)
-        @Config.RequiresMcRestart
-        public boolean disableDigitalChestsExternalAccess;
-
         @Config.Comment("If true, machines can explode.")
         @Config.DefaultBoolean(true)
         @Config.RequiresMcRestart
@@ -572,13 +574,11 @@ public class Gregtech {
         @Config.Comment("Format template for the ghost circuit suffix in AE2 terminal display names. Use %s as placeholder for the circuit number. Applies to all GT machines and Crafting Input Bus/Buffer.")
         @Config.DefaultString(" [%s]")
         @Config.Name("Ghost Circuit Suffix Format")
-        @Config.RequiresMcRestart
         public String ghostCircuitSuffixFormat = " [%s]";
 
         @Config.Comment("Format template for the item slots suffix in AE2 terminal display names. Use %s as placeholder for comma-separated item names. Applies to Crafting Input Bus/Buffer manual slots and non-consumed recipe inputs (e.g. molds).")
         @Config.DefaultString(" {%s}")
         @Config.Name("Item Slots Suffix Format")
-        @Config.RequiresMcRestart
         public String itemSlotsSuffixFormat = " {%s}";
     }
 

@@ -25,25 +25,10 @@ public enum GregtechItemList implements IItemContainer {
     Armour_Hazmat_Advanced_Legs,
     Armour_Hazmat_Advanced_Boots,
 
-    // Mixed Components
-    TransmissionComponent_LV,
-    TransmissionComponent_MV,
-    TransmissionComponent_HV,
-    TransmissionComponent_EV,
-    TransmissionComponent_IV,
-    TransmissionComponent_LuV,
-    TransmissionComponent_ZPM,
-    TransmissionComponent_UV,
-    TransmissionComponent_UHV,
-
     // Batteries
     Battery_RE_EV_Sodium,
     Battery_RE_EV_Cadmium,
     Battery_RE_EV_Lithium,
-
-    // Shapes for Extruder
-    Shape_Extruder_WindmillShaft,
-    Shape_Extruder_SmallGear,
 
     // Larger Volumetric Flasks
     VOLUMETRIC_FLASK_8k,
@@ -85,9 +70,6 @@ public enum GregtechItemList implements IItemContainer {
     // End Game Laser Engraver Lens
     Laser_Lens_WoodsGlass,
     Laser_Lens_Special,
-
-    // Pellet Mold
-    Pellet_Mold,
 
     // Upgrade chip for Maceration Stack
     Maceration_Upgrade_Chip,
@@ -214,10 +196,6 @@ public enum GregtechItemList implements IItemContainer {
 
     // Large Thermal Centrifuge
     Casing_ThermalCentrifuge,
-
-    // Cyclotron
-    Casing_Cyclotron_Coil,
-    Casing_Cyclotron_External,
 
     // Thermal Boiler
     Casing_ThermalContainment,
@@ -406,14 +384,6 @@ public enum GregtechItemList implements IItemContainer {
     // Elemental Duplicator Data Orb Bus
     Hatch_Input_Elemental_Duplicator,
 
-    // RTG Hatch
-
-    // Battery hatches for PSS
-    Hatch_Input_Battery_MV,
-    Hatch_Input_Battery_EV,
-    Hatch_Output_Battery_MV,
-    Hatch_Output_Battery_EV,
-
     // Advanced Mufflers
     Hatch_Muffler_Adv_LV,
     Hatch_Muffler_Adv_MV,
@@ -424,28 +394,6 @@ public enum GregtechItemList implements IItemContainer {
     Hatch_Muffler_Adv_ZPM,
     Hatch_Muffler_Adv_UV,
     Hatch_Muffler_Adv_MAX,
-
-    // Super Input Busses
-    Hatch_SuperBus_Input_LV,
-    Hatch_SuperBus_Input_MV,
-    Hatch_SuperBus_Input_HV,
-    Hatch_SuperBus_Input_EV,
-    Hatch_SuperBus_Input_IV,
-    Hatch_SuperBus_Input_LuV,
-    Hatch_SuperBus_Input_ZPM,
-    Hatch_SuperBus_Input_UV,
-    Hatch_SuperBus_Input_MAX,
-
-    // Super Output Busses
-    Hatch_SuperBus_Output_LV,
-    Hatch_SuperBus_Output_MV,
-    Hatch_SuperBus_Output_HV,
-    Hatch_SuperBus_Output_EV,
-    Hatch_SuperBus_Output_IV,
-    Hatch_SuperBus_Output_LuV,
-    Hatch_SuperBus_Output_ZPM,
-    Hatch_SuperBus_Output_UV,
-    Hatch_SuperBus_Output_MAX,
 
     // Chisel Buses for Industrial Chisel
     ChiselBus_LV,
