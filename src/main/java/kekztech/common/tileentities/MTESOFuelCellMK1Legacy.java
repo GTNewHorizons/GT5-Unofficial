@@ -1,3 +1,4 @@
+// TODO: Remove after 2.10 (+ Markdown file)
 package kekztech.common.tileentities;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
@@ -19,7 +20,6 @@ import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -29,7 +29,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -55,25 +54,24 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import kekztech.common.Blocks;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTESOFuelCellMK2 extends MTEEnhancedMultiBlockBase<MTESOFuelCellMK2>
+public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelCellMK1Legacy>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private final int OXYGEN_PER_SEC = 2000;
-    private final int EU_PER_TICK = 24576; // 100% Efficiency, 3A IV
-    private final int STEAM_PER_SEC = 96000; // SH Steam (10,800EU/t @ 150% Efficiency)
-    private final int GAS_FUEL_THRESHOLD = 1000;
+    private final int OXYGEN_PER_SEC = 100;
+    private final int EU_PER_TICK = 2048;
+    private final int STEAM_PER_SEC = 20000;
 
-    public MTESOFuelCellMK2(int aID, String aName, String aNameRegional) {
+    public MTESOFuelCellMK1Legacy(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
     }
 
-    public MTESOFuelCellMK2(String aName) {
+    public MTESOFuelCellMK1Legacy(String aName) {
         super(aName);
     }
 
     @Override
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity var1) {
-        return new MTESOFuelCellMK2(super.mName);
+        return new MTESOFuelCellMK1Legacy(super.mName);
     }
 
     @Override
@@ -83,10 +81,10 @@ public class MTESOFuelCellMK2 extends MTEEnhancedMultiBlockBase<MTESOFuelCellMK2
 
     private int mCasing = 0;
 
-    private static final int CASING_TEXTURE_ID = 48;
+    private static final int CASING_TEXTURE_ID = 49;
     private static final String STRUCTURE_PIECE_MAIN = "main";
-    private static final IStructureDefinition<MTESOFuelCellMK2> STRUCTURE_DEFINITION = IStructureDefinition
-        .<MTESOFuelCellMK2>builder()
+    private static final IStructureDefinition<MTESOFuelCellMK1Legacy> STRUCTURE_DEFINITION = IStructureDefinition
+        .<MTESOFuelCellMK1Legacy>builder()
         .addShape(
             STRUCTURE_PIECE_MAIN,
             transpose(
@@ -95,37 +93,41 @@ public class MTESOFuelCellMK2 extends MTEEnhancedMultiBlockBase<MTESOFuelCellMK2
         .addElement(
             'c',
             ofChain(
-                buildHatchAdder(MTESOFuelCellMK2.class).atLeast(InputHatch, InputHatch, OutputHatch, Maintenance)
+                buildHatchAdder(MTESOFuelCellMK1Legacy.class).atLeast(InputHatch, InputHatch, OutputHatch, Maintenance)
                     .hint(1)
                     .casingIndex(CASING_TEXTURE_ID)
                     .build(),
-                onElementPass(te -> te.mCasing++, ofBlock(GregTechAPI.sBlockCasings4, 0))))
+                onElementPass(te -> te.mCasing++, ofBlock(GregTechAPI.sBlockCasings4, 1))))
         .addElement('d', Dynamo.newAny(CASING_TEXTURE_ID, 2))
         .addElement('g', Casings.ReinforcedGlass.asElement())
-        .addElement('e', ofBlockAnyMeta(Blocks.gdcUnit))
+        .addElement('e', ofBlockAnyMeta(Blocks.yszUnit))
         .build();
 
     @Override
-    public IStructureDefinition<MTESOFuelCellMK2> getStructureDefinition() {
+    public IStructureDefinition<MTESOFuelCellMK1Legacy> getStructureDefinition() {
         return STRUCTURE_DEFINITION;
     }
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        final Map<String, Object> vars = new HashMap<>();
-        vars.put("euPerTickX20", formatNumber(EU_PER_TICK * 20));
-        vars.put("euPerTick", formatNumber(EU_PER_TICK));
-        vars.put("steamPerSec", formatNumber(STEAM_PER_SEC));
-        vars.put("oxygenPerSec", formatNumber(OXYGEN_PER_SEC));
-        vars.put("gasFuelThreshold", formatNumber(GAS_FUEL_THRESHOLD));
+        final Map<String, Object> vars = Map.of(
+            "euPerTickX20",
+            formatNumber(EU_PER_TICK * 20),
+            "euPerTick",
+            formatNumber(EU_PER_TICK),
+            "steamPerSec",
+            formatNumber(STEAM_PER_SEC),
+            "oxygenPerSec",
+            formatNumber(OXYGEN_PER_SEC));
         tt.addMachineType(StatCollector.translateToLocal("kekztech.multiblock.SOFuelCell.machine_type"))
-            .addMarkdown(new ResourceLocation("gregtech", "so-fuel-cell-mk2"), vars)
+            .addStructureDeprecatedLine()
+            .addMarkdown(new ResourceLocation("gregtech", "so-fuel-cell-mk1-legacy"), vars)
             .beginStructureBlock(3, 3, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
-            .addCasing("12-31", Casings.RobustTungstenSteelMachineCasing.getLocalizedName(), false)
+            .addCasing("12-31", Casings.CleanStainlessSteelMachineCasing.getLocalizedName(), false)
             .addCasing("6", Casings.ReinforcedGlass.getLocalizedName(), false)
-            .addCasing("3", StatCollector.translateToLocal("kekztech.multiblock.SOFuelCellMK2.electrolyte_unit"), false)
+            .addCasing("3", StatCollector.translateToLocal("kekztech.multiblock.SOFuelCellMK1.electrolyte_unit"), false)
             .addDynamoHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.back_center_casing"), 2)
             .addMaintenanceHatch("1", anyCasingText(), 1)
             .addInputHatch("1+", anyCasingText(), 1)
@@ -167,8 +169,7 @@ public class MTESOFuelCellMK2 extends MTEEnhancedMultiBlockBase<MTESOFuelCellMK2
                 if ((liquid = GTUtility.getFluidForFilledItem(aFuel.getRepresentativeInput(0), true)) != null
                     && hatchFluid.isFluidEqual(liquid)) {
 
-                    liquid.amount = (int) ((EU_PER_TICK * 20)
-                        / (aFuel.mSpecialValue * Math.max(1, (float) aFuel.mSpecialValue / GAS_FUEL_THRESHOLD)));
+                    liquid.amount = (EU_PER_TICK * 20) / aFuel.mSpecialValue;
 
                     if (super.depleteInput(liquid)) {
 
@@ -180,9 +181,9 @@ public class MTESOFuelCellMK2 extends MTEEnhancedMultiBlockBase<MTESOFuelCellMK2
 
                         super.mEUt = EU_PER_TICK;
                         super.mMaxProgresstime = 20;
-                        super.mEfficiencyIncrease = 200;
+                        super.mEfficiencyIncrease = 40;
                         if (super.mEfficiency == getMaxEfficiency(null)) {
-                            super.addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", STEAM_PER_SEC));
+                            super.addOutputPartial(Materials.Steam.getGas(STEAM_PER_SEC));
                         }
                         return CheckRecipeResultRegistry.GENERATING;
                     }
