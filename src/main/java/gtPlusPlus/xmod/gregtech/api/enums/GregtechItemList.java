@@ -2,6 +2,7 @@ package gtPlusPlus.xmod.gregtech.api.enums;
 
 import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
 
+import ggfab.GGItemList;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
@@ -261,6 +262,7 @@ public enum GregtechItemList implements IItemContainer {
     Casing_SolarTower_Structural,
     Casing_SolarTower_SaltContainment,
     Casing_SolarTower_HeatContainment,
+    SolarTower_Reflector,
 
     // Larger Turbines
     Casing_Turbine_Shaft,
@@ -484,9 +486,6 @@ public enum GregtechItemList implements IItemContainer {
     SimpleDustWasher_LuV,
     SimpleDustWasher_ZPM,
     SimpleDustWasher_UV,
-
-    // Solar Tower Reflector
-    Solar_Tower_Reflector,
 
     // Wireless Chargers
     Charger_LV,

@@ -921,6 +921,8 @@ public enum Casings implements ICasing {
         (() -> ModBlocks.blockSpecialMultiCasings2, 6, -1),
     Modulator4
         (() -> ModBlocks.blockSpecialMultiCasings2, 7, -1),
+    SolarTowerReflector
+        (() -> ModBlocks.blockSpecialMultiCasings2, 8, -1),
 
     // GregtechMetaSpecialMachineCasings
     StrongBronzeMachineCasing

@@ -56,6 +56,7 @@ public class GregtechMetaSpecialMultiCasings2 extends GregtechMetaCasingBlocksAb
         GregtechItemList.Modulator_II.set(new ItemStack(this, 1, 5));
         GregtechItemList.Modulator_III.set(new ItemStack(this, 1, 6));
         GregtechItemList.Modulator_IV.set(new ItemStack(this, 1, 7));
+        GregtechItemList.SolarTower_Reflector.set(new ItemStack(this, 1, 8));
     }
 
     @Override
@@ -80,6 +81,7 @@ public class GregtechMetaSpecialMultiCasings2 extends GregtechMetaCasingBlocksAb
             case 5 -> Textures.BlockIcons.Casing_Modulator_2.getIcon();
             case 6 -> Textures.BlockIcons.Casing_Modulator_3.getIcon();
             case 7 -> Textures.BlockIcons.Casing_Modulator_4.getIcon();
+            case 8 -> Textures.BlockIcons.SOLARPANEL_IV.getIcon();
             default -> Textures.GlobalIcons.RENDERING_ERROR.getIcon();
         };
     }

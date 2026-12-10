@@ -286,7 +286,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
                     .build())
             .beginVariableStructureBlock(15, 31, 28, 28, 15, 31, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.top_center_28th_layer"))
-            .addCasing("36/88/156/240/340", StatCollector.translateToLocal("gt.blockmachines.solarreflector.simple.single.name"), false)
+            .addCasing("36/88/156/240/340", StatCollector.translateToLocal("gtplusplus.blockspecialcasings.3.8.name"), false)
             .addCasing("229-250", StatCollector.translateToLocal("gtplusplus.blockspecialcasings.1.6.name"), false)
             .addCasing("66", StatCollector.translateToLocal("gtplusplus.blockspecialcasings.1.7.name"), false)
             .addCasing("60", StatCollector.translateToLocal("gtplusplus.blockspecialcasings.1.8.name"), false)
@@ -314,9 +314,10 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
                 .addShape(STRUCTURE_PIECE_HEATER_RING_3, STRUCTURE_STRING_HEATER_RING_3)
                 .addShape(STRUCTURE_PIECE_HEATER_RING_4, STRUCTURE_STRING_HEATER_RING_4)
                 .addShape(STRUCTURE_PIECE_HEATER_RING_5, STRUCTURE_STRING_HEATER_RING_5)
-                .addElement('G', lazy(t -> {
+                  .addElement('G', lazy(t -> Casings.SolarTowerReflector.asElement()))
+/*                .addElement('G', lazy(t -> {
                     IStructureElement<MTESolarTower> delegate = buildHatchAdder(MTESolarTower.class)
-                        .hatchId(MetaTileEntityIDs.Solar_Tower_Reflector.ID)
+                        .hatchId(MetaTileEntityIDs.SolarTower_Reflector.ID)
                         .adder(MTESolarTower::addSolarHeater)
                         // Use a positive casing index to make adder builder happy
                         .casingIndex(1)
@@ -338,7 +339,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
                         @Override
                         public boolean placeBlock(MTESolarTower t, World world, int x, int y, int z,
                             ItemStack trigger) {
-                            ItemStack stack = GregtechItemList.Solar_Tower_Reflector.get(1);
+                            ItemStack stack = GregtechItemList.SolarTower_Reflector.get(1);
                             if (stack == null) return false;
                             if (!(stack.getItem() instanceof ItemBlock itemBlock)) return false;
                             boolean success = itemBlock.placeBlockAt(stack, null, world, x, y, z, 0, 0, 0, 0, 0);
@@ -368,6 +369,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
                         }
                     };
                 }))
+ */
                 // casingAmount is shared with the element `h`, this counting can be removed as well
                 // but I would need to count how many `t` occurs in the structure.
                 .addElement(
@@ -661,6 +663,12 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
             heater.clearSolarTower();
         }
         this.solarHeaters.clear();
+    }
+
+    public void checkSolarHeaters() {
+
+        connectSolarHeaters();
+
     }
 
     @Override
