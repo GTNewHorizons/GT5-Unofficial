@@ -3318,6 +3318,9 @@ public enum ItemList implements IItemContainer {
     // Reserved for Ice creams, don't you dare (to 700)
     Ice_Cream_Trophy,
     QuadcellPlasmaCollider,
+
+    Sofc_Mk1,
+    Sofc_Mk2,
     // semicolon after the comment to reduce merge conflicts
     ;
 
