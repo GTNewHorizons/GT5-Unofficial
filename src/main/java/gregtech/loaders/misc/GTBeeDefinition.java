@@ -1729,7 +1729,6 @@ public enum GTBeeDefinition implements IBeeDefinition {
             }
             beeSpecies.setHumidity(EnumHumidity.NORMAL);
             beeSpecies.setTemperature(NORMAL);
-            beeSpecies.setHasEffect();
         }, template -> {
             AlleleHelper.instance.set(template, SPEED, Speed.FASTER);
             AlleleHelper.instance.set(template, LIFESPAN, Lifespan.SHORTER);
@@ -1738,7 +1737,6 @@ public enum GTBeeDefinition implements IBeeDefinition {
             AlleleHelper.instance.set(template, NOCTURNAL, true);
             AlleleHelper.instance.set(template, FLOWER_PROVIDER, GTFlowers.FLAMING);
             AlleleHelper.instance.set(template, FERTILITY, Fertility.MAXIMUM);
-            AlleleHelper.instance.set(template, EFFECT, getEffect(GREGTECH, "MachineBoost"));
         }, dis -> {
             IBeeMutationCustom tMutation = dis.registerMutation(MACHINIST, SILVER, 10);
             tMutation.requireResource(GregTechAPI.sBlockMachines, MetaTileEntityIDs.FLUID_SOLIDIFIER_HV.ID);
