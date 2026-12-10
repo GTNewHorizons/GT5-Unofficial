@@ -1000,17 +1000,16 @@ public class AssemblyLineRecipes implements Runnable {
                 ItemList.Electric_Pump_UHV.get(16),
                 ItemList.Conveyor_Module_UHV.get(8),
                 ItemList.Robot_Arm_UHV.get(8),
-                new Object[] { OrePrefixes.circuit.get(Materials.UEV), 4 },
-                new ItemStack[] { GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.Duranium, 32),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.NaquadahAlloy, 32) },
+                new Object[] { OrePrefixes.circuit.get(Materials.UEV), 8 },
+                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 32),
                 GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Polybenzimidazole, 64),
                 new ItemStack[] { ItemList.Component_Grinder_Tungsten.get(64),
                     ItemList.Component_Grinder_Diamond.get(64) },
-                GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.StainlessSteel, 32),
-                GTOreDictUnificator.get(OrePrefixes.rotor, Materials.Chrome, 16))
+                GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Neutronium, 32),
+                GTOreDictUnificator.get(OrePrefixes.rotor, Materials.Neutronium, 16))
             .itemOutputs(ItemList.IntegratedOreFactory.get(1))
             .fluidInputs(
-                MaterialsAlloy.INDALLOY_140.getFluidStack(20 * INGOTS),
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(20 * INGOTS),
                 Materials.Naquadria.getMolten(10 * INGOTS))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_UV)
