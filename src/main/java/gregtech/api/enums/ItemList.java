@@ -2231,6 +2231,7 @@ public enum ItemList implements IItemContainer {
     Quark_Creation_Catalyst_Bottom,
     Quark_Creation_Catalyst_Top,
     Quark_Creation_Catalyst_Unaligned,
+    UnknownParticle,
     GlassOmniPurposeInfinityFused,
     GlassQuarkContainment,
     BlockQuarkPipe,
@@ -2834,6 +2835,7 @@ public enum ItemList implements IItemContainer {
     Armor_Frame_Infinity,
 
     Augment_NightVision,
+    Augment_Haste,
     Augment_Magnet,
     Augment_CreativeFlight,
     Augment_Jetpack,
