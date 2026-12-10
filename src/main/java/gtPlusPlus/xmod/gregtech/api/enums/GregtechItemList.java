@@ -197,10 +197,6 @@ public enum GregtechItemList implements IItemContainer {
     // Large Thermal Centrifuge
     Casing_ThermalCentrifuge,
 
-    // Cyclotron
-    Casing_Cyclotron_Coil,
-    Casing_Cyclotron_External,
-
     // Thermal Boiler
     Casing_ThermalContainment,
 

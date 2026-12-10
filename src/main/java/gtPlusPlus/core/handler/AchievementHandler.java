@@ -120,13 +120,6 @@ public class AchievementHandler {
             aBaseAchievementName,
             false);
         this.registerAchievement(
-            "casing.cyclotron.coil",
-            3,
-            -10,
-            GregtechItemList.Casing_Cyclotron_Coil.get(1),
-            aBaseAchievementName,
-            false);
-        this.registerAchievement(
             "casing.multiuse",
             4,
             -10,
@@ -362,8 +355,6 @@ public class AchievementHandler {
              */
             else if (aUnlocalName.equals("gtplusplus.blockcasings.14")) {
                 this.issueAchievement(aPlayer, "casing.abs");
-            } else if (aUnlocalName.equals("gtplusplus.blockcasings.2.9")) {
-                this.issueAchievement(aPlayer, "casing.cyclotron.coil");
             } else if (aUnlocalName.equals("gtplusplus.blockcasings.3.2")) {
                 this.issueAchievement(aPlayer, "casing.multiuse");
             } else if (aUnlocalName.equals("gtplusplus.blockcasings.3.15")) {
