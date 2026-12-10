@@ -475,6 +475,15 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         };
     }
 
+    private int getHeaterAmount() {
+        if (solarHeatersAmount == 340) return 340;
+        if (solarHeatersAmount >= 240) return 240;
+        if (solarHeatersAmount >= 156) return 156;
+        if (solarHeatersAmount >=  88) return 88;
+        if (solarHeatersAmount >=  36) return 36;
+        return 0;
+    }
+
     public void checkSolarHeaters() {
         solarHeatersAmount = 0;
         List<StructureError> ignored = new ArrayList<>();
@@ -575,14 +584,13 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setInteger("mHeatLevel", heatLevel);
-        aNBT.setInteger("solarHeatersAmount", solarHeatersAmount);
+        aNBT.setInteger("solarHeatersAmount", getHeaterAmount());
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         heatLevel = aNBT.getInteger("mHeatLevel");
-        solarHeatersAmount = aNBT.getInteger("solarHeatersAmount");
     }
 
     @Override
