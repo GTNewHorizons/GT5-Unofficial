@@ -111,9 +111,10 @@ public class DroneConnectionListPanel extends ModularPanel {
                 titleBarHandler.notifyUpdate(packet -> {});
                 refreshRows();
             });
+        BooleanSyncValue updateSync = syncManager.findSyncHandler("update", BooleanSyncValue.class);
         connectionSync.setChangeListener(
             change -> {
-                if (change == DroneConnectionSyncHandler.Change.STRUCTURE || center.shouldUpdate()) refreshRows();
+                if (change == DroneConnectionSyncHandler.Change.STRUCTURE || updateSync.getBoolValue()) refreshRows();
             });
         groupNamesSync.setChangeListener(() -> {
             groupHandler.notifyUpdate(packet -> {});
@@ -123,8 +124,7 @@ public class DroneConnectionListPanel extends ModularPanel {
             .setChangeListener(this::refreshRows);
         syncManager.findSyncHandler("searchOri", BooleanSyncValue.class)
             .setChangeListener(this::refreshRows);
-        syncManager.findSyncHandler("update", BooleanSyncValue.class)
-            .setChangeListener(this::refreshRows);
+        updateSync.setChangeListener(this::refreshRows);
 
         int heightCoff = isClient ? Minecraft.getMinecraft().currentScreen.height - 40 : 0;
         // the list is shorter than the panel, so `rowSlotCount` covers the rows on screen and a partly scrolled row at
