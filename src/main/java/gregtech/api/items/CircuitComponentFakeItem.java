@@ -18,6 +18,7 @@ import net.minecraft.util.IIcon;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Textures;
+import gregtech.api.util.GTUtility;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitComponent;
 
 public class CircuitComponentFakeItem extends GTGenericItem {
@@ -50,10 +51,15 @@ public class CircuitComponentFakeItem extends GTGenericItem {
     @Override
     public String getItemStackDisplayName(ItemStack stack) {
         CircuitComponent component = CircuitComponent.getFromFakeStackUnsafe(stack);
-        if (!component.isProcessed) return translateToLocalFormatted(
-            "gt.circuitcomponent.base",
-            component.realComponent.get()
-                .getDisplayName());
+
+        if (!component.isProcessed) {
+            ItemStack realStack = component.realComponent.get();
+
+            if (GTUtility.isStackValid(realStack)) {
+                return translateToLocalFormatted("gt.circuitcomponent.base", realStack.getDisplayName());
+            }
+        }
+
         return component.getLocalizedName();
     }
 

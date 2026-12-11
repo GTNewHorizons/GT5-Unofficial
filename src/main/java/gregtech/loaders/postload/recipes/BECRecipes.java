@@ -469,6 +469,10 @@ public class BECRecipes implements Runnable {
     private void addEyeOfHarmonyCasings() {
 
         final int casingTime = 40_000 * SECONDS;
+
+        // GraviSuite items below are replaced with Cobblestone if it isn't loaded
+        boolean graviSuiteLoaded = GraviSuite.isModLoaded();
+
         // Reinforced Temporal Structure Casing
         addBec(
             CustomItemList.EOH_Reinforced_Temporal_Casing.get(4),
@@ -481,7 +485,9 @@ public class BECRecipes implements Runnable {
                 GGMaterial.shirabon.get(OrePrefixes.plateSuperdense, 2),
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Infinity, 2),
                 ItemList.Machine_UV_SolarPanel.get(1), ItemList.AcceleratorUV.get(4),
-                getModItem(GraviSuite.ID, "itemSimpleItem", 64, 3), ItemList.EnergisedTesseract.get(1) },
+                graviSuiteLoaded ? getModItem(GraviSuite.ID, "itemSimpleItem", 64, 3)
+                    : new ItemStack(net.minecraft.init.Blocks.cobblestone),
+                ItemList.EnergisedTesseract.get(1) },
             nanites(4, 1, 1, 2, 1, 1, 4, 1, 1, 1, 1, 2),
             new FluidStack[] { CondensateType.Neutronium.getEntangled(512 * INGOTS),
                 CondensateType.CosmicNeutronium.getEntangled(512 * INGOTS),
@@ -501,7 +507,9 @@ public class BECRecipes implements Runnable {
                 GGMaterial.shirabon.get(OrePrefixes.plateSuperdense, 2),
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Infinity, 2),
                 ItemList.Machine_UV_SolarPanel.get(1), ItemList.Quantum_Chest_IV.get(1),
-                getModItem(GraviSuite.ID, "itemSimpleItem", 64, 3), ItemList.EnergisedTesseract.get(1) },
+                graviSuiteLoaded ? getModItem(GraviSuite.ID, "itemSimpleItem", 64, 3)
+                    : new ItemStack(net.minecraft.init.Blocks.cobblestone),
+                ItemList.EnergisedTesseract.get(1) },
             nanites(4, 1, 1, 2, 1, 1, 4, 1, 1, 1, 1, 2),
             new FluidStack[] { CondensateType.Neutronium.getEntangled(512 * INGOTS),
                 CondensateType.CosmicNeutronium.getEntangled(512 * INGOTS),
@@ -510,6 +518,7 @@ public class BECRecipes implements Runnable {
             TierEU.RECIPE_UMV);
 
         // Infinite Spacetime Boundary Casing
+        // HighEnergyFlowCircuit is replaced with dirt if NH core mod is missing
         addBec(
             CustomItemList.EOH_Infinite_Energy_Casing.get(1),
             new ItemStack[] { TileEntities.lsc.getStackForm(1), ItemList.Machine_UV_SolarPanel.get(1),
@@ -517,7 +526,8 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUMV, 4),
                 CustomItemList.Machine_Multi_Transformer.get(16), ItemList.Wireless_Hatch_Energy_UMV.get(4),
                 CustomItemList.eM_energyTunnel5_UMV.get(1),
-                getModItem(NewHorizonsCoreMod.ID, "HighEnergyFlowCircuit", 64, 0),
+                NewHorizonsCoreMod.isModLoaded() ? getModItem(NewHorizonsCoreMod.ID, "HighEnergyFlowCircuit", 64, 0)
+                    : new ItemStack(net.minecraft.init.Blocks.dirt),
                 GTOreDictUnificator.get("plateMetastableOganesson", 6),
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlueTopaz, 6),
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.CallistoIce, 6),
@@ -545,15 +555,21 @@ public class BECRecipes implements Runnable {
             CustomItemList.TimeAccelerationFieldGeneratorTier7, CustomItemList.TimeAccelerationFieldGeneratorTier8 };
         int[] focusQty = { 1, 4, 16 };
 
+        // Replace solar components with dirt if SuperSolarPanels isn't loaded
+        boolean superSolarLoaded = SuperSolarPanels.isModLoaded();
+
         for (int t = 0; t < 9; t++) {
             int tp1 = t + 1;
             ItemStack[] inputs = { CustomItemList.EOH_Reinforced_Temporal_Casing.get(1),
                 CustomItemList.Godforge_GravitonFlowModulatorTier2.get(1), ItemList.Machine_UV_SolarPanel.get(tp1),
                 ItemList.AcceleratorUV.get(4L * tp1), GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, tp1),
-                getModItem(SuperSolarPanels.ID, "redcomponent", 64),
-                getModItem(SuperSolarPanels.ID, "greencomponent", 64),
-                getModItem(SuperSolarPanels.ID, "bluecomponent", 64), ItemList.MetaMaterial_EnergyConduit1.get(tp1),
-                waveFocus[BOLT_TIER[t] - 1].get(focusQty[BOLT_POS[t]]),
+                superSolarLoaded ? getModItem(SuperSolarPanels.ID, "redcomponent", 64)
+                    : new ItemStack(net.minecraft.init.Blocks.dirt),
+                superSolarLoaded ? getModItem(SuperSolarPanels.ID, "greencomponent", 64)
+                    : new ItemStack(net.minecraft.init.Blocks.dirt),
+                superSolarLoaded ? getModItem(SuperSolarPanels.ID, "bluecomponent", 64)
+                    : new ItemStack(net.minecraft.init.Blocks.dirt),
+                ItemList.MetaMaterial_EnergyConduit1.get(tp1), waveFocus[BOLT_TIER[t] - 1].get(focusQty[BOLT_POS[t]]),
                 ItemList.MetaMaterial_ElectrograviticValve1.get(2L * tp1), ItemList.MetaMaterial_Waveguide1.get(tp1),
                 ItemList.Energy_Cluster.get(tp1),
                 GTOreDictUnificator.get(OrePrefixes.ring, Materials.Hexanite, 4L * tp1),

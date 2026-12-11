@@ -97,7 +97,7 @@ public class RecipeRemover implements Runnable {
             new ItemStack(Blocks.cactus, 8, 0),
             GTModHandler.getCompressorRecipeList(),
             GTModHandler.getIC2Item("plantBall", 1L));
-        GTUtility.removeSimpleIC2MachineRecipe(
+        if (ExtraTrees.isModLoaded()) GTUtility.removeSimpleIC2MachineRecipe(
             GTModHandler.getModItem(ExtraTrees.ID, "food", 8L, 24),
             GTModHandler.getCompressorRecipeList(),
             GTModHandler.getIC2Item("plantBall", 1L));

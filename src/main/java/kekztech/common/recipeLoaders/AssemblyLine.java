@@ -31,72 +31,78 @@ public class AssemblyLine implements Runnable {
     @Override
     public void run() {
 
-        // TFFTStorageField6
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, new ItemStack(Blocks.tfftStorageField, 1, 5))
-            .metadata(SCANNING, new Scanning(1 * MINUTES + 30 * SECONDS, TierEU.RECIPE_IV))
-            .itemInputs(
-                ItemList.Casing_Tank_7.get(4),
-                GTOreDictUnificator.get(OrePrefixes.plateQuadruple, Materials.CrystallinePinkSlime, 6),
-                GTOreDictUnificator.get(OrePrefixes.pipeNonuple, Materials.Naquadah, 3),
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "ChromeBars", 6),
-                GTOreDictUnificator.get(OrePrefixes.rotor, Materials.Quantium, 6),
-                ItemList.Field_Generator_EV.get(8),
-                ItemList.FluidRegulator_LuV.get(1),
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EngineeringProcessorFluidEmeraldCore", 4))
-            .fluidInputs(Materials.Enderium.getMolten(10 * INGOTS), Materials.Polybenzimidazole.getMolten(11 * INGOTS))
-            .itemOutputs(new ItemStack(Blocks.tfftStorageField, 1, 6))
-            .eut(TierEU.RECIPE_LuV)
-            .duration(30 * SECONDS)
-            .addTo(AssemblyLine);
+        boolean singularitiesLoaded = UniversalSingularities.isModLoaded();
 
-        // TFFTStorageField7
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, new ItemStack(Blocks.tfftStorageField, 1, 6))
-            .metadata(SCANNING, new Scanning(1 * MINUTES + 30 * SECONDS, TierEU.RECIPE_ZPM))
-            .itemInputs(
-                ItemList.Casing_Tank_10.get(16),
-                GTOreDictUnificator.get(OrePrefixes.plateQuadruple, Materials.MelodicAlloy, 6),
-                GTOreDictUnificator.get(OrePrefixes.pipeNonuple, Materials.NetherStar, 3),
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "OsmiumBars", 6),
-                GTOreDictUnificator.get(OrePrefixes.rotor, Materials.MysteriousCrystal, 6),
-                ItemList.Field_Generator_IV.get(16),
-                ItemList.Field_Generator_LuV.get(4),
-                ItemList.FluidRegulator_UV.get(1),
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EngineeringProcessorFluidEmeraldCore", 16))
-            .fluidInputs(
-                Materials.CrystallineAlloy.getMolten(20 * INGOTS),
-                Materials.Polybenzimidazole.getMolten(14 * INGOTS))
-            .itemOutputs(new ItemStack(Blocks.tfftStorageField, 1, 7))
-            .duration(30 * SECONDS)
-            .eut(TierEU.RECIPE_UV)
-            .addTo(AssemblyLine);
+        if (NewHorizonsCoreMod.isModLoaded()) {
+            // TFFTStorageField6
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, new ItemStack(Blocks.tfftStorageField, 1, 5))
+                .metadata(SCANNING, new Scanning(1 * MINUTES + 30 * SECONDS, TierEU.RECIPE_IV))
+                .itemInputs(
+                    ItemList.Casing_Tank_7.get(4),
+                    GTOreDictUnificator.get(OrePrefixes.plateQuadruple, Materials.CrystallinePinkSlime, 6),
+                    GTOreDictUnificator.get(OrePrefixes.pipeNonuple, Materials.Naquadah, 3),
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "ChromeBars", 6),
+                    GTOreDictUnificator.get(OrePrefixes.rotor, Materials.Quantium, 6),
+                    ItemList.Field_Generator_EV.get(8),
+                    ItemList.FluidRegulator_LuV.get(1),
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EngineeringProcessorFluidEmeraldCore", 4))
+                .fluidInputs(
+                    Materials.Enderium.getMolten(10 * INGOTS),
+                    Materials.Polybenzimidazole.getMolten(11 * INGOTS))
+                .itemOutputs(new ItemStack(Blocks.tfftStorageField, 1, 6))
+                .eut(TierEU.RECIPE_LuV)
+                .duration(30 * SECONDS)
+                .addTo(AssemblyLine);
 
-        // TFFTStorageField8
-        GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, new ItemStack(Blocks.tfftStorageField, 1, 7))
-            .metadata(SCANNING, new Scanning(1 * MINUTES + 30 * SECONDS, TierEU.RECIPE_ZPM))
-            .itemInputs(
-                ItemList.Quantum_Tank_IV.get(1),
-                ItemList.Machine_Multi_NeutroniumCompressor.get(1),
-                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.StellarAlloy, 12),
-                GTOreDictUnificator.get(OrePrefixes.pipeNonuple, Materials.DraconiumAwakened, 3),
-                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "NeutroniumBars", 6),
-                GTOreDictUnificator.get(OrePrefixes.rotor, Materials.InfinityCatalyst, 6),
-                ItemList.Field_Generator_ZPM.get(16),
-                ItemList.Field_Generator_UV.get(4),
-                new ItemStack(huiCircuit, 4, 2),
-                GTModHandler.getModItem(UniversalSingularities.ID, "universal.tinkersConstruct.singularity", 1, 4))
-            .fluidInputs(
-                Materials.CrystallinePinkSlime.getMolten(30 * INGOTS),
-                Materials.RadoxPolymer.getMolten(20 * INGOTS))
-            .itemOutputs(new ItemStack(Blocks.tfftStorageField, 1, 8))
-            .duration(30 * SECONDS)
-            .eut(TierEU.RECIPE_UEV)
-            .addTo(AssemblyLine);
+            // TFFTStorageField7
+            GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, new ItemStack(Blocks.tfftStorageField, 1, 6))
+                .metadata(SCANNING, new Scanning(1 * MINUTES + 30 * SECONDS, TierEU.RECIPE_ZPM))
+                .itemInputs(
+                    ItemList.Casing_Tank_10.get(16),
+                    GTOreDictUnificator.get(OrePrefixes.plateQuadruple, Materials.MelodicAlloy, 6),
+                    GTOreDictUnificator.get(OrePrefixes.pipeNonuple, Materials.NetherStar, 3),
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "OsmiumBars", 6),
+                    GTOreDictUnificator.get(OrePrefixes.rotor, Materials.MysteriousCrystal, 6),
+                    ItemList.Field_Generator_IV.get(16),
+                    ItemList.Field_Generator_LuV.get(4),
+                    ItemList.FluidRegulator_UV.get(1),
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "EngineeringProcessorFluidEmeraldCore", 16))
+                .fluidInputs(
+                    Materials.CrystallineAlloy.getMolten(20 * INGOTS),
+                    Materials.Polybenzimidazole.getMolten(14 * INGOTS))
+                .itemOutputs(new ItemStack(Blocks.tfftStorageField, 1, 7))
+                .duration(30 * SECONDS)
+                .eut(TierEU.RECIPE_UV)
+                .addTo(AssemblyLine);
+
+            // TFFTStorageField8
+            if (singularitiesLoaded) GTValues.RA.stdBuilder()
+                .metadata(RESEARCH_ITEM, new ItemStack(Blocks.tfftStorageField, 1, 7))
+                .metadata(SCANNING, new Scanning(1 * MINUTES + 30 * SECONDS, TierEU.RECIPE_ZPM))
+                .itemInputs(
+                    ItemList.Quantum_Tank_IV.get(1),
+                    ItemList.Machine_Multi_NeutroniumCompressor.get(1),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.StellarAlloy, 12),
+                    GTOreDictUnificator.get(OrePrefixes.pipeNonuple, Materials.DraconiumAwakened, 3),
+                    GTModHandler.getModItem(NewHorizonsCoreMod.ID, "NeutroniumBars", 6),
+                    GTOreDictUnificator.get(OrePrefixes.rotor, Materials.InfinityCatalyst, 6),
+                    ItemList.Field_Generator_ZPM.get(16),
+                    ItemList.Field_Generator_UV.get(4),
+                    new ItemStack(huiCircuit, 4, 2),
+                    GTModHandler.getModItem(UniversalSingularities.ID, "universal.tinkersConstruct.singularity", 1, 4))
+                .fluidInputs(
+                    Materials.CrystallinePinkSlime.getMolten(30 * INGOTS),
+                    Materials.RadoxPolymer.getMolten(20 * INGOTS))
+                .itemOutputs(new ItemStack(Blocks.tfftStorageField, 1, 8))
+                .duration(30 * SECONDS)
+                .eut(TierEU.RECIPE_UEV)
+                .addTo(AssemblyLine);
+        }
 
         // TFFTStorageField9
-        GTValues.RA.stdBuilder()
+        if (singularitiesLoaded) GTValues.RA.stdBuilder()
             .metadata(RESEARCH_ITEM, new ItemStack(Blocks.tfftStorageField, 1, 8))
             .metadata(SCANNING, new Scanning(1 * MINUTES + 30 * SECONDS, TierEU.RECIPE_UHV))
             .itemInputs(
@@ -118,7 +124,7 @@ public class AssemblyLine implements Runnable {
             .addTo(AssemblyLine);
 
         // TFFTStorageField10
-        GTValues.RA.stdBuilder()
+        if (EternalSingularity.isModLoaded()) GTValues.RA.stdBuilder()
             .metadata(RESEARCH_ITEM, new ItemStack(Blocks.tfftStorageField, 1, 9))
             .metadata(SCANNING, new Scanning(1 * MINUTES + 30 * SECONDS, TierEU.RECIPE_UIV))
             .itemInputs(

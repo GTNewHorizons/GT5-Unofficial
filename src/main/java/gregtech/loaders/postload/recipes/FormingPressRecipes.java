@@ -322,7 +322,7 @@ public class FormingPressRecipes implements Runnable {
             .addTo(formingPressRecipes);
 
         // Plasma Collider Glass
-        GTValues.RA.stdBuilder()
+        if (NewHorizonsCoreMod.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(
                 ItemList.ReinforcedGlass.get(8),
                 GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Osmiridium, 8),

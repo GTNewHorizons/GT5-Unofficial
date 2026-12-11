@@ -30,33 +30,38 @@ public class LoaderGTItemData implements Runnable {
     @Override
     public void run() {
         GT_FML_LOGGER.debug("GTMod: Loading Item Data Tags");
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(TwilightForest.ID, "item.giantPick", 1L, 0),
-            new ItemData(Materials.Stone, 696729600L, new MaterialStack(Materials.Wood, 464486400L)));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(TwilightForest.ID, "item.giantSword", 1L, 0),
-            new ItemData(Materials.Stone, 464486400L, new MaterialStack(Materials.Wood, 232243200L)));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(TwilightForest.ID, "tile.GiantLog", 1L, 32767),
-            new ItemData(Materials.Wood, 232243200L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(TwilightForest.ID, "tile.GiantCobble", 1L, 32767),
-            new ItemData(Materials.Stone, 232243200L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(TwilightForest.ID, "tile.GiantObsidian", 1L, 32767),
-            new ItemData(Materials.Obsidian, 232243200L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(TwilightForest.ID, "item.minotaurAxe", 1L, 0),
-            new ItemData(
-                Materials.Diamond,
-                14515200L,
-                new MaterialStack(Materials.Wood, OrePrefixes.stick.getMaterialAmount() * 2L)));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(TwilightForest.ID, "item.armorShards", 1L, 0),
-            new ItemData(Materials.Knightmetal, 403200L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(TwilightForest.ID, "item.shardCluster", 1L, 0),
-            new ItemData(Materials.Knightmetal, 3628800L));
+        boolean twilightForestLoaded = TwilightForest.isModLoaded();
+        boolean harvestCraftLoaded = PamsHarvestCraft.isModLoaded();
+
+        if (twilightForestLoaded) {
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(TwilightForest.ID, "item.giantPick", 1L, 0),
+                new ItemData(Materials.Stone, 696729600L, new MaterialStack(Materials.Wood, 464486400L)));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(TwilightForest.ID, "item.giantSword", 1L, 0),
+                new ItemData(Materials.Stone, 464486400L, new MaterialStack(Materials.Wood, 232243200L)));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(TwilightForest.ID, "tile.GiantLog", 1L, 32767),
+                new ItemData(Materials.Wood, 232243200L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(TwilightForest.ID, "tile.GiantCobble", 1L, 32767),
+                new ItemData(Materials.Stone, 232243200L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(TwilightForest.ID, "tile.GiantObsidian", 1L, 32767),
+                new ItemData(Materials.Obsidian, 232243200L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(TwilightForest.ID, "item.minotaurAxe", 1L, 0),
+                new ItemData(
+                    Materials.Diamond,
+                    14515200L,
+                    new MaterialStack(Materials.Wood, OrePrefixes.stick.getMaterialAmount() * 2L)));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(TwilightForest.ID, "item.armorShards", 1L, 0),
+                new ItemData(Materials.Knightmetal, 403200L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(TwilightForest.ID, "item.shardCluster", 1L, 0),
+                new ItemData(Materials.Knightmetal, 3628800L));
+        }
         GTOreDictUnificator.addItemData(ItemList.TF_LiveRoot.get(1L), new ItemData(Materials.LiveRoot, 3628800L));
         GTOreDictUnificator.addItemData(
             GTModHandler.getModItem(AppliedEnergistics2.ID, "item.ItemMultiMaterial", 1L, 10),
@@ -98,7 +103,7 @@ public class LoaderGTItemData implements Runnable {
                 Materials.Glowstone,
                 14515200L,
                 new MaterialStack(Materials.Redstone, OrePrefixes.dust.getMaterialAmount() * 4L)));
-        GTOreDictUnificator.addItemData(
+        if (Forestry.isModLoaded()) GTOreDictUnificator.addItemData(
             GTModHandler.getModItem(Forestry.ID, "craftingMaterial", 1L, 5),
             new ItemData(Materials.Ice, 3628800L));
         GTOreDictUnificator.addItemData(new ItemStack(Blocks.ice, 1, 32767), new ItemData(Materials.Ice, 3628800L));
@@ -149,7 +154,7 @@ public class LoaderGTItemData implements Runnable {
         GTOreDictUnificator
             .addItemData(new ItemStack(Blocks.iron_bars, 8, 32767), new ItemData(Materials.Iron, 10886400L));
         ImmutableMap.of(
-            NewHorizonsCoreMod.ID,
+            NewHorizonsCoreMod,
             ImmutableMap.<String, Materials>builder()
                 .put("AluminiumBars", Materials.Aluminium)
                 .put("ChromeBars", Materials.Chrome)
@@ -161,15 +166,17 @@ public class LoaderGTItemData implements Runnable {
                 .put("TitaniumBars", Materials.Titanium)
                 .put("TungstenSteelBars", Materials.TungstenSteel)
                 .build(),
-            EnderIO.ID,
+            EnderIO,
             ImmutableMap.<String, Materials>builder()
                 .put("blockDarkIronBars", Materials.DarkSteel)
                 .put("blockEndSteelBars", Materials.EndSteel)
                 .put("blockSoulariumBars", Materials.Soularium)
                 .build())
-            .forEach(
-                (modId, items) -> items
-                    .forEach((item, material) -> registerMetalBarUnificationData(modId, item, material)));
+            .forEach((mod, items) -> {
+                if (mod.isModLoaded()) {
+                    items.forEach((item, material) -> registerMetalBarUnificationData(mod.ID, item, material));
+                }
+            });
         GTOreDictUnificator
             .addItemData(GTModHandler.getIC2Item("ironFurnace", 1L), new ItemData(Materials.Iron, 18144000L));
         GTOreDictUnificator.addItemData(ItemList.IC2_Food_Can_Empty.get(1L), new ItemData(Materials.Tin, 1814400L));
@@ -180,15 +187,17 @@ public class LoaderGTItemData implements Runnable {
         GTOreDictUnificator.addItemData(
             new ItemStack(Blocks.heavy_weighted_pressure_plate, 1, 32767),
             new ItemData(Materials.Iron, 7257600L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 0),
-            new ItemData(Materials.Steel, 108864000L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 1),
-            new ItemData(Materials.Steel, 72576000L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 2),
-            new ItemData(Materials.Steel, 36288000L));
+        if (Railcraft.isModLoaded()) {
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 0),
+                new ItemData(Materials.Steel, 108864000L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 1),
+                new ItemData(Materials.Steel, 72576000L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 2),
+                new ItemData(Materials.Steel, 36288000L));
+        }
         GTOreDictUnificator.addItemData(new ItemStack(Blocks.anvil, 1, 0), new ItemData(Materials.Iron, 108864000L));
         GTOreDictUnificator.addItemData(new ItemStack(Blocks.anvil, 1, 1), new ItemData(Materials.Iron, 72576000L));
         GTOreDictUnificator.addItemData(new ItemStack(Blocks.anvil, 1, 2), new ItemData(Materials.Iron, 36288000L));
@@ -353,38 +362,43 @@ public class LoaderGTItemData implements Runnable {
         GTOreDictUnificator.addItemData(
             new ItemStack(Blocks.dropper, 1, 32767),
             new ItemData(Materials.Stone, 25401600L, new MaterialStack(Materials.Redstone, 3628800L)));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetChicken", 1L, 32767),
-            new ItemData(Materials.MeatCooked, 403200L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetBeef", 1L, 32767),
-            new ItemData(Materials.MeatCooked, 403200L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetPork", 1L, 32767),
-            new ItemData(Materials.MeatCooked, 403200L));
-        GTOreDictUnificator.addItemData(
-            GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetFish", 1L, 32767),
-            new ItemData(Materials.MeatCooked, 403200L));
+        if (Thaumcraft.isModLoaded()) {
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetChicken", 1L, 32767),
+                new ItemData(Materials.MeatCooked, 403200L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetBeef", 1L, 32767),
+                new ItemData(Materials.MeatCooked, 403200L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetPork", 1L, 32767),
+                new ItemData(Materials.MeatCooked, 403200L));
+            GTOreDictUnificator.addItemData(
+                GTModHandler.getModItem(Thaumcraft.ID, "ItemNuggetFish", 1L, 32767),
+                new ItemData(Materials.MeatCooked, 403200L));
+        }
 
-        for (ItemStack tItem : new ItemStack[] { GTModHandler.getModItem(TwilightForest.ID, "item.meefRaw", 1L, 0),
-            GTModHandler.getModItem(TwilightForest.ID, "item.venisonRaw", 1L, 0),
-            GTModHandler.getModItem(PamsHarvestCraft.ID, "muttonrawItem", 1L, 0),
-            GTModHandler.getModItem(PamsHarvestCraft.ID, "turkeyrawItem", 1L, 0),
-            GTModHandler.getModItem(PamsHarvestCraft.ID, "rabbitrawItem", 1L, 0),
-            GTModHandler.getModItem(PamsHarvestCraft.ID, "venisonrawItem", 1L, 0), new ItemStack(Items.porkchop),
-            new ItemStack(Items.beef), new ItemStack(Items.chicken), new ItemStack(Items.fish) }) {
+        for (ItemStack tItem : new ItemStack[] {
+            twilightForestLoaded ? GTModHandler.getModItem(TwilightForest.ID, "item.meefRaw", 1L, 0) : null,
+            twilightForestLoaded ? GTModHandler.getModItem(TwilightForest.ID, "item.venisonRaw", 1L, 0) : null,
+            harvestCraftLoaded ? GTModHandler.getModItem(PamsHarvestCraft.ID, "muttonrawItem", 1L, 0) : null,
+            harvestCraftLoaded ? GTModHandler.getModItem(PamsHarvestCraft.ID, "turkeyrawItem", 1L, 0) : null,
+            harvestCraftLoaded ? GTModHandler.getModItem(PamsHarvestCraft.ID, "rabbitrawItem", 1L, 0) : null,
+            harvestCraftLoaded ? GTModHandler.getModItem(PamsHarvestCraft.ID, "venisonrawItem", 1L, 0) : null,
+            new ItemStack(Items.porkchop), new ItemStack(Items.beef), new ItemStack(Items.chicken),
+            new ItemStack(Items.fish) }) {
             if (tItem != null) {
                 GTOreDictUnificator.addItemData(
                     GTUtility.copyMetaData(32767, tItem),
                     new ItemData(Materials.MeatRaw, 3628800L, new MaterialStack(Materials.Bone, 403200L)));
             }
         }
-        for (ItemStack tItem : new ItemStack[] { GTModHandler.getModItem(TwilightForest.ID, "item.meefSteak", 1L, 0),
-            GTModHandler.getModItem(TwilightForest.ID, "item.venisonCooked", 1L, 0),
-            GTModHandler.getModItem(PamsHarvestCraft.ID, "muttoncookedItem", 1L, 0),
-            GTModHandler.getModItem(PamsHarvestCraft.ID, "turkeycookedItem", 1L, 0),
-            GTModHandler.getModItem(PamsHarvestCraft.ID, "rabbitcookedItem", 1L, 0),
-            GTModHandler.getModItem(PamsHarvestCraft.ID, "venisoncookedItem", 1L, 0),
+        for (ItemStack tItem : new ItemStack[] {
+            twilightForestLoaded ? GTModHandler.getModItem(TwilightForest.ID, "item.meefSteak", 1L, 0) : null,
+            twilightForestLoaded ? GTModHandler.getModItem(TwilightForest.ID, "item.venisonCooked", 1L, 0) : null,
+            harvestCraftLoaded ? GTModHandler.getModItem(PamsHarvestCraft.ID, "muttoncookedItem", 1L, 0) : null,
+            harvestCraftLoaded ? GTModHandler.getModItem(PamsHarvestCraft.ID, "turkeycookedItem", 1L, 0) : null,
+            harvestCraftLoaded ? GTModHandler.getModItem(PamsHarvestCraft.ID, "rabbitcookedItem", 1L, 0) : null,
+            harvestCraftLoaded ? GTModHandler.getModItem(PamsHarvestCraft.ID, "venisoncookedItem", 1L, 0) : null,
             new ItemStack(Items.cooked_porkchop), new ItemStack(Items.cooked_beef), new ItemStack(Items.cooked_chicken),
             new ItemStack(Items.cooked_fished) }) {
             if (tItem != null) {
