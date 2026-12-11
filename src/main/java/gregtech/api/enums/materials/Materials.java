@@ -30632,8 +30632,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "LiFThF₄")
             .build();
 
-        Materials.ThoriumHexafluoride = MaterialLibAPI.newMaterial("gregtech", "ThoriumHexafluoride", TextureSet.of("gregtech", "ALT_BORDER"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
+        Materials.ThoriumHexafluoride = MaterialLibAPI.newMaterial("gregtech", "ThoriumHexafluoride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF5A735A)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
@@ -31265,8 +31264,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
             .build();
 
-        Materials.Zircophyllite = MaterialLibAPI.newMaterial("gregtech", "Zircophyllite", TextureSet.of("gregtech", "ALT_BORDER"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
+        Materials.Zircophyllite = MaterialLibAPI.newMaterial("gregtech", "Zircophyllite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF9EA2C8)
             .addToFamily(Families.all)
             .addToFamily(Families.ores)
