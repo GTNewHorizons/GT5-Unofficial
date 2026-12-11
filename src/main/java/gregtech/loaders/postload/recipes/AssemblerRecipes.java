@@ -1,5 +1,6 @@
 package gregtech.loaders.postload.recipes;
 
+import static goodgenerator.loader.Loaders.compactFusionCoil;
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
 import static gregtech.api.enums.Mods.AvaritiaAddons;
 import static gregtech.api.enums.Mods.BuildCraftFactory;
@@ -40,6 +41,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import bartworks.common.loaders.ItemRegistry;
 import bartworks.system.material.WerkstoffLoader;
+import goodgenerator.items.GGMaterial;
 import goodgenerator.util.ItemRefer;
 import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
@@ -73,6 +75,7 @@ public class AssemblerRecipes implements Runnable {
         this.loadInputHatchesRecipes();
         this.loadOutputBusesRecipes();
         this.loadOutputHatchesRecipes();
+        this.loadWirelessEnergyRecipes();
         this.withIC2NuclearControl();
         this.withBEC();
 
@@ -6563,7 +6566,7 @@ public class AssemblerRecipes implements Runnable {
 
         // RC Tank Gauges, Valves and Walls
         GTValues.RA.stdBuilder()
-            .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.AnyIron, 2))
+            .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Iron, 2))
             .circuit(20)
             .itemOutputs(getModItem(Railcraft.ID, "machine.beta", 1L, 0))
             .duration(30 * SECONDS)
@@ -6572,7 +6575,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.AnyIron, 2),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Iron, 2),
                 new OreDictItemStack("paneGlass", 2))
             .circuit(21)
             .itemOutputs(getModItem(Railcraft.ID, "machine.beta", 2L, 1))
@@ -7072,5 +7075,133 @@ public class AssemblerRecipes implements Runnable {
             .duration(5 * SECONDS)
             .eut(4)
             .addTo(assemblerRecipes);
+    }
+
+    /**
+     * ULV - UV wireless energy hatches
+     * {@link tectech.loader.recipe.ResearchStationAssemblyLine#addWirelessEnergyRecipes()} for UHV+
+     */
+    private void loadWirelessEnergyRecipes() {
+        ItemStack[] hatchBase = { ItemList.Hatch_Energy_ULV.get(1), ItemList.Hatch_Energy_LV.get(1),
+            ItemList.Hatch_Energy_MV.get(1), ItemList.Hatch_Energy_HV.get(1), ItemList.Hatch_Energy_EV.get(1),
+            ItemList.Hatch_Energy_IV.get(1), ItemList.Hatch_Energy_LuV.get(1), ItemList.Hatch_Energy_ZPM.get(1),
+            ItemList.Hatch_Energy_UV.get(1) };
+        ItemStack[] hatch4A = { CustomItemList.eM_energyMulti4_EV.get(1), CustomItemList.eM_energyMulti4_IV.get(1),
+            CustomItemList.eM_energyMulti4_LuV.get(1), CustomItemList.eM_energyMulti4_ZPM.get(1),
+            CustomItemList.eM_energyMulti4_UV.get(1) };
+        ItemStack[] hatch16A = { CustomItemList.eM_energyMulti16_EV.get(1), CustomItemList.eM_energyMulti16_IV.get(1),
+            CustomItemList.eM_energyMulti16_LuV.get(1), CustomItemList.eM_energyMulti16_ZPM.get(1),
+            CustomItemList.eM_energyMulti16_UV.get(1) };
+        ItemStack[] hatch64A = { CustomItemList.eM_energyMulti64_EV.get(1), CustomItemList.eM_energyMulti64_IV.get(1),
+            CustomItemList.eM_energyMulti64_LuV.get(1), CustomItemList.eM_energyMulti64_ZPM.get(1),
+            CustomItemList.eM_energyMulti64_UV.get(1) };
+
+        ItemStack[] wirelessHatchBase = { ItemList.Wireless_Hatch_Energy_ULV.get(1),
+            ItemList.Wireless_Hatch_Energy_LV.get(1), ItemList.Wireless_Hatch_Energy_MV.get(1),
+            ItemList.Wireless_Hatch_Energy_HV.get(1), ItemList.Wireless_Hatch_Energy_EV.get(1),
+            ItemList.Wireless_Hatch_Energy_IV.get(1), ItemList.Wireless_Hatch_Energy_LuV.get(1),
+            ItemList.Wireless_Hatch_Energy_ZPM.get(1), ItemList.Wireless_Hatch_Energy_UV.get(1) };
+
+        ItemStack[] wirelessHatch4A = { CustomItemList.eM_energyWirelessMulti4_EV.get(1),
+            CustomItemList.eM_energyWirelessMulti4_IV.get(1), CustomItemList.eM_energyWirelessMulti4_LuV.get(1),
+            CustomItemList.eM_energyWirelessMulti4_ZPM.get(1), CustomItemList.eM_energyWirelessMulti4_UV.get(1) };
+
+        ItemStack[] wirelessHatch16A = { CustomItemList.eM_energyWirelessMulti16_EV.get(1),
+            CustomItemList.eM_energyWirelessMulti16_IV.get(1), CustomItemList.eM_energyWirelessMulti16_LuV.get(1),
+            CustomItemList.eM_energyWirelessMulti16_ZPM.get(1), CustomItemList.eM_energyWirelessMulti16_UV.get(1) };
+
+        ItemStack[] wirelessHatch64A = { CustomItemList.eM_energyWirelessMulti64_EV.get(1),
+            CustomItemList.eM_energyWirelessMulti64_IV.get(1), CustomItemList.eM_energyWirelessMulti64_LuV.get(1),
+            CustomItemList.eM_energyWirelessMulti64_ZPM.get(1), CustomItemList.eM_energyWirelessMulti64_UV.get(1) };
+
+        Object[] circuits = { new Object[] { OrePrefixes.circuit.get(Materials.LV), 4L },
+            new Object[] { OrePrefixes.circuit.get(Materials.MV), 4L },
+            new Object[] { OrePrefixes.circuit.get(Materials.HV), 4L },
+            new Object[] { OrePrefixes.circuit.get(Materials.EV), 4L },
+            new Object[] { OrePrefixes.circuit.get(Materials.IV), 4L },
+            new Object[] { OrePrefixes.circuit.get(Materials.LuV), 4L },
+            new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 4L },
+            new Object[] { OrePrefixes.circuit.get(Materials.UV), 4L },
+            new Object[] { OrePrefixes.circuit.get(Materials.UHV), 4L } };
+
+        // ------------------------ Wireless EU hatches ------------------------
+        if (!Variants.checkIfActive(WirelessPower)) {
+            for (int i = 0; i < wirelessHatchBase.length; i++) {
+                GTValues.RA.stdBuilder()
+                    .itemInputs(
+                        hatchBase[i],
+                        new ItemStack(compactFusionCoil, 1),
+                        GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 2),
+                        GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Infinity, 1),
+                        circuits[i],
+                        ItemList.EnergisedTesseract.get(1))
+                    .fluidInputs(Materials.ExcitedDTEC.getFluid(500))
+                    .circuit(3)
+                    .itemOutputs(wirelessHatchBase[i])
+                    .duration(30 * SECONDS)
+                    .eut(TierEU.RECIPE_UIV)
+                    .addTo(assemblerRecipes);
+
+            }
+
+            // ------------------------ 4A Wireless EU hatches ------------------------
+            for (int i = 0; i < wirelessHatch4A.length; i++) {
+                GTValues.RA.stdBuilder()
+                    .itemInputs(
+                        hatch4A[i],
+                        new ItemStack(compactFusionCoil, 1, 1),
+                        GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 4),
+                        GGMaterial.shirabon.get(OrePrefixes.plateTriple, 4),
+                        GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Flerovium, 4),
+                        circuits[i + 4],
+                        ItemList.EnergisedTesseract.get(1))
+                    .fluidInputs(Materials.ExcitedDTEC.getFluid(2000))
+                    .circuit(3)
+                    .itemOutputs(wirelessHatch4A[i])
+                    .duration(30 * SECONDS)
+                    .eut(TierEU.RECIPE_UIV)
+                    .addTo(assemblerRecipes);
+            }
+
+            // ------------------------ 16A Wireless EU hatches ------------------------
+            for (int i = 0; i < wirelessHatch16A.length; i++) {
+
+                GTValues.RA.stdBuilder()
+                    .itemInputs(
+                        hatch16A[i],
+                        new ItemStack(compactFusionCoil, 1, 2),
+                        GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 16),
+                        GGMaterial.shirabon.get(OrePrefixes.plateTriple, 16),
+                        GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.TranscendentMetal, 4),
+                        circuits[i + 4],
+                        ItemList.EnergisedTesseract.get(1))
+                    .fluidInputs(Materials.ExcitedDTEC.getFluid(8000))
+                    .circuit(3)
+                    .itemOutputs(wirelessHatch16A[i])
+                    .duration(30 * SECONDS)
+                    .eut(TierEU.RECIPE_UIV)
+                    .addTo(assemblerRecipes);
+            }
+
+            // ------------------------ 64A Wireless EU hatches ------------------------
+            for (int i = 0; i < wirelessHatch64A.length; i++) {
+                GTValues.RA.stdBuilder()
+                    .itemInputs(
+                        hatch64A[i],
+                        new ItemStack(compactFusionCoil, 1, 3),
+                        GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 64),
+                        GGMaterial.shirabon.get(OrePrefixes.plateTriple, 64),
+                        GGMaterial.metastableOganesson.get(OrePrefixes.plateDense, 4),
+                        circuits[i + 4],
+                        ItemList.EnergisedTesseract.get(1))
+                    .fluidInputs(Materials.ExcitedDTEC.getFluid(32000))
+                    .circuit(3)
+                    .itemOutputs(wirelessHatch64A[i])
+                    .duration(30 * SECONDS)
+                    .eut(TierEU.RECIPE_UIV)
+                    .addTo(assemblerRecipes);
+            }
+
+        }
     }
 }
