@@ -1738,8 +1738,10 @@ public enum GTBeeDefinition implements IBeeDefinition {
             AlleleHelper.instance.set(template, FLOWER_PROVIDER, GTFlowers.FLAMING);
             AlleleHelper.instance.set(template, FERTILITY, Fertility.MAXIMUM);
         }, dis -> {
-            IBeeMutationCustom tMutation = dis.registerMutation(MACHINIST, SILVER, 10);
-            tMutation.requireResource(GregTechAPI.sBlockMachines, MetaTileEntityIDs.FLUID_SOLIDIFIER_HV.ID);
+            dis.registerMutation(MACHINIST, SILVER, 10)
+                .requireResource(GregTechAPI.sBlockMachines, MetaTileEntityIDs.FLUID_SOLIDIFIER_HV.ID);
+            dis.registerMutation(MACHINIST, STEEL, 15)
+                .requireResource(GregTechAPI.sBlockMachines, MetaTileEntityIDs.FLUID_SOLIDIFIER_HV.ID);
         }),
     // Space Bees
     SPACE(GTBranchDefinition.SPACE, "Space", true, new Color(0x003366), new Color(0xC0C0C0), beeSpecies -> {
