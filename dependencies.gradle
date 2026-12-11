@@ -37,7 +37,7 @@ dependencies {
     api("com.github.GTNewHorizons:StructureLib:1.5.0:dev")
     api("net.industrial-craft:industrialcraft-2:2.2.828-experimental:dev")
     api("com.github.GTNewHorizons:NotEnoughItems:2.9.26-GTNH:dev")
-    api("com.github.GTNewHorizons:GTNHLib:0.12.12:dev")
+    api("com.github.GTNewHorizons:GTNHLib:0.12.18:dev")
     api("com.falsepattern:chunkapi-mc1.7.10:0.8.3:dev")
     api("com.falsepattern:endlessids-mc1.7.10:1.7.3:dev")
     api("com.github.GTNewHorizons:ModularUI:1.4.0:dev")
@@ -105,7 +105,7 @@ dependencies {
     compileOnly('com.github.GTNewHorizons:SC2:2.4.0:dev') {transitive=false}
     compileOnly('com.github.GTNewHorizons:Binnie:2.7.0:dev') {transitive = false}
     compileOnly('curse.maven:PlayerAPI-228969:2248928') {transitive=false}
-    devOnlyNonPublishable('com.github.GTNewHorizons:BlockRenderer6343:1.5.0:dev'){transitive=false}
+    devOnlyNonPublishable('com.github.GTNewHorizons:BlockRenderer6343:1.5.1:dev'){transitive=false}
     // for waila integration testing
     // devOnlyNonPublishable('com.github.GTNewHorizons:WAILAPlugins:0.8.0:dev')
 
@@ -153,8 +153,8 @@ dependencies {
     // runtimeOnlyNonPublishable("com.github.GTNewHorizons:Electro-Magic-Tools:1.8.2:dev") { transitive = false }
 
     // For testing ctm and animation interpolation
-    // runtimeOnlyNonPublishable('com.github.GTNewHorizons:Angelica:2.2.46:dev') { transitive = false }
-    compileOnly('com.github.GTNewHorizons:Angelica:2.2.46:api')
+    // runtimeOnlyNonPublishable('com.github.GTNewHorizons:Angelica:2.2.52:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:Angelica:2.2.52:api')
     compileOnly("com.github.GTNewHorizons:LiquidLogged:0.2.4:dev") { transitive = false }
 
     // Speeds up mod identification and loading in dev
