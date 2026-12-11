@@ -144,8 +144,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
             boolean result = entry.isValid();
             if (!result) {
                 unlinkedMachines.add(entry.getLinkedMachine());
-                center.getConnections()
-                    .remove(entry);
+                center.removeConnection(this, entry);
             }
             return !result;
         });
@@ -256,10 +255,10 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     private void leaveNetwork() {
         unlinkedDownlinks.remove(this);
         if (center == null) return;
-        for (DroneConnection connection : connections.values()) {
-            center.getConnections()
-                .remove(connection);
-        }
+        connections.removeIf(connection -> {
+            center.removeConnection(this, connection);
+            return true;
+        });
         center.removeDownlink(this);
     }
 
@@ -322,27 +321,36 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         unlinkedDownlinks.remove(this);
         center.addDownlink(this);
         clearConnections();
-        unlinkedMachines.removeIf(this::addConnection);
+        unlinkedMachines.removeIf(machine -> !machine.isValid() || addConnection(machine));
     }
 
     private boolean addConnection(MTEMultiBlockBase machine) {
         if (center == null || findConnection(machine).isPresent()
-            || machine.getBaseMetaTileEntity() == null
+            || !machine.isValid()
             || center.getBaseMetaTileEntity() == null) {
             return false;
         }
-        DroneConnection connection = new DroneConnection(machine, center);
+        UUID uuid = DroneConnection.computeUuid(machine);
+        // a connection with this UUID and another machine is from a controller that was broken and placed again
+        DroneConnection staleConnection = connections.get(uuid);
+        if (staleConnection != null) connections.remove(staleConnection);
+        DroneConnection connection = center.getConnections()
+            .get(uuid);
+        if (connection == null || connection.getLinkedMachine() != machine) {
+            if (connection != null) center.getConnections()
+                .remove(connection);
+            connection = new DroneConnection(machine, center);
+            center.getConnections()
+                .add(connection);
+        }
         connections.add(connection);
-        center.getConnections()
-            .add(connection);
         return true;
     }
 
     private void clearConnections() {
         connections.removeIf(conn -> {
             unlinkedMachines.add(conn.getLinkedMachine());
-            if (center != null) center.getConnections()
-                .remove(conn);
+            if (center != null) center.removeConnection(this, conn);
             return true;
         });
     }

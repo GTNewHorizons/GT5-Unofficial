@@ -54,7 +54,7 @@ public class DroneConnection {
         this.machineFacing = machine.getBaseMetaTileEntity()
             .getFrontFacing()
             .ordinal();
-        this.uuid = UUID.nameUUIDFromBytes((machineCoord.toString() + machineWorld).getBytes());
+        this.uuid = computeUuid(machineCoord, machineWorld);
         this.unlocalizedName = machine.mName;
         // Empty means no custom name; the machine name is localized on the client
         this.customName = center.getConnectionName(uuid, "");
@@ -80,6 +80,18 @@ public class DroneConnection {
         setState(readState(buffer));
         cachedCenter = null;
         cachedMachine = null;
+    }
+
+    public static UUID computeUuid(MTEMultiBlockBase machine) {
+        return computeUuid(
+            machine.getBaseMetaTileEntity()
+                .getCoords(),
+            machine.getBaseMetaTileEntity()
+                .getWorld().provider.dimensionId);
+    }
+
+    private static UUID computeUuid(ChunkCoordinates machineCoord, int machineWorld) {
+        return UUID.nameUUIDFromBytes((machineCoord.toString() + machineWorld).getBytes());
     }
 
     public MTEMultiBlockBase getLinkedMachine() {
@@ -257,6 +269,13 @@ public class DroneConnection {
 
     void removeOwner(DroneConnections connections) {
         owners.remove(connections);
+    }
+
+    boolean hasOwnerOtherThan(DroneConnections firstOwner, DroneConnections secondOwner) {
+        for (DroneConnections owner : owners) {
+            if (owner != firstOwner && owner != secondOwner) return true;
+        }
+        return false;
     }
 
     private void notifyOwners() {

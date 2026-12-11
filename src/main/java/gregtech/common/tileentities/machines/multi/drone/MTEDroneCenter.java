@@ -525,6 +525,11 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
         downlinks.remove(downlink);
     }
 
+    void removeConnection(MTEHatchDroneDownLink downlink, DroneConnection connection) {
+        if (connection.hasOwnerOtherThan(connections, downlink.getConnections())) return;
+        connections.remove(connection);
+    }
+
     public int getRange() {
         return switch (droneLevel) {
             case 1 -> 128;
