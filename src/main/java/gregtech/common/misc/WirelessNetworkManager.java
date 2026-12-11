@@ -2,10 +2,8 @@ package gregtech.common.misc;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import com.gtnewhorizon.gtnhlib.teams.Team;
@@ -16,10 +14,13 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import gregtech.GTLoggers;
 import gregtech.api.interfaces.metatileentity.IWirelessHatch;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
 public class WirelessNetworkManager {
 
-    private final Map<Long, List<IWirelessHatch>> hatchesByInterval = new HashMap<>();
+    private final Long2ObjectMap<List<IWirelessHatch>> hatchesByInterval = new Long2ObjectOpenHashMap<>();
     private long tick = 0;
 
     public WirelessNetworkManager() {}
@@ -132,10 +133,10 @@ public class WirelessNetworkManager {
                 hatch.getClass()
                     .getName() + ".getTicksBetweenEnergyAddition() returned "
                     + interval
-                    + ", expected 1 or more");
+                    + ", expected greater than zero");
         }
 
-        hatchesByInterval.computeIfAbsent(interval, _interval -> new ArrayList<>())
+        hatchesByInterval.computeIfAbsent(interval, _ -> new ArrayList<>())
             .add(hatch);
     }
 
@@ -157,8 +158,9 @@ public class WirelessNetworkManager {
         // This is set up in a way to be as optimized as possible.
         // If a user has a relatively plentiful energy network, it should make no difference to them.
         // Minimizing the number of operations on BigInteger is essential.
-        for (Map.Entry<Long, List<IWirelessHatch>> intervalHatches : hatchesByInterval.entrySet()) {
-            if (tick % intervalHatches.getKey() != 0L) continue;
+        for (Long2ObjectMap.Entry<List<IWirelessHatch>> intervalHatches : Long2ObjectMaps
+            .fastIterable(hatchesByInterval)) {
+            if (tick % intervalHatches.getLongKey() != 0L) continue;
             Iterator<IWirelessHatch> it = intervalHatches.getValue()
                 .iterator();
             while (it.hasNext()) {
