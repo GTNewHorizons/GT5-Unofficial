@@ -50,6 +50,9 @@ import gregtech.api.interfaces.tileentity.IBasicEnergyContainer;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.metatileentity.implementations.MTECable;
+import gregtech.api.metatileentity.implementations.MTEFluidPipe;
+import gregtech.api.metatileentity.implementations.MTEItemPipe;
 import gregtech.common.pollution.Pollution;
 import ic2.api.energy.tile.IEnergyConductor;
 import ic2.api.reactor.IReactor;
@@ -232,10 +235,18 @@ public class ScannerHelper {
             int metaTileId = gtTE.getMetaTileID();
             if (metaTileId >= 0 && metaTileId < GregTechAPI.METATILEENTITIES.length) {
                 IMetaTileEntity machine = GregTechAPI.METATILEENTITIES[metaTileId];
-                if (machine != null && machine.getClass()
-                    .isAnnotationPresent(IMetaTileEntity.SkipGenerateName.class)
-                    && nameKey.equals(machine.getLocalNameKey())) {
-                    return new ChatComponentItemName(new ItemStack(block, 1, metaTileId));
+                if (machine != null) {
+                    // Pipe getInventoryName() is a server-side translated string, not a key, so the
+                    // client cannot re-translate it; resolve via item stack for the client locale.
+                    if (machine.getClass() == MTEFluidPipe.class || machine.getClass() == MTEItemPipe.class
+                        || machine.getClass() == MTECable.class) {
+                        return new ChatComponentItemName(new ItemStack(block, 1, metaTileId));
+                    }
+                    if (machine.getClass()
+                        .isAnnotationPresent(IMetaTileEntity.SkipGenerateName.class)
+                        && nameKey.equals(machine.getLocalNameKey())) {
+                        return new ChatComponentItemName(new ItemStack(block, 1, metaTileId));
+                    }
                 }
             }
         }
