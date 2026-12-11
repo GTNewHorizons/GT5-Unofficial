@@ -571,7 +571,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     @Override
     public boolean pasteCopiedData(EntityPlayer player, @Nullable NBTTagCompound nbt) {
         if (nbt == null || !nbt.hasKey("type") || !COPIED_DATA_IDENTIFIER.equals(nbt.getString("type"))) return false;
-        if (nbt.hasKey("key")) this.key = nbt.getString("key");
+        if (nbt.hasKey("key")) setKey(nbt.getString("key"));
         if (nbt.hasKey("useRender")) this.useRender = nbt.getBoolean("useRender");
         return true;
     }
