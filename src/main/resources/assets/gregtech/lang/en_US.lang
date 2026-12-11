@@ -4702,6 +4702,9 @@ GT5U.item.tank.locked_to=Content locked to §e%s
 
 GT5U.item.pipe.handles_gas.yes=Handles Gas: %sYes%s
 GT5U.item.pipe.handles_gas.no=Handles Gas: %sNo%s
+GT5U.item.pipe.hazard.burn=Too hot to touch!
+GT5U.item.pipe.hazard.freeze=Too cold to touch!
+GT5U.item.pipe.hazard.overheating=Overheating! This fluid is too hot for the pipe
 GT5U.item.pipe.empty=Empty
 GT5U.item.pipe.swap.s=Pipe swapped: %s
 GT5U.item.pipe.swap.items=items
