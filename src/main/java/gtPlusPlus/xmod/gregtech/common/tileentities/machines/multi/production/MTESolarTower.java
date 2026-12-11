@@ -608,13 +608,13 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
-        aNBT.setInteger("mHeatLevel", heatLevel);
+        aNBT.setInteger("heatLevel", heatLevel);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        heatLevel = aNBT.getInteger("mHeatLevel");
+        heatLevel = aNBT.getInteger("heatLevel");
     }
 
     @Override
@@ -622,6 +622,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
 
         ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
         info.add(StatCollector.translateToLocalFormatted("gtpp.infodata.solar_heater.amount", getHeaterAmount(), HEATERS_PER_RING[HEATERS_PER_RING.length - 1]));
+        info.add(StatCollector.translateToLocalFormatted("gtpp.infodata.solar_tower.heat", heatLevel, HEAT_CAP));
 
         return info.toArray(new String[0]);
 
