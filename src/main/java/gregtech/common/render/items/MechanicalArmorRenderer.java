@@ -6,6 +6,8 @@ import static gregtech.api.enums.Dyes.dyeOrange;
 import static gregtech.api.enums.Dyes.dyeRed;
 import static gregtech.api.enums.Dyes.dyeWhite;
 
+import java.util.Arrays;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
@@ -14,11 +16,15 @@ import net.minecraftforge.client.IItemRenderer;
 import org.lwjgl.opengl.GL11;
 
 import gregtech.api.items.armor.ArmorState;
+import gregtech.api.items.armor.AugmentIconSlot;
+import gregtech.api.items.armor.MechArmorAugmentRegistries.ArmorType;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.Augments;
 import gregtech.common.items.armor.MechArmorBase;
 import gregtech.common.render.GTRenderUtil;
 
 public class MechanicalArmorRenderer implements IItemRenderer {
+
+    private final Augments[] slotIcons = new Augments[AugmentIconSlot.VALUES.length];
 
     @Override
     public boolean handleRenderType(final ItemStack item, final ItemRenderType type) {
@@ -75,13 +81,32 @@ public class MechanicalArmorRenderer implements IItemRenderer {
                 GL11.glColor4f(1, 1, 1, 1);
             }
 
-            for (Augments augment : state.augments.values()) {
-                if (augment.getTexture(armorItem.getArmorType()) != null) {
-                    GTRenderUtil.renderItem(type, augment.getTexture(armorItem.getArmorType()));
-                }
-            }
+            renderAugmentIcons(type, state, armorItem.getArmorType());
         }
         GL11.glDisable(GL11.GL_BLEND);
     }
 
+    private void renderAugmentIcons(ItemRenderType type, ArmorState state, ArmorType armorType) {
+        Arrays.fill(slotIcons, null);
+        for (Augments augment : state.augments.values()) {
+            IIcon icon = augment.getTexture(armorType);
+            if (icon == null) continue;
+            AugmentIconSlot slot = augment.getIconSlot(armorType);
+            if (slot == null) {
+                GTRenderUtil.renderItem(type, icon);
+                continue;
+            }
+            Augments current = slotIcons[slot.ordinal()];
+            if (current == null || outranks(augment, current, armorType)) slotIcons[slot.ordinal()] = augment;
+        }
+        for (Augments augment : slotIcons) {
+            if (augment != null) GTRenderUtil.renderItem(type, augment.getTexture(armorType));
+        }
+    }
+
+    private static boolean outranks(Augments augment, Augments other, ArmorType armorType) {
+        int priority = augment.getIconPriority(armorType);
+        int otherPriority = other.getIconPriority(armorType);
+        return priority != otherPriority ? priority > otherPriority : augment.ordinal() < other.ordinal();
+    }
 }
