@@ -1,5 +1,8 @@
 package goodgenerator.loader;
 
+import static gregtech.api.enums.GTValues.VP;
+import static gregtech.api.enums.VoltageIndex.HV;
+
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
@@ -8,17 +11,33 @@ import java.util.Map;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
+import goodgenerator.util.ItemRefer;
+import gregtech.api.enums.ItemList;
+import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMapBackend;
 import gregtech.api.recipe.RecipeMapBuilder;
 import gregtech.api.util.GTModHandler;
+import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe.GTRecipe_WithAlt;
 import gregtech.api.util.GTUtility;
+import thaumcraft.api.ThaumcraftApi;
+import thaumcraft.api.ThaumcraftApiHelper;
+import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.crafting.CrucibleRecipe;
+import thaumcraft.api.crafting.InfusionRecipe;
+import thaumcraft.api.research.ResearchItem;
+import thaumcraft.api.research.ResearchPage;
+import thaumcraft.common.config.ConfigBlocks;
 
 public class IndustrialCrucibleRecipes {
 
-    public static final RecipeMap<RecipeMapBackend> sCrucibleRecipes = RecipeMapBuilder
+    public static final int BASE_DURATION_TICKS = 120;
+
+    public static final RecipeMap<RecipeMapBackend> crucibleRecipes = RecipeMapBuilder
         .of("gg.recipe.industrial_crucible")
         .maxIO(12, 1, 0, 0)
         .build();
@@ -27,13 +46,13 @@ public class IndustrialCrucibleRecipes {
 
         private ItemStack[] catalysts;
         public int circuitID;
-        public thaumcraft.api.aspects.AspectList aspects;
+        public AspectList aspects;
         public ItemStack output;
         public String researchKey;
 
         public boolean matchesCatalyst(ItemStack input) {
             for (ItemStack catalyst : catalysts) {
-                if (thaumcraft.api.ThaumcraftApiHelper.itemMatches(catalyst, input, false)) return true;
+                if (ThaumcraftApiHelper.itemMatches(catalyst, input, false)) return true;
             }
             return false;
         }
@@ -56,77 +75,69 @@ public class IndustrialCrucibleRecipes {
     }
 
     private static void initMachineRecipes() {
-        thaumcraft.api.aspects.AspectList crucibleAspects = new thaumcraft.api.aspects.AspectList()
-            .add(thaumcraft.api.aspects.Aspect.MECHANISM, 256)
-            .add(thaumcraft.api.aspects.Aspect.MAGIC, 256)
-            .add(thaumcraft.api.aspects.Aspect.FIRE, 256)
-            .add(thaumcraft.api.aspects.Aspect.WATER, 256)
-            .add(thaumcraft.api.aspects.Aspect.ORDER, 256)
-            .add(thaumcraft.api.aspects.Aspect.EXCHANGE, 256);
+        AspectList crucibleAspects = new AspectList().add(Aspect.MECHANISM, 256)
+            .add(Aspect.MAGIC, 256)
+            .add(Aspect.FIRE, 256)
+            .add(Aspect.WATER, 256)
+            .add(Aspect.ORDER, 256)
+            .add(Aspect.EXCHANGE, 256);
 
-        ItemStack circuitIV = gregtech.api.util.GTOreDictUnificator
-            .get(gregtech.api.enums.OrePrefixes.circuit, gregtech.api.enums.Materials.IV, 1L);
-        ItemStack rotorKnightmetal = gregtech.api.util.GTOreDictUnificator
-            .get(gregtech.api.enums.OrePrefixes.rotor, gregtech.api.enums.Materials.Knightmetal, 1L);
-        ItemStack mnemonicMatrix = new ItemStack(thaumcraft.common.config.ConfigBlocks.blockMetalDevice, 1, 12);
+        ItemStack circuitIV = GTOreDictUnificator.get(OrePrefixes.circuit, Materials.IV, 1L);
+        ItemStack rotorKnightmetal = GTOreDictUnificator.get(OrePrefixes.rotor, Materials.Knightmetal, 1L);
+        ItemStack mnemonicMatrix = new ItemStack(ConfigBlocks.blockMetalDevice, 1, 12);
 
         ItemStack[] crucibleItems = new ItemStack[] { circuitIV, circuitIV, circuitIV, circuitIV,
-            new ItemStack(thaumcraft.common.config.ConfigBlocks.blockMetalDevice, 1, 0),
-            gregtech.api.enums.ItemList.Electric_Pump_IV.get(1), rotorKnightmetal,
-            new ItemStack(thaumcraft.common.config.ConfigBlocks.blockCrystal, 1, 2),
-            new ItemStack(thaumcraft.common.config.ConfigBlocks.blockStoneDevice, 1, 12), mnemonicMatrix,
-            mnemonicMatrix, mnemonicMatrix, mnemonicMatrix };
+            new ItemStack(ConfigBlocks.blockMetalDevice, 1, 0), ItemList.Electric_Pump_IV.get(1), rotorKnightmetal,
+            new ItemStack(ConfigBlocks.blockCrystal, 1, 2), new ItemStack(ConfigBlocks.blockStoneDevice, 1, 12),
+            mnemonicMatrix, mnemonicMatrix, mnemonicMatrix, mnemonicMatrix };
 
-        Object controllerRecipe = thaumcraft.api.ThaumcraftApi.addInfusionCraftingRecipe(
+        InfusionRecipe controllerRecipe = ThaumcraftApi.addInfusionCraftingRecipe(
             "RESEARCH_IC",
-            goodgenerator.util.ItemRefer.Industrial_Crucible.get(1),
+            ItemRefer.Industrial_Crucible.get(1),
             20,
             crucibleAspects,
-            gregtech.api.enums.ItemList.Casing_Pipe_TungstenSteel.get(1),
+            ItemList.Casing_Pipe_TungstenSteel.get(1),
             crucibleItems);
 
-        thaumcraft.api.aspects.AspectList hatchAspects = new thaumcraft.api.aspects.AspectList()
-            .add(thaumcraft.api.aspects.Aspect.MECHANISM, 64)
-            .add(thaumcraft.api.aspects.Aspect.WATER, 128)
-            .add(thaumcraft.api.aspects.Aspect.VOID, 32)
-            .add(thaumcraft.api.aspects.Aspect.ORDER, 32);
+        AspectList hatchAspects = new AspectList().add(Aspect.MECHANISM, 64)
+            .add(Aspect.WATER, 128)
+            .add(Aspect.VOID, 32)
+            .add(Aspect.ORDER, 32);
 
-        ItemStack[] hatchItems = new ItemStack[] { new ItemStack(thaumcraft.common.config.ConfigBlocks.blockTube, 1, 0),
-            goodgenerator.util.ItemRefer.Magic_Casing.get(1),
-            new ItemStack(thaumcraft.common.config.ConfigBlocks.blockTube, 1, 1),
-            gregtech.api.enums.ItemList.Electric_Pump_HV.get(1) };
+        ItemStack[] hatchItems = new ItemStack[] { new ItemStack(ConfigBlocks.blockTube, 1, 0),
+            ItemRefer.Magic_Casing.get(1), new ItemStack(ConfigBlocks.blockTube, 1, 1),
+            ItemList.Electric_Pump_HV.get(1) };
 
-        Object hatchRecipe = thaumcraft.api.ThaumcraftApi.addInfusionCraftingRecipe(
+        InfusionRecipe hatchRecipe = ThaumcraftApi.addInfusionCraftingRecipe(
             "RESEARCH_IC",
-            goodgenerator.util.ItemRefer.Essentia_Input_Hatch.get(1),
+            ItemRefer.Essentia_Input_Hatch.get(1),
             6,
             hatchAspects,
-            gregtech.api.enums.ItemList.Hatch_Output_HV.get(1),
+            ItemList.Hatch_Output_HV.get(1),
             hatchItems);
 
-        thaumcraft.api.aspects.AspectList researchAspects = new thaumcraft.api.aspects.AspectList()
-            .add(thaumcraft.api.aspects.Aspect.MECHANISM, 5)
-            .add(thaumcraft.api.aspects.Aspect.MAGIC, 5)
-            .add(thaumcraft.api.aspects.Aspect.CRAFT, 4)
-            .add(thaumcraft.api.aspects.Aspect.WATER, 4)
-            .add(thaumcraft.api.aspects.Aspect.FIRE, 4)
-            .add(thaumcraft.api.aspects.Aspect.ORDER, 4);
+        AspectList researchAspects = new AspectList().add(Aspect.MECHANISM, 5)
+            .add(Aspect.MAGIC, 5)
+            .add(Aspect.CRAFT, 4)
+            .add(Aspect.WATER, 4)
+            .add(Aspect.FIRE, 4)
+            .add(Aspect.ORDER, 4);
 
-        thaumcraft.api.research.ResearchItem icResearch = new thaumcraft.api.research.ResearchItem(
+        ResearchItem icResearch = new ResearchItem(
             "RESEARCH_IC",
             "ARTIFICE",
             researchAspects,
             -19,
             3,
             5,
-            goodgenerator.util.ItemRefer.Industrial_Crucible.get(1));
+            ItemRefer.Industrial_Crucible.get(1));
 
         icResearch.setParents("ESSENTIA_SMELTERY");
 
         icResearch.setPages(
-            new thaumcraft.api.research.ResearchPage("tc.research_page.RESEARCH_IC.1"),
-            new thaumcraft.api.research.ResearchPage((thaumcraft.api.crafting.InfusionRecipe) controllerRecipe),
-            new thaumcraft.api.research.ResearchPage((thaumcraft.api.crafting.InfusionRecipe) hatchRecipe));
+            new ResearchPage("tc.research_page.RESEARCH_IC.1"),
+            new ResearchPage(controllerRecipe),
+            new ResearchPage(hatchRecipe));
 
         icResearch.registerResearchItem();
     }
@@ -139,8 +150,8 @@ public class IndustrialCrucibleRecipes {
             if (aspectItem == null) aspectItem = GTModHandler.getModItem(Mods.AspectRecipeIndex.ID, "aspect", 1);
         }
 
-        for (Object obj : thaumcraft.api.ThaumcraftApi.getCraftingRecipes()) {
-            if (!(obj instanceof thaumcraft.api.crafting.CrucibleRecipe recipe) || recipe.getRecipeOutput() == null) {
+        for (Object obj : ThaumcraftApi.getCraftingRecipes()) {
+            if (!(obj instanceof CrucibleRecipe recipe) || recipe.getRecipeOutput() == null) {
                 continue;
             }
 
@@ -178,7 +189,7 @@ public class IndustrialCrucibleRecipes {
             neiInputs.add(info.catalysts[0].copy());
             if (circuitID > 0) neiInputs.add(GTUtility.getIntegratedCircuit(circuitID));
 
-            for (Map.Entry<thaumcraft.api.aspects.Aspect, Integer> entry : info.aspects.aspects.entrySet()) {
+            for (Map.Entry<Aspect, Integer> entry : info.aspects.aspects.entrySet()) {
                 if (aspectItem != null && entry.getKey() != null) {
                     ItemStack s = new ItemStack(aspectItem.getItem(), entry.getValue(), 0);
                     NBTTagCompound nbt = new NBTTagCompound();
@@ -192,7 +203,7 @@ public class IndustrialCrucibleRecipes {
             }
             ItemStack[][] alternatives = new ItemStack[neiInputs.size()][];
             alternatives[0] = info.catalysts;
-            sCrucibleRecipes.addRecipe(
+            crucibleRecipes.addRecipe(
                 new GTRecipe_WithAlt(
                     false,
                     neiInputs.toArray(new ItemStack[0]),
@@ -204,8 +215,8 @@ public class IndustrialCrucibleRecipes {
                     null,
                     null,
                     null,
-                    100,
-                    480,
+                    BASE_DURATION_TICKS,
+                    (int) VP[HV],
                     0,
                     alternatives,
                     null));

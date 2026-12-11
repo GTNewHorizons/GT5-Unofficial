@@ -67,7 +67,8 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
     private static final int MIN_MIDDLE_LENGTH = 1;
     private static final int MAX_MIDDLE_LENGTH = 5;
     private static final int CASING_INDEX = 1536;
-    private static final int BASE_DURATION_TICKS = 120;
+    private static final int MIN_MAGIC_CASINGS = 28;
+    private static final int VIS_PER_CRAFT = 50;
     private static final int POLLUTION_PER_CYCLE = 2200;
 
     private IStructureDefinition<MTEIndustrialCrucible> STRUCTURE_DEFINITION = null;
@@ -96,7 +97,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
     @Override
     public RecipeMap<?> getRecipeMap() {
-        return IndustrialCrucibleRecipes.sCrucibleRecipes;
+        return IndustrialCrucibleRecipes.crucibleRecipes;
     }
 
     @Override
@@ -105,26 +106,27 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
         tt.addMachineType(translateToLocal("gg.tooltip.industrial_crucible.type"))
             .addMarkdown(
                 new ResourceLocation("gregtech", "industrial-crucible"),
-                Map.of("duration", BASE_DURATION_TICKS / 20.0, "pollution", POLLUTION_PER_CYCLE))
+                Map.of(
+                    "duration",
+                    IndustrialCrucibleRecipes.BASE_DURATION_TICKS / 20.0,
+                    "pollution",
+                    POLLUTION_PER_CYCLE))
             .beginVariableStructureBlock(5, 5, 5, 5, 9, 5, false)
             .addController(translateToLocal("gg.tooltip.industrial_crucible.controller"))
-            .addOtherStructurePart(
-                translateToLocal("gg.tooltip.industrial_crucible.magic_casing"),
-                translateToLocal("gg.tooltip.industrial_crucible.minimum"))
-            .addOtherStructurePart(
-                translateToLocal("gg.tooltip.industrial_crucible.filter_casing"),
-                translateToLocal("gg.tooltip.industrial_crucible.filter_location"))
-            .addOtherStructurePart(
-                translateToLocal("gg.tooltip.industrial_crucible.cell"),
-                translateToLocal("gg.tooltip.industrial_crucible.cell_location"))
-            .addEnergyHatch(translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
-            .addMaintenanceHatch(translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
-            .addInputBus(translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
-            .addOutputBus(translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
-            .addOtherStructurePart(
+            .addCasing(MIN_MAGIC_CASINGS + "+", translateToLocal("gg.tooltip.industrial_crucible.magic_casing"), false)
+            .addCasing("16", translateToLocal("gg.tooltip.industrial_crucible.filter_casing"), false)
+            .addCasing("3-7", translateToLocal("gg.tooltip.industrial_crucible.cell"), true)
+            .addCasing("4-20", translateToLocal("tile.blockCosmeticOpaque.2.name"), false)
+            .addEnergyHatch("1+", translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
+            .addMaintenanceHatch("1", translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
+            .addInputBus("1+", translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
+            .addOutputBus("1+", translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
+            .addMiscHatch(
+                "1+",
                 translateToLocal("gg.tooltip.industrial_crucible.input_hatch"),
-                translateToLocal("gg.tooltip.industrial_crucible.any_casing"))
-            .addMufflerHatch(translateToLocal("gg.tooltip.industrial_crucible.muffler"), 1)
+                translateToLocal("gg.tooltip.industrial_crucible.any_casing"),
+                1)
+            .addMufflerHatch("1", translateToLocal("gg.tooltip.industrial_crucible.muffler"), 2)
             .toolTipFinisher("Роберт-_P0ZA_");
         return tt;
     }
@@ -204,7 +206,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
         }
 
         if (!checkPiece(STRUCTURE_PIECE_TOP, 2, middleLen + 2, 0, errors)) return;
-        checkCasingMin(errors, casingCount, 28);
+        checkCasingMin(errors, casingCount, MIN_MAGIC_CASINGS);
         checkOneMaintenanceHatch(errors);
         checkOneMufflerHatch(errors);
         checkHasEnergyHatch(errors);
@@ -291,8 +293,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
             }
         }
 
-        int visPerCraft = 50;
-        if (ignisCentiVis < visPerCraft || ordoCentiVis < visPerCraft || aquaCentiVis < visPerCraft)
+        if (ignisCentiVis < VIS_PER_CRAFT || ordoCentiVis < VIS_PER_CRAFT || aquaCentiVis < VIS_PER_CRAFT)
             return SimpleCheckRecipeResult.ofFailure("ic.no_vis");
 
         int maxP = Math.max(1, this.maxParallel);
@@ -309,14 +310,14 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
             crafts = Math.min(crafts, totalE / entry.getValue());
         }
 
-        crafts = Math.min(crafts, ignisCentiVis / visPerCraft);
-        crafts = Math.min(crafts, ordoCentiVis / visPerCraft);
-        crafts = Math.min(crafts, aquaCentiVis / visPerCraft);
+        crafts = Math.min(crafts, ignisCentiVis / VIS_PER_CRAFT);
+        crafts = Math.min(crafts, ordoCentiVis / VIS_PER_CRAFT);
+        crafts = Math.min(crafts, aquaCentiVis / VIS_PER_CRAFT);
         if (crafts <= 0) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        ignisCentiVis -= crafts * visPerCraft;
-        ordoCentiVis -= crafts * visPerCraft;
-        aquaCentiVis -= crafts * visPerCraft;
+        ignisCentiVis -= crafts * VIS_PER_CRAFT;
+        ordoCentiVis -= crafts * VIS_PER_CRAFT;
+        aquaCentiVis -= crafts * VIS_PER_CRAFT;
 
         int toCons = crafts;
         for (ItemStack in : inputs) {
@@ -349,7 +350,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
         OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(VP[HV])
             .setEUt(getMaxInputEu())
-            .setDuration(BASE_DURATION_TICKS)
+            .setDuration(IndustrialCrucibleRecipes.BASE_DURATION_TICKS)
             .calculate();
 
         this.lEUt = -calculator.getConsumption();
