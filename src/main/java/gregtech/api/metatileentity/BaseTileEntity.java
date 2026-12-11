@@ -114,7 +114,7 @@ public abstract class BaseTileEntity extends TileEntity implements IHasWorldObje
     /**
      * Called automatically when the Coordinates of this TileEntity have been changed
      */
-    protected final void clearTileEntityBuffer() {
+    public final void clearTileEntityBuffer() {
         Arrays.fill(mBufferedTileEntities, null);
     }
 
