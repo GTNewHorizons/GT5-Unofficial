@@ -55,7 +55,13 @@ public enum GTStructureChannels implements IStructureChannels {
     MAGNETIC_CHASSIS("chassis"),
     COMPONENT_ASSEMBLYLINE_CASING("component_casing"),
     LES_ESSENTIA_CELL("essentia_cell"),
-    COKE_OVEN_CASING("coke_oven_casing");
+    COKE_OVEN_CASING("coke_oven_casing"),
+    STRUCTURE_TIER("structure_tier"),
+    STEAM_PRESSURE_TIER("steam_pressure"),
+    ANGLE("angle"),
+    RINGS("rings"),
+    LHC_MODULES("lhc_modules"),
+    STRUCTURE_WIDTH("width");
     //
 
     private final String channel;

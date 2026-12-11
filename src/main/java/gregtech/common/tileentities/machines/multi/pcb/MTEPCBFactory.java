@@ -110,6 +110,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     private static final String tier1 = "tier1";
     private static final String tier2 = "tier2";
     private static final String tier3 = "tier3";
+    private static final int maxTier = 3;
     private static final int COOLANT_CONSUMED_PER_SEC = 10;
     private static final double NANITE_PARALLEL_EXPONENT = 0.75;
     private static final int MAX_PARALLEL = 256;
@@ -240,18 +241,20 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                 .hint(1)
                 .casingIndex(((BlockCasings8) GregTechAPI.sBlockCasings8).getTextureIndex(11))
                 .buildAndChain(GregTechAPI.sBlockCasings8, 11))
+        .addChannel(GTStructureChannels.STRUCTURE_TIER.get(), 1, maxTier)
         .build();
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        if (stackSize.stackSize < 3) {
-            buildPiece(tier1, stackSize, hintsOnly, 3, 5, 0);
-            if (stackSize.stackSize == 2) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier)) {
+            case 3:
+                buildPiece(tier3, stackSize, hintsOnly, 3, 21, 0);
+                break;
+            case 2:
                 buildPiece(tier2, stackSize, hintsOnly, 7, 6, 2);
-            }
-            return;
+            case 1:
+                buildPiece(tier1, stackSize, hintsOnly, 3, 5, 0);
         }
-        buildPiece(tier3, stackSize, hintsOnly, 3, 21, 0);
     }
 
     private void onCasingAdded() {
@@ -262,13 +265,14 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
         if (mMachine) return -1;
-        if (stackSize.stackSize < 3) {
-            built += survivalBuildPiece(tier1, stackSize, 3, 5, 0, elementBudget, env, false, true);
-            if (stackSize.stackSize == 2) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier)) {
+            case 3:
+                built += survivalBuildPiece(tier3, stackSize, 3, 21, 0, elementBudget, env, false, true);
+                break;
+            case 2:
                 built += survivalBuildPiece(tier2, stackSize, 7, 6, 2, elementBudget, env, false, true);
-            }
-        } else {
-            built += survivalBuildPiece(tier3, stackSize, 3, 21, 0, elementBudget, env, false, true);
+            case 1:
+                built += survivalBuildPiece(tier1, stackSize, 3, 5, 0, elementBudget, env, false, true);
         }
         return built;
     }
@@ -789,7 +793,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             .addInputHatch("1+", photolithographicCasing, 1)
             .addOutputBus("1+", photolithographicCasing, 1)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_TIER)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         // spotless:on

@@ -90,6 +90,7 @@ import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.godforge.MTEForgeOfGodsGui;
+import gregtech.common.misc.GTStructureChannels;
 import tectech.loader.ConfigHandler;
 import tectech.recipe.TecTechRecipeMaps;
 import tectech.thing.block.BlockGodforgeGlass;
@@ -131,7 +132,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
 
         survivalBuildPiece(STRUCTURE_PIECE_SHAFT, stackSize, 63, 14, 1, realBudget, env, false, true);
 
-        if ((stackSize.stackSize > 0 && !data.isRenderActive())) {
+        int ringCount = GTStructureChannels.RINGS.getValueLimited(stackSize, 1, 3);
+        if ((ringCount > 0 && !data.isRenderActive())) {
             built += survivalBuildPiece(
                 STRUCTURE_PIECE_FIRST_RING,
                 stackSize,
@@ -144,7 +146,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                 true);
         }
 
-        if (stackSize.stackSize > 1 && data.getRingAmount() < 2) {
+        if (ringCount > 1 && data.getRingAmount() < 2) {
             built += survivalBuildPiece(
                 STRUCTURE_PIECE_SECOND_RING,
                 stackSize,
@@ -157,7 +159,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                 true);
         }
 
-        if (stackSize.stackSize > 2 && data.getRingAmount() < 3) {
+        if (ringCount > 2 && data.getRingAmount() < 3) {
             built += survivalBuildPiece(
                 STRUCTURE_PIECE_THIRD_RING,
                 stackSize,
@@ -211,6 +213,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                 .buildAndChain(GodforgeCasings, 0))
         .addElement('K', ofBlock(GodforgeCasings, 6))
         .addElement('L', isAir())
+        .addChannel(GTStructureChannels.RINGS.get(), 1, 3)
         .build();
 
     public MTEForgeOfGods(int aID, String aName, String aNameRegional) {
@@ -259,10 +262,11 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 63, 14, 1);
-        if (stackSize.stackSize > 1) {
+        int ringCount = GTStructureChannels.RINGS.getValueLimited(stackSize, 1, 3);
+        if (ringCount > 1) {
             buildPiece(STRUCTURE_PIECE_SECOND_RING, stackSize, hintsOnly, 55, 11, -67);
         }
-        if (stackSize.stackSize > 2) {
+        if (ringCount > 2) {
             buildPiece(STRUCTURE_PIECE_THIRD_RING, stackSize, hintsOnly, 47, 13, -76);
         }
     }
@@ -851,7 +855,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .addCasing("14", BoundlessGravitationallySeveredStructureCasing.getLocalizedName(), false)
             .addMiscHatch("0-16", StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.module"), StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.module-pos"), 2)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.rings"))
+            .addSubChannel(GTStructureChannels.RINGS)
             .toolTipFinisher();
         // spotless:on
         return tt;

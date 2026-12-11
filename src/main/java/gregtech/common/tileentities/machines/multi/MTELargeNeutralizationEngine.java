@@ -76,6 +76,7 @@ import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTELargeNeutralizationEngineGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -302,15 +303,16 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
                             .build(),
                         onElementPass(
                             m -> m.mCasing++,
-                            ofBlocksTiered(
-                                MTELargeNeutralizationEngine::getStructureCasingTier,
-                                ImmutableList.of(
-                                    Pair.of(getBlock(), Casings.StrengthenedInanimateCasing.getBlockMeta()),
-                                    Pair.of(getBlock(), Casings.PreciseStationaryCasing.getBlockMeta()),
-                                    Pair.of(getBlock(), Casings.UltimateStaticCasing.getBlockMeta())),
-                                -1,
-                                (m, t) -> m.structureTier = t,
-                                m -> m.structureTier))))
+                            GTStructureChannels.METAL_MACHINE_CASING.use(
+                                ofBlocksTiered(
+                                    MTELargeNeutralizationEngine::getStructureCasingTier,
+                                    ImmutableList.of(
+                                        Pair.of(getBlock(), Casings.StrengthenedInanimateCasing.getBlockMeta()),
+                                        Pair.of(getBlock(), Casings.PreciseStationaryCasing.getBlockMeta()),
+                                        Pair.of(getBlock(), Casings.UltimateStaticCasing.getBlockMeta())),
+                                    -1,
+                                    (m, t) -> m.structureTier = t,
+                                    m -> m.structureTier)))))
                 .addElement('F', ofFrame(Materials.Polytetrafluoroethylene))
                 .addElement('P', ofBlock(GregTechAPI.sBlockCasings8, 1))
                 .build();
@@ -363,7 +365,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
             .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_casing"), 1)
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_casing"), 1)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.casingtier"))
+            .addSubChannel(GTStructureChannels.METAL_MACHINE_CASING)
             .toolTipFinisher();
         return tt;
     }

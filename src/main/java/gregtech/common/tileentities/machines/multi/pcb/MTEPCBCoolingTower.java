@@ -39,6 +39,7 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
@@ -64,6 +65,7 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
             {"RGGGR", "R   R", "R   R", "R   R", "R   R", "R   R", "R   R", "R   R", "RNNNR", "RGGGR"}
             //spotless:on
     };
+    private static final int maxTier = 2;
 
     private static final IStructureDefinition<MTEPCBCoolingTower> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEPCBCoolingTower>builder()
@@ -93,7 +95,7 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
         .addElement('R', ofFrame(Materials.Americium))
         .addElement('Q', ofBlock(GregTechAPI.sBlockCasings8, 14))
         .addElement('T', ofBlock(GregTechAPI.sBlockCasings1, 15))
-
+        .addChannel(GTStructureChannels.STRUCTURE_TIER.get(), 1, maxTier)
         .build();
 
     public boolean isTier1 = true;
@@ -126,14 +128,15 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        if (stackSize.stackSize == 1) buildPiece(STRUCTURE_PIECE_COOLING_TOWER_T1, stackSize, hintsOnly, 2, 9, 0);
+        if (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier) == 1)
+            buildPiece(STRUCTURE_PIECE_COOLING_TOWER_T1, stackSize, hintsOnly, 2, 9, 0);
         else buildPiece(STRUCTURE_PIECE_COOLING_TOWER_T2, stackSize, hintsOnly, 2, 9, 0);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
-        if (stackSize.stackSize == 1)
+        if (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier) == 1)
             built = survivalBuildPiece(STRUCTURE_PIECE_COOLING_TOWER_T1, stackSize, 2, 9, 0, elementBudget, env, true);
         else built = survivalBuildPiece(STRUCTURE_PIECE_COOLING_TOWER_T2, stackSize, 2, 9, 0, elementBudget, env, true);
         if (built == -1) {
@@ -175,7 +178,7 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.no_maintenance_or_power"))
             .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DataStick.PCB"))
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_TIER)
             .toolTipFinisher();
         return tt;
     }
