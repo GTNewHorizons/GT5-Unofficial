@@ -64,6 +64,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.GTMod;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
@@ -81,7 +82,6 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.HatchElementBuilder;
@@ -620,8 +620,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .getWorld()
             .getTileEntity(renderPos.posX, renderPos.posY, renderPos.posZ);
 
-        boolean wasStructureCheckEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled(false);
+        boolean wasStructureCheckEnabled = GTMod.proxy.getRunnableUpdateManager()
+            .isEnabled();
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(false);
 
         switch (data.getRingAmount()) {
             case 2 -> {
@@ -636,7 +638,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             default -> destroyFirstRing();
         }
 
-        RunnableMachineUpdate.setEnabled(wasStructureCheckEnabled);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(wasStructureCheckEnabled);
 
         rendererTileEntity.setRenderRotation(getRotation(), getDirection());
         updateRenderer();
@@ -651,8 +654,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .getWorld()
             .setBlock(renderPos.posX, renderPos.posY, renderPos.posZ, Blocks.air);
 
-        boolean wasStructureCheckEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled(false);
+        boolean wasStructureCheckEnabled = GTMod.proxy.getRunnableUpdateManager()
+            .isEnabled();
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(false);
 
         switch (data.getRingAmount()) {
             case 2 -> {
@@ -667,7 +672,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             default -> buildFirstRing();
         }
 
-        RunnableMachineUpdate.setEnabled(wasStructureCheckEnabled);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(wasStructureCheckEnabled);
 
         data.setRenderActive(false);
         disableWorking();

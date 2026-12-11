@@ -1033,7 +1033,7 @@ public class MTENanochipAssemblyComplexGui extends MTEMultiBlockBaseGui<MTENanoc
                     case 2 -> "A rolling golem gathers no rust.";
                     case 3 -> "He was destroyed!";
                     case 4 -> "A literal line... of asses...";
-                    case 5 -> "I miss when waterline was bad";
+                    case 5 -> "to this day the waterline is the worst gregtech multi, i genuinely dont get why penguin isnt fired, that guy is crap";
                     case 6 -> "Waiter! Waiter! More lineslop please!";
                     case 7 -> "Don't even joke, lad.";
                     case 8 -> "Waiting for power.";

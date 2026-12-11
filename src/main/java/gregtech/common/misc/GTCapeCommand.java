@@ -1,5 +1,6 @@
 package gregtech.common.misc;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -10,6 +11,7 @@ import net.minecraft.util.ChatComponentTranslation;
 import gregtech.api.enums.GTValues;
 import gregtech.api.net.cape.GTPacketListCapes;
 import gregtech.api.net.cape.GTPacketSetCape;
+import gregtech.client.GTCapesClientHandler;
 import gregtech.common.GTCapesLoader;
 import gregtech.common.config.Client;
 
@@ -22,7 +24,7 @@ public class GTCapeCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/cape <get|list|set>";
+        return "/cape <name>";
     }
 
     @Override
@@ -32,36 +34,27 @@ public class GTCapeCommand extends CommandBase {
 
     @Override
     public List<String> addTabCompletionOptions(ICommandSender sender, String[] args) {
-        if (args.length == 1) {
-            return getListOfStringsMatchingLastWord(args, "get", "list", "set");
+        if (args.length != 1) {
+            return null;
         }
-        if (args.length == 2 && args[0].equals("set")) {
-            return getListOfStringsFromIterableMatchingLastWord(
-                args,
-                GTCapesLoader.getAvailableCapes(Minecraft.getMinecraft().thePlayer));
+        List<String> names = new ArrayList<>();
+        for (String cape : GTCapesClientHandler
+            .sortedCapes(GTCapesLoader.getAvailableCapes(Minecraft.getMinecraft().thePlayer))) {
+            names.add(GTCapesLoader.shortName(cape));
         }
-        return null;
+        return getListOfStringsFromIterableMatchingLastWord(args, names);
     }
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) {
         if (args.length == 0) {
-            sender.addChatMessage(new ChatComponentTranslation("commands.generic.usage", this.getCommandUsage(sender)));
+            String current = Client.preference.selectedCape;
+            sender.addChatMessage(
+                "cape_mc".equals(current) ? new ChatComponentTranslation("GT5U.chat.cape.current_none")
+                    : new ChatComponentTranslation("GT5U.chat.cape.current", GTCapesLoader.shortName(current)));
+            GTValues.NW.sendToServer(new GTPacketListCapes());
             return;
         }
-        switch (args[0]) {
-            case "get" -> sender
-                .addChatMessage(new ChatComponentTranslation("GT5U.chat.cape.current", Client.preference.selectedCape));
-            case "list" -> GTValues.NW.sendToServer(new GTPacketListCapes());
-            case "set" -> {
-                if (args.length == 1) {
-                    sender.addChatMessage(new ChatComponentTranslation("commands.generic.usage", "/cape set <name>"));
-                    return;
-                }
-                GTValues.NW.sendToServer(new GTPacketSetCape(args[1]));
-            }
-            default -> sender
-                .addChatMessage(new ChatComponentTranslation("commands.generic.usage", this.getCommandUsage(sender)));
-        }
+        GTValues.NW.sendToServer(new GTPacketSetCape(args[0], true));
     }
 }
