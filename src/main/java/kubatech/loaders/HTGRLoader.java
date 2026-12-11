@@ -123,14 +123,17 @@ public class HTGRLoader {
             Arrays.fill(chances, items.size(), items.size() + 3, SHELL_RECYCLE_CHANCE);
             items.addAll(Arrays.asList(shells));
 
-            GTValues.RA.stdBuilder()
+            GTRecipeBuilder recycleBuilder = GTValues.RA.stdBuilder()
                 .itemInputs(HTGRItem.createBurnedTRISOFuel(material))
                 .itemOutputs(items.toArray(new ItemStack[0]))
                 .outputChances(chances)
                 .eut(TierEU.RECIPE_EV)
                 .duration(300)
-                .nbtSensitive()
-                .addTo(centrifugeNonCellRecipes);
+                .nbtSensitive();
+            if (material == Materials.Silver) {
+                recycleBuilder.circuit(1);
+            }
+            recycleBuilder.addTo(centrifugeNonCellRecipes);
 
             // for HTGR NEI frontend
             int[] virtualChances = new int[6 + chances.length];
