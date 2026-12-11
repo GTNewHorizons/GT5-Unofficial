@@ -61,6 +61,7 @@ import gregtech.api.gui.modularui.GUITextureSet;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -86,7 +87,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolutionChamber>
-    implements ISurvivalConstructable, IMTERenderer {
+    implements ISurvivalConstructable, IMTERenderer, ICasingTextureProvider {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final IStructureDefinition<MTEEvolutionChamber> STRUCTURE_DEFINITION = StructureDefinition
@@ -288,11 +289,22 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
         return tank.getFluidAmount();
     }
 
+    private int getCasingMeta() {
+        int tier = getCasingTier();
+        return tier >= 1 && tier <= 3 ? tier + 6 : 7;
+    }
+
+    @Override
+    public ITexture getCasingTexture() {
+        return Textures.BlockIcons
+            .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasingsNH, getCasingMeta()));
+    }
+
     @Override
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
         int colorIndex, boolean aActive, boolean redstoneLevel) {
         ITexture[] rTexture;
-        int casingMeta = mMachine ? Math.max(7, getCasingTier() + 6) : 7;
+        int casingMeta = getCasingMeta();
         if (side == aFacing) {
             if (currentSpecies != null && currentSpecies.getFinalized()) {
                 rTexture = new ITexture[] {
@@ -360,7 +372,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     private void updateTextures() {
         getBaseMetaTileEntity().issueTextureUpdate();
 
-        int textureID = GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasingsNH, Math.max(7, casingTier + 6));
+        int textureID = GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasingsNH, getCasingMeta());
         for (MTEHatch h : mInputBusses) h.updateTexture(textureID);
         for (MTEHatch h : mInputHatches) h.updateTexture(textureID);
         for (IDualInputHatch h : mDualInputHatches) h.updateTexture(textureID);

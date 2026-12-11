@@ -10,17 +10,24 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
+import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.objects.ArtificialOrganism;
+import gregtech.api.render.TextureFactory;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.metaTileEntity.hatch.MTEBaseFactoryHatch;
 
 public class MTEHatchAOInput extends MTEBaseFactoryHatch implements AOFactoryElement {
+
+    // Blank placeholder; renders invisible until the texture is added.
+    public static final IIconContainer BIO_HATCH_INPUT = Textures.BlockIcons
+        .customOptional(Mods.GregTech.resourceDomain, "iconsets/BIOHATCH_INPUT");
 
     public interface BioHatchHolder {
 
@@ -76,12 +83,12 @@ public class MTEHatchAOInput extends MTEBaseFactoryHatch implements AOFactoryEle
 
     @Override
     public ITexture[] getTexturesActive(ITexture aBaseTexture) {
-        return new ITexture[] { aBaseTexture, Textures.BlockIcons.OVERLAYS_ENERGY_IN_MULTI_2A[mTier] };
+        return new ITexture[] { aBaseTexture, TextureFactory.of(BIO_HATCH_INPUT) };
     }
 
     @Override
     public ITexture[] getTexturesInactive(ITexture aBaseTexture) {
-        return new ITexture[] { aBaseTexture, Textures.BlockIcons.OVERLAYS_ENERGY_IN_MULTI_2A[mTier] };
+        return new ITexture[] { aBaseTexture, TextureFactory.of(BIO_HATCH_INPUT) };
     }
 
     @Override

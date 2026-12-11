@@ -15,7 +15,8 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_CANNER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
+import static gregtech.api.util.GTStructureUtility.ofFrame;
+import static gregtech.api.util.GTStructureUtility.ofSheetMetal;
 import static gregtech.api.util.tooltip.TooltipHelper.AMOUNT_COLOR;
 import static gregtech.api.util.tooltip.TooltipHelper.AMP_COLOR;
 import static gregtech.api.util.tooltip.TooltipHelper.MISC_COLOR;
@@ -26,6 +27,7 @@ import javax.annotation.Nonnull;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -35,7 +37,10 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
+import goodgenerator.items.GGMaterial;
 import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
+import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
 import gregtech.api.interfaces.ITexture;
@@ -51,7 +56,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.ParallelHelper;
-import gregtech.common.blocks.BlockCasings2;
+import gtnhlanth.common.register.LanthItemList;
 
 public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implements ISurvivalConstructable {
 
@@ -60,24 +65,138 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
         .<MTEAdvancedBioLab>builder()
         .addShape(
             STRUCTURE_PIECE_MAIN,
-            new String[][] { { "BBB", "AAA", "B~B" }, { "BBB", "A A", "BBB" }, { "BBB", "AAA", "BBB" } })
+            // spotless:off
+            new String[][]{
+                {"  J     J  ",
+                " DJ     JD ",
+                "  J DDD J  ",
+                "  J DDD J  ",
+                "  JD   DJ  ",
+                "  JD   DJ  ",
+                "  JD   DJ  ",
+                " DJ KKK JD "
+            },{
+                " J  KKK  J ",
+                "DDD GGG DDD",
+                " E FGGGF E ",
+                " L FGGGF L ",
+                " L F   F L ",
+                " L F   F L ",
+                " E F   F E ",
+                "DDD EEE DDD"
+            },{
+                "J A     A J",
+                "JDADMMMDADJ",
+                "J A     A J",
+                "J A     A J",
+                "J A     A J",
+                "J A     A J",
+                "J A     A J",
+                "JDDEEEEEDDJ"
+            },{
+                "    EEE    ",
+                "  DDKKKDD  ",
+                " F       F ",
+                " F       F ",
+                " F       F ",
+                " F  D~D  F ",
+                " F  DDD  F ",
+                "  EECECEE  "
+            },{
+                " K EE EE K ",
+                " GMK H KMG ",
+                "DG   L   GD",
+                "DG   L   GD",
+                "DG   L   GD",
+                "DG  DLD  GD",
+                "DG JDDDJ GD",
+                "KGECCHCCEGK"
+            },{
+                " K E   E K ",
+                " GMKHHHKMG ",
+                "DL  LLL  LD",
+                "DL  LLL  LD",
+                "DL  LLL  LD",
+                "DL  LLL  LD",
+                "DIIIIBIIIID",
+                "KGEEHHHEEGK"
+            },{
+                " K EE EE K ",
+                " GMK H KMG ",
+                "DG   L   GD",
+                "DG   L   GD",
+                "DG   L   GD",
+                "DG   L   GD",
+                "DG J L J GD",
+                "KGECCHCCEGK"
+            },{
+                "    EEE    ",
+                "  DDKKKDD  ",
+                " F       F ",
+                " F       F ",
+                " F       F ",
+                " F       F ",
+                " F  JJJ  F ",
+                "  EECECEE  "
+            },{
+                "J A     A J",
+                "JDADMMMDADJ",
+                "J A KHK A J",
+                "J A K K A J",
+                "J A KHK A J",
+                "J A K K A J",
+                "J A KHK A J",
+                "JDDEEEEEDDJ"
+            },{
+                " J  KKK  J ",
+                "DDD GGG DDD",
+                " E FGNGF E ",
+                " L FGLGF L ",
+                " L FGNGF L ",
+                " L FGLGF L ",
+                " E FGNGF E ",
+                "DDD GGG DDD"
+            },{
+                "  J     J  ",
+                " DJ     JD ",
+                "  J DDD J  ",
+                "  J DDD J  ",
+                "  J DDD J  ",
+                "  J DDD J  ",
+                "  J DDD J  ",
+                " DJ KKK JD "
+            }}
+            // spotless:on
+        )
+        .addElement('A', ofSheetMetal(GGMaterial.tairitsu))
+        .addElement('B', ofBlock(LanthItemList.ELECTRODE_CASING, 0))
+        .addElement('C', Casings.ProcessorMachineCasing.asElement())
         .addElement(
-            'B',
+            'D',
             ofChain(
                 buildHatchAdder(MTEAdvancedBioLab.class).adder(MTEAOUnitBase::addBioHatch)
                     .hatchClass(MTEHatchAOInput.class)
                     .shouldReject(t -> !(t.bioHatch == null))
-                    .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
+                    .casingIndex(Casings.HazardShieldedCasing.getTextureId())
                     .hint(2)
                     .buildAndChain(
-                        onElementPass(MTEAdvancedBioLab::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings2, 0))),
+                        onElementPass(MTEAdvancedBioLab::onCasingAdded, Casings.HazardShieldedCasing.asElement())),
                 buildHatchAdder(MTEAdvancedBioLab.class)
                     .atLeast(InputBus, OutputBus, Maintenance, Energy, InputHatch, OutputHatch)
-                    .casingIndex(((BlockCasings2) GregTechAPI.sBlockCasings2).getTextureIndex(0))
+                    .casingIndex(Casings.HazardShieldedCasing.getTextureId())
                     .hint(1)
                     .buildAndChain(
-                        onElementPass(MTEAdvancedBioLab::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings2, 0)))))
-        .addElement('A', chainAllGlasses())
+                        onElementPass(MTEAdvancedBioLab::onCasingAdded, Casings.HazardShieldedCasing.asElement()))))
+        .addElement('E', Casings.RadiantNaquadahAlloyCasing.asElement())
+        .addElement('F', Casings.AdvancedFilterCasing.asElement())
+        .addElement('G', Casings.SlickSterileFlocculationCasing.asElement())
+        .addElement('H', Casings.NaquadriaReinforcedWaterPlantCasing.asElement())
+        .addElement('I', Casings.DynamicBioRegulationCasing.asElement())
+        .addElement('J', ofFrame(Materials.Adamantium))
+        .addElement('K', ofFrame(Materials.BlackPlutonium))
+        .addElement('L', Casings.ChemicalGradeGlass.asElement())
+        .addElement('M', ofBlock(GregTechAPI.sBlockTintedGlass, 0))
+        .addElement('N', ofSheetMetal(Materials.MysteriousCrystal))
         .build();
 
     @Override
@@ -115,8 +234,7 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
         if (side == aFacing) {
             if (aActive) {
                 rTexture = new ITexture[] {
-                    Textures.BlockIcons
-                        .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings2, 0)),
+                    Textures.BlockIcons.getCasingTextureForId(Casings.HazardShieldedCasing.getTextureId()),
                     TextureFactory.builder()
                         .addIcon(OVERLAY_FRONT_MULTI_CANNER_ACTIVE)
                         .extFacing()
@@ -128,8 +246,7 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
                         .build() };
             } else {
                 rTexture = new ITexture[] {
-                    Textures.BlockIcons
-                        .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings2, 0)),
+                    Textures.BlockIcons.getCasingTextureForId(Casings.HazardShieldedCasing.getTextureId()),
                     TextureFactory.builder()
                         .addIcon(OVERLAY_FRONT_MULTI_CANNER)
                         .extFacing()
@@ -141,8 +258,8 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
                         .build() };
             }
         } else {
-            rTexture = new ITexture[] { Textures.BlockIcons
-                .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings2, 0)) };
+            rTexture = new ITexture[] {
+                Textures.BlockIcons.getCasingTextureForId(Casings.HazardShieldedCasing.getTextureId()) };
         }
         return rTexture;
     }
@@ -160,30 +277,42 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
             .addInfo(coloredText("3x", SPEED_COLOR) + " chanced output than single-block version, capped to 100%")
             .addInfo("Uses " + coloredText("1A", AMP_COLOR) + " at the input voltage")
             .addSeparator()
-            .beginStructureBlock(3, 3, 3, true)
-            .addController("Front Center")
-            .addCasingInfo("17", "Solid Steel Machine Casing", false)
-            .addCasingInfo("9", "Any Glass", false)
-            .addInputBus("Any Solid Steel Casing", 1)
-            .addOutputBus("Any Solid Steel Casing", 1)
-            .addInputHatch("Any Solid Steel Casing", 1)
-            .addOutputHatch("Any Solid Steel Casing", 1)
-            .addEnergyHatch("Any Solid Steel Casing", 1)
-            .addMaintenanceHatch("Any Solid Steel Casing", 1)
-            .addMiscHatch("1", "AO Receiver Hatch", "Any Solid Steel Casing", 2)
+            .beginStructureBlock(11, 8, 11, true)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
+            .addCasing("123", "Hazard-Shielded Casing", false)
+            .addCasing("75", "Adamantium Frame", false)
+            .addCasing("57", "Slick Sterile Flocculation Casing", false)
+            .addCasing("55", "Radiant Naquadah Alloy Casing", false)
+            .addCasing("46", "Black Plutonium Frame", false)
+            .addCasing("43", "Chemical Grade Glass", false)
+            .addCasing("40", "Advanced Filter Casing", false)
+            .addCasing("28", "Tairitsu Sheetmetal", false)
+            .addCasing("13", "Naquadria Reinforced Water Plant Casing", false)
+            .addCasing("12", "Processor Machine Casing", false)
+            .addCasing("12", "Tinted Glass", false)
+            .addCasing("8", "Dynamic Bio Regulation Casing", false)
+            .addCasing("3", "Mysterious Crystal Sheetmetal", false)
+            .addCasing("1", "Electrode Casing", false)
+            .addInputBus("Any Hazard-Shielded Casing", 1)
+            .addOutputBus("Any Hazard-Shielded Casing", 1)
+            .addInputHatch("Any Hazard-Shielded Casing", 1)
+            .addOutputHatch("Any Hazard-Shielded Casing", 1)
+            .addEnergyHatch("Any Hazard-Shielded Casing", 1)
+            .addMaintenanceHatch("Any Hazard-Shielded Casing", 1)
+            .addMiscHatch("1", "AO Receiver Hatch", "Any Hazard-Shielded Casing", 2)
             .toolTipFinisher("GregTech");
         return tt;
     }
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 2, 0);
+        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 5, 5, 3);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 2, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 5, 5, 3, elementBudget, env, false, true);
     }
 
     private int mCasingAmount;
@@ -198,7 +327,7 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
         bioHatch = null;
         mEnergyHatches.clear();
 
-        if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 2, 0)) return false;
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, 5, 5, 3)) return false;
         return mCasingAmount >= 0;
     }
 

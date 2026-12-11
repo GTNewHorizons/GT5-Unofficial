@@ -2,8 +2,12 @@ package gregtech.common.tileentities.machines.multi.artificialorganisms;
 
 import org.jetbrains.annotations.NotNull;
 
+import gregtech.api.casing.Casings;
+import gregtech.api.enums.Textures;
 import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
 import gregtech.api.gui.modularui.GUITextureSet;
+import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -16,7 +20,7 @@ import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.recipe.AORecipeData;
 
 public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
-    extends MTEExtendedPowerMultiBlockBase<T> implements MTEHatchAOInput.BioHatchHolder {
+    extends MTEExtendedPowerMultiBlockBase<T> implements MTEHatchAOInput.BioHatchHolder, ICasingTextureProvider {
 
     protected MTEHatchAOInput bioHatch;
 
@@ -112,6 +116,11 @@ public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
     @Override
     public MTEHatchAOInput getBioHatch() {
         return bioHatch;
+    }
+
+    @Override
+    public ITexture getCasingTexture() {
+        return Textures.BlockIcons.getCasingTextureForId(Casings.HazardShieldedCasing.getTextureId());
     }
 
     @Override
