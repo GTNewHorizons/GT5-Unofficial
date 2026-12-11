@@ -21,7 +21,7 @@ public class GregtechMetaSpecialMultiCasings2 extends GregtechMetaCasingBlocksAb
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 9; i++) {
             list.add(new ItemStack(item, 1, i));
         }
     }
@@ -40,6 +40,9 @@ public class GregtechMetaSpecialMultiCasings2 extends GregtechMetaCasingBlocksAb
             }
             if (aMeta >= 4 && aMeta < 8) {
                 tooltip.add(StatCollector.translateToLocal("GTPP.tooltip.meta_special.quantum_modulation"));
+            }
+            if (aMeta == 8) {
+                tooltip.add(StatCollector.translateToLocal("GTPP.tooltip.meta_special.solar_reflector"));
             }
             super.addInformation(stack, player, tooltip, aF3_H);
         }
