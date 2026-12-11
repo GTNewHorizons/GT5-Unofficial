@@ -621,7 +621,6 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     public String[] getInfoData() {
 
         ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        info.add(StatCollector.translateToLocalFormatted("gt.blockmachines.solartower.controller.tier.single.name"));
         info.add(StatCollector.translateToLocalFormatted("gtpp.infodata.solar_heater.amount", getHeaterAmount(), HEATERS_PER_RING[HEATERS_PER_RING.length - 1]));
 
         return info.toArray(new String[0]);
