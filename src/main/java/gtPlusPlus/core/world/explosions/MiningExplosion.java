@@ -1,10 +1,13 @@
 package gtPlusPlus.core.world.explosions;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.BitSet;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -12,27 +15,39 @@ import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.EnchantmentProtection;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
+import net.minecraft.world.ChunkCache;
 import net.minecraft.world.ChunkPosition;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
+import net.minecraftforge.event.ForgeEventFactory;
 
 import gregtech.api.objects.XSTR;
 import gtPlusPlus.core.entity.EntityPrimedMiningExplosive;
-import gtPlusPlus.core.util.math.MathUtils;
 
 public class MiningExplosion extends Explosion {
 
-    private final int field_77289_h = 16;
+    private static final double GOLDEN_ANGLE = Math.PI * (3.0D - Math.sqrt(5.0D));
+    private static final float AIR_ABSORPTION = 2.0F;
+    private static final float SOLID_BASE_ABSORPTION = 2.8F;
+    private static final float RESISTANCE_SCALE = 0.3F;
+    private static final double RAY_STEP = 0.5D;
+    private static final double RAY_JITTER = 0.03D;
+    private static final double RAY_DENSITY_MULTIPLIER = 3.0D;
+    private static final int DROP_MERGE_CELL_SIZE = 4;
+
     private final Random explosionRNG = new XSTR();
     private final World worldObj;
-
-    private final Map<EntityPlayer, Vec3> field_77288_k = new HashMap<>();
+    private final Map<EntityPlayer, Vec3> playerKnockbackMap = new HashMap<>();
 
     public MiningExplosion(final World worldObj, final Entity entityObj, final double x, final double y, final double z,
         final float size) {
@@ -46,126 +61,171 @@ public class MiningExplosion extends Explosion {
     }
 
     /**
-     * Does the first part of the explosion (destroy blocks)
+     * Does the first part of the explosion (compute affected blocks and damage entities).
      */
     @Override
     public void doExplosionA() {
-        final float f = this.explosionSize;
-        final HashSet<ChunkPosition> hashset = new HashSet<>();
-        int i;
-        int j;
-        int k;
-        double d5;
-        double d6;
-        double d7;
+        if (this.explosionSize <= 0.0F) {
+            return;
+        }
 
-        for (i = 0; i < this.field_77289_h; ++i) {
-            for (j = 0; j < this.field_77289_h; ++j) {
-                for (k = 0; k < this.field_77289_h; ++k) {
-                    if ((i == 0) || (i == (this.field_77289_h - 1))
-                        || (j == 0)
-                        || (j == (this.field_77289_h - 1))
-                        || (k == 0)
-                        || (k == (this.field_77289_h - 1))) {
-                        double d0 = ((i / (this.field_77289_h - 1.0F)) * 2.0F) - 1.0F;
-                        double d1 = ((j / (this.field_77289_h - 1.0F)) * 2.0F) - 1.0F;
-                        double d2 = ((k / (this.field_77289_h - 1.0F)) * 2.0F) - 1.0F;
-                        final double d3 = Math.sqrt((d0 * d0) + (d1 * d1) + (d2 * d2));
-                        d0 /= d3;
-                        d1 /= d3;
-                        d2 /= d3;
-                        float f1 = this.explosionSize * (0.7F + (this.worldObj.rand.nextFloat() * 0.6F));
-                        d5 = this.explosionX;
-                        d6 = this.explosionY;
-                        d7 = this.explosionZ;
+        final double maxRadius = (this.explosionSize * (1.0D + RAY_JITTER)) / AIR_ABSORPTION;
+        final double maxSolidRadius = (this.explosionSize * (1.0D + RAY_JITTER)) / SOLID_BASE_ABSORPTION;
+        final int radiusCeil = MathHelper.ceiling_double_int(maxRadius) + 1;
+        final int originX = MathHelper.floor_double(this.explosionX);
+        final int originY = MathHelper.floor_double(this.explosionY);
+        final int originZ = MathHelper.floor_double(this.explosionZ);
 
-                        for (final float f2 = 0.3F; f1 > 0.0F; f1 -= f2 * 0.75F) {
-                            final int j1 = MathHelper.floor_double(d5);
-                            final int k1 = MathHelper.floor_double(d6);
-                            final int l1 = MathHelper.floor_double(d7);
-                            final Block block = this.worldObj.getBlock(j1, k1, l1);
+        final int minX = originX - radiusCeil;
+        final int minY = Math.max(0, originY - radiusCeil);
+        final int minZ = originZ - radiusCeil;
+        final int maxX = originX + radiusCeil;
+        final int maxY = Math.min(255, originY + radiusCeil);
+        final int maxZ = originZ + radiusCeil;
 
-                            if (block.getMaterial() != Material.air) {
-                                final float f3 = this.exploder != null
-                                    ? this.exploder.func_145772_a(this, this.worldObj, j1, k1, l1, block)
-                                    : block.getExplosionResistance(
-                                        this.exploder,
-                                        this.worldObj,
-                                        j1,
-                                        k1,
-                                        l1,
-                                        this.explosionX,
-                                        this.explosionY,
-                                        this.explosionZ);
-                                f1 -= (f3 + 0.3F) * f2;
-                            }
+        final int sizeX = maxX - minX + 1;
+        final int sizeY = maxY - minY + 1;
+        final int sizeZ = maxZ - minZ + 1;
+        final int totalCells = sizeX * sizeY * sizeZ;
 
-                            if ((f1 > 0.0F) && ((this.exploder == null)
-                                || this.exploder.func_145774_a(this, this.worldObj, j1, k1, l1, block, f1))) {
-                                hashset.add(new ChunkPosition(j1, k1, l1));
-                            }
+        final ChunkCache chunkCache = new ChunkCache(this.worldObj, minX, minY, minZ, maxX, maxY, maxZ, 0);
+        final float[] absorptionCache = new float[totalCells];
+        Arrays.fill(absorptionCache, Float.NaN);
+        final Block[] blockCache = new Block[totalCells];
+        final BitSet destroyed = new BitSet(totalCells);
 
-                            d5 += d0 * f2;
-                            d6 += d1 * f2;
-                            d7 += d2 * f2;
-                        }
+        final int rayCount = Math.max(
+            256,
+            MathHelper.ceiling_double_int(4.0D * Math.PI * maxSolidRadius * maxSolidRadius * RAY_DENSITY_MULTIPLIER));
+        final int maxSteps = MathHelper.ceiling_double_int(maxRadius / RAY_STEP);
+
+        for (int r = 0; r < rayCount; r++) {
+            final double dy = 1.0D - (r / (double) (rayCount - 1)) * 2.0D;
+            final double ringRadius = Math.sqrt(Math.max(0.0D, 1.0D - dy * dy));
+            final double theta = GOLDEN_ANGLE * r;
+            final double dx = Math.cos(theta) * ringRadius;
+            final double dz = Math.sin(theta) * ringRadius;
+
+            double rayPower = this.explosionSize
+                * (1.0D - RAY_JITTER + this.explosionRNG.nextDouble() * 2.0D * RAY_JITTER);
+            double x = this.explosionX;
+            double y = this.explosionY;
+            double z = this.explosionZ;
+
+            for (int step = 0; step <= maxSteps && rayPower > 0.0D; step++) {
+                final int bx = MathHelper.floor_double(x);
+                final int by = MathHelper.floor_double(y);
+                final int bz = MathHelper.floor_double(z);
+
+                if (bx < minX || bx > maxX || by < minY || by > maxY || bz < minZ || bz > maxZ) {
+                    break;
+                }
+
+                final int idx = ((by - minY) * sizeZ + (bz - minZ)) * sizeX + (bx - minX);
+                float absorption = absorptionCache[idx];
+                Block block;
+                if (Float.isNaN(absorption)) {
+                    block = chunkCache.getBlock(bx, by, bz);
+                    blockCache[idx] = block;
+                    absorption = computeAbsorption(block, bx, by, bz);
+                    absorptionCache[idx] = absorption;
+                } else {
+                    block = blockCache[idx];
+                }
+
+                final double stepCost = absorption * RAY_STEP;
+                if (rayPower < stepCost) {
+                    break;
+                }
+
+                if (block.getMaterial() != Material.air && !destroyed.get(idx)) {
+                    if (this.exploder == null
+                        || this.exploder.func_145774_a(this, this.worldObj, bx, by, bz, block, (float) rayPower)) {
+                        destroyed.set(idx);
+                        this.affectedBlockPositions.add(new ChunkPosition(bx, by, bz));
                     }
                 }
+
+                rayPower -= stepCost;
+                x += dx * RAY_STEP;
+                y += dy * RAY_STEP;
+                z += dz * RAY_STEP;
             }
         }
 
-        this.affectedBlockPositions.addAll(hashset);
-        this.explosionSize *= 2.0F;
-        i = MathHelper.floor_double(this.explosionX - this.explosionSize - 1.0D);
-        j = MathHelper.floor_double(this.explosionX + this.explosionSize + 1.0D);
-        k = MathHelper.floor_double(this.explosionY - this.explosionSize - 1.0D);
-        final int i2 = MathHelper.floor_double(this.explosionY + this.explosionSize + 1.0D);
-        final int l = MathHelper.floor_double(this.explosionZ - this.explosionSize - 1.0D);
-        final int j2 = MathHelper.floor_double(this.explosionZ + this.explosionSize + 1.0D);
-        final List<Entity> list = this.worldObj
-            .getEntitiesWithinAABBExcludingEntity(this.exploder, AxisAlignedBB.getBoundingBox(i, k, l, j, i2, j2));
-        net.minecraftforge.event.ForgeEventFactory.onExplosionDetonate(this.worldObj, this, list, this.explosionSize);
-        final Vec3 vec3 = Vec3.createVectorHelper(this.explosionX, this.explosionY, this.explosionZ);
+        final float damageRadius = (float) (maxRadius * 1.5D);
+        final int minEntityX = MathHelper.floor_double(this.explosionX - damageRadius - 1.0D);
+        final int maxEntityX = MathHelper.floor_double(this.explosionX + damageRadius + 1.0D);
+        final int minEntityY = MathHelper.floor_double(this.explosionY - damageRadius - 1.0D);
+        final int maxEntityY = MathHelper.floor_double(this.explosionY + damageRadius + 1.0D);
+        final int minEntityZ = MathHelper.floor_double(this.explosionZ - damageRadius - 1.0D);
+        final int maxEntityZ = MathHelper.floor_double(this.explosionZ + damageRadius + 1.0D);
 
-        for (final Entity entity : list) {
-            final double d4 = entity.getDistance(this.explosionX, this.explosionY, this.explosionZ)
-                / this.explosionSize;
+        final List<Entity> entities = this.worldObj.getEntitiesWithinAABBExcludingEntity(
+            this.exploder,
+            AxisAlignedBB.getBoundingBox(minEntityX, minEntityY, minEntityZ, maxEntityX, maxEntityY, maxEntityZ));
+        ForgeEventFactory.onExplosionDetonate(this.worldObj, this, entities, damageRadius);
+        final Vec3 originVec = Vec3.createVectorHelper(this.explosionX, this.explosionY, this.explosionZ);
 
-            if (d4 <= 1.0D) {
-                d5 = entity.posX - this.explosionX;
-                d6 = (entity.posY + entity.getEyeHeight()) - this.explosionY;
-                d7 = entity.posZ - this.explosionZ;
-                final double d9 = MathHelper.sqrt_double((d5 * d5) + (d6 * d6) + (d7 * d7));
+        for (final Entity entity : entities) {
+            final double normalizedDist = entity.getDistance(this.explosionX, this.explosionY, this.explosionZ)
+                / damageRadius;
 
-                if (d9 != 0.0D) {
-                    d5 /= d9;
-                    d6 /= d9;
-                    d7 /= d9;
-                    final double d10 = this.worldObj.getBlockDensity(vec3, entity.boundingBox);
-                    final double d11 = (1.0D - d4) * d10;
+            if (normalizedDist <= 1.0D) {
+                double ex = entity.posX - this.explosionX;
+                double ey = (entity.posY + entity.getEyeHeight()) - this.explosionY;
+                double ez = entity.posZ - this.explosionZ;
+                final double dist = MathHelper.sqrt_double(ex * ex + ey * ey + ez * ez);
+
+                if (dist != 0.0D) {
+                    ex /= dist;
+                    ey /= dist;
+                    ez /= dist;
+                    final double exposure = this.worldObj.getBlockDensity(originVec, entity.boundingBox);
+                    final double impact = (1.0D - normalizedDist) * exposure;
                     entity.attackEntityFrom(
                         DamageSource.setExplosionSource(this),
-                        ((int) (((((d11 * d11) + d11) / 2.0D) * 8.0D * this.explosionSize) + 1.0D)));
-                    final double d8 = EnchantmentProtection.func_92092_a(entity, d11);
-                    entity.motionX += d5 * d8;
-                    entity.motionY += d6 * d8;
-                    entity.motionZ += d7 * d8;
+                        (int) (((impact * impact + impact) / 2.0D) * 26.0D * this.explosionSize + 1.0D));
+                    final double knockback = EnchantmentProtection.func_92092_a(entity, impact);
+                    entity.motionX += ex * knockback;
+                    entity.motionY += ey * knockback;
+                    entity.motionZ += ez * knockback;
 
                     if (entity instanceof EntityPlayer player) {
-                        this.field_77288_k.put(player, Vec3.createVectorHelper(d5 * d11, d6 * d11, d7 * d11));
+                        this.playerKnockbackMap
+                            .put(player, Vec3.createVectorHelper(ex * impact, ey * impact, ez * impact));
                     }
                 }
             }
         }
+    }
 
-        this.explosionSize = f;
+    private float computeAbsorption(final Block block, final int x, final int y, final int z) {
+        if (block == Blocks.air || block.isAir(this.worldObj, x, y, z)) {
+            return AIR_ABSORPTION;
+        }
+        if (block.getBlockHardness(this.worldObj, x, y, z) < 0.0F) {
+            return Float.POSITIVE_INFINITY;
+        }
+        final float resistance = this.exploder != null
+            ? this.exploder.func_145772_a(this, this.worldObj, x, y, z, block)
+            : block.getExplosionResistance(
+                this.exploder,
+                this.worldObj,
+                x,
+                y,
+                z,
+                this.explosionX,
+                this.explosionY,
+                this.explosionZ);
+        return SOLID_BASE_ABSORPTION + resistance * RESISTANCE_SCALE;
     }
 
     /**
-     * Does the second part of the explosion (sound, particles, drop spawn)
+     * Does the second part of the explosion (sound, particles, merged drops, block removal).
      */
     @Override
-    public void doExplosionB(final boolean p_77279_1_) {
+    public void doExplosionB(final boolean spawnParticles) {
         this.worldObj.playSoundEffect(
             this.explosionX,
             this.explosionY,
@@ -174,250 +234,92 @@ public class MiningExplosion extends Explosion {
             4.0F,
             (1.0F + ((this.worldObj.rand.nextFloat() - this.worldObj.rand.nextFloat()) * 0.2F)) * 0.7F);
 
-        if ((this.explosionSize >= 2.0F) && this.isSmoking) {
-            this.worldObj
-                .spawnParticle("hugeexplosion", this.explosionX, this.explosionY, this.explosionZ, 1.0D, 0.0D, 0.0D);
-            this.worldObj.spawnParticle(
-                "smoke",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "largesmoke",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "cloud",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "flame",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "explode",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "largeexplode",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "hugeexplosion",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-        } else {
-            this.worldObj
-                .spawnParticle("largeexplode", this.explosionX, this.explosionY, this.explosionZ, 1.0D, 0.0D, 0.0D);
-            this.worldObj.spawnParticle(
-                "smoke",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "largesmoke",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "cloud",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "flame",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "explode",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
-            this.worldObj.spawnParticle(
-                "largeexplode",
-                this.explosionX + MathUtils.randDouble(0, 1),
-                this.explosionY + MathUtils.randDouble(0, 1),
-                this.explosionZ + MathUtils.randDouble(0, 1),
-                0.0D,
-                0.0D,
-                0.0D);
+        if (spawnParticles) {
+            final String particle = (this.explosionSize >= 2.0F && this.isSmoking) ? "hugeexplosion" : "largeexplode";
+            this.worldObj.spawnParticle(particle, this.explosionX, this.explosionY, this.explosionZ, 1.0D, 0.0D, 0.0D);
         }
 
-        Iterator<ChunkPosition> iterator;
-        ChunkPosition chunkposition;
-        int i;
-        int j;
-        int k;
-        Block block;
-
         if (this.isSmoking) {
-            iterator = this.affectedBlockPositions.iterator();
+            final boolean shouldDrop = !this.worldObj.isRemote && this.worldObj.getGameRules()
+                .getGameRuleBooleanValue("doTileDrops") && !this.worldObj.restoringBlockSnapshots;
+            final Map<Long, DropCell> dropCells = shouldDrop ? new LinkedHashMap<>() : null;
 
-            while (iterator.hasNext()) {
-                chunkposition = iterator.next();
-                i = chunkposition.chunkPosX;
-                j = chunkposition.chunkPosY;
-                k = chunkposition.chunkPosZ;
-                block = this.worldObj.getBlock(i, j, k);
-
-                if (p_77279_1_) {
-                    final double d0 = i + this.worldObj.rand.nextFloat();
-                    final double d1 = j + this.worldObj.rand.nextFloat();
-                    final double d2 = k + this.worldObj.rand.nextFloat();
-                    double d3 = d0 - this.explosionX;
-                    double d4 = d1 - this.explosionY;
-                    double d5 = d2 - this.explosionZ;
-                    final double d6 = MathHelper.sqrt_double((d3 * d3) + (d4 * d4) + (d5 * d5));
-                    d3 /= d6;
-                    d4 /= d6;
-                    d5 /= d6;
-                    double d7 = 0.5D / ((d6 / this.explosionSize) + 0.1D);
-                    d7 *= (this.worldObj.rand.nextFloat() * this.worldObj.rand.nextFloat()) + 0.3F;
-                    d3 *= d7;
-                    d4 *= d7;
-                    d5 *= d7;
-                    this.worldObj.spawnParticle(
-                        "explode",
-                        (d0 + (this.explosionX * 1.0D)) / 2.0D,
-                        (d1 + (this.explosionY * 1.0D)) / 2.0D,
-                        (d2 + (this.explosionZ * 1.0D)) / 2.0D,
-                        d3,
-                        d4,
-                        d5);
-                    this.worldObj.spawnParticle("smoke", d0, d1, d2, d3, d4, d5);
-                    this.worldObj.spawnParticle(
-                        "smoke",
-                        this.explosionX + MathUtils.randDouble(0, 1),
-                        this.explosionY + MathUtils.randDouble(0, 1),
-                        this.explosionZ + MathUtils.randDouble(0, 1),
-                        0.0D,
-                        0.0D,
-                        0.0D);
-                    this.worldObj.spawnParticle(
-                        "largesmoke",
-                        this.explosionX + MathUtils.randDouble(0, 1),
-                        this.explosionY + MathUtils.randDouble(0, 1),
-                        this.explosionZ + MathUtils.randDouble(0, 1),
-                        0.0D,
-                        0.0D,
-                        0.0D);
-                    this.worldObj.spawnParticle(
-                        "cloud",
-                        this.explosionX + MathUtils.randDouble(0, 1),
-                        this.explosionY + MathUtils.randDouble(0, 1),
-                        this.explosionZ + MathUtils.randDouble(0, 1),
-                        0.0D,
-                        0.0D,
-                        0.0D);
-                    this.worldObj.spawnParticle(
-                        "flame",
-                        this.explosionX + MathUtils.randDouble(0, 1),
-                        this.explosionY + MathUtils.randDouble(0, 1),
-                        this.explosionZ + MathUtils.randDouble(0, 1),
-                        0.0D,
-                        0.0D,
-                        0.0D);
-                    this.worldObj.spawnParticle(
-                        "explode",
-                        this.explosionX + MathUtils.randDouble(0, 1),
-                        this.explosionY + MathUtils.randDouble(0, 1),
-                        this.explosionZ + MathUtils.randDouble(0, 1),
-                        0.0D,
-                        0.0D,
-                        0.0D);
-                    this.worldObj.spawnParticle(
-                        "largeexplode",
-                        this.explosionX + MathUtils.randDouble(0, 1),
-                        this.explosionY + MathUtils.randDouble(0, 1),
-                        this.explosionZ + MathUtils.randDouble(0, 1),
-                        0.0D,
-                        0.0D,
-                        0.0D);
-                    this.worldObj.spawnParticle(
-                        "hugeexplosion",
-                        this.explosionX + MathUtils.randDouble(0, 1),
-                        this.explosionY + MathUtils.randDouble(0, 1),
-                        this.explosionZ + MathUtils.randDouble(0, 1),
-                        0.0D,
-                        0.0D,
-                        0.0D);
-                }
+            for (final ChunkPosition pos : this.affectedBlockPositions) {
+                final int x = pos.chunkPosX;
+                final int y = pos.chunkPosY;
+                final int z = pos.chunkPosZ;
+                final Block block = this.worldObj.getBlock(x, y, z);
 
                 if (block.getMaterial() != Material.air) {
-                    if (block.canDropFromExplosion(this)) {
-                        // world, x, y, z, world.getBlockMetadata(x, y, z), dropProb, 0
-                        block.dropBlockAsItemWithChance(
-                            this.worldObj,
-                            i,
-                            j,
-                            k,
-                            this.worldObj.getBlockMetadata(i, j, k),
-                            1F,
-                            0);
+                    if (shouldDrop && block.canDropFromExplosion(this)) {
+                        final int meta = this.worldObj.getBlockMetadata(x, y, z);
+                        final ArrayList<ItemStack> drops = block.getDrops(this.worldObj, x, y, z, meta, 0);
+                        final float chance = ForgeEventFactory
+                            .fireBlockHarvesting(drops, this.worldObj, block, x, y, z, meta, 0, 1.0F, false, null);
+                        DropCell cell = null;
+                        for (final ItemStack stack : drops) {
+                            if (stack == null || stack.getItem() == null || stack.stackSize <= 0) {
+                                continue;
+                            }
+                            if (chance >= 1.0F || this.worldObj.rand.nextFloat() <= chance) {
+                                if (cell == null) {
+                                    final long cellKey = packCellKey(x, z);
+                                    cell = dropCells.computeIfAbsent(cellKey, k -> new DropCell(x, y, z));
+                                    cell.updateSpawnPosition(x, y, z);
+                                }
+                                cell.drops.merge(new DropKey(stack), stack.stackSize, Integer::sum);
+                            }
+                        }
                     }
 
-                    block.onBlockExploded(this.worldObj, i, j, k, this);
+                    block.onBlockExploded(this.worldObj, x, y, z, this);
                 }
+            }
+
+            if (dropCells != null && !dropCells.isEmpty()) {
+                spawnMergedDrops(dropCells);
             }
         }
 
         if (this.isFlaming) {
-            iterator = this.affectedBlockPositions.iterator();
+            for (final ChunkPosition pos : this.affectedBlockPositions) {
+                final int x = pos.chunkPosX;
+                final int y = pos.chunkPosY;
+                final int z = pos.chunkPosZ;
+                final Block block = this.worldObj.getBlock(x, y, z);
+                final Block below = this.worldObj.getBlock(x, y - 1, z);
 
-            while (iterator.hasNext()) {
-                chunkposition = iterator.next();
-                i = chunkposition.chunkPosX;
-                j = chunkposition.chunkPosY;
-                k = chunkposition.chunkPosZ;
-                block = this.worldObj.getBlock(i, j, k);
-                final Block block1 = this.worldObj.getBlock(i, j - 1, k);
+                if (block.getMaterial() == Material.air && below.func_149730_j() && this.explosionRNG.nextInt(3) == 0) {
+                    this.worldObj.setBlock(x, y, z, Blocks.fire);
+                }
+            }
+        }
+    }
 
-                if ((block.getMaterial() == Material.air) && block1.func_149730_j()
-                    && (this.explosionRNG.nextInt(3) == 0)) {
-                    this.worldObj.setBlock(i, j, k, Blocks.fire);
+    private static long packCellKey(final int x, final int z) {
+        final int cellX = Math.floorDiv(x, DROP_MERGE_CELL_SIZE);
+        final int cellZ = Math.floorDiv(z, DROP_MERGE_CELL_SIZE);
+        return (((long) cellX) << 32) | (cellZ & 0xFFFFFFFFL);
+    }
+
+    private void spawnMergedDrops(final Map<Long, DropCell> dropCells) {
+        for (final DropCell cell : dropCells.values()) {
+            for (final Map.Entry<DropKey, Integer> entry : cell.drops.entrySet()) {
+                final DropKey key = entry.getKey();
+                int remaining = entry.getValue();
+                final ItemStack template = key.createStack(1);
+                final int maxStack = Math.max(1, template.getMaxStackSize());
+
+                while (remaining > 0) {
+                    final int count = Math.min(remaining, maxStack);
+                    remaining -= count;
+                    final ItemStack dropStack = key.createStack(count);
+                    final double sx = cell.spawnX + 0.5D + (this.explosionRNG.nextDouble() - 0.5D) * 0.5D;
+                    final double sy = cell.spawnY + 0.5D;
+                    final double sz = cell.spawnZ + 0.5D + (this.explosionRNG.nextDouble() - 0.5D) * 0.5D;
+                    final EntityItem entityItem = new EntityItem(this.worldObj, sx, sy, sz, dropStack);
+                    entityItem.delayBeforeCanPickup = 10;
+                    this.worldObj.spawnEntityInWorld(entityItem);
                 }
             }
         }
@@ -425,11 +327,11 @@ public class MiningExplosion extends Explosion {
 
     @Override
     public Map<EntityPlayer, Vec3> func_77277_b() {
-        return this.field_77288_k;
+        return this.playerKnockbackMap;
     }
 
     /**
-     * Returns either the entity that placed the explosive block, the entity that caused the explosion or null.
+     * Returns either the entity that placed the explosive block, the entity that caused the explosion, or null.
      */
     @Override
     public EntityLivingBase getExplosivePlacedBy() {
@@ -437,5 +339,62 @@ public class MiningExplosion extends Explosion {
             : (this.exploder instanceof EntityPrimedMiningExplosive
                 ? ((EntityPrimedMiningExplosive) this.exploder).getTntPlacedBy()
                 : (this.exploder instanceof EntityLivingBase ? (EntityLivingBase) this.exploder : null));
+    }
+
+    private static final class DropCell {
+
+        private final Map<DropKey, Integer> drops = new LinkedHashMap<>();
+        private int spawnX;
+        private int spawnY;
+        private int spawnZ;
+
+        private DropCell(final int x, final int y, final int z) {
+            this.spawnX = x;
+            this.spawnY = y;
+            this.spawnZ = z;
+        }
+
+        private void updateSpawnPosition(final int x, final int y, final int z) {
+            if (y < this.spawnY) {
+                this.spawnX = x;
+                this.spawnY = y;
+                this.spawnZ = z;
+            }
+        }
+    }
+
+    private static final class DropKey {
+
+        private final Item item;
+        private final int damage;
+        private final NBTTagCompound tag;
+        private final int hash;
+
+        private DropKey(final ItemStack stack) {
+            this.item = stack.getItem();
+            this.damage = stack.getItemDamage();
+            this.tag = stack.stackTagCompound != null ? (NBTTagCompound) stack.stackTagCompound.copy() : null;
+            this.hash = Objects.hash(this.item, this.damage, this.tag);
+        }
+
+        private ItemStack createStack(final int count) {
+            final ItemStack stack = new ItemStack(this.item, count, this.damage);
+            if (this.tag != null) {
+                stack.stackTagCompound = (NBTTagCompound) this.tag.copy();
+            }
+            return stack;
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) return true;
+            if (!(obj instanceof DropKey other)) return false;
+            return this.item == other.item && this.damage == other.damage && Objects.equals(this.tag, other.tag);
+        }
+
+        @Override
+        public int hashCode() {
+            return this.hash;
+        }
     }
 }
