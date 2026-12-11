@@ -131,7 +131,8 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
 
     @Override
     public void onRepairNeeded() {
-        if (hasConnection() && center.getBaseMetaTileEntity() != null
+        if (hasConnection() && center != null
+            && center.getBaseMetaTileEntity() != null
             && center.getBaseMetaTileEntity()
                 .isActive()) {
             doNormalMaintain();
@@ -340,7 +341,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     private void clearConnections() {
         connections.removeIf(conn -> {
             unlinkedMachines.add(conn.getLinkedMachine());
-            center.getConnections()
+            if (center != null) center.getConnections()
                 .remove(conn);
             return true;
         });
@@ -409,7 +410,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
 
         tag.setBoolean("connected", hasConnection());
-        if (hasConnection()) {
+        if (hasConnection() && center != null) {
             tag.setInteger(
                 "x",
                 center.getCoords()
