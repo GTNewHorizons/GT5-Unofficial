@@ -28,7 +28,6 @@ public enum MachineType {
     EXTRACTOR(FunnyTexts.EXTRACTOR, "gt.recipe.extractor"),
     EXTRUDER(FunnyTexts.EXTRUDER, "gt.recipe.extruder"),
     FERMENTER(FunnyTexts.FERMENTER, "gt.recipe.fermenter"),
-    FLUID_CANNER(FunnyTexts.FLUID_CANNER, "gt.recipe.fluidcanner"),
     FLUID_EXTRACTOR(FunnyTexts.FLUID_EXTRACTOR, "gt.recipe.fluidextractor"),
     FLUID_SOLIDIFIER(FunnyTexts.FLUID_SOLIDIFIER, "gt.recipe.fluidsolidifier"),
     FORGE_HAMMER(FunnyTexts.FORGE_HAMMER, "gt.recipe.hammer"),
@@ -44,8 +43,6 @@ public enum MachineType {
     ORE_WASHER(FunnyTexts.ORE_WASHER, "gt.recipe.orewasher"),
     OVEN(FunnyTexts.OVEN, "gt.recipe.oven"),
     PACKAGER(FunnyTexts.PACKAGER, "gt.recipe.packager"),
-    @Deprecated
-    PLASMA_ARC_FURNACE(FunnyTexts.PLASMA_ARC_FURNACE, "gt.recipe.plasmaarcfurnace"),
     POLARIZER(FunnyTexts.POLARIZER, "gt.recipe.polarizer"),
     PRINTER(FunnyTexts.PRINTER, "gt.recipe.printer"),
     RECYCLER(FunnyTexts.RECYCLER, "ic.recipe.recycler"),
@@ -81,7 +78,6 @@ public enum MachineType {
         static final String EXTRACTOR = "gt.recipe.extractor.description";
         static final String EXTRUDER = "gt.recipe.extruder.description";
         static final String FERMENTER = "gt.recipe.fermenter.description";
-        static final String FLUID_CANNER = "gt.recipe.fluidcanner.description";
         static final String FLUID_EXTRACTOR = "gt.recipe.fluidextractor.description";
         static final String FLUID_HEATER = "gt.recipe.fluidheater.description";
         static final String FLUID_SOLIDIFIER = "gt.recipe.fluidsolidifier.description";
@@ -97,7 +93,6 @@ public enum MachineType {
         static final String ORE_WASHER = "gt.recipe.orewasher.description";
         static final String OVEN = "gt.recipe.oven.description";
         static final String PACKAGER = "gt.recipe.packager.description";
-        static final String PLASMA_ARC_FURNACE = "gt.recipe.plasmaarcfurnace.description";
         static final String POLARIZER = "gt.recipe.polarizer.description";
         static final String PRINTER = "gt.recipe.printer.description";
         static final String RECYCLER = "ic.recipe.recycler.description";
