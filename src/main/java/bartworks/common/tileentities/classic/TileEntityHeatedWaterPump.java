@@ -89,9 +89,11 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
         this.fuel = compound.getInteger("fuel");
         this.maxfuel = compound.getInteger("maxfuel");
         this.outputstack = FluidStack.loadFluidStackFromNBT(compound.getCompoundTag("FluidStack"));
-        if (!compound.getCompoundTag("ItemStack")
-            .equals(new NBTTagCompound()))
-            this.fuelstack = ItemStack.loadItemStackFromNBT(compound.getCompoundTag("ItemStack"));
+        this.fuelstack = Optional.ofNullable(compound.getCompoundTag("ItemStack"))
+            .filter(cp -> !cp.hasNoTags())
+            .map(ItemStack::loadItemStackFromNBT)
+            .filter(is -> is.stackSize > 0)
+            .orElse(null);
         super.readFromNBT(compound);
     }
 
