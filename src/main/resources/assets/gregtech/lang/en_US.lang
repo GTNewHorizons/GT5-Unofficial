@@ -3728,6 +3728,7 @@ GT5U.gui.text.recipe_result.no_bec_assembler=Condensate Observation Array Offlin
 GT5U.gui.text.recipe_result.not_enough_parallels=Insufficient Parallels (Min Parallels Too High)
 GT5U.gui.text.shutdown_reason.bec_clogged=More Than 3 Condensates Present
 GT5U.gui.text.shutdown_reason.nac_output_hatch_missing=§4Colored output hatch disappeared mid-recipe.
+GT5U.gui.text.missing_ao=§7Shut down due to no Artificial Organisms supplied.
 GT5U.gui.text.shutdown_reason.insufficient_ao=§4Shut down due to insufficient Artificial Organisms.
 GT5U.gui.text.stack_capacity=Stack Capacity
 GT5U.gui.text.bus_settings=Bus Settings
