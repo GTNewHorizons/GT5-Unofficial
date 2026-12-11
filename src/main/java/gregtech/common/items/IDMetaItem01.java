@@ -452,7 +452,7 @@ public enum IDMetaItem01 {
     Energy_Cluster(737),
     Cover_Screen(740),
     Cover_RedstoneTransmitter(741),
-    Cover_RedstoneTransmitterInternal(742),
+    // UNUSED(742),
     Cover_Crafting(744),
     Cover_Drain(745),
     Cover_RedstoneReceiver(746),

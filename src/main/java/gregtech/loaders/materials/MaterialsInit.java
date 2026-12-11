@@ -11379,7 +11379,7 @@ public class MaterialsInit {
             .setIconSet(TextureSet.SET_REDSTONE)
             .setColor(Dyes.dyeRed)
             .setARGB(0x00c80000)
-            .setMiningLevel(2)
+            .setMiningLevel(4)
             .addDustItems()
             .addOreItems()
             .setOreMultiplier(5)
@@ -16927,7 +16927,7 @@ public class MaterialsInit {
         return new MaterialBuilder().setName("Churitsu")
             .setDefaultLocalName("Churitsu")
             .setChemicalFormula(
-                "(SnFe)₈(Ru₂Ir)₇(Kn₅Nq₉)₄(Ad₅Nq₂La₃)₄Cf₃" + "(Co₇Cr₇Mn₄Ti₂)₃("
+                "(SnFe)₈(Ru₂Ir)₇(Ke₅Nq₉)₄(Ad₅Nq₂La₃)₄Cf₃" + "(Co₇Cr₇Mn₄Ti₂)₃("
                     + CustomGlyphs.AIR
                     + CustomGlyphs.EARTH
                     + CustomGlyphs.FIRE
