@@ -59,7 +59,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     private MTEDroneCenter center;
     private String key = "";
     private final DroneConnections connections = new DroneConnections();
-    private final List<MTEMultiBlockBase> unlinkedMachines = new ArrayList<>();
+    private final Set<MTEMultiBlockBase> unlinkedMachines = new HashSet<>();
     private boolean useRender = true;
 
     public static final String COPIED_DATA_IDENTIFIER = "droneDownLink";
@@ -79,6 +79,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     }
 
     public void registerMachineController(MTEMultiBlockBase machine) {
+        if (findConnection(machine).isPresent()) return;
         if (!addConnection(machine)) unlinkedMachines.add(machine);
     }
 
