@@ -1506,6 +1506,7 @@ public enum MetaTileEntityIDs {
     // UNUSED(13367),
     AdvancedAssline(13532),
     LinkedInputBus(13533),
+    LinkedInputHatch(13534),
     DysonSwarmController(14001),
     // UNUSED(14002),
     SpaceElevatorController(14003),
