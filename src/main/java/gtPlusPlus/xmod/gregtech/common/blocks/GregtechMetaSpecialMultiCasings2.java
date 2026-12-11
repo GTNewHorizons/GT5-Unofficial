@@ -84,7 +84,9 @@ public class GregtechMetaSpecialMultiCasings2 extends GregtechMetaCasingBlocksAb
             case 5 -> Textures.BlockIcons.Casing_Modulator_2.getIcon();
             case 6 -> Textures.BlockIcons.Casing_Modulator_3.getIcon();
             case 7 -> Textures.BlockIcons.Casing_Modulator_4.getIcon();
-            case 8 -> Textures.BlockIcons.SOLARPANEL_IV.getIcon();
+            case 8 -> (aSide == 0)
+                ? Textures.BlockIcons.Casing_Resonance_1.getIcon()      //top side
+                : Textures.BlockIcons.SOLARPANEL_IV.getIcon();          //everything else
             default -> Textures.GlobalIcons.RENDERING_ERROR.getIcon();
         };
     }
