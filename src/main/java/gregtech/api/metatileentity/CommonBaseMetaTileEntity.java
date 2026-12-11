@@ -71,6 +71,8 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
 
     private long mClientLoadTime = Long.MIN_VALUE;
 
+    protected boolean shouldKeepMTEOnLoad;
+
     // Profiling
     private int[] mTimeStatistics;
     private boolean hasTimeStatisticsStarted;
@@ -331,7 +333,7 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
 
     protected void loadMetaTileNBT(NBTTagCompound aNBT) {
         final int nbtVersion = aNBT.getInteger("nbtVersion");
-        if (mID != 0 && createNewMetatileEntity(mID)) {
+        if (mID != 0 && isLoadedMetaTileEntityValid()) {
             final NBTTagList tItemList = aNBT.getTagList("Inventory", 10);
             for (int i = 0; i < tItemList.tagCount(); i++) {
                 final NBTTagCompound tTag = tItemList.getCompoundTagAt(i);
@@ -353,6 +355,23 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
                 GTMod.logStackTrace(e);
             }
         }
+    }
+
+    protected boolean isLoadedMetaTileEntityValid() {
+        if (shouldKeepMTEOnLoad) {
+            shouldKeepMTEOnLoad = false;
+            if (hasValidMetaTileEntity()) return true;
+        }
+
+        return createNewMetatileEntity(mID);
+    }
+
+    public void keepMTEOnLoad() {
+        shouldKeepMTEOnLoad = true;
+    }
+
+    public void createNewMTEOnLoad() {
+        shouldKeepMTEOnLoad = false;
     }
 
     protected void sendSoundToPlayers(SoundResource sound, float soundStrength, int soundModulation) {
