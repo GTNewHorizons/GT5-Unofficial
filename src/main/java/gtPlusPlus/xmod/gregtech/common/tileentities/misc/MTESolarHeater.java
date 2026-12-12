@@ -71,7 +71,8 @@ public class MTESolarHeater extends MTETieredMachineBlock {
     }
 
     public ITexture[] getBack(final byte aColor) {
-        return new ITexture[] { TextureFactory.of(TexturesGtBlock.Casing_Machine_Simple_Top) };
+        return new ITexture[] { TextureFactory.of(TexturesGtBlock.Casing_Machine_Simple_Top),
+            TextureFactory.of(Textures.BlockIcons.SOLARPANEL_IV) };
     }
 
     public ITexture[] getBottom(final byte aColor) {
@@ -94,7 +95,8 @@ public class MTESolarHeater extends MTETieredMachineBlock {
     }
 
     public ITexture[] getBackActive(final byte aColor) {
-        return new ITexture[] { TextureFactory.of(TexturesGtBlock.Casing_Machine_Simple_Top) };
+        return new ITexture[] { TextureFactory.of(TexturesGtBlock.Casing_Machine_Simple_Top),
+            TextureFactory.of(Textures.BlockIcons.SOLARPANEL_IV) };
     }
 
     public ITexture[] getBottomActive(final byte aColor) {

@@ -71,6 +71,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Dyes;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.objects.XSTR;
 import gregtech.api.util.GTUtility;
 import gregtech.common.tileentities.machines.outputme.util.AECacheCounter;
 import io.netty.buffer.ByteBuf;
@@ -191,6 +192,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
 
     public void setRefreshTime(int ticks) {
         refreshTime = Math.max(MIN_REFRESH_TIME, ticks);
+        lastOutputTick = rebaseFutureFlushSlot(tickCounter, lastOutputTick, flushPeriod());
     }
 
     @Nullable
@@ -444,6 +446,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
     }
 
     long lastOutputTick = 0;
+    private boolean flushPhaseSeeded = false;
     long lastInputTick = 0;
     long tickCounter = 0;
     private long lastPhysicalSpace = 0;
@@ -489,9 +492,49 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
         return cacheCapacity;
     }
 
+    /**
+     * Ticks from one scheduled flush to the next: a flush fires once tickCounter exceeds lastOutputTick + refreshTime.
+     */
+    private long flushPeriod() {
+        return refreshTime + 1L;
+    }
+
+    /**
+     * Picks a random lastOutputTick so the first flush lands somewhere in the next period. Hatches loaded in the same
+     * tick (forced chunks at server start) would otherwise all push into AE2 in the same tick, every period.
+     */
+    static long randomFlushPhase(long now, int refreshTime, XSTR random) {
+        return now - random.nextInt(refreshTime);
+    }
+
+    /**
+     * The tick on this hatch's flush schedule nearest to now. Using it instead of now keeps the phase when a flush runs
+     * late (grid offline, refresh time lowered) or early (recipe check), so hatches that all catch up in the same tick
+     * do not lock into the same phase. Rounding to the nearest slot lets an early flush stand in for a scheduled one
+     * that is less than half a period away, instead of retrying the same cache moments later.
+     */
+    static long alignToFlushSchedule(long now, long lastOutputTick, long period) {
+        long sinceSlot = Math.floorMod(now - lastOutputTick, period);
+        long slot = now - sinceSlot;
+        return sinceSlot * 2 >= period ? slot + period : slot;
+    }
+
+    /**
+     * A flush aligned forward can leave lastOutputTick in the future, booked on the old interval. After an interval
+     * change, move it back to a slot at or before now so the next flush comes within one new period.
+     */
+    static long rebaseFutureFlushSlot(long now, long lastOutputTick, long period) {
+        if (lastOutputTick <= now) return lastOutputTick;
+        return now - Math.floorMod(now - lastOutputTick, period);
+    }
+
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
             tickCounter = aTick;
+            if (!flushPhaseSeeded) {
+                flushPhaseSeeded = true;
+                lastOutputTick = randomFlushPhase(tickCounter, refreshTime, XSTR.XSTR_INSTANCE);
+            }
             if (tickCounter > (lastOutputTick + refreshTime)) flushCachedStack();
             if (tickCounter % 20 == 0) {
                 updateCell();
@@ -519,7 +562,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
             // Nothing is waiting, so restart the interval here. If the clock only advanced on a real flush, idle time
             // would bank up as an overdue flush and the first stack to arrive would go out immediately, so the setting
             // would not actually space the flushes out.
-            lastOutputTick = tickCounter;
+            lastOutputTick = alignToFlushSchedule(tickCounter, lastOutputTick, flushPeriod());
         }
         if (empty || !proxy.isActive()) {
             // A pending cache on an offline grid keeps the clock untouched, so it flushes as soon as the grid is back.
@@ -536,7 +579,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
                 return rest.getStackSize();
             });
         } catch (final GridAccessException ignored) {}
-        lastOutputTick = tickCounter;
+        lastOutputTick = alignToFlushSchedule(tickCounter, lastOutputTick, flushPeriod());
     }
 
     public void cellToCacheTransfer() {

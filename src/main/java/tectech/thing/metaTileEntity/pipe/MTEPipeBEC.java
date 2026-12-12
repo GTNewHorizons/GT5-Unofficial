@@ -29,6 +29,7 @@ import tectech.mechanics.boseEinsteinCondensate.BECFactoryElement;
 import tectech.mechanics.boseEinsteinCondensate.BECFactoryGrid;
 import tectech.mechanics.boseEinsteinCondensate.BECFactoryNetwork;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEPipeBEC extends MTEBaseFactoryPipe implements BECFactoryElement {
 
     private BECFactoryNetwork network;

@@ -340,7 +340,7 @@ public class EntityPrimedMiningExplosive extends EntityTNTPrimed {
     }
 
     private void explode() {
-        final float f = 100.0F;
+        final float f = 60.5F;
 
         ExplosionHandler explode = new ExplosionHandler();
         explode.createExplosion(this.worldObj, this, this.posX, this.posY, this.posZ, f, false, true);

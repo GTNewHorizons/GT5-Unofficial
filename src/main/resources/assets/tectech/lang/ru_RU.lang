@@ -273,11 +273,9 @@ gt.blockmachines.emout.desc=Вывод элементной материи в м
 
 #TODO change tier.05 to tier.04
 
-gt.blockmachines.hatch.certain.tier.05.name=Разрешитель неопределенности
 gt.blockmachines.hatch.certain.tier.07.name=Разрешитель неопределенности
 gt.blockmachines.hatch.certain.desc.0=Определенно лучше, не так ли?
 gt.blockmachines.hatch.certain.desc.1=Уравнение Шредингера в одном блоке
-gt.blockmachines.hatch.certain.desc.2=Устарело! Используйте разрешитель неопределенности X
 
 gt.blockmachines.hatch.datain.tier.07.name=Оптический входной разъём
 gt.blockmachines.hatch.datain.desc.0=Квантовый ввод данных в мультиблок
@@ -1754,3 +1752,6 @@ gt.blockmachines.multimachine.em.plasma_module.name=Гелиотермальны
 gt.blockmachines.multimachine.em.research.name=Исследовательская станция
 gt.blockmachines.multimachine.em.smelting_module.name=Гелиовспывшковая кузня
 gt.blockmachines.multimachine.tm.teslacoil.name=Башня Теслы
+
+# GUI tooltips
+tt.gui.tooltip.full_led_desc.value=Значение: §b%s

@@ -30,8 +30,6 @@ public enum ToolDictNames {
     craftingToolScrewdriver,
     craftingToolSolderingIron,
     craftingToolHandPump,
-    craftingToolAngleGrinder,
-    craftingToolElectricSnips,
     craftingToolElectricLighter,
     craftingToolElectricButcherKnife;
 

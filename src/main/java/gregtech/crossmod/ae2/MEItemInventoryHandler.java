@@ -1,6 +1,8 @@
 package gregtech.crossmod.ae2;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 
 import net.minecraft.item.ItemStack;
@@ -25,20 +27,31 @@ public class MEItemInventoryHandler<T extends IMetaTileEntity & IMEAwareItemInve
 
     private final T machine;
 
-    private final Map<IMEMonitorHandlerReceiver<IAEItemStack>, Object> listeners = new HashMap<>();
+    private record Registration(IMEMonitorHandlerReceiver<IAEItemStack> listener, Object token) {}
+
+    // Callbacks can replace registrations while a notification is being delivered
+    private Map<IMEMonitorHandlerReceiver<IAEItemStack>, Registration> listeners = Collections.emptyMap();
+    private Map<Registration, ItemList> pendingChanges;
 
     public MEItemInventoryHandler(T machine) {
         this.machine = machine;
     }
 
     @Override
-    public void addListener(IMEMonitorHandlerReceiver l, Object verificationToken) {
-        listeners.put(l, verificationToken);
+    public void addListener(IMEMonitorHandlerReceiver listener, Object verificationToken) {
+        var updated = new HashMap<>(listeners);
+        var previous = updated.put(listener, new Registration(listener, verificationToken));
+        if (pendingChanges != null) pendingChanges.remove(previous);
+        listeners = updated;
     }
 
     @Override
-    public void removeListener(IMEMonitorHandlerReceiver l) {
-        listeners.remove(l);
+    public void removeListener(IMEMonitorHandlerReceiver listener) {
+        if (!listeners.containsKey(listener)) return;
+        var updated = new HashMap<>(listeners);
+        var previous = updated.remove(listener);
+        if (pendingChanges != null) pendingChanges.remove(previous);
+        listeners = updated;
     }
 
     @Override
@@ -85,7 +98,7 @@ public class MEItemInventoryHandler<T extends IMetaTileEntity & IMEAwareItemInve
         return gatherItems(new ItemList());
     }
 
-    private IItemList<IAEItemStack> gatherItems(IItemList<IAEItemStack> out) {
+    protected IItemList<IAEItemStack> gatherItems(IItemList<IAEItemStack> out) {
         ItemStack storedStack = machine.getItemStack();
         if (storedStack != null) {
             AEItemStack s = AEItemStack.create(storedStack);
@@ -220,28 +233,73 @@ public class MEItemInventoryHandler<T extends IMetaTileEntity & IMEAwareItemInve
         return StorageChannel.ITEMS;
     }
 
+    public boolean hasListeners() {
+        return !listeners.isEmpty();
+    }
+
+    public void queueChanges(IItemList<IAEItemStack> changes) {
+        if (listeners.isEmpty() || changes.isEmpty()) return;
+        if (pendingChanges == null) pendingChanges = new IdentityHashMap<>();
+        for (var registration : listeners.values()) {
+            var pending = pendingChanges.computeIfAbsent(registration, key -> new ItemList());
+            for (IAEItemStack change : changes) pending.add(change);
+        }
+    }
+
+    public void clearPendingChanges() {
+        pendingChanges = null;
+    }
+
+    public boolean hasPendingChanges() {
+        return pendingChanges != null;
+    }
+
+    public void flushPendingChanges() {
+        if (pendingChanges == null) return;
+        var pending = pendingChanges;
+        pendingChanges = null;
+        for (var entry : pending.entrySet()) {
+            if (!entry.getValue()
+                .isEmpty()) notifyListener(entry.getKey(), entry.getValue());
+        }
+    }
+
     public void notifyListeners(int count, ItemStack stack) {
-        if (count == 0 || stack == null) return;
+        if (count == 0 || stack == null || listeners.isEmpty()) return;
         ItemList change = new ItemList();
         AEItemStack s = AEItemStack.create(stack);
         s.setStackSize(count);
         change.add(s);
-        listeners.forEach((l, o) -> {
-            if (l.isValid(o)) l.postChange(this, change, null);
-            else removeListener(l);
-        });
+        notifyListeners(change);
+    }
+
+    public void notifyListeners(IItemList<IAEItemStack> change) {
+        if (listeners.isEmpty() || change.isEmpty()) return;
+        for (var registration : listeners.values()) notifyListener(registration, change);
+    }
+
+    private void notifyListener(Registration registration, IItemList<IAEItemStack> change) {
+        if (isValid(registration)) registration.listener()
+            .postChange(this, change, null);
+    }
+
+    private boolean isValid(Registration registration) {
+        var listener = registration.listener();
+        if (listeners.get(listener) != registration) return false;
+        boolean valid = listener.isValid(registration.token());
+        if (listeners.get(listener) != registration) return false;
+        if (!valid) removeListener(listener);
+        return valid;
     }
 
     public boolean hasActiveMEConnection() {
-        if (listeners.isEmpty()) return false;
-        for (Map.Entry<IMEMonitorHandlerReceiver<IAEItemStack>, Object> e : listeners.entrySet()) {
-            if ((e.getKey() instanceof IPart)) {
-                IGridNode n = ((IPart) e.getKey()).getGridNode();
-                if (n != null && n.isActive()) return true;
+        boolean active = false;
+        for (var registration : listeners.values()) {
+            if (isValid(registration) && registration.listener() instanceof IPart part) {
+                IGridNode node = part.getGridNode();
+                if (node != null && node.isActive()) active = true;
             }
         }
-        // if there are no active storage buses - clear the listeners
-        listeners.clear();
-        return false;
+        return active;
     }
 }

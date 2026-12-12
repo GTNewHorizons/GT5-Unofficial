@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.common.tileentities.machines.ISmartInputHatch;
@@ -25,6 +26,7 @@ import tectech.mechanics.pipe.IConnectsToDataPipe;
 /**
  * Created by danie_000 on 27.10.2016.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchDataInput extends MTEHatchDataConnector<QuantumDataPacket> implements ISmartInputHatch {
 
     private boolean delDelay = true;

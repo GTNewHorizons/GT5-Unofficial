@@ -37,6 +37,7 @@ import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
@@ -442,8 +443,7 @@ public class MTELinkedInputBus extends MTEHatchInputBus implements IRecipeProces
             return;
         }
         aPlayer.addChatMessage(new ChatComponentTranslation("ggfab.info.linked_input_bus.data_copied", getChannel()));
-        stick.stackTagCompound = getCopiedData(aPlayer);
-        stick.setStackDisplayName("Linked Input Bus configuration");
+        DataStickDisplay.write(stick, getCopiedData(aPlayer), "linked_input_bus");
         // abuse the title mechanism here. I assure you it will be fine (tm).
         GTUtility.ItemNBT.setBookTitle(stick, "Channel: " + getChannel());
         if (getBaseMetaTileEntity().getOwnerName() != null)

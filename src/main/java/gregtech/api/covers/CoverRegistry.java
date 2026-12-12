@@ -114,6 +114,9 @@ public final class CoverRegistry {
     public static Cover buildCoverFromNbt(NBTTagCompound nbt, ForgeDirection side, ICoverable coverable) {
         ItemStack coverItem = GTUtility.intToStack(nbt.getInteger(NBT_ID));
         CoverRegistration registration = getRegistration(coverItem);
+        if (registration == coverNone) {
+            return NO_COVER;
+        }
         Cover cover = registration.getFactory()
             .buildCover(new CoverContext(coverItem, side, coverable));
         try {

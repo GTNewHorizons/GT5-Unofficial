@@ -78,7 +78,7 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
                             "   GGG   ", "         " },
                         { "         ", "   GGG   ", "  GD  G  ", " G  D DG ", " G DFD G ", " GD D  G ", "  G  DG  ",
                             "   GGG   ", "         " },
-                        { "         ", "    G    ", "   GGG   ", "  G B G  ", " GGBFBGG ", "  G B G  ", "  GGGG   ",
+                        { "         ", "    G    ", "   GGG   ", "  G B G  ", " GGBFBGG ", "  G B G  ", "   GGG   ",
                             "    G    ", "         " },
                         { "         ", "         ", "   GGG   ", "  G B G  ", "  GBFBG  ", "  G B G  ", "   GGG   ",
                             "         ", "         " },
@@ -187,7 +187,7 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(9, 9, 26, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_5th_layer"))
-            .addCasing(minCasingAmount() + "-346", getCasing().getLocalizedName(), false)
+            .addCasing(minCasingAmount() + "-345", getCasing().getLocalizedName(), false)
             .addCasing("104", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
             .addCasing("80", OrePrefixes.frameGt.getLocalizedNameForItem(getFrameMaterial()), false)
             .addCasing("76", getRotorCasing().getLocalizedName(), false)

@@ -342,8 +342,7 @@ public class RedstoneSnifferGui {
                                                 guiSyncManager.getPlayer(),
                                                 list,
                                                 foundMsg,
-                                                StatCollector
-                                                    .translateToLocal("gt.item.redstone_sniffer.wrong_dim_message"));
+                                                StatCollector.translateToLocal("GT5U.chat.highlight.wrong_dimension"));
                                             listWidget.getPanel()
                                                 .closeIfOpen();
                                         }

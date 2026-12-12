@@ -1,7 +1,6 @@
 package gregtech.api.metatileentity.implementations;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Textures.BlockIcons.FLUID_OUT_SIGN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE_OUT;
 
@@ -49,6 +48,7 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
@@ -152,8 +152,12 @@ public class MTEHatchOutput extends MTEHatch
             return;
         }
 
+        String customName = DataStickDisplay.getUserName(dataStick);
         dataStick.stackTagCompound = getCopiedData(aPlayer);
         setDataStickName(dataStick);
+        if (customName != null) {
+            dataStick.setStackDisplayName(customName);
+        }
         aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.machines.output_hatch.saved"));
     }
 
@@ -207,7 +211,7 @@ public class MTEHatchOutput extends MTEHatch
     }
 
     protected void setDataStickName(ItemStack dataStick) {
-        dataStick.setStackDisplayName("Output Hatch Configuration");
+        DataStickDisplay.setName(dataStick, "output_hatch");
     }
 
     @Override
@@ -524,7 +528,7 @@ public class MTEHatchOutput extends MTEHatch
 
     @Override
     public String[] getDescription() {
-        return GTSplit.splitLocalizedFormatted("gt.blockmachines.output_hatch.desc", formatNumber(getCapacity()));
+        return GTSplit.splitLocalizedFormatted("gt.blockmachines.output_hatch.desc", formatFluid(getCapacity()));
     }
 
     @Override

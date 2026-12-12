@@ -10,6 +10,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -168,7 +169,10 @@ public class BehaviourCoverTool extends BehaviourNone {
                     formatNumber(z),
                     dimensionId),
                 new ChatComponentTranslation("GT5U.chat.behaviour.cover_tool.side", side.name()),
-                new ChatComponentTranslation("GT5U.chat.behaviour.cover_tool.type", new ChatComponentItemName(stack)));
+                new ChatComponentTranslation(
+                    "GT5U.chat.behaviour.cover_tool.type",
+                    new ChatComponentText("[").appendSibling(new ChatComponentItemName(stack))
+                        .appendText("]")));
         }
     }
 

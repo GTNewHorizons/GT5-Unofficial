@@ -36,7 +36,6 @@ import java.util.Map;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -53,12 +52,8 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
-import bartworks.common.items.SimpleSubItemClass;
-import bartworks.system.material.WerkstoffLoader;
-import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.GTValues;
 import gregtech.api.enums.HatchElement;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
@@ -866,9 +861,7 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
             return;
         }
         this.empty = !this.empty;
-        GTUtility.sendChatToPlayer(
-            aPlayer,
-            "HTGR is now running in " + (this.empty ? "emptying mode." : "normal Operation"));
+        GTUtility.sendChatTrans(aPlayer, this.empty ? "GT5U.chat.htgr.emptying" : "GT5U.chat.htgr.normal");
     }
 
     @Override
@@ -959,140 +952,6 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
         @Override
         public String getDescriptionLangKey() {
             return displayName;
-        }
-
-    }
-
-    // TODO: Wypierdolić
-    @Deprecated
-    public static class HTGRMaterials {
-
-        private static class CustomHTGRSimpleSubItemClass extends SimpleSubItemClass {
-
-            HashMap<Integer, String> tooltip = null;
-
-            public CustomHTGRSimpleSubItemClass(HashMap<Integer, String> tooltip, String... tex) {
-                super(tex);
-                this.tooltip = tooltip;
-            }
-
-            /**
-             * A fuel item spells its base once and takes the fuel as an argument, so that the seven bases are not
-             * repeated for each of the three fuels.
-             */
-            @Override
-            public String getItemStackDisplayName(ItemStack stack) {
-                int meta = this.getDamage(stack);
-                if (meta < 0 || meta >= sHTGR_Bases.length * sHTGR_Fuel.length)
-                    return super.getItemStackDisplayName(stack);
-                Base_ base = sHTGR_Bases[meta % MATERIALS_PER_FUEL];
-                Fuel_ fuel = sHTGR_Fuel[meta / MATERIALS_PER_FUEL];
-                return StatCollector.translateToLocalFormatted(
-                    "item.HTGR" + base.sName + ".name",
-                    StatCollector.translateToLocal("item.HTGR.fuel." + fuel.sName));
-            }
-
-            @Override
-            public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean adv) {
-                if (this.tooltip.containsKey(this.getDamage(stack)))
-                    tooltip.add(this.tooltip.get(this.getDamage(stack)));
-                // tooltip.add(StatCollector.translateToLocal("tooltip.bw.high_temp_gas_cooled_reactor.material"));
-                tooltip.add(EnumChatFormatting.DARK_RED + "Deprecated, will be removed in next major update");
-                super.addInformation(stack, player, tooltip, adv);
-            }
-        }
-
-        private static class Base_ {
-
-            public String sName;
-            public String sEnglish;
-
-            public Base_(String a, String b) {
-                this.sName = a;
-                this.sEnglish = b;
-            }
-        }
-
-        public static class Fuel_ {
-
-            public String sName;
-            public String sEnglish;
-            public ItemStack mainItem;
-            public ItemStack secondaryItem;
-            public ItemStack[] recycledItems = { GTValues.NI, GTValues.NI, GTValues.NI, GTValues.NI, GTValues.NI,
-                GTValues.NI };
-            public FluidStack recycledFluid;
-            public int[] recycleChances;
-            public String tooltip;
-
-            public Fuel_(String sName, String sEnglish, ItemStack mainItem, ItemStack secondaryItem,
-                FluidStack recycledFluid, ItemStack[] recycledItems, int[] recycleChances, String tooltip) {
-                this.sName = sName;
-                this.sEnglish = sEnglish;
-                this.mainItem = mainItem;
-                this.secondaryItem = secondaryItem;
-                this.recycledFluid = recycledFluid;
-                System.arraycopy(recycledItems, 0, this.recycledItems, 0, recycledItems.length);
-                this.recycleChances = recycleChances;
-                this.tooltip = tooltip;
-            }
-        }
-
-        public static final Base_[] sHTGR_Bases = { new Base_("HTGRFuelMixture", "HTGR fuel mixture"),
-            new Base_("BISOPebbleCompound", "BISO pebble compound"),
-            new Base_("TRISOPebbleCompound", "TRISO pebble compound"), new Base_("TRISOBall", "TRISO ball"),
-            new Base_("TRISOPebble", "TRISO pebble"), new Base_("BurnedOutTRISOBall", "Burned out TRISO Ball"),
-            new Base_("BurnedOutTRISOPebble", "Burned out TRISO Pebble"), };
-        public static final int MATERIALS_PER_FUEL = sHTGR_Bases.length;
-        static final int USABLE_FUEL_INDEX = 4;
-        static final int BURNED_OUT_FUEL_INDEX = 5;
-        public static final Fuel_[] sHTGR_Fuel = { new Fuel_(
-            "Thorium",
-            "Thorium",
-            WerkstoffLoader.Thorium232.get(OrePrefixes.dust, 64),
-            Materials.Uranium235.getDust(4),
-            GTValues.NF,
-            new ItemStack[] { Materials.Silicon.getDust(1), Materials.Graphite.getDust(1), Materials.Carbon.getDust(1),
-                Materials.Lutetium.getDust(1), WerkstoffLoader.Thorium232.get(OrePrefixes.dust, 1) },
-            new int[] { 9900 / 4, 9900 / 4, 9900 / 4, 9900 / 4, 162 / 4 },
-            "Multiplies coolant by 1"),
-            new Fuel_(
-                "Uranium",
-                "Uranium",
-                Materials.Uranium.getDust(64),
-                Materials.Uranium235.getDust(8),
-                FluidRegistry.getFluidStack("krypton", 4),
-                new ItemStack[] { Materials.Silicon.getDust(1), Materials.Graphite.getDust(1),
-                    Materials.Carbon.getDust(1), Materials.Lead.getDust(1), Materials.Uranium.getDust(1) },
-                new int[] { 9900 / 4, 9900 / 4, 9900 / 4, 5000 / 4, 5000 / 4 },
-                "Multiplies coolant by 1.5"),
-            new Fuel_(
-                "Plutonium",
-                "Plutonium",
-                Materials.Plutonium.getDust(64),
-                Materials.Plutonium241.getDust(4),
-                FluidRegistry.getFluidStack("xenon", 4),
-                new ItemStack[] { Materials.Silicon.getDust(1), Materials.Graphite.getDust(1),
-                    Materials.Carbon.getDust(1), Materials.Lead.getDust(1), Materials.Plutonium.getDust(1) },
-                new int[] { 9900 / 4, 9900 / 4, 9900 / 4, 5000 / 4, 5000 / 4 },
-                "Multiplies coolant by 2"), };
-        public static final CustomHTGRSimpleSubItemClass aHTGR_Materials;
-
-        static {
-            String[] sHTGR_Materials = new String[sHTGR_Bases.length * sHTGR_Fuel.length];
-            HashMap<Integer, String> tooltip = new HashMap<>();
-            int i = 0;
-            for (Fuel_ fuel : sHTGR_Fuel) for (Base_ base : sHTGR_Bases) {
-                sHTGR_Materials[i] = "HTGR" + base.sName + fuel.sName;
-                if ((i + 1) % MATERIALS_PER_FUEL == USABLE_FUEL_INDEX + 1 && fuel.tooltip != null
-                    && !fuel.tooltip.isEmpty()) tooltip.put(i, fuel.tooltip);
-                i++;
-            }
-            aHTGR_Materials = new CustomHTGRSimpleSubItemClass(tooltip, sHTGR_Materials);
-        }
-
-        public static void registeraTHR_Materials() {
-            GameRegistry.registerItem(MTEHighTempGasCooledReactor.HTGRMaterials.aHTGR_Materials, "bw.HTGRMaterials");
         }
     }
 }

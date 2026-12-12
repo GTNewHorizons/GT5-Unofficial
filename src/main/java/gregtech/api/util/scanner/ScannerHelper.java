@@ -14,6 +14,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
+import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
@@ -31,16 +32,20 @@ import net.minecraftforge.fluids.IFluidHandler;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 import com.gtnewhorizon.structurelib.alignment.IAlignment;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentProvider;
 
 import forestry.api.arboriculture.ITree;
 import forestry.arboriculture.tiles.TileLeaves;
+import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
 import gregtech.api.events.BlockScanningEvent;
 import gregtech.api.interfaces.IDebugableBlock;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IBasicEnergyContainer;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
@@ -73,6 +78,10 @@ public class ScannerHelper {
     private static IChatComponent goldComp(Object val) {
         return new ChatComponentText(String.valueOf(val))
             .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
+    }
+
+    private static IChatComponent goldFluidComp(Number amount) {
+        return new ChatComponentFluid(amount).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
     }
     // endregion
 
@@ -214,20 +223,32 @@ public class ScannerHelper {
 
     // region IChatComponent variants
 
+    private static IChatComponent getScannedBlockName(TileEntity tileEntity, Block block) {
+        String nameKey = tileEntity instanceof IInventory inv ? inv.getInventoryName() : null;
+        if (StringUtils.isEmpty(nameKey)) {
+            return new ChatComponentTranslation(block.getUnlocalizedName() + ".name");
+        }
+        if (block == GregTechAPI.sBlockMachines && tileEntity instanceof IGregTechTileEntity gtTE) {
+            int metaTileId = gtTE.getMetaTileID();
+            if (metaTileId >= 0 && metaTileId < GregTechAPI.METATILEENTITIES.length) {
+                IMetaTileEntity machine = GregTechAPI.METATILEENTITIES[metaTileId];
+                if (machine != null && machine.getClass()
+                    .isAnnotationPresent(IMetaTileEntity.SkipGenerateName.class)
+                    && nameKey.equals(machine.getLocalNameKey())) {
+                    return new ChatComponentItemName(new ItemStack(block, 1, metaTileId));
+                }
+            }
+        }
+        return new ChatComponentTranslation(nameKey);
+    }
+
     private static void addBaseInfoComp(EntityPlayer player, World world, int x, int y, int z,
         List<IChatComponent> list, TileEntity tileEntity, Block block) {
         list.add(addTitleComp("title_base_info"));
         list.add(
             transComp("base_info_1", goldComp(formatNumber(x)), goldComp(formatNumber(y)), goldComp(formatNumber(z))));
         try {
-            String nameKey = null;
-            if (tileEntity instanceof IInventory inv) {
-                nameKey = inv.getInventoryName();
-            }
-            if (StringUtils.isEmpty(nameKey)) {
-                nameKey = block.getUnlocalizedName() + ".name";
-            }
-            IChatComponent nameComp = new ChatComponentTranslation(nameKey)
+            IChatComponent nameComp = getScannedBlockName(tileEntity, block)
                 .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
             int meta = world.getBlockMetadata(x, y, z);
             float hardness = block.getBlockHardness(world, x, y, z);
@@ -262,11 +283,16 @@ public class ScannerHelper {
                 if (tanks != null && tanks.length > 0) {
                     list.add(addTitleComp("title_fluid_handler_info"));
                     for (int i = 0; i < tanks.length; i++) {
-                        String currAmount = formatNumber((tanks[i].fluid == null ? 0 : tanks[i].fluid.amount));
-                        String maxAmount = formatNumber(tanks[i].capacity);
+                        int currAmount = tanks[i].fluid == null ? 0 : tanks[i].fluid.amount;
                         String name = getFluidName(tanks[i].fluid, true);
 
-                        list.add(transComp("fluid_handler_info_1", i, goldComp(currAmount), goldComp(maxAmount), name));
+                        list.add(
+                            transComp(
+                                "fluid_handler_info_1",
+                                i,
+                                goldFluidComp(currAmount),
+                                goldFluidComp(tanks[i].capacity),
+                                name));
                         euAmount += 500;
                     }
                 }
@@ -498,10 +524,9 @@ public class ScannerHelper {
         if (player.capabilities.isCreativeMode) {
             final FluidStack fluid = undergroundOilReadInformation(currentChunk);
             if (fluid != null) {
-                list.add(
-                    transComp("chunk_info_3", new ChatComponentFluidName(fluid), goldComp(formatNumber(fluid.amount))));
+                list.add(transComp("chunk_info_3", new ChatComponentFluidName(fluid), goldFluidComp(fluid.amount)));
             } else {
-                list.add(transComp("chunk_info_4"));
+                list.add(transComp("chunk_info_4", goldFluidComp(0)));
             }
         }
     }

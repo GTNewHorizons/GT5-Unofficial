@@ -4,6 +4,7 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEAirFilter2 extends MTEAirFilterBase {
 
     public MTEAirFilter2(int aID, String aName, String aNameRegional) {

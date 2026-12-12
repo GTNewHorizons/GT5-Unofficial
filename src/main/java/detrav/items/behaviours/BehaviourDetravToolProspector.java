@@ -20,7 +20,6 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.fluids.FluidStack;
@@ -135,16 +134,14 @@ public class BehaviourDetravToolProspector extends BehaviourNone {
 
                 if (DetravScannerMod.DEBUG_ENABLED) {
                     aPlayer.addChatMessage(
-                        new ChatComponentText(
-                            EnumChatFormatting.YELLOW + "Chunk at "
-                                + aX
-                                + "|"
-                                + aZ
-                                + " to "
-                                + (aX + 16)
-                                + "|"
-                                + (aZ + 16)
-                                + StatCollector.translateToLocal("detrav.scanner.distance.texts." + distTextIndex)));
+                        new ChatComponentTranslation(
+                            "GT5U.chat.prospector.chunk_bounds",
+                            aX,
+                            aZ,
+                            aX + 16,
+                            aZ + 16,
+                            new ChatComponentTranslation("detrav.scanner.distance.texts." + distTextIndex))
+                                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
                 }
 
                 processOreProspecting(
@@ -237,7 +234,7 @@ public class BehaviourDetravToolProspector extends BehaviourNone {
         ItemData itemData = GTOreDictUnificator.getAssociation(blockStack);
 
         if (itemData != null) {
-            addChatMassageByValue(aPlayer, -1, new ChatComponentItemName(blockStack));
+            addChatMassageByValue(aPlayer, -1, itemName(blockStack));
             if (!aPlayer.capabilities.isCreativeMode) aItem.doDamage(aStack, this.mCosts);
 
             return;
@@ -284,8 +281,9 @@ public class BehaviourDetravToolProspector extends BehaviourNone {
             return;
         }
 
-        if (DetravScannerMod.DEBUG_ENABLED)
-            aPlayer.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + " Failed on this chunk"));
+        if (DetravScannerMod.DEBUG_ENABLED) aPlayer.addChatMessage(
+            new ChatComponentTranslation("GT5U.chat.prospector.chunk_failed")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
         badluck++;
         if (!aPlayer.capabilities.isCreativeMode) aItem.doDamage(aStack, this.mCosts / 4);
     }
@@ -293,8 +291,9 @@ public class BehaviourDetravToolProspector extends BehaviourNone {
     void addOreToHashMap(ItemStack ore, EntityPlayer aPlayer) {
         Map<String, ItemStack> group = ores.get(distTextIndex);
         String key = Item.getIdFromItem(ore.getItem()) + ":" + ore.getItemDamage();
-        if (DetravScannerMod.DEBUG_ENABLED && !group.containsKey(key))
-            aPlayer.addChatMessage(new ChatComponentText(EnumChatFormatting.GREEN + " Adding to oremap " + key));
+        if (DetravScannerMod.DEBUG_ENABLED && !group.containsKey(key)) aPlayer.addChatMessage(
+            new ChatComponentTranslation("GT5U.chat.prospector.add_to_map", key)
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));
         // stackSize holds the number of ore blocks found
         group.computeIfAbsent(key, k -> {
             ItemStack copy = ore.copy();
@@ -306,7 +305,7 @@ public class BehaviourDetravToolProspector extends BehaviourNone {
     /** Sends one chat line per ore; the client localizes the ore name. */
     static void sendOres(EntityPlayer aPlayer, Map<String, ItemStack> group, int dist) {
         for (ItemStack ore : group.values()) {
-            aPlayer.addChatMessage(foundMessage(ore.stackSize, new ChatComponentItemName(ore), dist));
+            aPlayer.addChatMessage(foundMessage(ore.stackSize, itemName(ore), dist));
         }
     }
 
@@ -321,6 +320,12 @@ public class BehaviourDetravToolProspector extends BehaviourNone {
         int size = value < 10 ? 1 : value < 30 ? 2 : value < 60 ? 3 : value < 100 ? 4 : 5;
         return name.appendSibling(new ChatComponentTranslation("detrav.scanner.distance.texts." + dist))
             .appendSibling(new ChatComponentTranslation("detrav.scanner.found.texts." + size));
+    }
+
+    /** Returns the item name in brackets, localized on the client like ChatComponentItemName. */
+    private static IChatComponent itemName(ItemStack aStack) {
+        return new ChatComponentText("[").appendSibling(new ChatComponentItemName(aStack))
+            .appendText("]");
     }
 
     /** Builds the gold "Prospecting at (x, z)" chat line. */
