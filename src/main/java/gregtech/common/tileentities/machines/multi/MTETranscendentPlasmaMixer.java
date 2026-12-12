@@ -8,7 +8,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FUSION1_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.getUserEU;
@@ -26,6 +25,7 @@ import javax.annotation.Nonnull;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -293,21 +293,21 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.progress",
                 new ChatComponentNumber(mProgresstime / 20)
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
                 new ChatComponentNumber(mMaxProgresstime / 20)
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.usage.fmt",
                 EnumChatFormatting.RED
                     + (mMaxProgresstime == 0 ? "0"
                         : toStandardForm(finalConsumption.divide(BigInteger.valueOf(-mMaxProgresstime))))
                     + EnumChatFormatting.RESET));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.recipesDone.fmt",
                 new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }

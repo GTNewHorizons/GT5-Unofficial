@@ -3350,7 +3350,7 @@ GT5U.gui.text.recipe_result.insufficient_startup_power=§7Рецепту нуж�
 GT5U.gui.text.recipe_result.internal_error=§4Рецепт найден, но произошла внутренняя ошибка
 GT5U.gui.text.drill_ores_left_chunk=Руды, оставшиеся в текущем чанке: §a%s
 GT5U.gui.text.drill_ores_left_layer=Руды, оставшиеся на уровне y %s: §a%s
-GT5U.gui.text.drill_chunks_left=Пробурено чанков: §a%s / %s
+GT5U.gui.text.drill_chunks_left=Пробурено чанков: §a%s§a / %s
 GT5U.gui.text.drill_current_vein=Текущая жила: §a%s
 GT5U.gui.text.drill_offline_reason=Бур отключён: %s
 GT5U.gui.text.drill_offline_generic=Бур отключён
@@ -8174,14 +8174,14 @@ GT5U.infodata.hatch.output_me.contains=Шлюз содержит %s жидкос
 
 GT5U.infodata.juke_box.uuid=UUID проигрывателя: %s
 GT5U.infodata.juke_box.uuid.unset=сбросить
-GT5U.infodata.juke_box.loop_mode=Режим цикла: %b
-GT5U.infodata.juke_box.shuffle_mode=Режим случайного воспроизведения: %b
-GT5U.infodata.juke_box.played=Проиграл пластинку для [мс]: %d
-GT5U.infodata.juke_box.current=Текущая длительность пластинки [мс]: %d
-GT5U.infodata.juke_box.playback_range=Дальность воспроизведения [блоков]: %f
-GT5U.infodata.juke_box.p2p_range=Дальность P2P [блоки]: %f
-GT5U.infodata.juke_box.raw_playback_strength=Сила исходного воспроизведения: %f
-GT5U.infodata.juke_box.raw_p2p_strength=Чистая сила P2P: %f
+GT5U.infodata.juke_box.loop_mode=Режим цикла: %s
+GT5U.infodata.juke_box.shuffle_mode=Режим случайного воспроизведения: %s
+GT5U.infodata.juke_box.played=Проиграл пластинку для [мс]: %s
+GT5U.infodata.juke_box.current=Текущая длительность пластинки [мс]: %s
+GT5U.infodata.juke_box.playback_range=Дальность воспроизведения [блоков]: %s
+GT5U.infodata.juke_box.p2p_range=Дальность P2P [блоки]: %s
+GT5U.infodata.juke_box.raw_playback_strength=Сила исходного воспроизведения: %s
+GT5U.infodata.juke_box.raw_p2p_strength=Чистая сила P2P: %s
 
 GT5U.infodata.coordinates=Координаты:
 GT5U.infodata.coordinates.x=X: %s
@@ -8199,9 +8199,9 @@ GT5U.infodata.world_accelerator.speed=Настройка скорости: [%s /
 GT5U.infodata.world_accelerator.consuming=Расходует %s EU/t
 GT5U.infodata.world_accelerator.radius=Настройка радиуса: [%s / %s]
 
-GT5U.infodata.air_filter.has_filter=Внутри есть фильтр: %b
+GT5U.infodata.air_filter.has_filter=Внутри есть фильтр: %s
 GT5U.infodata.air_filter.pollution_reduction=Снижение загрязнения: %s gibbl/t
-GT5U.infodata.air_filter.remaining_cycles=оставшиеся циклы для фильтра (если есть): %d
+GT5U.infodata.air_filter.remaining_cycles=оставшиеся циклы для фильтра (если есть): %s
 
 GT5U.infodata.diesel_engine=Дизельный двигатель
 GT5U.infodata.extreme_diesel_engine=Экстремальный дизельный двигатель
@@ -8227,18 +8227,18 @@ GT5U.infodata.naquadah_refinery.coil_tier=Тир катушки: %s
 
 GT5U.infodata.large_neutralization_engine=Большой нейтрализационный двигатель
 
-GT5U.infodata.large_fluid_extractor.max_parallels=Макс. параллелей: %s%d%s
-GT5U.infodata.large_fluid_extractor.heating_coil_speed_bonus=Бонус нагревательной катушки к скорости: +%s%s%s %%
-GT5U.infodata.large_fluid_extractor.total_speed_multiplier=Множитель общей скорости: %s%s%s %%
-GT5U.infodata.large_fluid_extractor.total_eu_multiplier=Общий множитель EU/t: %s%s%s %%
+GT5U.infodata.large_fluid_extractor.max_parallels=Макс. параллелей: %s
+GT5U.infodata.large_fluid_extractor.heating_coil_speed_bonus=Бонус нагревательной катушки к скорости: +%s %%
+GT5U.infodata.large_fluid_extractor.total_speed_multiplier=Множитель общей скорости: %s %%
+GT5U.infodata.large_fluid_extractor.total_eu_multiplier=Общий множитель EU/t: %s %%
 
 GT5U.infodata.oil_drill.title=§9Помпа для Нефти/Жидкости§r
-GT5U.infodata.oil_drill.work_area=Рабочая область: §a%s x %s§r чанков
+GT5U.infodata.oil_drill.work_area=Рабочая область: §a%s§a x %s§r чанков
 GT5U.infodata.oil_drill.drilling_fluid=Буровой раствор: %s
 GT5U.infodata.oil_drill.drilling_flow=Поток бурения: %s Л/тик
 
 GT5U.infodata.ore_drill.title=§9Мультиблочный шахтёр§r
-GT5U.infodata.ore_drill.work_area=Рабочая область: §a%sx%s§r чанков
+GT5U.infodata.ore_drill.work_area=Рабочая область: §a%s§ax%s§r чанков
 
 GT5U.infodata.engine.large_neutralization_title=§9Большой нейтрализационный двигатель§r
 
@@ -8272,8 +8272,8 @@ GT5U.infodata.wormhole_generator.status.inactive=Статус Червоточи
 GT5U.infodata.wormhole_generator.status.no_energy=Статус Червоточины: §7Отсутствет энергия во энерговводах§f
 GT5U.infodata.wormhole_generator.diameter=Диаметр червоточины: §b%s§r ангстрем
 GT5U.infodata.wormhole_generator.optimal_transfer_speed=Оптимальная скорость передачи: §b%s§r EU/t
-GT5U.infodata.wormhole_generator.transferred=Шлюз %s (%sA/t %s) передал §b%s§f EU (эквивалент %sA/t) с эффективностью %s%% за последние %s секунд
-GT5U.infodata.wormhole_generator.received=Шлюз %s (%sA/t %s) принял §b%s§f EU (эквивалент %sA/t) с эффективностью %s%% за последние %s секунд
+GT5U.infodata.wormhole_generator.transferred=Шлюз %s (%sA/t %s) передал §b%s§f EU (эквивалент %s§fA/t) с эффективностью %s%% за последние %s§f секунд
+GT5U.infodata.wormhole_generator.received=Шлюз %s (%sA/t %s) принял §b%s§f EU (эквивалент %s§fA/t) с эффективностью %s%% за последние %s§f секунд
 GT5U.infodata.wormhole_generator.not_present=Шлюз %s отсутствует
 
 GT5U.infodata.wormhole_generator.hatch.top=Сверху
@@ -8310,14 +8310,14 @@ GT5U.gui.multimachine.spinmatron.parallels=Параллелей: %s
 GT5U.infodata.pubp.catalyst_history=История добавления катализаторов за этот цикл рецептов
 GT5U.infodata.pubp.quark_combination=Правильно идентифицированая кварковая комбинация: %s
 
-GT5U.infodata.purification_unit_base.linked_at=Данная очистная установка привязана с Водоочистной станцией: %d, %d, %d.
+GT5U.infodata.purification_unit_base.linked_at=Данная очистная установка привязана с Водоочистной станцией: %s, %s, %s.
 GT5U.infodata.purification_unit_base.success_chance=Шанс успеха: %s
 GT5U.infodata.purification_unit_base.not_linked=Эта очистная установка не привязана к Водоочистной станции.
 
 GT5U.infodata.purification_unit_degasser.control_signal=Текущий управляющий сигнал (двоичный): 0b%s
 GT5U.infodata.purification_unit_degasser.output_multiplier=Текущий выходной множитель: %s
 GT5U.infodata.purification_unit_degasser.fluid_inserted=Жидкость введенная в этом цикле: %sЛ %s
-GT5U.infodata.purification_unit_degasser.bit=Бит %d статус: %s
+GT5U.infodata.purification_unit_degasser.bit=Бит %s статус: %s
 GT5U.infodata.purification_unit_degasser.bit.ok=ОК
 GT5U.infodata.purification_unit_degasser.bit.not_ok=НЕ ОК
 GT5U.infodata.purification_unit_flocculation.consumed=%s израсходовано за этот цикл: %sЛ

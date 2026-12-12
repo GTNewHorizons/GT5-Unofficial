@@ -7,7 +7,6 @@ import static com.gtnewhorizon.structurelib.alignment.enumerable.Rotation.UPSIDE
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.enums.Mods.GregTech;
 import static gregtech.api.enums.Textures.BlockIcons.*;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeConstants.FUSION_THRESHOLD;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.filterByMTETier;
@@ -32,6 +31,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
@@ -646,16 +647,31 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
         double plasmaOut = 0;
         if (mMaxProgresstime > 0) plasmaOut = (double) mOutputFluids[0].amount / mMaxProgresstime;
 
-        info.add(line("gg.infodata.fusion.header", tier));
-        info.add(line("gg.infodata.fusion.parallel", new ChatComponentNumber(this.para)));
-        info.add(line("gg.infodata.fusion.req", new ChatComponentNumber(-lEUt)));
+        info.add(new ChatComponentTranslation("gg.infodata.fusion.header", tier));
         info.add(
-            line(
+            new ChatComponentTranslation(
+                "gg.infodata.fusion.parallel",
+                new ChatComponentNumber(this.para)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.fusion.req",
+                new ChatComponentNumber(-lEUt).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.energy.fmt",
-                new ChatComponentNumber(baseMetaTileEntity != null ? baseMetaTileEntity.getStoredEU() : 0),
-                new ChatComponentNumber(maxEUStore())));
-        info.add(line("gg.infodata.fusion.plasma", new ChatComponentNumber(plasmaOut)));
-        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
+                new ChatComponentNumber(baseMetaTileEntity != null ? baseMetaTileEntity.getStoredEU() : 0)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEUStore())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.fusion.plasma",
+                new ChatComponentNumber(plasmaOut).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

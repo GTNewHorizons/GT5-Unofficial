@@ -7,7 +7,6 @@ import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputBus;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,6 +20,9 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -246,12 +248,14 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("GT5U.infodata.ore_drill.title"));
+        info.add(new ChatComponentTranslation("GT5U.infodata.ore_drill.title"));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.ore_drill.work_area",
-                new ChatComponentNumber(chunkRadiusConfig * 2L),
-                new ChatComponentNumber(chunkRadiusConfig * 2L)));
+                new ChatComponentNumber(chunkRadiusConfig * 2L)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(chunkRadiusConfig * 2L)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override
@@ -402,25 +406,40 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
 
         if (!base.isActive()) {
             return ImmutableList.of(
-                getFailureReason().map(reason -> line("GT5U.gui.text.drill_offline_reason", reason))
-                    .orElse(line("GT5U.gui.text.drill_offline_generic")));
+                getFailureReason()
+                    .map(reason -> new ChatComponentTranslation("GT5U.gui.text.drill_offline_reason", reason))
+                    .orElse(new ChatComponentTranslation("GT5U.gui.text.drill_offline_generic")));
         }
 
         return switch (workState) {
             case AT_BOTTOM -> ImmutableList.of(
-                line("GT5U.gui.text.drill_ores_left_chunk", new ChatComponentNumber(oreBlockPositions.size())),
-                line(
+                new ChatComponentTranslation(
+                    "GT5U.gui.text.drill_ores_left_chunk",
+                    new ChatComponentNumber(oreBlockPositions.size())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))),
+                new ChatComponentTranslation(
                     "GT5U.gui.text.drill_chunks_left",
-                    new ChatComponentNumber(getChunkNumber()),
-                    new ChatComponentNumber(getTotalChunkCount())),
-                veinName == null ? new ChatComponentText("") : line("GT5U.gui.text.drill_current_vein", veinName));
+                    new ChatComponentNumber(getChunkNumber())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                    new ChatComponentNumber(getTotalChunkCount())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))),
+                veinName == null ? new ChatComponentText("")
+                    : new ChatComponentTranslation(
+                        "GT5U.gui.text.drill_current_vein",
+                        new ChatComponentText(veinName)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
             case DOWNWARD -> ImmutableList.of(
-                line(
+                new ChatComponentTranslation(
                     "GT5U.gui.text.drill_ores_left_layer",
                     getYHead(),
-                    new ChatComponentNumber(oreBlockPositions.size())),
-                veinName == null ? new ChatComponentText("") : line("GT5U.gui.text.drill_current_vein", veinName));
-            case UPWARD, ABORT -> ImmutableList.of(line("GT5U.gui.text.retracting_pipe"));
+                    new ChatComponentNumber(oreBlockPositions.size())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))),
+                veinName == null ? new ChatComponentText("")
+                    : new ChatComponentTranslation(
+                        "GT5U.gui.text.drill_current_vein",
+                        new ChatComponentText(veinName)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+            case UPWARD, ABORT -> ImmutableList.of(new ChatComponentTranslation("GT5U.gui.text.retracting_pipe"));
         };
     }
 

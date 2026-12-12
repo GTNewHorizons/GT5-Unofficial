@@ -16,7 +16,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_FRIDGE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_FRIDGE_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_FRIDGE_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_FRIDGE_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -33,6 +32,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -446,25 +448,31 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
 
     @Override
     public void getExtraInfoData(List<IChatComponent> info) {
-        info.add(line("BW.infoData.mega_vacuum_freezer.tier", this.machineTier));
+        info.add(new ChatComponentTranslation("BW.infoData.mega_vacuum_freezer.tier", this.machineTier));
         if (this.machineTier == 2) {
             info.add(
                 this.currentBoosterFluid != null
-                    ? line(
+                    ? new ChatComponentTranslation(
                         "BW.infoData.mega_vacuum_freezer.subspace_cooling.active",
-                        new ChatComponentFluidName(this.currentBoosterFluid.getStack()))
-                    : line("BW.infoData.mega_vacuum_freezer.subspace_cooling.inactive"));
+                        new ChatComponentFluidName(this.currentBoosterFluid.getStack())
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))
+                    : new ChatComponentTranslation("BW.infoData.mega_vacuum_freezer.subspace_cooling.inactive"));
         }
         info.add(
-            line(
+            new ChatComponentTranslation(
                 this.isCryoEnabled ? "GT5U.gui.text.button.cryotheum.enabled"
                     : "GT5U.gui.text.button.cryotheum.disabled"));
-        info.add(line("GT5U.waila.mvf.speedboost", new ChatComponentNumber(this.speedBoost)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.waila.mvf.speedboost",
+                new ChatComponentNumber(this.speedBoost)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         if (this.isCryoEnabled) {
             info.add(
-                line(
+                new ChatComponentTranslation(
                     "GT5U.waila.mvf.cryotheum",
-                    new ChatComponentFluid((int) Math.floor(CRYOTHEUM_DRAIN_BASE * this.speedBoost))));
+                    new ChatComponentFluid((int) Math.floor(CRYOTHEUM_DRAIN_BASE * this.speedBoost))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_AQUA))));
         }
     }
 

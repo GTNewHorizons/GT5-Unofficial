@@ -23,7 +23,6 @@ package kubatech.tileentity.gregtech.multiblock;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.validMTEList;
 
@@ -33,11 +32,14 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -82,6 +84,7 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.SyncedChatText;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.blocks.BlockCasings13;
 import gregtech.common.blocks.BlockCasings2;
@@ -759,58 +762,85 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
     /** The reactor's fuel and coolant lines, shown by the scanner and the controller GUI. */
     public List<IChatComponent> getReactorInfo() {
         final List<IChatComponent> info = new ArrayList<>();
-        info.add(line("kubatech.infodata.htgr.stored_fuel"));
+        info.add(new ChatComponentTranslation("kubatech.infodata.htgr.stored_fuel"));
         for (Map.Entry<Materials, Double> entry : mStoredFuels.entrySet()) {
             Triple<Double, Double, Double> prop = HTGRItem.getFuelProperties(entry.getKey());
             info.add(
-                line(
+                new ChatComponentTranslation(
                     "kubatech.infodata.htgr.stored_fuel_entry",
-                    entry.getKey()
-                        .getLocalizedNameForItem("%material"),
-                    new ChatComponentNumber(entry.getValue()),
-                    new ChatComponentNumber(prop.getLeft()),
-                    new ChatComponentNumber(prop.getMiddle()),
-                    new ChatComponentNumber(prop.getRight())));
+                    new ChatComponentTranslation(
+                        entry.getKey()
+                            .getLocalizedNameKey()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)),
+                    new ChatComponentNumber(entry.getValue())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                    new ChatComponentNumber(prop.getLeft())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                    new ChatComponentNumber(prop.getMiddle())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                    new ChatComponentNumber(prop.getRight())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
         }
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "kubatech.infodata.htgr.fuel_supply",
-                new ChatComponentNumber(this.fuelsupply),
-                new ChatComponentNumber(MAX_CAPACITY)));
+                new ChatComponentNumber(this.fuelsupply)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE)),
+                new ChatComponentNumber(MAX_CAPACITY)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "kubatech.infodata.htgr.fuel_properties",
-                new ChatComponentNumber(this.fuelBase),
-                new ChatComponentNumber(this.fuelMultiplier),
-                new ChatComponentNumber(this.fuelExponent)));
-        info.add(line("kubatech.infodata.htgr.burned_fuel"));
+                new ChatComponentNumber(this.fuelBase).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE)),
+                new ChatComponentNumber(this.fuelMultiplier)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE)),
+                new ChatComponentNumber(this.fuelExponent)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE))));
+        info.add(new ChatComponentTranslation("kubatech.infodata.htgr.burned_fuel"));
         for (Map.Entry<Materials, Double> entry : mStoredBurnedFuels.entrySet()) {
             info.add(
-                line(
+                new ChatComponentTranslation(
                     "kubatech.infodata.htgr.burned_fuel_entry",
-                    entry.getKey()
-                        .getLocalizedNameForItem("%material"),
-                    new ChatComponentNumber(entry.getValue() * 100d)));
+                    new ChatComponentTranslation(
+                        entry.getKey()
+                            .getLocalizedNameKey()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)),
+                    new ChatComponentNumber(entry.getValue() * 100d)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
         }
-        info.add(line("kubatech.infodata.htgr.helium_supply", new ChatComponentNumber(this.heliumSupply)));
-        info.add(line("kubatech.infodata.htgr.coolant_per_tick", new ChatComponentNumber(this.coolanttaking)));
-        info.add(line("kubatech.infodata.htgr.water_per_tick", new ChatComponentNumber(this.watertaking)));
+        info.add(
+            new ChatComponentTranslation(
+                "kubatech.infodata.htgr.helium_supply",
+                new ChatComponentNumber(this.heliumSupply)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
+        info.add(
+            new ChatComponentTranslation(
+                "kubatech.infodata.htgr.coolant_per_tick",
+                new ChatComponentNumber(this.coolanttaking)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
+        info.add(
+            new ChatComponentTranslation(
+                "kubatech.infodata.htgr.water_per_tick",
+                new ChatComponentNumber(this.watertaking)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
         return info;
     }
 
-    /** {@link #getReactorInfo()} as one string for the GUI sync, formatted on the server for now. */
+    /** {@link #getReactorInfo()} as one string for the GUI sync, read back with {@link SyncedChatText#format}. */
     public String getReactorInfoText() {
-        return getReactorInfo().stream()
-            .map(IChatComponent::getFormattedText)
-            .collect(Collectors.joining("\n"));
+        final IChatComponent text = new ChatComponentText("");
+        final List<IChatComponent> info = getReactorInfo();
+        for (int i = 0; i < info.size(); i++) {
+            if (i > 0) text.appendText("\n");
+            text.appendSibling(info.get(i));
+        }
+        return SyncedChatText.encode(text);
     }
 
     @Override
     public void getInfoData(List<IChatComponent> ll) {
         super.getInfoData(ll);
         ll.add(
-            empty ? line("kubatech.infodata.mia.running_mode.output")
-                : line("kubatech.infodata.mia.running_mode.operating.normal"));
+            empty ? new ChatComponentTranslation("kubatech.infodata.mia.running_mode.output")
+                : new ChatComponentTranslation("kubatech.infodata.mia.running_mode.operating.normal"));
         ll.addAll(getReactorInfo());
     }
 

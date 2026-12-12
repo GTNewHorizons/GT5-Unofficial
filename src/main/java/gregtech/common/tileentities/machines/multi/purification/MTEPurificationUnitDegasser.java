@@ -11,7 +11,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICA
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
@@ -26,6 +25,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -599,28 +599,28 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
 
     private static IChatComponent generateInfoStringForBit(int i, ControlBitStatus status) {
         IChatComponent statusText = status.satisfied
-            ? line("GT5U.infodata.purification_unit_degasser.bit.ok")
+            ? new ChatComponentTranslation("GT5U.infodata.purification_unit_degasser.bit.ok")
                 .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
-            : line("GT5U.infodata.purification_unit_degasser.bit.not_ok")
+            : new ChatComponentTranslation("GT5U.infodata.purification_unit_degasser.bit.not_ok")
                 .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
 
-        return line("GT5U.infodata.purification_unit_degasser.bit", (i + 1), statusText);
+        return new ChatComponentTranslation("GT5U.infodata.purification_unit_degasser.bit", (i + 1), statusText);
     }
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
         super.getInfoData(info);
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.purification_unit_degasser.control_signal",
                 EnumChatFormatting.YELLOW + controlSignal.toString()));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.purification_unit_degasser.output_multiplier",
                 "" + EnumChatFormatting.YELLOW + outputMultiplier));
         for (FluidStack stack : insertedStuffThisCycle.values()) {
             info.add(
-                line(
+                new ChatComponentTranslation(
                     "GT5U.infodata.purification_unit_degasser.fluid_inserted",
                     "" + EnumChatFormatting.YELLOW + stack.amount,
                     new ChatComponentFluidName(stack)));

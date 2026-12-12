@@ -16,7 +16,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_COMBUSTION_EN
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_COMBUSTION_ENGINE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.TURBINE_NEW;
 import static gregtech.api.enums.Textures.BlockIcons.TURBINE_NEW_ACTIVE;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
 import static java.lang.Math.max;
@@ -610,43 +610,43 @@ public abstract class MTEAirFilterBase extends MTEEnhancedMultiBlockBase<MTEAirF
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.progress",
                 EnumChatFormatting.GREEN + Integer.toString(mProgresstime / 20) + EnumChatFormatting.RESET,
                 EnumChatFormatting.YELLOW + Integer.toString(mMaxProgresstime / 20) + EnumChatFormatting.RESET));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.energy",
                 EnumChatFormatting.GREEN + Long.toString(getBaseMetaTileEntity().getStoredEU())
                     + EnumChatFormatting.RESET,
                 EnumChatFormatting.YELLOW + Long.toString(getBaseMetaTileEntity().getEUCapacity())
                     + EnumChatFormatting.RESET));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.probably_uses", // negative EU triggers special EU consumption behavior. however it does
                                                // not produce power.
                 EnumChatFormatting.RED + Integer.toString(Math.abs(mEUt)) + EnumChatFormatting.RESET));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.max_energy_income_tier",
                 EnumChatFormatting.YELLOW + Long.toString(getMaxInputVoltage()) + EnumChatFormatting.RESET,
                 EnumChatFormatting.YELLOW + VN[GTUtility.getTier(getMaxInputVoltage())] + EnumChatFormatting.RESET));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.problems_efficiency",
                 EnumChatFormatting.RED + Integer.toString(getIdealStatus() - getRepairStatus())
                     + EnumChatFormatting.RESET,
                 EnumChatFormatting.YELLOW + Float.toString(mEfficiency / 100.0F) + EnumChatFormatting.RESET + " %"));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.air_filter.pollution_reduction",
                 EnumChatFormatting.GREEN
                     + Integer.toString(getPollutionCleaningRatePerTick(baseEff, mEfficiency / 10000f, isFilterLoaded))
                     + EnumChatFormatting.RESET));
-        info.add(line("GT5U.infodata.air_filter.has_filter", isFilterLoaded));
-        info.add(line("GT5U.infodata.air_filter.remaining_cycles", filterUsageRemaining));
+        info.add(new ChatComponentTranslation("GT5U.infodata.air_filter.has_filter", trueFalse(isFilterLoaded)));
+        info.add(new ChatComponentTranslation("GT5U.infodata.air_filter.remaining_cycles", filterUsageRemaining));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.recipesDone.fmt",
                 new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }

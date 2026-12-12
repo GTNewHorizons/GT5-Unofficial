@@ -5,7 +5,6 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
@@ -27,7 +26,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -504,26 +505,45 @@ public class TileEntityDysonSwarm extends TTMultiblockBase implements ISurvivalC
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("ig.infodata.hdr.operational_data"));
-        info.add(line("ig.infodata.dyson_swarm.modules.fmt", new ChatComponentNumber(moduleCount)));
+        info.add(new ChatComponentTranslation("ig.infodata.hdr.operational_data"));
         info.add(
-            line(
+            new ChatComponentTranslation(
+                "ig.infodata.dyson_swarm.modules.fmt",
+                new ChatComponentNumber(moduleCount)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "ig.infodata.dyson_swarm.power_factor.fmt",
                 new ChatComponentNumber(powerFactor * 100.0)
                     .setChatStyle(new ChatStyle().setColor(powerFactor < 1.0f ? RED : GREEN))
                     .appendText("%")));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "ig.infodata.dyson_swarm.theoretical_output.fmt",
                 new ChatComponentNumber(
                     (long) (moduleCount + (mMaxProgresstime > 0 ? modulesConsumedThisCycle : 0))
                         * IGConfig.dysonSwarm.euPerModule
-                        * powerFactor)));
-        info.add(line("ig.infodata.dyson_swarm.current_output.fmt", new ChatComponentNumber(getCurrentOutput())));
-        info.add(line("ig.infodata.dyson_swarm.modules_lost.fmt", new ChatComponentNumber(modulesConsumedThisCycle)));
-        info.add(line("ig.infodata.dyson_swarm.computation.fmt", new ChatComponentNumber(eRequiredData)));
-        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
-        info.add(line("---------------------------------------------"));
+                        * powerFactor).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.dyson_swarm.current_output.fmt",
+                new ChatComponentNumber(getCurrentOutput())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.dyson_swarm.modules_lost.fmt",
+                new ChatComponentNumber(modulesConsumedThisCycle)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.dyson_swarm.computation.fmt",
+                new ChatComponentNumber(eRequiredData)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(new ChatComponentTranslation("---------------------------------------------"));
     }
 
     @Override

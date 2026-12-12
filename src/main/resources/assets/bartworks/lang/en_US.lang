@@ -269,11 +269,11 @@ BW.infoData.thtr.progress=Progress: %s secs / %s secs
 BW.infoData.thtr.triso_pebbles=TRISO-Pebbles: %s pcs. / %s pcs.
 BW.infoData.thtr.coolant=Coolant/t: %sL/t
 
-BW.infoData.wind_mill.progress=Progress: %d Grindings of %d needed Grindings
-BW.infoData.wind_mill.grind_power=GrindPower: %dKU/t
+BW.infoData.wind_mill.progress=Progress: %s Grindings of %s needed Grindings
+BW.infoData.wind_mill.grind_power=GrindPower: %sKU/t
 
-BW.infoData.mega_vacuum_freezer.tier=Tier: %d
-BW.infoData.mega_vacuum_freezer.subspace_cooling.active=Subspace cooling: §aActive (%s)
+BW.infoData.mega_vacuum_freezer.tier=Tier: %s
+BW.infoData.mega_vacuum_freezer.subspace_cooling.active=Subspace cooling: §aActive (%s§a)
 BW.infoData.mega_vacuum_freezer.subspace_cooling.inactive=Subspace cooling: §cInactive
 
 BW.NEI.display.radhatch.0=Sievert: %s Sv

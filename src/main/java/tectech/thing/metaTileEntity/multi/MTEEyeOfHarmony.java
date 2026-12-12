@@ -8,7 +8,6 @@ import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.ParallelHelper.calculateIntegralChancedOutputMultiplier;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
@@ -37,6 +36,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -1436,35 +1436,35 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
     @Override
     public void getInfoData(List<IChatComponent> str) {
         super.getInfoData(str);
-        str.add(line("tt.infodata.eoh.control_block_statistics.header"));
+        str.add(new ChatComponentTranslation("tt.infodata.eoh.control_block_statistics.header"));
         if (spacetimeCompressionFieldMetadata < 0) {
-            str.add(line("tt.infodata.eoh.spacetime_compression.grade.none"));
+            str.add(new ChatComponentTranslation("tt.infodata.eoh.spacetime_compression.grade.none"));
         } else {
             str.add(
-                line(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.spacetime_compression.grade",
                     CommonValues.getLocalizedEohTierFancyNames(spacetimeCompressionFieldMetadata) + RESET,
                     "" + YELLOW + (spacetimeCompressionFieldMetadata + 1) + RESET));
         }
         if (timeAccelerationFieldMetadata < 0) {
-            str.add(line("tt.infodata.eoh.time_dilation.grade.none"));
+            str.add(new ChatComponentTranslation("tt.infodata.eoh.time_dilation.grade.none"));
         } else {
             str.add(
-                line(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.time_dilation.grade",
                     CommonValues.getLocalizedEohTierFancyNames(timeAccelerationFieldMetadata) + RESET,
                     "" + YELLOW + (timeAccelerationFieldMetadata + 1) + RESET));
         }
         if (stabilisationFieldMetadata < 0) {
-            str.add(line("tt.infodata.eoh.stabilisation.grade.none"));
+            str.add(new ChatComponentTranslation("tt.infodata.eoh.stabilisation.grade.none"));
         } else {
             str.add(
-                line(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.stabilisation.grade",
                     CommonValues.getLocalizedEohTierFancyNames(stabilisationFieldMetadata) + RESET,
                     "" + YELLOW + (stabilisationFieldMetadata + 1) + RESET));
         }
-        str.add(line("tt.infodata.eoh.internal_storage.header"));
+        str.add(new ChatComponentTranslation("tt.infodata.eoh.internal_storage.header"));
         validFluidMap.forEach(
             (key, value) -> str.add(
                 new ChatComponentText("")
@@ -1472,41 +1472,49 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
                         new ChatComponentFluidName(new FluidStack(key, 1)).setChatStyle(new ChatStyle().setColor(BLUE)))
                     .appendText(" : ")
                     .appendSibling(new ChatComponentNumber(value).setChatStyle(new ChatStyle().setColor(RED)))));
-        str.add(line("tt.infodata.eoh.astral_array_fabricators.count", new ChatComponentNumber(astralArrayAmount)));
+        str.add(
+            new ChatComponentTranslation(
+                "tt.infodata.eoh.astral_array_fabricators.count",
+                new ChatComponentNumber(astralArrayAmount)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         if (recipeRunning) {
-            str.add(line("tt.infodata.eoh.other_stats.header"));
+            str.add(new ChatComponentTranslation("tt.infodata.eoh.other_stats.header"));
             str.add(
-                line(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.success_chance",
                     new ChatComponentText("")
                         .appendSibling(
                             new ChatComponentNumber(100 * successChance).setChatStyle(new ChatStyle().setColor(RED)))
                         .appendText("%")));
             str.add(
-                line(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.recipe_yield",
                     new ChatComponentText("")
                         .appendSibling(new ChatComponentNumber(100 * yield).setChatStyle(new ChatStyle().setColor(RED)))
                         .appendText("%")));
             str.add(
-                line(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.effective_astral_array_fabricators",
                     new ChatComponentNumber(Math.min(astralArrayAmount, ASTRAL_ARRAY_LIMIT))
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
             str.add(
-                line(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.total_parallel",
                     new ChatComponentNumber(parallelAmount)
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
-            str.add(line("tt.infodata.eoh.eu_output", RED + toStandardForm(outputEU_BigInt) + RESET));
-            str.add(line("tt.infodata.eoh.eu_input", RED + toStandardForm(usedEU.abs()) + RESET));
+            str.add(
+                new ChatComponentTranslation(
+                    "tt.infodata.eoh.eu_output",
+                    RED + toStandardForm(outputEU_BigInt) + RESET));
+            str.add(
+                new ChatComponentTranslation("tt.infodata.eoh.eu_input", RED + toStandardForm(usedEU.abs()) + RESET));
             int currentMaxProgresstime = Math.max(maxProgresstime(), 1);
             if (starMatter != null && starMatter.fluidStack != null) {
                 FluidStackLong starMatterOutput = new FluidStackLong(
                     starMatter.fluidStack,
                     (long) (starMatter.amount * yield * successChance * parallelAmount));
                 str.add(
-                    line(
+                    new ChatComponentTranslation(
                         "tt.infodata.eoh.avg_output",
                         new ChatComponentFluidName(starMatterOutput.fluidStack),
                         new ChatComponentNumber(starMatterOutput.amount)
@@ -1518,7 +1526,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
                     Materials.RawStarMatter.getFluid(0),
                     (long) (stellarPlasma.amount * yield * successChance * parallelAmount));
                 str.add(
-                    line(
+                    new ChatComponentTranslation(
                         "tt.infodata.eoh.avg_output",
                         new ChatComponentFluidName(stellarPlasmaOutput.fluidStack),
                         new ChatComponentNumber(stellarPlasmaOutput.amount)
@@ -1529,9 +1537,10 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
             BigInteger euPerTick = (outputEU_BigInt.subtract(usedEU.abs()))
                 .divide(BigInteger.valueOf(currentMaxProgresstime));
 
-            str.add(line("tt.infodata.eoh.estimated_eu", RED + toStandardForm(euPerTick) + RESET));
+            str.add(
+                new ChatComponentTranslation("tt.infodata.eoh.estimated_eu", RED + toStandardForm(euPerTick) + RESET));
         }
-        str.add(line("tt.infodata.eoh.divider"));
+        str.add(new ChatComponentTranslation("tt.infodata.eoh.divider"));
     }
 
     @Override

@@ -32,6 +32,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkCoordIntPair;
@@ -55,7 +56,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -589,14 +589,14 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
         }
 
         if (!shutdownReason.isEmpty()) {
-            return Optional.of(IGregTechDeviceInformation.line(shutdownReason));
+            return Optional.of(new ChatComponentTranslation(shutdownReason));
         }
 
         // Other result types have no single lang key, so they stay in the server language.
         return Optional.ofNullable(lastRuntimeFailure)
             .map(
                 failure -> failure instanceof SimpleCheckRecipeResult simple
-                    ? IGregTechDeviceInformation.line(simple.getTranslationKey())
+                    ? new ChatComponentTranslation(simple.getTranslationKey())
                     : new ChatComponentText(failure.getDisplayString()));
     }
 

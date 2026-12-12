@@ -14,7 +14,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -31,6 +30,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
@@ -675,36 +675,49 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
 
         int mCurrentParallel = 0;
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.Progress.fmt.s",
-                new ChatComponentNumber(mProgresstime / 20),
-                new ChatComponentNumber(mMaxProgresstime / 20)));
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.energy.fmt",
-                new ChatComponentNumber(storedEnergy),
-                new ChatComponentNumber(maxEnergy)));
-        info.add(line("GT5U.multiblock.usage.fmt", new ChatComponentNumber(getActualEnergyUsage())));
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line("GT5U.multiblock.mei.fmt.xA", new ChatComponentNumber(voltage), amps, VN[GTUtility.getTier(voltage)]));
+            new ChatComponentTranslation(
+                "GT5U.multiblock.usage.fmt",
+                new ChatComponentNumber(getActualEnergyUsage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         info.add(
-            line(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.mei.fmt.xA",
+                new ChatComponentNumber(voltage).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(amps).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentText(VN[GTUtility.getTier(voltage)])
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.problems.efficiency.fmt",
-                getIdealStatus() - getRepairStatus(),
-                new ChatComponentNumber(mEfficiency / 100.0F).appendText(" %")));
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentNumber(mEfficiency / 100.0F).appendText(" %")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line("GT5U.multiblock.parallelism").appendText(": ")
+            new ChatComponentTranslation("GT5U.multiblock.parallelism").appendText(": ")
                 .appendSibling(
                     new ChatComponentNumber(mMaxParallel)
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))
                 .appendText(", ")
-                .appendSibling(line("GT5U.multiblock.curparallelism"))
+                .appendSibling(new ChatComponentTranslation("GT5U.multiblock.curparallelism"))
                 .appendText(": ")
                 .appendSibling(
                     new ChatComponentNumber(mCurrentParallel)
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         info.add(
-            line("GT5U.multiblock.upgrades").appendText(
+            new ChatComponentTranslation("GT5U.multiblock.upgrades").appendText(
                 ": " + EnumChatFormatting.GREEN
                     + (mBioChamber == null ? "" : "Bio Chamber ")
                     + (mBioChamber != null && mCoolingTower != null ? ", " : "")
@@ -713,7 +726,10 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                         : " Cooling Tower Tier " + EnumChatFormatting.GOLD + (mCoolingTower.isTier1 ? "1" : "2"))
                     + (mBioChamber == null && mCoolingTower == null ? EnumChatFormatting.RED + "None" : "")));
         /* 8 */
-        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

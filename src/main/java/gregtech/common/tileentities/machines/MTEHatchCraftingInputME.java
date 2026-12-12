@@ -7,7 +7,6 @@ import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_BUFFER;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_BUS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_COLORS;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
 
@@ -37,7 +36,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
@@ -911,10 +912,16 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
     @Override
     public void getInfoData(List<IChatComponent> ret) {
         ret.add(
-            (getProxy() != null && getProxy().isActive()) ? line("GT5U.infodata.hatch.crafting_input_me.bus.online")
-                : line("GT5U.infodata.hatch.crafting_input_me.bus.offline", getAEDiagnostics()));
-        ret.add(line("GT5U.infodata.hatch.crafting_input_me.show_pattern." + (showPattern ? "enable" : "disabled")));
-        ret.add(line("GT5U.infodata.hatch.internal_inventory"));
+            (getProxy() != null && getProxy().isActive())
+                ? new ChatComponentTranslation("GT5U.infodata.hatch.crafting_input_me.bus.online")
+                : new ChatComponentTranslation(
+                    "GT5U.infodata.hatch.crafting_input_me.bus.offline",
+                    new ChatComponentText(getAEDiagnostics())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        ret.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.hatch.crafting_input_me.show_pattern." + (showPattern ? "enable" : "disabled")));
+        ret.add(new ChatComponentTranslation("GT5U.infodata.hatch.internal_inventory"));
         int i = 0;
         for (PatternSlot<MTEHatchCraftingInputME> slot : internalInventory) {
             if (slot == null) continue;
@@ -923,7 +930,7 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
 
             i += 1;
             ret.add(
-                line(
+                new ChatComponentTranslation(
                     "GT5U.infodata.hatch.internal_inventory.slot",
                     i,
                     EnumChatFormatting.BLUE + describePattern(slot.getPatternDetails()) + EnumChatFormatting.RESET));

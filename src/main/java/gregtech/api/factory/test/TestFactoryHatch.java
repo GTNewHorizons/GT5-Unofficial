@@ -1,7 +1,5 @@
 package gregtech.api.factory.test;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -11,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
@@ -73,7 +72,7 @@ public class TestFactoryHatch extends MTEBaseFactoryHatch implements TestFactory
         super.getInfoData(data);
 
         if (network == null) {
-            data.add(line("GT5U.infodata.no_network"));
+            data.add(new ChatComponentTranslation("GT5U.infodata.no_network"));
         } else {
             for (TestFactoryHatch hatch : network.getComponents(TestFactoryHatch.class)) {
                 IGregTechTileEntity base = hatch.getBaseMetaTileEntity();

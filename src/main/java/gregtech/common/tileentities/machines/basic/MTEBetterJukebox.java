@@ -5,7 +5,7 @@ import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE_OUT;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_SIDE_JUKEBOX;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_JUKEBOX;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -17,6 +17,7 @@ import net.minecraft.item.ItemRecord;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
@@ -34,6 +35,7 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.gtnhlib.api.MusicRecordMetadataProvider;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import appeng.api.implementations.tiles.ISoundP2PHandler;
 import appeng.me.GridAccessException;
@@ -475,18 +477,30 @@ public class MTEBetterJukebox extends MTEBasicMachine implements ISoundP2PHandle
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.juke_box.uuid",
-                (jukeboxUuid == UNSET_UUID) ? line("GT5U.infodata.juke_box.uuid.unset") : jukeboxUuid));
-        info.add(line("GT5U.infodata.juke_box.loop_mode", loopMode));
-        info.add(line("GT5U.infodata.juke_box.shuffle_mode", shuffleMode));
-        info.add(line("GT5U.infodata.juke_box.played", discProgressMs));
-        info.add(line("GT5U.infodata.juke_box.current", discDurationMs));
+                (jukeboxUuid == UNSET_UUID) ? new ChatComponentTranslation("GT5U.infodata.juke_box.uuid.unset")
+                    : jukeboxUuid));
+        info.add(new ChatComponentTranslation("GT5U.infodata.juke_box.loop_mode", trueFalse(loopMode)));
+        info.add(new ChatComponentTranslation("GT5U.infodata.juke_box.shuffle_mode", trueFalse(shuffleMode)));
+        info.add(new ChatComponentTranslation("GT5U.infodata.juke_box.played", discProgressMs));
+        info.add(new ChatComponentTranslation("GT5U.infodata.juke_box.current", discDurationMs));
         info.add(
-            line("GT5U.infodata.juke_box.playback_range", BalanceMath.volumeToAttenuationDistance(playbackVolume)));
-        info.add(line("GT5U.infodata.juke_box.p2p_range", BalanceMath.volumeToAttenuationDistance(playbackVolume)));
-        info.add(line("GT5U.infodata.juke_box.raw_playback_strength", playbackVolume));
-        info.add(line("GT5U.infodata.juke_box.raw_p2p_strength", p2pVolume));
+            new ChatComponentTranslation(
+                "GT5U.infodata.juke_box.playback_range",
+                new ChatComponentNumber(BalanceMath.volumeToAttenuationDistance(playbackVolume))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.juke_box.p2p_range",
+                new ChatComponentNumber(BalanceMath.volumeToAttenuationDistance(playbackVolume))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.juke_box.raw_playback_strength",
+                new ChatComponentNumber(playbackVolume)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.juke_box.raw_p2p_strength",
+                new ChatComponentNumber(p2pVolume)));
     }
 
     @Override

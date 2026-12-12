@@ -3,7 +3,6 @@ package tectech.thing.metaTileEntity.hatch;
 import static gregtech.api.enums.Mods.GraviSuite;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.OpenComputers;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.recipe.RecipeMaps.quantumComputerFakeRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeConstants.QUANTUM_COMPUTER_DATA;
@@ -18,6 +17,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -254,8 +254,11 @@ public class MTEHatchRack extends MTEHatch {
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("tt.infodata.rack.base_computation", getComputationPower(overClock, overVolt, false)));
-        info.add(line("tt.infodata.rack.heat_accumulated", heat));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.infodata.rack.base_computation",
+                getComputationPower(overClock, overVolt, false)));
+        info.add(new ChatComponentTranslation("tt.infodata.rack.heat_accumulated", heat));
     }
 
     public static void run() { // 20k heat cap max!

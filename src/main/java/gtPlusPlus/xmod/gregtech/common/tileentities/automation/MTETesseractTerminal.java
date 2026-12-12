@@ -1,7 +1,5 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.automation;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
-
 import java.util.List;
 import java.util.UUID;
 
@@ -276,11 +274,12 @@ public class MTETesseractTerminal extends MTEBasicTank {
             tTileEntity.getInfoData(info);
             return;
         }
-        info.add(line("gtpp.infodata.tesseract_generator.name"));
-        info.add(line("gtpp.infodata.tesseract_generator.frequency", this.mFrequency));
+        info.add(new ChatComponentTranslation("gtpp.infodata.tesseract_generator.name"));
+        info.add(new ChatComponentTranslation("gtpp.infodata.tesseract_generator.frequency", this.mFrequency));
         info.add(
-            this.getTesseract(this.mFrequency, false) != null ? line("gtpp.infodata.tesseract_generator.status.active")
-                : line("gtpp.infodata.tesseract_generator.status.inactive"));
+            this.getTesseract(this.mFrequency, false) != null
+                ? new ChatComponentTranslation("gtpp.infodata.tesseract_generator.status.active")
+                : new ChatComponentTranslation("gtpp.infodata.tesseract_generator.status.inactive"));
     }
 
     @Override

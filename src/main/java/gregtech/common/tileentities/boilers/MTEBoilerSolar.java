@@ -2,7 +2,6 @@ package gregtech.common.tileentities.boilers;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static mcp.mobius.waila.api.SpecialChars.GOLD;
 
 import java.util.List;
@@ -11,6 +10,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -246,7 +246,7 @@ public class MTEBoilerSolar extends MTEBoiler {
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.boiler_solar.heat",
                 new ChatComponentNumber(getHeatCapacityPercent())
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
@@ -255,12 +255,12 @@ public class MTEBoilerSolar extends MTEBoiler {
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))
                     .appendText(" s")));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.boiler_solar.output",
                 fluidPerSecond(getMinOutputPerSecond(), EnumChatFormatting.RED),
                 fluidPerSecond(getMaxOutputPerSecond(), EnumChatFormatting.RED)));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.boiler_solar.current_output",
                 fluidPerSecond(getProductionPerSecond(), EnumChatFormatting.YELLOW)));
     }

@@ -8,7 +8,6 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.Textures.BlockIcons.*;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
@@ -23,6 +22,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -265,16 +265,18 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
         if (info.size() > start + 6) {
             info.set(
                 start + 4,
-                line(
+                new ChatComponentTranslation(
                     "gg.scanner.info.generator.generates",
                     new ChatComponentNumber(this.getPowerFlow() * tEff / 10000)
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
             info.set(
                 start + 6,
-                line(
+                new ChatComponentTranslation(
                     "GT5U.multiblock.problems.efficiency.fmt",
-                    this.getIdealStatus() - this.getRepairStatus(),
-                    new ChatComponentNumber(tEff / 100D).appendText(" %")));
+                    new ChatComponentNumber(this.getIdealStatus() - this.getRepairStatus())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                    new ChatComponentNumber(tEff / 100D).appendText(" %")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
     }
 

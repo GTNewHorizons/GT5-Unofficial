@@ -1,12 +1,12 @@
 package gtnhlanth.common.beamline;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.drawable.UITexture;
 
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.modularui2.GTGuiTextures;
 import gtnhlanth.common.item.ItemParticle;
 
@@ -130,8 +130,10 @@ public enum Particle {
      * translation, so it shows in the reader's own language rather than the server locale.
      */
     public IChatComponent getInfoComponent() {
-        return IGregTechDeviceInformation
-            .line("beamline.particle.fmt", IGregTechDeviceInformation.line("particle." + this.name), this.shortName);
+        return new ChatComponentTranslation(
+            "beamline.particle.fmt",
+            new ChatComponentTranslation("particle." + this.name),
+            this.shortName);
     }
 
     public static Particle getParticleFromId(int id) {

@@ -7,7 +7,6 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASING_FUSION_GLASS;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASING_FUSION_GLASS_YELLOW;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASING_FUSION_GLASS_YELLOW_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeConstants.FUSION_THRESHOLD;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.filterByMTETier;
@@ -23,6 +22,8 @@ import javax.annotation.Nonnull;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
@@ -484,15 +485,25 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
             }
         }
 
-        info.add(line("GT5U.infodata.fusion.mk_tier", tier));
-        info.add(line("GT5U.infodata.fusion.req", new ChatComponentNumber(powerRequired)));
+        info.add(new ChatComponentTranslation("GT5U.infodata.fusion.mk_tier", tier));
         info.add(
-            line(
+            new ChatComponentTranslation(
+                "GT5U.infodata.fusion.req",
+                new ChatComponentNumber(powerRequired).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.energy.fmt",
-                new ChatComponentNumber(mEUStore),
-                new ChatComponentNumber(maxEUStore())));
-        info.add(line("GT5U.infodata.fusion.plasma", new ChatComponentNumber(plasmaOut)));
-        info.add(line("GT5U.multiblock.recipesDone.fmt", recipesDone));
+                new ChatComponentNumber(mEUStore).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEUStore())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.fusion.plasma",
+                new ChatComponentNumber(plasmaOut).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

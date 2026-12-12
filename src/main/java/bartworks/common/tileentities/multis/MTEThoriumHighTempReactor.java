@@ -24,7 +24,6 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.validMTEList;
 
@@ -33,6 +32,7 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -346,25 +346,28 @@ public class MTEThoriumHighTempReactor extends MTEEnhancedMultiBlockBase<MTEThor
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "BW.infoData.thtr.progress",
                 new ChatComponentNumber(this.mProgresstime / 20),
                 new ChatComponentNumber(this.mMaxProgresstime / 20)));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "BW.infoData.thtr.triso_pebbles",
                 new ChatComponentNumber(this.fuelSupply),
                 new ChatComponentNumber(this.fuelSupply)));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "BW.infoData.htr.helium_level",
                 new ChatComponentNumber(this.heliumSupply),
                 new ChatComponentNumber(MTEThoriumHighTempReactor.HELIUM_NEEDED)));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "BW.infoData.thtr.coolant",
                 new ChatComponentNumber(this.mProgresstime == 0 ? 0 : this.coolingPerTick)));
-        info.add(line("BW.infoData.htr.problems", String.valueOf(this.getIdealStatus() - this.getRepairStatus())));
+        info.add(
+            new ChatComponentTranslation(
+                "BW.infoData.htr.problems",
+                String.valueOf(this.getIdealStatus() - this.getRepairStatus())));
     }
 
     @Override

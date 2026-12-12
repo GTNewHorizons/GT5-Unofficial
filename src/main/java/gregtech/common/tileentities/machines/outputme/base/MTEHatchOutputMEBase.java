@@ -1,7 +1,6 @@
 package gregtech.common.tileentities.machines.outputme.base;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.common.covers.modes.FilterType.BLACKLIST;
 import static gregtech.common.covers.modes.FilterType.WHITELIST;
 
@@ -21,6 +20,7 @@ import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
@@ -857,9 +857,9 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
     private void processInfoData(String langBaseKey, Function<T, IChatComponent> nameGetter, List<T> list,
         List<IChatComponent> info) {
         if (list.isEmpty()) {
-            info.add(line(langBaseKey + ".empty"));
+            info.add(new ChatComponentTranslation(langBaseKey + ".empty"));
         } else {
-            info.add(line(langBaseKey + ".contains", list.size()));
+            info.add(new ChatComponentTranslation(langBaseKey + ".contains", list.size()));
             list.stream()
                 .limit(100)
                 .forEach(
@@ -875,10 +875,14 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
     public void getInfoData(List<IChatComponent> info, String AEDiagnostics, String langBaseKey,
         Function<T, IChatComponent> nameGetter) {
         info.add(
-            (getProxy() != null && getProxy().isActive()) ? line("GT5U.infodata.hatch.crafting_input_me.bus.online")
-                : line("GT5U.infodata.hatch.crafting_input_me.bus.offline", AEDiagnostics));
+            (getProxy() != null && getProxy().isActive())
+                ? new ChatComponentTranslation("GT5U.infodata.hatch.crafting_input_me.bus.online")
+                : new ChatComponentTranslation(
+                    "GT5U.infodata.hatch.crafting_input_me.bus.offline",
+                    new ChatComponentText(AEDiagnostics)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.hatch.output_me.cache_capacity",
                 env.getAmountComponent(getCacheCapacity())
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
@@ -890,7 +894,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
                     .createPrimitiveList(),
                 IterationCounter.fetchNewId());
             iter.forEach(cacheList::add);
-            info.add(line("GT5U.waila.hatch.outputme.storage_cache"));
+            info.add(new ChatComponentTranslation("GT5U.waila.hatch.outputme.storage_cache"));
             processInfoData(langBaseKey, nameGetter, cacheList, info);
         }
     }

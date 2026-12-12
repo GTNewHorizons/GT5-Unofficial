@@ -12,7 +12,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -425,22 +424,25 @@ public class MTEPurificationPlant extends MTEExtendedPowerMultiBlockBase<MTEPuri
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.recipesDone.fmt",
                 new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         // Show linked purification units and their status
-        info.add(line("GT5U.infodata.purification_plant.linked_units"));
+        info.add(new ChatComponentTranslation("GT5U.infodata.purification_plant.linked_units"));
         for (LinkedPurificationUnit unit : this.linkedUnits) {
             final IChatComponent status = switch (unit.metaTileEntity()
                 .status()) {
-                case ACTIVE -> line("GT5U.infodata.purification_plant.linked_units.status.active")
+                case ACTIVE -> new ChatComponentTranslation(
+                    "GT5U.infodata.purification_plant.linked_units.status.active")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN));
+                case IDLE -> new ChatComponentTranslation("GT5U.infodata.purification_plant.linked_units.status.idle")
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN));
-                case IDLE -> line("GT5U.infodata.purification_plant.linked_units.status.idle")
-                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN));
-                case DISABLED -> line("GT5U.infodata.purification_plant.linked_units.status.disabled")
-                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW));
-                case INCOMPLETE_STRUCTURE -> line("GT5U.infodata.purification_plant.linked_units.status.incomplete")
-                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
+                case DISABLED -> new ChatComponentTranslation(
+                    "GT5U.infodata.purification_plant.linked_units.status.disabled")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW));
+                case INCOMPLETE_STRUCTURE -> new ChatComponentTranslation(
+                    "GT5U.infodata.purification_plant.linked_units.status.incomplete")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
             };
             info.add(
                 new ChatComponentText("").appendSibling(

@@ -13,8 +13,6 @@
 
 package bartworks.common.tileentities.classic;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +24,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityFurnace;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -353,11 +352,11 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "tooltip.tile.waterpump.fmt",
                 new ChatComponentNumber(Configuration.singleBlocks.mbWaterperSec),
                 PollutionConfig.pollutionHeatedWaterPumpSecond));
-        info.add(line("tooltip.tile.waterpump.2.name"));
+        info.add(new ChatComponentTranslation("tooltip.tile.waterpump.2.name"));
     }
 
     @Override

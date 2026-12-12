@@ -1,9 +1,8 @@
 package gregtech.common.tileentities.storage;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
-
 import java.util.List;
 
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 
@@ -39,7 +38,7 @@ public class MTEQuantumTank extends MTEDigitalTankBase {
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("GT5U.infodata.quantum_tank.name"));
+        info.add(new ChatComponentTranslation("GT5U.infodata.quantum_tank.name"));
         addTankInfo(info);
     }
 }

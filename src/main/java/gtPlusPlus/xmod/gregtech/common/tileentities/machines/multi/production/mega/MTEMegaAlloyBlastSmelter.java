@@ -9,7 +9,6 @@ import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
@@ -21,6 +20,9 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
@@ -323,36 +325,48 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
                 .getEUCapacity();
         }
 
-        info.add(line("GT5U.infodata.critical_info.hdr"));
+        info.add(new ChatComponentTranslation("GT5U.infodata.critical_info.hdr"));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.Progress.fmt.t",
-                new ChatComponentNumber(mProgresstime),
-                new ChatComponentNumber(mMaxProgresstime)));
+                new ChatComponentNumber(mProgresstime).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.energy.fmt",
-                new ChatComponentNumber(storedEnergy),
-                new ChatComponentNumber(maxEnergy)));
-        info.add(line("GT5U.multiblock.usage.fmt", new ChatComponentNumber(-lEUt)));
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.usage.fmt",
+                new ChatComponentNumber(-lEUt).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.mei.fmt.xA",
-                new ChatComponentNumber(getAverageInputVoltage()),
-                new ChatComponentNumber(getMaxInputAmps()),
-                GTValues.VN[GTUtility.getTier(getAverageInputVoltage())]));
+                new ChatComponentNumber(getAverageInputVoltage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(getMaxInputAmps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentText(GTValues.VN[GTUtility.getTier(getAverageInputVoltage())])
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line("gtpp.infodata.abs.mega.parallels", EnumChatFormatting.BLUE + "" + paras + EnumChatFormatting.RESET));
+            new ChatComponentTranslation(
+                "gtpp.infodata.abs.mega.parallels",
+                EnumChatFormatting.BLUE + "" + paras + EnumChatFormatting.RESET));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "gtpp.infodata.abs.mega.speed_bonus",
                 EnumChatFormatting.BLUE + "" + moreSpeed + "%" + EnumChatFormatting.RESET));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "gtpp.infodata.abs.mega.energy_discount",
                 EnumChatFormatting.BLUE + "" + lessEnergy + "%" + EnumChatFormatting.RESET));
-        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
-        info.add(line("§m-----------------------------------------"));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(new ChatComponentTranslation("§m-----------------------------------------"));
     }
 
     @Override

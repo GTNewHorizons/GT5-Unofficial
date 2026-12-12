@@ -1,13 +1,13 @@
 package tectech.thing.metaTileEntity.pipe;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -168,7 +168,9 @@ public abstract class MTEBaseFactoryPipe extends MetaPipeEntity {
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(getActive() ? line("tt.infodata.pipe.active") : line("tt.infodata.pipe.inactive"));
+        info.add(
+            getActive() ? new ChatComponentTranslation("tt.infodata.pipe.active")
+                : new ChatComponentTranslation("tt.infodata.pipe.inactive"));
     }
 
     @Override

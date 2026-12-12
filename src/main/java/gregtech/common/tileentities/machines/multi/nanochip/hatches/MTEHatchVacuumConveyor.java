@@ -1,7 +1,5 @@
 package gregtech.common.tileentities.machines.multi.nanochip.hatches;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
-
 import java.util.Collection;
 import java.util.List;
 
@@ -11,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -268,7 +267,7 @@ public abstract class MTEHatchVacuumConveyor extends MTEHatch implements VacuumF
             for (var entry : components.entrySet()) {
                 CircuitComponent cc = entry.getKey();
                 for (var pair : entry.getValue()) {
-                    final IChatComponent name = line(cc.nameKey)
+                    final IChatComponent name = new ChatComponentTranslation(cc.nameKey)
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW));
                     if (pair.getLeft() != null) name.appendText("(Renamed to: " + pair.getLeft() + ")");
                     info.add(

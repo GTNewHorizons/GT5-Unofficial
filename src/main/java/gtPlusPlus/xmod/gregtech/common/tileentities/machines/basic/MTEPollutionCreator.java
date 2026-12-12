@@ -1,12 +1,11 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.basic;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
-
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -255,8 +254,11 @@ public class MTEPollutionCreator extends MTETieredMachineBlock {
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(new ChatComponentItemName(this.getStackForm(1)));
-        info.add(line("gtpp.infodata.pollution_creator.pollution", this.mCurrentPollution));
-        info.add(line("gtpp.infodata.pollution_creator.pollution.avg", getAveragePollutionOverLastTen()));
+        info.add(new ChatComponentTranslation("gtpp.infodata.pollution_creator.pollution", this.mCurrentPollution));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.pollution_creator.pollution.avg",
+                getAveragePollutionOverLastTen()));
     }
 
     @Override

@@ -15,7 +15,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LNE_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LNE_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LNE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.getCasingTextureForId;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -31,6 +30,9 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -642,20 +644,38 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
                 .getEUCapacity();
         }
 
-        info.add(line("GT5U.infodata.engine.large_neutralization_title"));
+        info.add(new ChatComponentTranslation("GT5U.infodata.engine.large_neutralization_title"));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.energy.fmt",
-                new ChatComponentNumber(storedEnergy),
-                new ChatComponentNumber(maxEnergy)));
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            getIdealStatus() == getRepairStatus() ? line("GT5U.infodata.engine.maintenance.ok")
-                : line("GT5U.infodata.engine.maintenance.needed"));
-        info.add(line("GT5U.infodata.engine.output", new ChatComponentNumber((long) mEUt * mEfficiency / 10000)));
-        info.add(line("GT5U.infodata.engine.consumption", new ChatComponentNumber(fuelConsumption)));
-        info.add(line("GT5U.infodata.engine.value", new ChatComponentNumber(fuelValue)));
-        info.add(line("GT5U.infodata.engine.efficiency", mEfficiency / 100F));
-        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
+            getIdealStatus() == getRepairStatus() ? new ChatComponentTranslation("GT5U.infodata.engine.maintenance.ok")
+                : new ChatComponentTranslation("GT5U.infodata.engine.maintenance.needed"));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.output",
+                new ChatComponentNumber((long) mEUt * mEfficiency / 10000)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.consumption",
+                new ChatComponentNumber(fuelConsumption)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.value",
+                new ChatComponentNumber(fuelValue).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.efficiency",
+                new ChatComponentNumber(mEfficiency / 100F)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

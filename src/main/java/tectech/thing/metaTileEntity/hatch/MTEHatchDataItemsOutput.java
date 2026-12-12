@@ -1,7 +1,5 @@
 package tectech.thing.metaTileEntity.hatch;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
-
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -10,6 +8,8 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
@@ -135,14 +135,19 @@ public class MTEHatchDataItemsOutput extends MTEHatchDataConnector<ALRecipeDataP
 
     @Override
     public void getInfoData(List<IChatComponent> lines) {
-        lines.add(line("tt.keyphrase.AL_Recipe_Header"));
+        lines.add(new ChatComponentTranslation("tt.keyphrase.AL_Recipe_Header"));
         if (previousPacket == null) {
-            lines.add(line("tt.keyphrase.AL_Recipe_None"));
+            lines.add(new ChatComponentTranslation("tt.keyphrase.AL_Recipe_None"));
             return;
         }
         Arrays.stream(previousPacket.getContent())
             .map(recipe -> recipe.mOutput)
             .sorted(Comparator.comparing(ItemStack::getDisplayName))
-            .forEach(output -> lines.add(line("tt.keyphrase.AL_Recipe_Desc", new ChatComponentItemName(output))));
+            .forEach(
+                output -> lines.add(
+                    new ChatComponentTranslation(
+                        "tt.keyphrase.AL_Recipe_Desc",
+                        new ChatComponentItemName(output)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))));
     }
 }

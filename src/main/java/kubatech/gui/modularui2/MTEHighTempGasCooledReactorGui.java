@@ -8,6 +8,7 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.value.sync.StringSyncValue;
 import com.cleanroommc.modularui.widgets.ListWidget;
 
+import gregtech.api.util.scanner.SyncedChatText;
 import kubatech.api.implementations.KubaTechGTMultiBlockBaseGUI;
 import kubatech.tileentity.gregtech.multiblock.MTEHighTempGasCooledReactor;
 
@@ -29,7 +30,7 @@ public class MTEHighTempGasCooledReactorGui extends KubaTechGTMultiBlockBaseGUI<
     @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager syncManager, ModularPanel parent) {
         return super.createTerminalTextWidget(syncManager, parent).child(
-            IKey.dynamic(reactorInfoSyncer::getStringValue)
+            IKey.dynamic(() -> SyncedChatText.format(reactorInfoSyncer.getStringValue()))
                 .asWidget()
                 .textAlign(Alignment.CenterLeft)
                 .fullWidth()

@@ -1,6 +1,5 @@
 package tectech.thing.metaTileEntity.multi.godforge;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
@@ -21,6 +20,7 @@ import java.util.stream.Stream;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -548,39 +548,39 @@ public class MTEExoticModule extends MTEBaseModule {
     @Override
     public void getInfoData(List<IChatComponent> str) {
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.progress",
                 new ChatComponentNumber(mProgresstime / 20)
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
                 new ChatComponentNumber(mMaxProgresstime / 20)
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.currently_using",
                 new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? EUt * actualParallel : 0)
                     .setChatStyle(new ChatStyle().setColor(RED))));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.max_parallel",
                 new ChatComponentNumber(getActualParallel())
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.parallel.current",
                 new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? getActualParallel() : 0)
                     .setChatStyle(new ChatStyle().setColor(YELLOW))));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.multiplier.recipe_time",
                 new ChatComponentNumber(getSpeedBonus())
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.multiplier.energy",
                 new ChatComponentNumber(getEnergyDiscount())
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.divisor.recipe_time.non_perfect_oc",
                 new ChatComponentNumber(getOverclockTimeFactor())
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));

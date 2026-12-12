@@ -37,7 +37,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -62,6 +61,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -82,6 +84,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -1051,45 +1054,61 @@ public class MTEExtremeEntityCrusher extends KubaTechGTMultiBlockBase<MTEExtreme
         super.getInfoData(info);
         String mobName = getCurrentMob();
         info.add(
-            mobName != null ? line("kubatech.infodata.eec.current_mob", mobName)
-                : line("kubatech.infodata.eec.current_mob.none"));
+            mobName != null
+                ? new ChatComponentTranslation(
+                    "kubatech.infodata.eec.current_mob",
+                    new ChatComponentText(mobName).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)))
+                : new ChatComponentTranslation("kubatech.infodata.eec.current_mob.none"));
         info.add(
-            mAnimationEnabled ? line("kubatech.infodata.eec.animations.enabled")
-                : line("kubatech.infodata.eec.animations.disabled"));
+            mAnimationEnabled ? new ChatComponentTranslation("kubatech.infodata.eec.animations.enabled")
+                : new ChatComponentTranslation("kubatech.infodata.eec.animations.disabled"));
         info.add(
-            mIsProducingInfernalDrops ? line("kubatech.infodata.eec.produce_infernal_drops.allowed")
-                : line("kubatech.infodata.eec.produce_infernal_drops.not_allowed"));
+            mIsProducingInfernalDrops
+                ? new ChatComponentTranslation("kubatech.infodata.eec.produce_infernal_drops.allowed")
+                : new ChatComponentTranslation("kubatech.infodata.eec.produce_infernal_drops.not_allowed"));
         info.add(
-            voidAllDamagedAndEnchantedItems ? line("kubatech.infodata.eec.void_damaged.yes")
-                : line("kubatech.infodata.eec.void_damaged.no"));
+            voidAllDamagedAndEnchantedItems ? new ChatComponentTranslation("kubatech.infodata.eec.void_damaged.yes")
+                : new ChatComponentTranslation("kubatech.infodata.eec.void_damaged.no"));
         info.add(
-            isInRitualMode ? line("kubatech.infodata.eec.in_ritual_mode.yes")
-                : line("kubatech.infodata.eec.in_ritual_mode.no"));
+            isInRitualMode ? new ChatComponentTranslation("kubatech.infodata.eec.in_ritual_mode.yes")
+                : new ChatComponentTranslation("kubatech.infodata.eec.in_ritual_mode.no"));
         if (isInRitualMode) info.add(
-            mIsRitualValid ? line("kubatech.infodata.eec.connected_to_ritual.yes")
-                : line("kubatech.infodata.eec.connected_to_ritual.no"));
+            mIsRitualValid ? new ChatComponentTranslation("kubatech.infodata.eec.connected_to_ritual.yes")
+                : new ChatComponentTranslation("kubatech.infodata.eec.connected_to_ritual.no"));
         else {
             info.add(
-                mCycleWeapons ? line("kubatech.infodata.eec.cycle_weapons.yes")
-                    : line("kubatech.infodata.eec.cycle_weapons.no"));
+                mCycleWeapons ? new ChatComponentTranslation("kubatech.infodata.eec.cycle_weapons.yes")
+                    : new ChatComponentTranslation("kubatech.infodata.eec.cycle_weapons.no"));
 
             info.add(
-                mPreserveWeapon ? line("kubatech.infodata.eec.weapon_preservation.yes")
-                    : line("kubatech.infodata.eec.weapon_preservation.no"));
+                mPreserveWeapon ? new ChatComponentTranslation("kubatech.infodata.eec.weapon_preservation.yes")
+                    : new ChatComponentTranslation("kubatech.infodata.eec.weapon_preservation.no"));
 
             info.add(
-                weaponCache.isValid ? line("kubatech.infodata.eec.inserted_weapon.yes")
-                    : line("kubatech.infodata.eec.inserted_weapon.no"));
+                weaponCache.isValid ? new ChatComponentTranslation("kubatech.infodata.eec.inserted_weapon.yes")
+                    : new ChatComponentTranslation("kubatech.infodata.eec.inserted_weapon.no"));
 
             double tAttackDamage = DIAMOND_SPIKES_DAMAGE;
 
             if (weaponCache.isValid) {
                 tAttackDamage += weaponCache.attackDamage;
-                info.add(line("kubatech.infodata.eec.weapon.damage", weaponCache.attackDamage));
-                info.add(line("kubatech.infodata.eec.weapon.looting_level", weaponCache.looting));
+                info.add(
+                    new ChatComponentTranslation(
+                        "kubatech.infodata.eec.weapon.damage",
+                        new ChatComponentNumber(weaponCache.attackDamage)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+                info.add(
+                    new ChatComponentTranslation(
+                        "kubatech.infodata.eec.weapon.looting_level",
+                        new ChatComponentNumber(weaponCache.looting)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             }
 
-            info.add(line("kubatech.infodata.eec.total_damage", tAttackDamage));
+            info.add(
+                new ChatComponentTranslation(
+                    "kubatech.infodata.eec.total_damage",
+                    new ChatComponentNumber(tAttackDamage)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
     }
 

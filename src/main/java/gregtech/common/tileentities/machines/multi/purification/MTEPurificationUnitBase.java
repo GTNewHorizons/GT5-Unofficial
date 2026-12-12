@@ -1,7 +1,5 @@
 package gregtech.common.tileentities.machines.multi.purification;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -639,19 +637,27 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
     public void getInfoData(List<IChatComponent> info) {
         // If this purification unit is linked to a controller, add this info to the scanner output.
         if (getController() != null) {
-            info.add(line("GT5U.infodata.purification_unit_base.linked_at", controllerX, controllerY, controllerZ));
+            info.add(
+                new ChatComponentTranslation(
+                    "GT5U.infodata.purification_unit_base.linked_at",
+                    controllerX,
+                    controllerY,
+                    controllerZ));
 
             // If recipe is running, display success chance
             if (this.mMaxProgresstime != 0) {
                 info.add(
-                    line(
+                    new ChatComponentTranslation(
                         "GT5U.infodata.purification_unit_base.success_chance",
                         new ChatComponentNumber(this.calculateFinalSuccessChance()).appendText("%")
                             .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             }
 
-        } else info.add(line("GT5U.infodata.purification_unit_base.not_linked"));
-        info.add(line("GT5U.infodata.parallel.current", "" + EnumChatFormatting.YELLOW + this.effectiveParallel));
+        } else info.add(new ChatComponentTranslation("GT5U.infodata.purification_unit_base.not_linked"));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.parallel.current",
+                "" + EnumChatFormatting.YELLOW + this.effectiveParallel));
     }
 
     @Override

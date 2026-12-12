@@ -57,16 +57,16 @@ kubatech.infodata.eec.connected_to_ritual.yes=Связан с ритуалом: 
 kubatech.infodata.eec.connected_to_ritual.no=Связан с ритуалом: §aНет
 kubatech.infodata.eec.inserted_weapon.yes=Вставленное оружие: §eДа
 kubatech.infodata.eec.inserted_weapon.no=Вставленное оружие: §eНет
-kubatech.infodata.eec.weapon.damage=Урон от атаки оружием: §e%f
-kubatech.infodata.eec.weapon.looting_level=Уровень добычи оружия: §e%d
-kubatech.infodata.eec.total_damage=Общий урон от атаки: §e%f
+kubatech.infodata.eec.weapon.damage=Урон от атаки оружием: §e%s
+kubatech.infodata.eec.weapon.looting_level=Уровень добычи оружия: §e%s
+kubatech.infodata.eec.total_damage=Общий урон от атаки: §e%s
 
 ## Exreme Industrial Greenhouse
 kubatech.infodata.eig.running_mode.setup_mode.input=Работает в режиме: §aРежим настройки (загрузка)§r
 kubatech.infodata.eig.running_mode.setup_mode.output=Работает в режиме: §aРежим настройки (выгрузка)§r
-kubatech.infodata.eig.uses.water=Использует %dЛ воды за операцию
-kubatech.infodata.eig.uses.weedex=Использует %dЛ/секунду Анти-сорняка 9000
-kubatech.infodata.eig.max_slots=Макс. слотов: §a%d§r
+kubatech.infodata.eig.uses.water=Использует %sЛ воды за операцию
+kubatech.infodata.eig.uses.weedex=Использует %sЛ/секунду Анти-сорняка 9000
+kubatech.infodata.eig.max_slots=Макс. слотов: §a%s§r
 kubatech.infodata.eig.used_slots=Используется слотов: %s
 kubatech.infodata.bucket.humidity=Влажность:
 kubatech.infodata.bucket.humidity.on=Вкл.
@@ -83,14 +83,14 @@ kubatech.infodata.mia.running_mode.bee_storage=Хранилище пчел (%s/%
 
 #HTGR
 kubatech.infodata.htgr.stored_fuel=§fХранимое топливо:
-kubatech.infodata.htgr.stored_fuel_entry=§f- §b%s §fx §6%s (%s, %s, %s)
+kubatech.infodata.htgr.stored_fuel_entry=§f- §b%s §fx §6%s§6 (%s§6, %s§6, %s§6)
 kubatech.infodata.htgr.burned_fuel=§fСожжённое топливо:
 kubatech.infodata.htgr.burned_fuel_entry=§f- §b%s §fx §6%s%% на выходе
-kubatech.infodata.htgr.helium_supply=§fЗапас гелия: §6%sЛ
-kubatech.infodata.htgr.coolant_per_tick=§fХладагент за тик: §6%sЛ
-kubatech.infodata.htgr.water_per_tick=§fВода за тик: §6%sЛ
-kubatech.infodata.htgr.fuel_supply=§fЗаполнение %s из %s
-kubatech.infodata.htgr.fuel_properties=§fСвойства: %s, %s, %s
+kubatech.infodata.htgr.helium_supply=§fЗапас гелия: §6%s§6Л
+kubatech.infodata.htgr.coolant_per_tick=§fХладагент за тик: §6%s§6Л
+kubatech.infodata.htgr.water_per_tick=§fВода за тик: §6%s§6Л
+kubatech.infodata.htgr.fuel_supply=§fЗаполнение %s§f из %s
+kubatech.infodata.htgr.fuel_properties=§fСвойства: %s§f, %s§f, %s
 
 #Waila
 kubatech.waila.eec.mob_type=Вид существа: %s

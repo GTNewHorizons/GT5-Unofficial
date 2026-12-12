@@ -8,7 +8,6 @@ import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static tectech.thing.metaTileEntity.multi.base.TTMultiblockBase.HatchElement.DynamoMulti;
 import static tectech.thing.metaTileEntity.multi.base.TTMultiblockBase.HatchElement.EnergyMulti;
@@ -19,6 +18,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -307,7 +307,7 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
     @Override
     public void getInfoData(List<IChatComponent> info) {
         super.getInfoData(info);
-        info.add(line("GT5U.infodata.naquadah_refinery.coil_tier", this.tier));
+        info.add(new ChatComponentTranslation("GT5U.infodata.naquadah_refinery.coil_tier", this.tier));
     }
 
     @Override

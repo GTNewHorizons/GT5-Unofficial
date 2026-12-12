@@ -1,15 +1,18 @@
 package tectech.thing.metaTileEntity.hatch;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -80,7 +83,11 @@ public class MTEHatchDebugDataAccess extends MTEHatchDataAccess {
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("tt.keyphrase.AL_Recipe_Header"));
-        info.add(line("tt.keyphrase.AL_Recipe_All", getAssemblyLineRecipes().size()));
+        info.add(new ChatComponentTranslation("tt.keyphrase.AL_Recipe_Header"));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyphrase.AL_Recipe_All",
+                new ChatComponentNumber(getAssemblyLineRecipes().size())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 }

@@ -8,7 +8,7 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
@@ -26,6 +26,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -612,28 +613,34 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
 
     @Override
     public void getInfoData(List<IChatComponent> ll) {
-        ll.add(line("kekztech.infodata.tank.tfft.stored_fluids"));
+        ll.add(new ChatComponentTranslation("kekztech.infodata.tank.tfft.stored_fluids"));
         for (int i = 0; i < MAX_DISTINCT_FLUIDS; i++) {
             GTFluidTank tank = STORE[i];
             final boolean empty = tank.isEmpty();
             ll.add(
                 new ChatComponentText(i + " - ")
                     .appendSibling(
-                        empty ? line("kekztech.infodata.tank.tfft.stored_fluids.null")
+                        empty ? new ChatComponentTranslation("kekztech.infodata.tank.tfft.stored_fluids.null")
                             : new ChatComponentFluidName(tank.get()))
                     .appendText(": ")
                     .appendSibling(new ChatComponentFluid(empty ? 0 : tank.amount()))
                     .appendText(
                         " (" + (empty || capacityPerFluid <= 0 ? 0 : tank.amount() * 100 / capacityPerFluid) + "%)"));
         }
-        ll.add(line("kekztech.infodata.operational_data"));
-        ll.add(line("kekztech.infodata.tank.tfft.used", new ChatComponentNumber(getStoredAmount())));
-        ll.add(line("kekztech.infodata.tank.tfft.total", new ChatComponentNumber(capacity)));
-        ll.add(line("kekztech.infodata.tank.tfft.per_fluid_capacity", new ChatComponentNumber(capacityPerFluid)));
-        ll.add(line("kekztech.infodata.tank.tfft.running_cost", getActualEnergyUsage()));
-        ll.add(line("kekztech.infodata.tank.tfft.auto_voiding", doVoidExcess));
+        ll.add(new ChatComponentTranslation("kekztech.infodata.operational_data"));
         ll.add(
-            line(
+            new ChatComponentTranslation(
+                "kekztech.infodata.tank.tfft.used",
+                new ChatComponentNumber(getStoredAmount())));
+        ll.add(new ChatComponentTranslation("kekztech.infodata.tank.tfft.total", new ChatComponentNumber(capacity)));
+        ll.add(
+            new ChatComponentTranslation(
+                "kekztech.infodata.tank.tfft.per_fluid_capacity",
+                new ChatComponentNumber(capacityPerFluid)));
+        ll.add(new ChatComponentTranslation("kekztech.infodata.tank.tfft.running_cost", getActualEnergyUsage()));
+        ll.add(new ChatComponentTranslation("kekztech.infodata.tank.tfft.auto_voiding", trueFalse(doVoidExcess)));
+        ll.add(
+            new ChatComponentTranslation(
                 getRepairStatus() == getIdealStatus() ? "kekztech.infodata.multi.maintenance_status.ok"
                     : "kekztech.infodata.multi.maintenance_status.bad"));
         ll.add(

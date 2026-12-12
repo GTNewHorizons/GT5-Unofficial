@@ -30,7 +30,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeConstants.GLASS;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
@@ -48,6 +47,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -62,6 +64,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -779,14 +782,18 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
         // See https://github.com/GTNewHorizons/GT-New-Horizons-Modpack/issues/11923
         // here we must check the machine is well-formed as otherwise getExpectedMultiplier might error out!
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "BW.infoData.BioVat.expectedProduction.fmt",
-                (this.mMachine
-                    ? (this.mMaxProgresstime <= 0 ? this.getExpectedMultiplier(null, false) : this.mExpectedMultiplier)
-                        * 100
-                    : -1)));
+                new ChatComponentNumber(
+                    (this.mMachine ? (this.mMaxProgresstime <= 0 ? this.getExpectedMultiplier(null, false)
+                        : this.mExpectedMultiplier) * 100 : -1))
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
 
-        info.add(line("BW.infoData.BioVat.production.fmt", (this.mMaxProgresstime <= 0 ? 0 : this.mTimes) * 100));
+        info.add(
+            new ChatComponentTranslation(
+                "BW.infoData.BioVat.production.fmt",
+                new ChatComponentNumber((this.mMaxProgresstime <= 0 ? 0 : this.mTimes) * 100)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

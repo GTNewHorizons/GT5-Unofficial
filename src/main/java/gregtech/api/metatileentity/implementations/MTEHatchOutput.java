@@ -3,7 +3,6 @@ package gregtech.api.metatileentity.implementations;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static gregtech.api.enums.Textures.BlockIcons.FLUID_OUT_SIGN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE_OUT;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.lang.ref.WeakReference;
 import java.util.List;
@@ -510,11 +509,13 @@ public class MTEHatchOutput extends MTEHatch
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("GT5U.infodata.hatch.output"));
+        info.add(new ChatComponentTranslation("GT5U.infodata.hatch.output"));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.hatch.output.fluid",
-                mFluid == null ? line("GT5U.infodata.hatch.output.fluid.none") : new ChatComponentFluidName(mFluid)));
+                (mFluid == null ? new ChatComponentTranslation("GT5U.infodata.hatch.output.fluid.none")
+                    : new ChatComponentFluidName(mFluid))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
         info.add(
             new ChatComponentFluid(mFluid == null ? 0 : mFluid.amount)
                 .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
@@ -523,8 +524,9 @@ public class MTEHatchOutput extends MTEHatch
                     new ChatComponentFluid(getCapacity())
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            (!isFluidLocked() || lockedFluid == null) ? line("GT5U.infodata.hatch.output.fluid.locked_to.none")
-                : line(
+            (!isFluidLocked() || lockedFluid == null)
+                ? new ChatComponentTranslation("GT5U.infodata.hatch.output.fluid.locked_to.none")
+                : new ChatComponentTranslation(
                     "GT5U.infodata.hatch.output.fluid.locked_to",
                     new ChatComponentFluidName(FluidRegistry.getFluidStack(lockedFluid.getName(), 1))));
     }

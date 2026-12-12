@@ -14,7 +14,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_HEAT_EXCHANGE
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_HEAT_EXCHANGER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_HEAT_EXCHANGER_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
 import java.util.List;
@@ -23,6 +22,8 @@ import javax.annotation.Nonnull;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -373,23 +374,37 @@ public class MTEHeatExchanger extends MTEEnhancedMultiBlockBase<MTEHeatExchanger
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.Progress.fmt.s",
-                new ChatComponentNumber(mProgresstime / 20),
-                new ChatComponentNumber(mMaxProgresstime / 20)));
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.lhe.steam",
                 new ChatComponentNumber(superheated ? -2L * mEUt : -mEUt).setChatStyle(
                     new ChatStyle().setColor(superheated ? EnumChatFormatting.RED : EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.problems.efficiency.fmt",
-                getIdealStatus() - getRepairStatus(),
-                mEfficiency / 100.0F + " %"));
-        info.add(line("GT5U.infodata.lhe.superheated", (superheated ? "§c" : "§9") + superheated + "§r"));
-        info.add(line("GT5U.infodata.lhe.threshold", new ChatComponentNumber(superheated_threshold)));
-        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentText(mEfficiency / 100.0F + " %")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.lhe.superheated",
+                (superheated ? "§c" : "§9") + superheated + "§r"));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.lhe.threshold",
+                new ChatComponentNumber(superheated_threshold)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

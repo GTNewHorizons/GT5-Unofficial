@@ -1,7 +1,6 @@
 package gregtech.common.items;
 
 import static gregtech.api.enums.Mods.GregTech;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.common.covers.CoverMetricsTransmitter.CARD_STATE_KEY;
 import static gregtech.common.covers.CoverMetricsTransmitter.FREQUENCY_LSB_KEY;
 import static gregtech.common.covers.CoverMetricsTransmitter.FREQUENCY_MSB_KEY;
@@ -23,6 +22,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.IIcon;
@@ -38,6 +39,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Mods;
+import gregtech.api.util.scanner.SyncedChatText;
 import gregtech.common.misc.GlobalMetricsCoverDatabase;
 import gregtech.common.misc.GlobalMetricsCoverDatabase.State;
 import shedar.mods.ic2.nuclearcontrol.api.CardState;
@@ -157,28 +159,30 @@ public class ItemAdvancedSensorCard extends Item implements IPanelDataSource {
             final ImmutableList.Builder<IChatComponent> builder = ImmutableList.builder();
             switch (machineState) {
                 case SELF_DESTRUCTED -> builder.add(new ChatComponentText(SELF_DESTRUCTED_OUTPUT));
-                case HOST_DECONSTRUCTED -> DECONSTRUCTED_OUTPUT.forEach(key -> builder.add(line(key)));
+                case HOST_DECONSTRUCTED -> DECONSTRUCTED_OUTPUT
+                    .forEach(key -> builder.add(new ChatComponentTranslation(key)));
                 case OPERATIONAL -> {
                     data.getCoordinates()
                         .ifPresent(
                             coordinates -> builder.add(
-                                line("gt.item.adv_sensor_card.dimension", coordinates.getDimension()),
-                                line("gt.item.adv_sensor_card.coords", coordinates.getCoordinatesComponent())));
+                                new ChatComponentTranslation(
+                                    "gt.item.adv_sensor_card.dimension",
+                                    new ChatComponentText(coordinates.getDimension())
+                                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))),
+                                new ChatComponentTranslation(
+                                    "gt.item.adv_sensor_card.coords",
+                                    coordinates.getCoordinatesComponent())));
 
                     data.getPayload()
                         .ifPresent(builder::addAll);
                 }
-                default -> builder.add(line(NO_DATA_FOUND));
+                default -> builder.add(new ChatComponentTranslation(NO_DATA_FOUND));
             }
 
             final List<IChatComponent> payload = builder.build();
             card.setInt(OUTPUT_ENTRY_LENGTH_KEY, payload.size());
             for (int i = 0; i < payload.size(); i++) {
-                // Formatted on the server for now, the panel only syncs strings
-                card.setString(
-                    String.format(OUTPUT_ENTRY_KEY, i),
-                    payload.get(i)
-                        .getFormattedText());
+                card.setString(String.format(OUTPUT_ENTRY_KEY, i), SyncedChatText.encode(payload.get(i)));
             }
         });
 
@@ -207,7 +211,8 @@ public class ItemAdvancedSensorCard extends Item implements IPanelDataSource {
         IntStream.range(0, card.getInt(OUTPUT_ENTRY_LENGTH_KEY))
             .forEach(i -> {
                 if ((displaySettings & 1 << (i + bitmaskOffset)) != 0) {
-                    returned.add(panelString(card.getString(String.format(OUTPUT_ENTRY_KEY, i))));
+                    returned
+                        .add(panelString(SyncedChatText.format(card.getString(String.format(OUTPUT_ENTRY_KEY, i)))));
                 }
             });
 

@@ -21,7 +21,6 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElement
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_STEAM_MACERATOR;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.HashSet;
 import java.util.List;
@@ -36,6 +35,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityDispenser;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
@@ -491,8 +491,9 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("BW.infoData.wind_mill.progress", this.mProgresstime, this.mMaxProgresstime));
-        info.add(line("BW.infoData.wind_mill.grind_power", this.rotorBlock.getGrindPower()));
+        info.add(
+            new ChatComponentTranslation("BW.infoData.wind_mill.progress", this.mProgresstime, this.mMaxProgresstime));
+        info.add(new ChatComponentTranslation("BW.infoData.wind_mill.grind_power", this.rotorBlock.getGrindPower()));
     }
 
     @Override

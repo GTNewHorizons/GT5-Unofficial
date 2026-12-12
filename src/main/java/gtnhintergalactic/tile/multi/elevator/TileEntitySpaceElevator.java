@@ -1,6 +1,5 @@
 package gtnhintergalactic.tile.multi.elevator;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static net.minecraft.util.EnumChatFormatting.ITALIC;
 import static net.minecraftforge.common.util.Constants.NBT.TAG_BYTE;
@@ -930,11 +929,11 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
      */
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("ig.infodata.hdr.operational_data"));
+        info.add(new ChatComponentTranslation("ig.infodata.hdr.operational_data"));
         info.add(
-            getRepairStatus() == getIdealStatus() ? line("ig.infodata.maintenance.ok")
-                : line("ig.infodata.maintenance.problems"));
-        info.add(line("---------------------------------------------"));
+            getRepairStatus() == getIdealStatus() ? new ChatComponentTranslation("ig.infodata.maintenance.ok")
+                : new ChatComponentTranslation("ig.infodata.maintenance.problems"));
+        info.add(new ChatComponentTranslation("---------------------------------------------"));
     }
 
     /**

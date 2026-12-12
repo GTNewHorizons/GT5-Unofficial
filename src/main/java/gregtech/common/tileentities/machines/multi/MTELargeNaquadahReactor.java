@@ -7,7 +7,6 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static tectech.thing.metaTileEntity.multi.base.TTMultiblockBase.HatchElement.DynamoMulti;
 import static tectech.thing.metaTileEntity.multi.base.TTMultiblockBase.HatchElement.EnergyMulti;
@@ -18,6 +17,8 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -264,16 +265,18 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
         if (info.size() > start + 6) {
             info.set(
                 start + 4,
-                line(
+                new ChatComponentTranslation(
                     "gg.scanner.info.generator.generates",
                     new ChatComponentNumber(Math.abs(this.trueOutput))
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
             info.set(
                 start + 6,
-                line(
+                new ChatComponentTranslation(
                     "GT5U.multiblock.problems.efficiency.fmt",
-                    this.getIdealStatus() - this.getRepairStatus(),
-                    trueEff + " %"));
+                    new ChatComponentNumber(this.getIdealStatus() - this.getRepairStatus())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                    new ChatComponentText(trueEff + " %")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
     }
 

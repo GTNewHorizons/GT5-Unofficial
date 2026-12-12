@@ -22,6 +22,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.items.GTGenericItem;
+import gregtech.api.util.scanner.SyncedChatText;
 import shedar.mods.ic2.nuclearcontrol.api.CardState;
 import shedar.mods.ic2.nuclearcontrol.api.ICardWrapper;
 import shedar.mods.ic2.nuclearcontrol.api.IPanelDataSource;
@@ -84,11 +85,7 @@ public class ItemSensorCard extends GTGenericItem implements IRemoteSensor, IPan
             info.getInfoData(tInfoList);
             info.getExtraInfoData(tInfoList);
             for (int i = 0; i < tInfoList.size(); i++) {
-                // Formatted on the server for now, the panel only syncs strings
-                aCard.setString(
-                    "mString" + i,
-                    tInfoList.get(i)
-                        .getFormattedText());
+                aCard.setString("mString" + i, SyncedChatText.encode(tInfoList.get(i)));
             }
             aCard.setInt("mString", strCount = tInfoList.size());
             return CardState.OK;
@@ -102,7 +99,7 @@ public class ItemSensorCard extends GTGenericItem implements IRemoteSensor, IPan
         for (int i = 0; i < (strCount = aCard.getInt("mString")); i++) {
             if ((aSettings & 1 << i) != 0) {
                 PanelString line = new PanelString();
-                line.textLeft = aCard.getString("mString" + i);
+                line.textLeft = SyncedChatText.format(aCard.getString("mString" + i));
                 rList.add(line);
             }
         }

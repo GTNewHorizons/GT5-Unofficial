@@ -8,7 +8,6 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
@@ -24,6 +23,8 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
@@ -479,14 +480,25 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("ig.infodata.hdr.operational_data"));
-        info.add(line("ig.infodata.gas_siphon.depth.fmt", depth));
-        info.add(line("ig.infodata.gas_siphon.fluid.fmt", fluid.amount, line(fluid.getUnlocalizedName())));
-        info.add(line("ig.infodata.gas_siphon.eu_required.fmt", new ChatComponentNumber(-lEUt)));
+        info.add(new ChatComponentTranslation("ig.infodata.hdr.operational_data"));
         info.add(
-            getRepairStatus() == getIdealStatus() ? line("ig.infodata.maintenance.ok")
-                : line("ig.infodata.maintenance.problems"));
-        info.add(line("---------------------------------------------"));
+            new ChatComponentTranslation(
+                "ig.infodata.gas_siphon.depth.fmt",
+                new ChatComponentNumber(depth).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.gas_siphon.fluid.fmt",
+                new ChatComponentNumber(fluid.amount).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentTranslation(fluid.getUnlocalizedName())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.gas_siphon.eu_required.fmt",
+                new ChatComponentNumber(-lEUt).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            getRepairStatus() == getIdealStatus() ? new ChatComponentTranslation("ig.infodata.maintenance.ok")
+                : new ChatComponentTranslation("ig.infodata.maintenance.problems"));
+        info.add(new ChatComponentTranslation("---------------------------------------------"));
     }
 
     @Override

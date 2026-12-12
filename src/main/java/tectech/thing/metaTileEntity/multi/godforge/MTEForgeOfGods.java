@@ -15,7 +15,6 @@ import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.Mods.Avaritia;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
@@ -757,13 +756,13 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     public void getInfoData(List<IChatComponent> str) {
         super.getInfoData(str);
         str.add(new ChatComponentText(SCANNER_INFO_BAR));
-        str.add(line("tt.infodata.fog.rings", data.getRingAmount()));
+        str.add(new ChatComponentTranslation("tt.infodata.fog.rings", data.getRingAmount()));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.fog.upgrades.unlocked",
                 data.getUpgrades()
                     .getTotalActiveUpgrades()));
-        str.add(line("tt.infodata.fog.connected", moduleHatches.size()));
+        str.add(new ChatComponentTranslation("tt.infodata.fog.connected", moduleHatches.size()));
         str.add(new ChatComponentText(SCANNER_INFO_BAR));
     }
 

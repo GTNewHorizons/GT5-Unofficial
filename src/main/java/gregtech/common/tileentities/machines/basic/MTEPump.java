@@ -2,7 +2,6 @@ package gregtech.common.tileentities.machines.basic;
 
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.debugBlockPump;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -876,7 +875,9 @@ public class MTEPump extends MTEBasicMachine {
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("GT5U.machines.pump").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)));
+        info.add(
+            new ChatComponentTranslation("GT5U.machines.pump")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)));
         info.add(MTEMiner.workAreaLine(radiusConfig * 2 + 1));
     }
 

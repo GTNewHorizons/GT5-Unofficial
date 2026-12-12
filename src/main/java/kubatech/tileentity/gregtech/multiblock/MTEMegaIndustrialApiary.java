@@ -36,7 +36,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
@@ -62,6 +61,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -750,13 +750,13 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
     public void getInfoData(List<IChatComponent> info) {
         super.getInfoData(info);
         info.add(
-            line(
+            new ChatComponentTranslation(
                 mPrimaryMode == 0 ? "kubatech.infodata.mia.running_mode.input"
                     : (mPrimaryMode == 1 ? "kubatech.infodata.mia.running_mode.output"
                         : (mSecondaryMode == 0 ? "kubatech.infodata.mia.running_mode.operating.normal"
                             : "kubatech.infodata.mia.running_mode.operating.swarmer"))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "kubatech.infodata.mia.running_mode.bee_storage",
                 "" + EnumChatFormatting.GOLD + beeCount + EnumChatFormatting.RESET,
                 (beeCount > mMaxSlots ? EnumChatFormatting.DARK_RED.toString() : EnumChatFormatting.GOLD.toString())
@@ -781,12 +781,12 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
 
         if (mMaxSlots > 0 && beeCount >= mMaxSlots) {
             info.add(
-                line("kubatech.infodata.mia.inventory_full")
+                new ChatComponentTranslation("kubatech.infodata.mia.inventory_full")
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         }
         if (mPrimaryMode == MODE_PRIMARY_OPERATING && mMaxProgresstime > 0) {
             info.add(
-                line("kubatech.infodata.mia.gui_locked_while_running")
+                new ChatComponentTranslation("kubatech.infodata.mia.gui_locked_while_running")
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
         }
 

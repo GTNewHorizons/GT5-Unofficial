@@ -1,7 +1,7 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.generators;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 
 import java.util.List;
 
@@ -9,6 +9,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -355,16 +356,23 @@ public class MTERTGenerator extends MTEBasicGenerator {
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("gtpp.infodata.rtg.running_at", this.mTier));
+        info.add(new ChatComponentTranslation("gtpp.infodata.rtg.running_at", this.mTier));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "gtpp.infodata.rtg.active",
-                this.getBaseMetaTileEntity()
-                    .isActive()));
-        info.add(line("gtpp.infodata.rtg.output", new ChatComponentNumber(mVoltage)));
-        info.add(line("gtpp.infodata.rtg.remaining.days", new ChatComponentNumber(mTicksToBurnFor / 20 / 60 / 20)));
-        info.add(line("gtpp.infodata.rtg.remaining.hours", new ChatComponentNumber(mTicksToBurnFor / 20 / 60 / 60)));
-        info.add(line("gtpp.infodata.rtg.remaining.ticks", this.mVoltage, mTicksToBurnFor));
+                trueFalse(
+                    this.getBaseMetaTileEntity()
+                        .isActive())));
+        info.add(new ChatComponentTranslation("gtpp.infodata.rtg.output", new ChatComponentNumber(mVoltage)));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.rtg.remaining.days",
+                new ChatComponentNumber(mTicksToBurnFor / 20 / 60 / 20)));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.rtg.remaining.hours",
+                new ChatComponentNumber(mTicksToBurnFor / 20 / 60 / 60)));
+        info.add(new ChatComponentTranslation("gtpp.infodata.rtg.remaining.ticks", this.mVoltage, mTicksToBurnFor));
         info.add(new ChatComponentItemName(this.mCurrentRecipe.mInputs[0]).appendText(" x1"));
     }
 }

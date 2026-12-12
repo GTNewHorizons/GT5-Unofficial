@@ -14,7 +14,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_BOILER;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_BOILER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_BOILER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_BOILER_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
 import java.util.ArrayList;
@@ -26,6 +25,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -612,11 +614,21 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
         super.getInfoData(info);
         double steamPerTick = getCurrentSteamOutputPerTick();
         if (steamPerTick > 0D) {
-            info.add(line("GT5U.large_boiler.scanner.steam_output", new ChatComponentNumber(steamPerTick), "L"));
+            info.add(
+                new ChatComponentTranslation(
+                    "GT5U.large_boiler.scanner.steam_output",
+                    new ChatComponentNumber(steamPerTick)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                    "L"));
         }
         double waterPerTick = getCurrentWaterConsumptionPerTick();
         if (waterPerTick > 0D) {
-            info.add(line("GT5U.large_boiler.scanner.water_consumption", new ChatComponentNumber(waterPerTick), "L"));
+            info.add(
+                new ChatComponentTranslation(
+                    "GT5U.large_boiler.scanner.water_consumption",
+                    new ChatComponentNumber(waterPerTick)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                    "L"));
         }
     }
 

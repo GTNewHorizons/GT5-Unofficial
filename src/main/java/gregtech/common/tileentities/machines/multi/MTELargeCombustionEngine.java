@@ -10,7 +10,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_COMBUSTION_EN
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_COMBUSTION_ENGINE_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_COMBUSTION_ENGINE_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_COMBUSTION_ENGINE_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.validMTEList;
@@ -20,6 +19,9 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -354,22 +356,48 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
                 .getEUCapacity();
         }
 
-        info.add(line("GT5U.infodata.engine.diesel_title"));
+        info.add(new ChatComponentTranslation("GT5U.infodata.engine.diesel_title"));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.energy.fmt",
-                new ChatComponentNumber(storedEnergy),
-                new ChatComponentNumber(maxEnergy)));
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            getIdealStatus() == getRepairStatus() ? line("GT5U.infodata.engine.maintenance.ok")
-                : line("GT5U.infodata.engine.maintenance.needed"));
-        info.add(line("GT5U.infodata.engine.output", new ChatComponentNumber(lEUt * mEfficiency / 10000)));
-        info.add(line("GT5U.infodata.engine.consumption", new ChatComponentNumber(fuelConsumption)));
-        info.add(line("GT5U.infodata.engine.value", new ChatComponentNumber(fuelValue)));
-        info.add(line("GT5U.infodata.engine.fuel_remaining", new ChatComponentNumber(fuelRemaining)));
-        info.add(line("GT5U.infodata.engine.efficiency", mEfficiency / 100F));
-        info.add(line("GT5U.multiblock.pollution.fmt", getAveragePollutionPercentage()));
-        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
+            getIdealStatus() == getRepairStatus() ? new ChatComponentTranslation("GT5U.infodata.engine.maintenance.ok")
+                : new ChatComponentTranslation("GT5U.infodata.engine.maintenance.needed"));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.output",
+                new ChatComponentNumber(lEUt * mEfficiency / 10000)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.consumption",
+                new ChatComponentNumber(fuelConsumption)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.value",
+                new ChatComponentNumber(fuelValue).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.fuel_remaining",
+                new ChatComponentNumber(fuelRemaining)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.efficiency",
+                new ChatComponentNumber(mEfficiency / 100F)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.pollution.fmt",
+                new ChatComponentNumber(getAveragePollutionPercentage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

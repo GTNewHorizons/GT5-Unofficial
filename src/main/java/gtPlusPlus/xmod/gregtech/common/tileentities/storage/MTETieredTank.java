@@ -1,7 +1,6 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.storage;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,6 +9,7 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -153,10 +153,10 @@ public class MTETieredTank extends MTEBasicTank implements IFluidContainerItemMe
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("gtpp.infodata.tiered_tank.name", GTValues.VN[this.mTier]));
-        info.add(line("GT5U.infodata.digital_tank.stored_fluid"));
+        info.add(new ChatComponentTranslation("gtpp.infodata.tiered_tank.name", GTValues.VN[this.mTier]));
+        info.add(new ChatComponentTranslation("GT5U.infodata.digital_tank.stored_fluid"));
         info.add(
-            this.mFluid == null ? line("GT5U.infodata.digital_tank.stored_fluid.empty")
+            this.mFluid == null ? new ChatComponentTranslation("GT5U.infodata.digital_tank.stored_fluid.empty")
                 : new ChatComponentFluidName(this.mFluid));
         info.add(new ChatComponentFluid(this.mFluid == null ? 0 : this.mFluid.amount));
         info.add(new ChatComponentFluid(this.getCapacity()));

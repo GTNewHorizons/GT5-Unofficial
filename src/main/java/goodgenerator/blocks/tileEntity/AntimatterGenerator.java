@@ -5,7 +5,6 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static gregtech.api.enums.Textures.BlockIcons.*;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
@@ -20,6 +19,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -311,16 +313,22 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
 
     @Override
     public void getExtraInfoData(List<IChatComponent> info) {
-        info.add(line("gg.infodata.antimatter_generator.header"));
-        info.add(line("gg.infodata.antimatter_generator.eu_produced", new ChatComponentNumber(this.euLastCycle)));
+        info.add(new ChatComponentTranslation("gg.infodata.antimatter_generator.header"));
         info.add(
-            line(
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_generator.eu_produced",
+                new ChatComponentNumber(this.euLastCycle)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
                 "gg.infodata.antimatter_generator.efficiency",
-                new ChatComponentNumber(Math.ceil(this.annihilationEfficiency * 100))));
+                new ChatComponentNumber(Math.ceil(this.annihilationEfficiency * 100))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "gg.infodata.antimatter_generator.efficiency.avg",
-                new ChatComponentNumber(Math.ceil(this.avgEffCache * 100))));
+                new ChatComponentNumber(Math.ceil(this.avgEffCache * 100))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
     }
 
     public long getEnergyProduced() {

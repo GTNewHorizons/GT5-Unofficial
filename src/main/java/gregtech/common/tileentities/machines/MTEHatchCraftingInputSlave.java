@@ -4,7 +4,6 @@ import static gregtech.api.enums.GTValues.TIER_COLORS;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_COLORS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_SLAVE;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.Collections;
 import java.util.Iterator;
@@ -153,11 +152,22 @@ public final class MTEHatchCraftingInputSlave extends MTEHatchInputBus
     @Override
     public void getInfoData(List<IChatComponent> info) {
         if (getMaster() != null) {
-            info.add(line("GT5U.infodata.hatch.crafting_input_slave.linked_to", masterX, masterY, masterZ));
+            info.add(
+                new ChatComponentTranslation(
+                    "GT5U.infodata.hatch.crafting_input_slave.linked_to",
+                    masterX,
+                    masterY,
+                    masterZ));
             getMaster().getInfoData(info);
-        } else info.add(line("GT5U.infodata.hatch.crafting_input_slave.not_linked_to"));
-        info.add(line("GT5U.infodata.hatch.crafting_input_slave.recipeOrder", line(recipeOrder.getLangKey())));
-        info.add(line("GT5U.infodata.hatch.crafting_input_slave.patternOrder", getRecipeOrderInfo()));
+        } else info.add(new ChatComponentTranslation("GT5U.infodata.hatch.crafting_input_slave.not_linked_to"));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.hatch.crafting_input_slave.recipeOrder",
+                new ChatComponentTranslation(recipeOrder.getLangKey())));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.hatch.crafting_input_slave.patternOrder",
+                getRecipeOrderInfo()));
     }
 
     public MTEHatchCraftingInputME getMaster() {

@@ -2,7 +2,6 @@ package gregtech.api.metatileentity.implementations;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Mods.GalacticraftCore;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.ArrayDeque;
@@ -20,6 +19,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -833,7 +833,7 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
         final PowerNodePath path = (PowerNodePath) base.getNodePath();
 
         if (path == null) {
-            info.add(line("GT5U.infodata.cable.failed"));
+            info.add(new ChatComponentTranslation("GT5U.infodata.cable.failed"));
             return;
         }
 
@@ -842,14 +842,14 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
         final CableReadout readout = path.getReadout();
 
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.cable.voltage",
                 new ChatComponentNumber(readout.voltage())
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
                 new ChatComponentNumber(readout.maxVoltage())
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.cable.throughput",
                 new ChatComponentNumber(readout.eut()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
                 new ChatComponentNumber(readout.maxEut())
@@ -859,7 +859,7 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
                 new ChatComponentNumber(readout.maxAmps())
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.cable.avg",
                 new ChatComponentNumber(readout.avgEut())
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),

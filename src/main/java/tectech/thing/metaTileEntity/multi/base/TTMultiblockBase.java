@@ -7,7 +7,7 @@ import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
 import static gregtech.api.util.GTUtility.validMTEList;
@@ -25,6 +25,8 @@ import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
@@ -333,16 +335,28 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
         super.getInfoData(info);
 
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.computation",
-                new ChatComponentNumber(eAvailableData),
-                new ChatComponentNumber(eRequiredData)));
+                new ChatComponentNumber(eAvailableData)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(eRequiredData)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
 
-        info.add(line("tt.keyphrase.Amp_Rating", new ChatComponentNumber(eMaxAmpereFlow)));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyphrase.Amp_Rating",
+                new ChatComponentNumber(eMaxAmpereFlow)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
 
-        info.add(line("tt.keyword.PowerPass", ePowerPass));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyword.PowerPass",
+                trueFalse(ePowerPass).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
 
-        info.add(line("tt.keyword.SafeVoid", eSafeVoid));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyword.SafeVoid",
+                trueFalse(eSafeVoid).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
 
     }
 

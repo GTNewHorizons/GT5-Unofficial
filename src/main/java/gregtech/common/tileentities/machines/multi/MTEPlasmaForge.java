@@ -16,7 +16,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FUSION1_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_RAINBOWSCREEN_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
@@ -33,6 +32,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -849,13 +849,17 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
 
     @Override
     public void getExtraInfoData(List<IChatComponent> info) {
-        info.add(line("GT5U.EBF.heat.s", new ChatComponentNumber(this.mHeatingCapacity)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.EBF.heat.s",
+                new ChatComponentNumber(this.mHeatingCapacity)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
 
         // Calculate discount to make sure it is shown properly even when machine is off but decaying
         recalculateDiscount();
 
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.plasma_forge.ticks_run_fuel_discount",
                 new ChatComponentNumber(running_time).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
                 new ChatComponentText("")
@@ -868,20 +872,20 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
         final IChatComponent convergenceStatus;
         if (convergence) {
             final IChatComponent progress = discount == maximum_discount
-                ? line("GT5U.infodata.plasma_forge.convergence.achieved")
-                : line(
+                ? new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence.achieved")
+                : new ChatComponentTranslation(
                     "GT5U.infodata.plasma_forge.convergence.progress",
                     new ChatComponentNumber((max_efficiency_time_in_ticks - running_time) / (20 * 60)));
             convergenceStatus = new ChatComponentText("")
                 .appendSibling(
-                    line("GT5U.infodata.plasma_forge.convergence.active")
+                    new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence.active")
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))
                 .appendSibling(progress);
         } else {
-            convergenceStatus = line("GT5U.infodata.plasma_forge.convergence.inactive")
+            convergenceStatus = new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence.inactive")
                 .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
         }
-        info.add(line("GT5U.infodata.plasma_forge.convergence", convergenceStatus));
+        info.add(new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence", convergenceStatus));
     }
 
     private void recalculateDiscount() {

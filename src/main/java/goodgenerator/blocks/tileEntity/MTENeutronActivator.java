@@ -1,7 +1,6 @@
 package goodgenerator.blocks.tileEntity;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -15,6 +14,9 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -430,13 +432,23 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
         }
         if (!anyWorking) currentNKEInput = -72000;
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "gg.scanner.info.neutron_activator.progress",
                 Integer.toString(this.mProgresstime / 20),
                 Integer.toString(this.mMaxProgresstime / 20)));
-        info.add(line("gg.scanner.info.neutron_activator.input", new ChatComponentNumber(currentNKEInput)));
-        info.add(line("gg.infodata.neutron_activator.nke", new ChatComponentNumber(getCurrentNeutronKineticEnergy())));
-        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.scanner.info.neutron_activator.input",
+                new ChatComponentNumber(currentNKEInput)));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.neutron_activator.nke",
+                new ChatComponentNumber(getCurrentNeutronKineticEnergy())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

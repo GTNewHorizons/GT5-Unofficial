@@ -11,7 +11,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase.BeamHatchElement.BeamlineInput;
@@ -25,6 +24,9 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
@@ -433,50 +435,92 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
         // from super()
         /* 1 */
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.Progress.fmt.s",
-                new ChatComponentNumber(mProgresstime / 20),
-                new ChatComponentNumber(mMaxProgresstime / 20)));
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         /* 2 */
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.energy.fmt",
-                new ChatComponentNumber(storedEnergy),
-                new ChatComponentNumber(maxEnergy)));
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         /* 3 */
-        info.add(line("GT5U.multiblock.usage.fmt", new ChatComponentNumber(getActualEnergyUsage())));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.usage.fmt",
+                new ChatComponentNumber(getActualEnergyUsage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         /* 4 */
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.mei.fmt.xA",
-                new ChatComponentNumber(getMaxInputVoltage()),
-                getMaxInputAmps(),
-                VN[GTUtility.getTier(getMaxInputVoltage())]));
+                new ChatComponentNumber(getMaxInputVoltage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(getMaxInputAmps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentText(VN[GTUtility.getTier(getMaxInputVoltage())])
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         /* 5 */
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.problems.efficiency.fmt",
-                getIdealStatus() - getRepairStatus(),
-                mEfficiency / 100.0F + " %"));
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentText(mEfficiency / 100.0F + " %")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         /* 6 Pollution not included */
         // Beamline-specific
-        info.add(line("beamline.info.hdr"));
-        info.add(line("beamline.temperature.fmt", machineTemp));
-        info.add(line("beamline.coolusage.fmt", length));
-        info.add(line("beamline.in_pre.hdr"));
+        info.add(new ChatComponentTranslation("beamline.info.hdr"));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.temperature.fmt",
+                new ChatComponentNumber(machineTemp)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.coolusage.fmt",
+                new ChatComponentNumber(length).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
+        info.add(new ChatComponentTranslation("beamline.in_pre.hdr"));
         info.add(
             Particle.getParticleFromId(information.getParticleId())
                 .getInfoComponent());
-        info.add(line("beamline.energy.keV.fmt", information.getEnergy()));
-        info.add(line("beamline.focus.fmt", information.getFocus()));
-        info.add(line("beamline.amount.fmt", information.getRate()));
-        info.add(line("beamline.out_pre.hdr"));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.energy.keV.fmt",
+                new ChatComponentNumber(information.getEnergy())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.focus.fmt",
+                new ChatComponentNumber(information.getFocus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.amount.fmt",
+                new ChatComponentNumber(information.getRate())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
+        info.add(new ChatComponentTranslation("beamline.out_pre.hdr"));
         info.add(
             Particle.getParticleFromId(this.outputParticleID)
                 .getInfoComponent());
-        info.add(line("beamline.energy.keV.fmt", this.outputEnergy));
-        info.add(line("beamline.focus.fmt", this.outputFocus));
-        info.add(line("beamline.amount.fmt", this.outputRate));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.energy.keV.fmt",
+                new ChatComponentNumber(this.outputEnergy)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.focus.fmt",
+                new ChatComponentNumber(this.outputFocus)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.amount.fmt",
+                new ChatComponentNumber(this.outputRate)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
     }
 
     @Override

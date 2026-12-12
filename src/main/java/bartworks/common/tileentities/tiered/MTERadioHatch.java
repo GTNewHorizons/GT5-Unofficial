@@ -15,13 +15,13 @@ package bartworks.common.tileentities.tiered;
 
 import static bartworks.common.loaders.RadioHatchMaterialLoader.getRadioHatchMaterialFromInput;
 import static bartworks.common.loaders.RadioHatchMaterialLoader.getRadioHatchMaterialList;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -249,11 +249,11 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
     @Override
     public void getInfoData(List<IChatComponent> info) {
         if (this.sievert != 0) {
-            info.add(line("tooltip.tile.radhatch.2.fmt", this.material));
-            info.add(line("tooltip.tile.radhatch.3.fmt", this.sievert));
-            info.add(line("tooltip.tile.radhatch.4.fmt", this.mass));
+            info.add(new ChatComponentTranslation("tooltip.tile.radhatch.2.fmt", this.material));
+            info.add(new ChatComponentTranslation("tooltip.tile.radhatch.3.fmt", this.sievert));
+            info.add(new ChatComponentTranslation("tooltip.tile.radhatch.4.fmt", this.mass));
             info.add(
-                line(
+                new ChatComponentTranslation(
                     "tooltip.tile.radhatch.5.fmt",
                     this.decayTime - this.timer % (this.decayTime * 60),
                     (this.decayTime - this.timer % this.decayTime) / 20,
@@ -261,9 +261,9 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
                     (this.decayTime - this.timer % this.decayTime) / 20 / 60 / 60));
             return;
         }
-        info.add(line("tooltip.tile.radhatch.2.empty"));
-        info.add(line("tooltip.tile.radhatch.3.fmt", "0"));
-        info.add(line("tooltip.tile.radhatch.4.fmt", "0"));
+        info.add(new ChatComponentTranslation("tooltip.tile.radhatch.2.empty"));
+        info.add(new ChatComponentTranslation("tooltip.tile.radhatch.3.fmt", "0"));
+        info.add(new ChatComponentTranslation("tooltip.tile.radhatch.4.fmt", "0"));
     }
 
     @Override

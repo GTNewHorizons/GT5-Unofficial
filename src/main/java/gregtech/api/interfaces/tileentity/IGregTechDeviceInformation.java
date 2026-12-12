@@ -5,10 +5,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 
-import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFormattedTranslation;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 /**
@@ -29,8 +29,13 @@ public interface IGregTechDeviceInformation {
      * Adds the lines shown by scanners, sensor cards and metrics covers.
      * <p>
      * This runs on the server but the lines are read on the client, so anything that depends on the reader's language
-     * or number format has to be a chat component, not a string. Use {@link #line} for translated text and components
-     * such as {@link ChatComponentNumber} for values.
+     * or number format has to be a chat component, not a string. Use {@link ChatComponentTranslation} for translated
+     * text and components such as {@link ChatComponentNumber} for values.
+     * <p>
+     * A translation's lang string can only use {@code %s} placeholders, and colour codes in it don't reach the values,
+     * so colour those in code with {@code setChatStyle(new ChatStyle().setColor(...))}. Give each component its own
+     * {@code ChatStyle}, since vanilla rewires a style's parent when the component is used. Args that aren't chat
+     * components are shown as plain text.
      */
     default void getInfoData(List<IChatComponent> info) {}
 
@@ -46,12 +51,9 @@ public interface IGregTechDeviceInformation {
         return Collections.emptyMap();
     }
 
-    /**
-     * A translated line, or a translated argument of one, formatted where it's read so colour codes round a placeholder
-     * in the lang string reach the value. Args that aren't chat components are shown as plain text.
-     */
-    static IChatComponent line(String key, Object... args) {
-        return new ChatComponentFormattedTranslation(key, args);
+    /** True or False in the reader's language, for use as a translation argument. */
+    static IChatComponent trueFalse(boolean value) {
+        return new ChatComponentTranslation(value ? "GT5U.generic.true" : "GT5U.generic.false");
     }
 
     /**

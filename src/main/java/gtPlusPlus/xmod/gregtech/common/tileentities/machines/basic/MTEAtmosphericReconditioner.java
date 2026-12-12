@@ -1,7 +1,6 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.basic;
 
 import static gregtech.api.enums.GTValues.V;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +8,7 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -656,12 +656,17 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
                 * Math.max((tTier - 2), 1);
             reduction = MathUtils.safeInt(((long) reduction / 100) * this.mOptimalAirFlow);
 
-            aTooltipSuper.add(line("gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed", reduction));
+            aTooltipSuper.add(
+                new ChatComponentTranslation(
+                    "gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed",
+                    reduction));
         } catch (Exception t) {
-            aTooltipSuper
-                .add(line("gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed", mPollutionReduction));
+            aTooltipSuper.add(
+                new ChatComponentTranslation(
+                    "gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed",
+                    mPollutionReduction));
         }
-        aTooltipSuper.add(line("gtpp.infodata.atmospheric_reconditioner.air_sides", mAirSides));
+        aTooltipSuper.add(new ChatComponentTranslation("gtpp.infodata.atmospheric_reconditioner.air_sides", mAirSides));
     }
 
     @Override

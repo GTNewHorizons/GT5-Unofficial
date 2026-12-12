@@ -2,7 +2,6 @@ package gregtech.api.metatileentity.implementations;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.List;
 
@@ -11,6 +10,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -285,16 +285,16 @@ public class MTEBasicBatteryBuffer extends MTETieredMachineBlock {
         info.add(
             new ChatComponentItemName(getStackForm(1)).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.battery_buffer.stored_items",
                 new ChatComponentNumber(mStored).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
                 new ChatComponentNumber(mMax).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.battery_buffer.average_input",
                 new ChatComponentNumber(getBaseMetaTileEntity().getAverageElectricInput())));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.battery_buffer.average_output",
                 new ChatComponentNumber(getBaseMetaTileEntity().getAverageElectricOutput())));
     }

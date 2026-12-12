@@ -21,6 +21,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagByteArray;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.WorldSavedData;
 import net.minecraft.world.storage.MapStorage;
@@ -34,10 +38,7 @@ import net.minecraftforge.event.world.WorldEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
-
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.metatileentity.CoverableTileEntity;
 import gregtech.common.covers.CoverMetricsTransmitter;
 import gregtech.common.events.MetricsCoverDataEvent;
@@ -420,11 +421,15 @@ public class GlobalMetricsCoverDatabase extends WorldSavedData {
         }
 
         public IChatComponent getCoordinatesComponent() {
-            return IGregTechDeviceInformation.line(
+            // Coordinates aren't quantities, so they stay as plain unformatted numbers.
+            return new ChatComponentTranslation(
                 "gt.db.metrics_cover.coords",
-                new ChatComponentNumber(x),
-                new ChatComponentNumber(y),
-                new ChatComponentNumber(z));
+                new ChatComponentText(Integer.toString(x))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentText(Integer.toString(y))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentText(Integer.toString(z))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));
         }
 
         @Override

@@ -1,7 +1,6 @@
 package gregtech.api.metatileentity.implementations;
 
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DATA_ACCESS;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -13,6 +12,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -197,15 +199,20 @@ public class MTEHatchDataAccess extends MTEHatch implements ISmartInputHatch {
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("tt.keyphrase.AL_Recipe_Header"));
+        info.add(new ChatComponentTranslation("tt.keyphrase.AL_Recipe_Header"));
         if (getAssemblyLineRecipes().isEmpty()) {
-            info.add(line("tt.keyphrase.AL_Recipe_None"));
+            info.add(new ChatComponentTranslation("tt.keyphrase.AL_Recipe_None"));
             return;
         }
         getAssemblyLineRecipes().stream()
             .map(recipe -> recipe.mOutput)
             .sorted(Comparator.comparing(ItemStack::getDisplayName))
-            .forEach(output -> info.add(line("tt.keyphrase.AL_Recipe_Desc", new ChatComponentItemName(output))));
+            .forEach(
+                output -> info.add(
+                    new ChatComponentTranslation(
+                        "tt.keyphrase.AL_Recipe_Desc",
+                        new ChatComponentItemName(output)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))));
     }
 
     @Override

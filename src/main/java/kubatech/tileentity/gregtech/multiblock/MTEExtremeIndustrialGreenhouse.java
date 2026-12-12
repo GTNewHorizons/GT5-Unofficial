@@ -37,7 +37,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
@@ -62,6 +61,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -920,15 +920,19 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(
-            line(
+            new ChatComponentTranslation(
                 this.setupPhase == 0 ? "kubatech.infodata.eig.running_mode.operational"
                     : (this.setupPhase == 1 ? "kubatech.infodata.eig.running_mode.setup_mode.input"
                         : "kubatech.infodata.eig.running_mode.setup_mode.output")));
-        info.add(line("kubatech.infodata.eig.uses.water", waterUsage));
-        info.add(line("kubatech.infodata.eig.uses.weedex", weedEXUsage));
-        info.add(line("kubatech.infodata.eig.max_slots", this.maxSeedTypes));
+        info.add(new ChatComponentTranslation("kubatech.infodata.eig.uses.water", waterUsage));
+        info.add(new ChatComponentTranslation("kubatech.infodata.eig.uses.weedex", weedEXUsage));
         info.add(
-            line(
+            new ChatComponentTranslation(
+                "kubatech.infodata.eig.max_slots",
+                new ChatComponentNumber(this.maxSeedTypes)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
                 "kubatech.infodata.eig.used_slots",
                 new ChatComponentNumber(this.buckets.size()).setChatStyle(
                     new ChatStyle().setColor(
@@ -937,10 +941,10 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
             info.add(new ChatComponentText(bucket.getInfoData()));
         }
         if (this.buckets.size() > this.maxSeedTypes) {
-            info.add(line("kubatech.infodata.eig.too_many_types"));
+            info.add(new ChatComponentTranslation("kubatech.infodata.eig.too_many_types"));
         }
         if (this.getTotalSeedCount() > this.maxSeedCount) {
-            info.add(line("kubatech.infodata.eig.too_many_seeds"));
+            info.add(new ChatComponentTranslation("kubatech.infodata.eig.too_many_seeds"));
         }
         super.getInfoData(info);
     }

@@ -8,7 +8,7 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputBus;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 import static gregtech.api.recipe.RecipeMaps.scannerFakeRecipes;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.getTier;
@@ -29,6 +29,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
@@ -721,60 +722,77 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
 
         IChatComponent connectionStatus;
         if (this.mMaxProgresstime <= 0) {
-            connectionStatus = line("tt.infodata.multi.connection_health.inactive");
+            connectionStatus = new ChatComponentTranslation("tt.infodata.multi.connection_health.inactive");
         } else if (this.ticksUntilPacketLossFail >= PACKET_LOSS_FULL_WINDOW) {
-            connectionStatus = line("tt.infodata.multi.connection_health.established")
+            connectionStatus = new ChatComponentTranslation("tt.infodata.multi.connection_health.established")
                 .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN));
         } else if (this.ticksUntilPacketLossFail >= PACKET_LOSS_DECAY_WINDOW) {
-            connectionStatus = line("tt.infodata.multi.connection_health.waiting")
+            connectionStatus = new ChatComponentTranslation("tt.infodata.multi.connection_health.waiting")
                 .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW));
         } else {
-            connectionStatus = line("tt.infodata.multi.connection_health.decoherence")
+            connectionStatus = new ChatComponentTranslation("tt.infodata.multi.connection_health.decoherence")
                 .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
         }
 
-        info.add(line("tt.infodata.research.energy_hatches.header"));
+        info.add(new ChatComponentTranslation("tt.infodata.research.energy_hatches.header"));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.energy_hatches",
                 new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
                 new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
             mEUt <= 0
-                ? line(
+                ? new ChatComponentTranslation(
                     "tt.infodata.research.currently_uses",
-                    new ChatComponentNumber(Math.abs(mEUt)),
-                    new ChatComponentNumber(eAmpereFlow))
-                : line(
+                    new ChatComponentNumber(Math.abs(mEUt))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                    new ChatComponentNumber(eAmpereFlow).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)))
+                : new ChatComponentTranslation(
                     "tt.infodata.multi.currently_generates",
                     new ChatComponentNumber(Math.abs(mEUt))
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
                     new ChatComponentNumber(eAmpereFlow)
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.research.tier_amp",
-                VN[getMaxEnergyInputTier_EM()],
-                VN[getMinEnergyInputTier_EM()],
-                new ChatComponentNumber(eMaxAmpereFlow)));
+                new ChatComponentText(VN[getMaxEnergyInputTier_EM()])
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentText(VN[getMinEnergyInputTier_EM()])
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(eMaxAmpereFlow)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.research.problems_efficiency",
-                getIdealStatus() - getRepairStatus(),
-                mEfficiency / 100.0F));
-        info.add(line("tt.infodata.research.power_pass_safe_void", ePowerPass, eSafeVoid));
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentNumber(mEfficiency / 100.0F)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
+                "tt.infodata.research.power_pass_safe_void",
+                trueFalse(ePowerPass).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)),
+                trueFalse(eSafeVoid).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
                 "tt.infodata.research.computation_available",
-                new ChatComponentNumber(this.eAvailableData),
-                new ChatComponentNumber(this.eRequiredData)));
+                new ChatComponentNumber(this.eAvailableData)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(this.eRequiredData)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.research.computation_remaining",
-                new ChatComponentNumber(this.computationRemaining / 20L),
-                new ChatComponentNumber(getComputationRequired())));
-        info.add(line("tt.infodata.multi.connection_health", connectionStatus));
-        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
+                new ChatComponentNumber(this.computationRemaining / 20L)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(getComputationRequired())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(new ChatComponentTranslation("tt.infodata.multi.connection_health", connectionStatus));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
     // endregion scanner output
 

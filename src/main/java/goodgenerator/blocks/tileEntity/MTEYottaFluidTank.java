@@ -4,7 +4,6 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.ge
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.util.GTStructureUtility.*;
 import static java.lang.String.valueOf;
@@ -19,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
@@ -392,18 +392,31 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "gg.infodata.yottank.fluid",
-                mFluid == null ? line("scanner.info.YOTTank.empty") : new ChatComponentFluidName(mFluid)));
-        info.add(line("gg.infodata.yottank.cap", new ChatComponentNumber(mStorage)));
-        info.add(line("gg.infodata.yottank.stored", new ChatComponentNumber(mStorageCurrent), getPercent()));
+                (mFluid == null ? new ChatComponentTranslation("scanner.info.YOTTank.empty")
+                    : new ChatComponentFluidName(mFluid))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.yottank.cap",
+                new ChatComponentNumber(mStorage).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.yottank.stored",
+                new ChatComponentNumber(mStorageCurrent)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentText(getPercent()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         info.add(new ChatComponentText(getTimeTo()));
-        info.add(line("gg.infodata.yottank.locked", getLockedFluidNameComponent()));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.yottank.locked",
+                getLockedFluidNameComponent().setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
     private IChatComponent getLockedFluidNameComponent() {
-        if (!isFluidLocked) return line("scanner.info.YOTTank.none");
-        if (mLockedFluid == null) return line("scanner.info.YOTTank.next");
+        if (!isFluidLocked) return new ChatComponentTranslation("scanner.info.YOTTank.none");
+        if (mLockedFluid == null) return new ChatComponentTranslation("scanner.info.YOTTank.next");
         return new ChatComponentFluidName(mLockedFluid);
     }
 

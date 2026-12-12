@@ -1,6 +1,5 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.automation;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gtPlusPlus.core.lib.GTPPCore.sTesseractGeneratorOwnershipMap;
 import static gtPlusPlus.core.lib.GTPPCore.sTesseractTerminalOwnershipMap;
 
@@ -283,12 +282,12 @@ public class MTETesseractGenerator extends MTEBasicTank {
             ((IGregTechDeviceInformation) tTileEntity).getInfoData(info);
             return;
         }
-        info.add(line("Tesseract Generator"));
-        info.add(line("gtpp.infodata.tesseract_generator.frequency", this.mFrequency));
+        info.add(new ChatComponentTranslation("Tesseract Generator"));
+        info.add(new ChatComponentTranslation("gtpp.infodata.tesseract_generator.frequency", this.mFrequency));
         info.add(
             (getGeneratorEntity() == this) && (this.isWorking >= 20)
-                ? line("gtpp.infodata.tesseract_generator.status.active")
-                : line("gtpp.infodata.tesseract_generator.status.inactive"));
+                ? new ChatComponentTranslation("gtpp.infodata.tesseract_generator.status.active")
+                : new ChatComponentTranslation("gtpp.infodata.tesseract_generator.status.inactive"));
     }
 
     @Override

@@ -11,7 +11,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LHC_ACCELERAT
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LHC_ACCELERATOR_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LHC_COLLIDER;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LHC_COLLIDER_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static java.lang.Math.max;
@@ -24,6 +23,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
@@ -36,6 +36,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -467,15 +468,23 @@ public class MTELargeHadronCollider extends MTEBeamMultiBase<MTELargeHadronColli
 
         if (cachedOutputParticle == null) {
             info.add(
-                line("gt.blockmachines.multimachine.beamcrafting.machineoff")
+                new ChatComponentTranslation("gt.blockmachines.multimachine.beamcrafting.machineoff")
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GRAY)));
             return;
         }
 
         BeamLinePacket dataPacket = new BeamLinePacket(cachedOutputParticle);
 
-        info.add(line("tt.keyword.Content.fmt", dataPacket.getContentString()));
-        info.add(line("tt.keyword.PacketHistory.fmt", dataPacket.getTraceSize()));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyword.Content.fmt",
+                new ChatComponentText(dataPacket.getContentString())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyword.PacketHistory.fmt",
+                new ChatComponentNumber(dataPacket.getTraceSize())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
     }
 
     public double getCachedBeamEnergy() {

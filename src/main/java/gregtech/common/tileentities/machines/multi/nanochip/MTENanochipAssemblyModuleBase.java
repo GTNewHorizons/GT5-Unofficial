@@ -3,7 +3,6 @@ package gregtech.common.tileentities.machines.multi.nanochip;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyComplex.CASING_INDEX_WHITE;
 import static net.minecraft.util.StatCollector.translateToLocal;
@@ -20,6 +19,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -684,9 +687,21 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("GT5U.tooltip.nac.module.scanner.available_eut", GTUtility.scientificFormat(availableEUt)));
-        info.add(line("GT5U.tooltip.nac.module.scanner.current_eu", GTUtility.scientificFormat(currentEU)));
-        info.add(line("GT5U.tooltip.nac.module.scanner.total_buffer", GTUtility.scientificFormat(euBufferSize)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.tooltip.nac.module.scanner.available_eut",
+                new ChatComponentText(GTUtility.scientificFormat(availableEUt))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.tooltip.nac.module.scanner.current_eu",
+                new ChatComponentText(GTUtility.scientificFormat(currentEU))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.tooltip.nac.module.scanner.total_buffer",
+                new ChatComponentText(GTUtility.scientificFormat(euBufferSize))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     /**

@@ -1,11 +1,10 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.misc;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
-
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -140,7 +139,7 @@ public class MTESolarHeater extends MTETieredMachineBlock {
     @Override
     public void getInfoData(List<IChatComponent> info) {
         info.add(new ChatComponentItemName(this.getStackForm(1)));
-        info.add(line("gtpp.infodata.solar_heater.testificate"));
+        info.add(new ChatComponentTranslation("gtpp.infodata.solar_heater.testificate"));
     }
 
     @Override

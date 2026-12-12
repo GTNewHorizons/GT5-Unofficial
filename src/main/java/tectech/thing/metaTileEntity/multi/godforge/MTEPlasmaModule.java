@@ -5,7 +5,6 @@ import static gregtech.api.casing.Casings.CelestialMatterGuidanceCasing;
 import static gregtech.api.casing.Casings.HarmonicPhononTransmissionConduit;
 import static gregtech.api.casing.Casings.SingularityReinforcedStellarShieldingCasing;
 import static gregtech.api.casing.Casings.StellarEnergySiphonCasing;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeConstants.FOG_PLASMA_MULTISTEP;
 import static gregtech.api.util.GTRecipeConstants.FOG_PLASMA_TIER;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
@@ -16,6 +15,7 @@ import static net.minecraft.util.EnumChatFormatting.RESET;
 import java.math.BigInteger;
 import java.util.List;
 
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -151,40 +151,40 @@ public class MTEPlasmaModule extends MTEBaseModule {
     @Override
     public void getInfoData(List<IChatComponent> str) {
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.progress",
                 new ChatComponentNumber(mProgresstime / 20)
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
                 new ChatComponentNumber(mMaxProgresstime / 20)
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.currently_using",
                 new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? EUt : 0)
                     .setChatStyle(new ChatStyle().setColor(RED))));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.max_parallel",
                 new ChatComponentNumber(getActualParallel()).setChatStyle(new ChatStyle().setColor(RESET)))
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.parallel.current",
                 new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? currentParallel : 0)
                     .setChatStyle(new ChatStyle().setColor(RESET)))
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.multiplier.recipe_time",
                 new ChatComponentNumber(getSpeedBonus()).setChatStyle(new ChatStyle().setColor(RESET)))
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.multiplier.energy",
                 new ChatComponentNumber(getEnergyDiscount()).setChatStyle(new ChatStyle().setColor(RESET)))
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.divisor.recipe_time.non_perfect_oc",
                 new ChatComponentNumber(getOverclockTimeFactor()).setChatStyle(new ChatStyle().setColor(RESET)))
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));

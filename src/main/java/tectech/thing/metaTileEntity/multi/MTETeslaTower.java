@@ -9,7 +9,6 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.validMTEList;
@@ -31,6 +30,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -789,12 +789,12 @@ public class MTETeslaTower extends TTMultiblockBase
         super.getInfoData(data);
 
         data.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.energy_hatches",
                 new ChatComponentNumber(getTeslaStoredEnergy()),
                 new ChatComponentNumber(energyCapacity)));
         data.add(
-            line(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.current_output",
                 new ChatComponentNumber(getTeslaOutputCurrent()),
                 new ChatComponentNumber(outputCurrentMax)));

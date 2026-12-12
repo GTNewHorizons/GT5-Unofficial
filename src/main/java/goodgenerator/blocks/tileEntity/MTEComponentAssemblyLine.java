@@ -3,7 +3,6 @@ package goodgenerator.blocks.tileEntity;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 
 import java.util.List;
@@ -15,6 +14,7 @@ import javax.annotation.Nonnull;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -258,9 +258,10 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
     public void getInfoData(List<IChatComponent> info) {
         super.getInfoData(info);
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "scanner.info.CASS.tier",
-                casingTier >= 0 ? GTValues.VN[casingTier + 1] : line("scanner.info.CASS.tier.none")));
+                casingTier >= 0 ? GTValues.VN[casingTier + 1]
+                    : new ChatComponentTranslation("scanner.info.CASS.tier.none")));
     }
 
     @Override

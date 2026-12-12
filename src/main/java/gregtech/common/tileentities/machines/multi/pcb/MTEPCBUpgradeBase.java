@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.multi.pcb;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.common.tileentities.machines.multi.pcb.MTEPCBFactory.UPGRADE_RANGE;
 
 import java.util.HashSet;
@@ -270,13 +269,13 @@ public abstract class MTEPCBUpgradeBase<T extends MTEEnhancedMultiBlockBase<T>> 
         if (!controllerCoords.isEmpty()) {
             for (Vec3Impl controllerCoord : controllerCoords) {
                 info.add(
-                    line(
+                    new ChatComponentTranslation(
                         "GT5U.infodata.pcb_upgrade_base.linked_at",
                         controllerCoord.get(0),
                         controllerCoord.get(1),
                         controllerCoord.get(2)));
             }
-        } else info.add(line("GT5U.infodata.pcb_upgrade_base.not_linked"));
+        } else info.add(new ChatComponentTranslation("GT5U.infodata.pcb_upgrade_base.not_linked"));
     }
 
     @Override

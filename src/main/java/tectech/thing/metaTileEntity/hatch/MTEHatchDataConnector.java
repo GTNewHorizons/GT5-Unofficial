@@ -1,7 +1,6 @@
 package tectech.thing.metaTileEntity.hatch;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.List;
 
@@ -9,9 +8,15 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -155,13 +160,33 @@ public abstract class MTEHatchDataConnector<T extends DataPacket<?>> extends MTE
     @Override
     public void getInfoData(List<IChatComponent> info) {
         if (id > 0) {
-            info.add(line("tt.keyword.ID.fmt", id));
-            info.add(line("tt.keyword.Content.fmt", q != null ? q.getContentString() : 0));
-            info.add(line("tt.keyword.PacketHistory.fmt", q != null ? q.getTraceSize() : 0));
+            info.add(
+                new ChatComponentTranslation(
+                    "tt.keyword.ID.fmt",
+                    new ChatComponentText(String.valueOf(id))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
+            info.add(
+                new ChatComponentTranslation(
+                    "tt.keyword.Content.fmt",
+                    new ChatComponentText(q != null ? q.getContentString() : "0")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
+            info.add(
+                new ChatComponentTranslation(
+                    "tt.keyword.PacketHistory.fmt",
+                    new ChatComponentNumber(q != null ? q.getTraceSize() : 0)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
             return;
         }
-        info.add(line("tt.keyword.Content.fmt", q != null ? q.getContentString() : 0));
-        info.add(line("tt.keyword.PacketHistory.fmt", q != null ? q.getTraceSize() : 0));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyword.Content.fmt",
+                new ChatComponentText(q != null ? q.getContentString() : "0")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyword.PacketHistory.fmt",
+                new ChatComponentNumber(q != null ? q.getTraceSize() : 0)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
     }
 
     @Override

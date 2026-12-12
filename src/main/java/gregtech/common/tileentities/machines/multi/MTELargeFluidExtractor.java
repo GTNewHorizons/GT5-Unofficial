@@ -10,21 +10,21 @@ import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.Textures.BlockIcons.getCasingTextureForId;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTStructureUtility.ofSolenoidCoil;
-import static net.minecraft.util.EnumChatFormatting.RESET;
-import static net.minecraft.util.EnumChatFormatting.YELLOW;
 
 import java.util.List;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -331,25 +331,26 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
 
         super.getInfoData(data);
 
-        data.add(line("GT5U.infodata.large_fluid_extractor.max_parallels", YELLOW, getMaxParallelRecipes(), RESET));
         data.add(
-            line(
+            new ChatComponentTranslation(
+                "GT5U.infodata.large_fluid_extractor.max_parallels",
+                new ChatComponentNumber(getMaxParallelRecipes())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        data.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.large_fluid_extractor.heating_coil_speed_bonus",
-                YELLOW,
-                new ChatComponentNumber(getCoilSpeedBonus() * 100),
-                RESET));
+                new ChatComponentNumber(getCoilSpeedBonus() * 100)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         data.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.large_fluid_extractor.total_speed_multiplier",
-                YELLOW,
-                new ChatComponentNumber((BASE_SPEED_BONUS + getCoilSpeedBonus()) * 100),
-                RESET));
+                new ChatComponentNumber((BASE_SPEED_BONUS + getCoilSpeedBonus()) * 100)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         data.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.large_fluid_extractor.total_eu_multiplier",
-                YELLOW,
-                new ChatComponentNumber(getEUMultiplier() * 100),
-                RESET));
+                new ChatComponentNumber(getEUMultiplier() * 100)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
 
     }
 

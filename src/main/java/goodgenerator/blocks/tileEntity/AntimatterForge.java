@@ -3,7 +3,6 @@ package goodgenerator.blocks.tileEntity;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
 import java.util.ArrayList;
@@ -18,6 +17,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -549,11 +550,27 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
 
     @Override
     public void getExtraInfoData(List<IChatComponent> info) {
-        info.add(line("gg.infodata.antimatter_forge.header"));
-        info.add(line("gg.infodata.antimatter_forge.antimatter", new ChatComponentNumber(getAntimatterAmount())));
-        info.add(line("gg.infodata.antimatter_forge.passive", new ChatComponentNumber(getPassiveConsumption())));
-        info.add(line("gg.infodata.antimatter_forge.active", new ChatComponentNumber(getActiveConsumption())));
-        info.add(line("gg.infodata.antimatter_forge.change", new ChatComponentNumber(getAntimatterChange())));
+        info.add(new ChatComponentTranslation("gg.infodata.antimatter_forge.header"));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.antimatter",
+                new ChatComponentNumber(getAntimatterAmount())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.passive",
+                new ChatComponentNumber(getPassiveConsumption())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.active",
+                new ChatComponentNumber(getActiveConsumption())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.change",
+                new ChatComponentNumber(getAntimatterChange())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
     }
 
     public long getAntimatterAmount() {

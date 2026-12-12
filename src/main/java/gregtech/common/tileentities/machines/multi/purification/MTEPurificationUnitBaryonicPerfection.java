@@ -12,7 +12,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_WATER_T8;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_WATER_T8_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_WATER_T8_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_WATER_T8_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
@@ -24,6 +23,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -482,16 +482,16 @@ public class MTEPurificationUnitBaryonicPerfection
     @Override
     public void getInfoData(List<IChatComponent> info) {
         super.getInfoData(info);
-        info.add(line("GT5U.infodata.pubp.catalyst_history"));
+        info.add(new ChatComponentTranslation("GT5U.infodata.pubp.catalyst_history"));
         for (int i = 0; i < insertedCatalysts.size(); ++i) {
             ItemStack stack = insertedCatalysts.get(i);
             info.add(
-                line(
+                new ChatComponentTranslation(
                     "GT5U.infodata.pubp.catalyst_entry",
                     "" + EnumChatFormatting.YELLOW + (i + 1),
                     new ChatComponentItemName(stack).setChatStyle(new ChatStyle().setColor(getQuarkColor(stack)))));
         }
-        info.add(line("GT5U.infodata.pubp.quark_combination", getCorrectlyDecodedString()));
+        info.add(new ChatComponentTranslation("GT5U.infodata.pubp.quark_combination", getCorrectlyDecodedString()));
     }
 
     @Override

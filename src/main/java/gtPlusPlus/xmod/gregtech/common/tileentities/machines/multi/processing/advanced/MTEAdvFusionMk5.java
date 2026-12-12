@@ -1,10 +1,11 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing.advanced;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
-
 import java.util.List;
 
 import net.minecraft.block.Block;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -158,11 +159,14 @@ public class MTEAdvFusionMk5 extends MTEFusionComputer {
             }
         }
 
-        info.add(line("gtpp.infodata.adv_fusion.name", tier));
-        info.add(line("gtpp.infodata.adv_fusion.eu_required", powerRequired));
-        info.add(line("gtpp.infodata.adv_fusion.stored_eu", mEUStore, maxEUStore()));
-        info.add(line("gtpp.infodata.adv_fusion.plasma_output", plasmaOut));
-        info.add(line("GT5U.multiblock.recipesDone.fmt", new ChatComponentNumber(recipesDone)));
+        info.add(new ChatComponentTranslation("gtpp.infodata.adv_fusion.name", tier));
+        info.add(new ChatComponentTranslation("gtpp.infodata.adv_fusion.eu_required", powerRequired));
+        info.add(new ChatComponentTranslation("gtpp.infodata.adv_fusion.stored_eu", mEUStore, maxEUStore()));
+        info.add(new ChatComponentTranslation("gtpp.infodata.adv_fusion.plasma_output", plasmaOut));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
 }

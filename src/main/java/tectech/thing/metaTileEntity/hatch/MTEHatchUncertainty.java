@@ -1,6 +1,5 @@
 package tectech.thing.metaTileEntity.hatch;
 
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
@@ -10,6 +9,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -155,7 +155,7 @@ public class MTEHatchUncertainty extends MTEHatch implements ISmartInputHatch {
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("tt.infodata.uncertainty.status", status));
+        info.add(new ChatComponentTranslation("tt.infodata.uncertainty.status", status));
     }
 
     @Override

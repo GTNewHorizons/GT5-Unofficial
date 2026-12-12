@@ -8,7 +8,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TELEPORTER_ACTIVE_G
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TELEPORTER_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TELEPORTER_SIDES;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TELEPORTER_SIDES_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 
 import java.util.List;
 
@@ -34,6 +33,7 @@ import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -210,30 +210,33 @@ public class MTETeleporter extends MTEBasicTank {
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        info.add(line("GT5U.infodata.coordinates"));
+        info.add(new ChatComponentTranslation("GT5U.infodata.coordinates"));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.coordinates.x",
                 new ChatComponentNumber(this.mTargetX)
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.coordinates.y",
                 new ChatComponentNumber(this.mTargetY)
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         info.add(
-            line(
+            new ChatComponentTranslation(
                 "GT5U.infodata.coordinates.z",
                 new ChatComponentNumber(this.mTargetZ)
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         info.add(
-            line("GT5U.infodata.dimension", EnumChatFormatting.GREEN + "" + this.mTargetD + EnumChatFormatting.RESET));
+            new ChatComponentTranslation(
+                "GT5U.infodata.dimension",
+                EnumChatFormatting.GREEN + "" + this.mTargetD + EnumChatFormatting.RESET));
         info.add(
-            GTUtility.isRealDimension(this.mTargetD) ? line("GT5U.infodata.dimension.valid.yes")
-                : line("GT5U.infodata.dimension.valid.no"));
+            GTUtility.isRealDimension(this.mTargetD) ? new ChatComponentTranslation("GT5U.infodata.dimension.valid.yes")
+                : new ChatComponentTranslation("GT5U.infodata.dimension.valid.no"));
         info.add(
-            DimensionManager.isDimensionRegistered(this.mTargetD) ? line("GT5U.infodata.dimension.registered.yes")
-                : line("GT5U.infodata.dimension.registered.no"));
+            DimensionManager.isDimensionRegistered(this.mTargetD)
+                ? new ChatComponentTranslation("GT5U.infodata.dimension.registered.yes")
+                : new ChatComponentTranslation("GT5U.infodata.dimension.registered.no"));
     }
 
     @Override

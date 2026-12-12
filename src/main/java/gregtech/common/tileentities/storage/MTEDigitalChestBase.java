@@ -6,7 +6,6 @@ import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_SCHEST;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_SCHEST_GLOW;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.line;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
@@ -1072,11 +1071,13 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     @Override
     public void getInfoData(List<IChatComponent> info) {
 
-        info.add(line(chestNameKey()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)));
-        info.add(line("GT5U.infodata.digital_chest.stored_items"));
+        info.add(
+            new ChatComponentTranslation(chestNameKey())
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)));
+        info.add(new ChatComponentTranslation("GT5U.infodata.digital_chest.stored_items"));
         final ItemStack stored = getStoredItemType();
         info.add(
-            stored == null ? line("GT5U.infodata.digital_chest.stored_items.empty")
+            stored == null ? new ChatComponentTranslation("GT5U.infodata.digital_chest.stored_items.empty")
                 : new ChatComponentItemName(stored).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)));
         info.add(
             new ChatComponentNumber(getTrueItemCount()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
