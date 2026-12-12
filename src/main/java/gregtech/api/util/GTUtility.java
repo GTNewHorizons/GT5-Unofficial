@@ -3049,10 +3049,13 @@ public class GTUtility {
             ArrayList<String> tOilsTransformed = new ArrayList<>(aOils.size());
             for (String aStr : aOils) {
                 String[] aStats = aStr.split(",");
-                tOilsTransformed.add(aStats[0] + ": " + aStats[1] + "L " + aStats[2]);
+                tOilsTransformed.add(aStats[0] + ": " + aStats[1] + " " + aStats[2]);
             }
 
             tNBT.setString("prospection_oils", joinListToString(tOilsTransformed));
+            // The book text is built here on the server, so it can not follow the reader's fluid unit setting. The
+            // header just says per operation. Data written before has no flag and keeps the old unit in the lines.
+            tNBT.setBoolean("prospection_oils_per_op", true);
 
             String tOilsPosStr = getProspectionOilPosStr(aX, aZ);
 
@@ -3152,7 +3155,8 @@ public class GTUtility {
 
                 if (tOres != null) fillBookWithList(tNBTList, "Ores Found %s\n\n", "\n", 7, tOres);
 
-                if (tOils != null) fillBookWithList(tNBTList, "Oils%s\n\n", "\n", 9, tOils);
+                String tOilsHeader = tNBT.getBoolean("prospection_oils_per_op") ? "Oils (per Op)%s\n\n" : "Oils%s\n\n";
+                if (tOils != null) fillBookWithList(tNBTList, tOilsHeader, "\n", 9, tOils);
 
                 tNBTList.appendTag(new NBTTagString(getProspectionGridPage()));
                 tNBTList.appendTag(new NBTTagString(getProspectionOilLocationPage(tOilsPosStr)));

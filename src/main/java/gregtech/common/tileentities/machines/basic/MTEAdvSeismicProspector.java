@@ -34,6 +34,7 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
+import gregtech.common.UndergroundOil;
 import gregtech.common.ores.OreManager;
 import ic2.core.Ic2Items;
 
@@ -188,9 +189,9 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
 
                     aOils.add(
                         ++oilFieldCount + ","
-                            + min
+                            + UndergroundOil.toAmountPerOperation(min)
                             + "-"
-                            + max
+                            + UndergroundOil.toAmountPerOperation(max)
                             + ","
                             + tFluids.get(cInts)
                                 .getLocalizedName());

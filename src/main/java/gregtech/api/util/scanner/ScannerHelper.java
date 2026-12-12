@@ -50,6 +50,7 @@ import gregtech.api.interfaces.tileentity.IBasicEnergyContainer;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.common.UndergroundOil;
 import gregtech.common.pollution.Pollution;
 import ic2.api.energy.tile.IEnergyConductor;
 import ic2.api.reactor.IReactor;
@@ -524,7 +525,11 @@ public class ScannerHelper {
         if (player.capabilities.isCreativeMode) {
             final FluidStack fluid = undergroundOilReadInformation(currentChunk);
             if (fluid != null) {
-                list.add(transComp("chunk_info_3", new ChatComponentFluidName(fluid), goldFluidComp(fluid.amount)));
+                list.add(
+                    transComp(
+                        "chunk_info_fluid_per_operation",
+                        new ChatComponentFluidName(fluid),
+                        goldFluidComp(UndergroundOil.toAmountPerOperation(fluid.amount))));
             } else {
                 list.add(transComp("chunk_info_4", goldFluidComp(0)));
             }
