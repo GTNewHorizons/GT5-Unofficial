@@ -38,8 +38,10 @@ import net.minecraftforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
+import com.github.bsideup.jabel.Desugar;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
+import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.ITierConverter;
@@ -98,21 +100,21 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
     private static final Fluid mFermium = MaterialsElements.getInstance().FERMIUM.getPlasma();
     private static final String MAIN_PIECE = "main";
     private static final int PLASMA_PER_FOCUS_TIER = 4;
+    private static final double FORCE_FIELD_RADIUS = 7.5;
+    private static final int FORCE_FIELD_CURVE_SEGMENTS = 32;
+    private static final int FORCE_FIELD_BACK_OFFSET = 3;
+    private static final int FORCE_FIELD_SECTION_SIZE = 16;
+    private static final double FORCE_FIELD_VERTEX_MIN = -7.99;
+    private static final double FORCE_FIELD_VERTEX_MAX = 23.99;
     private final ArrayList<MTEHatchBulkCatalystHousing> catalystHousings = new ArrayList<>();
-    // spotless:off
     // y-axis offset by +0.5 to counter the coordinate adjustment when rendering
-    private static final double[][] FORCE_FIELD_BASE_COORDINATES = {
-        { 3, -3.5, 7 }, { 3, 0.5, 7 },
-        { -3, -3.5, 7 }, { -3, 0.5, 7 },
-        { -7, -3.5, 3 }, { -7, 0.5, 3 },
-        { -7, -3.5, -3 }, { -7, 0.5, -3 },
-        { -3, -3.5, -7 }, { -3, 0.5, -7 },
-        { 3, -3.5, -7 }, { 3, 0.5, -7 },
-        { 7, -3.5, -3 }, { 7, 0.5, -3 },
-        { 7, -3.5, 3 }, { 7, 0.5, 3 },
-        { 3, -3.5, 7 }, { 3, 0.5, 7 }
-    };
-    // spotless:on
+    private static final double FORCE_FIELD_ORIGINAL_TOP_B = -3.5;
+    private static final double FORCE_FIELD_ORIGINAL_BOTTOM_B = 0.5;
+    private static final double[][] FORCE_FIELD_PANEL_DIRECTIONS = { { 4, 6.65 }, { -4, 6.65 }, { -6.65, 4 },
+        { -6.65, -4 }, { -4, -6.65 }, { 4, -6.65 }, { 6.65, -4 }, { 6.65, 4 } };
+    private static final int FORCE_FIELD_PANEL_COUNT = FORCE_FIELD_PANEL_DIRECTIONS.length;
+    private static final double FORCE_FIELD_TOP_B = -2.5 + 1.0 / 64.0;
+    private static final double FORCE_FIELD_BOTTOM_B = 0.0;
     private static final IStructureDefinition<MTEQuantumForceTransformer> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEQuantumForceTransformer>builder()
         .addShape(
@@ -134,7 +136,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                 { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "    AA   AA    ", "  AA       AA  ", " BAA       AAB ", " B           B ", " A           A ", " A           A ", "               ", "               ", "               " },
                 { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "   AAABBBAAA   ", "  BAAAAAAAAAB  ", "  B         B  ", "  A         A  ", "  A         A  ", "               ", "               ", "               " },
                 { "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      BAB      ", "   BBBBABBBB   ", "   BBBAAABBB   ", "   ABBAAABBA   ", "   A BA AB A   ", "      A A      ", "      A A      ", "      A A      " }, })
-                // spotless:on
+        // spotless:on
         .addElement(
             'A',
             GTStructureChannels.QFT_MANIPULATOR.use(
@@ -757,65 +759,217 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         return Textures.BlockIcons.getCasingTextureForId(getCasingTextureId());
     }
 
-    @SideOnly(Side.CLIENT)
-    private void renderForceField(double x, double y, double z, double minU, double maxU, double minV, double maxV) {
-        // spotless:off
-        Tessellator tes = Tessellator.instance;
-        // Convert base coords to world offset -> position transform -> push to tessellator
-        double [][] forceFieldCoordinates = new double [FORCE_FIELD_BASE_COORDINATES.length][];
-        for (int i = 0; i < FORCE_FIELD_BASE_COORDINATES.length; i++) {
-            double [] transformed = new double[3];
-            getExtendedFacing().getWorldOffset(FORCE_FIELD_BASE_COORDINATES[i], transformed);
-            transformed[0] += x;
-            transformed[1] += y;
-            transformed[2] += z;
-            forceFieldCoordinates[i] = transformed;
+    private static List<ForceFieldStrip> buildForceFieldMesh() {
+        List<ForceFieldStrip> strips = new ArrayList<>();
+        double[] cuts = new double[2 + 2 * 16];
+        for (int panel = 0; panel < FORCE_FIELD_PANEL_COUNT; panel++) {
+            double[] start = FORCE_FIELD_PANEL_DIRECTIONS[panel];
+            double[] end = FORCE_FIELD_PANEL_DIRECTIONS[(panel + 1) % FORCE_FIELD_PANEL_COUNT];
+            double startAngle = Math.atan2(start[1], start[0]);
+            double endAngle = Math.atan2(end[1], end[0]);
+            if (endAngle <= startAngle) endAngle += 2.0 * Math.PI;
+            double sweep = endAngle - startAngle;
+            double startLength = Math.hypot(start[0], start[1]);
+            double endLength = Math.hypot(end[0], end[1]);
+            double ax = FORCE_FIELD_RADIUS * start[0] / startLength;
+            double az = FORCE_FIELD_RADIUS * start[1] / startLength;
+            double startU = (panel & 1) == 0 ? 1.0 : 0.0;
+            double u0 = startU;
+            for (int segment = 1; segment <= FORCE_FIELD_CURVE_SEGMENTS; segment++) {
+                double angle = startAngle + sweep * segment / FORCE_FIELD_CURVE_SEGMENTS;
+                double bx = FORCE_FIELD_RADIUS * Math.cos(angle);
+                double bz = FORCE_FIELD_RADIUS * Math.sin(angle);
+                if (segment == FORCE_FIELD_CURVE_SEGMENTS) {
+                    bx = FORCE_FIELD_RADIUS * end[0] / endLength;
+                    bz = FORCE_FIELD_RADIUS * end[1] / endLength;
+                }
+                double u1 = startU + (1.0 - 2.0 * startU) * segment / FORCE_FIELD_CURVE_SEGMENTS;
+                addForceFieldSegment(strips, cuts, ax, az, bx - ax, bz - az, u0, u1);
+                ax = bx;
+                az = bz;
+                u0 = u1;
+            }
         }
-        for (int cur = 0; cur < forceFieldCoordinates.length - 3; cur += 2) {
-            double [] cur_bot = forceFieldCoordinates[cur];
-            double [] cur_top = forceFieldCoordinates[cur+1];
-            double [] nex_bot = forceFieldCoordinates[cur+2];
-            double [] nex_top = forceFieldCoordinates[cur+3];
-            tes.addVertexWithUV(cur_bot[0], cur_bot[1], cur_bot[2], maxU, maxV);
-            tes.addVertexWithUV(cur_top[0], cur_top[1], cur_top[2], maxU, minV);
-            tes.addVertexWithUV(nex_top[0], nex_top[1], nex_top[2], minU, minV);
-            tes.addVertexWithUV(nex_bot[0], nex_bot[1], nex_bot[2], minU, maxV);
-            tes.addVertexWithUV(nex_bot[0], nex_bot[1], nex_bot[2], minU, maxV);
-            tes.addVertexWithUV(nex_top[0], nex_top[1], nex_top[2], minU, minV);
-            tes.addVertexWithUV(cur_top[0], cur_top[1], cur_top[2], maxU, minV);
-            tes.addVertexWithUV(cur_bot[0], cur_bot[1], cur_bot[2], maxU, maxV);
+        return List.copyOf(strips);
+    }
+
+    private static void addForceFieldSegment(List<ForceFieldStrip> strips, double[] cuts, double ax, double az,
+        double dx, double dz, double u0, double u1) {
+        cuts[0] = 0.0;
+        cuts[1] = 1.0;
+        int count = 2;
+        for (int cell = -8; cell <= 7; cell++) {
+            double boundary = cell + 0.5;
+            if (dx != 0.0) {
+                double t = (boundary - ax) / dx;
+                if (t > 0.0 && t < 1.0) cuts[count++] = t;
+            }
+            if (dz != 0.0) {
+                double t = (boundary - az) / dz;
+                if (t > 0.0 && t < 1.0) cuts[count++] = t;
+            }
+        }
+        Arrays.sort(cuts, 0, count);
+        for (int cut = 1; cut < count; cut++) {
+            double t0 = cuts[cut - 1];
+            double t1 = cuts[cut];
+            if (t1 - t0 < 1.0e-9) continue;
+            double mid = (t0 + t1) * 0.5;
+            int blockX = (int) Math.floor(ax + dx * mid + 0.5);
+            int blockZ = (int) Math.floor(az + dz * mid + 0.5);
+            if (isForceFieldSupport(blockX, blockZ)) continue;
+
+            double leftU = u0 + (u1 - u0) * t0;
+            double rightU = u0 + (u1 - u0) * t1;
+            strips.add(new ForceFieldStrip(ax + dx * t0, az + dz * t0, ax + dx * t1, az + dz * t1, leftU, rightU));
+        }
+    }
+
+    @Desugar
+    private record ForceFieldStrip(double ax, double az, double bx, double bz, double leftU, double rightU) {}
+
+    private static final class ForceFieldMesh {
+
+        private static final List<ForceFieldStrip> STRIPS = buildForceFieldMesh();
+        private static final double[][] BOUNDS = getForceFieldBounds(STRIPS);
+    }
+
+    private static double[][] getForceFieldBounds(List<ForceFieldStrip> strips) {
+        double[] min = { Double.POSITIVE_INFINITY, FORCE_FIELD_TOP_B, Double.POSITIVE_INFINITY };
+        double[] max = { Double.NEGATIVE_INFINITY, FORCE_FIELD_BOTTOM_B, Double.NEGATIVE_INFINITY };
+        for (ForceFieldStrip strip : strips) {
+            min[0] = Math.min(min[0], Math.min(strip.ax(), strip.bx()));
+            min[2] = Math.min(min[2], Math.min(strip.az(), strip.bz()));
+            max[0] = Math.max(max[0], Math.max(strip.ax(), strip.bx()));
+            max[2] = Math.max(max[2], Math.max(strip.az(), strip.bz()));
+        }
+        return new double[][] { min, max };
+    }
+
+    @Desugar
+    private record ForceFieldFit(double[] origin, double[] lowerScale, double[] upperScale) {
+
+        private void apply(double[] vertex) {
+            for (int axis = 0; axis < 3; axis++) {
+                double coordinate = vertex[axis] + origin[axis];
+                double fitted = coordinate;
+                if (coordinate < 0.0 && lowerScale[axis] != 1.0) {
+                    fitted = coordinate * lowerScale[axis];
+                } else if (coordinate > FORCE_FIELD_SECTION_SIZE && upperScale[axis] != 1.0) {
+                    fitted = FORCE_FIELD_SECTION_SIZE + (coordinate - FORCE_FIELD_SECTION_SIZE) * upperScale[axis];
+                }
+                vertex[axis] += fitted - coordinate;
+            }
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
+    private static ForceFieldFit getForceFieldFit(ExtendedFacing facing, double[] origin) {
+        double[] first = new double[3];
+        double[] second = new double[3];
+        facing.getWorldOffset(ForceFieldMesh.BOUNDS[0], first);
+        facing.getWorldOffset(ForceFieldMesh.BOUNDS[1], second);
+        double[] lowerScale = new double[3];
+        double[] upperScale = new double[3];
+        boolean needsFit = false;
+        for (int axis = 0; axis < 3; axis++) {
+            double min = origin[axis] + Math.min(first[axis], second[axis]);
+            double max = origin[axis] + Math.max(first[axis], second[axis]);
+            lowerScale[axis] = min < FORCE_FIELD_VERTEX_MIN ? FORCE_FIELD_VERTEX_MIN / min : 1.0;
+            upperScale[axis] = max > FORCE_FIELD_VERTEX_MAX
+                ? (FORCE_FIELD_VERTEX_MAX - FORCE_FIELD_SECTION_SIZE) / (max - FORCE_FIELD_SECTION_SIZE)
+                : 1.0;
+            needsFit |= lowerScale[axis] != 1.0 || upperScale[axis] != 1.0;
+        }
+        return needsFit ? new ForceFieldFit(origin, lowerScale, upperScale) : null;
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void renderForceField(ISBRWorldContext ctx) {
+        Tessellator tes = Tessellator.instance;
+        IIcon forceField = Textures.BlockIcons.ForceField.getIcon();
+        double minU = forceField.getMinU();
+        double maxU = forceField.getMaxU();
+        double minV = forceField.getMinV();
+        double maxV = forceField.getMaxV();
+        double[] local = new double[3];
+        double[][] vertices = { new double[3], new double[3], new double[3], new double[3] };
+        double fullHeight = FORCE_FIELD_ORIGINAL_BOTTOM_B - FORCE_FIELD_ORIGINAL_TOP_B;
+        double topV = maxV - (maxV - minV) * (FORCE_FIELD_TOP_B - FORCE_FIELD_ORIGINAL_TOP_B) / fullHeight;
+        double bottomV = maxV - (maxV - minV) * (FORCE_FIELD_BOTTOM_B - FORCE_FIELD_ORIGINAL_TOP_B) / fullHeight;
+        double uRange = maxU - minU;
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        ExtendedFacing facing = getExtendedFacing();
+        ForgeDirection back = facing.getRelativeBackInWorld();
+        double offsetX = FORCE_FIELD_BACK_OFFSET * back.offsetX;
+        double offsetY = FORCE_FIELD_BACK_OFFSET * back.offsetY;
+        double offsetZ = FORCE_FIELD_BACK_OFFSET * back.offsetZ;
+        double x = ctx.getX() + offsetX + 0.5;
+        double y = ctx.getY() + offsetY + 0.5;
+        double z = ctx.getZ() + offsetZ + 0.5;
+        int sectionMask = FORCE_FIELD_SECTION_SIZE - 1;
+        double[] origin = { (base.getXCoord() & sectionMask) + 0.5 + offsetX,
+            (base.getYCoord() & sectionMask) + 0.5 + offsetY, (base.getZCoord() & sectionMask) + 0.5 + offsetZ };
+        ForceFieldFit fit = getForceFieldFit(facing, origin);
+        tes.setColorOpaque_F(1f, 1f, 1f);
+        tes.setBrightness(15728880);
+        for (ForceFieldStrip strip : ForceFieldMesh.STRIPS) {
+            emitForceFieldQuad(
+                tes,
+                facing,
+                local,
+                vertices,
+                x,
+                y,
+                z,
+                strip,
+                minU + uRange * strip.leftU(),
+                minU + uRange * strip.rightU(),
+                topV,
+                bottomV,
+                fit);
+        }
+    }
+
+    private static boolean isForceFieldSupport(int x, int z) {
+        return isForceFieldCasing(x, -2, z) || isForceFieldCasing(x, -1, z) || isForceFieldCasing(x, 0, z);
+    }
+
+    private static boolean isForceFieldCasing(int x, int b, int z) {
+        return STRUCTURE_DEFINITION.isContainedInStructure(MAIN_PIECE, x + 7, b + 20, z + 7);
+    }
+
+    @SideOnly(Side.CLIENT)
+    private static void emitForceFieldQuad(Tessellator tes, ExtendedFacing facing, double[] local, double[][] vertices,
+        double x, double y, double z, ForceFieldStrip strip, double leftU, double rightU, double topV, double bottomV,
+        ForceFieldFit fit) {
+        for (int i = 0; i < 4; i++) {
+            local[0] = i < 2 ? strip.ax() : strip.bx();
+            local[1] = i == 0 || i == 3 ? FORCE_FIELD_TOP_B : FORCE_FIELD_BOTTOM_B;
+            local[2] = i < 2 ? strip.az() : strip.bz();
+            facing.getWorldOffset(local, vertices[i]);
+            if (fit != null) fit.apply(vertices[i]);
+        }
+        for (int i = 0; i < 8; i++) {
+            int vertex = i < 4 ? i : 7 - i;
+            double[] point = vertices[vertex];
+            tes.addVertexWithUV(
+                point[0] + x,
+                point[1] + y,
+                point[2] + z,
+                vertex < 2 ? leftU : rightU,
+                vertex == 0 || vertex == 3 ? topV : bottomV);
         }
     }
 
     @SideOnly(Side.CLIENT)
     @Override
     public boolean renderInWorld(ISBRWorldContext ctx) {
-        Tessellator tes = Tessellator.instance;
-        IIcon forceField = Textures.BlockIcons.ForceField.getIcon();
         if (getBaseMetaTileEntity().isActive() && !renderDisabled) {
-            double minU = forceField.getMinU();
-            double maxU = forceField.getMaxU();
-            double minV = forceField.getMinV();
-            double maxV = forceField.getMaxV();
-            double xBaseOffset = 3 * getExtendedFacing().getRelativeBackInWorld().offsetX;
-            double yBaseOffset = 3 * getExtendedFacing().getRelativeBackInWorld().offsetY;
-            double zBaseOffset = 3 * getExtendedFacing().getRelativeBackInWorld().offsetZ;
-            tes.setColorOpaque_F(1f, 1f, 1f);
-            tes.setBrightness(15728880);
-            //Center O:  0,  0         1 ------- 8
-            //Corner 1:  7, -2        /           \
-            //Corner 2:  3, -6     2 /             \ 7
-            //Corner 3: -2, -6      |               |
-            //Corner 4: -6, -2      |       O       |
-            //Corner 5: -6,  3      |               |
-            //Corner 6: -2,  7     3 \             / 6
-            //Corner 7:  3,  7        \           /
-            //Corner 8:  7,  3         4 ------- 5
-            renderForceField(ctx.getX() + xBaseOffset + 0.5, ctx.getY() + yBaseOffset + 0.5, ctx.getZ() + zBaseOffset + 0.5, minU, maxU, minV, maxV);
+            renderForceField(ctx);
         }
         // Needs to be false to render the controller
         return false;
-        //spotless:on
     }
 
     @Override
