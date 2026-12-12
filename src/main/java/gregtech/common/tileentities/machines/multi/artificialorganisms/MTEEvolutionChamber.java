@@ -27,6 +27,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
@@ -725,6 +726,15 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     @Override
     protected @NotNull MTEMultiBlockBaseGui<MTEEvolutionChamber> getGui() {
         return new MTEEvolutionChamberGui(this);
+    }
+
+    @Override
+    public AxisAlignedBB getRenderBoundingBox(int x, int y, int z) {
+        ForgeDirection direction = getDirection();
+        int minX = x - 3 - direction.offsetX * 4;
+        int minY = y + 1;
+        int minZ = z - 3 - direction.offsetZ * 4;
+        return AxisAlignedBB.getBoundingBox(minX, minY, minZ, minX + 7, minY + 7, minZ + 7);
     }
 
     @Override

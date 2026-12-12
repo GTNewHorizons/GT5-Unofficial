@@ -40,7 +40,6 @@ public class MTEHatchAOOutput extends MTEBaseFactoryHatch implements AOFactoryEl
         ArtificialOrganism AO = network == null ? null : network.getAO();
 
         tag.setString("species", AO != null ? AO.toString() : "INVALID");
-        tag.setString("network", network == null ? "null" : network.toString());
     }
 
     @Override
@@ -50,9 +49,6 @@ public class MTEHatchAOOutput extends MTEBaseFactoryHatch implements AOFactoryEl
         currenttip.add(
             "Species: " + accessor.getNBTData()
                 .getString("species"));
-        currenttip.add(
-            "Network: " + accessor.getNBTData()
-                .getString("network"));
     }
 
     @Override

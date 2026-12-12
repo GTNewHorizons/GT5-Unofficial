@@ -53,7 +53,6 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
         ArtificialOrganism AO = network == null ? null : network.getAO();
 
         tag.setString("species", AO != null ? AO.toString() : "INVALID");
-        tag.setString("network", network == null ? "null" : network.toString());
         tag.setString("link", network == null ? "Not connected" : network.getLinkState());
     }
 
@@ -63,7 +62,6 @@ public class MTEBioPipe extends MTEBaseFactoryPipe implements AOFactoryElement {
         super.getWailaBody(itemStack, currenttip, accessor, config);
         NBTTagCompound tag = accessor.getNBTData();
         currenttip.add("Species: " + tag.getString("species"));
-        currenttip.add("Network: " + tag.getString("network"));
         currenttip.add("Link: " + tag.getString("link"));
     }
 
