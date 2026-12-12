@@ -54,6 +54,7 @@ import tectech.util.TTUtility;
 public class MTEHatchRack extends MTEHatch {
 
     private static final long TICKS_PER_COOLING_STEP = 20;
+    private static final int MIN_COOLING_PER_STEP = 20;
     private static final long COOLING_NOT_STARTED = -1;
 
     private static IIconContainer EM_R;
@@ -85,7 +86,6 @@ public class MTEHatchRack extends MTEHatch {
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
-        catchUpCooling();
         aNBT.setInteger("eHeat", heat);
         aNBT.setFloat("eOverClock", overClock);
         aNBT.setFloat("eOverVolt", overVolt);
@@ -173,7 +173,8 @@ public class MTEHatchRack extends MTEHatch {
             if (comp == null) {
                 continue;
             }
-            if (heat - 20 > comp.maxHeat) {
+            // Cooling is applied after this, so this makes the comp burnout temps the same as before
+            if (heat - MIN_COOLING_PER_STEP > comp.maxHeat) {
                 mInventory[i] = null;
                 continue;
             }
@@ -191,7 +192,7 @@ public class MTEHatchRack extends MTEHatch {
         }
         if (isCooling) {
             heat += Math.max(-heat, Math.ceil(ventCooling));
-            heat -= Math.max(heat / 1000, 20);
+            heat -= Math.max(heat / 1000, MIN_COOLING_PER_STEP);
         }
         heat += Math.ceil(heatGain);
         return (int) Math.floor(computation);
@@ -248,6 +249,7 @@ public class MTEHatchRack extends MTEHatch {
         if (lastCoolingTicks != COOLING_NOT_STARTED) {
             lastCoolingTicks += TICKS_PER_COOLING_STEP;
         }
+        catchUpCooling();
         return stepComponents(true);
     }
 
