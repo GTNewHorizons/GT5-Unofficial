@@ -176,10 +176,8 @@ public class ProcessingBlock implements gregtech.api.interfaces.IOreRecipeRegist
                     .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, aMaterial, 9L))
                     .fluidInputs(
                         Materials.Water.getFluid(
-                            Math.max(
-                                4,
-                                Math.min(1000, ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS * 30 / 320))))
-                    .duration(2 * ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS)
+                            Math.max(4, Math.min(1000, Math.max(aMaterial.getMass() * 10L, 1L) * TICKS * 30 / 320))))
+                    .duration(2 * Math.max(aMaterial.getMass() * 10L, 1L) * TICKS)
                     .eut(TierEU.RECIPE_LV)
                     .addTo(cutterRecipes);
 
@@ -189,10 +187,8 @@ public class ProcessingBlock implements gregtech.api.interfaces.IOreRecipeRegist
                     .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, aMaterial, 9L))
                     .fluidInputs(
                         GTModHandler.getDistilledWater(
-                            Math.max(
-                                3,
-                                Math.min(750, ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS * 30 / 426))))
-                    .duration(2 * ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS)
+                            Math.max(3, Math.min(750, Math.max(aMaterial.getMass() * 10L, 1L) * TICKS * 30 / 426))))
+                    .duration(2 * Math.max(aMaterial.getMass() * 10L, 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 16))
                     .addTo(cutterRecipes);
 
@@ -202,10 +198,8 @@ public class ProcessingBlock implements gregtech.api.interfaces.IOreRecipeRegist
                     .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, aMaterial, 9L))
                     .fluidInputs(
                         Materials.Lubricant.getFluid(
-                            Math.max(
-                                1,
-                                Math.min(250, ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS * 30 / 1280))))
-                    .duration(((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS)
+                            Math.max(1, Math.min(250, Math.max(aMaterial.getMass() * 10L, 1L) * TICKS * 30 / 1280))))
+                    .duration(Math.max(aMaterial.getMass() * 10L, 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 16))
                     .addTo(cutterRecipes);
 
@@ -215,9 +209,7 @@ public class ProcessingBlock implements gregtech.api.interfaces.IOreRecipeRegist
                     .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, aMaterial, 9L))
                     .fluidInputs(
                         Materials.DimensionallyShiftedSuperfluid.getFluid(
-                            Math.max(
-                                1,
-                                Math.min(10, ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS * 30 / 4000))))
+                            Math.max(1, Math.min(10, Math.max(aMaterial.getMass() * 10L, 1L) * TICKS * 30 / 4000))))
                     .duration(((int) Math.max(aMaterial.getMass() * 10L / 2.5, 1L)) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 16))
                     .addTo(cutterRecipes);
@@ -231,10 +223,8 @@ public class ProcessingBlock implements gregtech.api.interfaces.IOreRecipeRegist
                     .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, aMaterial, 9L))
                     .fluidInputs(
                         Materials.Water.getFluid(
-                            Math.max(
-                                4,
-                                Math.min(1000, ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS * 30 / 320))))
-                    .duration(2 * ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS)
+                            Math.max(4, Math.min(1000, Math.max(aMaterial.getMass() * 10L, 1L) * TICKS * 30 / 320))))
+                    .duration(2 * Math.max(aMaterial.getMass() * 10L, 1L) * TICKS)
                     .eut(TierEU.RECIPE_LV)
                     .addTo(cutterRecipes);
 
@@ -243,10 +233,8 @@ public class ProcessingBlock implements gregtech.api.interfaces.IOreRecipeRegist
                     .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, aMaterial, 9L))
                     .fluidInputs(
                         GTModHandler.getDistilledWater(
-                            Math.max(
-                                3,
-                                Math.min(750, ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS * 30 / 426))))
-                    .duration(2 * ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS)
+                            Math.max(3, Math.min(750, Math.max(aMaterial.getMass() * 10L, 1L) * TICKS * 30 / 426))))
+                    .duration(2 * Math.max(aMaterial.getMass() * 10L, 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 16))
                     .addTo(cutterRecipes);
 
@@ -255,10 +243,8 @@ public class ProcessingBlock implements gregtech.api.interfaces.IOreRecipeRegist
                     .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, aMaterial, 9L))
                     .fluidInputs(
                         Materials.Lubricant.getFluid(
-                            Math.max(
-                                1,
-                                Math.min(250, ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS * 30 / 1280))))
-                    .duration(((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS)
+                            Math.max(1, Math.min(250, Math.max(aMaterial.getMass() * 10L, 1L) * TICKS * 30 / 1280))))
+                    .duration(Math.max(aMaterial.getMass() * 10L, 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 16))
                     .addTo(cutterRecipes);
 
@@ -267,9 +253,7 @@ public class ProcessingBlock implements gregtech.api.interfaces.IOreRecipeRegist
                     .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, aMaterial, 9L))
                     .fluidInputs(
                         Materials.DimensionallyShiftedSuperfluid.getFluid(
-                            Math.max(
-                                1,
-                                Math.min(10, ((int) Math.max(aMaterial.getMass() * 10L, 1L)) * TICKS * 30 / 4000))))
+                            Math.max(1, Math.min(10, Math.max(aMaterial.getMass() * 10L, 1L) * TICKS * 30 / 4000))))
                     .duration(((int) Math.max(aMaterial.getMass() * 10L / 2.5, 1L)) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 16))
                     .addTo(cutterRecipes);

@@ -432,7 +432,7 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                     GTOreDictUnificator.get(OrePrefixes.ingot, aMaterial, 1L),
                     ItemList.Shape_Extruder_Casing.get(0L))
                 .itemOutputs(GTOreDictUnificator.get(OrePrefixes.itemCasing, aMaterial, 2L))
-                .duration(((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                .duration(Math.max(aMaterial.getMass(), 1L) * TICKS)
                 .eut(calculateRecipeEU(aMaterial, 45))
                 .addTo(extruderRecipes);
         }
@@ -447,8 +447,8 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                             4,
                             Math.min(
                                 1000,
-                                ((int) Math.max(aMaterial.getMass(), 1L)) * (calculateRecipeEU(aMaterial, 16)) / 320))))
-                .duration(2 * ((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                                Math.max(aMaterial.getMass(), 1L) * (calculateRecipeEU(aMaterial, 16)) / 320))))
+                .duration(2 * Math.max(aMaterial.getMass(), 1L) * TICKS)
                 .eut(calculateRecipeEU(aMaterial, 16))
                 .addTo(cutterRecipes);
 
@@ -461,8 +461,8 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                             3,
                             Math.min(
                                 750,
-                                ((int) Math.max(aMaterial.getMass(), 1L)) * (calculateRecipeEU(aMaterial, 16)) / 426))))
-                .duration(2 * ((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                                Math.max(aMaterial.getMass(), 1L) * (calculateRecipeEU(aMaterial, 16)) / 426))))
+                .duration(2 * Math.max(aMaterial.getMass(), 1L) * TICKS)
                 .eut(calculateRecipeEU(aMaterial, 16))
                 .addTo(cutterRecipes);
 
@@ -475,9 +475,8 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                             1,
                             Math.min(
                                 250,
-                                ((int) Math.max(aMaterial.getMass(), 1L)) * (calculateRecipeEU(aMaterial, 16))
-                                    / 1280))))
-                .duration(((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                                Math.max(aMaterial.getMass(), 1L) * (calculateRecipeEU(aMaterial, 16)) / 1280))))
+                .duration(Math.max(aMaterial.getMass(), 1L) * TICKS)
                 .eut(calculateRecipeEU(aMaterial, 16))
                 .addTo(cutterRecipes);
 
@@ -490,8 +489,7 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                             1,
                             Math.min(
                                 10,
-                                ((int) Math.max(aMaterial.getMass(), 1L)) * (calculateRecipeEU(aMaterial, 16))
-                                    / 4000))))
+                                Math.max(aMaterial.getMass(), 1L) * (calculateRecipeEU(aMaterial, 16)) / 4000))))
                 .duration(((int) Math.max(aMaterial.getMass() / 2.5, 1L)) * TICKS)
                 .eut(calculateRecipeEU(aMaterial, 16))
                 .addTo(cutterRecipes);
