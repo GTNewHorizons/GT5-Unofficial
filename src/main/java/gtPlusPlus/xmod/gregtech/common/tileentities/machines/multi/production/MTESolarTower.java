@@ -39,6 +39,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -531,9 +532,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         this.mEfficiencyIncrease = 100;
         this.mMaxProgresstime = CYCLE_TICKS;
 
-        if (solarHeatersAmount < 340 || this.getTotalRuntimeInTicks() % CYCLE_TICKS == 0) {
-            checkSolarHeaters();
-        }
+        checkSolarHeaters();
 
         int tierIndex = getHeaterTierIndex();
         int heaterCount = tierIndex == -1 ? 0 : HEATERS_PER_RING[tierIndex];
@@ -608,21 +607,21 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
-        aNBT.setInteger("heatLevel", heatLevel);
+        aNBT.setInteger("mHeatLevel", heatLevel);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        heatLevel = aNBT.getInteger("heatLevel");
+        heatLevel = aNBT.getInteger("mHeatLevel");
     }
 
     @Override
     public String[] getInfoData() {
 
         ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        info.add(StatCollector.translateToLocalFormatted("gtpp.infodata.solar_heater.amount", getHeaterAmount(), HEATERS_PER_RING[HEATERS_PER_RING.length - 1]));
-        info.add(StatCollector.translateToLocalFormatted("gtpp.infodata.solar_tower.heat", heatLevel, HEAT_CAP));
+        info.add(IGregTechDeviceInformation.encode("gtpp.infodata.solar_heater.amount", getHeaterAmount(), HEATERS_PER_RING[HEATERS_PER_RING.length - 1]));
+        info.add(IGregTechDeviceInformation.encode("gtpp.infodata.solar_tower.heat", heatLevel, HEAT_CAP));
 
         return info.toArray(new String[0]);
 
