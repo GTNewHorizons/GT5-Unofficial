@@ -30,6 +30,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
@@ -43,6 +44,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
+import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
@@ -459,15 +461,15 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
     }
 
     @Override
-    public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side,
-        ForgeDirection forgeDirectionacing, int colorIndex, boolean aActive, boolean aRedstone) {
-        ITexture[] sTexture = new ITexture[] {
-            TextureFactory.of(BlockIcons.MACHINE_CASING_FUSION_GLASS, Dyes.getModulation(-1)) };
-        if (side == forgeDirectionacing && aActive) {
-            sTexture = new ITexture[] {
-                TextureFactory.of(BlockIcons.MACHINE_CASING_FUSION_GLASS_YELLOW, Dyes.getModulation(-1)) };
-        }
-        return sTexture;
+    public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
+        int colorIndex, boolean active, boolean redstone) {
+        return new ITexture[] { TextureFactory.builder()
+            .addIcon(
+                side == facing && active ? BlockIcons.MACHINE_CASING_FUSION_GLASS_YELLOW
+                    : BlockIcons.MACHINE_CASING_FUSION_GLASS)
+            .setRGBA(Dyes.getModulation(-1))
+            .extFacing()
+            .build() };
     }
 
     @Override
@@ -575,6 +577,47 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         // Calculate how much energy to void each tick
         passiveDischargeAmount = recalculateLossWithMaintenance(getRepairStatus());
         checkOneMaintenanceHatch(errors);
+        if (errors.isEmpty()) updatePartOrientations(thisController, layer - 1);
+    }
+
+    private void updatePartOrientations(IGregTechTileEntity controller, int topLayer) {
+        World world = controller.getWorld();
+        if (world.isRemote) return;
+
+        ExtendedFacing facing = getExtendedFacing();
+        ForgeDirection right = facing.getRelativeRightInWorld();
+        ForgeDirection up = facing.getRelativeUpInWorld();
+        ForgeDirection back = facing.getRelativeBackInWorld();
+
+        int baseX = controller.getXCoord();
+        int baseY = controller.getYCoord();
+        int baseZ = controller.getZCoord();
+
+        for (int h = 0; h < topLayer; h++) {
+            boolean base = h < 2;
+            int radius = base ? 2 : 1;
+
+            for (int a = -radius; a <= radius; a++) {
+                for (int c = 2 - radius; c <= 2 + radius; c++) {
+                    int x = baseX + a * right.offsetX + h * up.offsetX + c * back.offsetX;
+                    int y = baseY + a * right.offsetY + h * up.offsetY + c * back.offsetY;
+                    int z = baseZ + a * right.offsetZ + h * up.offsetZ + c * back.offsetZ;
+                    if (world.getBlock(x, y, z) != LSC_PART) continue;
+
+                    int meta = world.getBlockMetadata(x, y, z);
+                    if (base ? meta != CASING_META : meta <= 0 || meta > Capacitor.VALUES.length) continue;
+
+                    TileEntity tile = world.getTileEntity(x, y, z);
+                    if (tile == null) {
+                        tile = new TileEntityLSCOrientation();
+                        world.setTileEntity(x, y, z, tile);
+                    }
+                    if (tile instanceof TileEntityLSCOrientation orientation) {
+                        orientation.setFacing(facing);
+                    }
+                }
+            }
+        }
     }
 
     @Override
