@@ -1,6 +1,6 @@
 package gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import net.minecraft.item.ItemStack;
@@ -132,9 +132,11 @@ public class MTEHatchCustomFluidBaseDebug extends MTEHatchCustomFluidBase {
             + EnumChatFormatting.RESET
             + EnumChatFormatting.ITALIC
             + "???";
+        // The capacity is an addFormattedString arg, otherwise it's baked into GregTech.lang at load and never follows
+        // the fluid unit setting
         return new String[] { "Debug Fluid Input for " + (isSteam ? "Steam " : "") + "Multiblocks",
             "Replenishes itself every 30 seconds",
-            "Capacity: " + EnumChatFormatting.WHITE + formatNumber(getCapacity()) + "L", aFluidName };
+            "Capacity: " + EnumChatFormatting.WHITE + addFormattedString(formatFluid(getCapacity())), aFluidName };
     }
 
 }

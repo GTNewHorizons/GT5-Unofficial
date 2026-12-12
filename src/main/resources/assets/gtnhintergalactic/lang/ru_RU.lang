@@ -199,7 +199,6 @@ gt.blockmachines.multimachine.ig.dyson.desc1=Поместите Модули р�
 gt.blockmachines.multimachine.ig.dyson.desc2=Выдаёт %s*f EU/t на модуль до 10 000, где f - коэффициент, зависящий от измерения.
 gt.blockmachines.multimachine.ig.dyson.desc3=Каждую секунду n из m Модули роя Дайсона уничтожаются в соответствии со следующей формулой:
 gt.blockmachines.multimachine.ig.dyson.desc4=Каждый час, n из m модули уничтожаются по формуле: n = m * (2 * 0.066) / (exp(-0.00005* (m - 1))+exp(3.0E-5 * cps)), где cps - это вычисление в секунду.
-gt.blockmachines.multimachine.ig.dyson.desc5=Требует %sЛ/ч %s.
 gt.blockmachines.multimachine.ig.dyson.desc6=Щелкните ПКМ с помощью вантуза, чтобы извлечь как можно больше модулей в свой инвентарь.
 gt.blockmachines.multimachine.ig.dyson.desc7=Подкравшись, вы сбросите остальные на землю.
 gt.blockmachines.multimachine.ig.dyson.lore0=Подождите, это не армия пылесосов?

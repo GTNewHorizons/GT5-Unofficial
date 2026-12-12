@@ -3892,7 +3892,6 @@ gtpp.tooltip.alkalus_disk.0=Shines the way, towards the far away Everglades.
 gtpp.tooltip.alkalus_disk.1=Этот предмет создает такую температуру, что вам бы не хотелось использовать его неправильно.
 gtpp.tooltip.tool.durability=Прочность:
 gtpp.tooltip.tool.turbine_efficiency=Эффективность турбины:
-gtpp.tooltip.tool.optimal_steam_flow=Оптимальный поток пара: §d%f§7 Л/сек
 gtpp.tooltip.tool.optimal_gas_flow=Оптимальный поток газа (EU значение горения за тик):
 gtpp.tooltip.tool.optimal_plasma_flow=Оптимальный поток плазмы (значение энергии плазмы на тик):
 gtpp.tooltip.tool.attack_damage=Урон:
@@ -4031,8 +4030,6 @@ gt.blockmachines.advancedgenerator.geothermalfuel.desc=Требуется баз
 gt.blockmachines.advancedgenerator.rocketfuel.desc=Требуется GT++ ракетное топливо\nЭффективность топлива: %1$s%%\nПроизводит от %2$s до %3$s загрязнения в секунду
 gt.blockmachines.hatch.extrusion.machine=Экструдера
 gt.blockmachines.hatch.extrusion.desc=Входной люк с формой для %1$s\nВместимость: %2$s слотов\nДобавлено: %3$s
-gt.blockmachines.hatch.custom_fluid.desc=Для ввода жидкости в мультиблоки\nЁмкость: %1$sЛ\nПринимаемая жидкость: %2$s
-gt.blockmachines.hatch.custom_fluid.steam.desc=Для ввода жидкости в паровые мультиблоки\nЁмкость: %1$sЛ\nПринимаемая жидкость: %2$s
 gt.blockmachines.hatch.custom_fluid.empty=Пусто
 
 # GT++ items

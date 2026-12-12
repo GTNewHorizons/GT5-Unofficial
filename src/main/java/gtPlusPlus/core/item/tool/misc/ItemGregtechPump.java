@@ -1,5 +1,6 @@
 package gtPlusPlus.core.item.tool.misc;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Mods.GTPlusPlus;
@@ -28,6 +29,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidContainerItem;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -159,11 +161,7 @@ public class ItemGregtechPump extends Item implements ISpecialElectricItem, IEle
             EnumChatFormatting.BLUE + (f != null ? f.getLocalizedName()
                 : StatCollector.translateToLocal("item.itemGregtechPump.tooltip.3")));
         aList.add(
-            EnumChatFormatting.BLUE + (f != null ? formatNumber(f.amount) : "" + 0)
-                + "L"
-                + " / "
-                + formatNumber(getCapacity(aStack))
-                + "L");
+            EnumChatFormatting.BLUE + formatFluid(f != null ? f.amount : 0) + " / " + formatFluid(getCapacity(aStack)));
 
         final Long[] tStats = this.getElectricStats(aStack);
         if (tStats != null) {
@@ -865,7 +863,7 @@ public class ItemGregtechPump extends Item implements ISpecialElectricItem, IEle
                                 GTUtility.sendChatTrans(
                                     aPlayer,
                                     "GT5U.chat.pump.drained",
-                                    mAmountInserted,
+                                    new ChatComponentFluid(mAmountInserted),
                                     aStored.getLocalizedName());
                             } else {
                                 drain(aStack, mAmountInserted);
