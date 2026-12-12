@@ -1788,9 +1788,6 @@ gt.blockmachines.quantum.tank.debug.name=Debug 流体储罐
 gt.blockmachines.redstone.lamp.name=红石控制灯具
 gt.blockmachines.redstone.lamp.tooltip=红石控制灯具\n添加者：§2Alkalus §7- §c[GT++]
 
-gt.blockmachines.solarreflector.simple.single.name=太阳能反射器
-gt.blockmachines.solarreflector.simple.single.tooltip=清洁、绿色能源运动的一部分\n指一座太阳能塔给我看\n添加者：§2Alkalus §7- §c[GT++]
-
 gt.blockmachines.tesseract.generator.name=超立方体发生器
 gt.blockmachines.tesseract.generator.tooltip=为连接的容器生成一个超立方体\n使用管道连接即可输入物品\n同维度传输耗能 512EU/t\n跨维度传输耗能 2048EU/t\n添加者：§2Alkalus §7- §c[GT++]
 gt.blockmachines.tesseract.terminal.name=超立方体终端
@@ -1974,6 +1971,7 @@ GT5U.nei.solar_factory.tier_required=所需多方块等级：%s
 
 # Item tooltips
 GT5U.tooltip.switch_metadata.sneak_right_click=Shift+右键以切换模式
+GTPP.tooltip.meta_special.solar_reflector=清洁、绿色能源运动的一部分\n指一座太阳能塔给我看\n添加者：§2Alkalus §7- §c[GT++]
 
 # Material flavor text
 Material.amalgatite.flavorText=本来可以更好！

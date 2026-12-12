@@ -3930,7 +3930,6 @@ gtpp.infodata.multi.steam.parallel=Параллелей: §e%s
 gtpp.infodata.abs.mega.parallels=Параллелей: %s
 gtpp.infodata.abs.mega.speed_bonus=Бонус скорости: %s
 gtpp.infodata.abs.mega.energy_discount=Скидка на энергию: %s
-gtpp.infodata.solar_heater.testificate=Testificate
 gtpp.infodata.energy_buffer.eu_stored=%s EU хранится
 gtpp.infodata.energy_buffer.eu_capacity=%s EU capacity
 gtpp.infodata.tiered_chest.name=Super Storage Chest

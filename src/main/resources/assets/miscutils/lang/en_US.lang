@@ -3931,7 +3931,8 @@ gtpp.infodata.multi.steam.parallel=Parallel: §e%s
 gtpp.infodata.abs.mega.parallels=Parallels: %s
 gtpp.infodata.abs.mega.speed_bonus=Speed Bonus: %s
 gtpp.infodata.abs.mega.energy_discount=Energy Discount: %s
-gtpp.infodata.solar_heater.testificate=Testificate
+gtpp.infodata.solar_heater.amount=Connected Solar Reflectors: %s / %s
+gtpp.infodata.solar_tower.heat=Heat Level: %s / %s
 gtpp.infodata.energy_buffer.eu_stored=%s EU stored
 gtpp.infodata.energy_buffer.eu_capacity=%s EU capacity
 gtpp.infodata.tiered_chest.name=Super Storage Chest
@@ -4140,6 +4141,7 @@ gtplusplus.blockspecialcasings.3.4.name=Modulator I
 gtplusplus.blockspecialcasings.3.5.name=Modulator II
 gtplusplus.blockspecialcasings.3.6.name=Modulator III
 gtplusplus.blockspecialcasings.3.7.name=Modulator IV
+gtplusplus.blockspecialcasings.3.8.name=Solar Reflector
 
 gtplusplus.blocktieredcasings.1.0.name=Integral Encasement I
 gtplusplus.blocktieredcasings.1.1.name=Integral Encasement II

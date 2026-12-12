@@ -21,7 +21,7 @@ public class GregtechMetaSpecialMultiCasings2 extends GregtechMetaCasingBlocksAb
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 9; i++) {
             list.add(new ItemStack(item, 1, i));
         }
     }
@@ -41,6 +41,9 @@ public class GregtechMetaSpecialMultiCasings2 extends GregtechMetaCasingBlocksAb
             if (aMeta >= 4 && aMeta < 8) {
                 tooltip.add(StatCollector.translateToLocal("GTPP.tooltip.meta_special.quantum_modulation"));
             }
+            if (aMeta == 8) {
+                tooltip.add(StatCollector.translateToLocal("GTPP.tooltip.meta_special.solar_reflector"));
+            }
             super.addInformation(stack, player, tooltip, aF3_H);
         }
     }
@@ -56,6 +59,7 @@ public class GregtechMetaSpecialMultiCasings2 extends GregtechMetaCasingBlocksAb
         GregtechItemList.Modulator_II.set(new ItemStack(this, 1, 5));
         GregtechItemList.Modulator_III.set(new ItemStack(this, 1, 6));
         GregtechItemList.Modulator_IV.set(new ItemStack(this, 1, 7));
+        GregtechItemList.SolarTower_Reflector.set(new ItemStack(this, 1, 8));
     }
 
     @Override
@@ -80,6 +84,9 @@ public class GregtechMetaSpecialMultiCasings2 extends GregtechMetaCasingBlocksAb
             case 5 -> Textures.BlockIcons.Casing_Modulator_2.getIcon();
             case 6 -> Textures.BlockIcons.Casing_Modulator_3.getIcon();
             case 7 -> Textures.BlockIcons.Casing_Modulator_4.getIcon();
+            case 8 -> (aSide == 0)
+                ? Textures.BlockIcons.Casing_Resonance_1.getIcon()      //top side
+                : Textures.BlockIcons.SOLARPANEL_IV.getIcon();          //everything else
             default -> Textures.GlobalIcons.RENDERING_ERROR.getIcon();
         };
     }
