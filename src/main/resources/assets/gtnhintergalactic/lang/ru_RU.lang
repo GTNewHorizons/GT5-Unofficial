@@ -396,7 +396,7 @@ ig.infodata.dyson_swarm.theoretical_output.fmt=Теоретическая выр
 ig.infodata.dyson_swarm.current_output.fmt=Текущая выработка: §e%s§r EU/t
 ig.infodata.dyson_swarm.computation.fmt=Требуется вычислений: §e%s§r/t
 ig.infodata.gas_siphon.depth.fmt=Глубина: §e%s§r
-ig.infodata.gas_siphon.fluid.fmt=Жидкость: §e%s§rЛ/с §9%s§r
+ig.infodata.gas_siphon.fluid.fmt=Жидкость: §e%s§r/с §9%s§r
 ig.infodata.gas_siphon.eu_required.fmt=Требуется EU/t: §e%s§r EU/t
 
 # Multiblocks

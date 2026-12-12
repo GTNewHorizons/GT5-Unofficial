@@ -3,6 +3,10 @@ package tectech.mechanics.dataTransport;
 import java.util.LinkedHashSet;
 
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.util.AssemblyLineUtils;
 import gregtech.api.util.GTRecipe.RecipeAssemblyLine;
@@ -63,5 +67,12 @@ public class ALRecipeDataPacket extends DataPacket<RecipeAssemblyLine[]> {
     @Override
     public String getContentString() {
         return "Stack Count: " + (content == null ? 0 : content.length);
+    }
+
+    @Override
+    public IChatComponent getContentComponent() {
+        return new ChatComponentTranslation(
+            "tt.infodata.data_packet.stack_count",
+            new ChatComponentNumber(content == null ? 0 : content.length));
     }
 }

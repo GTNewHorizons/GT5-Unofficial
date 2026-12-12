@@ -1188,7 +1188,7 @@ tt.keyphrase.Energy_Hatches=Энерговводы
 tt.keyphrase.Probably_uses=Сейчас используется
 tt.keyphrase.Probably_makes=Сейчас генерирует
 tt.keyphrase.Tier_Rating=Тир вольтажа
-tt.keyphrase.Amp_Rating=Кол-во ампер §a%s A
+tt.keyphrase.Amp_Rating=Кол-во ампер §a%s§a A
 tt.keyphrase.Computation_Available=Доступно вычислений
 tt.keyphrase.Computation_Remaining=Вычислений осталось
 tt.keyphrase.AL_Recipe_Providing=Providing §6%s§7 Assembly Line Recipes
@@ -1725,7 +1725,7 @@ tt.infodata.eoh.effective_astral_array_fabricators=Действующие аст
 tt.infodata.eoh.total_parallel=Всего параллелей: %s
 tt.infodata.eoh.eu_output=Вывод EU: %s EU
 tt.infodata.eoh.eu_input=Ввод EU: %s EU
-tt.infodata.eoh.avg_output=Средний вывод %s: %s Л, %s Л/с
+tt.infodata.eoh.avg_output=Средний вывод %s: %s, %s/с
 tt.infodata.eoh.estimated_eu=Расчётные EU/t: %s EU/t
 
 ## Quantum Computer
