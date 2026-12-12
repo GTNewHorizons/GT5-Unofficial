@@ -69,9 +69,7 @@ public enum CircuitWraps {
     CrystalSoCs(32717, ItemList.Circuit_Chip_CrystalSoC, ItemList.Wrap_CrystalSoCs),
     RawAdvancedCrystalChips(32716, ItemList.Circuit_Chip_CrystalSoC2, ItemList.Wrap_RawAdvancedCrystalChips),
     NeuroProcessingUnits(32715, ItemList.Circuit_Chip_NeuroCPU, ItemList.Wrap_NeuroProcessingUnits),
-    BioProcessingUnits(32714, ItemList.Circuit_Chip_BioCPU, ItemList.Wrap_BioProcessingUnits),
     Stemcells(32713, ItemList.Circuit_Chip_Stemcell, ItemList.Wrap_Stemcells),
-    Biocells(32712, ItemList.Circuit_Chip_Biocell, ItemList.Wrap_Biocells),
     OpticalSMDResistors(32711, ItemList.Circuit_Parts_ResistorXSMD, ItemList.Wrap_OpticalSMDResistors),
     OpticalSMDDiodes(32710, ItemList.Circuit_Parts_DiodeXSMD, ItemList.Wrap_OpticalSMDDiodes),
     OpticalSMDTransistors(32709, ItemList.Circuit_Parts_TransistorXSMD, ItemList.Wrap_OpticalSMDTransistors),
@@ -85,6 +83,9 @@ public enum CircuitWraps {
     OpticallyCompatibleMemories(32701, ItemList.Optically_Compatible_Memory, ItemList.Wrap_OpticallyCompatibleMemories),
     LivingCrystalChips(32700, ItemList.Circuit_Parts_Crystal_Chip_Wetware, ItemList.Wrap_LivingCrystalChips),
     LivingBioChips(32699, ItemList.Circuit_Parts_Chip_Bioware, ItemList.Wrap_LivingBioChips),
+    BioComputingCores(32698, ItemList.Bio_Computing_Core, ItemList.Wrap_BioComputingCores),
+    ArtificialHearts(32697, ItemList.Artificial_Heart, ItemList.Wrap_ArtificialHearts),
+    AxonBuses(32696, ItemList.Axon_Bus, ItemList.Wrap_AxonBuses),
     // spotless:on
     ;
 

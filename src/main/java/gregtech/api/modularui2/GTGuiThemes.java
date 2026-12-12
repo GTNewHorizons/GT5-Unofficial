@@ -225,6 +225,17 @@ public final class GTGuiThemes {
         .themedTexture(GTWidgetThemes.PICTURE_LOGO.getFullName(), GTTextureIds.PICTURE_LOGO_NANOCHIP)
         .build();
 
+    public static final GTGuiTheme ORGANIC = GTGuiTheme.builder("gregtech:organic")
+        .parent(STANDARD)
+        .panel(GTTextureIds.BACKGROUND_ORGANIC)
+        .color(Dyes.dyeWhite.toInt())
+        .themedTexture(GTWidgetThemes.PICTURE_LOGO.getFullName(), GTTextureIds.PICTURE_GT_LOGO_ORGANIC)
+        .themedTexture(GTWidgetThemes.BACKGROUND_TITLE.getFullName(), GTTextureIds.BACKGROUND_TITLE_ORGANIC)
+        .itemSlot(GTTextureIds.SLOT_ITEM_ORGANIC)
+        .fluidSlot(GTTextureIds.SLOT_FLUID_ORGANIC)
+
+        .build();
+
     public static GTGuiTheme BARTWORKS = GTGuiTheme.builder("bartworks")
         .parent(STANDARD)
         .themedTexture(GTWidgetThemes.PICTURE_LOGO.getFullName(), GTTextureIds.PICTURE_BW_LOGO_STANDARD)

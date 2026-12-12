@@ -64,7 +64,6 @@ public class RecipeLoaderChemicalSkips {
 
     private static void quantumTransformerRecipes() {
         ItemStack stemcells = GTUtility.copyAmountUnsafe(64 * 32, ItemList.Circuit_Chip_Stemcell.get(1));
-        ItemStack biocells = GTUtility.copyAmountUnsafe(64 * 32, ItemList.Circuit_Chip_Biocell.get(1));
         // Platline
         GTValues.RA.stdBuilder()
             .itemInputs(WerkstoffLoader.PTMetallicPowder.get(OrePrefixes.dust, 32))
@@ -312,11 +311,9 @@ public class RecipeLoaderChemicalSkips {
             .addTo(quantumForceTransformerRecipes);
         // Stem Cells
         GTValues.RA.stdBuilder()
-            .itemInputs(
-                Materials.Calcium.getDust(32),
-                Materials.MeatRaw.getDust(32),
-                getModItem(NewHorizonsCoreMod.ID, "GTNHBioItems", 32, 2))
-            .itemOutputs(stemcells)
+            .itemInputs(Materials.Calcium.getDust(32), Materials.MeatRaw.getDust(32), Materials.Salt.getDust(32))
+            .itemOutputs(stemcells, GTUtility.copyAmountUnsafe(1024, ItemList.Neuron_Cell_Cluster.get(1)))
+            .fluidInputs(Materials.Glucose.getFluid(32_000))
             .fluidOutputs(
                 Materials.GrowthMediumRaw.getFluid(1_024_000),
                 Materials.GrowthMediumSterilized.getFluid(512_000))
@@ -371,14 +368,27 @@ public class RecipeLoaderChemicalSkips {
                 .metadata(QFT_FOCUS_TIER, 1)
                 .addTo(quantumForceTransformerRecipes);
         }
-        // Bio Cells and Mutated Solder
+        // Glial Cells and Mutated Solder
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.Circuit_Chip_Stemcell.get(16), Materials.InfinityCatalyst.getDust(4))
-            .itemOutputs(biocells)
+            .itemInputs(ItemList.Neuron_Cell_Cluster.get(64))
+            .itemOutputs(GTUtility.copyAmountUnsafe(1024, ItemList.Glial_Cell.get(1)))
+            .fluidInputs(Materials.GrowthMediumRaw.getFluid(64_000))
             .fluidOutputs(
-                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(2 * STACKS),
-                Materials.BioMediumSterilized.getFluid(1000 * 256),
-                Materials.BioMediumRaw.getFluid(1000 * 512))
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(18_432),
+                Materials.PsycofluxSubstrate.getFluid(256_000))
+            .duration(20 * SECONDS)
+            .eut(TierEU.RECIPE_UIV)
+            .metadata(QFT_CATALYST, GregtechItemList.BiologicalIntelligenceCatalyst.get(0))
+            .metadata(QFT_FOCUS_TIER, 4)
+            .addTo(quantumForceTransformerRecipes);
+        // Differentiated Cells
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.Circuit_Chip_Stemcell.get(64))
+            .itemOutputs(
+                GTUtility.copyAmountUnsafe(1024, ItemList.Neuron_Cell_Cluster.get(1)),
+                GTUtility.copyAmountUnsafe(1024, ItemList.Muscle_Cell_Cluster.get(1)),
+                GTUtility.copyAmountUnsafe(1024, ItemList.Fibroblast_Cell_Cluster.get(1)),
+                GTUtility.copyAmountUnsafe(1024, ItemList.Glial_Cell.get(1)))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_UIV)
             .metadata(QFT_CATALYST, GregtechItemList.BiologicalIntelligenceCatalyst.get(0))
@@ -388,19 +398,23 @@ public class RecipeLoaderChemicalSkips {
         if (GalaxySpace.isModLoaded()) {
             // Seaweed
             ItemStack seaweed = GTUtility
-                .copyAmountUnsafe(64 * 32, getModItem(GalaxySpace.ID, "tcetiedandelions", 1, 4));
-            GTValues.RA.stdBuilder()
-                .itemInputs(GTOreDictUnificator.get("cropSeaweed", 64), Materials.Mytryl.getDust(16))
-                .itemOutputs(seaweed, getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 16))
-                .fluidInputs(FluidRegistry.getFluidStack("unknowwater", 25_000))
-                .fluidOutputs(
-                    FluidRegistry.getFluidStack("seaweedbroth", 50_000),
-                    WerkstoffMaterialPool.Iodine.getFluidOrGas(64_000))
-                .duration(20 * SECONDS)
-                .eut(TierEU.RECIPE_UIV)
-                .metadata(QFT_CATALYST, GregtechItemList.AlgagenicGrowthPromoterCatalyst.get(0))
-                .metadata(QFT_FOCUS_TIER, 4)
-                .addTo(quantumForceTransformerRecipes);
+                .copyAmountUnsafe(64 * 64, getModItem(GalaxySpace.ID, "tcetiedandelions", 1, 4));
+            FluidStack sterileunknownwater = FluidRegistry.getFluidStack("sterileunknownliquid", 25_000);
+            if (sterileunknownwater != null) {
+                GTValues.RA.stdBuilder()
+                    .itemInputs(
+                        WerkstoffMaterialPool.Iodine.get(OrePrefixes.dust, 16),
+                        Materials.Mytryl.getDust(4),
+                        getModItem(NewHorizonsCoreMod.ID, "GTNHBioItems", 64, 2))
+                    .itemOutputs(seaweed, getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 64))
+                    .fluidInputs(sterileunknownwater)
+                    .fluidOutputs(FluidRegistry.getFluidStack("unknownnutrientagar", 64_000))
+                    .duration(20 * SECONDS)
+                    .eut(TierEU.RECIPE_UIV)
+                    .metadata(QFT_CATALYST, GregtechItemList.AlgagenicGrowthPromoterCatalyst.get(0))
+                    .metadata(QFT_FOCUS_TIER, 4)
+                    .addTo(quantumForceTransformerRecipes);
+            }
 
         }
     }
@@ -605,7 +619,7 @@ public class RecipeLoaderChemicalSkips {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GregtechItemList.EmptyCatalystCarrier.get(1),
-                ItemList.Circuit_Chip_Biocell.get(64),
+                ItemList.Glial_Cell.get(32),
                 Materials.TranscendentMetal.getNanite(1))
             .circuit(10)
             .itemOutputs(GregtechItemList.BiologicalIntelligenceCatalyst.get(1))

@@ -1,7 +1,6 @@
 package gregtech.loaders.postload.recipes;
 
 import static gregtech.api.enums.Mods.Forestry;
-import static gregtech.api.enums.Mods.GalaxySpace;
 import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.recipe.RecipeMaps.chemicalReactorRecipes;
 import static gregtech.api.recipe.RecipeMaps.multiblockChemicalReactorRecipes;
@@ -16,7 +15,6 @@ import static gregtech.api.util.GTRecipeConstants.UniversalChemical;
 import static gtPlusPlus.core.fluids.GTPPFluids.Formaldehyde;
 import static gtPlusPlus.core.material.MaterialMisc.SODIUM_NITRATE;
 import static gtPlusPlus.core.util.minecraft.FluidUtils.getFilledCellFromFluidName;
-import static net.minecraftforge.fluids.FluidRegistry.getFluidStack;
 
 import java.util.Locale;
 
@@ -140,26 +138,6 @@ public class ChemicalRecipes implements Runnable {
             .fluidInputs(GTModHandler.getIC2Coolant(1_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV)
-            .addTo(UniversalChemical);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(getModItem(GalaxySpace.ID, "item.UnknowCrystal", 4), Materials.Osmiridium.getDust(2))
-            .itemOutputs(ItemList.Circuit_Chip_Stemcell.get(64))
-            .fluidInputs(Materials.GrowthMediumSterilized.getFluid(1_000))
-            .fluidOutputs(getFluidStack("bacterialsludge", 1_000))
-            .duration(30 * SECONDS)
-            .eut(TierEU.RECIPE_LuV)
-            .addTo(UniversalChemical);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Circuit_Chip_Stemcell.get(32),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.CosmicNeutronium, 4))
-            .itemOutputs(ItemList.Circuit_Chip_Biocell.get(32))
-            .fluidInputs(Materials.BioMediumSterilized.getFluid(2_000))
-            .fluidOutputs(getFluidStack("mutagen", 2_000))
-            .duration(60 * SECONDS)
-            .eut(TierEU.RECIPE_UV)
             .addTo(UniversalChemical);
 
         GTValues.RA.stdBuilder()
@@ -4633,6 +4611,7 @@ public class ChemicalRecipes implements Runnable {
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(chemicalReactorRecipes);
+
     }
 
     public void multiblockOnly() {

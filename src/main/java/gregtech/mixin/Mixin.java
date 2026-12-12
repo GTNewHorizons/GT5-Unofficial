@@ -77,6 +77,10 @@ public enum Mixin implements IMixins {
         .addCommonMixins("forge.ForgeHooksMixin")
         .setPhase(Phase.EARLY)),
 
+    LegacyBioFluidMigration(new MixinBuilder("Redirects the removed bio growth mediums to Psycoflux Regenerative Substrate")
+        .addCommonMixins("forge.FluidRegistryMixin")
+        .setPhase(Phase.EARLY)),
+
     IC2_MACHINE_WRENCHING(new MixinBuilder("Changes the behavior of the wrenching mechanic for IC2 machines")
         .addCommonMixins(
             "ic2.MixinDamageDropped",

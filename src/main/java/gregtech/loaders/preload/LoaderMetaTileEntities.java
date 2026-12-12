@@ -49,6 +49,9 @@ import gregtech.api.enums.MachineType;
 import gregtech.api.enums.MetaTileEntityIDs;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.factory.artificialorganisms.MTEBioPipe;
+import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
+import gregtech.api.factory.artificialorganisms.MTEHatchAOOutput;
 import gregtech.api.metatileentity.implementations.MTEBasicBatteryBuffer;
 import gregtech.api.metatileentity.implementations.MTEBasicHull;
 import gregtech.api.metatileentity.implementations.MTEBasicMachineWithRecipe;
@@ -234,6 +237,11 @@ import gregtech.common.tileentities.machines.multi.MTETreeFarm;
 import gregtech.common.tileentities.machines.multi.MTEUniversalChemicalFuelEngine;
 import gregtech.common.tileentities.machines.multi.MTEVacuumFreezer;
 import gregtech.common.tileentities.machines.multi.MTEWormholeGenerator;
+import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEAdvancedBioLab;
+import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEBioProgrammer;
+import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEBioSynthesizer;
+import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEEvolutionChamber;
+import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEHatchAOWirelessInput;
 import gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamCrafter;
 import gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMirror;
 import gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamSplitter;
@@ -681,6 +689,26 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 NANOCHIP_MODULE_BIOLOGICAL_COORDINATOR.ID,
                 "multimachine.nanochipmodule.biologicalcoordinator",
                 "Accelerated Biological Coordinator").getStackForm(1));
+
+        ItemList.Machine_Multi_EvolutionChamber.set(
+            new MTEEvolutionChamber(
+                EVOLUTION_CHAMBER.ID,
+                "multimachine.evolutionchamber",
+                "Hyperaccelerated Macroevolution Chamber").getStackForm(1));
+
+        ItemList.Bio_Pipe.set(new MTEBioPipe(BIO_PIPE.ID, "pipe.bio").getStackForm(1));
+        ItemList.Bio_Hatch_Output.set(
+            new MTEHatchAOOutput(BIO_HATCH_OUTPUT.ID, "hatch.biooutput", "AO Transmission Hatch", 8).getStackForm(1));
+        ItemList.Bio_Hatch_Input
+            .set(new MTEHatchAOInput(BIO_HATCH_INPUT.ID, "hatch.bioinput", "AO Receiver Hatch", 8).getStackForm(1));
+        ItemList.Bio_Hatch_Wireless_Input.set(
+            new MTEHatchAOWirelessInput(BIO_HATCH_WIRELESS_INPUT.ID, "hatch.biowirelessinput", "", 8).getStackForm(1L));
+        ItemList.Machine_Multi_AOAssembler
+            .set(new MTEBioSynthesizer(AO_ASSEMBLER.ID, "multimachine.aoassembler", "Bio Synthesizer").getStackForm(1));
+        ItemList.Machine_Multi_AOProgrammer
+            .set(new MTEBioProgrammer(AO_PROGRAMMER.ID, "multimachine.aoprogrammer", "Bio Programmer").getStackForm(1));
+        ItemList.Machine_Multi_AOBioLab
+            .set(new MTEAdvancedBioLab(AO_BIOLAB.ID, "multimachine.aobiolab", "Advanced Bio Lab").getStackForm(1));
 
         if (Thaumcraft.isModLoaded()) {
             ItemList.ResearchCompleter.set(

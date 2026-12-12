@@ -6,6 +6,7 @@ public final class GTTextureIds {
     public static final String BACKGROUND_STEAM = "gregtech:bg_%s";
     public static final String BACKGROUND_FOUNDRY = "gregtech:bg_foundry";
     public static final String BACKGROUND_NANOCHIP = "gregtech:bg_nanochip";
+    public static final String BACKGROUND_ORGANIC = "gregtech:bg_organic";
     public static final String BACKGROUND_COKE_OVEN = "gregtech:bg_coke_oven";
 
     public static final String BACKGROUND_POPUP_STANDARD = "gregtech:bg_popup_standard";
@@ -17,6 +18,7 @@ public final class GTTextureIds {
     public static final String BACKGROUND_TITLE_STEAM = "gregtech:bg_title_%s";
     public static final String BACKGROUND_TITLE_FOUNDRY = "gregtech:bg_title_foundry";
     public static final String BACKGROUND_TITLE_NANOCHIP = "gregtech:bg_title_nanochip";
+    public static final String BACKGROUND_TITLE_ORGANIC = "gregtech:bg_title_organic";
 
     public static final String BACKGROUND_TERMINAL_TECTECH = "gregtech:bg_terminal_tectech";
     public static final String BACKGROUND_DRONE_CAMERA = "gregtech:bg_drone_camera";
@@ -24,10 +26,12 @@ public final class GTTextureIds {
     public static final String SLOT_ITEM_STANDARD = "gregtech:slot_item_standard";
     public static final String SLOT_ITEM_STEAM = "gregtech:slot_item_%s";
     public static final String SLOT_ITEM_FOUNDRY = "gregtech:slot_item_foundry";
+    public static final String SLOT_ITEM_ORGANIC = "gregtech:slot_item_organic";
     public static final String SLOT_ITEM_NANOCHIP = "gregtech:slot_item_nanochip";
 
     public static final String SLOT_FLUID_STANDARD = "gregtech:slot_fluid_standard";
     public static final String SLOT_FLUID_STEAM = "gregtech:slot_fluid_%s";
+    public static final String SLOT_FLUID_ORGANIC = "gregtech:slot_fluid_organic";
 
     public static final String OVERLAY_SLOT_BLOCK_STANDARD = "gregtech:overlay_slot_block_standard";
     public static final String OVERLAY_SLOT_BLOCK_STEAM = "gregtech:overlay_slot_block_%s";
@@ -90,6 +94,7 @@ public final class GTTextureIds {
 
     public static final String PICTURE_GT_LOGO_STANDARD = "gregtech:picture_gt_logo_standard";
     public static final String PICTURE_GT_LOGO_STEAM = "gregtech:picture_gt_logo_%s";
+    public static final String PICTURE_GT_LOGO_ORGANIC = "gregtech:picture_gt_logo_organic";
     public static final String PICTURE_LOGO_EXOFOUNDRY = "gregtech:picture_logo_exofoundry";
     public static final String PICTURE_LOGO_NANOCHIP = "gregtech:picture_logo_nanochip";
 

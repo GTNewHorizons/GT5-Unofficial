@@ -175,5 +175,33 @@ public class PlasmaForgeRecipes implements Runnable {
             .metadata(COIL_HEAT, 13500)
             .addTo(plasmaForgeRecipes);
 
+        // Eternal Transcendent Matrix
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.Infinite_Evolution_Matrix.get(16), ItemList.Field_Generator_UEV.get(4))
+            .fluidInputs(Materials.Time.getMolten(36_384), Materials.ExcitedDTRC.getFluid(350_234))
+            .itemOutputs(ItemList.Eternal_Transcendent_Matrix.get(1))
+            .duration(100 * SECONDS)
+            .eut((int) TierEU.RECIPE_MAX)
+            .metadata(COIL_HEAT, 12600)
+            .addTo(plasmaForgeRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.Infinite_Evolution_Matrix.get(16), ItemList.Field_Generator_UEV.get(4))
+            .fluidInputs(Materials.Time.getMolten(36_384), Materials.ExcitedDTEC.getFluid(175_117))
+            .itemOutputs(ItemList.Eternal_Transcendent_Matrix.get(1))
+            .duration(50 * SECONDS)
+            .eut((int) TierEU.RECIPE_MAX)
+            .metadata(COIL_HEAT, 12600)
+            .addTo(plasmaForgeRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.Infinite_Evolution_Matrix.get(16), ItemList.Field_Generator_UEV.get(4))
+            .fluidInputs(Materials.Time.getMolten(36_384), Materials.ExcitedDTSC.getFluid(87_558))
+            .itemOutputs(ItemList.Eternal_Transcendent_Matrix.get(1))
+            .duration(25 * SECONDS)
+            .eut((int) TierEU.RECIPE_MAX)
+            .metadata(COIL_HEAT, 12600)
+            .addTo(plasmaForgeRecipes);
+
     }
 }

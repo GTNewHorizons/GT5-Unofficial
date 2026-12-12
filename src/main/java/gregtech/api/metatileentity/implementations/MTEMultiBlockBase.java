@@ -858,6 +858,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                                     pdr.addRecord(((long) mMaxProgresstime) * mEUt, mOutputItems, mOutputFluids);
                             }
                         }
+                        onRecipeEnd();
                         boolean isOutputAllItems = mOutputItems == null || addItemOutputs(mOutputItems);
                         boolean isOutputAllFluids = mOutputFluids == null || addFluidOutputs(mOutputFluids);
                         mOutputItems = null;
@@ -909,6 +910,12 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     protected void incrementProgressTime() {
         mProgresstime++;
     }
+
+    /**
+     * Called during runMachine when progressTime reaches or exceeds maxProgressTime. Override to set
+     * custom behavior on recipe end.
+     */
+    public void onRecipeEnd() {}
 
     public boolean polluteEnvironment(int aPollutionLevel) {
         final int VENT_AMOUNT = 10_000;

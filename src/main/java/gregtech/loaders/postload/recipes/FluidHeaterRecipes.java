@@ -23,13 +23,6 @@ public class FluidHeaterRecipes implements Runnable {
             .addTo(fluidHeaterRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(Materials.BioMediumRaw.getFluid(1_000))
-            .fluidOutputs(Materials.BioMediumSterilized.getFluid(1_000))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_LuV)
-            .addTo(fluidHeaterRecipes);
-
-        GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(Materials.Water.getFluid(6))
             .fluidOutputs(Materials.Steam.getGas(960))

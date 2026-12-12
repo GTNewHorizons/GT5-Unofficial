@@ -255,7 +255,7 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
         Arrays.asList(
             Materials.IronIIIChloride.mFluid,
             Materials.GrowthMediumSterilized.mFluid,
-            Materials.BioMediumSterilized.mFluid,
+            Materials.PsycofluxSubstrate.mFluid,
             Materials.PrismaticAcid.mFluid,
             Materials.UUMatter.mFluid));
 
@@ -287,7 +287,7 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
         }
 
         if (recipe.getMetadata(BoardProcessingModuleFluidKey.INSTANCE) == 3
-            && !storedFluidStack.isFluidEqual(Materials.BioMediumSterilized.getFluid(0))) {
+            && !storedFluidStack.isFluidEqual(Materials.PsycofluxSubstrate.getFluid(0))) {
             return CheckRecipeResultRegistry.NO_RECIPE;
         }
         if (recipe.getMetadata(BoardProcessingModuleFluidKey.INSTANCE) == 4
@@ -373,8 +373,8 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
                         impurityFluidStack = GGMaterial.ferrousChloride.getFluidOrGas(0);
                     } else if (storedFluidStack.isFluidEqual(Materials.GrowthMediumSterilized.getFluid(0))) {
                         impurityFluidStack = Materials.GrowthMediumRaw.getFluid(0);
-                    } else if (storedFluidStack.isFluidEqual(Materials.BioMediumSterilized.getFluid(0))) {
-                        impurityFluidStack = Materials.BioMediumRaw.getFluid(0);
+                    } else if (storedFluidStack.isFluidEqual(Materials.PsycofluxSubstrate.getFluid(0))) {
+                        impurityFluidStack = Materials.BioGrowthMediumBase.getFluid(0);
                     } else if (storedFluidStack.isFluidEqual(Materials.PrismaticAcid.getFluid(0))) {
                         impurityFluidStack = Materials.PrismaticGas.getFluid(0);
                     } else if (storedFluidStack.isFluidEqual(Materials.UUMatter.getFluid(0))) {
@@ -388,10 +388,10 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
     public void flushTank() {
         if ((storedFluidStack != null) && (!mOutputHatches.isEmpty())) {
             impurityFluidAmount = fluidAmount;
-            FluidStack toFlush = new FluidStack(
-                impurityFluidStack.getFluid(),
-                impurityFluidStack.getFluid() == Materials.PrismaticGas.mFluid ? impurityFluidAmount / 4
-                    : impurityFluidAmount);
+            int flushAmount = impurityFluidAmount;
+            if (impurityFluidStack.getFluid() == Materials.PrismaticGas.mFluid) flushAmount /= 4;
+            else if (impurityFluidStack.getFluid() == Materials.BioGrowthMediumBase.mFluid) flushAmount /= 2;
+            FluidStack toFlush = new FluidStack(impurityFluidStack.getFluid(), flushAmount);
             addOutputPartial(toFlush);
             storedFluidStack = null;
             impurityFluidStack = null;

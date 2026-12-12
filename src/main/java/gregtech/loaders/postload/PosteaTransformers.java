@@ -349,7 +349,7 @@ public class PosteaTransformers implements Runnable {
             // ensure it has the extra tag
             if (nbt.hasKey("tag")) {
                 var tag = nbt.getCompoundTag("tag");
-                // skip special NEI recipe item for BioLab Clonal Cellular Synthesis
+                // skip legacy NEI-only BioLab recipe items
                 if (tag.hasKey("NEI")) return false;
                 tag.func_150296_c()
                     .removeIf(key -> !key.equals("Name"));

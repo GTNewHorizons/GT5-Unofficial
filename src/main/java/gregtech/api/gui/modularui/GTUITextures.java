@@ -30,6 +30,12 @@ public class GTUITextures {
     public static final AdaptableUITexture SLOT_DARK_GRAY = AdaptableUITexture.of(GregTech.ID, "gui/slot/dark_gray", 18, 18, 1);
     public static final AdaptableUITexture SLOT_MAINTENANCE = AdaptableUITexture.of(GregTech.ID, "gui/slot/maintenance", 20, 20, 1);
     public static final AdaptableUITexture SLOT_UPLIFTED = AdaptableUITexture.of(GregTech.ID, "gui/slot/uplifted", 18, 18, 1);
+    public static final AdaptableUITexture BACKGROUND_ORGANIC = AdaptableUITexture
+        .of(GregTech.ID, "gui/background/organic", 176, 166, 4);
+    public static final AdaptableUITexture SLOT_ITEM_ORGANIC = AdaptableUITexture
+        .of(GregTech.ID, "gui/slot/item_organic", 18, 18, 1);
+    public static final AdaptableUITexture SLOT_FLUID_ORGANIC = AdaptableUITexture
+        .of(GregTech.ID, "gui/slot/fluid_organic", 18, 18, 1);
 
     public static final UITexture OVERLAY_SLOT_ARROW_ME = UITexture.fullImage(GregTech.ID, "gui/overlay_slot/arrow_me");
     public static final UITexture OVERLAY_SLOT_PATTERN_ME = UITexture.fullImage(GregTech.ID, "gui/overlay_slot/pattern_me");
@@ -183,6 +189,12 @@ public class GTUITextures {
     public static final SteamTexture TAB_TITLE_DARK_STEAM = SteamTexture.adaptableTexture(GregTech.ID, "gui/tab/title_dark_%s", 28, 28, 4);
     public static final AdaptableUITexture TAB_TITLE_ANGULAR = AdaptableUITexture.of(GregTech.ID, "gui/tab/title_angular", 28, 28, 4);
     public static final SteamTexture TAB_TITLE_ANGULAR_STEAM = SteamTexture.adaptableTexture(GregTech.ID, "gui/tab/title_angular_%s", 28, 28, 4);
+    public static final AdaptableUITexture TAB_TITLE_ORGANIC = AdaptableUITexture
+        .of(GregTech.ID, "gui/tab/title_organic", 28, 28, 4);
+    public static final AdaptableUITexture TAB_TITLE_DARK_ORGANIC = AdaptableUITexture
+        .of(GregTech.ID, "gui/tab/title_dark_organic", 28, 28, 4);
+    public static final AdaptableUITexture TAB_TITLE_ANGULAR_ORGANIC = AdaptableUITexture
+        .of(GregTech.ID, "gui/tab/title_angular_organic", 28, 28, 4);
 
     public static final UITexture BUTTON_STANDARD = AdaptableUITexture.of(GregTech.ID, "gui/button/standard", 18, 18, 1);
     public static final UITexture BUTTON_STANDARD_PRESSED = AdaptableUITexture.of(GregTech.ID, "gui/button/standard_pressed", 18, 18, 1);
@@ -307,6 +319,7 @@ public class GTUITextures {
     public static final AdaptableUITexture PICTURE_SCREEN_BLACK = AdaptableUITexture.of(GregTech.ID, "gui/picture/screen_black", 16, 16, 2);
 
     public static final UITexture PICTURE_RADIATION_WARNING = UITexture.fullImage(GregTech.ID, "gui/picture/radiation_warning");
+    public static final UITexture PICTURE_AO_LOGO = UITexture.fullImage(GregTech.ID, "gui/picture/AOLogo");
     public static final UITexture PICTURE_GT_LOGO_17x17_TRANSPARENT = UITexture.fullImage(GregTech.ID, "gui/picture/gt_logo_17x17_transparent");
     public static final UITexture PICTURE_GT_LOGO_17x17_TRANSPARENT_GRAY = UITexture.fullImage(GregTech.ID, "gui/picture/gt_logo_17x17_transparent_gray");
     public static final SteamTexture PICTURE_GT_LOGO_17x17_TRANSPARENT_STEAM = SteamTexture.fullImage(GregTech.ID, "gui/picture/gt_logo_17x17_transparent_%s");

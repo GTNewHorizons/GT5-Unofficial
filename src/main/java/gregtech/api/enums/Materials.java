@@ -163,6 +163,13 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     public static Materials Grade8PurifiedWater;
     // endregion
 
+    // region Artificial Organisms
+    public static Materials PrimordialSoup;
+    public static Materials SterilizationFluid;
+    public static Materials PsycofluxSubstrate;
+    public static Materials XenoxeneMedium;
+    // endregion
+
     // region Random
     public static Materials AnyBronze;
     public static Materials AnyCopper;
@@ -558,8 +565,6 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     // endregion
 
     // region Unclassified 03 materials
-    public static Materials BioMediumRaw;
-    public static Materials BioMediumSterilized;
     public static Materials ReinforcedGlass;
     // endregion
 
@@ -934,6 +939,17 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     public static Materials RadoxSuperLight;
     public static Materials Xenoxene;
     public static Materials XenoxeneDiluted;
+    // endregion
+
+    // region Growth Catalyst Line
+    public static Materials Glucose;
+    public static Materials BioGrowthMediumBase;
+    public static Materials AlgaeCultureMedium;
+    // endregion
+
+    // region BioLab Precursor Line
+    public static Materials Dextran;
+    public static Materials Sephadex;
     // endregion
 
     // region Netherite Line

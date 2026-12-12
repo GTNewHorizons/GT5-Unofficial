@@ -27,6 +27,7 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.api.recipe.metadata.CompressionTierKey;
 import gregtech.api.recipe.metadata.SimpleRecipeMetadataKey;
+import gregtech.api.util.recipe.AORecipeData;
 import gregtech.api.util.recipe.QuantumComputerRecipeData;
 import gregtech.api.util.recipe.Scanning;
 import gregtech.api.util.recipe.Sievert;
@@ -119,6 +120,12 @@ public class GTRecipeConstants {
      */
     public static final RecipeMetadataKey<QuantumComputerRecipeData> QUANTUM_COMPUTER_DATA = SimpleRecipeMetadataKey
         .create(QuantumComputerRecipeData.class, "quantum_computer_data");
+
+    /**
+     * AO data containing required intelligence, count, and danger rating
+     */
+    public static final RecipeMetadataKey<AORecipeData> AO_DATA = SimpleRecipeMetadataKey
+        .create(AORecipeData.class, "ao_intelligence");
 
     /**
      * Nano Forge Tier.

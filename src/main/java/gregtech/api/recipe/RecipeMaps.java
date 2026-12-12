@@ -65,6 +65,7 @@ import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.maps.AlgaePondFrontend;
 import gregtech.api.recipe.maps.AssemblerBackend;
 import gregtech.api.recipe.maps.AssemblyLineFrontend;
+import gregtech.api.recipe.maps.BioSynthesizerFrontEnd;
 import gregtech.api.recipe.maps.CauldronFrontend;
 import gregtech.api.recipe.maps.CentrifugeFrontend;
 import gregtech.api.recipe.maps.ChemicalPlantFrontend;
@@ -1973,6 +1974,27 @@ public final class RecipeMaps {
         .maxIO(1, 1, 1, 0)
         .minInputs(1, 0)
         .build();
+
+    public static final RecipeMap<RecipeMapBackend> bioSynthesizerRecipes = RecipeMapBuilder
+        .of("gt.recipe.biosynthesizer")
+        .maxIO(6, 6, 3, 3)
+        .minInputs(1, 0)
+        .progressBar(GTUITextures.PROGRESSBAR_ARROW)
+        .logo(GTUITextures.PICTURE_AO_LOGO)
+        .logoPos(152, 100)
+        .frontend(BioSynthesizerFrontEnd::new)
+        .build();
+
+    public static final RecipeMap<RecipeMapBackend> bioProgrammerRecipes = RecipeMapBuilder
+        .of("gt.recipe.bioprogrammer")
+        .maxIO(6, 6, 3, 3)
+        .minInputs(1, 0)
+        .progressBar(GTUITextures.PROGRESSBAR_ARROW)
+        .logo(GTUITextures.PICTURE_AO_LOGO)
+        .logoPos(152, 100)
+        .frontend(BioSynthesizerFrontEnd::new)
+        .build();
+
     public static final RecipeMap<RecipeMapBackend> industrialCokeOvenRecipes = RecipeMapBuilder
         .of("gt.recipe.industrialcokeoven")
         .maxIO(2, 9, 2, 1)
@@ -2186,7 +2208,7 @@ public final class RecipeMaps {
         .frontend(LargeNEIFrontend::new)
         .build();
     public static final RecipeMap<RecipeMapBackend> algaePondRecipes = RecipeMapBuilder.of("gt.recipe.algae_pond")
-        .maxIO(0, 15, 0, 0)
+        .maxIO(1, 15, 1, 0)
         .progressBar(GTUITextures.PROGRESSBAR_SIFT, ProgressBar.Direction.UP)
         .neiSpecialInfoFormatter(new SimpleSpecialValueFormatter("gt.nei.ap.tier"))
         .frontend(AlgaePondFrontend::new)

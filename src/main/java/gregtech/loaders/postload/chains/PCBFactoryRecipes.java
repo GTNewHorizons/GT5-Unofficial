@@ -5,6 +5,7 @@ import static gregtech.api.recipe.metadata.PCBFactoryUpgrade.BIO;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
+import static gregtech.api.util.GTRecipeConstants.AO_DATA;
 import static gregtech.api.util.GTRecipeConstants.AssemblyLine;
 import static gregtech.api.util.GTRecipeConstants.PCB_NANITE_MATERIAL;
 import static gregtech.api.util.GTRecipeConstants.RESEARCH_ITEM;
@@ -30,6 +31,7 @@ import gregtech.api.recipe.metadata.PCBFactoryUpgradeKey;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.PCBFactoryManager;
+import gregtech.api.util.recipe.AORecipeData;
 import gregtech.api.util.recipe.Scanning;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.core.material.MaterialsElements;
@@ -434,6 +436,7 @@ public class PCBFactoryRecipes {
                 .eut((int) GTValues.VP[tier] * 3 / 4)
                 .metadata(TIER, 1)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(3, 100))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
         for (int tier = 5; tier <= PCBFactoryManager.mTiersOfPlastics; tier++) {
@@ -463,6 +466,7 @@ public class PCBFactoryRecipes {
                 .metadata(TIER, 2)
                 .metadata(PCB_NANITE_MATERIAL, Materials.Silver)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(3, 100))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
         for (int tier = 5; tier <= PCBFactoryManager.mTiersOfPlastics; tier++) {
@@ -492,6 +496,7 @@ public class PCBFactoryRecipes {
                 .metadata(TIER, 3)
                 .metadata(PCB_NANITE_MATERIAL, Materials.Gold)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(3, 100))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
 
@@ -516,12 +521,13 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     Materials.SulfuricAcid.getFluid((long) (500 * (Math.sqrt(tier - 5)))),
                     Materials.IronIIIChloride.getFluid((long) (7500 * (Math.sqrt(tier - 5)))),
-                    Materials.BioMediumSterilized.getFluid((long) (4000 * (Math.sqrt(tier - 5)))))
+                    Materials.PsycofluxSubstrate.getFluid((long) (12800 * (Math.sqrt(tier - 5)))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(600 / Math.sqrt(Math.pow(1.5, tier - 5.5))))
                 .eut((int) GTValues.VP[tier] * 3 / 4)
                 .metadata(TIER, 1)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(8, 250))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
         for (int tier = 6; tier <= PCBFactoryManager.mTiersOfPlastics; tier++) {
@@ -544,13 +550,14 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     Materials.SulfuricAcid.getFluid((long) (500 * (Math.sqrt(tier - 5)))),
                     Materials.IronIIIChloride.getFluid((long) (7500 * (Math.sqrt(tier - 5)))),
-                    Materials.BioMediumSterilized.getFluid((long) (4000 * (Math.sqrt(tier - 5)))))
+                    Materials.PsycofluxSubstrate.getFluid((long) (12800 * (Math.sqrt(tier - 5)))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(500 / Math.sqrt(Math.pow(1.5, tier - 6.5))))
                 .eut((int) GTValues.VP[tier + 1] * 3 / 4)
                 .metadata(TIER, 2)
                 .metadata(PCB_NANITE_MATERIAL, Materials.Silver)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(8, 250))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
         for (int tier = 6; tier <= PCBFactoryManager.mTiersOfPlastics; tier++) {
@@ -573,13 +580,14 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     Materials.SulfuricAcid.getFluid((long) (500 * (Math.sqrt(tier - 5)))),
                     Materials.IronIIIChloride.getFluid((long) (7500 * (Math.sqrt(tier - 5)))),
-                    Materials.BioMediumSterilized.getFluid((long) (4000 * (Math.sqrt(tier - 5)))))
+                    Materials.PsycofluxSubstrate.getFluid((long) (12800 * (Math.sqrt(tier - 5)))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(400 / Math.sqrt(Math.pow(1.5, tier - 6.5))))
                 .eut((int) GTValues.VP[tier + 1] * 3 / 4)
                 .metadata(TIER, 3)
                 .metadata(PCB_NANITE_MATERIAL, Materials.Gold)
                 .metadata(UPGRADE, BIO)
+                .metadata(AO_DATA, new AORecipeData(8, 250))
                 .addTo(RecipeMaps.pcbFactoryRecipes);
         }
 

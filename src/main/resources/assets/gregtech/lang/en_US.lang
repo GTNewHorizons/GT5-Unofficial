@@ -337,6 +337,9 @@ gt.blockmachines.hatch.energy.name=%s Energy Hatch
 gt.blockmachines.hatch.energy.debug.name=Debug Energy Hatch
 gt.blockmachines.hatch.dynamo.name=%s Dynamo Hatch
 gt.blockmachines.hatch.wireless.receiver.name=%s Wireless Energy Hatch
+gt.blockmachines.hatch.bioinput.name=Artificial Organism Receiver
+gt.blockmachines.hatch.biooutput.name=Artificial Organism Transmission
+gt.blockmachines.hatch.biowirelessinput.name=Wireless Artificial Organism Receiver
 gt.blockmachines.transformer.name=%1$s Transformer
 gt.blockmachines.wettransformer.name=%1$s Power Transformer
 gt.blockmachines.transformer.ha.name=%1$s Hi-Amp Transformer
@@ -2598,6 +2601,9 @@ gt.casing.tier=Casing Tier: §e%s§r
 
 gt.casing.chemical-resistant=Able to resist the most extreme chemical conditions.
 gt.casing.hawking-focus=Controls the outward flow of Hawking Radiation to stabilize a black hole.
+gt.casing.hazard-shielded=Protects the interior from corrosion, radiation, and electromagnetic fields.
+gt.casing.dynamic-bio-regulation=Adapts to the needs of organisms, optimizing their environment.
+gt.casing.symbiotic-vat=Living casing which directly interfaces with organic life and machine alike.
 gt.casings.advanced-filter=Less than five 0.1μm particles per m^3
 
 gt.blockcasings.bec.0.tooltip=§f§lPrevents observation. Just don't look at it too hard.
@@ -2796,6 +2802,8 @@ gt.recipe.large_hadron_collider=Large Hadron Collider
 gt.recipe.foundry_modules=Foundry Module Components
 gt.recipe.create-condensate=Condensate Entanglement
 gt.recipe.assemble-condensate=Condensate Assembling
+gt.recipe.biosynthesizer=Biological Synthesis
+gt.recipe.bioprogrammer=Biological Programming
 
 # Recipe categories
 gt.recipe.category.arc_furnace_recycling=Arc Furnace Recycling
@@ -3419,6 +3427,9 @@ GT5U.gui.text.recipe_result.nanites_missing=§7Missing nanites
 GT5U.gui.text.recipe_result.electromagnet_missing=§7Needs an Electromagnet to run
 GT5U.gui.text.recipe_result.electromagnet_insufficient=§7Electromagnet too weak to handle multi-amp energy hatches
 GT5U.gui.text.recipe_result.laser_insufficient=§7Laser source is too weak to run this recipe
+GT5U.gui.text.recipe_result.missing_ao=§7Could not find Artificial Organisms
+GT5U.gui.text.recipe_result.insufficient_ao=§7Not enough Artificial Organisms to begin work
+GT5U.gui.text.recipe_result.ao_too_stupid=§7Artificial Organisms are not intelligent enough
 GT5U.gui.text.recipe_result.sawblade_missing=§7Needs a sawblade in the controller slot
 GT5U.gui.text.recipe_result.sawblade_tier_not_high_enough=§7Sawblade Tier is not high enough for the installed energy hatches
 GT5U.gui.text.recipe_result.cleanroom_running=§aCleanroom running
@@ -3600,6 +3611,11 @@ GT5U.gui.text.structure_error.synchrotron_antenna=Antenna Tier not detected
 GT5U.gui.text.structure_error.tfft_too_many_hatch=Too many hatches
 GT5U.gui.text.structure_error.htgr_missing_helium_hatch=Missing Input Hatch for Helium
 GT5U.gui.text.pulse_mode=Pulse Mode
+
+GT5U.pipe.bio.desc.0=Transports Artificial Organisms
+GT5U.pipe.bio.desc.1=Connects to exactly one Evolution Chamber
+GT5U.pipe.bio.desc.2=Can connect to exactly one AO Machine
+
 GT5U.gui.text.recipe_result.no_wafer=No wafer was found
 GT5U.gui.text.recipe_result.low_wafer_tier=Found Wafer Tier is too low for the recipe
 GT5U.gui.text.recipe_result.not_enough_wafer=Found wafer but recipe requires more than given
@@ -3608,6 +3624,7 @@ GT5U.gui.text.structure_error.unneeded_muffler=Does not accept Muffler Hatches
 GT5U.gui.text.structure_error.crib_not_allowed=Crafting Inputs are not allowed
 GT5U.gui.text.structure_error.stocking_input_bus_not_allowed=Stocking Input Buses are not allowed
 GT5U.gui.text.structure_error.stocking_input_hatch_not_allowed=Stocking Input Hatches are not allowed
+GT5U.gui.text.structure_error.input_bus_not_allowed=Input Buses are not allowed
 GT5U.gui.text.structure_error.unknown=Unknown structure error
 GT5U.gui.text.structure_error.missing_energy_hatch=Missing Energy Hatch
 GT5U.gui.text.structure_error.missing_output_bus=Missing Output Bus
@@ -3686,6 +3703,7 @@ GT5U.gui.text.recipe_result.no_bec_assembler=Condensate Observation Array Offlin
 GT5U.gui.text.recipe_result.not_enough_parallels=Insufficient Parallels (Min Parallels Too High)
 GT5U.gui.text.shutdown_reason.bec_clogged=More Than 3 Condensates Present
 GT5U.gui.text.shutdown_reason.nac_output_hatch_missing=§4Colored output hatch disappeared mid-recipe.
+GT5U.gui.text.shutdown_reason.insufficient_ao=§4Shut down due to insufficient Artificial Organisms.
 GT5U.gui.text.stack_capacity=Stack Capacity
 GT5U.gui.text.bus_settings=Bus Settings
 GT5U.gui.text.amount_out_of=§9Amount: %,d / %,d
@@ -3818,14 +3836,14 @@ GT5U.gui.text.nac.info.line_specifics.wetware.power_distribution=Suggested Power
 GT5U.gui.text.nac.info.line_specifics.wetware.module_count=Suggested Additional Modules:§a 1 Biological Coordinator
 GT5U.gui.text.nac.info.line_specifics.wetware.calibration.effect1=§3Tier 1§r - §230%% Threshold§r - 0.8x EU Multiplier to all Modules
 GT5U.gui.text.nac.info.line_specifics.wetware.calibration.effect2=§3Tier 2§r - §260%% Threshold§r - 0.8x Recipe Time on Wetware Circuits in the Assembly Matrix
-GT5U.gui.text.nac.info.line_specifics.wetware.calibration.effect3=§3Tier 3§r - §290%% Threshold§r - -50%% Catalyst Medium consumed in the Biological Coordinator
+GT5U.gui.text.nac.info.line_specifics.wetware.calibration.effect3=§3Tier 3§r - §290%% Threshold§r - -50%% Growth Medium or Psycoflux Regenerative Substrate consumed in the Biological Coordinator
 GT5U.gui.text.nac.info.line_specifics.bioware.header=Bioware Circuits
 GT5U.gui.text.nac.info.line_specifics.bioware.power_distribution=Suggested Power Distribution: §d50%% Matrix§r / §350%% Non-Matrix
 GT5U.gui.text.nac.info.line_specifics.bioware.module_count1=Suggested Additional Modules:§a 1 Biological Coordinator and 1 Strand Splitter
 GT5U.gui.text.nac.info.line_specifics.bioware.module_count2=Suggested Additional Modules for SOC:§a 1 Biological Coordinator, 1 Strand Splitter, and 1 Board Immersion
 GT5U.gui.text.nac.info.line_specifics.bioware.calibration.effect1=§3Tier 1§r - §225%% Threshold§r - 0.8x EU Multiplier to all Modules
 GT5U.gui.text.nac.info.line_specifics.bioware.calibration.effect2=§3Tier 2§r - §250%% Threshold§r - 0.8x Recipe Time on Bioware Circuits in the Assembly Matrix
-GT5U.gui.text.nac.info.line_specifics.bioware.calibration.effect3=§3Tier 3§r - §275%% Threshold§r - All Catalyst Medium is not consumed in the Biological Coordinator
+GT5U.gui.text.nac.info.line_specifics.bioware.calibration.effect3=§3Tier 3§r - §275%% Threshold§r - No Growth Medium or Psycoflux Regenerative Substrate is consumed in the Biological Coordinator
 GT5U.gui.text.nac.info.line_specifics.optical.header=Optical Circuits
 GT5U.gui.text.nac.info.line_specifics.optical.power_distribution=Suggested Power Distribution: §d60%% Matrix§r / §340%% Non-Matrix
 GT5U.gui.text.nac.info.line_specifics.optical.module_count=Suggested Additional Modules:§a 1 Optical Organizer and 1 Strand Splitter
@@ -3957,8 +3975,10 @@ gt.circuitcomponent.processed.board.multifiberelite=Purified Elite Circuit Board
 gt.circuitcomponent.processed.board.wetwarelifesupport=Purified Extreme Wetware Lifesupport Circuit Board
 gt.circuitcomponent.processed.board.biomutated=Purified Ultra Bio Mutated Circuit Board
 gt.circuitcomponent.processed.board.optical=Purified Optical Circuit Board
-gt.circuitcomponent.processed.board.bioprocessingunit=Coordinated Bio Processing Unit
 gt.circuitcomponent.processed.board.livingbiochip=Preserved Coordinated Living Bio Chip
+gt.circuitcomponent.processed.biocomputingcore=Synchronized Bio Computing Core
+gt.circuitcomponent.processed.artificialheart=Perfused Artificial Heart
+gt.circuitcomponent.processed.axonbus=Insulated Axon Bus
 gt.circuitcomponent.processed.board.pico=Pico Motherboard
 gt.circuitcomponent.processed.board.quantum=Quantum Motherboard
 gt.circuitcomponent.processed.board.planck=Planck-Scale Motherboard
@@ -4389,6 +4409,7 @@ GT5U.chat.infinite_tank.contains_any=This tank contains %s and can supply any re
 GT5U.chat.infinite_tank.empty=This tank is empty.
 GT5U.chat.infinite_tank.single=This tank is now in single fluid mode.
 GT5U.chat.link.failed=Link failed
+GT5U.chat.link.no_evolution_chamber=Link failed: No Hyperaccelerated Macroevolution Chamber found at link location
 GT5U.chat.link.no_pcb_factory=Link failed: No PCB Factory found at link location
 GT5U.chat.link.no_purification_plant=Link failed: No Purification Plant found at link location
 GT5U.chat.link.out_of_range=Link failed: Out of range.
@@ -5935,6 +5956,7 @@ gt.item.tool.data_stick.splitter=Splitter Rule Data
 gt.item.tool.data_stick.crafting_link=Crafting Input Buffer Link Data Stick (%s, %s, %s)
 gt.item.tool.data_stick.pcb_link=PCB Factory Link Data Stick (%s, %s, %s)
 gt.item.tool.data_stick.purification_link=Purification Plant Link Data Stick (%s, %s, %s)
+gt.item.tool.data_stick.evolution_link=HMC Link Data Stick (%s, %s, %s)
 gt.item.tool.data_stick.drone_key=Drone Key: %s
 gt.item.tool.data_stick.channel=Channel: %s
 gt.item.tool.data_stick.scanned_book=Scanned Book Data
@@ -6614,7 +6636,7 @@ gt.Item_Chaos_Locator.tooltip=Warps to areas with extreme entropy
 gt.Item_Toolbox.name=Field Engineer's Toolbox
 gt.Item_Toolbox.tooltip=A container to hold your tools!
 
-# MetaItem02
+# MetaItem03
 ## Power Goggles
 gt.Power_Goggles.name=Power Goggles
 gt.Power_Goggles.tooltip=For when you need to look at power storage 24/7
@@ -6785,10 +6807,42 @@ gt.item.circuit_part.raw_crystal_parts.name=Raw Crystal Chip Parts
 gt.item.circuit_part.raw_crystal_parts.tooltip=Raw Crystal Processor Parts
 gt.item.circuit.chip.biocell.name=Biocells
 gt.item.circuit.chip.biocell.tooltip=Mutated Raw Intelligence
-gt.item.circuit.chip.bio_cpu.name=Bio Processing Unit
-gt.item.circuit.chip.bio_cpu.tooltip=Bio CPU
 gt.item.circuit.chip.optical.name=Raw Exposed Optical Chip
 gt.item.circuit.chip.optical.tooltip=Raw Optical Chip
+
+## Artificial Organisms
+gt.item.bio_computing_core.name=Bio-Computing Core
+gt.item.bio_computing_core.tooltip=Highly integrated core of neural computation and storage
+gt.item.artificial_heart.name=Artificial Heart
+gt.item.artificial_heart.tooltip=Bio-synthetic heart that pumps nutrients through biological circuitry
+gt.item.axon_bus.name=Axon Bus
+gt.item.axon_bus.tooltip=Bio-synthetic neural backbone that transmits neural signals
+gt.item.glial_cell.name=Glial Cell
+gt.item.glial_cell.tooltip=Supporting cells that insulate and repair neural pathways
+gt.item.neuron_cell_cluster.name=Neuron Cell Cluster
+gt.item.neuron_cell_cluster.tooltip=A collection of living brain cells
+gt.item.fibroblast_cell_cluster.name=Fibroblast Cell Cluster
+gt.item.fibroblast_cell_cluster.tooltip=Living fibroblast tissue
+gt.item.muscle_cell_cluster.name=Muscle Cell Cluster
+gt.item.muscle_cell_cluster.tooltip=Living muscle tissue
+gt.item.immortal_cell.name=Immortal Cell
+gt.item.immortal_cell.tooltip=Biological perfection
+gt.item.xenoxene_stemcell.name=Xenoxene Stemcell
+gt.item.xenoxene_stemcell.tooltip=A stemcell encased in a xenoxene shell
+gt.item.infinite_evolution_matrix.name=Infinite Evolution Matrix
+gt.item.infinite_evolution_matrix.tooltip=It learns. It mutates. It remembers what you forget
+gt.item.eternal_transcendent_matrix.name=Primary Algorithmic Transcendent Matrix
+gt.item.eternal_transcendent_matrix.tooltip=It remembers everything. It forgets nothing
+gt.item.neural_differentiation_agent.name=Neural Differentiation Agent
+gt.item.neural_differentiation_agent.tooltip=Induces stem cells to differentiate into neural cells
+gt.item.muscle_differentiation_agent.name=Muscle Differentiation Agent
+gt.item.muscle_differentiation_agent.tooltip=Induces stem cells to differentiate into muscle cells
+gt.item.fibroblast_differentiation_agent.name=Fibroblast Differentiation Agent
+gt.item.fibroblast_differentiation_agent.tooltip=Induces stem cells to differentiate into fibroblasts
+gt.item.glial_differentiation_agent.name=Glial Differentiation Agent
+gt.item.glial_differentiation_agent.tooltip=Induces stem cells to differentiate into glial cells
+gt.item.carbon_nanotube.name=Carbon Nanotube
+gt.item.carbon_nanotube.tooltip=A rolled sheet of graphene
 
 ## Basic Electronic Circuit
 gt.item.circuit.basic_electronic.name=Basic Electronic Circuit
@@ -7088,6 +7142,10 @@ gt.item.optically_perfected_cpu.tooltip=Perfected CPU!
 gt.item.optically_compatible_memory.name=Optically Compatible Memory
 gt.item.optically_compatible_memory.tooltip=Its in the name!
 
+## Pancrea
+gt.item.pancrea.name=Pancrea
+gt.item.pancrea.tooltip=Maybe with proteases...
+
 ## Timepiece
 gt.item.timepiece.name=Timepiece
 gt.item.timepiece.tooltip=Beware of the kid with the hat
@@ -7320,6 +7378,75 @@ GT5U.waila.monster_repellent.unpowered=Unpowered
 GT5U.waila.mvf.speedboost=Current Speed Modifier: §a%s
 GT5U.waila.mvf.cryotheum=Current Cryotheum Drain: §3%s§r/s
 GT5U.waila.mvf.subspace=Current Subspace Cooling: §d%s§r/s of §a%s
+
+GT5U.artificialorganisms.traitname.photosynthetic=Photosynthetic
+GT5U.artificialorganisms.traitname.hivemind=Hive Mind
+GT5U.artificialorganisms.traitname.laborer=Laborer
+GT5U.artificialorganisms.traitname.cooperative=Cooperative
+GT5U.artificialorganisms.traitname.decaying=Decaying
+GT5U.artificialorganisms.traitname.genius=Genius
+GT5U.artificialorganisms.traitname.cancerous=Cancerous
+GT5U.artificialorganisms.traitname.crystalline=Crystalline
+GT5U.artificialorganisms.traitname.immortal=Immortal
+GT5U.artificialorganisms.traitdesc.photosynthetic=Photosynthetic AOs use a quarter of the power and no nutrients, but reproduce slowly.
+GT5U.artificialorganisms.traitdesc.hivemind=AOs in a Hive Mind require Psycoflux Regenerative Substrate instead of Nutritious Medium.
+GT5U.artificialorganisms.traitdesc.laborer=Laborer AOs can sustain a population eight times larger than normal.
+GT5U.artificialorganisms.traitdesc.cooperative=Cooperative AOs loss fewer in recipes
+GT5U.artificialorganisms.traitdesc.decaying=Decaying AOs cannot reproduce and will not die naturally, and cost no nutrient
+GT5U.artificialorganisms.traitdesc.genius=Genius AOs have a 20% chance to produce an extra copy of each output.
+GT5U.artificialorganisms.traitdesc.cancerous=Cancerous AOs are strong and reproduce quickly, but consume sixteen times the nutrients.
+GT5U.artificialorganisms.traitdesc.crystalline=Crystalline AOs strengthen while they run continuously, doubling the Bio Synthesizer's nutrient capacity after an hour. If the machine stops, this progress decays 100x faster.
+GT5U.artificialorganisms.traitdesc.immortal=Immortal AOs have no needs, are never consumed, and never die.
+
+GT5U.artificialorganisms.infopanelintro.header=Artificial Organisms Guide
+GT5U.artificialorganisms.infopanelintro.1=   Confused? Here's a quick guide to advanced biological processing with Artificial Organisms (AOs). AOs are intelligent microscopic creatures designed to carry out tasks, and you can use them to craft many different things.
+GT5U.artificialorganisms.infopanelhmc.header=The HMC
+GT5U.artificialorganisms.infopanelhmc.1=    The Hyperaccelerated Macroevolution Chamber (HMC) is the core of AO-based operations. It does not craft anything by itself, it only serves to create, maintain, and distribute AOs to wherever they need to go.
+GT5U.artificialorganisms.infopanelhmc.2=    To get started, you'll need to build a species of AOs by adding in at least one culture item. This multi contains an additional panel describing each available culture. Each culture added (limited by tier of the HMC) will add to the species' base stats (Intelligence, Strength, and Reproduction), as well as add an additional trait which will change the way these AOs function. Hover the stats and traits for more information.
+GT5U.artificialorganisms.infopanelhmc.3=    After adding all of the cultures you want to add, you can finalize your species and begin inserting Primordial Soup into the HMC to finish up the process. Once this is done, you will have a species of AOs which will need to be maintained.
+GT5U.artificialorganisms.infopanelhmc.4=    Keeping your AOs alive will demand eu and nutrients in the form of Nutritious Medium. Rates will vary depending on culture. If you fail to provide enough Nutritious Medium, they will die off rapidly.
+GT5U.artificialorganisms.infopanelhmc.5=    If you want to start over with a new species, insert Sterilization Fluid into the HMC. This will kill your AOs and reset the species.
+GT5U.artificialorganisms.infopanelnetworks.header=AO Networks
+GT5U.artificialorganisms.infopanelnetworks.1=   To transport your AOs to machines and do useful operations, you will need to form a network. Each network is made up of three types of block - the AO Transmission Hatch, AO Receiver Hatch, and Sterile Bio Tube.
+GT5U.artificialorganisms.infopanelnetworks.2=   The transmission hatch should be connected to an HMC so that it can output AOs. Each network may only contain one transmission hatch! Bio pipes are then used to link the transmission to as many receivers (connected to AO-capable machines) as needed.
+
+GT5U.artificialorganisms.button.addculture=Add Culture
+GT5U.artificialorganisms.button.finalize=Finalize AO Batch
+GT5U.artificialorganisms.button.traitlist=View Trait List
+GT5U.artificialorganisms.button.info=Information
+
+GT5U.artificialorganisms.addculture=Add %s as a culture to activate %s
+
+GT5U.artificialorganisms.intelligence=Intelligence
+GT5U.artificialorganisms.intelligencedesc=Required for AOs to perform certain recipes.
+GT5U.artificialorganisms.strength=Strength
+GT5U.artificialorganisms.strengthdesc=Allows AOs to perform most recipes quicker. Lowers natural death rate.
+GT5U.artificialorganisms.reproduction=Reproduction
+GT5U.artificialorganisms.reproductiondesc=Controls how quickly the HMC will fill with AOs.
+
+GT5U.artificialorganisms.status.no_power=Not enough power
+GT5U.artificialorganisms.status.no_nutrients=No Nutritious Medium
+
+GT5U.artificialorganisms.progress.soup=Primordial Soup: %d/%d
+GT5U.artificialorganisms.progress.nutrients=Nutritious Medium: %d/%d
+GT5U.artificialorganisms.progress.count=Count: %d/%d
+GT5U.artificialorganisms.progress.recovery_rate=Growth Rate: +%d AO/s
+GT5U.artificialorganisms.progress.nutrient_rate=Consumption Rate: %d L/s
+GT5U.artificialorganisms.progress.bio_nutrient=%s: %d/%d L
+GT5U.artificialorganisms.progress.bio_stemcells=Stem Cells: %d/%d
+GT5U.artificialorganisms.progress.bio_differentiated_cells=Differentiated Cells: %d/%d
+GT5U.artificialorganisms.progress.bio_nutrient_none=None
+GT5U.artificialorganisms.bio_calculator.title=Bio Synthesizer Calculator
+GT5U.artificialorganisms.bio_calculator.stem_cells=Stem Cells
+GT5U.artificialorganisms.bio_calculator.nutrient=Nutrient (L)
+GT5U.artificialorganisms.bio_calculator.agents=Agents
+GT5U.artificialorganisms.bio_calculator.nutrient_type=Nutrient Type
+GT5U.artificialorganisms.bio_calculator.legend.stem_cells=Stem
+GT5U.artificialorganisms.bio_calculator.legend.differentiated=Differentiated
+GT5U.artificialorganisms.bio_calculator.hover.time=Time: %d s
+GT5U.artificialorganisms.bio_calculator.hover.stem=Stem Cells: %d
+GT5U.artificialorganisms.bio_calculator.hover.differentiated=Differentiated Cells: %d
+GT5U.gui.text.recipe_result.insufficient_mysterious_crystal=§7Not enough Mysterious Crystal
 
 achievement.gettingstartedwithgt=Getting Started with GT
 achievement.gettingstartedwithgt.desc=Craft a wooden pickaxe
@@ -7656,8 +7783,6 @@ achievement.gt.blockmachines.fusioncomputer.tier.08=Fusion Computer Mk-III
 achievement.gt.blockmachines.fusioncomputer.tier.08.desc=Pick up this item to see the recipe in NEI
 
 achievement.gt.metaitem.03.32072=Neuro Processing Unit
-achievement.gt.metaitem.03.32077.desc=Pick up this item to see the recipe in NEI
-achievement.gt.metaitem.03.32077=Bio Processing Unit
 achievement.gt.metaitem.03.32072.desc=Pick up this item to see the recipe in NEI
 achievement.gt.metaitem.03.32095=Wetware Mainframe
 achievement.gt.metaitem.03.32095.desc=Pick up this item to see the recipe in NEI
@@ -8176,8 +8301,8 @@ fluid.dye.watermixed.dyered=Water Mixed Red Dye
 fluid.dye.watermixed.dyewhite=Water Mixed White Dye
 fluid.dye.watermixed.dyeyellow=Water Mixed Yellow Dye
 
-fluid.enzymessollution=Enzyme Solution
 fluid.escherichiakolifluid=eColi Bacteria Fluid
+fluid.escherichiacadaverfluid=Rotten Flesh Bacteria Fluid
 fluid.fermentation.base=Fermentation Base
 fluid.fieryblood=Fiery Blood
 fluid.fluid.2ethylanthrahydroquinone=2-Ethylanthrahydroquinone
@@ -8208,7 +8333,6 @@ fluid.fluid.rocketfuelmixc=CN3H7O3 Rocket Fuel
 fluid.fluid.rocketfuelmixd=Dense Hydrazine Fuel Mixture
 fluid.fluid.rp1fuel=RP-1
 fluid.fluid.sulfuriccoaltaroil=Sulfuric Coal Tar Oil
-fluid.fluorecentddna=Fluorescent DNA
 fluid.froth.almandineflotation=Almandine Froth
 fluid.froth.copperflotation=Chalcopyrite Froth
 fluid.froth.grossularflotation=Grossular Froth
@@ -8242,6 +8366,13 @@ fluid.penicillin=Penicillin
 fluid.pineoil=Pine Oil
 fluid.polymerase=Polymerase
 fluid.polyurethane=Polyurethane
+fluid.protectedmononucleotides=Protected Mononucleotides
+fluid.hexachloroacetone=Hexachloroacetone
+fluid.mononucleotides=Mononucleotides
+fluid.dnaligase=DNA Ligase
+fluid.restrictionendonuclease=Restriction Endonuclease
+fluid.dnaexonuclease=DNA Exonuclease
+fluid.benzenesulfonicacid=Benzenesulfonic Acid
 
 # Potions
 fluid.potion.alcopops=Alcopops
@@ -10029,6 +10160,9 @@ gt.blockcasingsNH.3.name=Advanced Air Filter Turbine Casing
 gt.blockcasingsNH.4.name=Advanced Air Filter Vent Casing
 gt.blockcasingsNH.5.name=Super Air Filter Turbine Casing
 gt.blockcasingsNH.6.name=Super Air Filter Vent Casing
+gt.blockcasingsNH.7.name=Hazard-Shielded Casing
+gt.blockcasingsNH.8.name=Dynamic Bio-Regulation Casing
+gt.blockcasingsNH.9.name=Symbiotic Vat Casing
 gt.blockcasingsNH.10.name=UEV Machine Casing
 gt.blockcasingsNH.11.name=UIV Machine Casing
 gt.blockcasingsNH.12.name=UMV Machine Casing
@@ -10455,6 +10589,8 @@ gt.blockmachines.multi.bec.diode.name=Bose-Einstein Condensate Maxwell Gate
 
 gt.blockmachines.pipe.bec.name=Bose-Einstein Condensate Conduit
 gt.blockmachines.pipe.bec.block.name=Bose-Einstein Condensate Conduit Casing
+
+gt.blockmachines.pipe.bio.name=Sterile Bio Pipe
 
 # BEC UI
 GT5U.gui.text.nanite_threshold=Nanite Tier

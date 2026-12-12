@@ -9,6 +9,7 @@ import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -55,6 +56,8 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
+import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -66,6 +69,7 @@ import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBas
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.modularui2.GTGuiTextures;
+import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -75,8 +79,10 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
+import gregtech.api.util.shutdown.SimpleShutDownReason;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
@@ -85,7 +91,7 @@ import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreciseAssembler>
-    implements ISurvivalConstructable {
+    implements ISurvivalConstructable, MTEHatchAOInput.BioHatchHolder {
 
     private static final IIconContainer textureFontOn = Textures.BlockIcons
         .custom(Mods.GregTech.resourceDomain, "iconsets/OVERLAY_QTANK");
@@ -104,7 +110,41 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     private static final int MACHINEMODE_ASSEMBLER = 1;
     protected int energyHatchTier;
     private static final int CASING_INDEX = 1541;
+    private static final int AO_PER_SECOND = 200;
+    private static final int AO_PER_TICK = AO_PER_SECOND / 20;
     private int glassTier = -1;
+    private MTEHatchAOInput bioHatch;
+    private boolean aoParallelActive;
+
+    private enum SpecialHatchElement implements IHatchElement<MTEPreciseAssembler> {
+
+        BioInput(MTEHatchAOInput::addBioHatch, MTEHatchAOInput.class) {
+
+            @Override
+            public long count(MTEPreciseAssembler machine) {
+                return machine.bioHatch == null ? 0 : 1;
+            }
+        };
+
+        private final List<Class<? extends IMetaTileEntity>> mteClasses;
+        private final IGTHatchAdder<MTEPreciseAssembler> adder;
+
+        @SafeVarargs
+        SpecialHatchElement(IGTHatchAdder<MTEPreciseAssembler> adder, Class<? extends IMetaTileEntity>... mteClasses) {
+            this.mteClasses = Collections.unmodifiableList(Arrays.asList(mteClasses));
+            this.adder = adder;
+        }
+
+        @Override
+        public List<? extends Class<? extends IMetaTileEntity>> mteClasses() {
+            return mteClasses;
+        }
+
+        @Override
+        public IGTHatchAdder<? super MTEPreciseAssembler> adder() {
+            return adder;
+        }
+    }
 
     public MTEPreciseAssembler(String name) {
         super(name);
@@ -137,7 +177,8 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
                                 OutputHatch,
                                 Maintenance,
                                 Muffler,
-                                ExoticEnergy.or(Energy))
+                                ExoticEnergy.or(Energy),
+                                SpecialHatchElement.BioInput)
                             .casingIndex(CASING_INDEX)
                             .hint(1)
                             .buildAndChain(
@@ -214,6 +255,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
                 if (filter != null && !filter.test(recipe)) {
                     return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
                 }
+                aoParallelActive = machineMode == MACHINEMODE_PRECISE && getMaxParallelRecipes() > 1;
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
@@ -228,7 +270,38 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
 
     @Override
     public int getMaxParallelRecipes() {
-        return machineMode == MACHINEMODE_PRECISE ? 1 : (int) GTUtility.powInt(2, 4 + (casingTier + 1));
+        int assemblyParallel = (int) GTUtility.powInt(2, 4 + (casingTier + 1));
+        if (machineMode != MACHINEMODE_PRECISE) return assemblyParallel;
+        ArtificialOrganism organism = getAO();
+        if (organism == null || (!organism.immortal && organism.getCount() <= 0)) return 1;
+        return (int) Math.sqrt(assemblyParallel);
+    }
+
+    @Override
+    public boolean onRunningTick(ItemStack aStack) {
+        if (!super.onRunningTick(aStack)) return false;
+        if (aoParallelActive && mMaxProgresstime > 0) {
+            ArtificialOrganism organism = getAO();
+            if (organism == null || organism.consumeAOs(AO_PER_TICK) < 0) {
+                stopMachine(SimpleShutDownReason.ofCritical("insufficient_ao"));
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private ArtificialOrganism getAO() {
+        return bioHatch == null ? null : bioHatch.getAO();
+    }
+
+    @Override
+    public MTEHatchAOInput getBioHatch() {
+        return bioHatch;
+    }
+
+    @Override
+    public void setBioHatch(MTEHatchAOInput hatch) {
+        bioHatch = hatch;
     }
 
     @Override
@@ -276,6 +349,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
         this.casingTier = -3;
         this.glassTier = -1;
         this.energyHatchTier = 0;
+        this.bioHatch = null;
         if (!checkPiece(mName, 4, 4, 0, errors)) return;
         energyHatchTier = checkEnergyHatchTier();
         if (casingTier >= -1) {
@@ -314,6 +388,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_unit_casing"), 1)
             .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_unit_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_unit_casing"), 1)
+            .addMiscHatch("0-1", "AO Receiver Hatch", StatCollector.translateToLocal("gt.mbtt.structure.any_unit_casing"), 1)
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.PRASS_UNIT_CASING)
             .addSubChannel(GTStructureChannels.BOROGLASS)
@@ -368,6 +443,9 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     }
 
     public void reUpdate(int texture) {
+        if (bioHatch != null) {
+            bioHatch.updateTexture(texture);
+        }
         for (IDualInputHatch hatch : mDualInputHatches) {
             if (((MetaTileEntity) hatch).isValid()) {
                 hatch.updateTexture(texture);

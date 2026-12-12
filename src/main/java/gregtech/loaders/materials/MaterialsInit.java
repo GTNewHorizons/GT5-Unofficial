@@ -54,7 +54,10 @@ public class MaterialsInit {
         loadSuperconductorBases();
         loadSuperconductors();
         loadWaterLineChemicals();
+        loadArtificialOrganisms();
         loadRadoxLine();
+        loadGrowthMediumLine();
+        loadBioLabPrecursors();
         loadNetheriteLine();
         loadPrismaticAcidLine();
         loadAcidRecipes();
@@ -2258,6 +2261,64 @@ public class MaterialsInit {
             .constructMaterial();
     }
 
+    private static void loadArtificialOrganisms() {
+        Materials.PrimordialSoup = loadPrimordialSoup();
+        Materials.SterilizationFluid = loadSterilizationFluid();
+        Materials.PsycofluxSubstrate = loadPsycofluxSubstrate();
+        Materials.XenoxeneMedium = loadXenoxeneMedium();
+    }
+
+    private static Materials loadPrimordialSoup() {
+        return new MaterialBuilder().setName("PrimordialSoup")
+            .setDefaultLocalName("Primordial Soup")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setMeltingPoint(273)
+            .setARGB(28)
+            .setColor(Dyes.dyeBrown)
+            .addCell()
+            .addFluid()
+            .addAspect(TCAspects.TERRA, 1)
+            .constructMaterial();
+    }
+
+    private static Materials loadSterilizationFluid() {
+        return new MaterialBuilder().setName("SterilizationFluid")
+            .setDefaultLocalName("Sterilization Fluid")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setMeltingPoint(273)
+            .setARGB(223)
+            .setColor(Dyes.dyeWhite)
+            .addCell()
+            .addFluid()
+            .addAspect(TCAspects.MORTUUS, 1)
+            .constructMaterial();
+    }
+
+    private static Materials loadPsycofluxSubstrate() {
+        return new MaterialBuilder().setName("PsycofluxRegenerativeSubstrate")
+            .setDefaultLocalName("Psycoflux Regenerative Substrate")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setMeltingPoint(273)
+            .setARGB(0xFF7A9F8F)
+            .setColor(Dyes.dyePurple)
+            .addCell()
+            .addFluid()
+            .addAspect(TCAspects.COGNITIO, 1)
+            .constructMaterial();
+    }
+
+    private static Materials loadXenoxeneMedium() {
+        return new MaterialBuilder().setName("XenoxeneMedium")
+            .setDefaultLocalName("Xenoxene Medium")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setMeltingPoint(273)
+            .setARGB(0x00858280)
+            .setColor(Dyes.dyeGray)
+            .addCell()
+            .addFluid()
+            .constructMaterial();
+    }
+
     private static void loadRandom() {
         Materials.AnyBronze = loadAnyBronze();
         Materials.AnyCopper = loadAnyCopper();
@@ -2567,6 +2628,8 @@ public class MaterialsInit {
     private static Materials loadOsmiumTetroxide() {
         return new MaterialBuilder().setName("OsmiumTetroxide")
             .setDefaultLocalName("Osmium Tetroxide")
+            .setIconSet(TextureSet.SET_DULL)
+            .setARGB(0x00e6e6e6)
             .addDustItems()
             .constructMaterial();
     }
@@ -7973,31 +8036,7 @@ public class MaterialsInit {
     }
 
     private static void loadUnclassified03() {
-        Materials.BioMediumRaw = loadBioMediumRaw();
-        Materials.BioMediumSterilized = loadBioMediumSterilized();
         Materials.ReinforcedGlass = loadReinforcedGlass();
-    }
-
-    private static Materials loadBioMediumRaw() {
-        return new MaterialBuilder().setName("BioMediumRaw")
-            .setDefaultLocalName("Raw Bio Catalyst Medium")
-            .setIconSet(TextureSet.SET_FLUID)
-            .setColor(Dyes.dyeLime)
-            .setARGB(0x0061932e)
-            .addCell()
-            .addFluid()
-            .constructMaterial();
-    }
-
-    private static Materials loadBioMediumSterilized() {
-        return new MaterialBuilder().setName("BiohMediumSterilized")
-            .setDefaultLocalName("Sterilized Bio Catalyst Medium")
-            .setIconSet(TextureSet.SET_FLUID)
-            .setColor(Dyes.dyeLime)
-            .setARGB(0x00a2fd35)
-            .addCell()
-            .addFluid()
-            .constructMaterial();
     }
 
     private static Materials loadReinforcedGlass() {
@@ -14180,6 +14219,69 @@ public class MaterialsInit {
             .setIconSet(TextureSet.SET_DULL)
             .setARGB(0x00cec8c4)
             .addFluid()
+            .constructMaterial();
+    }
+
+    private static void loadGrowthMediumLine() {
+        Materials.Glucose = loadGlucose();
+        Materials.BioGrowthMediumBase = loadBioGrowthMediumBase();
+        Materials.AlgaeCultureMedium = loadAlgaeCultureMedium();
+    }
+
+    private static Materials loadGlucose() {
+        return new MaterialBuilder().setName("Glucose")
+            .setDefaultLocalName("Glucose")
+            .setIconSet(TextureSet.SET_DULL)
+            .setARGB(0x00ffffe0)
+            .addFluid()
+            .addCell()
+            .constructMaterial();
+    }
+
+    private static Materials loadBioGrowthMediumBase() {
+        return new MaterialBuilder().setName("BioGrowthMediumBase")
+            .setDefaultLocalName("Bio Catalyst Medium Base")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setColor(Dyes.dyeLime)
+            .setARGB(0x0061932e)
+            .addCell()
+            .addFluid()
+            .constructMaterial();
+    }
+
+    private static Materials loadAlgaeCultureMedium() {
+        return new MaterialBuilder().setName("AlgaeCultureMedium")
+            .setDefaultLocalName("Algae Culture Medium")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setColor(Dyes.dyeGreen)
+            .setARGB(0x004e9a3a)
+            .addCell()
+            .addFluid()
+            .constructMaterial();
+    }
+
+    private static void loadBioLabPrecursors() {
+        Materials.Dextran = loadDextran();
+        Materials.Sephadex = loadSephadex();
+    }
+
+    private static Materials loadDextran() {
+        return new MaterialBuilder().setName("Dextran")
+            .setDefaultLocalName("Dextran")
+            .setIconSet(TextureSet.SET_DULL)
+            .setColor(Dyes.dyeWhite)
+            .setARGB(0x00f0f0f0)
+            .addDustItems()
+            .constructMaterial();
+    }
+
+    private static Materials loadSephadex() {
+        return new MaterialBuilder().setName("Sephadex")
+            .setDefaultLocalName("Sephadex")
+            .setIconSet(TextureSet.SET_DULL)
+            .setColor(Dyes.dyeWhite)
+            .setARGB(0x00e0e8f0)
+            .addDustItems()
             .constructMaterial();
     }
 

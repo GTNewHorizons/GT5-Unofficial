@@ -16,8 +16,10 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.gtnhlib.util.map.ItemStackMap;
 
+import bartworks.API.enums.BioDataEnum;
 import forestry.api.genetics.AlleleManager;
 import forestry.api.genetics.IIndividual;
+import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
@@ -33,6 +35,7 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTScannerResult;
 import gregtech.api.util.GTUtility;
+import gregtech.common.items.MetaGeneratedItem98;
 import gregtech.common.items.behaviors.BehaviourDataOrb;
 
 public class ScannerHandlerLoader {
@@ -86,6 +89,143 @@ public class ScannerHandlerLoader {
         }
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanProspectorData);
         RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::doAssemblyLineResearch);
+        RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanPenicillin);
+        RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanRottenFlesh);
+        RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanRegenerationPotion);
+        RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanXenoxeneSynthase);
+        RecipeMaps.scannerHandlers.addLast(ScannerHandlerLoader::scanTcetiEPSIII);
+
+        ItemStack penicillinOrb = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(penicillinOrb, "DNA Sample");
+        BehaviourDataOrb.setDataName(penicillinOrb, BioDataEnum.PenicillinSynthase.name);
+        GTValues.RA.stdBuilder()
+            .itemInputs(MetaGeneratedItem98.FluidCell.PENICILLIN.get())
+            .itemOutputs(penicillinOrb)
+            .special(ItemList.Tool_DataOrb.get(1L))
+            .duration(PENICILLIN_SCAN_DURATION)
+            .eut(PENICILLIN_SCAN_EUT)
+            .ignoreCollision()
+            .fake()
+            .addTo(RecipeMaps.scannerFakeRecipes);
+
+        ItemStack lactamaseOrb = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(lactamaseOrb, "DNA Sample");
+        BehaviourDataOrb.setDataName(lactamaseOrb, BioDataEnum.BetaLactamase.name);
+        GTValues.RA.stdBuilder()
+            .itemInputs(new ItemStack(Items.rotten_flesh))
+            .itemOutputs(lactamaseOrb)
+            .special(ItemList.Tool_DataOrb.get(1L))
+            .duration(BETA_LACTAMASE_SCAN_DURATION)
+            .eut(BETA_LACTAMASE_SCAN_EUT)
+            .ignoreCollision()
+            .fake()
+            .addTo(RecipeMaps.scannerFakeRecipes);
+
+        ItemStack stemCellOrb = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(stemCellOrb, "DNA Sample");
+        BehaviourDataOrb.setDataName(stemCellOrb, BioDataEnum.Oct4Sox2Klf4cMyc.name);
+        GTValues.RA.stdBuilder()
+            .itemInputs(new ItemStack(Items.potionitem, 1, REGENERATION_POTION_META))
+            .itemOutputs(stemCellOrb)
+            .special(ItemList.Tool_DataOrb.get(1L))
+            .duration(REGENERATION_SCAN_DURATION)
+            .eut(REGENERATION_SCAN_EUT)
+            .ignoreCollision()
+            .fake()
+            .addTo(RecipeMaps.scannerFakeRecipes);
+
+        ItemStack xenoxeneOrb = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(xenoxeneOrb, "DNA Sample");
+        BehaviourDataOrb.setDataName(xenoxeneOrb, BioDataEnum.XenoxeneSynthase.name);
+        GTValues.RA.stdBuilder()
+            .itemInputs(Materials.OilExtraHeavy.getCells(1))
+            .itemOutputs(xenoxeneOrb)
+            .special(ItemList.Tool_DataOrb.get(1L))
+            .duration(GENE_SCAN_DURATION)
+            .eut(GENE_SCAN_EUT)
+            .ignoreCollision()
+            .fake()
+            .addTo(RecipeMaps.scannerFakeRecipes);
+
+        ItemStack tcetiOrb = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(tcetiOrb, "DNA Sample");
+        BehaviourDataOrb.setDataName(tcetiOrb, BioDataEnum.TcetiEPSIII.name);
+        ItemStack algaeExtract = GTModHandler.getModItem(Mods.NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 1L, 0);
+        if (algaeExtract != null) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(algaeExtract)
+                .itemOutputs(tcetiOrb)
+                .special(ItemList.Tool_DataOrb.get(1L))
+                .duration(GENE_SCAN_DURATION)
+                .eut(GENE_SCAN_EUT)
+                .ignoreCollision()
+                .fake()
+                .addTo(RecipeMaps.scannerFakeRecipes);
+        }
+    }
+
+    public static final int GENE_SCAN_EUT = (int) TierEU.RECIPE_IV;
+    public static final int GENE_SCAN_DURATION = 25 * SECONDS;
+
+    public static @Nullable GTScannerResult scanXenoxeneSynthase(@Nonnull MetaTileEntity aScanner,
+        @Nonnull ItemStack aInput, @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
+        if (!ItemList.Tool_DataOrb.isStackEqual(aSpecialSlot, false, true)) return null;
+        if (!GTUtility.areStacksEqual(aInput, Materials.OilExtraHeavy.getCells(1))) return null;
+        ItemStack output = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(output, "DNA Sample");
+        BehaviourDataOrb.setDataName(output, BioDataEnum.XenoxeneSynthase.name);
+        return new GTScannerResult(GENE_SCAN_EUT, GENE_SCAN_DURATION, 1, 1, 0, output);
+    }
+
+    public static @Nullable GTScannerResult scanTcetiEPSIII(@Nonnull MetaTileEntity aScanner, @Nonnull ItemStack aInput,
+        @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
+        if (!ItemList.Tool_DataOrb.isStackEqual(aSpecialSlot, false, true)) return null;
+        ItemStack extract = GTModHandler.getModItem(Mods.NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 1L, 0);
+        if (extract == null || !GTUtility.areStacksEqual(aInput, extract)) return null;
+        ItemStack output = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(output, "DNA Sample");
+        BehaviourDataOrb.setDataName(output, BioDataEnum.TcetiEPSIII.name);
+        return new GTScannerResult(GENE_SCAN_EUT, GENE_SCAN_DURATION, 1, 1, 0, output);
+    }
+
+    public static final int PENICILLIN_SCAN_EUT = (int) TierEU.RECIPE_LV;
+    public static final int PENICILLIN_SCAN_DURATION = 25 * SECONDS;
+
+    public static @Nullable GTScannerResult scanPenicillin(@Nonnull MetaTileEntity aScanner, @Nonnull ItemStack aInput,
+        @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
+        if (!ItemList.Tool_DataOrb.isStackEqual(aSpecialSlot, false, true)) return null;
+        if (!GTUtility.areStacksEqual(aInput, MetaGeneratedItem98.FluidCell.PENICILLIN.get())) return null;
+        ItemStack output = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(output, "DNA Sample");
+        BehaviourDataOrb.setDataName(output, BioDataEnum.PenicillinSynthase.name);
+        return new GTScannerResult(PENICILLIN_SCAN_EUT, PENICILLIN_SCAN_DURATION, 1, 1, 0, output);
+    }
+
+    public static final int BETA_LACTAMASE_SCAN_EUT = (int) TierEU.RECIPE_LV;
+    public static final int BETA_LACTAMASE_SCAN_DURATION = 25 * SECONDS;
+
+    public static @Nullable GTScannerResult scanRottenFlesh(@Nonnull MetaTileEntity aScanner, @Nonnull ItemStack aInput,
+        @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
+        if (!ItemList.Tool_DataOrb.isStackEqual(aSpecialSlot, false, true)) return null;
+        if (aInput.getItem() != Items.rotten_flesh) return null;
+        ItemStack output = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(output, "DNA Sample");
+        BehaviourDataOrb.setDataName(output, BioDataEnum.BetaLactamase.name);
+        return new GTScannerResult(BETA_LACTAMASE_SCAN_EUT, BETA_LACTAMASE_SCAN_DURATION, 1, 1, 0, output);
+    }
+
+    public static final int REGENERATION_POTION_META = 8193;
+    public static final int REGENERATION_SCAN_EUT = (int) TierEU.RECIPE_LV;
+    public static final int REGENERATION_SCAN_DURATION = 25 * SECONDS;
+
+    public static @Nullable GTScannerResult scanRegenerationPotion(@Nonnull MetaTileEntity aScanner,
+        @Nonnull ItemStack aInput, @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
+        if (!ItemList.Tool_DataOrb.isStackEqual(aSpecialSlot, false, true)) return null;
+        if (aInput.getItem() != Items.potionitem || aInput.getItemDamage() != REGENERATION_POTION_META) return null;
+        ItemStack output = ItemList.Tool_DataOrb.get(1L);
+        BehaviourDataOrb.setDataTitle(output, "DNA Sample");
+        BehaviourDataOrb.setDataName(output, BioDataEnum.Oct4Sox2Klf4cMyc.name);
+        return new GTScannerResult(REGENERATION_SCAN_EUT, REGENERATION_SCAN_DURATION, 1, 1, 0, output);
     }
 
     public static final int FORESTRY_INDIVIDUAL_SCAN_EUT = 2;

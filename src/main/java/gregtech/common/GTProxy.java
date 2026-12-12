@@ -145,6 +145,7 @@ import gregtech.common.data.GTPowerfailTracker;
 import gregtech.common.data.drone.CameraViewportManager;
 import gregtech.common.data.maglev.TetherManager;
 import gregtech.common.entity.EntityDrone;
+import gregtech.common.handlers.AnimalDropHandler;
 import gregtech.common.handlers.OffhandToolFunctionalityHandler;
 import gregtech.common.items.ItemGTToolbox;
 import gregtech.common.items.MetaGeneratedItem98;
@@ -433,6 +434,7 @@ public class GTProxy implements IFuelHandler {
 
         GameRegistry.registerFuelHandler(this);
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new AnimalDropHandler());
         MinecraftForge.ORE_GEN_BUS.register(this);
         FMLCommonHandler.instance()
             .bus()
