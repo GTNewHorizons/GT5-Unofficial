@@ -273,19 +273,32 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
         IntSyncValue maintenanceStatusSyncer = syncManager.findSyncHandler("aoMaintenanceStatus", IntSyncValue.class);
 
         ListWidget<IWidget, ?> terminal = createTerminalTextWidget(syncManager, panel);
-        terminal.child(
-            IKey.dynamic(
-                () -> EnumChatFormatting.RED + StatCollector.translateToLocal(
-                    maintenanceStatusSyncer.getIntValue() == MTEEvolutionChamber.MAINTENANCE_NO_POWER
-                        ? "GT5U.artificialorganisms.status.no_power"
-                        : "GT5U.artificialorganisms.status.no_nutrients"))
-                .asWidget()
-                .fullWidth()
-                .marginBottom(2)
-                .setEnabledIf(w -> maintenanceStatusSyncer.getIntValue() != MTEEvolutionChamber.MAINTENANCE_OK));
+        terminal.child(IKey.dynamic(() -> {
+            switch (maintenanceStatusSyncer.getIntValue()) {
+                case MTEEvolutionChamber.MAINTENANCE_NO_POWER:
+                    return EnumChatFormatting.RED
+                        + StatCollector.translateToLocal("GT5U.artificialorganisms.status.no_power");
+                case MTEEvolutionChamber.MAINTENANCE_NO_NUTRIENTS:
+                    return EnumChatFormatting.RED
+                        + StatCollector.translateToLocal("GT5U.artificialorganisms.status.no_nutrients");
+                case MTEEvolutionChamber.MAINTENANCE_DISABLED:
+                    return EnumChatFormatting.GRAY
+                        + StatCollector.translateToLocal("GT5U.artificialorganisms.status.disabled");
+                case MTEEvolutionChamber.MAINTENANCE_IDLE:
+                    return EnumChatFormatting.GRAY
+                        + StatCollector.translateToLocal("GT5U.artificialorganisms.status.idle");
+                default:
+                    return EnumChatFormatting.GREEN
+                        + StatCollector.translateToLocal("GT5U.artificialorganisms.status.running");
+            }
+        })
+            .asWidget()
+            .fullWidth()
+            .marginBottom(2));
         panel.child(
             terminal.size(52, 64)
-                .pos(64, 14));
+                .pos(64, 14))
+            .child(createPowerSwitchButton().pos(155, 14));
 
         panel
             // AO count progressbar

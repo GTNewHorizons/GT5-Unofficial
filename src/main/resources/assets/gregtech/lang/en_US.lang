@@ -7426,6 +7426,9 @@ GT5U.artificialorganisms.reproductiondesc=Controls how quickly the HMC will fill
 
 GT5U.artificialorganisms.status.no_power=Not enough power
 GT5U.artificialorganisms.status.no_nutrients=No Nutritious Medium
+GT5U.artificialorganisms.status.running=Running
+GT5U.artificialorganisms.status.idle=Idle
+GT5U.artificialorganisms.status.disabled=Idle (power switch off)
 
 GT5U.artificialorganisms.progress.soup=Primordial Soup: %d/%d
 GT5U.artificialorganisms.progress.nutrients=Nutritious Medium: %d/%d

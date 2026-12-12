@@ -400,7 +400,7 @@ public class ArtificialOrganism {
     // metaitems. This is not at all a hot path, so it should be fine.
     public static Trait getTraitFromItem(ItemStack item) {
         for (Trait t : Trait.values()) {
-            if (t.cultureItem.isItemEqual(item)) return t;
+            if (t.cultureItem != null && t.cultureItem.isItemEqual(item)) return t;
         }
         return null;
     }
@@ -411,8 +411,11 @@ public class ArtificialOrganism {
     }
 
     private static ItemStack royalJelly() {
-        if (Forestry.isModLoaded()) return getModItem(Forestry.ID, "royalJelly", 1, 0);
-        return ItemList.Honeycomb.get(1);
+        if (Forestry.isModLoaded()) {
+            ItemStack jelly = getModItem(Forestry.ID, "royalJelly", 1, 0);
+            if (jelly != null) return jelly;
+        }
+        return Materials.Honey.getCells(1);
     }
 
     public enum Trait {

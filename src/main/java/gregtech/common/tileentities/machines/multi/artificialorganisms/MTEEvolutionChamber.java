@@ -194,6 +194,8 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     public static final int MAINTENANCE_OK = 0;
     public static final int MAINTENANCE_NO_POWER = 1;
     public static final int MAINTENANCE_NO_NUTRIENTS = 2;
+    public static final int MAINTENANCE_DISABLED = 3;
+    public static final int MAINTENANCE_IDLE = 4;
 
     public ArtificialOrganism currentSpecies = new ArtificialOrganism();
 
@@ -522,7 +524,14 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
         if (!mMachine || !aBaseMetaTileEntity.isServerSide()
             || currentSpecies == null
             || !currentSpecies.getFinalized()) {
-            maintenanceStatus = MAINTENANCE_OK;
+            maintenanceStatus = MAINTENANCE_IDLE;
+            aBaseMetaTileEntity.setActive(false);
+            return;
+        }
+
+        if (!aBaseMetaTileEntity.isAllowedToWork()) {
+            maintenanceStatus = MAINTENANCE_DISABLED;
+            aBaseMetaTileEntity.setActive(false);
             return;
         }
 
@@ -531,6 +540,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
         double overclock = getOverclockMultiplier();
         if (overclock <= 0) {
             maintenanceStatus = MAINTENANCE_NO_POWER;
+            aBaseMetaTileEntity.setActive(false);
             if (aTick % CYCLE_TICKS == 0) triggerElectricityLoss();
             return;
         }
@@ -539,11 +549,14 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
             .round(getMaintenancePower() * overclock * overclock * currentSpecies.getPowerModifier());
         if (!drainEnergyInput(energyUsage)) {
             maintenanceStatus = MAINTENANCE_NO_POWER;
+            aBaseMetaTileEntity.setActive(false);
             if (aTick % CYCLE_TICKS == 0) triggerElectricityLoss();
             return;
         }
 
         if (aTick % CYCLE_TICKS == 0) runMaintenanceCycle(aBaseMetaTileEntity, overclock);
+
+        aBaseMetaTileEntity.setActive(maintenanceStatus == MAINTENANCE_OK);
     }
 
     FluidTank tank = new FluidTank(INTERNAL_FLUID_TANK_SIZE);

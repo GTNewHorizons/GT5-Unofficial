@@ -1,6 +1,8 @@
 package gtPlusPlus.core.common;
 
 import net.minecraft.entity.monster.EntityBlaze;
+import net.minecraft.entity.passive.EntityCow;
+import net.minecraft.entity.passive.EntityPig;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -103,6 +105,10 @@ public class CommonProxy implements IFuelHandler {
     public void registerRenderThings() {}
 
     public void registerCustomMobDrops() {
+
+        // Pancreas
+        EntityUtils.registerDropsForMob(EntityPig.class, ItemList.Pancrea.get(1), 1, 1_000);
+        EntityUtils.registerDropsForMob(EntityCow.class, ItemList.Pancrea.get(1), 1, 1_000);
 
         // Blazes
         if (Mods.COFHCore.isModLoaded()) {
