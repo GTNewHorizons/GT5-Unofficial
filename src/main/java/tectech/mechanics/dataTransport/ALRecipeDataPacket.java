@@ -4,64 +4,67 @@ import java.util.LinkedHashSet;
 
 import net.minecraft.nbt.NBTTagCompound;
 
+import com.google.common.collect.ImmutableSet;
+
 import gregtech.api.util.AssemblyLineUtils;
 import gregtech.api.util.GTRecipe.RecipeAssemblyLine;
 
-public class ALRecipeDataPacket extends DataPacket<RecipeAssemblyLine[]> {
+public class ALRecipeDataPacket {
 
-    public ALRecipeDataPacket(RecipeAssemblyLine[] content) {
-        super(content);
+    public static final ALRecipeDataPacket EMPTY_PACKET = new ALRecipeDataPacket(ImmutableSet.of());
+
+    public final ImmutableSet<RecipeAssemblyLine> contents;
+
+    public ALRecipeDataPacket(ImmutableSet<RecipeAssemblyLine> contents) {
+        this.contents = contents;
     }
 
     public ALRecipeDataPacket(NBTTagCompound compound) {
-        super(compound);
-    }
+        NBTTagCompound qContent = compound.getCompoundTag("qContent");
 
-    @Override
-    protected RecipeAssemblyLine[] contentFromNBT(NBTTagCompound nbt) {
-        int count = nbt.getInteger("count");
+        int count = qContent.getInteger("count");
 
         if (count > 0) {
             // loadRecipe returns every recipe sharing the saved output and lists don't dedupe
             LinkedHashSet<RecipeAssemblyLine> recipes = new LinkedHashSet<>();
 
             for (int i = 0; i < count; i++) {
-                recipes.addAll(AssemblyLineUtils.loadRecipe(nbt.getCompoundTag(Integer.toString(i))));
+                recipes.addAll(AssemblyLineUtils.loadRecipe(qContent.getCompoundTag(Integer.toString(i))));
             }
 
-            return recipes.toArray(new RecipeAssemblyLine[0]);
+            this.contents = ImmutableSet.copyOf(recipes);
+        } else {
+            this.contents = ImmutableSet.of();
         }
-
-        return new RecipeAssemblyLine[0];
     }
 
-    @Override
-    protected NBTTagCompound contentToNBT() {
+    public boolean isEmpty() {
+        return contents.isEmpty();
+    }
+
+    public NBTTagCompound toNBT() {
+        NBTTagCompound root = new NBTTagCompound();
+
         NBTTagCompound compound = new NBTTagCompound();
+        root.setTag("qContent", compound);
 
-        if (content != null && content.length > 0) {
-            compound.setInteger("count", content.length);
+        if (!contents.isEmpty()) {
+            compound.setInteger("count", contents.size());
 
-            for (int i = 0; i < content.length; i++) {
-                compound.setTag(Integer.toString(i), AssemblyLineUtils.saveRecipe(content[i]));
+            int i = 0;
+            for (RecipeAssemblyLine content : contents) {
+                compound.setTag(Integer.toString(i), AssemblyLineUtils.saveRecipe(content));
+                i++;
             }
         }
 
-        return compound;
+        return root;
     }
 
     @Override
-    public boolean extraCheck() {
-        return true;
-    }
-
-    @Override
-    protected RecipeAssemblyLine[] unifyContentWith(RecipeAssemblyLine[] content) {
-        throw new NoSuchMethodError("Unavailable to unify item stack data packet");
-    }
-
-    @Override
-    public String getContentString() {
-        return "Stack Count: " + (content == null ? 0 : content.length);
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof ALRecipeDataPacket packet)) return false;
+        return contents.equals(packet.contents);
     }
 }
