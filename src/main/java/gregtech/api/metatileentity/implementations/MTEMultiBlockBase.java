@@ -1222,6 +1222,36 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             getPatternRecipeFilter());
     }
 
+    @Nullable
+    protected PatternTargetKey getSubnetPatternTargetKey(List<MTEHatch> inputs) {
+        if (inputs.isEmpty()) return null;
+
+        MTEHatch painted = null;
+        MTEHatchInputBus separatedBus = null;
+        for (MTEHatch input : inputs) {
+            if (input instanceof MTEHatchInputBus bus && !(bus instanceof MTEHatchInputBusME)
+                && !(bus instanceof IDualInputHatch)
+                && mInputBusses.contains(bus)) {
+                if (isInputSeparationEnabled()) {
+                    if (separatedBus != null && separatedBus != bus) return null;
+                    separatedBus = bus;
+                }
+            } else if (!(input instanceof MTEHatchInput hatch) || hatch instanceof MTEHatchInputME
+                || hatch instanceof MTEHatchSolidifier
+                || !mInputHatches.contains(hatch)) {
+                    return null;
+                }
+
+            if (input.getColor() != -1) {
+                if (painted != null && painted.getColor() != input.getColor()) return null;
+                painted = input;
+            }
+        }
+
+        if (separatedBus != null) return getPatternTargetKey(separatedBus);
+        return getPatternTargetKey(painted == null ? inputs.get(0) : painted);
+    }
+
     private Collection<? extends Collection<ItemStack>> getPatternItemSets(MTEHatch hatch,
         Collection<RecipeMap<?>> maps) {
         // checkRecipeForCustomHatches runs a solidifier hatch's fluid with only the hatch's own mold and circuit.
