@@ -11,24 +11,16 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import gregtech.api.enums.Mods;
-import gregtech.api.enums.Textures;
-import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.objects.ArtificialOrganism;
-import gregtech.api.render.TextureFactory;
 import it.unimi.dsi.fastutil.Pair;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.metaTileEntity.hatch.MTEBaseFactoryHatch;
 
 public class MTEHatchAOOutput extends MTEBaseFactoryHatch implements AOFactoryElement, IAOStorageComponent {
-
-    // Blank placeholder; renders invisible until the texture is added.
-    public static final IIconContainer BIO_HATCH_OUTPUT = Textures.BlockIcons
-        .customOptional(Mods.GregTech.resourceDomain, "iconsets/BIOHATCH_OUTPUT");
 
     protected ArtificialOrganism currentSpecies;
     private AOFactoryNetwork network;
@@ -45,7 +37,7 @@ public class MTEHatchAOOutput extends MTEBaseFactoryHatch implements AOFactoryEl
     public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
-        ArtificialOrganism AO = network.getAO();
+        ArtificialOrganism AO = network == null ? null : network.getAO();
 
         tag.setString("species", AO != null ? AO.toString() : "INVALID");
         tag.setString("network", network == null ? "null" : network.toString());
@@ -65,12 +57,12 @@ public class MTEHatchAOOutput extends MTEBaseFactoryHatch implements AOFactoryEl
 
     @Override
     public ITexture[] getTexturesActive(ITexture aBaseTexture) {
-        return new ITexture[] { aBaseTexture, TextureFactory.of(BIO_HATCH_OUTPUT) };
+        return AOHatchTextures.getActive(getBaseMetaTileEntity(), aBaseTexture);
     }
 
     @Override
     public ITexture[] getTexturesInactive(ITexture aBaseTexture) {
-        return new ITexture[] { aBaseTexture, TextureFactory.of(BIO_HATCH_OUTPUT) };
+        return AOHatchTextures.getInactive(getBaseMetaTileEntity(), aBaseTexture);
     }
 
     @Override

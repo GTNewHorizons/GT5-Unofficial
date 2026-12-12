@@ -16,30 +16,22 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Mods;
-import gregtech.api.enums.Textures;
 import gregtech.api.factory.artificialorganisms.AOFactoryElement;
+import gregtech.api.factory.artificialorganisms.AOHatchTextures;
 import gregtech.api.factory.artificialorganisms.IAOStorageComponent;
 import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
-import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.objects.ArtificialOrganism;
-import gregtech.api.render.TextureFactory;
 import it.unimi.dsi.fastutil.Pair;
 
 /**
- * AO receiver hatch that pulls its species from a Data Stick linked Evolution Chamber instead of a physical pipe
- * network.
+ * AO receiver hatch that pulls its species from a Data Stick linked Evolution Chamber instead of a physical pipe network.
  */
 @IMetaTileEntity.SkipGenerateName
 public class MTEHatchAOWirelessInput extends MTEHatchAOInput implements IAOStorageComponent {
-
-    // Blank placeholder; renders invisible until the texture is added.
-    public static final IIconContainer BIO_HATCH_WIRELESS = Textures.BlockIcons
-        .customOptional(Mods.GregTech.resourceDomain, "iconsets/BIOHATCH_WIRELESS");
 
     private int controllerX, controllerY, controllerZ;
     private boolean controllerSet;
@@ -162,12 +154,12 @@ public class MTEHatchAOWirelessInput extends MTEHatchAOInput implements IAOStora
 
     @Override
     public ITexture[] getTexturesActive(ITexture aBaseTexture) {
-        return new ITexture[] { aBaseTexture, TextureFactory.of(BIO_HATCH_WIRELESS) };
+        return AOHatchTextures.getActive(getBaseMetaTileEntity(), aBaseTexture);
     }
 
     @Override
     public ITexture[] getTexturesInactive(ITexture aBaseTexture) {
-        return new ITexture[] { aBaseTexture, TextureFactory.of(BIO_HATCH_WIRELESS) };
+        return AOHatchTextures.getInactive(getBaseMetaTileEntity(), aBaseTexture);
     }
 
     @Override

@@ -231,7 +231,7 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemOutputs(ItemList.Immortal_Cell.get(1))
             .duration(5 * SECONDS)
             .eut(RECIPE_UEV)
-            .metadata(AO_DATA, new AORecipeData(20, 1000000))
+            .metadata(AO_DATA, new AORecipeData(20, 500000))
             .addTo(bioProgrammerRecipes);
 
         // Asssembler Recipes

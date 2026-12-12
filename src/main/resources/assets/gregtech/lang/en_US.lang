@@ -337,7 +337,9 @@ gt.blockmachines.hatch.energy.name=%s Energy Hatch
 gt.blockmachines.hatch.energy.debug.name=Debug Energy Hatch
 gt.blockmachines.hatch.dynamo.name=%s Dynamo Hatch
 gt.blockmachines.hatch.wireless.receiver.name=%s Wireless Energy Hatch
-gt.blockmachines.hatch.biowirelessinput.name=Wireless AO Receiver Hatch
+gt.blockmachines.hatch.bioinput.name=Artificial Organism Receiver
+gt.blockmachines.hatch.biooutput.name=Artificial Organism Transmission
+gt.blockmachines.hatch.biowirelessinput.name=Wireless Artificial Organism Receiver
 gt.blockmachines.transformer.name=%1$s Transformer
 gt.blockmachines.wettransformer.name=%1$s Power Transformer
 gt.blockmachines.transformer.ha.name=%1$s Hi-Amp Transformer
@@ -3612,7 +3614,7 @@ GT5U.gui.text.pulse_mode=Pulse Mode
 
 GT5U.pipe.bio.desc.0=Transports Artificial Organisms
 GT5U.pipe.bio.desc.1=Connects to exactly one Evolution Chamber
-GT5U.pipe.bio.desc.2=Can connect to several AO Machines
+GT5U.pipe.bio.desc.2=Can connect to exactly one AO Machine
 
 GT5U.gui.text.recipe_result.no_wafer=No wafer was found
 GT5U.gui.text.recipe_result.low_wafer_tier=Found Wafer Tier is too low for the recipe
@@ -7392,7 +7394,7 @@ GT5U.artificialorganisms.traitdesc.laborer=Laborer AOs can sustain a population 
 GT5U.artificialorganisms.traitdesc.cooperative=Cooperative AOs loss fewer in recipes
 GT5U.artificialorganisms.traitdesc.decaying=Decaying AOs cannot reproduce and will not die naturally, and cost no nutrient
 GT5U.artificialorganisms.traitdesc.genius=Genius AOs have a 20% chance to produce an extra copy of each output.
-GT5U.artificialorganisms.traitdesc.cancerous=Cancerous AOs are strong and reproduce quickly, but consume sixteen times the nutrients and twice the power.
+GT5U.artificialorganisms.traitdesc.cancerous=Cancerous AOs are strong and reproduce quickly, but consume sixteen times the nutrients.
 GT5U.artificialorganisms.traitdesc.crystalline=Crystalline AOs strengthen while they run continuously, doubling the Bio Synthesizer's nutrient capacity after an hour. If the machine stops, this progress decays 100x faster.
 GT5U.artificialorganisms.traitdesc.immortal=Immortal AOs have no needs, are never consumed, and never die.
 
@@ -10587,6 +10589,8 @@ gt.blockmachines.multi.bec.diode.name=Bose-Einstein Condensate Maxwell Gate
 
 gt.blockmachines.pipe.bec.name=Bose-Einstein Condensate Conduit
 gt.blockmachines.pipe.bec.block.name=Bose-Einstein Condensate Conduit Casing
+
+gt.blockmachines.pipe.bio.name=Sterile Bio Pipe
 
 # BEC UI
 GT5U.gui.text.nanite_threshold=Nanite Tier

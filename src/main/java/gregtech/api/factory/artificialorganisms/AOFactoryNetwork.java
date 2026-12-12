@@ -6,11 +6,50 @@ import gregtech.api.objects.ArtificialOrganism;
 public class AOFactoryNetwork extends StandardFactoryNetwork<AOFactoryNetwork, AOFactoryElement, AOFactoryGrid> {
 
     /**
-     * Queries for AO output components. If there are none, or if there are more than one, this method will return null.
-     * If there is exactly one AO output, returns its current species.
+     * AO links are strictly one-to-one: a network is only usable when it holds exactly one {@link MTEHatchAOOutput}
+     * and exactly one {@link MTEHatchAOInput}. Anything else (no source, several sources, no consumer, several
+     * consumers) means nothing is distributed.
+     *
+     * @return the species of the single output hatch, or null when the network isn't a valid one-to-one link
      */
     public ArtificialOrganism getAO() {
-        IAOStorageComponent[] outputs = getComponents(IAOStorageComponent.class).toArray(new IAOStorageComponent[0]);
-        return (outputs.length == 1) ? outputs[0].getAO() : null;
+        if (!isLinked()) return null;
+
+        for (IAOStorageComponent source : getComponents(IAOStorageComponent.class)) {
+            return source.getAO();
+        }
+
+        return null;
+    }
+
+    public boolean isLinked() {
+        return countSources() == 1 && countConsumers() == 1;
+    }
+
+    public String getLinkState() {
+        int sources = countSources();
+        int consumers = countConsumers();
+
+        if (sources == 0) return "No AO source";
+        if (sources > 1) return sources + " AO sources (needs exactly 1)";
+        if (consumers == 0) return "No AO consumer";
+        if (consumers > 1) return consumers + " AO consumers (needs exactly 1)";
+
+        return "Linked";
+    }
+
+    private int countSources() {
+        return getComponents(IAOStorageComponent.class)
+            .size();
+    }
+
+    private int countConsumers() {
+        int consumers = 0;
+
+        for (AOFactoryElement element : getElements()) {
+            if (element instanceof MTEHatchAOInput) consumers++;
+        }
+
+        return consumers;
     }
 }
