@@ -118,20 +118,18 @@ public class MTEHatchDroneDownLinkGui extends MTEHatchBaseGui<MTEHatchDroneDownL
                             .stream()
                             .filter(c -> c.uuid.equals(conn.uuid))
                             .findFirst()
+                            .filter(DroneConnection::hasCustomName)
                             .map(DroneConnection::getCustomName)
                             .orElse(""),
                         var -> {
                             if (!syncManager1.isClient()) {
-                                if (var != null && !var.trim()
-                                    .isEmpty()) {
-                                    machine.findConnection(conn.uuid)
-                                        .ifPresent(c -> {
-                                            c.setCustomName(var);
-                                            droneConnectionListSyncHandler.notifyUpdate();
-                                        });
-                                } else {
-                                    droneConnectionListSyncHandler.notifyUpdate();
-                                }
+                                String name = var == null || var.trim()
+                                    .isEmpty() ? "" : var;
+                                machine.findConnection(conn.uuid)
+                                    .ifPresent(c -> {
+                                        c.setCustomName(name);
+                                        droneConnectionListSyncHandler.notifyUpdate();
+                                    });
                             }
                         }).allowC2S());
                 column.child(
@@ -141,6 +139,7 @@ public class MTEHatchDroneDownLinkGui extends MTEHatchBaseGui<MTEHatchDroneDownL
                         .child(DroneCentreGuiUtil.createHighLightButton(conn, syncManager1))
                         .child(
                             new TextFieldWidget().value(nameSyncValue)
+                                .hintText(conn.getLocalizedName())
                                 .setValidator(s -> s.substring(0, Math.min(s.length(), 50)))
                                 .size(140, 16)));
             }
