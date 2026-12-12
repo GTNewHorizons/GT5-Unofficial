@@ -1223,7 +1223,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     @Nullable
-    PatternTargetKey getSubnetPatternTargetKey(List<MTEHatch> inputs) {
+    protected PatternTargetKey getSubnetPatternTargetKey(List<MTEHatch> inputs) {
         if (inputs.isEmpty()) return null;
 
         MTEHatch painted = null;
@@ -1233,7 +1233,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 && !(bus instanceof IDualInputHatch)
                 && mInputBusses.contains(bus)) {
                 if (isInputSeparationEnabled()) {
-                    if (separatedBus != null) return null;
+                    if (separatedBus != null && separatedBus != bus) return null;
                     separatedBus = bus;
                 }
             } else if (!(input instanceof MTEHatchInput hatch) || hatch instanceof MTEHatchInputME

@@ -287,7 +287,7 @@ public abstract class MTEHatch extends MTEBasicTank implements ICasingTexturePro
     @Override
     public IPatternTargetKey getSubnetTargetKey(Collection<IPatternTargetKeyProvider> inputs) {
         final MTEMultiBlockBase owner = getUniqueInputOwner();
-        if (owner == null || !owner.mMachine) return null;
+        if (owner == null) return null;
 
         final List<MTEHatch> hatches = new ArrayList<>(inputs.size());
         for (IPatternTargetKeyProvider input : inputs) {
@@ -299,12 +299,14 @@ public abstract class MTEHatch extends MTEBasicTank implements ICasingTexturePro
 
     @Nullable
     private MTEMultiBlockBase getUniqueInputOwner() {
-        // The crafting icon records only one owner, even when two controllers use the hatch.
-        if (watchers.size() == 1 && watchers.iterator()
-            .next() instanceof MTEMultiBlockBase owner) {
-            return owner;
+        MTEMultiBlockBase owner = null;
+        for (IHatchWatcher watcher : watchers) {
+            if (watcher instanceof MTEMultiBlockBase controller && controller.isValid() && controller.mMachine) {
+                if (owner != null) return null;
+                owner = controller;
+            }
         }
-        return null;
+        return owner;
     }
 
     /**
