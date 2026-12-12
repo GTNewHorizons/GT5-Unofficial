@@ -39,6 +39,7 @@ public class GTCapesLoader implements Runnable {
     private static final Multimap<UUID, String> AVAILABLE_CAPES_UUID = HashMultimap.create();
     private static final Multimap<String, String> AVAILABLE_CAPES_NAME = HashMultimap.create();
     private static final Map<UUID, String> SELECTED_CAPES = new HashMap<>();
+    private static final String[] DEV_CAPES = { "capedev", "cape_dev_code", "cape_dev_world" };
 
     @Override
     public void run() {
@@ -68,6 +69,27 @@ public class GTCapesLoader implements Runnable {
         }
     }
 
+    public static String shortName(String cape) {
+        String name = cape.regionMatches(true, 0, "cape_", 0, 5) ? cape.substring(5)
+            : cape.regionMatches(true, 0, "cape", 0, 4) ? cape.substring(4) : cape;
+        return name.toLowerCase(Locale.ROOT);
+    }
+
+    @Nullable
+    public static String resolve(@Nullable EntityPlayer player, String input) {
+        for (String cape : getAvailableCapes(player)) {
+            if (cape.equalsIgnoreCase(input) || shortName(cape).equalsIgnoreCase(input)) {
+                return cape;
+            }
+        }
+        return null;
+    }
+
+    public static String getSelectedCape(EntityPlayer player) {
+        String cape = SELECTED_CAPES.get(player.getUniqueID());
+        return cape == null ? "cape_mc" : cape;
+    }
+
     public static void setSelectedCape(EntityPlayer player, String cape) {
         SELECTED_CAPES.put(player.getUniqueID(), cape);
     }
@@ -89,6 +111,12 @@ public class GTCapesLoader implements Runnable {
             AVAILABLE_CAPES_NAME.get(
                 player.getCommandSenderName()
                     .toLowerCase(Locale.ROOT)));
+        for (String dev : DEV_CAPES) {
+            if (capes.contains(dev)) {
+                Collections.addAll(capes, DEV_CAPES);
+                break;
+            }
+        }
         return capes;
     }
 

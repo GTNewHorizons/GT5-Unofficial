@@ -234,7 +234,7 @@ public class BehaviourDetravToolProspector extends BehaviourNone {
         ItemData itemData = GTOreDictUnificator.getAssociation(blockStack);
 
         if (itemData != null) {
-            addChatMassageByValue(aPlayer, -1, new ChatComponentItemName(blockStack));
+            addChatMassageByValue(aPlayer, -1, itemName(blockStack));
             if (!aPlayer.capabilities.isCreativeMode) aItem.doDamage(aStack, this.mCosts);
 
             return;
@@ -305,7 +305,7 @@ public class BehaviourDetravToolProspector extends BehaviourNone {
     /** Sends one chat line per ore; the client localizes the ore name. */
     static void sendOres(EntityPlayer aPlayer, Map<String, ItemStack> group, int dist) {
         for (ItemStack ore : group.values()) {
-            aPlayer.addChatMessage(foundMessage(ore.stackSize, new ChatComponentItemName(ore), dist));
+            aPlayer.addChatMessage(foundMessage(ore.stackSize, itemName(ore), dist));
         }
     }
 
@@ -320,6 +320,12 @@ public class BehaviourDetravToolProspector extends BehaviourNone {
         int size = value < 10 ? 1 : value < 30 ? 2 : value < 60 ? 3 : value < 100 ? 4 : 5;
         return name.appendSibling(new ChatComponentTranslation("detrav.scanner.distance.texts." + dist))
             .appendSibling(new ChatComponentTranslation("detrav.scanner.found.texts." + size));
+    }
+
+    /** Returns the item name in brackets, localized on the client like ChatComponentItemName. */
+    private static IChatComponent itemName(ItemStack aStack) {
+        return new ChatComponentText("[").appendSibling(new ChatComponentItemName(aStack))
+            .appendText("]");
     }
 
     /** Builds the gold "Prospecting at (x, z)" chat line. */

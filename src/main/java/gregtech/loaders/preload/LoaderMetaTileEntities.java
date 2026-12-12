@@ -46,6 +46,7 @@ import static gregtech.api.recipe.RecipeMaps.wiremillRecipes;
 import codechicken.nei.api.API;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.MachineType;
+import gregtech.api.enums.MetaTileEntityIDs;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.metatileentity.implementations.MTEBasicBatteryBuffer;
@@ -223,6 +224,8 @@ import gregtech.common.tileentities.machines.multi.MTEPlasmaForge;
 import gregtech.common.tileentities.machines.multi.MTEPyrolyseOven;
 import gregtech.common.tileentities.machines.multi.MTEQuadcellPlasmaCollider;
 import gregtech.common.tileentities.machines.multi.MTEResearchCompleter;
+import gregtech.common.tileentities.machines.multi.MTESOFuelCellMK1;
+import gregtech.common.tileentities.machines.multi.MTESOFuelCellMK2;
 import gregtech.common.tileentities.machines.multi.MTESolarFactory;
 import gregtech.common.tileentities.machines.multi.MTESpinmatron;
 import gregtech.common.tileentities.machines.multi.MTEThermalBoiler;
@@ -954,6 +957,18 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 QuadcellPlasmaCollider.ID,
                 "multimachine.quadcell_plasma_collider",
                 "Quad-Cell Plasma Collider").getStackForm(1));
+
+        ItemList.Sofc_Mk1.set(
+            new MTESOFuelCellMK1(
+                MetaTileEntityIDs.SOFC_MK1.ID,
+                "multimachine.fuelcellmk1",
+                "Solid-Oxide Fuel Cell Mk I").getStackForm(1));
+
+        ItemList.Sofc_Mk2.set(
+            new MTESOFuelCellMK2(
+                MetaTileEntityIDs.SOFC_MK2.ID,
+                "multimachine.fuelcellmk2",
+                "Solid-Oxide Fuel Cell Mk II").getStackForm(1));
     }
 
     private static void registerSteamMachines() {
