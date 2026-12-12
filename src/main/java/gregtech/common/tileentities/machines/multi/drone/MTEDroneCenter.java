@@ -38,6 +38,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.HashMultimap;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
@@ -338,7 +339,6 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
                         connection.getLinkedMachine()
                             .isAllowedToWork());
                 }
-                MTEHatchDroneDownLink.linkUnlinkedDownlinks();
             }
         }
         if (mMaxProgresstime > 0 && mMaxProgresstime - mProgresstime == 1) {
@@ -515,6 +515,7 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
     private void releaseDownlinks() {
         for (MTEHatchDroneDownLink downlink : downlinks) downlink.releaseCenter();
         downlinks.clear();
+        MTEHatchDroneDownLink.linkUnlinkedDownlinks();
     }
 
     void addDownlink(MTEHatchDroneDownLink downlink) {
@@ -558,6 +559,7 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
                 if (this.droneLevel == 4) {
                     droneMap.put(Integer.MAX_VALUE, this);
                 }
+                MTEHatchDroneDownLink.linkUnlinkedDownlinks();
                 issueTileUpdate();
                 return true;
             }
@@ -578,6 +580,7 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
                 if (droneLevel == 4) {
                     droneMap.put(Integer.MAX_VALUE, this);
                 }
+                MTEHatchDroneDownLink.linkUnlinkedDownlinks();
                 return;
             }
         }
@@ -732,12 +735,6 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
     public void deleteGroup(int index) {
         if (index > 0 && index < group.size()) {
             group.remove(index);
-            for (DroneConnection conn : connections.values()) {
-                long mask = conn.getGroupMask();
-                long lowerBits = mask & ((1L << index) - 1);
-                long upperBits = (mask >> 1) & -(1L << index);
-                conn.setGroupMask(lowerBits | upperBits);
-            }
             HashMap<UUID, Long> updatedGroups = new HashMap<>();
             connectionGroups.forEach((uuid, mask) -> {
                 long lowerBits = mask & ((1L << index) - 1);
@@ -746,6 +743,10 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
             });
             connectionGroups.clear();
             connectionGroups.putAll(updatedGroups);
+            // `setGroupMask()` writes to `connectionGroups`. Copy the masks of `connections` from the shifted map
+            for (DroneConnection conn : connections.values()) {
+                conn.setGroupMask(getConnectionGroups(conn.uuid));
+            }
         }
     }
 
@@ -793,8 +794,10 @@ public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCente
         return key;
     }
 
-    public void setKey(String key) {
+    public void setKey(@Nullable String key) {
+        if (key == null || key.equals(this.key)) return;
         this.key = key;
+        if (getBaseMetaTileEntity().isServerSide()) MTEHatchDroneDownLink.linkUnlinkedDownlinks();
     }
 
     @Override

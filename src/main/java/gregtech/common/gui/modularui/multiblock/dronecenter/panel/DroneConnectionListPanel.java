@@ -484,20 +484,35 @@ public class DroneConnectionListPanel extends ModularPanel {
                     DroneConnection connection = shown.get();
                     return connection != null && !connection.isSelected();
                 }))
-            .child(
-                new TextFieldWidget().expanded()
-                    .value(new StringValue.Dynamic(() -> {
-                        DroneConnection connection = shown.get();
-                        return connection == null ? "" : connection.getCustomName();
-                    }, name -> {
-                        DroneConnection connection = shown.get();
-                        if (connection != null && !name.trim()
-                            .isEmpty()) connectionSync.rename(connection, name);
-                    }))
-                    .setEnabledIf(field -> {
-                        DroneConnection connection = shown.get();
-                        return connection != null && connection.isSelected();
-                    }));
+            .child(new TextFieldWidget() {
+
+                // `getShownConnection()` can return another connection before the field loses focus. Rename the
+                // connection that `onFocus()` read.
+                private @Nullable DroneConnection editedConnection;
+
+                @Override
+                public void onFocus(ModularGuiContext context) {
+                    super.onFocus(context);
+                    editedConnection = shown.get();
+                }
+
+                @Override
+                public void onRemoveFocus(ModularGuiContext context) {
+                    super.onRemoveFocus(context);
+                    String name = getText();
+                    if (editedConnection != null && !name.trim()
+                        .isEmpty()) connectionSync.rename(editedConnection, name);
+                    editedConnection = null;
+                }
+            }.expanded()
+                .value(new StringValue.Dynamic(() -> {
+                    DroneConnection connection = shown.get();
+                    return connection == null ? "" : connection.getCustomName();
+                }, name -> {}))
+                .setEnabledIf(field -> {
+                    DroneConnection connection = shown.get();
+                    return connection != null && connection.isSelected();
+                }));
     }
 
     private @Nullable DroneConnection getShownConnection(int slot) {

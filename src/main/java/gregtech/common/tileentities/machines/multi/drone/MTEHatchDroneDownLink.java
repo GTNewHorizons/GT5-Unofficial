@@ -143,12 +143,10 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     void validateConnections() {
         connections.removeIf(entry -> {
             boolean result = entry.isValid();
-            if (!result) {
-                unlinkedMachines.add(entry.getLinkedMachine());
-                center.removeConnection(this, entry);
-            }
+            if (!result) center.removeConnection(this, entry);
             return !result;
         });
+        unlinkedMachines.removeIf(machine -> !machine.isValid());
     }
 
     private void doNormalMaintain() {
@@ -326,8 +324,8 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     }
 
     private boolean addConnection(MTEMultiBlockBase machine) {
-        if (center == null || findConnection(machine).isPresent()
-            || !machine.isValid()
+        if (center == null || !machine.isValid()
+            || findConnection(machine).isPresent()
             || center.getBaseMetaTileEntity() == null) {
             return false;
         }
@@ -350,7 +348,8 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
 
     private void clearConnections() {
         connections.removeIf(conn -> {
-            unlinkedMachines.add(conn.getLinkedMachine());
+            MTEMultiBlockBase machine = conn.getLinkedMachine();
+            if (machine.isValid()) unlinkedMachines.add(machine);
             if (center != null) center.removeConnection(this, conn);
             return true;
         });
@@ -376,12 +375,9 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     }
 
     public Optional<DroneConnection> findConnection(MTEMultiBlockBase machine) {
-        return connections.values()
-            .stream()
-            .filter(
-                connection -> connection.getLinkedMachine()
-                    .equals(machine))
-            .findFirst();
+        // a controller that was broken and placed again has the UUID of the old controller. Match the machine too
+        return findConnection(DroneConnection.computeUuid(machine))
+            .filter(connection -> connection.getLinkedMachine() == machine);
     }
 
     public Optional<DroneConnection> findConnection(UUID uuid1) {
