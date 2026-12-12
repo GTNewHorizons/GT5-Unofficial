@@ -39,7 +39,7 @@ public class LinearSound implements ISoundPosition {
         return this;
     }
 
-    public LinearSound setCentre(float posWeight, float centerWeight, float center) {
+    public LinearSound setCenter(float posWeight, float centerWeight, float center) {
         this.posWeight = posWeight;
         this.centerWeight = centerWeight;
         this.center = center;

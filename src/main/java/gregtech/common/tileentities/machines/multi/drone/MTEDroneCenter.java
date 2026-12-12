@@ -13,8 +13,10 @@ import static gregtech.api.util.GTStructureUtility.ofSheetMetal;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -36,6 +38,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.HashMultimap;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
@@ -70,8 +73,8 @@ import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.covers.CoverControlsWork;
 import gregtech.common.covers.conditions.RedstoneCondition;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.gui.modularui.multiblock.dronecentre.DroneCentreGuiUtil;
-import gregtech.common.gui.modularui.multiblock.dronecentre.MTEDroneCentreGui;
+import gregtech.common.gui.modularui.multiblock.dronecenter.DroneCenterGuiUtil;
+import gregtech.common.gui.modularui.multiblock.dronecenter.MTEDroneCenterGui;
 import gregtech.common.items.ItemTierDrone;
 import gregtech.common.render.DroneRender;
 import gregtech.common.render.IMTERenderer;
@@ -81,7 +84,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentre>
+public class MTEDroneCenter extends MTEExtendedPowerMultiBlockBase<MTEDroneCenter>
     implements ISurvivalConstructable, IMTERenderer, ICasingTextureProvider {
 
     private static final IIconContainer ACTIVE = Textures.BlockIcons
@@ -100,7 +103,7 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
     public static final int MAX_GROUPS = 64;
 
     private int casingAmount = 0;
-    private Vec3Impl centreCoord;
+    private Vec3Impl centerCoord;
     private int droneLevel = 0;
     private boolean usingLegacyStructure = true;
 
@@ -113,7 +116,7 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
     private boolean searchOriginalName;
     private boolean editMode;
     private boolean autoUpdate = true;
-    private DroneCentreGuiUtil.SortMode sortMode = DroneCentreGuiUtil.SortMode.NAME;
+    private DroneCenterGuiUtil.SortMode sortMode = DroneCenterGuiUtil.SortMode.NAME;
     private String key = "";
 
     public List<String> group = IntStream.rangeClosed(0, 7)
@@ -123,23 +126,24 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
     private final HashMap<UUID, Long> connectionGroups = new HashMap<>();
     private boolean renamingActiveGroup = false;
     public ProductionRecord productionDataRecorder = new ProductionRecord();
-    public List<DroneConnection> connectionList = new ArrayList<>();
+    private final DroneConnections connections = new DroneConnections();
+    private final Set<MTEHatchDroneDownLink> downlinks = new HashSet<>();
 
-    // Save centre by dimID
-    private static final HashMultimap<Integer, MTEDroneCentre> droneMap = HashMultimap.create();
-    private static IStructureDefinition<MTEDroneCentre> STRUCTURE_DEFINITION = null;
+    // Save center by dimID
+    private static final HashMultimap<Integer, MTEDroneCenter> droneMap = HashMultimap.create();
+    private static IStructureDefinition<MTEDroneCenter> STRUCTURE_DEFINITION = null;
 
-    public MTEDroneCentre(String name) {
+    public MTEDroneCenter(String name) {
         super(name);
     }
 
-    public MTEDroneCentre(int ID, String Name, String NameRegional) {
+    public MTEDroneCenter(int ID, String Name, String NameRegional) {
         super(ID, Name, NameRegional);
     }
 
     @Override
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
-        return new MTEDroneCentre(super.mName);
+        return new MTEDroneCenter(super.mName);
     }
 
     @Override
@@ -172,9 +176,9 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
     }
 
     @Override
-    public IStructureDefinition<MTEDroneCentre> getStructureDefinition() {
+    public IStructureDefinition<MTEDroneCenter> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
-            STRUCTURE_DEFINITION = StructureDefinition.<MTEDroneCentre>builder()
+            STRUCTURE_DEFINITION = StructureDefinition.<MTEDroneCenter>builder()
                 .addShape(
                     STRUCTURE_PIECE_MAIN_LEGACY,
                     transpose(
@@ -198,7 +202,7 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
                         { "    CCC    ", "           ", "           ", "    AAA    " } })
                 .addElement(
                     'A',
-                    buildHatchAdder(MTEDroneCentre.class).atLeast(InputBus)
+                    buildHatchAdder(MTEDroneCenter.class).atLeast(InputBus)
                         .casingIndex(Casings.SolidSteelMachineCasing.textureId)
                         .hint(1)
                         .buildAndChain(
@@ -216,7 +220,7 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
                 }))
                 .addElement(
                     'H',
-                    buildHatchAdder(MTEDroneCentre.class).atLeast(InputBus)
+                    buildHatchAdder(MTEDroneCenter.class).atLeast(InputBus)
                         .casingIndex(Casings.StableTitaniumMachineCasing.textureId)
                         .hint(1)
                         .buildAndChain(
@@ -326,8 +330,15 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
             }
             if (aTick % 200 == 0) {
                 productionDataRecorder.update();
+                for (MTEHatchDroneDownLink downlink : downlinks) downlink.validateConnections();
                 // In rare cases, invalid connection may stay on the list, so we need to a check here too.
-                connectionList.removeIf(connection -> !connection.isValid());
+                connections.removeIf(connection -> !connection.isValid());
+                // In rare cases, this status may not refresh to the connection. Manually refresh it.
+                for (DroneConnection connection : connections.values()) {
+                    connection.setActive(
+                        connection.getLinkedMachine()
+                            .isAllowedToWork());
+                }
             }
         }
         if (mMaxProgresstime > 0 && mMaxProgresstime - mProgresstime == 1) {
@@ -342,7 +353,7 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
         super.loadNBTData(aNBT);
         droneLevel = aNBT.getInteger("drone");
         useRender = aNBT.getBoolean("useRender");
-        sortMode = DroneCentreGuiUtil.SortMode.fromName(aNBT.getString("sort"));
+        sortMode = DroneCenterGuiUtil.SortMode.fromName(aNBT.getString("sort"));
         productionDataRecorder.readFromNBT(aNBT.getCompoundTag("productionData"));
         NBTTagCompound GroupNBT = aNBT.getCompoundTag("Group");
         int size = GroupNBT.getInteger("size");
@@ -414,7 +425,7 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setInteger("connectionCount", connectionList.size());
+        tag.setInteger("connectionCount", connections.size());
         if (droneLevel != 0) {
             tag.setInteger("droneLevel", droneLevel);
         }
@@ -449,18 +460,19 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
         super.onFirstTick(aBaseMetaTileEntity);
         if (aBaseMetaTileEntity.isServerSide()) {
             if (droneMap.containsValue(this)) return;
-            centreCoord = new Vec3Impl(
+            centerCoord = new Vec3Impl(
                 aBaseMetaTileEntity.getXCoord(),
                 aBaseMetaTileEntity.getYCoord(),
                 aBaseMetaTileEntity.getZCoord());
             droneMap.put(aBaseMetaTileEntity.getWorld().provider.dimensionId, this);
             if (droneLevel == 4) droneMap.put(Integer.MAX_VALUE, this);
+            MTEHatchDroneDownLink.linkUnlinkedDownlinks();
         }
     }
 
     @Override
     public void onBlockDestroyed() {
-        connectionList.clear();
+        connections.clear();
         if (droneLevel != 0) spawnDroneItem();
         super.onBlockDestroyed();
     }
@@ -490,12 +502,33 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
     public void onRemoval() {
         droneMap.remove(getBaseMetaTileEntity().getWorld().provider.dimensionId, this);
         if (droneLevel == 4) droneMap.remove(Integer.MAX_VALUE, this);
+        releaseDownlinks();
     }
 
     @Override
     public void onUnload() {
         droneMap.remove(getBaseMetaTileEntity().getWorld().provider.dimensionId, this);
         if (droneLevel == 4) droneMap.remove(Integer.MAX_VALUE, this);
+        releaseDownlinks();
+    }
+
+    private void releaseDownlinks() {
+        for (MTEHatchDroneDownLink downlink : downlinks) downlink.releaseCenter();
+        downlinks.clear();
+        MTEHatchDroneDownLink.linkUnlinkedDownlinks();
+    }
+
+    void addDownlink(MTEHatchDroneDownLink downlink) {
+        downlinks.add(downlink);
+    }
+
+    void removeDownlink(MTEHatchDroneDownLink downlink) {
+        downlinks.remove(downlink);
+    }
+
+    void removeConnection(MTEHatchDroneDownLink downlink, DroneConnection connection) {
+        if (connection.hasOwnerOtherThan(connections, downlink.getConnections())) return;
+        connections.remove(connection);
     }
 
     public int getRange() {
@@ -512,7 +545,7 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
     }
 
     public Vec3Impl getCoords() {
-        return centreCoord;
+        return centerCoord;
     }
 
     private boolean tryConsumeDrone() {
@@ -526,6 +559,7 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
                 if (this.droneLevel == 4) {
                     droneMap.put(Integer.MAX_VALUE, this);
                 }
+                MTEHatchDroneDownLink.linkUnlinkedDownlinks();
                 issueTileUpdate();
                 return true;
             }
@@ -546,13 +580,14 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
                 if (droneLevel == 4) {
                     droneMap.put(Integer.MAX_VALUE, this);
                 }
+                MTEHatchDroneDownLink.linkUnlinkedDownlinks();
                 return;
             }
         }
     }
 
     public void turnOnAll() {
-        for (DroneConnection droneConnection : connectionList) {
+        for (DroneConnection droneConnection : connections.values()) {
             if (droneConnection.isValid()
                 && (activeGroup == 0 || (droneConnection.getGroupMask() & (1L << activeGroup)) != 0)) {
                 MTEMultiBlockBase linkedMachine = droneConnection.getLinkedMachine();
@@ -568,7 +603,7 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
     }
 
     public void turnOffAll(boolean force) {
-        for (DroneConnection droneConnection : connectionList) {
+        for (DroneConnection droneConnection : connections.values()) {
             if (droneConnection.isValid()
                 && (activeGroup == 0 || (droneConnection.getGroupMask() & (1L << activeGroup)) != 0)) {
                 MTEMultiBlockBase linkedMachine = droneConnection.getLinkedMachine();
@@ -617,10 +652,10 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
 
     @Override
     protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTEDroneCentreGui(this);
+        return new MTEDroneCenterGui(this);
     }
 
-    public static HashMultimap<Integer, MTEDroneCentre> getCentreMap() {
+    public static HashMultimap<Integer, MTEDroneCenter> getCenterMap() {
         return droneMap;
     }
 
@@ -634,26 +669,20 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
         return false;
     }
 
-    public List<DroneConnection> getConnectionList() {
-        return connectionList;
-    }
-
-    public void setConnectionList(List<DroneConnection> connectionList) {
-        this.connectionList = connectionList;
+    public DroneConnections getConnections() {
+        return connections;
     }
 
     public Optional<MTEMultiBlockBase> findConnection(UUID uuid) {
-        return connectionList.stream()
-            .filter(connection -> connection.uuid.equals(uuid))
-            .findFirst()
+        return Optional.ofNullable(connections.get(uuid))
             .map(DroneConnection::getLinkedMachine);
     }
 
-    public DroneCentreGuiUtil.SortMode getSortMode() {
+    public DroneCenterGuiUtil.SortMode getSortMode() {
         return sortMode;
     }
 
-    public void setSortMode(DroneCentreGuiUtil.SortMode sortMode) {
+    public void setSortMode(DroneCenterGuiUtil.SortMode sortMode) {
         this.sortMode = sortMode;
     }
 
@@ -706,12 +735,6 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
     public void deleteGroup(int index) {
         if (index > 0 && index < group.size()) {
             group.remove(index);
-            for (DroneConnection conn : connectionList) {
-                long mask = conn.getGroupMask();
-                long lowerBits = mask & ((1L << index) - 1);
-                long upperBits = (mask >> 1) & -(1L << index);
-                conn.setGroupMask(lowerBits | upperBits);
-            }
             HashMap<UUID, Long> updatedGroups = new HashMap<>();
             connectionGroups.forEach((uuid, mask) -> {
                 long lowerBits = mask & ((1L << index) - 1);
@@ -720,6 +743,10 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
             });
             connectionGroups.clear();
             connectionGroups.putAll(updatedGroups);
+            // `setGroupMask()` writes to `connectionGroups`. Copy the masks of `connections` from the shifted map
+            for (DroneConnection conn : connections.values()) {
+                conn.setGroupMask(getConnectionGroups(conn.uuid));
+            }
         }
     }
 
@@ -767,8 +794,10 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
         return key;
     }
 
-    public void setKey(String key) {
+    public void setKey(@Nullable String key) {
+        if (key == null || key.equals(this.key)) return;
         this.key = key;
+        if (getBaseMetaTileEntity().isServerSide()) MTEHatchDroneDownLink.linkUnlinkedDownlinks();
     }
 
     @Override
