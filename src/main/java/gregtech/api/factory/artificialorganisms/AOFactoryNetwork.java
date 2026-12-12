@@ -39,8 +39,7 @@ public class AOFactoryNetwork extends StandardFactoryNetwork<AOFactoryNetwork, A
     }
 
     private int countSources() {
-        return getComponents(IAOStorageComponent.class)
-            .size();
+        return getComponents(IAOStorageComponent.class).size();
     }
 
     private int countConsumers() {

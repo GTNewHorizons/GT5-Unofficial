@@ -28,7 +28,8 @@ import gregtech.api.objects.ArtificialOrganism;
 import it.unimi.dsi.fastutil.Pair;
 
 /**
- * AO receiver hatch that pulls its species from a Data Stick linked Evolution Chamber instead of a physical pipe network.
+ * AO receiver hatch that pulls its species from a Data Stick linked Evolution Chamber instead of a physical pipe
+ * network.
  */
 @IMetaTileEntity.SkipGenerateName
 public class MTEHatchAOWirelessInput extends MTEHatchAOInput implements IAOStorageComponent {
