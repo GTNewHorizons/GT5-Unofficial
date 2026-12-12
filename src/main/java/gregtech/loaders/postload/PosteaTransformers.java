@@ -26,6 +26,7 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.common.blocks.BlockFrameBox;
+import gtPlusPlus.core.block.ModBlocks;
 
 public class PosteaTransformers implements Runnable {
 
@@ -45,6 +46,7 @@ public class PosteaTransformers implements Runnable {
         registerBartworksLabPartTransformer();
         registerExtruderShapeTransformers();
         registerBartworksMaterialBlockTransformers();
+        registerSolarReflectorTransformers();
     }
 
     private static NBTTagCompound passthrough(NBTTagCompound tag) {
@@ -420,5 +422,33 @@ public class PosteaTransformers implements Runnable {
             .addSimpleReplacement("gregtech:gt.metaitem.01", 32376, ItemList.Shape_Extruder_Turbine_Blade.get(1));
         ItemStackReplacementManager
             .addSimpleReplacement("gregtech:gt.metaitem.01", 32377, ItemList.Shape_Extruder_Drill.get(1));
+    }
+
+    private void registerSolarReflectorTransformers() {
+
+        // Convert old Solar Reflectors from TileEntities to simple casings
+        TileEntityReplacementManager.tileEntityTransformer("BaseMetaTileEntity", (tag, world, chunk) -> {
+
+            int id = tag.getInteger("mID");
+            // Check that it is a Solar Reflector
+            if (id != 864) {
+                return null;
+            }
+            return new BlockInfo(ModBlocks.blockSpecialMultiCasings2, 8);
+        });
+
+        // Same thing but for items
+        ItemStackReplacementManager.addTransformationHandler("gregtech:gt.blockmachines", (originalId, tag) -> {
+
+            int id = tag.getInteger("Damage");
+            // Check that it is a Solar Reflector
+            if (id != 864) {
+                return false;
+            }
+            int newItemId = Item.getIdFromItem(Item.getItemFromBlock(ModBlocks.blockSpecialMultiCasings2));
+            tag.setInteger("id", newItemId);
+            tag.setInteger("Damage", 8);
+            return true;
+        });
     }
 }
