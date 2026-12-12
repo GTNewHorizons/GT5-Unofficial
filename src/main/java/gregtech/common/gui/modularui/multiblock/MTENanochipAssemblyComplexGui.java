@@ -229,6 +229,7 @@ public class MTENanochipAssemblyComplexGui extends MTEMultiBlockBaseGui<MTENanoc
         TextWidget<?> moduleBasicsBody4 = createTextEntry("GT5U.gui.text.nac.info.module_basics.body.4");
         TextWidget<?> moduleBasicsBody5 = createTextEntry("GT5U.gui.text.nac.info.module_basics.body.5");
         TextWidget<?> moduleBasicsBody6 = createTextEntry("GT5U.gui.text.nac.info.module_basics.body.6");
+        TextWidget<?> moduleBasicsBody7 = createTextEntry("GT5U.gui.text.nac.info.module_basics.body.7");
 
         TextWidget<?> calibrationHeader = createHeader("GT5U.gui.text.nac.info.calibration.header");
         ButtonWidget<?> calibrationToC = createToCEntry(
@@ -343,6 +344,7 @@ public class MTENanochipAssemblyComplexGui extends MTEMultiBlockBaseGui<MTENanoc
         infoTextList.child(moduleBasicsBody4);
         infoTextList.child(moduleBasicsBody5);
         infoTextList.child(moduleBasicsBody6);
+        infoTextList.child(moduleBasicsBody7);
         infoTextList.child(calibrationHeader);
         infoTextList.child(calibrationBody1);
         infoTextList.child(calibrationBody2);
