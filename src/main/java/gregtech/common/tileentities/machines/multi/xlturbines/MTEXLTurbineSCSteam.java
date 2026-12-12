@@ -145,7 +145,7 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
                 MaterialLibAPI
                     .getFluidStack(Materials.DenseSuperheatedSteam, FluidShapes.fluidGas, steamFlowForNextSteam));
         } else {
-            addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", totalFlow));
+            addOutputPartial(MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, totalFlow));
         }
         if (totalFlow != realOptFlow) {
             float efficiency = 1.0f - Math.abs((totalFlow - (float) realOptFlow) / (float) realOptFlow);

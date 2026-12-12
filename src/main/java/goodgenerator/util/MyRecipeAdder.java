@@ -2,6 +2,8 @@ package goodgenerator.util;
 
 import net.minecraftforge.fluids.FluidStack;
 
+import org.jetbrains.annotations.Nullable;
+
 import goodgenerator.api.recipe.ExtremeHeatExchangerRecipe;
 import goodgenerator.api.recipe.GoodGeneratorRecipeMaps;
 
@@ -19,7 +21,7 @@ public class MyRecipeAdder {
 
     // todo: understand why it needs a custom recipe class and migrate it on RA2
     @Deprecated
-    public void addExtremeHeatExchangerRecipe(FluidStack HotFluid, FluidStack ColdFluid, FluidStack WorkFluid,
+    public void addExtremeHeatExchangerRecipe(FluidStack HotFluid, @Nullable FluidStack ColdFluid, FluidStack WorkFluid,
         FluidStack HeatedWorkFluid, FluidStack OverHeatedWorkFluid, int Threshold) {
         GoodGeneratorRecipeMaps.extremeHeatExchangerFuels.addRecipe(
             new ExtremeHeatExchangerRecipe(

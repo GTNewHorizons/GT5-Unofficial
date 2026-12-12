@@ -4,6 +4,7 @@ import net.minecraft.item.ItemStack;
 
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 
+import gregtech.api.enums.Circuits;
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
@@ -58,5 +59,13 @@ public class Crafting implements Runnable {
                 | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "PhP", "PFP", "PwP", 'P', OrePrefixes.foil.ingredient(Materials.Aluminium), 'F',
                 OrePrefixes.frameGt.ingredient(Materials.Aluminium) });
+
+        // Tesla Coil
+        GTModHandler.addCraftingRecipe(
+            CustomItemList.TeslaCoil.get(1),
+            GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.NOT_REMOVABLE
+                | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { "CCC", "CTC", "XWX", 'C', ItemList.LV_Coil.get(1), 'T', ItemList.Transformer_HV_MV.get(1),
+                'X', Circuits.HV.getIngredient(), 'W', OrePrefixes.cableGt04.ingredient(Materials.Gold) });
     }
 }

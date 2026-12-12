@@ -20,7 +20,10 @@ import com.cleanroommc.modularui.widgets.FluidDisplayWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.TextWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.modularui2.GTWidgetThemes;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -62,8 +65,9 @@ public class MTELargeBoilerGui extends MTEMultiBlockBaseGui<MTELargeBoilerBase> 
 
     private IWidget createSteamProductionTextWidget(PanelSyncManager syncManager) {
         BooleanSyncValue superheatedSync = syncManager.findSyncHandler("superheated", BooleanSyncValue.class);
-        FluidStack fluidStack = superheatedSync.getBoolValue() ? FluidRegistry.getFluidStack("ic2superheatedsteam", 1)
-            : FluidRegistry.getFluidStack("steam", 1);
+        FluidStack fluidStack = superheatedSync.getBoolValue()
+            ? MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 1)
+            : MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1);
         Flow column = Flow.column()
             .coverChildren(0);
         column.child(

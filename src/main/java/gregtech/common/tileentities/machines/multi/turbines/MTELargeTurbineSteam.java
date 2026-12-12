@@ -16,10 +16,12 @@ import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -124,7 +126,7 @@ public class MTELargeTurbineSteam extends MTELargeTurbineBase {
         storedFluid = 0;
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
             final FluidStack aFluidStack = aFluids.get(i);
-            if (GTModHandler.isAnySteam(aFluidStack)) {
+            if (GTModHandler.isSteam(aFluidStack)) {
                 flow = Math.min(aFluidStack.amount, remainingFlow);
                 depleteInput(new FluidStack(aFluidStack, flow));
                 this.storedFluid += aFluidStack.amount;
@@ -149,7 +151,8 @@ public class MTELargeTurbineSteam extends MTELargeTurbineBase {
 
         tEU = totalFlow;
         int waterToOutput = condenseSteam(totalFlow);
-        addOutputPartial(GTModHandler.getDistilledWater(waterToOutput));
+        addOutputPartial(
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, waterToOutput));
 
         if (totalFlow == GTUtility.safeInt((long) realOptFlow)) {
             tEU = GTUtility.safeInt(

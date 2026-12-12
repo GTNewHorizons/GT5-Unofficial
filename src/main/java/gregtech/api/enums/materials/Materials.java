@@ -550,7 +550,6 @@ public class Materials {
     public static Material Coolant;
     public static Material HotCoolant;
     public static Material Biogas;
-    public static Material PahoehoeLava;
     public static Material SuperheatedSteam;
     public static Material SeedOil;
     public static Material Glyceryl;
@@ -692,7 +691,6 @@ public class Materials {
     public static Material GraniteRed;
     public static Material Blizz;
     public static Material CobaltHexahydrate;
-    public static Material ConstructionFoam;
     public static Material Chalcopyrite;
     public static Material SiliconSG;
     public static Material CrudeOil;
@@ -1438,6 +1436,8 @@ public class Materials {
     public static Material SuperconductorUEV;
     public static Material SuperconductorUIV;
     public static Material SuperconductorUMV;
+    public static Material Energium;
+    public static Material Lapotron;
     // spotless:on
 
     public static void init() {
@@ -12504,7 +12504,6 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "H₂O")
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Steam")
             .setLocalizationKey("Material.steam")
-            .addFluidOverride(FluidShapes.fluidGas, "Railcraft", "steam")
             .build();
         Materials.Water = MaterialLibAPI.newMaterial("gregtech", "Water", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0000FF)
@@ -12559,7 +12558,6 @@ public class Materials {
             .addToFamily(Families.liquids)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Biomass")
             .setLocalizationKey("Material.biomass")
-            .addFluidOverride(FluidShapes.fluidLiquid, "Forestry", "biomass")
             .setProperty(GTMaterialProperties.FUEL_POWER, 8)
             .setProperty(GTMaterialProperties.FUEL_TYPE, 3)
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 704)
@@ -12572,7 +12570,6 @@ public class Materials {
             .addToFamily(Families.liquids)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Ethanol")
             .setLocalizationKey("Material.ethanol")
-            .addFluidOverride(FluidShapes.fluidLiquid, "Forestry", "bioethanol")
             .setProperty(GTMaterialProperties.FUEL_POWER, 192)
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 706)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L)))
@@ -12646,14 +12643,12 @@ public class Materials {
             .addToFamily(Families.liquids)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Creosote")
             .setLocalizationKey("Material.creosote")
-            .addFluidOverride(FluidShapes.fluidLiquid, "Railcraft", "creosote")
             .setProperty(GTMaterialProperties.FUEL_POWER, 8)
             .setProperty(GTMaterialProperties.FUEL_TYPE, 3)
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 712)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, "dyeBrown")
             .build();
-        // IC2's own fluids, reused by name (see MaterialFluidNames), so their cells are MaterialLib cells.
         Materials.DistilledWater = MaterialLibAPI.newMaterial("gregtech", "DistilledWater", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF4775FF)
             .addToFamily(Families.all)
@@ -12696,16 +12691,6 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyeYellow")
             .setProperty(GTMaterialProperties.GAS_TEMPERATURE, 300)
             .build();
-        Materials.PahoehoeLava = MaterialLibAPI.newMaterial("gregtech", "PahoehoeLava", TextureSet.of("gregtech", "FLUID"))
-            .setTint(0xFF8C3B12)
-            .addToFamily(Families.all)
-            .addToFamily(Families.liquids)
-            .setProperty(GTMaterialProperties.LOCAL_NAME, "Pahoehoe Lava")
-            .setLocalizationKey("Material.pahoehoelava")
-            .setProperty(GTMaterialProperties.FUEL_POWER, 24)
-            .setProperty(GTMaterialProperties.FUEL_TYPE, 2)
-            .setProperty(GTMaterialProperties.LIQUID_TEMPERATURE, 1200)
-            .build();
         Materials.SuperheatedSteam = MaterialLibAPI.newMaterial("gregtech", "SuperheatedSteam", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE8E8E8)
             .addToFamily(Families.all)
@@ -12720,7 +12705,6 @@ public class Materials {
             .addToFamily(Families.liquids)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Seed Oil")
             .setLocalizationKey("Material.seedoil")
-            .addFluidOverride(FluidShapes.fluidLiquid, "Forestry", "seedoil")
             .setProperty(GTMaterialProperties.FUEL_POWER, 2)
             .setProperty(GTMaterialProperties.FUEL_TYPE, 3)
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 713)
@@ -14984,21 +14968,6 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, "dyeBlue")
             .generateShape(CellShapes.cellSolid)
-            .build();
-        Materials.ConstructionFoam = MaterialLibAPI.newMaterial("gregtech", "ConstructionFoam", TextureSet.of("gregtech", "DULL"))
-            .setTint(0xFF808080)
-            .addToFamily(Families.all)
-            .addToFamily(Families.dusts)
-            .addToFamily(Families.gears)
-            .addToFamily(Families.liquids)
-            .generateShape(Shapes.toolHeadHammer)
-            .removeShape(Shapes.rotor)
-            .setProperty(GTMaterialProperties.LOCAL_NAME, "Construction Foam")
-            .setLocalizationKey("Material.constructionfoam")
-            .setProperty(GTMaterialProperties.OLD_SUB_ID, 854)
-            .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.EXPLOSIVE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
-            .setProperty(GTMaterialProperties.DYE, "dyeGray")
             .build();
         Materials.Chalcopyrite = MaterialLibAPI.newMaterial("gregtech", "Chalcopyrite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA07828)
@@ -29862,6 +29831,20 @@ public class Materials {
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor UMV")
             .setLocalizationKey("Material.superconductorumv")
+            .build();
+        Materials.Energium = MaterialLibAPI.newMaterial("gregtech", "Energium", TextureSet.of("gregtech", "CUSTOM/Energium"))
+            .setTint(0xFFFFFFFF)
+            .addToFamily(Families.all)
+            .generateShape(Shapes.dust)
+            .setProperty(GTMaterialProperties.LOCAL_NAME, "Energium")
+            .setLocalizationKey("Material.energium")
+            .build();
+        Materials.Lapotron = MaterialLibAPI.newMaterial("gregtech", "Lapotron", TextureSet.of("gregtech", "CUSTOM/Lapotron"))
+            .setTint(0xFFFFFFFF)
+            .addToFamily(Families.all)
+            .generateShape(Shapes.dust)
+            .setProperty(GTMaterialProperties.LOCAL_NAME, "Lapotron")
+            .setLocalizationKey("Material.lapotron")
             .build();
         // spotless:on
     }

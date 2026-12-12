@@ -66,7 +66,6 @@ import gtPlusPlus.core.fluids.GTPPFluids;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtnhlanth.common.item.MaskList;
 import gtnhlanth.common.register.LanthItemList;
-import ic2.core.Ic2Items;
 
 public class RecipeLoader {
 
@@ -672,7 +671,7 @@ public class RecipeLoader {
                     GTValues.RA.stdBuilder()
                         .itemInputs(
                             new ItemStack(LanthItemList.maskMap.get(MaskList.CPU)),
-                            GTUtility.copyAmount(16, Ic2Items.carbonFiber))
+                            ItemList.RawCarbonFiber.get(16))
                         .fluidInputs(
                             MaterialLibAPI.getFluidStack(Materials.Glowstone, FluidShapes.fluidMolten, 4 * INGOTS))
                         .itemOutputs(new ItemStack(LanthItemList.maskMap.get(MaskList.PrCPU)))

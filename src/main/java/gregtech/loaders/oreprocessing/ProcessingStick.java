@@ -121,8 +121,10 @@ public class ProcessingStick implements PartRecipeGenerator {
                     .itemInputs(GTUtility.copyAmount(1, stack))
                     .itemOutputs(MaterialLibAPI.getStack(material, Shapes.bolt, 4))
                     .fluidInputs(
-                        GTModHandler.getDistilledWater(
-                            Math.max(
+                        MaterialLibAPI.getFluidStack(
+                            Materials.DistilledWater,
+                            FluidShapes.fluidLiquid,
+                            (int) Math.max(
                                 3,
                                 Math.min(
                                     750,

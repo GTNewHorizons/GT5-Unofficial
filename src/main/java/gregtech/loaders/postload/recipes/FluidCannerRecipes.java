@@ -1,7 +1,6 @@
 package gregtech.loaders.postload.recipes;
 
 import static gregtech.api.recipe.RecipeMaps.cannerRecipes;
-import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
@@ -14,14 +13,6 @@ public class FluidCannerRecipes implements Runnable {
 
     @Override
     public void run() {
-        GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.Battery_Hull_LV.get(1))
-            .itemOutputs(ItemList.IC2_ReBattery.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Redstone, FluidShapes.fluidMolten, 2 * INGOTS))
-            .duration(4)
-            .eut(1)
-            .addTo(cannerRecipes);
-
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Battery_Hull_LV.get(1))
             .itemOutputs(ItemList.Battery_SU_LV_Mercury.getWithCharge(1, Integer.MAX_VALUE))

@@ -14,7 +14,6 @@ import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
 import static gregtech.loaders.misc.GTBees.combs;
-import static net.minecraftforge.fluids.FluidRegistry.getFluidStack;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -596,36 +595,6 @@ public class CentrifugeRecipes implements Runnable {
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oil, FluidShapes.fluidLiquid, 200))
             .duration(10 * SECONDS)
             .eut(12)
-            .addTo(centrifugeRecipes);
-
-        GTValues.RA.stdBuilder()
-            .circuit(10)
-            .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Copper, Shapes.nugget, 1),
-                MaterialLibAPI.getStack(Materials.Tin, Shapes.nugget, 1),
-                MaterialLibAPI.getStack(Materials.Silver, Shapes.nugget, 1),
-                MaterialLibAPI.getStack(Materials.Phosphorus, Shapes.dustSmall, 1),
-                MaterialLibAPI.getStack(Materials.Scheelite, Shapes.dustSmall, 1),
-                MaterialLibAPI.getStack(Materials.Bauxite, Shapes.dustSmall, 1))
-            .outputChances(2000, 1000, 250, 50, 250, 500)
-            .fluidInputs(getFluidStack("ic2pahoehoelava", 100))
-            .duration(2 * SECONDS)
-            .eut(TierEU.RECIPE_EV / 2)
-            .addTo(centrifugeRecipes);
-
-        GTValues.RA.stdBuilder()
-            .circuit(20)
-            .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Copper, Shapes.ingot, 1),
-                MaterialLibAPI.getStack(Materials.Tin, Shapes.ingot, 1),
-                MaterialLibAPI.getStack(Materials.Silver, Shapes.ingot, 1),
-                MaterialLibAPI.getStack(Materials.Phosphorus, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Scheelite, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Bauxite, Shapes.dust, 1))
-            .outputChances(8000, 4000, 1000, 450, 2250, 4500)
-            .fluidInputs(getFluidStack("ic2pahoehoelava", 3_600))
-            .duration(16 * SECONDS + 8 * TICKS)
-            .eut(TierEU.RECIPE_IV / 2)
             .addTo(centrifugeRecipes);
 
         GTValues.RA.stdBuilder()

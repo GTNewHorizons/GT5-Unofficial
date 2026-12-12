@@ -12,20 +12,17 @@ import net.minecraftforge.common.util.FakePlayer;
 
 import org.jetbrains.annotations.NotNull;
 
+import gregtech.api.GregTechAPI;
+import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.objects.XSTR;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
+import gregtech.common.blocks.BlockMiningPipe;
 import gregtech.common.ores.OreManager;
 
 /** @author Relvl on 27.01.2022 */
 @SuppressWarnings("ObjectEquality")
 public class DrillingLogicDelegate {
-
-    public static final ItemStack MINING_PIPE_STACK = GTModHandler.getIC2Item("miningPipe", 0);
-    public static final Block MINING_PIPE_BLOCK = GTUtility.getBlockFromStack(MINING_PIPE_STACK);
-    public static final Block MINING_PIPE_TIP_BLOCK = GTUtility
-        .getBlockFromStack(GTModHandler.getIC2Item("miningPipeTip", 0));
 
     /** The owner machine pointer */
     private final IDrillingLogicDelegateOwner owner;
@@ -77,12 +74,11 @@ public class DrillingLogicDelegate {
         }
 
         // Replace the tip onto pipe
-        if (te.getBlockOffset(0, tipDepth, 0) == MINING_PIPE_TIP_BLOCK) {
-            te.getWorld()
-                .setBlock(xCoord, yCoord + tipDepth, zCoord, MINING_PIPE_BLOCK);
+        if (BlockMiningPipe.isMiningPipeTip(te.getWorld(), xCoord, yCoord + tipDepth, zCoord)) {
+            BlockMiningPipe.placeMiningPipe(te.getWorld(), xCoord, yCoord + tipDepth, zCoord);
         }
         // Get and decrease pipe from the machine
-        boolean pipeTaken = owner.pullInputs(MINING_PIPE_STACK.getItem(), 1, false);
+        boolean pipeTaken = owner.pullInputs(ItemList.MiningPipe.getItem(), 1, false);
         if (!pipeTaken) {
             // If there was nothing - waiting for the pipes (just for prevent unnecessary checks)
             isWaitingForPipeItem = true;
@@ -96,8 +92,7 @@ public class DrillingLogicDelegate {
         }
 
         // Descent the pipe tip
-        te.getWorld()
-            .setBlock(xCoord, yCoord + tipDepth - 1, zCoord, MINING_PIPE_TIP_BLOCK);
+        BlockMiningPipe.placeMiningPipeTip(te.getWorld(), xCoord, yCoord + tipDepth - 1, zCoord);
         tipDepth--;
         return true;
     }
@@ -128,7 +123,7 @@ public class DrillingLogicDelegate {
         }
 
         // Check we can push pipe back to machine (inputs allowed for this case!)
-        boolean canPush = owner.pushOutputs(MINING_PIPE_STACK, 1, true, true);
+        boolean canPush = owner.pushOutputs(ItemList.MiningPipe.get(1), 1, true, true);
         if (!canPush) {
             return;
         }
@@ -140,7 +135,7 @@ public class DrillingLogicDelegate {
 
         if (isMiningPipe(aBaseMetaTileEntity, tipDepth + 1) || isLastPipeSegment()) {
             // Return the pipe back to the machine (inputs allowed for this case!)
-            owner.pushOutputs(MINING_PIPE_STACK, 1, false, true);
+            owner.pushOutputs(ItemList.MiningPipe.get(1), 1, false, true);
         }
 
         // Retract the pipe/tip
@@ -150,9 +145,7 @@ public class DrillingLogicDelegate {
         int actualDrillY = yCoord + tipDepth;
         // Move the pipe tip position
         if (actualDrillY < yCoord - 1) {
-            owner.getBaseMetaTileEntity()
-                .getWorld()
-                .setBlock(xCoord, actualDrillY + 1, zCoord, MINING_PIPE_TIP_BLOCK);
+            BlockMiningPipe.placeMiningPipeTip(aBaseMetaTileEntity.getWorld(), xCoord, actualDrillY + 1, zCoord);
         }
         // Remove the old pipe tip
         aBaseMetaTileEntity.getWorld()
@@ -166,8 +159,11 @@ public class DrillingLogicDelegate {
     }
 
     private boolean isMiningPipe(@NotNull IGregTechTileEntity aBaseMetaTileEntity, int yOffset) {
-        Block pipeToRemove = aBaseMetaTileEntity.getBlockOffset(0, yOffset, 0);
-        return pipeToRemove == MINING_PIPE_BLOCK || pipeToRemove == MINING_PIPE_TIP_BLOCK;
+        return BlockMiningPipe.isMiningPipeOrTip(
+            aBaseMetaTileEntity.getWorld(),
+            aBaseMetaTileEntity.getXCoord(),
+            aBaseMetaTileEntity.getYCoord() + yOffset,
+            aBaseMetaTileEntity.getZCoord());
     }
 
     /** Minings the block if it is possible. */
@@ -212,11 +208,11 @@ public class DrillingLogicDelegate {
         if (!ownerTe.isServerSide()) {
             return;
         }
-        while (true) {
-            Block block = ownerTe.getBlockOffset(0, tipDepth - 1, 0);
-            if (block != MINING_PIPE_BLOCK && block != MINING_PIPE_TIP_BLOCK) {
-                return;
-            }
+        while (BlockMiningPipe.isMiningPipeOrTip(
+            ownerTe.getWorld(),
+            ownerTe.getXCoord(),
+            ownerTe.getYCoord() + tipDepth - 1,
+            ownerTe.getZCoord())) {
             tipDepth--;
         }
     }
@@ -237,8 +233,14 @@ public class DrillingLogicDelegate {
     }
 
     public boolean canFakePlayerInteract(IGregTechTileEntity te, int xCoord, int yCoord, int zCoord) {
-        return GTUtility
-            .setBlockByFakePlayer(getFakePlayer(te), xCoord, yCoord, zCoord, MINING_PIPE_TIP_BLOCK, 0, true);
+        return GTUtility.setBlockByFakePlayer(
+            getFakePlayer(te),
+            xCoord,
+            yCoord,
+            zCoord,
+            GregTechAPI.sBlockMiningPipe,
+            BlockMiningPipe.TIP,
+            true);
     }
 
     /** Can the owner continue doing its work? If we await new pipes - it cannot. */
@@ -247,7 +249,7 @@ public class DrillingLogicDelegate {
             if (tick % 5 != 0) {
                 return false;
             }
-            boolean hasPipe = owner.pullInputs(MINING_PIPE_STACK.getItem(), 1, true);
+            boolean hasPipe = owner.pullInputs(ItemList.MiningPipe.getItem(), 1, true);
             if (hasPipe) {
                 isWaitingForPipeItem = false;
             }

@@ -136,7 +136,7 @@ public class MTELargeTurbineHPSteam extends MTELargeTurbineBase {
                     } catch (Exception ignored) {}
                     achievement = true;
                 }
-            } else if (GTModHandler.isAnySteam(aFluidStack)) {
+            } else if (GTModHandler.isSteam(aFluidStack)) {
                 // Consume regular steam as waste but don't count it toward power
                 depleteInput(new FluidStack(aFluidStack, aFluidStack.amount));
             }

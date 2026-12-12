@@ -8,9 +8,11 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.gtnhlib.config.Config;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.enums.Mods;
-import gregtech.api.util.GTModHandler;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gtnhintergalactic.GTNHIntergalactic;
 
 @Config(modid = Mods.ModIDs.G_T_N_H_INTERGALACTIC, filename = Mods.ModIDs.G_T_N_H_INTERGALACTIC)
@@ -127,7 +129,7 @@ public class IGConfig {
         @Config.RangeInt(min = 0)
         @Config.RequiresMcRestart
         public int coolantConsumption;
-        @Config.Comment({ "Name of the coolant to use", "Will fallback to IC2 Coolant if this name is invalid" })
+        @Config.Comment({ "Name of the coolant to use", "Will fallback to Coolant if this name is invalid" })
         @Config.DefaultString("cryotheum")
         @Config.RequiresMcRestart
         public String coolantFluid;
@@ -138,8 +140,8 @@ public class IGConfig {
             if (cachedCoolantFluid == null) {
                 cachedCoolantFluid = FluidRegistry.getFluid(coolantFluid);
                 if (cachedCoolantFluid == null) {
-                    cachedCoolantFluid = GTModHandler.getIC2Coolant(0)
-                        .getFluid(); // fallback
+                    // fallback
+                    cachedCoolantFluid = MaterialLibAPI.getFluid(Materials.Coolant, FluidShapes.fluidLiquid);
                 }
             }
             return new FluidStack(cachedCoolantFluid, coolantConsumption);

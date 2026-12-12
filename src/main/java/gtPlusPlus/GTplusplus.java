@@ -96,7 +96,6 @@ public class GTplusplus {
     public void init(final FMLInitializationEvent event) {
         proxy.init(event);
         proxy.registerNetworkStuff();
-        MetaGTProxy.init();
         // Used by foreign players to generate .lang files for translation.
         if (Configuration.debug.dumpItemAndBlockData) {
             LocaleUtils.generateFakeLocaleFile();

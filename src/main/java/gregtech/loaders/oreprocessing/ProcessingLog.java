@@ -95,7 +95,8 @@ public class ProcessingLog implements ForeignPartRule {
                                     GTMod.proxy.mNerfedWoodPlank ? tStack.stackSize : tStack.stackSize * 5 / 4,
                                     tStack),
                                 MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 2))
-                            .fluidInputs(GTModHandler.getDistilledWater(3))
+                            .fluidInputs(
+                                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 3))
                             .duration(20 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)
                             .addTo(cutterRecipes);
@@ -162,7 +163,7 @@ public class ProcessingLog implements ForeignPartRule {
                                 GTMod.proxy.mNerfedWoodPlank ? tStack.stackSize : tStack.stackSize * 5 / 4,
                                 tStack),
                             MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 2))
-                        .fluidInputs(GTModHandler.getDistilledWater(3))
+                        .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 3))
                         .duration(20 * SECONDS)
                         .eut(TierEU.RECIPE_ULV)
                         .addTo(cutterRecipes);

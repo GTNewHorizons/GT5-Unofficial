@@ -191,7 +191,7 @@ public class AssemblyLine implements Runnable {
                 MaterialLibAPI.getStack(Materials.Naquadah, TEBlockShapes.cableGt01, 32))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 20 * INGOTS),
-                GTModHandler.getIC2Coolant(16_000))
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 16_000))
             .itemOutputs(new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 3))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(100_000)
@@ -217,7 +217,7 @@ public class AssemblyLine implements Runnable {
                 MaterialLibAPI.getStack(Materials.NaquadahAlloy, TEBlockShapes.cableGt01, 32))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 20 * INGOTS),
-                GTModHandler.getIC2Coolant(16_000))
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 16_000))
             .itemOutputs(new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 4))
             .eut(200_000)
             .duration(1 * MINUTES + 40 * SECONDS)

@@ -706,9 +706,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTModHandler.getIC2Item("carbonMesh", 4),
-                MaterialLibAPI.getStack(Materials.Zinc, Shapes.foil, 16))
+            .itemInputs(ItemList.CarbonFiberMesh.get(4), MaterialLibAPI.getStack(Materials.Zinc, Shapes.foil, 16))
             .circuit(1)
             .itemOutputs(ItemList.Component_Filter.get(1))
             .duration(1 * MINUTES + 20 * SECONDS)
@@ -1609,9 +1607,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(
-                MaterialLibAPI.getStack(Materials.Rubber, Shapes.plate, 3),
-                GTModHandler.getIC2Item("carbonMesh", 3))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Rubber, Shapes.plate, 3), ItemList.CarbonFiberMesh.get(3))
             .circuit(1)
             .itemOutputs(ItemList.Duct_Tape.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 300))
@@ -1622,7 +1618,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.StyreneButadieneRubber, Shapes.plate, 2),
-                GTModHandler.getIC2Item("carbonMesh", 2))
+                ItemList.CarbonFiberMesh.get(2))
             .circuit(2)
             .itemOutputs(ItemList.Duct_Tape.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 200))
@@ -1633,7 +1629,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.RubberSilicone, Shapes.plate, 1),
-                GTModHandler.getIC2Item("carbonMesh", 1))
+                ItemList.CarbonFiberMesh.get(1))
             .circuit(3)
             .itemOutputs(ItemList.Duct_Tape.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 100))
@@ -2299,10 +2295,10 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Iridium, Shapes.plate, 4),
-                getModItem(IndustrialCraft2.ID, "itemPartAlloy", 4, 0),
+                ItemList.MixedAlloyPlate.get(4),
                 MaterialLibAPI.getStack(Materials.Diamond, Shapes.gemExquisite, 1))
             .circuit(2)
-            .itemOutputs(ItemList.Ingot_IridiumAlloy.get(1))
+            .itemOutputs(ItemList.IridiumAlloyIngot.get(1))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(assemblerRecipes);
@@ -2909,17 +2905,9 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(GTModHandler.getIC2Item("batPack", 1L, 32767))
-            .circuit(1)
-            .itemOutputs(ItemList.IC2_ReBattery.get(6))
-            .duration(40 * SECONDS)
-            .eut(4)
-            .addTo(assemblerRecipes);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(GTModHandler.getIC2Item("carbonFiber", 2))
+            .itemInputs(ItemList.RawCarbonFiber.get(2))
             .circuit(2)
-            .itemOutputs(GTModHandler.getIC2Item("carbonMesh", 1))
+            .itemOutputs(ItemList.CarbonFiberMesh.get(1))
             .duration(8 * SECONDS)
             .eut(20)
             .addTo(assemblerRecipes);
@@ -3240,6 +3228,14 @@ public class AssemblerRecipes implements Runnable {
                 new OreDictItemStack("dyeOrange", 1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Polyethylene, FluidShapes.fluidMolten, 4 * INGOTS))
             .itemOutputs(ItemList.ToolBox.get(1L))
+            .duration(30 * SECONDS)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(assemblerRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.MixedAlloyPlate.get(3), ItemList.ReinforcedGlass.get(1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Lead, FluidShapes.fluidMolten, 5 * INGOTS))
+            .itemOutputs(ItemList.ReinforcedDoor.get(1))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6800,7 +6796,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(IC2NuclearControl.ID, "ItemVanillaMachineCard", 1L, 0))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 2))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(2))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6808,7 +6804,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(IC2NuclearControl.ID, "ItemInventoryScannerCard", 1L, 0))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 2))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(2))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6816,7 +6812,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(IC2NuclearControl.ID, "ItemEnergySensorLocationCard", 1L, 0))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 2))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(2))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6824,7 +6820,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(IC2NuclearControl.ID, "RFSensorCard", 1L, 0))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 2))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(2))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6832,7 +6828,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(IC2NuclearControl.ID, "ItemMultipleSensorLocationCard", 1L, 0))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 1))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(1))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6842,7 +6838,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(IC2NuclearControl.ID, "ItemMultipleSensorLocationCard", 1L, 1))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 1))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(1))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6852,7 +6848,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(IC2NuclearControl.ID, "ItemMultipleSensorLocationCard", 1L, 2))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 2))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(2))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6862,7 +6858,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(IC2NuclearControl.ID, "ItemLiquidArrayLocationCard", 1L, 0))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 2))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(2))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6872,7 +6868,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(IC2NuclearControl.ID, "ItemEnergyArrayLocationCard", 1L, 0))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 2))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(2))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6900,7 +6896,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(IC2NuclearControl.ID, "CardAppeng", 1L, 0))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 2))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(2))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);
@@ -6908,7 +6904,7 @@ public class AssemblerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.NC_SensorCard.get(1))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("electronicCircuit", 3))
+            .itemOutputs(ItemList.Circuit_BasicElectronic.get(3))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(assemblerRecipes);

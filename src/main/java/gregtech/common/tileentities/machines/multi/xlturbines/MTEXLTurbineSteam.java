@@ -98,7 +98,7 @@ public class MTEXLTurbineSteam extends MTEXLTurbineBase {
         Fluid denseSteam = MaterialLibAPI.getFluid(Materials.DenseSteam, FluidShapes.fluidGas);
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
             FluidStack fluid = aFluids.get(i);
-            if (GTModHandler.isAnySteam(fluid)) {
+            if (GTModHandler.isSteam(fluid)) {
                 if (!hasConsumedSteam) {
                     hasConsumedSteam = true;
                     isUsingDenseSteam = false;
@@ -143,7 +143,8 @@ public class MTEXLTurbineSteam extends MTEXLTurbineBase {
         if (totalFlow <= 0) return 0;
         tEU = (long) (totalFlow * 0.5f);
         int waterToOutput = isUsingDenseSteam ? useWater(steamFlowForWater / 160.1f) : useWater(totalFlow / 160.0f);
-        addOutputPartial(GTModHandler.getDistilledWater(waterToOutput));
+        addOutputPartial(
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, waterToOutput));
         if (totalFlow != realOptFlow) {
             float efficiency = 1.0f - Math.abs((totalFlow - (float) realOptFlow) / (float) realOptFlow);
             tEU *= efficiency;

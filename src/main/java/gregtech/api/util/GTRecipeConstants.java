@@ -468,7 +468,10 @@ public class GTRecipeConstants {
                 // deal with circuits
                 return GTUtility.concat(
                     builder.copy()
-                        .fluidInputs(ArrayUtils.addAll(builder.fluidInputs, GTModHandler.getDistilledWater(100L)))
+                        .fluidInputs(
+                            ArrayUtils.addAll(
+                                builder.fluidInputs,
+                                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 100)))
                         .addTo(RecipeMaps.laserEngraverRecipes),
                     builder.copy()
                         .fluidInputs(

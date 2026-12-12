@@ -188,7 +188,7 @@ public class FissionFuelLoader implements Runnable {
                     MaterialLibAPI.getStack(Materials.Uranium, Shapes.ingot, 6),
                     MaterialLibAPI.getStack(Materials.Uranium235, Shapes.nugget, 3))
                 .itemOutputs(ItemList.IC2_Uranium_Fuel.get(1))
-                .fluidInputs(GTModHandler.getIC2Coolant(1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 1_000))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_MV)
                 .addTo(assemblerRecipes);
@@ -299,7 +299,7 @@ public class FissionFuelLoader implements Runnable {
                     MaterialLibAPI.getStack(Materials.Uranium, Shapes.ingot, 6),
                     MaterialLibAPI.getStack(Materials.Plutonium, Shapes.ingot, 3))
                 .itemOutputs(ItemList.IC2_MOX_Fuel.get(1))
-                .fluidInputs(GTModHandler.getIC2Coolant(1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 1_000))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_HV / 2)
                 .addTo(assemblerRecipes);

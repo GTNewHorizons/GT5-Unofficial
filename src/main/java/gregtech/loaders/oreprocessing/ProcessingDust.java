@@ -390,7 +390,8 @@ public class ProcessingDust implements PartRecipeGenerator {
                         .circuit(2)
                         .itemOutputs(MaterialLibAPI.getStack(material, Shapes.gem, 1))
                         .outputChances(9000)
-                        .fluidInputs(GTModHandler.getDistilledWater(100L))
+                        .fluidInputs(
+                            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 100))
                         .duration(1 * MINUTES + 15 * SECONDS)
                         .eut(24)
                         .addTo(autoclaveRecipes);
@@ -511,7 +512,8 @@ public class ProcessingDust implements PartRecipeGenerator {
                         .circuit(2)
                         .itemOutputs(MaterialLibAPI.getStack(material, Shapes.gem, 1))
                         .outputChances(prefix == OrePrefixes.dustPure ? 10000 : 9500)
-                        .fluidInputs(GTModHandler.getDistilledWater(100L))
+                        .fluidInputs(
+                            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 100))
                         .duration(1 * MINUTES + 15 * SECONDS)
                         .eut(24)
                         .addTo(autoclaveRecipes);

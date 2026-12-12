@@ -24,6 +24,10 @@ final class CoreModTransformers {
         replaceItem("dreamcraft:item.PotassiumHydroxideDust", MaterialLibAPI.getStack(Materials.PotassiumHydroxide, Shapes.dust, 1));
         // Extruder shape unification (#8771)
         replaceItem("dreamcraft:ExtruderShapeBoat", ItemList.Shape_Extruder_Boat.get(1));
+        replaceItem("dreamcraft:IridiumAlloyItemCasing", ItemList.IridiumAlloyItemCasing.get(1));
+        replaceItem("dreamcraft:LapotronDust", MaterialLibAPI.getStack(Materials.Lapotron, Shapes.dust, 1));
+        replaceItem("dreamcraft:RawLapotronCrystal", ItemList.RawLapotronCrystal.get(1));
+        replaceItem("dreamcraft:EngravedEnergyChip", ItemList.EngravedEnergyChip.get(1));
     }
     // spotless:on
 }

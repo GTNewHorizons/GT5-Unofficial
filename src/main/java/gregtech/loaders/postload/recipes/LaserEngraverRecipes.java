@@ -106,11 +106,46 @@ public class LaserEngraverRecipes implements Runnable {
             .addTo(laserEngraverRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_LapotronCrystal.getWildcard(1L), new OreDictItemStack("craftingLensBlue", 0))
+            .itemInputs(ItemList.LapotronCrystal.get(1), new OreDictItemStack("craftingLensBlue", 0))
             .itemOutputs(ItemList.Circuit_Parts_Crystal_Chip_Master.get(3L))
             .requiresCleanRoom()
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_HV)
+            .addTo(laserEngraverRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(MaterialLibAPI.getStack(Materials.Ruby, Shapes.lens, 0), ItemList.EnergyCrystal.get(1))
+            .itemOutputs(ItemList.EngravedEnergyChip.get(1))
+            .duration(30 * SECONDS)
+            .eut(TierEU.RECIPE_IV / 2)
+            .addTo(laserEngraverRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(MaterialLibAPI.getStack(Materials.Jasper, Shapes.lens, 0), ItemList.EnergyCrystal.get(1))
+            .itemOutputs(ItemList.EngravedEnergyChip.get(1))
+            .duration(30 * SECONDS)
+            .eut(TierEU.RECIPE_IV / 2)
+            .addTo(laserEngraverRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(MaterialLibAPI.getStack(Materials.Spinel, Shapes.lens, 0), ItemList.EnergyCrystal.get(1))
+            .itemOutputs(ItemList.EngravedEnergyChip.get(1))
+            .duration(30 * SECONDS)
+            .eut(TierEU.RECIPE_IV / 2)
+            .addTo(laserEngraverRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(MaterialLibAPI.getStack(Materials.GarnetRed, Shapes.lens, 0), ItemList.EnergyCrystal.get(1))
+            .itemOutputs(ItemList.EngravedEnergyChip.get(1))
+            .duration(30 * SECONDS)
+            .eut(TierEU.RECIPE_IV / 2)
+            .addTo(laserEngraverRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(MaterialLibAPI.getStack(Materials.InfusedFire, Shapes.lens, 0), ItemList.EnergyCrystal.get(1))
+            .itemOutputs(ItemList.EngravedEnergyChip.get(1))
+            .duration(30 * SECONDS)
+            .eut(TierEU.RECIPE_IV / 2)
             .addTo(laserEngraverRecipes);
 
         GTValues.RA.stdBuilder()

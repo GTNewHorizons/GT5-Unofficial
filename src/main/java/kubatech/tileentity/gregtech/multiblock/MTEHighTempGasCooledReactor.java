@@ -85,7 +85,6 @@ import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -712,7 +711,9 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
             int takecoolant = this.coolanttaking;
             int drainedamount = 0;
 
-            FluidStack tLiquid = getInputFromHatch(coolantInputHatch, GTModHandler.getIC2Coolant(1));
+            FluidStack tLiquid = getInputFromHatch(
+                coolantInputHatch,
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 1));
             if (tLiquid != null) {
                 int toDrain = Math.min(takecoolant, tLiquid.amount);
                 FluidStack drained = coolantInputHatch.drain(toDrain, true);
@@ -720,7 +721,9 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
             }
 
             if (drainedamount > 0) {
-                addOutputToHatch(coolantOutputHatch, FluidRegistry.getFluidStack("ic2hotcoolant", drainedamount));
+                addOutputToHatch(
+                    coolantOutputHatch,
+                    MaterialLibAPI.getFluidStack(Materials.HotCoolant, FluidShapes.fluidLiquid, drainedamount));
 
                 double eff = drainedamount / ((double) this.coolanttaking);
                 double addedTime = (int) (this.mMaxProgresstime * COOLANT_SPEEDUP
@@ -735,7 +738,9 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
             int takeWater = this.watertaking;
             int drainedAmount = 0;
 
-            FluidStack tLiquid = getInputFromHatch(waterInputHatch, GTModHandler.getDistilledWater(1));
+            FluidStack tLiquid = getInputFromHatch(
+                waterInputHatch,
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1));
             if (tLiquid != null) {
                 int toDrain = Math.min(takeWater, tLiquid.amount);
                 FluidStack drained = waterInputHatch.drain(ForgeDirection.UNKNOWN, tLiquid, toDrain, true);

@@ -1,7 +1,6 @@
 package gregtech.loaders.postload.recipes;
 
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
-import static gregtech.api.enums.Mods.IndustrialCraft2;
 import static gregtech.api.recipe.RecipeMaps.compressorRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.HOURS;
@@ -49,8 +48,8 @@ public class CompressorRecipes implements Runnable {
             .addTo(compressorRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_Mixed_Metal_Ingot.get(1L))
-            .itemOutputs(getModItem(IndustrialCraft2.ID, "itemPartAlloy", 1L, 0))
+            .itemInputs(ItemList.MixedAlloyIngot.get(1L))
+            .itemOutputs(ItemList.MixedAlloyPlate.get(1L))
             .duration(15 * SECONDS)
             .eut(2)
             .addTo(compressorRecipes);
@@ -72,13 +71,6 @@ public class CompressorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.sand, 4))
             .itemOutputs(new ItemStack(Blocks.sandstone, 1))
-            .duration(15 * SECONDS)
-            .eut(2)
-            .addTo(compressorRecipes);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(GTModHandler.getIC2Item("iridiumShard", 9))
-            .itemOutputs(GTModHandler.getIC2Item("iridiumOre", 1))
             .duration(15 * SECONDS)
             .eut(2)
             .addTo(compressorRecipes);
@@ -133,8 +125,8 @@ public class CompressorRecipes implements Runnable {
             .addTo(compressorRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(GTModHandler.getIC2Item("carbonMesh", 1))
-            .itemOutputs(GTModHandler.getIC2Item("carbonPlate", 1))
+            .itemInputs(ItemList.CarbonFiberMesh.get(1))
+            .itemOutputs(ItemList.CarbonFiberPlate.get(1))
             .duration(15 * SECONDS)
             .eut(2)
             .addTo(compressorRecipes);

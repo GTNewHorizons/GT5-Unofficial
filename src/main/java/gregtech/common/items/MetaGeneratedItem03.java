@@ -23,7 +23,6 @@ import static gregtech.client.GTTooltipHandler.Tier.UXV;
 import static gregtech.client.GTTooltipHandler.Tier.ZPM;
 import static gregtech.client.GTTooltipHandler.registerTieredTooltip;
 import static gregtech.common.items.IDMetaItem03.Activated_Carbon_Filter_Mesh;
-import static gregtech.common.items.IDMetaItem03.AdvancedAlloyPlate;
 import static gregtech.common.items.IDMetaItem03.Alumina_Support_Ring;
 import static gregtech.common.items.IDMetaItem03.Alumina_Support_Ring_Raw;
 import static gregtech.common.items.IDMetaItem03.Armor_Chip_T1;
@@ -33,8 +32,8 @@ import static gregtech.common.items.IDMetaItem03.Beryllium_Shielding_Plate;
 import static gregtech.common.items.IDMetaItem03.Blossoming_Manifold_Bud;
 import static gregtech.common.items.IDMetaItem03.Brittle_Netherite_Scrap;
 import static gregtech.common.items.IDMetaItem03.Calabi_Yau_Manifold;
-import static gregtech.common.items.IDMetaItem03.CarbonAlloyPlate;
-import static gregtech.common.items.IDMetaItem03.CarbonMesh;
+import static gregtech.common.items.IDMetaItem03.CarbonFiberMesh;
+import static gregtech.common.items.IDMetaItem03.CarbonFiberPlate;
 import static gregtech.common.items.IDMetaItem03.Circuit_AdvancedIntegrated;
 import static gregtech.common.items.IDMetaItem03.Circuit_BasicElectronic;
 import static gregtech.common.items.IDMetaItem03.Circuit_Biomainframe;
@@ -229,6 +228,8 @@ import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_TERRIT
 import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_UNLIGHT;
 import static gregtech.common.items.IDMetaItem03.IndustrialApiary_Upgrade_WINTER;
 import static gregtech.common.items.IDMetaItem03.Intensely_Bonded_Netherite_Nanoparticles;
+import static gregtech.common.items.IDMetaItem03.IridiumAlloyIngot;
+import static gregtech.common.items.IDMetaItem03.IridiumAlloyItemCasing;
 import static gregtech.common.items.IDMetaItem03.IridiumAlloyPlate;
 import static gregtech.common.items.IDMetaItem03.Isolated_BDM_Strands;
 import static gregtech.common.items.IDMetaItem03.KevlarFiber;
@@ -267,7 +268,8 @@ import static gregtech.common.items.IDMetaItem03.MetaMaterial_WaveFocus4;
 import static gregtech.common.items.IDMetaItem03.MetaMaterial_Waveguide1;
 import static gregtech.common.items.IDMetaItem03.MetaMaterial_Waveguide2;
 import static gregtech.common.items.IDMetaItem03.MetaMaterial_Waveguide3;
-import static gregtech.common.items.IDMetaItem03.MixedMetalIngot;
+import static gregtech.common.items.IDMetaItem03.MixedAlloyIngot;
+import static gregtech.common.items.IDMetaItem03.MixedAlloyPlate;
 import static gregtech.common.items.IDMetaItem03.NandChip;
 import static gregtech.common.items.IDMetaItem03.Naquarite_Universal_Insulator_Foil;
 import static gregtech.common.items.IDMetaItem03.Netherite_Nanoparticles;
@@ -290,7 +292,8 @@ import static gregtech.common.items.IDMetaItem03.Quark_Creation_Catalyst_Top;
 import static gregtech.common.items.IDMetaItem03.Quark_Creation_Catalyst_Unaligned;
 import static gregtech.common.items.IDMetaItem03.Quark_Creation_Catalyst_Up;
 import static gregtech.common.items.IDMetaItem03.Radiation_Proof_Prismatic_Naquadah_Composite_Sheet;
-import static gregtech.common.items.IDMetaItem03.RawCarbonFibre;
+import static gregtech.common.items.IDMetaItem03.RawCarbonFiber;
+import static gregtech.common.items.IDMetaItem03.RawLapotronCrystal;
 import static gregtech.common.items.IDMetaItem03.Raw_Manifold_Bud;
 import static gregtech.common.items.IDMetaItem03.Realized_Quantum_Circuit_Rack;
 import static gregtech.common.items.IDMetaItem03.Relativistic_Heat_Capacitor;
@@ -947,13 +950,28 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 {
                 SubTag.NO_UNIFICATION));
 
         // Vacuum Tube Item01
-        // Basic Circuit IC2
+        ItemList.Circuit_BasicElectronic.set(
+            addItemWithLocalizationKeys(
+                Circuit_BasicElectronic.ID,
+                "gt.item.circuit.basic_electronic.name",
+                "gt.item.circuit.basic_electronic.tooltip",
+                Circuits.LV.getIngredient(),
+                SubTag.NO_UNIFICATION));
         // Good Circuit Item01
 
         // Integrated Logic Circuit Item01
+        OreDictUtils.registerOre(Circuits.LV.getIngredient(), ItemList.Circuit_Basic.get(1));
 
         // Good Integrated Circuit Item01
-        // Advanced Circuit IC2
+        ItemList.Circuit_Integrated_Advanced.set(
+            addItemWithLocalizationKeys(
+                Circuit_AdvancedIntegrated.ID,
+                "gt.item.circuit.advanced_integrated.name",
+                "gt.item.circuit.advanced_integrated.tooltip",
+                Circuits.HV.getIngredient(),
+                SubTag.NO_UNIFICATION));
+        OreDictUtils.registerOre(Circuits.HV.getIngredient(), ItemList.Circuit_Advanced.get(1));
+
         ItemList.Circuit_Microprocessor.set(
             addItemWithLocalizationKeys(
                 Circuit_Microprocessor.ID,
@@ -1873,22 +1891,6 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 {
                 "gt.item.stable_empty_containment_unit.name",
                 "gt.item.stable_empty_containment_unit.tooltip"));
 
-        // IC2 Circuit Replacements
-        ItemList.Circuit_BasicElectronic.set(
-            addItemWithLocalizationKeys(
-                Circuit_BasicElectronic.ID,
-                "gt.item.circuit.basic_electronic.name",
-                "gt.item.circuit.basic_electronic.tooltip",
-                Circuits.LV.getIngredient(),
-                SubTag.NO_UNIFICATION));
-        ItemList.Circuit_Integrated_Advanced.set(
-            addItemWithLocalizationKeys(
-                Circuit_AdvancedIntegrated.ID,
-                "gt.item.circuit.advanced_integrated.name",
-                "gt.item.circuit.advanced_integrated.tooltip",
-                Circuits.HV.getIngredient(),
-                SubTag.NO_UNIFICATION));
-
         ItemList.Circuit_Wafer_FPIC.set(
             addItemWithLocalizationKeys(
                 Circuit_Wafer_FPIC.ID,
@@ -2016,35 +2018,42 @@ public class MetaGeneratedItem03 extends MetaGeneratedItemX32 {
                 "gt.item.realized_quantum_circuit_rack.name",
                 "gt.item.realized_quantum_circuit_rack.tooltip"));
 
+        ItemList.IridiumAlloyIngot.set(
+            addItemWithLocalizationKeys(
+                IridiumAlloyIngot.ID,
+                "gt.item.ingot.iridium_alloy.name",
+                "",
+                "ingotIridiumAlloy",
+                new TCAspects.TC_AspectStack(TCAspects.TUTAMEN, 4L),
+                new TCAspects.TC_AspectStack(TCAspects.METALLUM, 4L)));
         ItemList.IridiumAlloyPlate.set(
             addItemWithLocalizationKeys(
                 IridiumAlloyPlate.ID,
                 "gt.item.iridium_alloy_plate.name",
                 "",
-                "plateAlloyIridium"));
-        setBaseIconName(IridiumAlloyPlate.ID, "ic2:itemPartIridium");
-        ItemList.AdvancedAlloyPlate.set(
+                "plateIridiumAlloy"));
+        ItemList.IridiumAlloyItemCasing.set(
             addItemWithLocalizationKeys(
-                AdvancedAlloyPlate.ID,
-                "gt.item.advanced_alloy_plate.name",
+                IridiumAlloyItemCasing.ID,
+                "gt.item.iridium_alloy_item_casing.name",
                 "",
-                "plateAlloyAdvanced"));
-        setBaseIconName(AdvancedAlloyPlate.ID, "ic2:itemPartAlloy");
-        ItemList.CarbonAlloyPlate.set(
+                "itemCasingIridiumAlloy"));
+        ItemList.MixedAlloyPlate.set(
+            addItemWithLocalizationKeys(MixedAlloyPlate.ID, "gt.item.mixed_alloy_plate.name", "", "plateMixedAlloy"));
+        ItemList.CarbonFiberPlate.set(
             addItemWithLocalizationKeys(
-                CarbonAlloyPlate.ID,
-                "gt.item.carbon_alloy_plate.name",
+                CarbonFiberPlate.ID,
+                "gt.item.carbon_fiber_plate.name",
                 "",
-                "plateAlloyCarbon"));
-        setBaseIconName(CarbonAlloyPlate.ID, "ic2:itemPartCarbonPlate");
-        ItemList.MixedMetalIngot
-            .set(addItemWithLocalizationKeys(MixedMetalIngot.ID, "gt.item.mixed_metal_ingot.name", ""));
-        setBaseIconName(MixedMetalIngot.ID, "ic2:resources/itemIngotAlloy");
-        ItemList.RawCarbonFibre
-            .set(addItemWithLocalizationKeys(RawCarbonFibre.ID, "gt.item.raw_carbon_fibre.name", ""));
-        setBaseIconName(RawCarbonFibre.ID, "ic2:itemPartCarbonFibre");
-        ItemList.CarbonMesh.set(addItemWithLocalizationKeys(CarbonMesh.ID, "gt.item.carbon_mesh.name", ""));
-        setBaseIconName(CarbonMesh.ID, "ic2:itemPartCarbonMesh");
+                "plateCarbonFiber"));
+        ItemList.MixedAlloyIngot.set(
+            addItemWithLocalizationKeys(MixedAlloyIngot.ID, "gt.item.mixed_alloy_ingot.name", "", "ingotMixedAlloy"));
+        ItemList.RawCarbonFiber
+            .set(addItemWithLocalizationKeys(RawCarbonFiber.ID, "gt.item.raw_carbon_fiber.name", ""));
+        ItemList.CarbonFiberMesh
+            .set(addItemWithLocalizationKeys(CarbonFiberMesh.ID, "gt.item.carbon_fiber_mesh.name", ""));
+        ItemList.RawLapotronCrystal
+            .set(addItemWithLocalizationKeys(RawLapotronCrystal.ID, "gt.item.raw_lapotron_crystal.name", ""));
 
         registerMetaMaterials();
 

@@ -1049,7 +1049,7 @@ public class RecipeLoader {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Quartzite, Shapes.plate, 1),
                 MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 4))
-            .fluidInputs(GTModHandler.getDistilledWater(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .itemOutputs(ItemRefer.Quartz_Wafer.get(1))
             .requiresCleanRoom()
             .duration(1 * MINUTES + 15 * SECONDS)

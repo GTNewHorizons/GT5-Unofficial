@@ -143,7 +143,7 @@ public class MTEXLTurbineHPSteam extends MTEXLTurbineBase {
                 remainingFlow -= effectiveFlow;
                 totalFlow += effectiveFlow;
                 steamFlowForNextSteam += denseFlow;
-            } else if (GTModHandler.isAnySteam(fluid)) {
+            } else if (GTModHandler.isSteam(fluid)) {
                 depleteInput(new FluidStack(fluid, fluid.amount));
             }
         }

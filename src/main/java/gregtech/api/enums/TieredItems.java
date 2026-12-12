@@ -1,7 +1,5 @@
 package gregtech.api.enums;
 
-import static gregtech.api.enums.GTValues.W;
-
 import java.util.function.Supplier;
 
 import net.minecraft.item.ItemStack;
@@ -23,10 +21,10 @@ import gregtech.api.util.GTUtility;
 public enum TieredItems {
 
     ULV("Primitive", null, null),
-    LV("Basic", () -> ItemList.IC2_ReBattery.get(1), null),
-    MV("Good", () -> ItemList.IC2_AdvBattery.getWithDamage(1, W), null),
-    HV("Advanced", () -> ItemList.IC2_EnergyCrystal.getWithDamage(1, W), null),
-    EV("Data", () -> ItemList.IC2_LapotronCrystal.getWithDamage(1, W), null),
+    LV("Basic", () -> ItemList.Battery_RE_LV_Sodium.get(1), null),
+    MV("Good", () -> ItemList.Battery_RE_MV_Sodium.get(1), null),
+    HV("Advanced", () -> ItemList.EnergyCrystal.get(1), null),
+    EV("Data", () -> ItemList.LapotronCrystal.get(1), null),
     IV("Elite", null, null),
     LuV("Master", null, null),
     ZPM("Ultimate", null, () -> Materials.Redstone),

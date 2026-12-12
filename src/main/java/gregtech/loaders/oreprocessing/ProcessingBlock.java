@@ -210,7 +210,9 @@ public class ProcessingBlock implements PartRecipeGenerator {
                     .circuit(3)
                     .itemOutputs(MaterialLibAPI.getStack(material, Shapes.plate, 9))
                     .fluidInputs(
-                        GTModHandler.getDistilledWater(
+                        MaterialLibAPI.getFluidStack(
+                            Materials.DistilledWater,
+                            FluidShapes.fluidLiquid,
                             Math.max(
                                 3,
                                 Math.min(
@@ -275,7 +277,9 @@ public class ProcessingBlock implements PartRecipeGenerator {
                     .itemInputs(GTUtility.copyAmount(1, stack))
                     .itemOutputs(MaterialLibAPI.getStack(material, Shapes.plate, 9))
                     .fluidInputs(
-                        GTModHandler.getDistilledWater(
+                        MaterialLibAPI.getFluidStack(
+                            Materials.DistilledWater,
+                            FluidShapes.fluidLiquid,
                             Math.max(
                                 3,
                                 Math.min(

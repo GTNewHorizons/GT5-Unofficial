@@ -35,7 +35,6 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
@@ -151,7 +150,7 @@ public class MTECoolantTower extends TTMultiblockBase implements ISurvivalConstr
         for (MTEHatchInput tHatch : validMTEList(mInputHatches)) {
             steam += maybeDrainHatch(tHatch);
         }
-        addOutputPartial(GTModHandler.getDistilledWater(steam / 160));
+        addOutputPartial(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, steam / 160));
         return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 

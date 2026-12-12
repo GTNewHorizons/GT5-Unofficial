@@ -1806,7 +1806,6 @@ GT5U.infinite_spray_can.color.Orange=Orange
 GT5U.infinite_spray_can.color.White=White
 GT5U.infinite_spray_can.color.INVALID COLOR=INVALID COLOR
 GT5U.infinite_spray_can.color.Cable Insulation=Cable Insulation
-GT5U.infinite_spray_can.color.Construction Foam=Construction Foam
 GT5U.infinite_spray_can.color.Machine Metal=Machine Metal
 
 GT5U.generic.true=True
@@ -5355,7 +5354,6 @@ gt.item.ingot.heavy_duty.t2.tooltip=Used to make Heavy Duty Plates T2
 gt.item.ingot.heavy_duty.t3.name=Heavy Duty Alloy Ingot T3
 gt.item.ingot.heavy_duty.t3.tooltip=Used to make Heavy Duty Plates T3
 gt.item.ingot.iridium_alloy.name=Iridium Alloy Ingot
-gt.item.ingot.iridium_alloy.tooltip=Used to make Iridium Plates
 
 ## Paper
 gt.item.paper.printed_pages.name=Printed Pages
@@ -7163,11 +7161,11 @@ achievement.extract.desc=Craft a Steam Extractor
 achievement.smallparts=Tubes
 achievement.smallparts.desc=Craft a Vacuum Tube
 achievement.gtbasiccircuit=Basic Circuit
-achievement.gtbasiccircuit.desc=Craft an Electronic Circuit
+achievement.gtbasiccircuit.desc=Craft a Basic Electronic Circuit
 achievement.bettercircuits=Better Circuits
 achievement.bettercircuits.desc=Get Good Circuits
 achievement.stepforward=Step forward
-achievement.stepforward.desc=Obtain Advanced Circuits
+achievement.stepforward.desc=Obtain an Advanced Integrated Circuit
 achievement.gtmonosilicon=Monocrystalline Silicon Boule
 achievement.gtmonosilicon.desc=Produce a Monocrystalline Silicon Boule
 achievement.gtlogicwafer=Logic Circuit Wafer
@@ -8946,7 +8944,7 @@ achievement.multi.sifter.desc=Faster than a turtle.
 achievement.multi.cokeoven=Industrial Coke Oven [ICO]
 achievement.multi.cokeoven.desc=Better than a Pyrolyse
 achievement.multi.boiler.thermal=Thermal Boiler
-achievement.multi.boiler.thermal.desc=Pahoehoe works too!
+achievement.multi.boiler.thermal.desc=Lava in, steam out.
 achievement.multi.zhuhai=Zhuhai Fishing Port
 achievement.multi.zhuhai.desc=Actually exists
 achievement.casing.abs=Slow Progress
@@ -9931,6 +9929,7 @@ gt.blockreinforced.10.name=Naquadah Reinforced Block
 gt.blockreinforced.11.name=Neutronium Reinforced Block
 gt.blockreinforced.12.name=Raw Deep Dark Portal Block
 gt.blockreinforced.13.name=Reinforced Block
+gt.blockreinforced.14.name=Industrial Explosives
 
 # BlockStones
 gt.blockstones.0.name=Marble
@@ -9952,6 +9951,14 @@ gt.blockstones.15.name=Smooth Basalt
 
 #Fences
 gt.blockfencemetal.0.name=Iron Fence
+
+# Mining pipes
+gt.blockminingpipe.0.name=Mining Pipe
+gt.blockminingpipe.1.name=Mining Pipe Tip
+
+# Reinforced door
+gt.blockreinforceddoor.name=Reinforced Door
+item.gt.reinforceddoor.name=Reinforced Door
 
 # Book
 gt.book.credits=Credits to %s for writing this Book. This was Book Nr. %d at its creation. Gotta get 'em all
@@ -10185,13 +10192,19 @@ gt.item.lost_quantum_circuit_rack.tooltip=
 gt.item.realized_quantum_circuit_rack.name=Realized Quantum Mainframe Rack
 gt.item.realized_quantum_circuit_rack.tooltip=Realized potential!
 
-# IndustrialCraft 2 part replacements
-gt.item.advanced_alloy_plate.name=Advanced Alloy
-gt.item.carbon_alloy_plate.name=Carbon Plate
-gt.item.carbon_mesh.name=Carbon Mesh
-gt.item.iridium_alloy_plate.name=Iridium Reinforced Plate
-gt.item.mixed_metal_ingot.name=Mixed Metal Ingot
-gt.item.raw_carbon_fibre.name=Raw Carbon Fibre
+# IndustrialCraft 2 and NH Core part replacements
+gt.item.carbon_fiber_mesh.name=Carbon Fiber Mesh
+gt.item.carbon_fiber_plate.name=Carbon Fiber Plate
+gt.item.energy_crystal.name=Energy Crystal
+gt.item.engraved_energy_chip.name=Engraved Energy Chip
+gt.item.iridium_alloy_item_casing.name=Iridium Alloy Item Casing
+gt.item.iridium_alloy_plate.name=Iridium Alloy Plate
+gt.item.lapotron_crystal.name=Lapotron Crystal
+gt.item.mixed_alloy_ingot.name=Mixed Alloy Ingot
+gt.item.mixed_alloy_plate.name=Mixed Alloy Plate
+gt.item.raw_carbon_fiber.name=Raw Carbon Fibers
+gt.item.raw_lapotron_crystal.name=Raw Lapotron Crystal
+gt.item.universal_fluid_cell.name=Universal Fluid Cell
 
 # BEC Meta Materials
 gt.item.meta_material.energy_conduit.perfected.name=Perfected Energy Conduit

@@ -33,6 +33,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkCoordIntPair;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -46,6 +47,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.ruling_0.materiallib.api.Material;
 
+import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IChunkLoader;
@@ -65,10 +67,10 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
+import gregtech.common.blocks.BlockMiningPipe;
 import gregtech.common.gui.modularui.multiblock.MTEDrillerBaseGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -76,10 +78,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrillerBase>
     implements IChunkLoader, ISurvivalConstructable, ICasingTextureProvider {
 
-    private static final ItemStack MINING_PIPE = GTModHandler.getIC2Item("miningPipe", 0);
-    private static final ItemStack MINING_PIPE_TIP = GTModHandler.getIC2Item("miningPipeTip", 0);
-    private static final Block MINING_PIPE_BLOCK = GTUtility.getBlockFromStack(MINING_PIPE);
-    private static final Block MINING_PIPE_TIP_BLOCK = GTUtility.getBlockFromStack(MINING_PIPE_TIP);
     protected static final String STRUCTURE_PIECE_MAIN = "main";
     protected static final ClassValue<IStructureDefinition<MTEDrillerBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
@@ -274,11 +272,10 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
     protected boolean tryPickPipe() {
         if (yHead == yDrill) return isPickingPipes = false;
         if (tryOutputPipe()) {
-            if (checkBlockAndMeta(xPipe, yHead + 1, zPipe, MINING_PIPE_BLOCK, WILDCARD))
-                getBaseMetaTileEntity().getWorld()
-                    .setBlock(xPipe, yHead + 1, zPipe, MINING_PIPE_TIP_BLOCK);
-            getBaseMetaTileEntity().getWorld()
-                .setBlockToAir(xPipe, yHead, zPipe);
+            final World world = getBaseMetaTileEntity().getWorld();
+            if (BlockMiningPipe.isMiningPipe(world, xPipe, yHead + 1, zPipe))
+                BlockMiningPipe.placeMiningPipeTip(world, xPipe, yHead + 1, zPipe);
+            world.setBlockToAir(xPipe, yHead, zPipe);
             return isPickingPipes = true;
         }
         return isPickingPipes = false;
@@ -316,23 +313,24 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
             return PipeActionResult.INVALID_BLOCK;
         }
 
-        final Block b = getBaseMetaTileEntity().getBlock(xPipe, yHead - 1, zPipe);
-        if (b != MINING_PIPE_TIP_BLOCK && !GTUtility.setBlockByFakePlayer(
+        final boolean isTipBelow = BlockMiningPipe.isMiningPipeTip(aBaseTile.getWorld(), xPipe, yHead - 1, zPipe);
+        final boolean isPipeOrTipBelow = BlockMiningPipe
+            .isMiningPipeOrTip(aBaseTile.getWorld(), xPipe, yHead - 1, zPipe);
+        if (!isTipBelow && !GTUtility.setBlockByFakePlayer(
             getFakePlayer(getBaseMetaTileEntity()),
             xPipe,
             yHead - 1,
             zPipe,
-            MINING_PIPE_TIP_BLOCK,
-            0,
+            GregTechAPI.sBlockMiningPipe,
+            BlockMiningPipe.TIP,
             isSimulating)) {
             return PipeActionResult.CANCELED;
         }
         if (!isSimulating) {
             if (yHead != yDrill) {
-                getBaseMetaTileEntity().getWorld()
-                    .setBlock(xPipe, yHead, zPipe, MINING_PIPE_BLOCK);
+                BlockMiningPipe.placeMiningPipe(aBaseTile.getWorld(), xPipe, yHead, zPipe);
             }
-            if (b != MINING_PIPE_BLOCK && b != MINING_PIPE_TIP_BLOCK) {
+            if (!isPipeOrTipBelow) {
                 getBaseMetaTileEntity().decrStackSize(1, 1);
             }
         }
@@ -340,16 +338,17 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
     }
 
     private void putMiningPipesFromInputsInController() {
-        int maxPipes = MINING_PIPE.getMaxStackSize();
+        int maxPipes = ItemList.MiningPipe.get(1)
+            .getMaxStackSize();
         if (hasMiningPipes(maxPipes)) return;
 
         ItemStack pipes = getStackInSlot(1);
-        if (pipes != null && !pipes.isItemEqual(MINING_PIPE)) return;
+        if (pipes != null && !ItemList.MiningPipe.isStackEqual(pipes)) return;
         for (ItemStack storedItem : getStoredInputs()) {
-            if (!storedItem.isItemEqual(MINING_PIPE)) continue;
+            if (!ItemList.MiningPipe.isStackEqual(storedItem)) continue;
 
             if (pipes == null) {
-                setInventorySlotContents(1, GTUtility.copyOrNull(MINING_PIPE));
+                setInventorySlotContents(1, ItemList.MiningPipe.get(0));
                 pipes = getStackInSlot(1);
             }
 
@@ -365,8 +364,8 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
     }
 
     private boolean tryOutputPipe() {
-        if (!getBaseMetaTileEntity().addStackToSlot(1, GTUtility.copyAmount(1, MINING_PIPE)))
-            mOutputItems = new ItemStack[] { GTUtility.copyAmount(1, MINING_PIPE) };
+        if (!getBaseMetaTileEntity().addStackToSlot(1, ItemList.MiningPipe.get(1)))
+            mOutputItems = new ItemStack[] { ItemList.MiningPipe.get(1) };
         return true;
     }
 
@@ -380,7 +379,7 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
 
     private boolean hasMiningPipes(int minCount) {
         ItemStack stack = getStackInSlot(1);
-        return stack != null && stack.stackSize > minCount - 1 && stack.isItemEqual(MINING_PIPE);
+        return stack != null && stack.stackSize > minCount - 1 && ItemList.MiningPipe.isStackEqual(stack);
     }
 
     private boolean isEnergyEnough() {
@@ -653,12 +652,12 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
 
     private boolean checkPipesAndSetYHead() {
         yHead = yDrill - 1;
-        while (checkBlockAndMeta(xPipe, yHead, zPipe, MINING_PIPE_BLOCK, WILDCARD)) yHead--; // skip pipes
+        final World world = getBaseMetaTileEntity().getWorld();
+        while (BlockMiningPipe.isMiningPipe(world, xPipe, yHead, zPipe)) yHead--; // skip pipes
         // is pipe tip OR is controller layer
-        if (checkBlockAndMeta(xPipe, yHead, zPipe, MINING_PIPE_TIP_BLOCK, WILDCARD) || ++yHead == yDrill) return true;
+        if (BlockMiningPipe.isMiningPipeTip(world, xPipe, yHead, zPipe) || ++yHead == yDrill) return true;
         // pipe column is broken - try fix
-        getBaseMetaTileEntity().getWorld()
-            .setBlock(xPipe, yHead, zPipe, MINING_PIPE_TIP_BLOCK);
+        BlockMiningPipe.placeMiningPipeTip(world, xPipe, yHead, zPipe);
         return true;
     }
 

@@ -26,7 +26,6 @@ import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.objects.SubstituteFluidStack;
-import gregtech.api.util.GTModHandler;
 import tectech.thing.CustomItemList;
 import tectech.thing.block.BlockQuantumGlass;
 
@@ -2623,10 +2622,21 @@ public class Assembler implements Runnable {
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(assemblerRecipes);
+        // Tesla Coil
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                MaterialLibAPI.getStack(Materials.Gold, TEBlockShapes.cableGt04, 1),
+                Circuits.HV.get(2),
+                ItemList.LV_Coil.get(5),
+                ItemList.Transformer_HV_MV.get(1))
+            .itemOutputs(CustomItemList.TeslaCoil.get(1))
+            .duration(5 * SECONDS)
+            .eut(TierEU.RECIPE_HV)
+            .addTo(assemblerRecipes);
         // Tesla Tower
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTModHandler.getIC2Item("teslaCoil", 1),
+                CustomItemList.TeslaCoil.get(1),
                 CustomItemList.tM_TeslaSecondary.get(4),
                 MaterialLibAPI.getStack(Materials.NickelZincFerrite, Shapes.plate, 4),
                 Circuits.HV.get(4),

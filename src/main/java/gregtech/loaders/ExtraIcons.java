@@ -20,6 +20,7 @@ public class ExtraIcons {
     public static IIcon iridiumLargeCellInner;
     public static IIcon osmiumLargeCellInner;
     public static IIcon neutroniumLargeCellInner;
+    public static IIcon universalFluidCellInner;
     public static IIcon circuitComponentOverlay;
 
     // Modular Augments
@@ -51,6 +52,8 @@ public class ExtraIcons {
             osmiumLargeCellInner = reg.registerIcon(GregTech.getResourcePath(LARGE_FLUID_CELL_CUSTOM, "osmium_inner"));
             neutroniumLargeCellInner = reg
                 .registerIcon(GregTech.getResourcePath(LARGE_FLUID_CELL_CUSTOM, "neutronium_inner"));
+            universalFluidCellInner = reg
+                .registerIcon(GregTech.getResourcePath(LARGE_FLUID_CELL_CUSTOM, "universal_inner"));
             // Modular Augments
             nightVisionAugment = reg
                 .registerIcon(GregTech.getResourcePath("mech_armor/helmet/helmet_augment_nightvision"));

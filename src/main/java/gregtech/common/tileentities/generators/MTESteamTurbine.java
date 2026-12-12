@@ -90,7 +90,7 @@ public class MTESteamTurbine extends MTEBasicGenerator {
     @Override
     public int getFuelValue(FluidStack aLiquid) {
         if (aLiquid == null) return 0;
-        return GTModHandler.isAnySteam(aLiquid) ? 3 : 0;
+        return GTModHandler.isSteam(aLiquid) ? 3 : 0;
     }
 
     @Override

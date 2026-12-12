@@ -14,17 +14,14 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
 import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
 
-import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidContainerRegistry;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.base.Stopwatch;
@@ -94,19 +91,6 @@ public class GTPostLoad {
         Map<IRecipeInput, RecipeOutput> aThermalCentrifugeRecipeList) {
         @SuppressWarnings("UnstableApiUsage") // Stable enough for this project
         Stopwatch stopwatch = Stopwatch.createStarted();
-        // remove gemIridium exploit
-        ItemStack iridiumOre = GTModHandler.getIC2Item("iridiumOre", 1);
-        aCompressorRecipeList.entrySet()
-            .parallelStream()
-            .filter(
-                e -> e.getKey()
-                    .getInputs()
-                    .size() == 1 && e.getKey()
-                        .getInputs()
-                        .get(0)
-                        .isItemEqual(iridiumOre))
-            .findAny()
-            .ifPresent(e -> aCompressorRecipeList.remove(e.getKey()));
         // Remove all IC2
         GTModHandler.removeAllIC2Recipes();
         // noinspection UnstableApiUsage// Stable enough for this project
@@ -471,22 +455,6 @@ public class GTPostLoad {
             RecipeMaps.largeBoilerFakeFuels.getBackend()
                 .addSolidRecipe(GTModHandler.getModItem(Thaumcraft.ID, "ItemResource", 1));
         }
-    }
-
-    public static void identifyAnySteam() {
-        final String[] steamCandidates = { "steam", "ic2steam" };
-        final String[] superHeatedSteamCandidates = { "ic2superheatedsteam" };
-
-        GTModHandler.sAnySteamFluidIDs = Arrays.stream(steamCandidates)
-            .map(FluidRegistry::getFluid)
-            .filter(Objects::nonNull)
-            .map(FluidRegistry::getFluidID)
-            .collect(Collectors.toList());
-        GTModHandler.sSuperHeatedSteamFluidIDs = Arrays.stream(superHeatedSteamCandidates)
-            .map(FluidRegistry::getFluid)
-            .filter(Objects::nonNull)
-            .map(FluidRegistry::getFluidID)
-            .collect(Collectors.toList());
     }
 
     public static void processToolboxBans() {

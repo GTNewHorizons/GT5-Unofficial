@@ -29,7 +29,7 @@ public class ExtremeHeatExchangerRecipe extends GTRecipe {
     }
 
     public @Nullable Fluid getCooledFluid() {
-        if (this.mFluidOutputs == null) return null;
+        if (this.mFluidOutputs == null || this.mFluidOutputs.length < 3) return null;
         return this.mFluidOutputs[2].getFluid();
     }
 
@@ -42,7 +42,7 @@ public class ExtremeHeatExchangerRecipe extends GTRecipe {
                 if (tVal < 0) tVal = -tVal;
                 return tVal;
             }
-            case "ic2superheatedsteam": {
+            case "fluidgas.superheatedsteam": {
                 int tVal = this.mFluidInputs[1].amount * 8;
                 if (tVal < 0) tVal = -tVal;
                 return tVal;

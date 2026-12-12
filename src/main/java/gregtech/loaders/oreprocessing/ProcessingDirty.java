@@ -27,7 +27,6 @@ import gregtech.api.material.GTMaterialFlag;
 import gregtech.api.material.MaterialParts;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.material.ProcessingSubstitutes;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 
 public class ProcessingDirty implements PartRecipeGenerator {
@@ -117,7 +116,7 @@ public class ProcessingDirty implements PartRecipeGenerator {
                         1),
                     MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1)))
             .outputChances(100_00, 11_11, 100_00)
-            .fluidInputs(GTModHandler.getDistilledWater(200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 200))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(oreWasherRecipes);

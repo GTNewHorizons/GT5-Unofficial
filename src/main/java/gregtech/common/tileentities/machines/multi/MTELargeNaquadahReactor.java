@@ -53,7 +53,6 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -119,7 +118,9 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                 Pair.of(
                     MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, COOLANT_AMT_HIGH),
                     CoolantEfficiency[2]),
-                Pair.of(GTModHandler.getIC2Coolant(COOLANT_AMT_HIGH), CoolantEfficiency[3]));
+                Pair.of(
+                    MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, COOLANT_AMT_HIGH),
+                    CoolantEfficiency[3]));
         }
         return coolant;
     }

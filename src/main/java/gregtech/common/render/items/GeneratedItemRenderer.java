@@ -1,5 +1,6 @@
 package gregtech.common.render.items;
 
+import static gregtech.api.enums.ItemList.Cell_Universal_Fluid;
 import static gregtech.api.enums.ItemList.Large_Fluid_Cell_Aluminium;
 import static gregtech.api.enums.ItemList.Large_Fluid_Cell_Chrome;
 import static gregtech.api.enums.ItemList.Large_Fluid_Cell_Iridium;
@@ -100,6 +101,7 @@ public class GeneratedItemRenderer implements IItemRenderer {
         if (isSame(Large_Fluid_Cell_Iridium, stack)) return Large_Fluid_Cell_Iridium;
         if (isSame(Large_Fluid_Cell_Osmium, stack)) return Large_Fluid_Cell_Osmium;
         if (isSame(Large_Fluid_Cell_Neutronium, stack)) return Large_Fluid_Cell_Neutronium;
+        if (isSame(Cell_Universal_Fluid, stack)) return Cell_Universal_Fluid;
 
         return null;
     }
@@ -116,6 +118,7 @@ public class GeneratedItemRenderer implements IItemRenderer {
             case Large_Fluid_Cell_Osmium -> ExtraIcons.osmiumLargeCellInner;
             case Large_Fluid_Cell_Chrome -> ExtraIcons.chromiumLargeCellInner;
             case Large_Fluid_Cell_Neutronium -> ExtraIcons.neutroniumLargeCellInner;
+            case Cell_Universal_Fluid -> ExtraIcons.universalFluidCellInner;
             default -> Textures.GlobalIcons.RENDERING_ERROR.getIcon();
         };
 

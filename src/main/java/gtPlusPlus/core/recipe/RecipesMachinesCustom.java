@@ -485,7 +485,7 @@ public class RecipesMachinesCustom {
                 new OreDictItemStack("plankWood", 8))
             .circuit(2)
             .itemOutputs(GregtechItemList.Casing_PLACEHOLDER_TreeFarmer.get(1))
-            .fluidInputs(GTModHandler.getDistilledWater(2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 2_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(assemblerRecipes);
@@ -720,7 +720,7 @@ public class RecipesMachinesCustom {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GregtechItemList.Casing_Vanadium_Redox_LuV.get(1),
-                ItemUtils.getItemStackOfAmountFromOreDict("plateAlloyIridium", 16),
+                ItemUtils.getItemStackOfAmountFromOreDict("plateIridiumAlloy", 16),
                 Circuits.LuV.get(4),
                 MaterialLibAPI.getStack(Materials.SuperconductorLuV, TEBlockShapes.wireGt01, 2))
             .itemOutputs(GregtechItemList.Casing_Vanadium_Redox_ZPM.get(1))
@@ -1082,7 +1082,7 @@ public class RecipesMachinesCustom {
                 MaterialLibAPI.getStack(Materials.Steel, Shapes.wireFine, 32),
                 MaterialLibAPI.getStack(Materials.Tumbaga, Shapes.ring, 16),
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.foil, 4),
-                getModItem(Mods.IndustrialCraft2.ID, "itemPartCarbonMesh", 64, 0))
+                ItemList.CarbonFiberMesh.get(64))
             .circuit(18)
             .itemOutputs(GregtechItemList.LavaFilter.get(16))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.TantalumCarbide, FluidShapes.fluidMolten, 1 * INGOTS))

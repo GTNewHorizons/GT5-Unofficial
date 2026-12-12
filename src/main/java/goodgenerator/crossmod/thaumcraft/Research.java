@@ -25,7 +25,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.util.GTModHandler;
-import ic2.core.Ic2Items;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.config.ConfigBlocks;
@@ -156,7 +155,7 @@ public class Research {
                     'G',
                     ItemList.ReinforcedGlass.get(1L),
                     'A',
-                    Ic2Items.advancedMachine) });
+                    ItemList.Casing_MV.get(1L)) });
 
         GregTechAPI.sThaumcraftCompat.addResearch(
             "ESSENTIA_CELL",

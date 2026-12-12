@@ -11,7 +11,6 @@ import static gregtech.api.enums.GTValues.M;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.Mods.Gendustry;
-import static gregtech.api.enums.Mods.IndustrialCraft2;
 import static gregtech.api.recipe.RecipeMaps.alloySmelterRecipes;
 import static gregtech.api.util.GTRecipeBuilder.PANIC_MODE_NULL;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
@@ -152,8 +151,6 @@ public class GTModHandler {
     public static List<Integer> sSingleNonBlockDamagableRecipeList_list = new ArrayList<>(100);
     public static List<Integer> sSingleNonBlockDamagableRecipeList_warntOutput = new ArrayList<>(50);
     public static List<Integer> sVanillaRecipeList_warntOutput = new ArrayList<>(50);
-    public static List<Integer> sAnySteamFluidIDs = new ArrayList<>();
-    public static List<Integer> sSuperHeatedSteamFluidIDs = new ArrayList<>();
 
     static {
         sNativeRecipeClasses.add(ShapedRecipes.class.getName());
@@ -203,7 +200,8 @@ public class GTModHandler {
      */
     public static boolean isWater(FluidStack aFluid) {
         if (aFluid == null) return false;
-        return aFluid.isFluidEqual(GTUtility.getWater(1)) || aFluid.isFluidEqual(getDistilledWater(1));
+        return aFluid.isFluidEqual(GTUtility.getWater(1))
+            || aFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1));
     }
 
     /**
@@ -214,22 +212,6 @@ public class GTModHandler {
     @Deprecated
     public static FluidStack getWater(long aAmount) {
         return GTUtility.getWater(aAmount);
-    }
-
-    /**
-     * Returns a Liquid Stack with given amount of distilled Water.
-     */
-    public static FluidStack getDistilledWater(long aAmount) {
-        return GTUtility
-            .createFluidStack(MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid), aAmount);
-    }
-
-    /**
-     * Returns a Liquid Stack with given amount of IC2 Coolant, falling back to water if not available.
-     */
-    public static FluidStack getIC2Coolant(long aAmount) {
-        if (IndustrialCraft2.isModLoaded()) return FluidRegistry.getFluidStack("ic2coolant", (int) aAmount);
-        else return GTUtility.getWater(aAmount);
     }
 
     /**
@@ -267,17 +249,11 @@ public class GTModHandler {
     }
 
     /**
-     * Returns if that Liquid is Any Steam (including other mods)
-     */
-    public static boolean isAnySteam(FluidStack aFluid) {
-        return (aFluid != null && (isSteam(aFluid) || sAnySteamFluidIDs.contains(aFluid.getFluidID())));
-    }
-
-    /**
-     * Returns if that Liquid is Super Heated Steam (including other mods)
+     * Returns if that Liquid is Super Heated Steam
      */
     public static boolean isSuperHeatedSteam(FluidStack aFluid) {
-        return (aFluid != null && sSuperHeatedSteamFluidIDs.contains(aFluid.getFluidID()));
+        return aFluid != null
+            && aFluid.getFluid() == MaterialLibAPI.getFluid(Materials.SuperheatedSteam, FluidShapes.fluidGas);
     }
 
     /**
@@ -298,34 +274,6 @@ public class GTModHandler {
     @Deprecated
     public static FluidStack getMilk(long aAmount) {
         return MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidLiquid, (int) (aAmount));
-    }
-
-    /**
-     * Returns a Liquid Stack with given amount of IC2 Hot Water
-     */
-    public static FluidStack getHotWater(final int amount) {
-        return FluidRegistry.getFluidStack("ic2hotwater", amount);
-    }
-
-    /**
-     * Returns a Liquid Stack with given amount of IC2 Pahoehoe Lava
-     */
-    public static FluidStack getPahoehoeLava(final int amount) {
-        return FluidRegistry.getFluidStack("ic2pahoehoelava", amount);
-    }
-
-    /**
-     * Returns a Liquid Stack with given amount of IC2 Superheated Steam
-     */
-    public static FluidStack getSuperHeatedSteam(final int amount) {
-        return FluidRegistry.getFluidStack("ic2superheatedsteam", amount);
-    }
-
-    /**
-     * Returns a Liquid Stack with given amount of IC2 Hot Coolant
-     */
-    public static FluidStack getHotCoolant(final int amount) {
-        return FluidRegistry.getFluidStack("ic2hotcoolant", amount);
     }
 
     /**

@@ -19,7 +19,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
@@ -51,7 +50,6 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.registries.LHECoolantRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTLog;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.items.ItemIntegratedCircuit;
@@ -137,7 +135,7 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
             .put("steam_penalty", 100.0 * penalty_per_config)
             .put("min_circuit", MIN_CIRCUIT_CONFIG);
         putCoolantVars(vars, "lava", "lava");
-        putCoolantVars(vars, "coolant", "ic2hotcoolant");
+        putCoolantVars(vars, "coolant", "fluidliquid.hotcoolant");
         putCoolantVars(vars, "salt", "molten.solarsalthot");
         tt.addMachineType(getMachineType())
             .addMarkdown(new ResourceLocation("gregtech", "advanced-heat-exchanger"), vars.build())
@@ -265,7 +263,8 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
         // the 3-arg drain will work on both normal hatch and ME hatch
         mInputHotFluidHatch
             .drain(ForgeDirection.UNKNOWN, new FluidStack(hotFluid.getFluid(), fluidAmountToConsume), true);
-        mOutputColdFluidHatch.fill(coolant.getColdFluid(fluidAmountToConsume), true);
+        FluidStack coldFluid = coolant.getColdFluid(fluidAmountToConsume);
+        if (coldFluid != null) mOutputColdFluidHatch.fill(coldFluid, true);
 
         this.mMaxProgresstime = 20;
         this.lEUt = (long) (fluidAmountToConsume * steam_output_multiplier * efficiency);
@@ -294,14 +293,15 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
                 // tGeneratedEU = distilledConsumed * 160; // EXACTLY how much steam to generate, producing a perfect
                 // 1:160 ratio with distilled water consumption
 
-                FluidStack distilledStack = GTModHandler.getDistilledWater(distilledConsumed);
+                FluidStack distilledStack = MaterialLibAPI
+                    .getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, distilledConsumed);
                 startRecipeProcessing();
                 if (depleteInput(distilledStack)) // Consume the distilled water
                 {
                     if (superheated) {
-                        addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", tGeneratedEU)); // Generate
-                        // superheated
-                        // steam
+                        addOutputPartial(
+                            MaterialLibAPI
+                                .getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, tGeneratedEU));
                     } else {
                         addOutputPartial(
                             MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, tGeneratedEU));

@@ -26,7 +26,6 @@ import static gregtech.api.util.GTRecipeConstants.UniversalChemical;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -148,7 +147,7 @@ public class BioRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(GregtechItemList.BrownAlgaeBiomass.get(40))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumCarbonate, Shapes.dust, 20))
-            .fluidInputs(GTModHandler.getDistilledWater(2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 2_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -358,7 +357,7 @@ public class BioRecipes {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGas, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 1_000),
-                GTModHandler.getDistilledWater(1_000))
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .fluidOutputs(new FluidStack(GTPPFluids.PropionicAcid, 1_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
@@ -413,7 +412,7 @@ public class BioRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 5))
             .circuit(5)
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 15))
-            .fluidInputs(GTModHandler.getDistilledWater(5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 5_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 5_000))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
@@ -601,7 +600,7 @@ public class BioRecipes {
                 MaterialLibAPI.getStack(Materials.Ash, Shapes.dust, 2),
                 MaterialLibAPI.getStack(Materials.Ash, Shapes.dust, 2))
             .outputChances(7500, 8000, 8500, 9000, 9000, 9000)
-            .fluidInputs(FluidRegistry.getFluidStack("ic2hotwater", 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 2_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 250))
             .duration(1 * MINUTES)
             .eut(TierEU.RECIPE_MV)
@@ -612,7 +611,7 @@ public class BioRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(GregtechItemList.GreenAlgaeBiomass.get(10), GregtechItemList.BrownAlgaeBiomass.get(6))
             .circuit(7)
-            .fluidInputs(GTModHandler.getDistilledWater(5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 5_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 5_000))
             .duration(50 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
@@ -622,7 +621,7 @@ public class BioRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(GregtechItemList.GoldenBrownAlgaeBiomass.get(2), GregtechItemList.BrownAlgaeBiomass.get(10))
             .circuit(7)
-            .fluidInputs(GTModHandler.getDistilledWater(5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 5_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 5_000))
             .duration(6 * SECONDS)
             .eut(180)
@@ -637,7 +636,9 @@ public class BioRecipes {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 600),
                 MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 300))
-            .fluidOutputs(new FluidStack(GTPPFluids.Urea, 300), GTModHandler.getDistilledWater(300))
+            .fluidOutputs(
+                new FluidStack(GTPPFluids.Urea, 300),
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 300))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .metadata(CHEMPLANT_CASING_TIER, 1)
@@ -658,7 +659,7 @@ public class BioRecipes {
             .itemInputs(GregtechItemList.GreenAlgaeBiomass.get(5), new ItemStack(Blocks.dirt, 1))
             .circuit(3)
             .itemOutputs(GregtechItemList.RawBioResin.get(1))
-            .fluidInputs(GTModHandler.getDistilledWater(100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 100))
             .duration(20 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .metadata(CHEMPLANT_CASING_TIER, 1)
@@ -691,7 +692,7 @@ public class BioRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(GregtechItemList.AlgaeBiomass.get(10))
             .circuit(12)
-            .fluidInputs(GTModHandler.getDistilledWater(500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 500))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 500))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)

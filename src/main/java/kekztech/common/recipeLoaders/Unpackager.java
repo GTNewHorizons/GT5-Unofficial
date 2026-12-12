@@ -13,7 +13,6 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
-import gregtech.api.util.GTModHandler;
 import kekztech.common.Blocks;
 
 public class Unpackager implements Runnable {
@@ -120,9 +119,7 @@ public class Unpackager implements Runnable {
 
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 7))
-                .itemOutputs(
-                    GTModHandler.getIC2Item("lapotronCrystal", 1L, 26),
-                    new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 6))
+                .itemOutputs(ItemList.LapotronCrystal.get(1), new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 6))
                 .duration(60 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
                 .addTo(unpackagerRecipes);

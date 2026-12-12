@@ -22,7 +22,7 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 public class MTEGeothermalGenerator extends MTEBasicGenerator {
 
     public MTEGeothermalGenerator(final int aID, final String aName, final String aNameRegional, final int aTier) {
-        super(aID, aName, aNameRegional, aTier, "Requires Pahoehoe Lava or Normal Lava as Fuel");
+        super(aID, aName, aNameRegional, aTier, "Requires Lava as Fuel");
     }
 
     public MTEGeothermalGenerator(final String aName, final int aTier, final String[] aDescription,

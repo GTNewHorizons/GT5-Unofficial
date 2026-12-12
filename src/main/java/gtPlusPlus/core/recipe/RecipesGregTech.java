@@ -17,7 +17,6 @@ import static gregtech.api.recipe.RecipeMaps.electrolyzerRecipes;
 import static gregtech.api.recipe.RecipeMaps.extractorRecipes;
 import static gregtech.api.recipe.RecipeMaps.extruderRecipes;
 import static gregtech.api.recipe.RecipeMaps.fluidExtractionRecipes;
-import static gregtech.api.recipe.RecipeMaps.fluidHeaterRecipes;
 import static gregtech.api.recipe.RecipeMaps.fusionRecipes;
 import static gregtech.api.recipe.RecipeMaps.laserEngraverRecipes;
 import static gregtech.api.recipe.RecipeMaps.maceratorRecipes;
@@ -86,7 +85,6 @@ import gtPlusPlus.core.util.minecraft.ItemUtils;
 import gtPlusPlus.xmod.bop.blocks.BOPBlockRegistrator;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
-import ic2.core.Ic2Items;
 import toxiceverglades.dimension.DimensionEverglades;
 
 public class RecipesGregTech {
@@ -112,7 +110,6 @@ public class RecipesGregTech {
         laserEngraverRecipes();
         unpackagerRecipes();
         assemblyLineRecipes();
-        fluidHeaterRecipes();
         chemplantRecipes();
         alloySmelterRecipes();
         thermalBoilerRecipes();
@@ -196,7 +193,7 @@ public class RecipesGregTech {
             .circuit(16)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGas, 3_000),
-                GTModHandler.getDistilledWater(1_000))
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 2_000),
                 MaterialLibAPI.getFluidStack(Materials.NitricOxide, FluidShapes.fluidGas, 1_000))
@@ -224,7 +221,9 @@ public class RecipesGregTech {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Thorianite, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.Thorium232, Shapes.dust, 1))
-            .fluidInputs(GTModHandler.getDistilledWater(2_000), new FluidStack(GTPPFluids.BoricAcid, 500))
+            .fluidInputs(
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 2_000),
+                new FluidStack(GTPPFluids.BoricAcid, 500))
             .duration(100 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .metadata(CHEMPLANT_CASING_TIER, 4)
@@ -235,7 +234,9 @@ public class RecipesGregTech {
             .itemInputs(new ItemStack(Blocks.sapling, 32))
             .circuit(6)
             .itemOutputs(new ItemStack(BOPBlockRegistrator.sapling_Pine, 16))
-            .fluidInputs(new FluidStack(GTPPFluids.GeneticMutagen, 2_000), GTModHandler.getDistilledWater(8_000))
+            .fluidInputs(
+                new FluidStack(GTPPFluids.GeneticMutagen, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 8_000))
             .duration(120 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .metadata(CHEMPLANT_CASING_TIER, 2)
@@ -296,16 +297,6 @@ public class RecipesGregTech {
             .eut(TierEU.RECIPE_HV)
             .metadata(CHEMPLANT_CASING_TIER, 3)
             .addTo(chemicalPlantRecipes);
-    }
-
-    private static void fluidHeaterRecipes() {
-        GTValues.RA.stdBuilder()
-            .circuit(20)
-            .fluidInputs(GTUtility.getWater(1_000))
-            .fluidOutputs(GTModHandler.getHotWater(1_000))
-            .duration(1 * SECONDS + 10 * TICKS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(fluidHeaterRecipes);
     }
 
     private static void fusionRecipes() {
@@ -1378,7 +1369,7 @@ public class RecipesGregTech {
         // Mining Explosives
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTUtility.copyAmount(2, Ic2Items.industrialTnt),
+                ItemList.Block_IndustrialExplosives.get(2),
                 new ItemStack(Blocks.tnt, 4),
                 MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 2),
                 MaterialLibAPI.getStack(Materials.Iron, TEBlockShapes.frameGt, 1))
@@ -1596,10 +1587,8 @@ public class RecipesGregTech {
     private static void thermalBoilerRecipes() {
         // Lava
         GTValues.RA.stdBuilder()
-            .fluidInputs(GTUtility.getLava(1_000), GTUtility.getWater(16_000 / GTValues.STEAM_PER_WATER))
-            .fluidOutputs(
-                GTModHandler.getPahoehoeLava(1_000),
-                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 16_000))
+            .fluidInputs(GTUtility.getLava(1_000), GTUtility.getWater(32_000 / GTValues.STEAM_PER_WATER))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 32_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.ingot, 1),
                 MaterialLibAPI.getStack(Materials.Tin, Shapes.ingot, 1),
@@ -1613,25 +1602,14 @@ public class RecipesGregTech {
             .eut(0)
             .addTo(thermalBoilerRecipes);
 
-        // Pahoehoe Lava
-        GTValues.RA.stdBuilder()
-            .fluidInputs(GTModHandler.getPahoehoeLava(1_000), GTUtility.getWater(16_000 / GTValues.STEAM_PER_WATER))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 16_000))
-            .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Bronze, Shapes.ingot, 1),
-                MaterialLibAPI.getStack(Materials.Electrum, Shapes.ingot, 1),
-                MaterialLibAPI.getStack(Materials.Tantalum, Shapes.ingot, 1),
-                MaterialLibAPI.getStack(Materials.Tungstate, Shapes.dust, 1),
-                new ItemStack(Blocks.obsidian, 1))
-            .outputChances(167, 56, 56, 125, 3700)
-            .duration(1 * SECONDS)
-            .eut(0)
-            .addTo(thermalBoilerRecipes);
-
         // Hot Coolant
         GTValues.RA.stdBuilder()
-            .fluidInputs(GTModHandler.getHotCoolant(500), GTUtility.getWater(100_000 / GTValues.STEAM_PER_WATER))
-            .fluidOutputs(GTModHandler.getIC2Coolant(500), GTModHandler.getSuperHeatedSteam(100_000))
+            .fluidInputs(
+                MaterialLibAPI.getFluidStack(Materials.HotCoolant, FluidShapes.fluidLiquid, 500),
+                GTUtility.getWater(100_000 / GTValues.STEAM_PER_WATER))
+            .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 500),
+                MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 100_000))
             .duration(1 * SECONDS)
             .eut(0)
             .addTo(thermalBoilerRecipes);
@@ -1643,7 +1621,7 @@ public class RecipesGregTech {
                 GTUtility.getWater(100_000 / GTValues.STEAM_PER_WATER))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.SolarSaltCold, FluidShapes.fluidLiquid, 100),
-                GTModHandler.getSuperHeatedSteam(100_000))
+                MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, 100_000))
             .duration(1 * SECONDS)
             .eut(0)
             .addTo(thermalBoilerRecipes);

@@ -10,11 +10,13 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
@@ -95,7 +97,7 @@ public class MTELargeTurbineSCSteam extends MTELargeTurbineBase {
                 storedFluid += aFluidStack.amount;
                 remainingFlow -= flow;
                 totalFlow += flow;
-            } else if (GTModHandler.isAnySteam(aFluidStack)) {
+            } else if (GTModHandler.isSteam(aFluidStack)) {
                 depleteInput(new FluidStack(aFluidStack, aFluidStack.amount));
             }
         }
@@ -103,7 +105,7 @@ public class MTELargeTurbineSCSteam extends MTELargeTurbineBase {
         if (totalFlow <= 0) return 0;
 
         tEU = totalFlow;
-        addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", totalFlow));
+        addOutputPartial(MaterialLibAPI.getFluidStack(Materials.SuperheatedSteam, FluidShapes.fluidGas, totalFlow));
 
         float turbineEfficiency = looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency();
 

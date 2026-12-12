@@ -70,7 +70,6 @@ import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.util.GTModHandler;
 import gtPlusPlus.xmod.bop.blocks.BOPBlockRegistrator;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
-import ic2.core.Ic2Items;
 
 public class RecipesGeneral {
 
@@ -144,8 +143,9 @@ public class RecipesGeneral {
         GTModHandler.addCraftingRecipe(
             GregtechItemList.MiningExplosives.get(3),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "ITI", "TFT", "STS", 'I', Ic2Items.industrialTnt.copy(), 'T', new ItemStack(Blocks.tnt), 'F',
-                MaterialLibAPI.getStack(Materials.Iron, TEBlockShapes.frameGt, 1), 'S', "dustSulfur" });
+            new Object[] { "ITI", "TFT", "STS", 'I', ItemList.Block_IndustrialExplosives.get(1), 'T',
+                new ItemStack(Blocks.tnt), 'F', MaterialLibAPI.getStack(Materials.Iron, TEBlockShapes.frameGt, 1), 'S',
+                "dustSulfur" });
 
         // Alkalus Disk
         GTModHandler.addCraftingRecipe(

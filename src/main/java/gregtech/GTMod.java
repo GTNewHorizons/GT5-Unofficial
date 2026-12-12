@@ -652,7 +652,6 @@ public class GTMod {
 
         GTPostLoad.addSolidFakeLargeBoilerFuels();
         NaquadahRecipePatches.patchCropsNhRecipes();
-        GTPostLoad.identifyAnySteam();
         GTPostLoad.processToolboxBans();
 
         VoidMinerLoader.init();

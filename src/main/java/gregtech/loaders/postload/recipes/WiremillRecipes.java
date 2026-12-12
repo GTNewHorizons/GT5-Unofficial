@@ -11,11 +11,11 @@ import net.minecraft.item.ItemStack;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.TierEU;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
-import gregtech.api.util.GTModHandler;
 
 public class WiremillRecipes implements Runnable {
 
@@ -35,7 +35,7 @@ public class WiremillRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Steel, TEBlockShapes.pipeTiny, 1))
-            .itemOutputs(GTModHandler.getIC2Item("miningPipe", 1))
+            .itemOutputs(ItemList.MiningPipe.get(1))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(wiremillRecipes);

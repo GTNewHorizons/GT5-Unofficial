@@ -42,6 +42,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.materials.CellShapes;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -386,7 +387,7 @@ public class MTEBioLab extends MTEBasicMachine {
 
     private int processDNAModuleLogic() {
         return processGenericModuleLogic(
-            GTModHandler.getDistilledWater(1_000),
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000),
             1_000,
             predicatesDNA,
             IS_NC_DNA,
@@ -452,7 +453,9 @@ public class MTEBioLab extends MTEBasicMachine {
 
         boolean hasItems = cellSlot != -1 && plasmidSlot != -1 && cultureSlot != -1;
 
-        if (hasItems && hasFluid(GTModHandler.getDistilledWater(1_000), recipeFluidAmount)) {
+        if (hasItems && hasFluid(
+            MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000),
+            recipeFluidAmount)) {
             BioData cultureDNABioData = BioData.getBioDataFromNBTTag(this.mInventory[plasmidSlot].getTagCompound());
             BioCulture bioCulture = BioCulture.getBioCultureFromNBTTag(this.mInventory[cultureSlot].getTagCompound());
             if (cultureDNABioData == null || bioCulture == null) return super.checkRecipe(skipOC);

@@ -62,7 +62,6 @@ public enum OreDictNames {
     craftingSteamUpgrade,
     craftingSuperconductor,
     craftingTank,
-    craftingTeleporter,
     craftingThermalCentrifuge,
     craftingTurbineBladeBronze,
     craftingTurbineBladeCarbon,

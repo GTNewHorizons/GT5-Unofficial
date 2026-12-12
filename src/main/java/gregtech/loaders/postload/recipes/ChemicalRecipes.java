@@ -38,7 +38,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.objects.OreDictItemStack;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.common.items.CombType;
 import gregtech.loaders.misc.GTBees;
@@ -138,7 +137,7 @@ public class ChemicalRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.InfusedGold, Shapes.dust, 8),
                 MaterialLibAPI.getStack(Materials.Iron, Shapes.dust, 8))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Thaumium, Shapes.dust, 16))
-            .fluidInputs(GTModHandler.getIC2Coolant(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Coolant, FluidShapes.fluidLiquid, 1_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -185,7 +184,7 @@ public class ChemicalRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.GelledToluene.get(4))
             .circuit(1)
-            .itemOutputs(GTModHandler.getIC2Item("industrialTnt", 1))
+            .itemOutputs(ItemList.Block_IndustrialExplosives.get(1))
             .fluidInputs(new FluidStack(ItemList.sNitrationMixture, 200))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidLiquid, 150))
             .duration(4 * SECONDS)
@@ -361,7 +360,7 @@ public class ChemicalRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.NetherQuartz, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.NetherQuartz, Shapes.gem, 3))
-            .fluidInputs(GTModHandler.getDistilledWater(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .duration(25 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -371,7 +370,7 @@ public class ChemicalRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.CertusQuartz, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.CertusQuartz, Shapes.gem, 3))
-            .fluidInputs(GTModHandler.getDistilledWater(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .duration(25 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -381,7 +380,7 @@ public class ChemicalRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Quartzite, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Quartzite, Shapes.gem, 3))
-            .fluidInputs(GTModHandler.getDistilledWater(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .duration(25 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -4446,7 +4445,7 @@ public class ChemicalRecipes implements Runnable {
             .circuit(22)
             .itemOutputs(ItemList.Cell_Empty.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
-            .fluidOutputs(GTModHandler.getDistilledWater(1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 1_000))
             .duration(10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(chemicalReactorRecipes);
@@ -4456,7 +4455,7 @@ public class ChemicalRecipes implements Runnable {
             .circuit(22)
             .itemOutputs(ItemList.Cell_Empty.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 500))
-            .fluidOutputs(GTModHandler.getDistilledWater(500))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 500))
             .duration(5 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(chemicalReactorRecipes);
@@ -4933,7 +4932,7 @@ public class ChemicalRecipes implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 16_000),
                 MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 8_000))
-            .fluidOutputs(GTModHandler.getDistilledWater(8_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 8_000))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -6195,7 +6194,7 @@ public class ChemicalRecipes implements Runnable {
             .circuit(11)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 5_000),
-                GTModHandler.getDistilledWater(10_000))
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 10_000))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 5_000),
                 MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 40_000))
@@ -6209,7 +6208,7 @@ public class ChemicalRecipes implements Runnable {
             .circuit(12)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 5_000),
-                GTModHandler.getDistilledWater(5_000))
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 5_000))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 5_000),
                 MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 30_000))
@@ -6331,7 +6330,7 @@ public class ChemicalRecipes implements Runnable {
                 MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidLiquid, 5_000),
                 MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 3_000),
                 MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 5_000),
-                GTModHandler.getDistilledWater(10_000))
+                MaterialLibAPI.getFluidStack(Materials.DistilledWater, FluidShapes.fluidLiquid, 10_000))
             .fluidOutputs(
                 new FluidStack(FluidRegistry.getFluid("nitrobenzene"), 5_000),
                 MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidLiquid, 3_000))
