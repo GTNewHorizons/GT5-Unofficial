@@ -24,6 +24,7 @@ import gregtech.api.enums.NaniteTier;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.modularui2.GTGuiTheme;
@@ -33,6 +34,7 @@ import gregtech.api.util.tooltip.MarkdownTooltipLoader;
 import gregtech.common.gui.modularui.hatch.MTEHatchNaniteDetectorGui;
 import tectech.thing.metaTileEntity.hatch.MTEHatchConfigurableBase;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchNaniteDetector extends MTEHatchConfigurableBase {
 
     private int configuredTier;
