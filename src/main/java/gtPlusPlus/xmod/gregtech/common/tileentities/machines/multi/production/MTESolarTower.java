@@ -38,8 +38,8 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
+import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -310,37 +310,34 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
                 .addShape(STRUCTURE_PIECE_HEATER_RING_3, STRUCTURE_STRING_HEATER_RING_3)
                 .addShape(STRUCTURE_PIECE_HEATER_RING_4, STRUCTURE_STRING_HEATER_RING_4)
                 .addShape(STRUCTURE_PIECE_HEATER_RING_5, STRUCTURE_STRING_HEATER_RING_5)
-                .addElement(
-                    'G',
-                    lazy(t -> {
-                        IStructureElement<MTESolarTower> delegate = Casings.SolarTowerReflector.asElement();
-                        return onElementPass(x -> ++x.solarHeatersAmount,
-                            new IStructureElement<MTESolarTower>() {
+                .addElement('G', lazy(t -> {
+                    IStructureElement<MTESolarTower> delegate = Casings.SolarTowerReflector.asElement();
+                    return onElementPass(x -> ++x.solarHeatersAmount, new IStructureElement<MTESolarTower>() {
 
-                                @Override
-                                public boolean check(MTESolarTower t, World world, int x, int y, int z) {
-                                    return world.canBlockSeeTheSky(x, y + 1, z)
-                                        && delegate.check(t, world, x, y, z);
-                                }
+                        @Override
+                        public boolean check(MTESolarTower t, World world, int x, int y, int z) {
+                            return world.canBlockSeeTheSky(x, y + 1, z) && delegate.check(t, world, x, y, z);
+                        }
 
-                                @Override
-                                public boolean spawnHint(MTESolarTower t, World world, int x, int y, int z, ItemStack trigger) {
-                                    return delegate.spawnHint(t, world, x, y, z, trigger);
-                                }
+                        @Override
+                        public boolean spawnHint(MTESolarTower t, World world, int x, int y, int z, ItemStack trigger) {
+                            return delegate.spawnHint(t, world, x, y, z, trigger);
+                        }
 
-                                @Override
-                                public boolean placeBlock(MTESolarTower t, World world, int x, int y, int z, ItemStack trigger) {
-                                    return delegate.placeBlock(t, world, x, y, z, trigger);
-                                }
+                        @Override
+                        public boolean placeBlock(MTESolarTower t, World world, int x, int y, int z,
+                            ItemStack trigger) {
+                            return delegate.placeBlock(t, world, x, y, z, trigger);
+                        }
 
-                                @Override
-                                public PlaceResult survivalPlaceBlock(MTESolarTower t, World world, int x, int y, int z,
-                                    ItemStack trigger, AutoPlaceEnvironment env) {
-                                    return delegate.survivalPlaceBlock(t, world, x, y, z, trigger, env);
-                                }
-                            });
-                    }))
-                    //lazy(t -> onElementPass(x -> ++x.solarHeatersAmount, Casings.SolarTowerReflector.asElement())))
+                        @Override
+                        public PlaceResult survivalPlaceBlock(MTESolarTower t, World world, int x, int y, int z,
+                            ItemStack trigger, AutoPlaceEnvironment env) {
+                            return delegate.survivalPlaceBlock(t, world, x, y, z, trigger, env);
+                        }
+                    });
+                }))
+                // lazy(t -> onElementPass(x -> ++x.solarHeatersAmount, Casings.SolarTowerReflector.asElement())))
                 // casingAmount is shared with the element `h`, this counting can be removed as well
                 // but I would need to count how many `t` occurs in the structure.
                 .addElement(
@@ -505,8 +502,8 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         if (solarHeatersAmount == 340) return 340;
         if (solarHeatersAmount >= 240) return 240;
         if (solarHeatersAmount >= 156) return 156;
-        if (solarHeatersAmount >=  88) return 88;
-        if (solarHeatersAmount >=  36) return 36;
+        if (solarHeatersAmount >= 88) return 88;
+        if (solarHeatersAmount >= 36) return 36;
         return 0;
     }
 
@@ -620,7 +617,11 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     public String[] getInfoData() {
 
         ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        info.add(IGregTechDeviceInformation.encode("gtpp.infodata.solar_heater.amount", getHeaterAmount(), HEATERS_PER_RING[HEATERS_PER_RING.length - 1]));
+        info.add(
+            IGregTechDeviceInformation.encode(
+                "gtpp.infodata.solar_heater.amount",
+                getHeaterAmount(),
+                HEATERS_PER_RING[HEATERS_PER_RING.length - 1]));
         info.add(IGregTechDeviceInformation.encode("gtpp.infodata.solar_tower.heat", heatLevel, HEAT_CAP));
 
         return info.toArray(new String[0]);
