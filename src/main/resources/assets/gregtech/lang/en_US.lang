@@ -4333,7 +4333,6 @@ GT5U.chat.cape.current_none=Current cape: none
 GT5U.chat.cape.list=Your capes:
 GT5U.chat.cape.none=You don't have any capes.
 GT5U.chat.cape.hover_wear=Click to wear
-GT5U.chat.cape.hover_worn=Click to remove
 GT5U.chat.cape.locked=Unknown or locked cape: %s. Use /cape to see yours.
 GT5U.chat.cape.now_wearing=Now wearing %s.
 GT5U.chat.cape.removed=Cape removed.
