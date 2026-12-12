@@ -548,7 +548,7 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
 
             if (tTileEntity instanceof IGregTechTileEntity gtTE
                 && gtTE.getMetaTileEntity() instanceof MTEDigitalTankBase tankMTE) {
-                tankMTE.resetFluidLockOnShiftBreak();
+                tankMTE.resetOnShiftBreak();
             }
         }
         // This delays deletion of the block until after getDrops

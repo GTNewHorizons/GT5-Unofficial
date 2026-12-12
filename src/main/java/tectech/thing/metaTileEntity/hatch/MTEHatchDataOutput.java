@@ -36,6 +36,7 @@ import tectech.thing.metaTileEntity.pipe.MTEPipeData;
 /**
  * Created by danie_000 on 27.10.2016.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchDataOutput extends MTEHatchDataConnector<QuantumDataPacket> {
 
     private long history;
