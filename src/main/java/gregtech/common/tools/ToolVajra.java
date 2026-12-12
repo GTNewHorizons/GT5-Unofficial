@@ -40,6 +40,7 @@ import gregtech.common.gui.modularui.item.VajraGui;
 import gregtech.crossmod.backhand.Backhand;
 import ic2.api.item.ElectricItem;
 import ic2.api.item.IElectricItem;
+import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.tiles.TileOwned;
 import xonin.backhand.api.core.BackhandUtils;
 
@@ -229,7 +230,7 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
         TileEntity tileEntity = world.getTileEntity(x, y, z);
         int metaData = world.getBlockMetadata(x, y, z);
 
-        if (target.getBlockHardness(world, x, y, z) < 0)
+        if (target.getBlockHardness(world, x, y, z) < 0 && !isWardedGlassWithOwnerData(target, metaData, tileEntity))
             return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
         if (!ElectricItem.manager.canUse(stack, baseCost))
             return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
@@ -271,10 +272,17 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
         return true;
     }
 
+    private boolean isWardedGlassWithOwnerData(Block block, int metadata, TileEntity tileEntity) {
+        return Mods.Thaumcraft.isModLoaded() && block == ConfigBlocks.blockCosmeticOpaque
+            && metadata == 2
+            && tileEntity instanceof TileOwned;
+    }
+
     private boolean blockThaumcraftHarvest(TileEntity tileEntity, EntityPlayer player) {
         if (!Mods.Thaumcraft.isModLoaded()) return false;
         if (!(tileEntity instanceof TileOwned owned)) return false;
-        return !owned.owner.equals(player.getDisplayName());
+        return !player.getCommandSenderName()
+            .equals(owned.owner);
     }
 
     @Override

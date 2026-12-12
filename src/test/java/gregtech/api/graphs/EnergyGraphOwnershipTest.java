@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
+import gregtech.GTMod;
 import gregtech.api.graphs.paths.NodePath;
 import gregtech.api.graphs.paths.PowerNodePath;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
@@ -28,8 +29,8 @@ import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.api.metatileentity.implementations.MTETransformer;
-import gregtech.api.threads.RunnableCableUpdate;
-import gregtech.api.threads.RunnableMachineUpdate;
+import gregtech.api.threads.RunnableUpdateManager;
+import gregtech.common.GTProxy;
 import ic2.api.energy.tile.IEnergySink;
 
 class EnergyGraphOwnershipTest {
@@ -38,13 +39,15 @@ class EnergyGraphOwnershipTest {
     private World world;
     private final Map<String, TileEntity> tiles = new HashMap<>();
     private final AtomicInteger tick = new AtomicInteger();
-    private boolean updatesEnabled;
+    private final RunnableUpdateManager updateManager = new RunnableUpdateManager();
+    private GTProxy previousProxy;
 
     @BeforeEach
     void setup() {
         BaseMetaPipeEntity.clearManagedCables();
-        updatesEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled();
+        previousProxy = GTMod.proxy;
+        GTMod.proxy = mock(GTProxy.class);
+        when(GTMod.proxy.getRunnableUpdateManager()).thenReturn(updateManager);
         servers = mockStatic(MinecraftServer.class);
         MinecraftServer server = mock(MinecraftServer.class);
         servers.when(MinecraftServer::getServer)
@@ -59,9 +62,9 @@ class EnergyGraphOwnershipTest {
     @AfterEach
     void cleanup() {
         try {
-            RunnableCableUpdate.endTick();
+            updateManager.endCableTick();
         } finally {
-            RunnableMachineUpdate.setEnabled(updatesEnabled);
+            GTMod.proxy = previousProxy;
             BaseMetaPipeEntity.clearManagedCables();
             servers.close();
         }
@@ -99,7 +102,7 @@ class EnergyGraphOwnershipTest {
         tiles.remove(key(3, 0));
         bEnd.invalidate();
         assertTrue(merged.mInvalid);
-        RunnableCableUpdate.setCableUpdateValues(world, 2, 64, 0);
+        updateManager.setCableUpdateValues(world, 2, 64, 0);
         delayedRefresh(sourceA);
         long before = energyB.get();
         assertEquals(0, offer(a));
@@ -275,7 +278,7 @@ class EnergyGraphOwnershipTest {
     }
 
     private void delayedRefresh(BaseMetaTileEntity source) throws Exception {
-        RunnableCableUpdate.endTick();
+        updateManager.endCableTick();
         tick.addAndGet(20);
         var generate = BaseMetaTileEntity.class.getDeclaredMethod("generatePowerNodes", boolean.class);
         generate.setAccessible(true);

@@ -107,11 +107,9 @@ public class ChunkProviderRoss128b extends ChunkProviderGenerate {
         int l = p_73153_3_ * 16;
         BiomeGenBase biomegenbase = this.worldObj.getBiomeGenForCoords(k + 16, l + 16);
         this.rand.setSeed(this.worldObj.getSeed());
-        if (p_73153_2_ % 4 == 0 || p_73153_3_ % 4 == 0) {
-            long i1 = this.rand.nextLong() / 2L * 2L + 1L;
-            long j1 = this.rand.nextLong() / 2L * 2L + 1L;
-            this.rand.setSeed(p_73153_2_ * i1 + p_73153_3_ * j1 ^ this.worldObj.getSeed());
-        }
+        long i1 = this.rand.nextLong() / 2L * 2L + 1L;
+        long j1 = this.rand.nextLong() / 2L * 2L + 1L;
+        this.rand.setSeed(p_73153_2_ * i1 + p_73153_3_ * j1 ^ this.worldObj.getSeed());
 
         MinecraftForge.EVENT_BUS
             .post(new PopulateChunkEvent.Pre(p_73153_1_, this.worldObj, this.rand, p_73153_2_, p_73153_3_, false));

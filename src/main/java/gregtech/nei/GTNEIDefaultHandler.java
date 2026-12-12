@@ -25,6 +25,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
@@ -46,6 +47,7 @@ import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.NEIClientUtils;
 import codechicken.nei.PositionedStack;
+import codechicken.nei.api.IRecipeOverlayRenderer;
 import codechicken.nei.item.ItemFluidDisplay;
 import codechicken.nei.recipe.Badge;
 import codechicken.nei.recipe.GuiRecipe;
@@ -79,6 +81,7 @@ import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.ItemMachines;
 import gregtech.common.gui.modularui.UIHelper;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CCNEIRepresentation;
+import gregtech.nei.transfer.RecipeTransferContainer;
 import gtPlusPlus.core.item.base.BaseItemComponent;
 import gtPlusPlus.core.material.Material;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -412,6 +415,14 @@ public class GTNEIDefaultHandler extends TemplateRecipeHandler {
     }
 
     @Override
+    public IRecipeOverlayRenderer getOverlayRenderer(GuiContainer gui, int recipe) {
+        if (gui.inventorySlots instanceof RecipeTransferContainer container) {
+            return container.createOverlayRenderer(getIngredientStacks(recipe));
+        }
+        return super.getOverlayRenderer(gui, recipe);
+    }
+
+    @Override
     public void drawBackground(int recipe) {
         this.currentRecipe = (CachedDefaultRecipe) this.arecipes.get(recipe);
         updateScrollAreaDrag(this.currentRecipe, recipe);
@@ -458,7 +469,9 @@ public class GTNEIDefaultHandler extends TemplateRecipeHandler {
     private String computeRecipeName() {
         String recipeName = StatCollector.translateToLocal(recipeCategory.unlocalizedName);
         if (overclockDescriber != null) {
-            String suffix = "(" + overclockDescriber.getTierString() + ")";
+            String suffix = StatCollector.translateToLocalFormatted(
+                "GT5U.gui.text.tier_name_with_parentheses",
+                overclockDescriber.getTierString());
             // Space will be cropped if title exceeds
             return shrinkRecipeName(recipeName + " ", suffix);
         } else {

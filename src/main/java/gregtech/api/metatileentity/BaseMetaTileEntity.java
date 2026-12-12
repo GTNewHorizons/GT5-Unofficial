@@ -1758,8 +1758,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
      */
     @Override
     public boolean canInsertItem(int slotIndex, ItemStack stack, int ordinalSide) {
+        final Cover cover = getCoverAtSide(ForgeDirection.getOrientation(ordinalSide));
         return canAccessData() && (mRunningThroughTick || !mInputDisabled)
-            && getCoverAtSide(ForgeDirection.getOrientation(ordinalSide)).letsItemsIn(slotIndex)
+            && cover.letsItemsIn(slotIndex)
+            && cover.allowsItemInsert(stack)
             && mMetaTileEntity.canInsertItem(slotIndex, stack, ordinalSide);
     }
 
@@ -1769,8 +1771,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     @Override
     public boolean canExtractItem(int slotIndex, ItemStack stack, int ordinalSide) {
         final ForgeDirection side = ForgeDirection.getOrientation(ordinalSide);
+        final Cover cover = getCoverAtSide(side);
         return canAccessData() && (mRunningThroughTick || !mOutputDisabled)
-            && getCoverAtSide(side).letsItemsOut(slotIndex)
+            && cover.letsItemsOut(slotIndex)
+            && cover.allowsItemExtract(stack)
             && mMetaTileEntity.canExtractItem(slotIndex, stack, ordinalSide);
     }
 
@@ -2372,7 +2376,9 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
 
     @Override
     public double getMaxRenderDistanceSquared() {
-        return getMetaTileEntity() instanceof IMTERenderer mteRenderer ? mteRenderer.getMaxRenderDistanceSquared()
-            : super.getMaxRenderDistanceSquared();
+        final IMetaTileEntity metaTileEntity = getMetaTileEntity();
+        if (metaTileEntity instanceof IMTERenderer mteRenderer) return mteRenderer.getMaxRenderDistanceSquared();
+        if (metaTileEntity != null) return 0;
+        return super.getMaxRenderDistanceSquared();
     }
 }

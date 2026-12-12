@@ -27,6 +27,7 @@ import bartworks.common.loaders.FluidLoader;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import goodgenerator.loader.Loaders;
+import gregtech.GTMod;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.IDamagableItem;
@@ -36,8 +37,6 @@ import gregtech.api.interfaces.tileentity.IMachineBlockUpdateable;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.objects.GTHashSet;
 import gregtech.api.objects.GTItemStack;
-import gregtech.api.threads.RunnableCableUpdate;
-import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.api.util.CircuitryBehavior;
 import gregtech.api.util.GTCreativeTab;
 import gregtech.api.util.GTModHandler;
@@ -265,7 +264,8 @@ public class GregTechAPI {
      */
     public static boolean causeMachineUpdate(World aWorld, int aX, int aY, int aZ) {
         if (aWorld != null && !aWorld.isRemote && !isDummyWorld(aWorld)) { // World might be null during World-gen
-            RunnableMachineUpdate.setMachineUpdateValues(aWorld, aX, aY, aZ);
+            GTMod.proxy.getRunnableUpdateManager()
+                .setMachineUpdateValues(aWorld, aX, aY, aZ);
             return true;
         }
         return false;
@@ -276,7 +276,8 @@ public class GregTechAPI {
         if (aWorld == null || aWorld.isRemote || isDummyWorld(aWorld)) {
             return false;
         } // World might be null during World-gen
-        RunnableCableUpdate.setCableUpdateValues(aWorld, aX, aY, aZ);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setCableUpdateValues(aWorld, aX, aY, aZ);
         return true;
     }
 

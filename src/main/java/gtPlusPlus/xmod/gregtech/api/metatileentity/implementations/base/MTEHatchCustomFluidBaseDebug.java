@@ -1,22 +1,24 @@
 package gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
 
 // An extension of MTEHatchCustomFluidBase, it caches 2G of the supplied fluid and refills its buffer every 30 seconds
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchCustomFluidBaseDebug extends MTEHatchCustomFluidBase {
 
     public MTEHatchCustomFluidBaseDebug(Fluid aFluid, int aID, String aName, String aNameRegional, int aTier) {
@@ -100,13 +102,9 @@ public class MTEHatchCustomFluidBaseDebug extends MTEHatchCustomFluidBase {
             mLockedStack = new FluidStack(mLockedFluid, 1);
         }
         int aFluidTemp = 0;
-        boolean isSteam = false;
         if (mLockedFluid != null) {
             aFluidTemp = mLockedFluid.getTemperature();
             mTempMod = mLockedFluid.getName();
-        }
-        if (mLockedStack.isFluidEqual(Materials.Steam.getGas(1))) {
-            isSteam = true;
         }
 
         EnumChatFormatting aColour = EnumChatFormatting.BLUE;
@@ -125,16 +123,18 @@ public class MTEHatchCustomFluidBaseDebug extends MTEHatchCustomFluidBase {
         } else if (aFluidTemp >= 1501) {
             aColour = EnumChatFormatting.RED;
         }
-        String aFluidName = EnumChatFormatting.ITALIC + "Who needs this much "
-            + aColour
-            + EnumChatFormatting.ITALIC
-            + (mLockedStack != null ? mLockedStack.getLocalizedName() : "nothing :( ")
-            + EnumChatFormatting.RESET
-            + EnumChatFormatting.ITALIC
-            + "???";
-        return new String[] { "Debug Fluid Input for " + (isSteam ? "Steam " : "") + "Multiblocks",
-            "Replenishes itself every 30 seconds",
-            "Capacity: " + EnumChatFormatting.WHITE + formatNumber(getCapacity()) + "L", aFluidName };
+        String fluidName = mLockedStack.getLocalizedName();
+        String fluidLine = EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted(
+            "gt.blockmachines.hatch.steam.input.debug.desc.fluid",
+            aColour.toString() + EnumChatFormatting.ITALIC,
+            fluidName,
+            EnumChatFormatting.RESET.toString() + EnumChatFormatting.ITALIC);
+        return new String[] { StatCollector.translateToLocal("gt.blockmachines.hatch.steam.input.debug.desc.steam"),
+            StatCollector.translateToLocal("gt.blockmachines.hatch.steam.input.debug.desc.refill"),
+            StatCollector.translateToLocalFormatted(
+                "gt.blockmachines.hatch.steam.input.debug.desc.capacity",
+                formatFluid(getCapacity())),
+            fluidLine };
     }
 
 }
