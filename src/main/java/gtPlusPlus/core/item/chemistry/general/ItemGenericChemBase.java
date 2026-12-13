@@ -206,14 +206,13 @@ public class ItemGenericChemBase extends Item {
         return false;
     }
 
-    public static boolean createMillingBallNBT(ItemStack rStack) {
+    public static void createMillingBallNBT(ItemStack rStack) {
         final NBTTagCompound tagMain = new NBTTagCompound();
         final NBTTagCompound tagNBT = new NBTTagCompound();
         tagNBT.setLong("Damage", 0);
         tagNBT.setLong("MaxDamage", getMaxBallDurability(rStack));
         tagMain.setTag("MillingBall", tagNBT);
         rStack.setTagCompound(tagMain);
-        return true;
     }
 
     public static int getMillingBallDamage(ItemStack aStack) {

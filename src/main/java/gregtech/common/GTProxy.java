@@ -127,8 +127,7 @@ import gregtech.api.objects.GTChunkManager;
 import gregtech.api.objects.GTUODimensionList;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.threads.RunnableCableUpdate;
-import gregtech.api.threads.RunnableMachineUpdate;
+import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.api.util.GTBlockMap;
 import gregtech.api.util.GTChunkAssociatedData;
 import gregtech.api.util.GTClientPreference;
@@ -143,7 +142,6 @@ import gregtech.api.util.WorldSpawnedEventBuilder;
 import gregtech.client.renderer.waila.TTRenderGTProgressBar;
 import gregtech.common.config.OPStuff;
 import gregtech.common.data.GTPowerfailTracker;
-import gregtech.common.data.WirelessEnergyHatchManager;
 import gregtech.common.data.drone.CameraViewportManager;
 import gregtech.common.data.maglev.TetherManager;
 import gregtech.common.entity.EntityDrone;
@@ -153,6 +151,8 @@ import gregtech.common.items.MetaGeneratedItem98;
 import gregtech.common.misc.GlobalEnergyWorldSavedData;
 import gregtech.common.misc.GlobalMetricsCoverDatabase;
 import gregtech.common.misc.WirelessChargerManager;
+import gregtech.common.misc.WirelessNetworkManager;
+import gregtech.common.misc.WirelessTeamData;
 import gregtech.common.misc.spaceprojects.SpaceProjectWorldSavedData;
 import gregtech.common.networkanalyzer.events.NetworkAnalyzerPlayerTracker;
 import gregtech.common.oredict.OreDictRegistrationHandler;
@@ -355,17 +355,18 @@ public class GTProxy implements IFuelHandler {
     // Locking
     public final ReentrantLock TICK_LOCK = new ReentrantLock();
 
+    private final RunnableUpdateManager runnableUpdateManager = new RunnableUpdateManager();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
-    private static Map<UUID, EntityPlayerMP> PLAYERS_BY_UUID;
-    private static Map<String, UUID> UUID_BY_NAME;
+    private Map<UUID, EntityPlayerMP> PLAYERS_BY_UUID;
+    private Map<String, UUID> UUID_BY_NAME;
     public WirelessChargerManager wirelessChargerManager;
     public GTSpawnEventHandler spawnEventHandler;
     public GTPowerfailTracker powerfailTracker;
     public CameraViewportManager cameraViewportManager;
     public TetherManager tetherManager;
-    public WirelessEnergyHatchManager wirelessEnergyHatchManager;
+    public WirelessNetworkManager wirelessNetworkManager;
 
     public SyncedKeybind TOOL_MODE_SWITCH_KEYBIND;
     public SyncedKeybind CTRL_KEYBIND;
@@ -695,6 +696,7 @@ public class GTProxy implements IFuelHandler {
 
         ArmorEventHandlers armorEvents = new ArmorEventHandlers();
 
+        TeamDataRegistry.register(WirelessTeamData.DATA_KEY, WirelessTeamData::new);
         MinecraftForge.EVENT_BUS.register(new SpaceProjectWorldSavedData());
         MinecraftForge.EVENT_BUS.register(new GlobalEnergyWorldSavedData(""));
         MinecraftForge.EVENT_BUS.register(new GTWorldgenerator.OregenPatternSavedData(""));
@@ -849,7 +851,7 @@ public class GTProxy implements IFuelHandler {
         powerfailTracker = new GTPowerfailTracker();
         if (cameraViewportManager == null) cameraViewportManager = new CameraViewportManager();
         tetherManager = new TetherManager();
-        wirelessEnergyHatchManager = new WirelessEnergyHatchManager();
+        wirelessNetworkManager = new WirelessNetworkManager();
         FMLCommonHandler.instance().bus().register(wirelessChargerManager);
         MinecraftForge.EVENT_BUS.register(spawnEventHandler);
         FMLCommonHandler.instance().bus().register(powerfailTracker);
@@ -859,7 +861,7 @@ public class GTProxy implements IFuelHandler {
         MinecraftForge.EVENT_BUS.register(tetherManager);
         FMLCommonHandler.instance().bus().register(cameraViewportManager);
         MinecraftForge.EVENT_BUS.register(cameraViewportManager);
-        FMLCommonHandler.instance().bus().register(wirelessEnergyHatchManager);
+        FMLCommonHandler.instance().bus().register(wirelessNetworkManager);
         // spotless:off
     }
 
@@ -916,6 +918,7 @@ public class GTProxy implements IFuelHandler {
 
     public void onServerStopped(FMLServerStoppedEvent event) {
         BaseMetaPipeEntity.clearManagedCables();
+        runnableUpdateManager.clear();
         // spotless:off
         if (wirelessChargerManager != null) {
             FMLCommonHandler.instance().bus().unregister(wirelessChargerManager);
@@ -936,14 +939,14 @@ public class GTProxy implements IFuelHandler {
             FMLCommonHandler.instance().bus().unregister(tetherManager);
             MinecraftForge.EVENT_BUS.unregister(tetherManager);
         }
-        if (wirelessEnergyHatchManager != null) {
-            FMLCommonHandler.instance().bus().unregister(wirelessEnergyHatchManager);
+        if (wirelessNetworkManager != null) {
+            FMLCommonHandler.instance().bus().unregister(wirelessNetworkManager);
         }
         wirelessChargerManager = null;
         spawnEventHandler = null;
         powerfailTracker = null;
         tetherManager = null;
-        wirelessEnergyHatchManager = null;
+        wirelessNetworkManager = null;
         PLAYERS_BY_UUID = null;
         UUID_BY_NAME = null;
         // spotless:on
@@ -1190,9 +1193,9 @@ public class GTProxy implements IFuelHandler {
                 TICK_LOCK.lock();
             } else {
                 TICK_LOCK.unlock();
-                RunnableMachineUpdate.endTick();
+                runnableUpdateManager.endTick();
                 BaseMetaPipeEntity.tickManagedCables();
-                RunnableCableUpdate.endTick();
+                runnableUpdateManager.endCableTick();
                 GTMusicSystem.ServerSystem.tick();
             }
         }
@@ -1661,7 +1664,7 @@ public class GTProxy implements IFuelHandler {
             .getId();
         if (UUID != null) {
             PLAYERS_BY_UUID.remove(UUID);
-            UUID_BY_NAME.remove(UUID);
+            UUID_BY_NAME.remove(player.getCommandSenderName());
         }
     }
 
@@ -1730,6 +1733,10 @@ public class GTProxy implements IFuelHandler {
         } else {
             throw new NullPointerException("UUID_BY_NAME is null because the server is not running!");
         }
+    }
+
+    public RunnableUpdateManager getRunnableUpdateManager() {
+        return runnableUpdateManager;
     }
 
 }

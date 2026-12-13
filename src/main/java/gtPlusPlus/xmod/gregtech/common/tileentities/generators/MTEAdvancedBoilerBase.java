@@ -1,11 +1,18 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.generators;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+
 import java.util.List;
 
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidTankInfo;
 
@@ -22,11 +29,14 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.common.tileentities.boilers.MTEBoiler;
 import gtPlusPlus.core.lib.GTPPCore;
+import mcp.mobius.waila.api.IWailaConfigHandler;
+import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateName
 public class MTEAdvancedBoilerBase extends MTEBoiler {
@@ -40,7 +50,7 @@ public class MTEAdvancedBoilerBase extends MTEBoiler {
             aID,
             "electricboiler." + tier + ".tier.single",
             aNameRegional,
-            "Produces " + (STEAM_PER_SECOND * tier) + "L of Steam per second");
+            "Produces %%%" + formatFluid(STEAM_PER_SECOND * tier) + "%%% of Steam per second");
         this.steamPerSecond = STEAM_PER_SECOND * tier;
         this.tier = tier;
     }
@@ -64,9 +74,9 @@ public class MTEAdvancedBoilerBase extends MTEBoiler {
     public String[] getDescription() {
         return ArrayUtils.addAll(
             this.mDescriptionArray,
-            "Produces " + getPollution() + " pollution/sec",
-            "Consumes fuel only when temperature is less than 100C",
-            "Fuel with burn time greater than 500 is more efficient.",
+            "Produces %%%" + formatNumber(getPollution()) + "%%% pollution/sec",
+            "Consumes fuel only when temperature is less than %%%" + formatNumber(100) + "%%%C",
+            "Fuel with burn time greater than %%%" + formatNumber(500) + "%%% is more efficient.",
             "Doesn't explode if there's no water",
             GTPPCore.GT_Tooltip.get());
     }
@@ -275,7 +285,7 @@ public class MTEAdvancedBoilerBase extends MTEBoiler {
     }
 
     private void consumeFuel(IGregTechTileEntity tile, ItemStack fuel, int burnTime) {
-        this.mProcessingEnergy += burnTime / 10;
+        addProcessingEnergy(burnTime / 10);
         this.mTemperature += burnTime / 500; // will add bonus temperature points if the burn time is pretty high
 
         tile.decrStackSize(2, 1);
@@ -306,4 +316,57 @@ public class MTEAdvancedBoilerBase extends MTEBoiler {
     public int getTitleColor() {
         return COLOR_TITLE.get();
     }
+
+    @Override
+    protected boolean isProducingSteam() {
+        return this.mTemperature > 100 && GTModHandler.isWater(this.mFluid) && this.mFluid.amount > 0;
+    }
+
+    @Override
+    protected boolean canNotCreateSteam(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
+        if (aTick % 10L != 0L) {
+            return false;
+        }
+
+        if (this.mTemperature > 100) {
+            if (GTModHandler.isWater(this.mFluid) && this.mFluid.amount > 0) {
+                produceSteam(getProductionPerSecond() / 2);
+                playBoiling = true;
+            }
+        } else {
+            playBoiling = false;
+        }
+        return false;
+    }
+
+    @Override
+    public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
+        IWailaConfigHandler config) {
+        super.getWailaBody(itemStack, currenttip, accessor, config);
+        final NBTTagCompound tag = accessor.getNBTData();
+        boolean isProducingSteam = tag.getBoolean("isProducingSteam");
+        int power = tag.getInteger("power");
+        if (isProducingSteam) {
+            currenttip
+                .add(StatCollector.translateToLocalFormatted("GT5U.waila.boiler.steam_producing", formatFluid(power)));
+        }
+    }
+
+    @Override
+    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+        int z) {
+        super.getWailaNBTData(player, tile, tag, world, x, y, z);
+        tag.setBoolean("isProducingSteam", this.isProducingSteam());
+        tag.setInteger("power", this.getProductionPerSecond());
+        final int fuel;
+        if (this.mProcessingEnergy > 0) {
+            fuel = this.mProcessingEnergy;
+        } else if (this.mInventory[2] == null || !isItemValidFuel(this.mInventory[2])) {
+            fuel = 0;
+        } else {
+            fuel = -1;
+        }
+        tag.setInteger("fuel", fuel);
+    }
+
 }

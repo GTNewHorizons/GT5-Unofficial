@@ -16,6 +16,7 @@ import com.gtnewhorizon.gtnhlib.util.data.Lazy;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.util.GTUtility;
@@ -26,6 +27,7 @@ import tectech.mechanics.boseEinsteinCondensate.BECFactoryNetwork;
 import tectech.thing.metaTileEntity.hatch.MTEBaseFactoryHatch;
 import tectech.thing.metaTileEntity.multi.base.MTEBECMultiblockBase;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchBEC extends MTEBaseFactoryHatch implements BECFactoryElement {
 
     private BECFactoryNetwork network;
@@ -88,7 +90,7 @@ public class MTEHatchBEC extends MTEBaseFactoryHatch implements BECFactoryElemen
         if (tooltip == null) {
             tooltip = new Lazy<>(
                 () -> MarkdownTooltipLoader.STANDARD
-                    .loadStandardPath(new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec-hatch"), new HashMap<>()));
+                    .loadStandardPath(new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec/hatch"), new HashMap<>()));
         }
         return ArrayUtils.addAll(
             super.getDescription(),

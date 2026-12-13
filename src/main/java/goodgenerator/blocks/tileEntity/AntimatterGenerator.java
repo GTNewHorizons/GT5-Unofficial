@@ -254,8 +254,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
         wirelessEnabled = !wirelessEnabled;
         GTUtility.sendChatTrans(
             aPlayer,
-            wirelessEnabled ? "gg.chat.antimatter_generator.wireless_mode.enable"
-                : "gg.chat.antimatter_generator.wireless_mode.disable");
+            wirelessEnabled ? "GT5U.chat.wireless_mode.enabled" : "GT5U.chat.wireless_mode.disabled");
         if (wirelessEnabled) {
             GTUtility.sendChatTrans(aPlayer, "gg.chat.antimatter_generator.wireless_mode.enable.hint");
         }
