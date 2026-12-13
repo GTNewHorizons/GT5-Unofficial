@@ -1,4 +1,4 @@
-package goodgenerator.blocks.tileEntity;
+package gregtech.common.tileentities;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;

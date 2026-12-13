@@ -1,4 +1,4 @@
-package goodgenerator.loader;
+package gregtech.loaders.postload.recipes;
 
 import static gregtech.api.enums.GTValues.VP;
 import static gregtech.api.enums.VoltageIndex.HV;
@@ -11,7 +11,7 @@ import java.util.Map;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
-import goodgenerator.util.ItemRefer;
+import goodgenerator.loader.Loaders;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
@@ -23,6 +23,7 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe.GTRecipe_WithAlt;
 import gregtech.api.util.GTUtility;
+import gregtech.common.tileentities.MTEEssentiaInputHatch;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
@@ -38,7 +39,7 @@ public class IndustrialCrucibleRecipes {
     public static final int BASE_DURATION_TICKS = 120;
 
     public static final RecipeMap<RecipeMapBackend> crucibleRecipes = RecipeMapBuilder
-        .of("gg.recipe.industrial_crucible")
+        .of("gt.recipe.industrial_crucible")
         .maxIO(12, 1, 0, 0)
         .build();
 
@@ -70,7 +71,11 @@ public class IndustrialCrucibleRecipes {
     public static final List<CrucibleRecipeInfo> CRUCIBLE_RECIPES = new ArrayList<>();
 
     public static void init() {
-        loadRecipesFromThaumcraft();
+        if (Mods.ThaumicEnergistics.isModLoaded()) {
+            thaumicenergistics.api.ThEApi.instance()
+                .transportPermissions()
+                .addAspectContainerTileToBothPermissions(MTEEssentiaInputHatch.class, MTEEssentiaInputHatch.CAPACITY);
+        }
         initMachineRecipes();
     }
 
@@ -93,7 +98,7 @@ public class IndustrialCrucibleRecipes {
 
         InfusionRecipe controllerRecipe = ThaumcraftApi.addInfusionCraftingRecipe(
             "RESEARCH_IC",
-            ItemRefer.Industrial_Crucible.get(1),
+            ItemList.IndustrialCrucible.get(1),
             20,
             crucibleAspects,
             ItemList.Casing_Pipe_TungstenSteel.get(1),
@@ -105,12 +110,12 @@ public class IndustrialCrucibleRecipes {
             .add(Aspect.ORDER, 32);
 
         ItemStack[] hatchItems = new ItemStack[] { new ItemStack(ConfigBlocks.blockTube, 1, 0),
-            ItemRefer.Magic_Casing.get(1), new ItemStack(ConfigBlocks.blockTube, 1, 1),
+            new ItemStack(Loaders.magicCasing), new ItemStack(ConfigBlocks.blockTube, 1, 1),
             ItemList.Electric_Pump_HV.get(1) };
 
         InfusionRecipe hatchRecipe = ThaumcraftApi.addInfusionCraftingRecipe(
             "RESEARCH_IC",
-            ItemRefer.Essentia_Input_Hatch.get(1),
+            ItemList.EssentiaInputHatch.get(1),
             6,
             hatchAspects,
             ItemList.Hatch_Output_HV.get(1),
@@ -130,7 +135,7 @@ public class IndustrialCrucibleRecipes {
             -19,
             3,
             5,
-            ItemRefer.Industrial_Crucible.get(1));
+            ItemList.IndustrialCrucible.get(1));
 
         icResearch.setParents("ESSENTIA_SMELTERY");
 
@@ -142,7 +147,7 @@ public class IndustrialCrucibleRecipes {
         icResearch.registerResearchItem();
     }
 
-    private static void loadRecipesFromThaumcraft() {
+    public static void loadRecipesFromThaumcraft() {
         CRUCIBLE_RECIPES.clear();
         ItemStack aspectItem = null;
         if (Mods.AspectRecipeIndex.isModLoaded()) {

@@ -1,4 +1,4 @@
-package goodgenerator.blocks.tileEntity;
+package gregtech.common.tileentities.machines.multi;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
@@ -35,8 +35,8 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
-import goodgenerator.loader.IndustrialCrucibleRecipes;
 import goodgenerator.loader.Loaders;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
@@ -52,6 +52,8 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
+import gregtech.common.tileentities.MTEEssentiaInputHatch;
+import gregtech.loaders.postload.recipes.IndustrialCrucibleRecipes;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumic.tinkerer.common.item.ItemShareBook;
@@ -103,7 +105,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("gg.tooltip.industrial_crucible.type"))
+        tt.addMachineType(translateToLocal("gt.tooltip.industrial_crucible.type"))
             .addMarkdown(
                 new ResourceLocation("gregtech", "industrial-crucible"),
                 Map.of(
@@ -112,21 +114,21 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
                     "pollution",
                     POLLUTION_PER_CYCLE))
             .beginVariableStructureBlock(5, 5, 5, 5, 9, 5, false)
-            .addController(translateToLocal("gg.tooltip.industrial_crucible.controller"))
-            .addCasing(MIN_MAGIC_CASINGS + "+", translateToLocal("gg.tooltip.industrial_crucible.magic_casing"), false)
-            .addCasing("16", translateToLocal("gg.tooltip.industrial_crucible.filter_casing"), false)
-            .addCasing("3-7", translateToLocal("gg.tooltip.industrial_crucible.cell"), true)
+            .addController(translateToLocal("gt.tooltip.industrial_crucible.controller"))
+            .addCasing(MIN_MAGIC_CASINGS + "+", translateToLocal("gt.tooltip.industrial_crucible.magic_casing"), false)
+            .addCasing("16", translateToLocal("gt.tooltip.industrial_crucible.filter_casing"), false)
+            .addCasing("3-7", translateToLocal("gt.tooltip.industrial_crucible.cell"), true)
             .addCasing("4-20", translateToLocal("tile.blockCosmeticOpaque.2.name"), false)
-            .addEnergyHatch("1+", translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
-            .addMaintenanceHatch("1", translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
-            .addInputBus("1+", translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
-            .addOutputBus("1+", translateToLocal("gg.tooltip.industrial_crucible.any_casing"), 1)
+            .addEnergyHatch("1+", translateToLocal("gt.tooltip.industrial_crucible.any_casing"), 1)
+            .addMaintenanceHatch("1", translateToLocal("gt.tooltip.industrial_crucible.any_casing"), 1)
+            .addInputBus("1+", translateToLocal("gt.tooltip.industrial_crucible.any_casing"), 1)
+            .addOutputBus("1+", translateToLocal("gt.tooltip.industrial_crucible.any_casing"), 1)
             .addMiscHatch(
                 "1+",
-                translateToLocal("gg.tooltip.industrial_crucible.input_hatch"),
-                translateToLocal("gg.tooltip.industrial_crucible.any_casing"),
+                translateToLocal("gt.tooltip.industrial_crucible.input_hatch"),
+                translateToLocal("gt.tooltip.industrial_crucible.any_casing"),
                 1)
-            .addMufflerHatch("1", translateToLocal("gg.tooltip.industrial_crucible.muffler"), 2)
+            .addMufflerHatch("1", translateToLocal("gt.tooltip.industrial_crucible.muffler"), 2)
             .toolTipFinisher("Роберт-_P0ZA_");
         return tt;
     }
@@ -158,7 +160,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
                         ofSpecificTileAdder(
                             MTEIndustrialCrucible::addNormalEssentiaHatch,
                             MTEEssentiaInputHatch.class,
-                            Loaders.essentiaInputHatch,
+                            ItemList.EssentiaInputHatch.getBlock(),
                             0),
                         onElementPass(t -> t.casingCount++, ofBlock(Loaders.magicCasing, 0))))
                 .addElement('E', ofBlock(Loaders.essentiaFilterCasing, 0))
@@ -269,8 +271,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
         int circuit = 0;
         for (ItemStack item : inputs) {
-            if (gregtech.api.enums.ItemList.Circuit_Integrated.isStackEqual(item, true, true))
-                circuit = item.getItemDamage();
+            if (ItemList.Circuit_Integrated.isStackEqual(item, true, true)) circuit = item.getItemDamage();
         }
 
         IndustrialCrucibleRecipes.CrucibleRecipeInfo info = null;
