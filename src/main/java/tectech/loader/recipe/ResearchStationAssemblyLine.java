@@ -588,7 +588,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                 new FluidStack(FluidRegistry.getFluid("oganesson"), 2_000) },
             ItemList.Circuit_OpticalMainframe.get(1L),
             300 * 20,
-            (int) TierEU.RECIPE_UEV,
+            (int) TierEU.RECIPE_UIV,
             AlteredPricing);
 
         // Laser Vacuum Mirror
