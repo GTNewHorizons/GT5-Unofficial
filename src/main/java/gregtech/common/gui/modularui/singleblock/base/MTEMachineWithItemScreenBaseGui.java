@@ -29,9 +29,8 @@ public abstract class MTEMachineWithItemScreenBaseGui<T extends MTETieredMachine
             .widgetTheme(GTWidgetThemes.DISPLAY_TEXT_WHITE);
     }
 
-    @Override
-    protected ItemSlot createSlot(ModularPanel panel, PanelSyncManager syncManager) {
-        return new ItemSlot().slot(new ModularSlot(machine.inventoryHandler, getSlotIndex()) {
+    protected ItemSlot createInventoryDisplaySlot(int slotIndex) {
+        return new ItemSlot().slot(new ModularSlot(machine.inventoryHandler, slotIndex) {
 
             @Override
             public ItemStack getStack() {
@@ -50,8 +49,6 @@ public abstract class MTEMachineWithItemScreenBaseGui<T extends MTETieredMachine
             .rightRel(0);
     }
 
-    protected abstract int getSlotIndex();
-
     @Override
     protected boolean supportsFilterScreen() {
         return machine instanceof IItemLockable;
@@ -59,16 +56,16 @@ public abstract class MTEMachineWithItemScreenBaseGui<T extends MTETieredMachine
 
     @Override
     protected TextWidget<?> createFilterScreenAmountLabel(ModularPanel panel, PanelSyncManager syncManager) {
-        return null; // TODO in super chest port
+        return null;
     }
 
     @Override
     protected TextWidget<?> createFilterScreenAmount(ModularPanel panel, PanelSyncManager syncManager) {
-        return null; // TODO in super chest port
+        return null;
     }
 
     @Override
     protected Widget<?> createFilterSlot(ModularPanel panel, PanelSyncManager syncManager) {
-        return null; // TODO in super chest port
+        return null;
     }
 }
