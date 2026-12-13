@@ -1,9 +1,7 @@
 package gregtech.api.recipe.lookup;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Deque;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -154,9 +152,11 @@ public final class GTRecipeLookup {
     private static final class SearchFrame {
 
         private final GTRecipeLookupBranch branch;
-        private int ingredientIndex = 0;
+        private final @Nullable SearchFrame parent;
+        private int ingredientIndex;
 
-        private SearchFrame(GTRecipeLookupBranch branch) {
+        private SearchFrame(GTRecipeLookupBranch branch, @Nullable SearchFrame parent) {
+            this.parent = parent;
             this.branch = branch;
         }
     }
@@ -164,13 +164,13 @@ public final class GTRecipeLookup {
     private static final class RecipeIterator implements Iterator<GTRecipe> {
 
         private final List<GTRecipeLookupIngredient> ingredients;
-        private final Deque<SearchFrame> stack = new ArrayDeque<>();
+        private @Nullable SearchFrame frame;
         private Iterator<GTRecipe> leafIterator = Collections.emptyIterator();
         private @Nullable GTRecipe nextRecipe;
 
         private RecipeIterator(GTRecipeLookupBranch rootBranch, List<GTRecipeLookupIngredient> ingredients) {
             this.ingredients = ingredients;
-            stack.push(new SearchFrame(rootBranch));
+            frame = new SearchFrame(rootBranch, null);
         }
 
         @Override
@@ -200,13 +200,12 @@ public final class GTRecipeLookup {
                     return leafIterator.next();
                 }
 
-                if (stack.isEmpty()) {
+                if (frame == null) {
                     return null;
                 }
 
-                SearchFrame frame = stack.peek();
                 if (frame.ingredientIndex >= ingredients.size()) {
-                    stack.pop();
+                    frame = frame.parent;
                     continue;
                 }
 
@@ -218,7 +217,7 @@ public final class GTRecipeLookup {
                 }
 
                 if (node.branch != null) {
-                    stack.push(new SearchFrame(node.branch));
+                    frame = new SearchFrame(node.branch, frame);
                 }
 
                 if (node.recipe != null) {
