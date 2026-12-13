@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -2327,17 +2328,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     public void startRecipeProcessing() {
         mDualInputHatches.removeIf(mte -> mte == null || !((MetaTileEntity) mte).isValid());
-
-        for (MTEHatchInputBus hatch : validMTEList(mInputBusses)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                aware.startRecipeProcessing();
-            }
-        }
-        for (MTEHatchInput hatch : validMTEList(mInputHatches)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                aware.startRecipeProcessing();
-            }
-        }
+        forEachRecipeHatch(IRecipeProcessingAwareHatch::startRecipeProcessing);
     }
 
     public void setResultIfFailure(CheckRecipeResult result) {
@@ -2347,15 +2338,24 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     public void endRecipeProcessing() {
-        for (MTEHatchInputBus hatch : validMTEList(mInputBusses)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                setResultIfFailure(aware.endRecipeProcessing(this));
+        forEachRecipeHatch(hatch -> setResultIfFailure(hatch.endRecipeProcessing(this)));
+    }
+
+    private void forEachRecipeHatch(Consumer<IRecipeProcessingAwareHatch> action) {
+        forEachRecipeHatch(mInputBusses, action);
+        forEachRecipeHatch(mInputHatches, action);
+    }
+
+    private static void forEachRecipeHatch(ArrayList<? extends MTEHatch> hatches,
+        Consumer<IRecipeProcessingAwareHatch> action) {
+        for (int i = 0; i < hatches.size();) {
+            MTEHatch hatch = hatches.get(i);
+            if (hatch == null || !hatch.isValid()) {
+                hatches.remove(i);
+                continue;
             }
-        }
-        for (MTEHatchInput hatch : validMTEList(mInputHatches)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                setResultIfFailure(aware.endRecipeProcessing(this));
-            }
+            if (hatch instanceof IRecipeProcessingAwareHatch aware) action.accept(aware);
+            i++;
         }
     }
 
