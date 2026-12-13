@@ -14,20 +14,14 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.Spliterator;
-import java.util.Spliterators;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -44,13 +38,8 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import gregtech.api.objects.GTItemStack;
-import gregtech.api.recipe.lookup.GTFluidLookupIngredient;
-import gregtech.api.recipe.lookup.GTItemDataLookupIngredient;
-import gregtech.api.recipe.lookup.GTItemStackLookupIngredient;
-import gregtech.api.recipe.lookup.GTOreDictLookupIngredient;
 import gregtech.api.recipe.lookup.GTRecipeLookup;
 import gregtech.api.recipe.lookup.GTRecipeLookupBuilder;
-import gregtech.api.recipe.lookup.GTRecipeLookupIngredient;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeBuilder;
@@ -490,36 +479,7 @@ public class RecipeMapBackend {
 
     protected Stream<GTRecipe> lookupCandidateStream(@Nullable ItemStack @NotNull [] items,
         @Nullable FluidStack @NotNull [] fluids) {
-        List<GTRecipeLookupIngredient> ingredients = new ArrayList<>();
-        Consumer<GTRecipeLookupIngredient> adder = ingredient -> addLookupIngredient(ingredients, ingredient);
-
-        for (ItemStack item : items) {
-            if (item == null) continue;
-
-            GTItemStackLookupIngredient.fromRuntime(adder, item);
-            GTItemDataLookupIngredient.fromRuntime(adder, item);
-            GTOreDictLookupIngredient.fromRuntime(adder, item);
-        }
-
-        for (FluidStack fluid : fluids) {
-            if (fluid == null || fluid.getFluid() == null) continue;
-
-            GTFluidLookupIngredient.fromRuntime(adder, fluid);
-        }
-
-        if (ingredients.isEmpty()) {
-            return Stream.empty();
-        }
-
-        Iterator<GTRecipe> iterator = recipeLookup.iterator(ingredients);
-        return StreamSupport
-            .stream(Spliterators.spliteratorUnknownSize(iterator, Spliterator.NONNULL | Spliterator.IMMUTABLE), false);
-    }
-
-    private static void addLookupIngredient(List<GTRecipeLookupIngredient> group, GTRecipeLookupIngredient ingredient) {
-        if (!group.contains(ingredient)) {
-            group.add(ingredient);
-        }
+        return recipeLookup.candidates(items, fluids);
     }
 
     static Predicate<GTRecipe> distinctByIdentity() {

@@ -9,9 +9,19 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Spliterator;
+import java.util.Spliterators;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
-import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
+
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import gregtech.api.util.FieldsAreNonnullByDefault;
 import gregtech.api.util.GTRecipe;
@@ -33,7 +43,41 @@ public final class GTRecipeLookup {
     }
 
     public Iterator<GTRecipe> iterator(List<GTRecipeLookupIngredient> ingredients) {
-        return new RecipeIterator(rootBranch, ingredients);
+        return new RecipeIterator(rootBranch, new ArrayList<>(new LinkedHashSet<>(ingredients)));
+    }
+
+    /**
+     * Collects each key once in input order. The backend filters candidates against the current stacks.
+     */
+    public Stream<GTRecipe> candidates(@Nullable ItemStack @NotNull [] items, @Nullable FluidStack @NotNull [] fluids) {
+        List<GTRecipeLookupIngredient> ingredients = new ArrayList<>();
+        Consumer<GTRecipeLookupIngredient> adder = ingredient -> {
+            if (!ingredients.contains(ingredient)) {
+                ingredients.add(ingredient);
+            }
+        };
+
+        for (ItemStack item : items) {
+            if (item == null) continue;
+
+            GTItemStackLookupIngredient.fromRuntime(adder, item);
+            GTItemDataLookupIngredient.fromRuntime(adder, item);
+            GTOreDictLookupIngredient.fromRuntime(adder, item);
+        }
+
+        for (FluidStack fluid : fluids) {
+            if (fluid == null || fluid.getFluid() == null) continue;
+
+            GTFluidLookupIngredient.fromRuntime(adder, fluid);
+        }
+
+        if (ingredients.isEmpty()) {
+            return Stream.empty();
+        }
+
+        Iterator<GTRecipe> iterator = new RecipeIterator(rootBranch, ingredients);
+        return StreamSupport
+            .stream(Spliterators.spliteratorUnknownSize(iterator, Spliterator.NONNULL | Spliterator.IMMUTABLE), false);
     }
 
     void freeze() {
@@ -125,7 +169,7 @@ public final class GTRecipeLookup {
         private @Nullable GTRecipe nextRecipe;
 
         private RecipeIterator(GTRecipeLookupBranch rootBranch, List<GTRecipeLookupIngredient> ingredients) {
-            this.ingredients = new ArrayList<>(new LinkedHashSet<>(ingredients));
+            this.ingredients = ingredients;
             stack.push(new SearchFrame(rootBranch));
         }
 
