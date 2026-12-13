@@ -78,6 +78,7 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTDataUtils;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
@@ -391,7 +392,7 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
                 // Copy of the current mInventory loading code, because otherwise the upper stacks are discarded due to
                 // the reduced mInventory size.
                 // noinspection unchecked
-                for (NBTTagCompound tag : (List<NBTTagCompound>) inventory.tagList) {
+                for (NBTTagCompound tag : (List<NBTTagCompound>) (List<?>) inventory.tagList) {
                     oldInventory[tag.getInteger("IntSlot")] = GTUtility.loadItem(tag);
                 }
 
@@ -417,7 +418,7 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
                 NBTTagList slotList = aNBT.getTagList("slots", Constants.NBT.TAG_COMPOUND);
 
                 // noinspection unchecked
-                for (NBTTagCompound tag : (List<NBTTagCompound>) slotList.tagList) {
+                for (NBTTagCompound tag : (List<NBTTagCompound>) (List<?>) slotList.tagList) {
                     Slot slot = Slot.readFromNBT(tag);
 
                     if (slot != null) {
@@ -498,8 +499,7 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
         ItemStack dataStick = aPlayer.inventory.getCurrentItem();
         if (!ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) return;
 
-        dataStick.stackTagCompound = getCopiedData(aPlayer);
-        dataStick.setStackDisplayName("Stocking Input Bus Configuration");
+        DataStickDisplay.write(dataStick, getCopiedData(aPlayer), "stocking_bus");
         aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.machines.stocking_bus.saved"));
     }
 

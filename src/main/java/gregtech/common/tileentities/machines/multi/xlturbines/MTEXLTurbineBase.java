@@ -133,7 +133,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                             "F       F", " FFFDFFF " },
                         { " FFFDFFF ", "F       F", "F       F", "F       F", "D   E   D", "F       F", "F       F",
                             "F       F", " FFFDFFF " },
-                        { "  FFDFF  ", " FC  CCF ", "FCC  CCCF", "F CC C  F", "D   C   D", "F  C CC F", "FCCC  CCF",
+                        { "  FFDFF  ", " FC   CF ", "FCC  CCCF", "F CC C  F", "D   C   D", "F  C CC F", "FCCC  CCF",
                             " FC   CF ", "  FFDFF  " },
                         { "  FFDFF  ", " F     F ", "F       F", "F       F", "D   E   D", "F       F", "F       F",
                             " F     F ", "  FFDFF  " },
@@ -649,9 +649,6 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                 startRecipeProcessing();
                 tryRefillTurbineHolder();
                 endRecipeProcessing();
-            }
-            if (this.maxProgresstime() <= 0 && aBaseMetaTileEntity.isAllowedToWork()) {
-                stopMachine(ShutDownReasonRegistry.NONE);
             }
         }
     }

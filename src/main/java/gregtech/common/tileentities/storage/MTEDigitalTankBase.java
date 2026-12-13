@@ -1,6 +1,6 @@
 package gregtech.common.tileentities.storage;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_QTANK;
@@ -60,7 +60,10 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             aTier,
             3,
             new String[] {
-                translateToLocalFormatted("GT5U.machines.digitaltank.tooltip", formatNumber(commonSizeCompute(aTier))),
+                translateToLocalFormatted("GT5U.machines.digitaltank.tooltip", formatFluid(commonSizeCompute(aTier))),
+                translateToLocalFormatted(
+                    "GT5U.machines.digitaltank.autooutput.rate",
+                    formatFluid(autoOutputLimit(aTier))),
                 translateToLocal("GT5U.machines.digitaltank.tooltip1"), });
     }
 
@@ -112,7 +115,7 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
                     StatCollector.translateToLocalFormatted("gt.tileentity.tank_info", tContents.getLocalizedName()));
                 tooltip.add(
                     StatCollector
-                        .translateToLocalFormatted("gt.tileentity.tank_amount", formatNumber(tContents.amount)));
+                        .translateToLocalFormatted("gt.tileentity.tank_amount", formatFluid(tContents.amount)));
             } else if (ItemStackNBT.hasKey(stack, "lockedFluidName")) {
                 String fluidName = stack.stackTagCompound.getString("lockedFluidName");
                 Fluid fluid = FluidRegistry.getFluid(fluidName);
@@ -260,10 +263,21 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             .equals(fluid);
     }
 
-    public void resetFluidLockOnShiftBreak() {
-        if (mLockFluid && getFluidAmount() == 0) {
+    /** Call before getDrops() to reset all toggle state to defaults; only resets when the tank is empty. */
+    public void resetOnShiftBreak() {
+        if (getFluidAmount() != 0) return;
+
+        mOutputFluid = false;
+        mAllowInputFromOutputSide = false;
+        mDisableFilter = true;
+        setVoidFluidPart(false);
+        // order matters: lockFluid and setLockedFluid return early while mVoidFluidFull is true
+        setVoidFluidFull(false);
+        if (mLockFluid || lockedFluid != null) {
             lockFluid(false);
         }
+        // drop a leftover zero-amount FluidStack so the item gets no mFluid tag
+        if (mFluid != null) setFillableStack(null);
     }
 
     public boolean isOutputFluid() {
@@ -455,7 +469,7 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             IFluidHandler tTank = aBaseMetaTileEntity.getITankContainerAtSide(aBaseMetaTileEntity.getFrontFacing());
             if (tTank == null) return;
 
-            FluidStack tDrained = drain(20 * (1 << (3 + 2 * tierPump(mTier))), false);
+            FluidStack tDrained = drain(autoOutputLimit(mTier), false);
             if (tDrained == null) return;
 
             int tFilledAmount = tTank.fill(aBaseMetaTileEntity.getBackFacing(), tDrained, false);
@@ -463,6 +477,10 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
                 tTank.fill(aBaseMetaTileEntity.getBackFacing(), drain(tFilledAmount, true), true);
             }
         }
+    }
+
+    private static int autoOutputLimit(int tier) {
+        return 20 * (1 << (3 + 2 * tierPump(tier)));
     }
 
     @Override
