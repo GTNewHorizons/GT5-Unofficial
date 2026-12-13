@@ -10,8 +10,6 @@ import net.minecraft.world.World;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.google.common.collect.Iterables;
-
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -81,7 +79,13 @@ public abstract class MTEExtendedPowerMultiBlockBase<T extends MTEEnhancedMultiB
 
     @Override
     public boolean drainEnergyInput(long aEU) {
-        return ExoticEnergyInputHelper.drainEnergy(aEU, Iterables.concat(mEnergyHatches, mExoticEnergyHatches));
+        for (int i = 0; i < mEnergyHatches.size(); i++) {
+            aEU -= ExoticEnergyInputHelper.drainFromHatch(mEnergyHatches.get(i), aEU);
+        }
+        for (int i = 0; i < mExoticEnergyHatches.size(); i++) {
+            aEU -= ExoticEnergyInputHelper.drainFromHatch(mExoticEnergyHatches.get(i), aEU);
+        }
+        return aEU <= 0;
     }
 
     @Override

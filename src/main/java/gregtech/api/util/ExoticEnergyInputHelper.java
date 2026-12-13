@@ -31,17 +31,21 @@ public class ExoticEnergyInputHelper {
     }
 
     public static boolean drainEnergy(long aEU, Iterable<? extends MTEHatch> hatches) {
-        for (MTEHatch tHatch : hatches) {
-            if (!tHatch.isValid()) continue;
-            long tDrain = Math.min(
-                tHatch.getBaseMetaTileEntity()
-                    .getStoredEU(),
-                aEU);
-            tHatch.getBaseMetaTileEntity()
-                .decreaseStoredEnergyUnits(tDrain, false);
-            aEU -= tDrain;
+        for (MTEHatch hatch : hatches) {
+            aEU -= drainFromHatch(hatch, aEU);
         }
         return aEU <= 0;
+    }
+
+    public static long drainFromHatch(MTEHatch hatch, long requestedEU) {
+        if (!hatch.isValid()) return 0;
+        long drain = Math.min(
+            hatch.getBaseMetaTileEntity()
+                .getStoredEU(),
+            requestedEU);
+        hatch.getBaseMetaTileEntity()
+            .decreaseStoredEnergyUnits(drain, false);
+        return drain;
     }
 
     public static boolean isExoticEnergyInput(IMetaTileEntity aHatch) {

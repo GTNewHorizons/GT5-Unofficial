@@ -1886,19 +1886,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     public boolean drainEnergyInput(long aEU) {
         if (aEU <= 0) return true;
 
-        for (MTEHatchEnergy tHatch : mEnergyHatches) {
-            if (!tHatch.isValid()) continue;
-            long tDrain = Math.min(
-                tHatch.getBaseMetaTileEntity()
-                    .getStoredEU(),
-                aEU);
-            tHatch.getBaseMetaTileEntity()
-                .decreaseStoredEnergyUnits(tDrain, false);// basicly copied from
-                                                          // ExoticEnergyInputHelper, makes
-                                                          // machine
-                                                          // use all hatches for power
-            aEU -= tDrain;
-
+        for (int i = 0; i < mEnergyHatches.size(); i++) {
+            aEU -= ExoticEnergyInputHelper.drainFromHatch(mEnergyHatches.get(i), aEU);
             if (aEU <= 0) return true;
         }
 
