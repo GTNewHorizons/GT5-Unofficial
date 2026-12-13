@@ -110,7 +110,6 @@ public class PlasmaForgeRecipes implements Runnable {
                 .metadata(COIL_HEAT, 10800)
                 .addTo(plasmaForgeRecipes);
 
-
             // Tier 3 - Grade 7 water. these recipes use more water + radox and take more time but aren't
             // gated behind grade 8 water, allowing players to put it if they wish.
             // Better recipe, unlocks with Hypogen coil.
