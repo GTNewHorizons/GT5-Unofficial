@@ -15,6 +15,7 @@ import com.ruling_0.materiallib.api.Material;
 
 import bartworks.common.configs.Configuration;
 import bwcrossmod.galacticgreg.VoidMinerUtility;
+import cpw.mods.fml.common.registry.GameRegistry;
 import galacticgreg.api.enums.DimensionDef;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.StoneType;
@@ -25,8 +26,8 @@ import gregtech.common.ores.GTOreAdapter;
 import gregtech.common.ores.OreInfo;
 import gregtech.common.ores.OreManager;
 
-/// The Deep Dark void miner list holds one Stone ore per material, each at weight 1 when no weights are
-/// configured.
+/// The Deep Dark void miner list holds one Stone ore per material, plus HEE's endium ore, each at weight 1 when no
+/// weights are configured.
 @GameTestHolder(Mods.ModIDs.GREG_TECH)
 public class VoidMinerDeepDarkTests {
 
@@ -42,9 +43,16 @@ public class VoidMinerDeepDarkTests {
 
         Map<Material, ItemId> byMaterial = new HashMap<>();
         List<String> mismatches = new ArrayList<>();
+        Block endium = GameRegistry.findBlock(Mods.HardcoreEnderExpansion.ID, "endium_ore");
+        boolean endiumListed = false;
         for (Map.Entry<ItemId, Float> entry : dropMap.getInternalMap()
             .entrySet()) {
             ItemId ore = entry.getKey();
+            if (endium != null && Block.getBlockFromItem(ore.item()) == endium) {
+                endiumListed = true;
+                if (entry.getValue() != 1f) mismatches.add("HEE endium ore at weight " + entry.getValue());
+                continue;
+            }
             try (OreInfo info = OreManager.getOreInfo(Block.getBlockFromItem(ore.item()), ore.metaData())) {
                 if (info == null || info.stoneType != StoneType.Stone || info.isSmall) {
                     mismatches.add(ore.getItemStack() + " is not a Stone ore");
@@ -68,6 +76,7 @@ public class VoidMinerDeepDarkTests {
                 mismatches.add(material.getName() + " Stone ore not listed");
             }
         }
+        if (endium != null && !endiumListed) mismatches.add("HEE endium ore not listed");
         helper.assertTrue(mismatches.isEmpty(), "Deep Dark void miner list mismatches: " + mismatches);
         helper.succeed();
     }
