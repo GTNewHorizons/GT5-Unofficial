@@ -71,11 +71,11 @@ public abstract class MTETesseractBase extends MTEBasicTank {
         if (ownerUuid != null || !isServerTile()) return;
         IGregTechTileEntity base = getBaseMetaTileEntity();
         UUID owner = base.getOwnerUuid();
-        if (owner == null || GTUtility.defaultUuid.equals(owner)) {
+        if (owner == null || owner.equals(GTUtility.defaultUuid)) {
             String name = base.getOwnerName();
             owner = name == null || name.isEmpty() ? null : GTMod.proxy.getPlayersUUID(name);
         }
-        if (owner != null && !GTUtility.defaultUuid.equals(owner)) {
+        if (owner != null && !owner.equals(GTUtility.defaultUuid)) {
             ownerUuid = owner;
             base.markDirty();
         }
@@ -98,7 +98,7 @@ public abstract class MTETesseractBase extends MTEBasicTank {
         if (value.isEmpty()) return null;
         try {
             UUID owner = UUID.fromString(value);
-            return GTUtility.defaultUuid.equals(owner) ? null : owner;
+            return owner.equals(GTUtility.defaultUuid) ? null : owner;
         } catch (IllegalArgumentException invalidOwner) {
             // Old or malformed saves can recover ownership from the base tile.
             return null;
