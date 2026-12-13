@@ -6217,7 +6217,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .build();
 
-        Materials.ElectrumFlux = MaterialLibAPI.newMaterial("gregtech", "ElectrumFlux", TextureSet.of("gregtech", "NONE"))
+        Materials.ElectrumFlux = MaterialLibAPI.newMaterial("gregtech", "ElectrumFlux", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
