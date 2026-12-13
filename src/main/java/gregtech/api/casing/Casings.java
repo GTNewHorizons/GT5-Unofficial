@@ -530,6 +530,12 @@ public enum Casings implements ICasing {
         (() -> GregTechAPI.sBlockCasings14,6, gt(16,7,6)),
     TensionResistantMachineCasing
         (() -> GregTechAPI.sBlockCasings14,7, gt(16,7,7)),
+    NiobiumTitaniumPipeCasing(() -> GregTechAPI.sBlockCasings14, 10, gt(16, 7, 10)),
+    MysteriousCrystalPipeCasing(() -> GregTechAPI.sBlockCasings14, 11, gt(16, 7, 11)),
+    NeutroniumPipeCasing(() -> GregTechAPI.sBlockCasings14, 12, gt(16, 7, 12)),
+    InfinityPipeCasing(() -> GregTechAPI.sBlockCasings14, 13, gt(16, 7, 13)),
+    TranscendentMetalPipeCasing(() -> GregTechAPI.sBlockCasings14, 14, gt(16, 7, 14)),
+    SpaceTimePipeCasing(() -> GregTechAPI.sBlockCasings14, 15, gt(16, 7, 15)),
 
     // Block Reinforced
     TungstenSteelReinforcedBlock
