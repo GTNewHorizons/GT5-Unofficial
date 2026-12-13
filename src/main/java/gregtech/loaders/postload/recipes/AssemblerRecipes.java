@@ -586,6 +586,17 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Cover_Shutter.get(1L),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LV, 1),
+                ItemList.Component_Filter.get(1L))
+            .circuit(2)
+            .itemOutputs(ItemList.ItemFilterCover.get(1L))
+            .duration(40 * SECONDS)
+            .eut(4)
+            .addTo(assemblerRecipes);
+
+        GTValues.RA.stdBuilder()
             .itemInputs(new OreDictItemStack("stickWood", 1))
             .circuit(2)
             .itemOutputs(ItemList.FR_Stick.get(1L))
