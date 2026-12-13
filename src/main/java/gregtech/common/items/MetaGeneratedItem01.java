@@ -675,33 +675,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                     200,
                     1,
                     100)));
-        ItemList.Credit_Copper.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Copper.ID,
-                "gt.item.credit.industrial.copper.name",
-                "gt.item.credit.industrial.copper.tooltip"));
-
-        ItemList.Credit_Silver.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Silver.ID,
-                "gt.item.credit.industrial.silver.name",
-                "gt.item.credit.industrial.silver.tooltip",
-                new TCAspects.TC_AspectStack(TCAspects.LUCRUM, 1L)));
-        ItemList.Credit_Gold.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Gold.ID,
-                "gt.item.credit.industrial.gold.name",
-                "gt.item.credit.industrial.gold.tooltip"));
-        ItemList.Credit_Platinum.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Platinum.ID,
-                "gt.item.credit.industrial.platinum.name",
-                "gt.item.credit.industrial.platinum.tooltip"));
-        ItemList.Credit_Osmium.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Osmium.ID,
-                "gt.item.credit.industrial.osmium.name",
-                "gt.item.credit.industrial.osmium.tooltip"));
 
         ItemList.NandChipArray.set(
             addItemWithLocalizationKeys(
@@ -4802,56 +4775,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
             GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS | GTModHandler.RecipeBits.BUFFERED,
             new Object[] { OrePrefixes.dust.get(Materials.Cocoa), OrePrefixes.dust.get(Materials.Milk),
                 OrePrefixes.dust.get(Materials.Sugar), OrePrefixes.foil.get(Materials.Gold) });
-
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Copper.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Iron });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Iron.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Silver });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Silver.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Gold });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Gold.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Platinum });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Platinum.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Osmium });
-
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Iron.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Copper, ItemList.Credit_Copper, ItemList.Credit_Copper,
-                ItemList.Credit_Copper, ItemList.Credit_Copper, ItemList.Credit_Copper, ItemList.Credit_Copper,
-                ItemList.Credit_Copper });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Silver.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron,
-                ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Gold.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Silver, ItemList.Credit_Silver, ItemList.Credit_Silver,
-                ItemList.Credit_Silver, ItemList.Credit_Silver, ItemList.Credit_Silver, ItemList.Credit_Silver,
-                ItemList.Credit_Silver });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Platinum.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold,
-                ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Osmium.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Platinum, ItemList.Credit_Platinum, ItemList.Credit_Platinum,
-                ItemList.Credit_Platinum, ItemList.Credit_Platinum, ItemList.Credit_Platinum, ItemList.Credit_Platinum,
-                ItemList.Credit_Platinum });
 
         GTModHandler.addShapelessCraftingRecipe(
             ItemList.Credit_Greg_Copper.get(8L),
