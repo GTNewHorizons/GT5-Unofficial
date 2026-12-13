@@ -263,10 +263,21 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             .equals(fluid);
     }
 
-    public void resetFluidLockOnShiftBreak() {
-        if (mLockFluid && getFluidAmount() == 0) {
+    /** Call before getDrops() to reset all toggle state to defaults; only resets when the tank is empty. */
+    public void resetOnShiftBreak() {
+        if (getFluidAmount() != 0) return;
+
+        mOutputFluid = false;
+        mAllowInputFromOutputSide = false;
+        mDisableFilter = true;
+        setVoidFluidPart(false);
+        // order matters: lockFluid and setLockedFluid return early while mVoidFluidFull is true
+        setVoidFluidFull(false);
+        if (mLockFluid || lockedFluid != null) {
             lockFluid(false);
         }
+        // drop a leftover zero-amount FluidStack so the item gets no mFluid tag
+        if (mFluid != null) setFillableStack(null);
     }
 
     public boolean isOutputFluid() {
