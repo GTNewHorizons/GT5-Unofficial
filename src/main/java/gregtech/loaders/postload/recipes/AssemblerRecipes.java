@@ -7118,11 +7118,8 @@ public class AssemblerRecipes implements Runnable {
             CustomItemList.eM_energyWirelessMulti64_IV.get(1), CustomItemList.eM_energyWirelessMulti64_LuV.get(1),
             CustomItemList.eM_energyWirelessMulti64_ZPM.get(1), CustomItemList.eM_energyWirelessMulti64_UV.get(1) };
 
-        Object[] circuits = { new Object[] { Circuits.LV.getIngredient(), 4L },
-            new Object[] { Circuits.MV.getIngredient(), 4L }, new Object[] { Circuits.HV.getIngredient(), 4L },
-            new Object[] { Circuits.EV.getIngredient(), 4L }, new Object[] { Circuits.IV.getIngredient(), 4L },
-            new Object[] { Circuits.LuV.getIngredient(), 4L }, new Object[] { Circuits.ZPM.getIngredient(), 4L },
-            new Object[] { Circuits.UV.getIngredient(), 4L }, new Object[] { Circuits.UHV.getIngredient(), 4L } };
+        ItemStack[] circuits = { Circuits.LV.get(4), Circuits.MV.get(4), Circuits.HV.get(4), Circuits.EV.get(4),
+            Circuits.IV.get(4), Circuits.LuV.get(4), Circuits.ZPM.get(4), Circuits.UV.get(4), Circuits.UHV.get(4) };
 
         // ------------------------ Wireless EU hatches ------------------------
         if (!Variants.checkIfActive(WirelessPower)) {
