@@ -24,6 +24,7 @@ import tectech.mechanics.dataTransport.ALRecipeDataPacket;
 import tectech.mechanics.pipe.IConnectsToDataPipe;
 import tectech.thing.metaTileEntity.pipe.MTEPipeData;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchDataItemsOutput extends MTEHatchDataConnector<ALRecipeDataPacket> {
 
     private ALRecipeDataPacket previousPacket;
