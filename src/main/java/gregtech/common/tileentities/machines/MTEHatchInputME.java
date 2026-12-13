@@ -229,42 +229,39 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
         }
 
         int index = 0;
-        boolean configChanged = false;
         while (iterator.hasNext() && index < SLOT_COUNT) {
             IAEFluidStack curr = iterator.next();
 
             if (curr.getStackSize() < minAutoPullAmount) continue;
 
             Slot oldSlot = slots[index];
-            FluidStack oldStack = null;
-            if (oldSlot != null && oldSlot.extracted != null) oldStack = oldSlot.extracted.copy();
-
-            setSlotConfig(index, GTUtility.copyAmount(1, curr.getFluidStack()));
-
-            Slot newSlot = slots[index];
-            FluidStack newStack = null;
-            if (newSlot != null) {
-                newSlot.extracted = newStack = GTUtility.createFluidStack(curr.getFluidStack(), curr.getStackSize());
-                newSlot.extractedAmount = GTUtility.getFluidAmount(newSlot.extracted);
+            FluidStack oldStack = oldSlot == null ? null : oldSlot.extracted;
+            FluidStack stack = curr.getFluidStack();
+            if (stack == null) {
+                slots[index++] = null;
+                continue;
             }
-            boolean sametype = GTUtility.areFluidsEqual(oldStack, newStack);
-            if (newStack != null) {
-                // lower amount/disappearance is not considered 'new fluids'
-                if (sametype) {
-                    if (GTUtility.getFluidAmount(newStack) > GTUtility.getFluidAmount(oldStack)) {
-                        justHadNewFluids = true; // same type, higher amount
-                    }
-                } else {
-                    justHadNewFluids = true; // different type
-                }
-            }
-            if (!((oldStack == null && newStack == null) || sametype)) {
-                configChanged = true;
+
+            FluidStack newStack = GTUtility.createFluidStack(stack, curr.getStackSize());
+            Slot newSlot = new Slot(GTUtility.copyAmount(1, newStack));
+            newSlot.extracted = newStack;
+            newSlot.extractedAmount = GTUtility.getFluidAmount(newStack);
+            slots[index] = newSlot;
+
+            if (!GTUtility.areFluidsEqual(oldStack, newStack)
+                || newSlot.extractedAmount > GTUtility.getFluidAmount(oldStack)) {
+                justHadNewFluids = true;
             }
             index++;
         }
         Arrays.fill(slots, index, slots.length, null);
-        if (configChanged) configureWatchers();
+
+        // Update the watcher once for the complete list. An empty list needs no recipe check
+        if (index > 0) {
+            configureWatchers();
+        } else if (watcher != null && !watcher.isEmpty()) {
+            watcher.clear();
+        }
     }
 
     public FluidStack[] getStoredFluids() {
