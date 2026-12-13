@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import cpw.mods.fml.relauncher.Side;
@@ -28,12 +28,12 @@ import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
 import gregtech.common.config.Other;
-import gregtech.common.gui.modularui.multiblock.MTENanochipAssemblyComplexGui;
 import gregtech.common.tileentities.machines.multi.nanochip.factory.VacuumFactoryElement;
 import gregtech.common.tileentities.machines.multi.nanochip.factory.VacuumFactoryGrid;
 import gregtech.common.tileentities.machines.multi.nanochip.factory.VacuumFactoryNetwork;
 import tectech.thing.metaTileEntity.pipe.MTEBaseFactoryPipe;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEVacuumConveyorPipe extends MTEBaseFactoryPipe implements VacuumFactoryElement {
 
     private static IIconContainer CCPipe;
@@ -94,11 +94,10 @@ public class MTEVacuumConveyorPipe extends MTEBaseFactoryPipe implements VacuumF
 
     @Override
     public String[] getDescription() {
-        return new String[] { "Must be " + MTENanochipAssemblyComplexGui.TOOLTIP_COLORED + " to work",
-            "Transports" + EnumChatFormatting.YELLOW
-                + " Circuit Components "
-                + EnumChatFormatting.GRAY
-                + "between Vacuum Conveyor Hatches" };
+        return new String[] { StatCollector.translateToLocal("gt.blockmachines.vacuum.pipe.desc.paint"),
+            StatCollector.translateToLocalFormatted(
+                "gt.blockmachines.vacuum.pipe.desc.transport",
+                StatCollector.translateToLocal("gt.blockmachines.vacuum.pipe.desc.components")) };
     }
 
     @Override
