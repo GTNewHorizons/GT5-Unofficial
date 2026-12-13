@@ -10,18 +10,17 @@ import java.util.Set;
 import net.minecraft.item.ItemStack;
 
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 import gtPlusPlus.core.handler.Recipes.RegistrationHandler;
-import gtPlusPlus.core.item.chemistry.IonParticles;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderAgriculturalChem;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderCoalTar;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderGenericChem;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderMilling;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderRocketFuels;
 import gtPlusPlus.core.material.MaterialGenerator;
-import gtPlusPlus.core.material.Particle;
 import gtPlusPlus.core.recipe.RecipesGregTech;
 import gtPlusPlus.core.recipe.RecipesLaserEngraver;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
@@ -63,7 +62,6 @@ import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechSimpleWasher;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechSolarTower;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechSteamMultis;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechThaumcraftDevices;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechThreadedBuffers;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechTieredFluidTanks;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechWaterPump;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechWirelessChargers;
@@ -84,14 +82,7 @@ public class CompatHandler {
             GTOreDictUnificator.registerOre("bufferCore_" + GTValues.VN[i - 1], bufferCores[i]);
         }
 
-        for (Particle i : Particle.aMap) {
-            GTOreDictUnificator
-                .registerOre(OrePrefixes.particle + i.mParticleName.replace(" ", ""), Particle.getBaseParticle(i));
-        }
-
-        for (String i : IonParticles.ions) {
-            GTOreDictUnificator.registerOre(OrePrefixes.particle + i, Particle.getIon(i, 0));
-        }
+        GTOreDictUnificator.registerOre(OrePrefixes.particle + "Unknown", ItemList.UnknownParticle.get(1));
     }
 
     public static void registerGregtechMachines() {
@@ -124,7 +115,6 @@ public class CompatHandler {
         GregtechWirelessChargers.run();
         GregtechFactoryGradeReplacementMultis.run();
         GregtechThaumcraftDevices.run();
-        GregtechThreadedBuffers.run();
         GregtechCustomHatches.run();
         GregtechSolarTower.run();
         GregtechLargeTurbinesAndHeatExchanger.run();

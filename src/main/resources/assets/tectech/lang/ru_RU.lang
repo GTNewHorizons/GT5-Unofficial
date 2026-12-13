@@ -273,11 +273,9 @@ gt.blockmachines.emout.desc=Вывод элементной материи в м
 
 #TODO change tier.05 to tier.04
 
-gt.blockmachines.hatch.certain.tier.05.name=Разрешитель неопределенности
 gt.blockmachines.hatch.certain.tier.07.name=Разрешитель неопределенности
 gt.blockmachines.hatch.certain.desc.0=Определенно лучше, не так ли?
 gt.blockmachines.hatch.certain.desc.1=Уравнение Шредингера в одном блоке
-gt.blockmachines.hatch.certain.desc.2=Устарело! Используйте разрешитель неопределенности X
 
 gt.blockmachines.hatch.datain.tier.07.name=Оптический входной разъём
 gt.blockmachines.hatch.datain.desc.0=Квантовый ввод данных в мультиблок
@@ -425,11 +423,10 @@ gt.blockmachines.multimachine.em.transformer.hint=1 - Энерговывод/в�
 
 gt.blockmachines.multimachine.tm.microwave.name=Совершенная микроволновая печь
 gt.blockmachines.multimachine.tm.microwave.cfgi.0=Настройки энергии
-gt.blockmachines.multimachine.tm.microwave.power=Энергия
-gt.blockmachines.multimachine.tm.microwave.timer=Время
 gt.blockmachines.multimachine.tm.microwave.cfgi.1=Настройки таймера
 gt.blockmachines.multimachine.tm.microwave.cfgo.0=Значение таймера
 gt.blockmachines.multimachine.tm.microwave.cfgo.1=Оставшееся время
+gt.blockmachines.multimachine.tm.microwave.timer=таймера: %s / %s
 
 gt.blockmachines.multimachine.tm.teslaCoil.name=Башня теслы
 gt.blockmachines.multimachine.tm.teslaCoil.cfgi.0=Настройки нижнего порога гистерезиса
@@ -1064,7 +1061,6 @@ GT5U.gui.text.recipe_result.scanning=§aScanning
 GT5U.gui.text.recipe_result.charging=§aЗарядка
 GT5U.gui.text.recipe_result.microwaving=§aMicrowaving
 GT5U.gui.text.recipe_result.no_routing=§7Can't route
-GT5U.gui.text.recipe_result.invalid_timer=§7Неверный таймер
 GT5U.gui.text.recipe_result.no_research_item=§7Нет предмета для исследования
 GT5U.gui.text.recipe_result.no_chargeable_item=§7Нет заряжаемого предмета
 GT5U.gui.text.recipe_result.no_computing=§7Не могу вычислить
@@ -1756,3 +1752,6 @@ gt.blockmachines.multimachine.em.plasma_module.name=Гелиотермальны
 gt.blockmachines.multimachine.em.research.name=Исследовательская станция
 gt.blockmachines.multimachine.em.smelting_module.name=Гелиовспывшковая кузня
 gt.blockmachines.multimachine.tm.teslacoil.name=Башня Теслы
+
+# GUI tooltips
+tt.gui.tooltip.full_led_desc.value=Значение: §b%s

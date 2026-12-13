@@ -131,8 +131,7 @@ public class MTEHatchWirelessComputationInput extends MTEHatchDataInput implemen
         }
         ItemStack dataStick = player.inventory.getCurrentItem();
         if (!ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) return;
-        dataStick.stackTagCompound = getCopiedData(player);
-        dataStick.setStackDisplayName("Cloud Computation Input");
+        gregtech.api.util.DataStickDisplay.write(dataStick, getCopiedData(player), "cloud_computation");
         player.addChatMessage(new ChatComponentTranslation("GT5U.gui.text.data_stick.saved"));
     }
 
