@@ -23,7 +23,6 @@ import gtPlusPlus.core.util.math.MathUtils;
 public class MTEXLTurbineHPSteam extends MTEXLTurbineBase {
 
     public boolean achievement = false;
-    private boolean isUsingDenseSteam;
 
     public MTEXLTurbineHPSteam(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);

@@ -1,5 +1,6 @@
 package gregtech.common.tileentities.machines.multi.xlturbines;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
@@ -22,10 +23,12 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
+import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.NotNull;
 
 import com.cleanroommc.modularui.utils.item.LimitingItemStackHandler;
@@ -42,6 +45,7 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.IToolStats;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -170,6 +174,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     protected int storedFluid = 0;
     protected int counter = 0;
     private int turbineRefillGraceTicks = 0;
+    protected boolean isUsingDenseSteam;
     protected boolean looseFit = false;
     protected float[] flowMultipliers = new float[] { 1, 1, 1 };
 
@@ -584,6 +589,20 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     @Override
     public int getMaxEfficiency(ItemStack aStack) {
         return this.getMaxParallelRecipes() == TURBINE_SLOTS ? 10000 : 0;
+    }
+
+    @Override
+    public String[] getInfoData() {
+        long flow = (long) realOptFlow / (isUsingDenseSteam ? 1000 : 1);
+        return ArrayUtils.add(
+            super.getInfoData(),
+            IGregTechDeviceInformation.encode(
+                "GT5U.infodata.turbine.flow",
+                EnumChatFormatting.YELLOW + formatNumber(flow) + EnumChatFormatting.RESET,
+                this instanceof MTEXLTurbinePlasma ? "s" : "t",
+                EnumChatFormatting.YELLOW
+                    + IGregTechDeviceInformation.decode(looseFit ? "GT5U.turbine.loose" : "GT5U.turbine.tight")
+                    + EnumChatFormatting.RESET));
     }
 
     public boolean isLooseMode() {

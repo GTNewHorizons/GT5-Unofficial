@@ -23,8 +23,6 @@ import gtPlusPlus.core.util.math.MathUtils;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
 
-    private boolean isUsingDenseSteam;
-
     public MTEXLTurbineSCSteam(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
     }
