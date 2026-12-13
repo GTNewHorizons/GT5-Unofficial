@@ -19571,7 +19571,6 @@ public class Materials {
             .generateShape(Shapes.wireFine)
             .removeShape(Shapes.itemCasing)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Tiberium")
-            .setProperty(GTMaterialProperties.RADIO_HATCH_SIEVERT, 0)
             .setLocalizationKey("Material.tiberium")
             .setProperty(GTMaterialProperties.MELTING_POINT, 1800)
             .setProperty(GTMaterialProperties.BLAST_TEMP, 1800)
