@@ -5,6 +5,10 @@ plugins {
     id("com.gtnewhorizons.gtnhconvention")
 }
 
+tasks.named<Checkstyle>("checkstyleMain") {
+    maxHeapSize = "1g"
+}
+
 tasks.test.configure {
     useJUnitPlatform()
     testLogging {
