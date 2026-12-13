@@ -29,6 +29,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.util.GTUtility;
@@ -40,6 +41,7 @@ import tectech.thing.metaTileEntity.hatch.MTEBaseFactoryHatch;
 import tectech.thing.metaTileEntity.multi.bec.MTEBECAssembler;
 
 /// Line of sight connector hatch for observation arrays + teleportation nodes
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchLoS extends MTEBaseFactoryHatch implements IMTERenderer, ISmartInputHatch {
 
     private static final int SCAN_DIST = 128;
