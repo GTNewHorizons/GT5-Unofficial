@@ -719,6 +719,7 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
             return;
         }
 
+        boolean changed = false;
         int index = 0;
         while (iterator.hasNext() && index < SLOT_COUNT) {
             IAEItemStack curr = iterator.next();
@@ -730,6 +731,7 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
             ItemStack newStack = curr.getItemStack();
             ItemStack config = GTUtility.copyAmount(1, newStack);
             if (config == null) {
+                changed = true;
                 slots[index++] = null;
                 continue;
             }
@@ -739,16 +741,25 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
             newSlot.extractedAmount = newStack.stackSize;
             slots[index] = newSlot;
 
-            if (!GTUtility.areStacksEqual(oldStack, newStack) || newStack.stackSize > oldStack.stackSize) {
-                justHadNewItems = true;
+            if (!ItemStack.areItemStacksEqual(oldStack, newStack)) {
+                changed = true;
+                if (!GTUtility.areStacksEqual(oldStack, newStack) || newStack.stackSize > oldStack.stackSize) {
+                    justHadNewItems = true;
+                }
             }
             index++;
         }
-        Arrays.fill(slots, index, slots.length, null);
+        for (int i = index; i < slots.length; i++) {
+            changed |= slots[i] != null;
+            slots[i] = null;
+        }
 
-        // Update the watcher once for the complete list. An empty list needs no recipe check
         if (index > 0) {
-            configureWatchers();
+            if (changed || MachineStats.machines.useStackWatcher) {
+                configureWatchers();
+            } else if (watcher != null) {
+                scheduleRecipeCheck(RecipeCheckReason.UNCHANGED_AUTO_PULL);
+            }
         } else if (watcher != null && !watcher.isEmpty()) {
             watcher.clear();
         }

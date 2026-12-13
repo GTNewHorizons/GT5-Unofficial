@@ -228,6 +228,7 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
             return;
         }
 
+        boolean changed = false;
         int index = 0;
         while (iterator.hasNext() && index < SLOT_COUNT) {
             IAEFluidStack curr = iterator.next();
@@ -238,6 +239,7 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
             FluidStack oldStack = oldSlot == null ? null : oldSlot.extracted;
             FluidStack stack = curr.getFluidStack();
             if (stack == null) {
+                changed = true;
                 slots[index++] = null;
                 continue;
             }
@@ -248,17 +250,27 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
             newSlot.extractedAmount = GTUtility.getFluidAmount(newStack);
             slots[index] = newSlot;
 
-            if (!GTUtility.areFluidsEqual(oldStack, newStack)
-                || newSlot.extractedAmount > GTUtility.getFluidAmount(oldStack)) {
+            if (!GTUtility.areFluidsEqual(oldStack, newStack)) {
+                changed = true;
                 justHadNewFluids = true;
+            } else {
+                long oldAmount = GTUtility.getFluidAmount(oldStack);
+                changed |= newSlot.extractedAmount != oldAmount;
+                if (newSlot.extractedAmount > oldAmount) justHadNewFluids = true;
             }
             index++;
         }
-        Arrays.fill(slots, index, slots.length, null);
+        for (int i = index; i < slots.length; i++) {
+            changed |= slots[i] != null;
+            slots[i] = null;
+        }
 
-        // Update the watcher once for the complete list. An empty list needs no recipe check
         if (index > 0) {
-            configureWatchers();
+            if (changed || MachineStats.machines.useStackWatcher) {
+                configureWatchers();
+            } else if (watcher != null) {
+                scheduleRecipeCheck(RecipeCheckReason.UNCHANGED_AUTO_PULL);
+            }
         } else if (watcher != null && !watcher.isEmpty()) {
             watcher.clear();
         }

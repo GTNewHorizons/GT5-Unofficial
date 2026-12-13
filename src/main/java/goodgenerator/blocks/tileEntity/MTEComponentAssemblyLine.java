@@ -44,6 +44,7 @@ import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBas
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.recipe.check.ResultInsufficientMachineTier;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
@@ -52,6 +53,9 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
+import gregtech.common.tileentities.machines.MTEHatchInputBusME;
+import gregtech.common.tileentities.machines.MTEHatchInputME;
+import gregtech.common.tileentities.machines.RecipeCheckReason;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -282,6 +286,34 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
     @Override
     public ITexture getCasingTexture() {
         return Textures.BlockIcons.getCasingTextureForId(183);
+    }
+
+    @Override
+    public void scheduleRecipeCheck(RecipeCheckReason reason) {
+        // A recipe above the line's tier can trigger a retry every tick on a shared ME network
+        if (reason == RecipeCheckReason.UNCHANGED_AUTO_PULL
+            && checkRecipeResult instanceof ResultInsufficientMachineTier
+            && doPeriodicChecks
+            && allInputsRefreshEveryTick()) {
+            return;
+        }
+        super.scheduleRecipeCheck(reason);
+    }
+
+    private boolean allInputsRefreshEveryTick() {
+        // A refresh can be the first chance to notice changes in another bus or hatch
+        if (!mDualInputHatches.isEmpty()) return false;
+        for (var bus : mInputBusses) {
+            if (!(bus instanceof MTEHatchInputBusME me) || !me.isAutoPullItemList()
+                || me.getAutoPullRefreshTime() != 1
+                || me.getFirstValidStack() == null) return false;
+        }
+        for (var hatch : mInputHatches) {
+            if (!(hatch instanceof MTEHatchInputME me) || !me.isAutoPullFluidList()
+                || me.getAutoPullRefreshTime() != 1
+                || me.getFirstValidStack() == null) return false;
+        }
+        return true;
     }
 
     @Override
