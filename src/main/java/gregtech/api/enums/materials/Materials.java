@@ -5090,7 +5090,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 122880)
             .setProperty(GTMaterialProperties.DYE, "dyeGray")
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "(SnFe)₈(Ru₂Ir)₇(Kn₅Nq₉)₄(Ad₅Nq₂La₃)₄Cf₃" + "(Co₇Cr₇Mn₄Ti₂)₃(" + CustomGlyphs.AIR + CustomGlyphs.EARTH + CustomGlyphs.FIRE + CustomGlyphs.WATER + ")(SiC)GaAmPdBiGe")
+            .setProperty(GTMaterialProperties.FORMULA, "(SnFe)₈(Ru₂Ir)₇(Ke₅Nq₉)₄(Ad₅Nq₂La₃)₄Cf₃" + "(Co₇Cr₇Mn₄Ti₂)₃(" + CustomGlyphs.AIR + CustomGlyphs.EARTH + CustomGlyphs.FIRE + CustomGlyphs.WATER + ")(SiC)GaAmPdBiGe")
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -14213,7 +14213,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MILLING_VOLTAGE, TierEU.RECIPE_IV)
             .setLocalizationKey("Material.redstone")
             .setProperty(GTMaterialProperties.MELTING_POINT, 500)
-            .setProperty(GTMaterialProperties.TOOL_QUALITY, 2)
+            .setProperty(GTMaterialProperties.TOOL_QUALITY, 4)
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 810)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Pyrite), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ruby), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Mercury), 3L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))

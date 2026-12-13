@@ -461,18 +461,29 @@ public class MTEItemPipe extends MetaPipeEntity implements IMetaTileEntityItemPi
     @Override
     public String[] getDescription() {
         final int tickTime = getTickTime();
+        final int stackCount = getMaxPipeCapacity();
+        final String stackUnit = StatCollector.translateToLocal(
+            stackCount == 1 ? "gt.blockmachines.itempipe.stack.singular" : "gt.blockmachines.itempipe.stack.plural");
+
         final String capacity;
+
         if (tickTime == 20) {
-            capacity = StatCollector
-                .translateToLocalFormatted("gt.blockmachines.itempipe.capacity.persecond", getMaxPipeCapacity());
+            capacity = StatCollector.translateToLocalFormatted(
+                "gt.blockmachines.itempipe.capacity.persecond",
+                formatNumber(stackCount),
+                stackUnit);
         } else if (tickTime % 20 == 0) {
             capacity = StatCollector.translateToLocalFormatted(
                 "gt.blockmachines.itempipe.capacity.second",
-                getMaxPipeCapacity(),
-                tickTime / 20);
+                formatNumber(stackCount),
+                stackUnit,
+                formatNumber(tickTime / 20));
         } else {
-            capacity = StatCollector
-                .translateToLocalFormatted("gt.blockmachines.itempipe.capacity.tick", getMaxPipeCapacity(), tickTime);
+            capacity = StatCollector.translateToLocalFormatted(
+                "gt.blockmachines.itempipe.capacity.tick",
+                formatNumber(stackCount),
+                stackUnit,
+                formatNumber(tickTime));
         }
         return new String[] { capacity, StatCollector
             .translateToLocalFormatted("gt.blockmachines.itempipe.rounting_value", formatNumber(getStepSize())) };

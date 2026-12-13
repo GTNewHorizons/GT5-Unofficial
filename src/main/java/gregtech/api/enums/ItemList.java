@@ -820,6 +820,12 @@ public enum ItemList implements IItemContainer {
     Casing_Pipe_TungstenSteel,
     Casing_Pipe_Polytetrafluoroethylene,
     Casing_Pipe_Polybenzimidazole,
+    Casing_Pipe_NiobiumTitanium,
+    Casing_Pipe_MysteriousCrystal,
+    Casing_Pipe_Neutronium,
+    Casing_Pipe_Infinity,
+    Casing_Pipe_TranscendentMetal,
+    Casing_Pipe_SpaceTime,
 
     Casing_Stripes_A,
     Casing_Stripes_B,
@@ -1221,12 +1227,6 @@ public enum ItemList implements IItemContainer {
     Machine_EV_ArcFurnace,
     Machine_IV_ArcFurnace,
 
-    Machine_LV_PlasmaArcFurnace,
-    Machine_MV_PlasmaArcFurnace,
-    Machine_HV_PlasmaArcFurnace,
-    Machine_EV_PlasmaArcFurnace,
-    Machine_IV_PlasmaArcFurnace,
-
     Machine_LV_Oven,
     Machine_MV_Oven,
     Machine_HV_Oven,
@@ -1349,12 +1349,6 @@ public enum ItemList implements IItemContainer {
     Machine_HV_ChemicalReactor,
     Machine_EV_ChemicalReactor,
     Machine_IV_ChemicalReactor,
-
-    Machine_LV_FluidCanner,
-    Machine_MV_FluidCanner,
-    Machine_HV_FluidCanner,
-    Machine_EV_FluidCanner,
-    Machine_IV_FluidCanner,
 
     Machine_LV_Bundler,
     Machine_MV_Bundler,
@@ -1673,9 +1667,7 @@ public enum ItemList implements IItemContainer {
 
     NULL,
     Cover_AdvancedRedstoneTransmitter,
-    Cover_AdvancedRedstoneTransmitterInternal,
     Cover_AdvancedRedstoneReceiver,
-    Cover_AdvancedRedstoneReceiverInternal,
 
     Cover_WirelessFluidDetector,
     Cover_WirelessItemDetector,
@@ -1683,7 +1675,6 @@ public enum ItemList implements IItemContainer {
     Cover_WirelessActivityDetector,
 
     Cover_RedstoneTransmitter,
-    Cover_RedstoneTransmitterInternal,
     Cover_RedstoneReceiver,
     Cover_WirelessController,
     Cover_AdvancedWirelessController,
@@ -1839,6 +1830,7 @@ public enum ItemList implements IItemContainer {
     FluidFilter,
     ItemFilter_Export,
     ItemFilter_Import,
+    ItemFilterCover,
     CuringOven,
     Machine_Multi_Assemblyline,
     QuantumEye,
@@ -2231,6 +2223,7 @@ public enum ItemList implements IItemContainer {
     Quark_Creation_Catalyst_Bottom,
     Quark_Creation_Catalyst_Top,
     Quark_Creation_Catalyst_Unaligned,
+    UnknownParticle,
     GlassOmniPurposeInfinityFused,
     GlassQuarkContainment,
     BlockQuarkPipe,
@@ -2522,13 +2515,6 @@ public enum ItemList implements IItemContainer {
     FermenterUEV,
     FermenterUIV,
     FermenterUMV,
-    FluidCannerLuV,
-    FluidCannerZPM,
-    FluidCannerUV,
-    FluidCannerUHV,
-    FluidCannerUEV,
-    FluidCannerUIV,
-    FluidCannerUMV,
     FluidExtractorLuV,
     FluidExtractorZPM,
     FluidExtractorUV,
@@ -2613,13 +2599,6 @@ public enum ItemList implements IItemContainer {
     OreWashingPlantUEV,
     OreWashingPlantUIV,
     OreWashingPlantUMV,
-    PlasmaArcFurnaceLuV,
-    PlasmaArcFurnaceZPM,
-    PlasmaArcFurnaceUV,
-    PlasmaArcFurnaceUHV,
-    PlasmaArcFurnaceUEV,
-    PlasmaArcFurnaceUIV,
-    PlasmaArcFurnaceUMV,
     PolarizerLuV,
     PolarizerZPM,
     PolarizerUV,
@@ -2848,6 +2827,8 @@ public enum ItemList implements IItemContainer {
     Armor_Frame_Infinity,
 
     Augment_NightVision,
+    Augment_Haste,
+    Augment_Magnet,
     Augment_CreativeFlight,
     Augment_Jetpack,
     Augment_VectoredJetpack,
@@ -2873,6 +2854,7 @@ public enum ItemList implements IItemContainer {
     Augment_HoloInventory,
     Augment_Terrasteel,
     Augment_Soulbound,
+    Augment_Cloak,
 
     CompressedOutputBusLuV,
     CompressedOutputBusZPM,
@@ -3335,6 +3317,9 @@ public enum ItemList implements IItemContainer {
     // Reserved for Ice creams, don't you dare (to 700)
     Ice_Cream_Trophy,
     QuadcellPlasmaCollider,
+
+    Sofc_Mk1,
+    Sofc_Mk2,
     // semicolon after the comment to reduce merge conflicts
     ;
 

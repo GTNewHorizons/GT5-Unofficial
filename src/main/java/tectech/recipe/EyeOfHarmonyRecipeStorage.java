@@ -125,8 +125,12 @@ public class EyeOfHarmonyRecipeStorage {
                 .itemInputs(planetItem)
                 .itemOutputs(outputItems.toArray(new ItemStack[0]))
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 0),
-                    MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 0),
+                    GTUtility.createFluidStack(
+                        MaterialLibAPI.getFluid(Materials.Hydrogen, FluidShapes.fluidGas),
+                        recipe.getHydrogenRequirement()),
+                    GTUtility.createFluidStack(
+                        MaterialLibAPI.getFluid(Materials.Helium, FluidShapes.fluidGas),
+                        recipe.getHeliumRequirement()),
                     MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 0))
                 .fluidOutputs(outputFluids.toArray(new FluidStack[0]))
                 .duration(recipe.getRecipeTimeInTicks())

@@ -77,6 +77,7 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTDataUtils;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
@@ -956,8 +957,7 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
         ItemStack dataStick = aPlayer.inventory.getCurrentItem();
         if (!ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) return;
 
-        dataStick.stackTagCompound = getCopiedData(aPlayer);
-        dataStick.setStackDisplayName("Stocking Input Hatch Configuration");
+        DataStickDisplay.write(dataStick, getCopiedData(aPlayer), "stocking_hatch");
         aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.machines.stocking_bus.saved"));
     }
 

@@ -1,5 +1,6 @@
 package gregtech.loaders.postload.recipes;
 
+import static goodgenerator.loader.Loaders.compactFusionCoil;
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
 import static gregtech.api.enums.Mods.AvaritiaAddons;
 import static gregtech.api.enums.Mods.BuildCraftFactory;
@@ -15,6 +16,8 @@ import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.OpenComputers;
 import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.enums.Mods.TwilightForest;
+import static gregtech.api.enums.Variants.AlteredPricing;
+import static gregtech.api.enums.Variants.WirelessPower;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.EIGHTH_INGOTS;
@@ -47,6 +50,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.Variants;
 import gregtech.api.enums.materials.BlockShapes;
 import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
@@ -74,6 +78,7 @@ public class AssemblerRecipes implements Runnable {
         this.loadInputHatchesRecipes();
         this.loadOutputBusesRecipes();
         this.loadOutputHatchesRecipes();
+        this.loadWirelessEnergyRecipes();
         this.withIC2NuclearControl();
         this.withBEC();
 
@@ -542,19 +547,21 @@ public class AssemblerRecipes implements Runnable {
                 .duration(60 * SECONDS)
                 .eut(TierEU.RECIPE_UHV)
                 .addTo(assemblerRecipes);
-
-            for (int i = 0; i < ItemList.WIRELESS_ENERGY_COVERS.length; i++) {
-                GTValues.RA.stdBuilder()
-                    .itemInputs(
-                        MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.plateDense, 4),
-                        CustomItemList.Machine_Multi_Transformer.get(1),
-                        MaterialLibAPI.getStack(Materials.Infinity, TEBlockShapes.wireGt01, 2),
-                        ItemList.WIRELESS_ENERGY_HATCHES[i + 1].get(1))
-                    .itemOutputs(ItemList.WIRELESS_ENERGY_COVERS[i].get(1L))
-                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 32_000))
-                    .duration(10 * SECONDS)
-                    .eut(TierEU.RECIPE_UMV)
-                    .addTo(assemblerRecipes);
+            if (!Variants.checkIfActive(WirelessPower)) {
+                for (int i = 0; i < ItemList.WIRELESS_ENERGY_COVERS.length; i++) {
+                    GTValues.RA.stdBuilder()
+                        .itemInputs(
+                            MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.plateDense, 4),
+                            CustomItemList.Machine_Multi_Transformer.get(1),
+                            MaterialLibAPI.getStack(Materials.Infinity, TEBlockShapes.wireGt01, 2),
+                            ItemList.WIRELESS_ENERGY_HATCHES[i + 1].get(1))
+                        .itemOutputs(ItemList.WIRELESS_ENERGY_COVERS[i].get(1L))
+                        .fluidInputs(
+                            MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 32_000))
+                        .duration(10 * SECONDS)
+                        .eut(TierEU.RECIPE_UMV)
+                        .addTo(assemblerRecipes);
+                }
             }
 
             // Plasma Collider Casing
@@ -593,6 +600,14 @@ public class AssemblerRecipes implements Runnable {
             .itemInputs(ItemList.Cover_Shutter.get(1L), Circuits.LV.get(1))
             .circuit(1)
             .itemOutputs(ItemList.FluidFilter.get(1L))
+            .duration(40 * SECONDS)
+            .eut(4)
+            .addTo(assemblerRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.Cover_Shutter.get(1L), Circuits.LV.get(1), ItemList.Component_Filter.get(1L))
+            .circuit(2)
+            .itemOutputs(ItemList.ItemFilterCover.get(1L))
             .duration(40 * SECONDS)
             .eut(4)
             .addTo(assemblerRecipes);
@@ -1794,6 +1809,7 @@ public class AssemblerRecipes implements Runnable {
         // SC craft
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorMVBase, TEBlockShapes.wireGt01, 3),
                 MaterialLibAPI.getStack(Materials.StainlessSteel, TEBlockShapes.pipeTiny, 2),
@@ -1806,6 +1822,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorHVBase, TEBlockShapes.wireGt01, 6),
                 MaterialLibAPI.getStack(Materials.Titanium, TEBlockShapes.pipeTiny, 4),
@@ -1818,6 +1835,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorEVBase, TEBlockShapes.wireGt01, 9),
                 MaterialLibAPI.getStack(Materials.TungstenSteel, TEBlockShapes.pipeTiny, 6),
@@ -1830,6 +1848,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorIVBase, TEBlockShapes.wireGt01, 12),
                 MaterialLibAPI.getStack(Materials.NiobiumTitanium, TEBlockShapes.pipeTiny, 8),
@@ -1842,6 +1861,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorLuVBase, TEBlockShapes.wireGt01, 15),
                 MaterialLibAPI.getStack(Materials.Enderium, TEBlockShapes.pipeTiny, 10),
@@ -1854,6 +1874,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorZPMBase, TEBlockShapes.wireGt01, 18),
                 MaterialLibAPI.getStack(Materials.Naquadah, TEBlockShapes.pipeTiny, 12),
@@ -1866,6 +1887,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUVBase, TEBlockShapes.wireGt01, 21),
                 MaterialLibAPI.getStack(Materials.Neutronium, TEBlockShapes.pipeTiny, 14),
@@ -1878,6 +1900,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUHVBase, TEBlockShapes.wireGt01, 24),
                 MaterialLibAPI.getStack(Materials.Bedrockium, TEBlockShapes.itemPipeTiny, 16),
@@ -1890,6 +1913,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorMVBase, TEBlockShapes.wireGt01, 3),
                 MaterialLibAPI.getStack(Materials.StainlessSteel, TEBlockShapes.pipeTiny, 2),
@@ -1902,6 +1926,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorHVBase, TEBlockShapes.wireGt01, 6),
                 MaterialLibAPI.getStack(Materials.Titanium, TEBlockShapes.pipeTiny, 4),
@@ -1914,6 +1939,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorEVBase, TEBlockShapes.wireGt01, 9),
                 MaterialLibAPI.getStack(Materials.TungstenSteel, TEBlockShapes.pipeTiny, 6),
@@ -1926,6 +1952,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorIVBase, TEBlockShapes.wireGt01, 12),
                 MaterialLibAPI.getStack(Materials.NiobiumTitanium, TEBlockShapes.pipeTiny, 8),
@@ -1938,6 +1965,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorLuVBase, TEBlockShapes.wireGt01, 15),
                 MaterialLibAPI.getStack(Materials.Enderium, TEBlockShapes.pipeTiny, 10),
@@ -1950,6 +1978,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorZPMBase, TEBlockShapes.wireGt01, 18),
                 MaterialLibAPI.getStack(Materials.Naquadah, TEBlockShapes.pipeTiny, 12),
@@ -1962,6 +1991,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUVBase, TEBlockShapes.wireGt01, 21),
                 MaterialLibAPI.getStack(Materials.Neutronium, TEBlockShapes.pipeTiny, 14),
@@ -1974,6 +2004,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUHVBase, TEBlockShapes.wireGt01, 24),
                 MaterialLibAPI.getStack(Materials.Bedrockium, TEBlockShapes.itemPipeTiny, 16),
@@ -1986,6 +2017,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUEVBase, TEBlockShapes.wireGt01, 27),
                 MaterialLibAPI.getStack(Materials.Infinity, TEBlockShapes.pipeTiny, 18),
@@ -1998,6 +2030,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorMVBase, TEBlockShapes.wireGt01, 3),
                 MaterialLibAPI.getStack(Materials.StainlessSteel, TEBlockShapes.pipeTiny, 2),
@@ -2010,6 +2043,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorHVBase, TEBlockShapes.wireGt01, 6),
                 MaterialLibAPI.getStack(Materials.Titanium, TEBlockShapes.pipeTiny, 4),
@@ -2022,6 +2056,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorEVBase, TEBlockShapes.wireGt01, 9),
                 MaterialLibAPI.getStack(Materials.TungstenSteel, TEBlockShapes.pipeTiny, 6),
@@ -2034,6 +2069,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorIVBase, TEBlockShapes.wireGt01, 12),
                 MaterialLibAPI.getStack(Materials.NiobiumTitanium, TEBlockShapes.pipeTiny, 8),
@@ -2046,6 +2082,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorLuVBase, TEBlockShapes.wireGt01, 15),
                 MaterialLibAPI.getStack(Materials.Enderium, TEBlockShapes.pipeTiny, 10),
@@ -2058,6 +2095,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorZPMBase, TEBlockShapes.wireGt01, 18),
                 MaterialLibAPI.getStack(Materials.Naquadah, TEBlockShapes.pipeTiny, 12),
@@ -2070,6 +2108,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUVBase, TEBlockShapes.wireGt01, 21),
                 MaterialLibAPI.getStack(Materials.Neutronium, TEBlockShapes.pipeTiny, 14),
@@ -2082,6 +2121,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUHVBase, TEBlockShapes.wireGt01, 24),
                 MaterialLibAPI.getStack(Materials.Bedrockium, TEBlockShapes.itemPipeTiny, 16),
@@ -2094,6 +2134,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUEVBase, TEBlockShapes.wireGt01, 27),
                 MaterialLibAPI.getStack(Materials.Infinity, TEBlockShapes.pipeTiny, 18),
@@ -2106,6 +2147,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUIVBase, TEBlockShapes.wireGt01, 30),
                 MaterialLibAPI.getStack(Materials.TranscendentMetal, TEBlockShapes.pipeTiny, 20),
@@ -2118,6 +2160,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUMVBase, TEBlockShapes.wireGt01, 33),
                 MaterialLibAPI.getStack(Materials.SpaceTime, TEBlockShapes.pipeTiny, 22),
@@ -2515,6 +2558,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.CastIron, Shapes.plate, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_ULV.get(1))
@@ -2523,6 +2567,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.Steel, Shapes.plate, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_LV.get(1))
@@ -2531,6 +2576,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.Aluminium, Shapes.plate, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_MV.get(1))
@@ -2539,6 +2585,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.StainlessSteel, Shapes.plate, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_HV.get(1))
@@ -2547,6 +2594,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.Titanium, Shapes.plate, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_EV.get(1))
@@ -2555,6 +2603,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.TungstenSteel, Shapes.plate, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_IV.get(1))
@@ -2563,6 +2612,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.RhodiumPlatedPalladium, Shapes.plate, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_LuV.get(1))
@@ -2571,6 +2621,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.Iridium, Shapes.plate, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_ZPM.get(1))
@@ -2579,6 +2630,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.Osmium, Shapes.plate, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_UV.get(1))
@@ -2587,6 +2639,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.Neutronium, Shapes.plate, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_UHV.get(1))
@@ -2778,6 +2831,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.Lead, TEBlockShapes.cableGt01, 2), ItemList.Casing_ULV.get(1))
             .itemOutputs(ItemList.Hull_ULV.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Polyethylene, FluidShapes.fluidMolten, 2 * INGOTS))
@@ -2786,6 +2840,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.Tin, TEBlockShapes.cableGt01, 2), ItemList.Casing_LV.get(1))
             .itemOutputs(ItemList.Hull_LV.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Polyethylene, FluidShapes.fluidMolten, 2 * INGOTS))
@@ -2794,6 +2849,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(new OreDictItemStack("cableGt01AnyCopper", 2), ItemList.Casing_MV.get(1))
             .itemOutputs(ItemList.Hull_MV.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Polyethylene, FluidShapes.fluidMolten, 2 * INGOTS))
@@ -2802,6 +2858,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(MaterialLibAPI.getStack(Materials.Gold, TEBlockShapes.cableGt01, 2), ItemList.Casing_HV.get(1))
             .itemOutputs(ItemList.Hull_HV.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Polyethylene, FluidShapes.fluidMolten, 2 * INGOTS))
@@ -2810,6 +2867,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Aluminium, TEBlockShapes.cableGt01, 2),
                 ItemList.Casing_EV.get(1))
@@ -2820,6 +2878,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Tungsten, TEBlockShapes.cableGt01, 2),
                 ItemList.Casing_IV.get(1))
@@ -2831,6 +2890,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.VanadiumGallium, TEBlockShapes.cableGt01, 2),
                 ItemList.Casing_LuV.get(1))
@@ -2842,6 +2902,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Naquadah, TEBlockShapes.cableGt01, 2),
                 ItemList.Casing_ZPM.get(1))
@@ -2852,6 +2913,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.NaquadahAlloy, TEBlockShapes.cableGt04, 2),
                 ItemList.Casing_UV.get(1))
@@ -2862,6 +2924,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SuperconductorUV, TEBlockShapes.wireGt04, 2),
                 ItemList.Casing_UHV.get(1))
@@ -4568,6 +4631,7 @@ public class AssemblerRecipes implements Runnable {
         {
             // Bronze
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Bronze, TEBlockShapes.pipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Bronze, Shapes.plate, 4),
@@ -4579,6 +4643,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // Steel
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Steel, TEBlockShapes.pipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Steel, Shapes.plate, 4),
@@ -4590,6 +4655,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // Titanium
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Titanium, TEBlockShapes.pipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Titanium, Shapes.plate, 4),
@@ -4601,6 +4667,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // TungstenSteel
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.TungstenSteel, TEBlockShapes.pipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.TungstenSteel, Shapes.plate, 4),
@@ -4612,6 +4679,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // PTFE
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Polytetrafluoroethylene, TEBlockShapes.pipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Polytetrafluoroethylene, Shapes.plate, 4),
@@ -4623,6 +4691,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // PBI
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Polybenzimidazole, TEBlockShapes.pipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Polybenzimidazole, Shapes.plate, 4),
@@ -4632,11 +4701,84 @@ public class AssemblerRecipes implements Runnable {
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
                 .addTo(assemblerRecipes);
+            // Niobium-Titanium
+            GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .itemInputs(
+                    MaterialLibAPI.getStack(Materials.NiobiumTitanium, TEBlockShapes.pipeMedium, 4),
+                    MaterialLibAPI.getStack(Materials.NiobiumTitanium, Shapes.plate, 4),
+                    MaterialLibAPI.getStack(Materials.NiobiumTitanium, TEBlockShapes.frameGt, 1))
+                .circuit(12)
+                .itemOutputs(ItemList.Casing_Pipe_NiobiumTitanium.get(1))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_LV)
+                .addTo(assemblerRecipes);
+            // Mysterious Crystal
+            GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .itemInputs(
+                    MaterialLibAPI.getStack(Materials.MysteriousCrystal, TEBlockShapes.pipeMedium, 4),
+                    MaterialLibAPI.getStack(Materials.MysteriousCrystal, Shapes.plate, 4),
+                    MaterialLibAPI.getStack(Materials.MysteriousCrystal, TEBlockShapes.frameGt, 1))
+                .circuit(12)
+                .itemOutputs(ItemList.Casing_Pipe_MysteriousCrystal.get(1))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_LV)
+                .addTo(assemblerRecipes);
+            // Neutronium
+            GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .itemInputs(
+                    MaterialLibAPI.getStack(Materials.Neutronium, TEBlockShapes.pipeMedium, 4),
+                    MaterialLibAPI.getStack(Materials.Neutronium, Shapes.plate, 4),
+                    MaterialLibAPI.getStack(Materials.Neutronium, TEBlockShapes.frameGt, 1))
+                .circuit(12)
+                .itemOutputs(ItemList.Casing_Pipe_Neutronium.get(1))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_LV)
+                .addTo(assemblerRecipes);
+            // Infinity
+            GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .itemInputs(
+                    MaterialLibAPI.getStack(Materials.Infinity, TEBlockShapes.pipeMedium, 4),
+                    MaterialLibAPI.getStack(Materials.Infinity, Shapes.plate, 4),
+                    MaterialLibAPI.getStack(Materials.Infinity, TEBlockShapes.frameGt, 1))
+                .circuit(12)
+                .itemOutputs(ItemList.Casing_Pipe_Infinity.get(1))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_LV)
+                .addTo(assemblerRecipes);
+            // Transcendent Metal
+            GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .itemInputs(
+                    MaterialLibAPI.getStack(Materials.TranscendentMetal, TEBlockShapes.pipeMedium, 4),
+                    MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.plate, 4),
+                    MaterialLibAPI.getStack(Materials.TranscendentMetal, TEBlockShapes.frameGt, 1))
+                .circuit(12)
+                .itemOutputs(ItemList.Casing_Pipe_TranscendentMetal.get(1))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_LV)
+                .addTo(assemblerRecipes);
+            // SpaceTime
+            GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .itemInputs(
+                    MaterialLibAPI.getStack(Materials.SpaceTime, TEBlockShapes.pipeMedium, 4),
+                    MaterialLibAPI.getStack(Materials.SpaceTime, Shapes.plate, 4),
+                    MaterialLibAPI.getStack(Materials.SpaceTime, TEBlockShapes.frameGt, 1))
+                .circuit(12)
+                .itemOutputs(ItemList.Casing_Pipe_SpaceTime.get(1))
+                .duration(5 * SECONDS)
+                .eut(TierEU.RECIPE_LV)
+                .addTo(assemblerRecipes);
         }
         // Item Pipe
         {
             // Tin
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Tin, TEBlockShapes.itemPipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Tin, Shapes.plate, 4),
@@ -4648,6 +4790,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // Brass
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Brass, TEBlockShapes.itemPipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Brass, Shapes.plate, 4),
@@ -4659,6 +4802,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // Electrum
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Electrum, TEBlockShapes.itemPipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Electrum, Shapes.plate, 4),
@@ -4670,6 +4814,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // Platinum
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Platinum, TEBlockShapes.itemPipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Platinum, Shapes.plate, 4),
@@ -4681,6 +4826,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // Osmium
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Osmium, TEBlockShapes.itemPipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Osmium, Shapes.plate, 4),
@@ -4692,6 +4838,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // Quantium
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.Quantium, TEBlockShapes.itemPipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.Quantium, Shapes.plate, 4),
@@ -4703,6 +4850,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // FluxedElectrum
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.ElectrumFlux, TEBlockShapes.itemPipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.ElectrumFlux, Shapes.plate, 4),
@@ -4714,6 +4862,7 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
             // BlackPlutonium
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.BlackPlutonium, TEBlockShapes.itemPipeMedium, 4),
                     MaterialLibAPI.getStack(Materials.BlackPlutonium, Shapes.plate, 4),
@@ -6930,5 +7079,129 @@ public class AssemblerRecipes implements Runnable {
             .duration(5 * SECONDS)
             .eut(4)
             .addTo(assemblerRecipes);
+    }
+
+    /**
+     * ULV - UV wireless energy hatches
+     * {@link tectech.loader.recipe.ResearchStationAssemblyLine#addWirelessEnergyRecipes()} for UHV+
+     */
+    private void loadWirelessEnergyRecipes() {
+        ItemStack[] hatchBase = { ItemList.Hatch_Energy_ULV.get(1), ItemList.Hatch_Energy_LV.get(1),
+            ItemList.Hatch_Energy_MV.get(1), ItemList.Hatch_Energy_HV.get(1), ItemList.Hatch_Energy_EV.get(1),
+            ItemList.Hatch_Energy_IV.get(1), ItemList.Hatch_Energy_LuV.get(1), ItemList.Hatch_Energy_ZPM.get(1),
+            ItemList.Hatch_Energy_UV.get(1) };
+        ItemStack[] hatch4A = { CustomItemList.eM_energyMulti4_EV.get(1), CustomItemList.eM_energyMulti4_IV.get(1),
+            CustomItemList.eM_energyMulti4_LuV.get(1), CustomItemList.eM_energyMulti4_ZPM.get(1),
+            CustomItemList.eM_energyMulti4_UV.get(1) };
+        ItemStack[] hatch16A = { CustomItemList.eM_energyMulti16_EV.get(1), CustomItemList.eM_energyMulti16_IV.get(1),
+            CustomItemList.eM_energyMulti16_LuV.get(1), CustomItemList.eM_energyMulti16_ZPM.get(1),
+            CustomItemList.eM_energyMulti16_UV.get(1) };
+        ItemStack[] hatch64A = { CustomItemList.eM_energyMulti64_EV.get(1), CustomItemList.eM_energyMulti64_IV.get(1),
+            CustomItemList.eM_energyMulti64_LuV.get(1), CustomItemList.eM_energyMulti64_ZPM.get(1),
+            CustomItemList.eM_energyMulti64_UV.get(1) };
+
+        ItemStack[] wirelessHatchBase = { ItemList.Wireless_Hatch_Energy_ULV.get(1),
+            ItemList.Wireless_Hatch_Energy_LV.get(1), ItemList.Wireless_Hatch_Energy_MV.get(1),
+            ItemList.Wireless_Hatch_Energy_HV.get(1), ItemList.Wireless_Hatch_Energy_EV.get(1),
+            ItemList.Wireless_Hatch_Energy_IV.get(1), ItemList.Wireless_Hatch_Energy_LuV.get(1),
+            ItemList.Wireless_Hatch_Energy_ZPM.get(1), ItemList.Wireless_Hatch_Energy_UV.get(1) };
+
+        ItemStack[] wirelessHatch4A = { CustomItemList.eM_energyWirelessMulti4_EV.get(1),
+            CustomItemList.eM_energyWirelessMulti4_IV.get(1), CustomItemList.eM_energyWirelessMulti4_LuV.get(1),
+            CustomItemList.eM_energyWirelessMulti4_ZPM.get(1), CustomItemList.eM_energyWirelessMulti4_UV.get(1) };
+
+        ItemStack[] wirelessHatch16A = { CustomItemList.eM_energyWirelessMulti16_EV.get(1),
+            CustomItemList.eM_energyWirelessMulti16_IV.get(1), CustomItemList.eM_energyWirelessMulti16_LuV.get(1),
+            CustomItemList.eM_energyWirelessMulti16_ZPM.get(1), CustomItemList.eM_energyWirelessMulti16_UV.get(1) };
+
+        ItemStack[] wirelessHatch64A = { CustomItemList.eM_energyWirelessMulti64_EV.get(1),
+            CustomItemList.eM_energyWirelessMulti64_IV.get(1), CustomItemList.eM_energyWirelessMulti64_LuV.get(1),
+            CustomItemList.eM_energyWirelessMulti64_ZPM.get(1), CustomItemList.eM_energyWirelessMulti64_UV.get(1) };
+
+        Object[] circuits = { new Object[] { Circuits.LV.getIngredient(), 4L },
+            new Object[] { Circuits.MV.getIngredient(), 4L }, new Object[] { Circuits.HV.getIngredient(), 4L },
+            new Object[] { Circuits.EV.getIngredient(), 4L }, new Object[] { Circuits.IV.getIngredient(), 4L },
+            new Object[] { Circuits.LuV.getIngredient(), 4L }, new Object[] { Circuits.ZPM.getIngredient(), 4L },
+            new Object[] { Circuits.UV.getIngredient(), 4L }, new Object[] { Circuits.UHV.getIngredient(), 4L } };
+
+        // ------------------------ Wireless EU hatches ------------------------
+        if (!Variants.checkIfActive(WirelessPower)) {
+            for (int i = 0; i < wirelessHatchBase.length; i++) {
+                GTValues.RA.stdBuilder()
+                    .itemInputs(
+                        hatchBase[i],
+                        new ItemStack(compactFusionCoil, 1),
+                        MaterialLibAPI.getStack(Materials.SpaceTime, TEBlockShapes.wireGt01, 2),
+                        MaterialLibAPI.getStack(Materials.Infinity, Shapes.plateDense, 1),
+                        circuits[i],
+                        ItemList.EnergisedTesseract.get(1))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 500))
+                    .circuit(3)
+                    .itemOutputs(wirelessHatchBase[i])
+                    .duration(30 * SECONDS)
+                    .eut(TierEU.RECIPE_UIV)
+                    .addTo(assemblerRecipes);
+
+            }
+
+            // ------------------------ 4A Wireless EU hatches ------------------------
+            for (int i = 0; i < wirelessHatch4A.length; i++) {
+                GTValues.RA.stdBuilder()
+                    .itemInputs(
+                        hatch4A[i],
+                        new ItemStack(compactFusionCoil, 1, 1),
+                        MaterialLibAPI.getStack(Materials.SpaceTime, TEBlockShapes.wireGt01, 4),
+                        MaterialLibAPI.getStack(Materials.Shirabon, Shapes.plateTriple, 4),
+                        MaterialLibAPI.getStack(Materials.Flerovium, Shapes.plateDense, 4),
+                        circuits[i + 4],
+                        ItemList.EnergisedTesseract.get(1))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 2000))
+                    .circuit(3)
+                    .itemOutputs(wirelessHatch4A[i])
+                    .duration(30 * SECONDS)
+                    .eut(TierEU.RECIPE_UIV)
+                    .addTo(assemblerRecipes);
+            }
+
+            // ------------------------ 16A Wireless EU hatches ------------------------
+            for (int i = 0; i < wirelessHatch16A.length; i++) {
+
+                GTValues.RA.stdBuilder()
+                    .itemInputs(
+                        hatch16A[i],
+                        new ItemStack(compactFusionCoil, 1, 2),
+                        MaterialLibAPI.getStack(Materials.SpaceTime, TEBlockShapes.wireGt01, 16),
+                        MaterialLibAPI.getStack(Materials.Shirabon, Shapes.plateTriple, 16),
+                        MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.plateDense, 4),
+                        circuits[i + 4],
+                        ItemList.EnergisedTesseract.get(1))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 8000))
+                    .circuit(3)
+                    .itemOutputs(wirelessHatch16A[i])
+                    .duration(30 * SECONDS)
+                    .eut(TierEU.RECIPE_UIV)
+                    .addTo(assemblerRecipes);
+            }
+
+            // ------------------------ 64A Wireless EU hatches ------------------------
+            for (int i = 0; i < wirelessHatch64A.length; i++) {
+                GTValues.RA.stdBuilder()
+                    .itemInputs(
+                        hatch64A[i],
+                        new ItemStack(compactFusionCoil, 1, 3),
+                        MaterialLibAPI.getStack(Materials.SpaceTime, TEBlockShapes.wireGt01, 64),
+                        MaterialLibAPI.getStack(Materials.Shirabon, Shapes.plateTriple, 64),
+                        MaterialLibAPI.getStack(Materials.MetastableOganesson, Shapes.plateDense, 4),
+                        circuits[i + 4],
+                        ItemList.EnergisedTesseract.get(1))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 32000))
+                    .circuit(3)
+                    .itemOutputs(wirelessHatch64A[i])
+                    .duration(30 * SECONDS)
+                    .eut(TierEU.RECIPE_UIV)
+                    .addTo(assemblerRecipes);
+            }
+
+        }
     }
 }

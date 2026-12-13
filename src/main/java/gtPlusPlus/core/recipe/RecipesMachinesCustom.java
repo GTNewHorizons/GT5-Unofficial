@@ -51,7 +51,6 @@ public class RecipesMachinesCustom {
         quantumForceTransformer();
         treeGrowthSimulator();
         lftr();
-        cyclotron();
         powerSubstation();
         zhuhai();
         milling();
@@ -189,9 +188,9 @@ public class RecipesMachinesCustom {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 ItemList.PlasmaTurbine.get(1),
-                MaterialLibAPI.getStack(Materials.Pikyonium64B, Shapes.plate, 8),
-                MaterialLibAPI.getStack(Materials.Pikyonium64B, Shapes.screw, 16),
-                MaterialLibAPI.getStack(Materials.Pikyonium64B, Shapes.gearGt, 4),
+                MaterialLibAPI.getStack(Materials.NaquadahAlloy, Shapes.plate, 8),
+                MaterialLibAPI.getStack(Materials.NaquadahAlloy, Shapes.screw, 16),
+                MaterialLibAPI.getStack(Materials.NaquadahAlloy, Shapes.gearGt, 4),
                 Circuits.ZPM.get(8))
             .circuit(18)
             .itemOutputs(ItemList.PlasmaTurbineXL.get(1))
@@ -624,39 +623,6 @@ public class RecipesMachinesCustom {
                 GregtechItemList.ReactorProcessingUnit_IV, 'C',
                 MaterialLibAPI.getStack(Materials.Ruridit, Shapes.plate, 1), 'D', "circuitUltimate", 'E',
                 GregtechItemList.ColdTrap_IV });
-    }
-
-    private static void cyclotron() {
-        // Cyclotron Outer Casing
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_FrostProof.get(1),
-                GregtechItemList.DehydratorCoilWireEV.get(4),
-                MaterialLibAPI.getStack(Materials.IncoloyDS, Shapes.plate, 8),
-                MaterialLibAPI.getStack(Materials.Inconel690, Shapes.screw, 16),
-                MaterialLibAPI.getStack(Materials.EglinSteel, Shapes.stickLong, 4),
-                ItemList.Electric_Piston_HV.get(2))
-            .itemOutputs(GregtechItemList.Casing_Cyclotron_External.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.ZirconiumCarbide, FluidShapes.fluidMolten, 8 * INGOTS))
-            .duration(60 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .addTo(assemblerRecipes);
-
-        // Cyclotron Coil
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_Coil_Nichrome.get(1),
-                GregtechItemList.DehydratorCoilWireIV.get(8),
-                MaterialLibAPI.getStack(Materials.IncoloyMA956, Shapes.plate, 8),
-                MaterialLibAPI.getStack(Materials.Tantalloy61, Shapes.bolt, 16),
-                MaterialLibAPI.getStack(Materials.Incoloy020, Shapes.screw, 32),
-                ItemList.Field_Generator_EV.get(1))
-            .itemOutputs(GregtechItemList.Casing_Cyclotron_Coil.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HG1223, FluidShapes.fluidMolten, 5 * INGOTS))
-            .duration(2 * MINUTES)
-            .eut(TierEU.RECIPE_IV)
-            .addTo(assemblerRecipes);
-
     }
 
     private static void powerSubstation() {

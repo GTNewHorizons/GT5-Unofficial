@@ -36,6 +36,7 @@ import tectech.thing.metaTileEntity.pipe.MTEPipeData;
 /**
  * Created by danie_000 on 27.10.2016.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchDataOutput extends MTEHatchDataConnector<QuantumDataPacket> {
 
     private long history;
@@ -171,7 +172,7 @@ public class MTEHatchDataOutput extends MTEHatchDataConnector<QuantumDataPacket>
         if (allowComputationConfiguring) {
             openGui(aPlayer);
         } else {
-            GTUtility.sendChatToPlayer(aPlayer, "Cannot configure computation on this hatch");
+            GTUtility.sendChatTrans(aPlayer, "GT5U.chat.data_hatch.computation_unavailable");
         }
 
         super.onScrewdriverRightClick(side, aPlayer, aX, aY, aZ, aTool);

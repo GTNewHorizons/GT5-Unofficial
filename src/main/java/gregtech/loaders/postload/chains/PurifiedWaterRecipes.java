@@ -42,7 +42,6 @@ import gregtech.api.util.recipe.Scanning;
 import gregtech.common.tileentities.machines.multi.purification.MTEPurificationPlant;
 import gregtech.common.tileentities.machines.multi.purification.MTEPurificationUnitOzonation;
 import gregtech.common.tileentities.machines.multi.purification.MTEPurificationUnitUVTreatment;
-import gtPlusPlus.core.item.chemistry.Particle;
 
 public class PurifiedWaterRecipes {
 
@@ -347,7 +346,7 @@ public class PurifiedWaterRecipes {
                 MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 900),
                 MaterialLibAPI
                     .getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, extraBaryonicOutput))
-            .itemOutputs(ItemList.Quark_Creation_Catalyst_Unaligned.get(2L), Particle.getBaseParticle(Particle.UNKNOWN))
+            .itemOutputs(ItemList.Quark_Creation_Catalyst_Unaligned.get(2L), ItemList.UnknownParticle.get(1))
             .outputChances(10000, 100)
             .ignoreCollision()
             .duration(duration)
@@ -363,7 +362,7 @@ public class PurifiedWaterRecipes {
                 MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 900),
                 MaterialLibAPI
                     .getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, extraBaryonicOutput))
-            .itemOutputs(ItemList.Quark_Creation_Catalyst_Unaligned.get(2L), Particle.getBaseParticle(Particle.UNKNOWN))
+            .itemOutputs(ItemList.Quark_Creation_Catalyst_Unaligned.get(2L), ItemList.UnknownParticle.get(1))
             .outputChances(10000, 100)
             .ignoreCollision()
             .duration(duration)

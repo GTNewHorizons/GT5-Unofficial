@@ -35,6 +35,7 @@ import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.AssemblyLineUtils;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTScannerResult;
@@ -215,7 +216,8 @@ public class ScannerHandlerLoader {
 
         ItemStack output = GTUtility.copyAmount(1, aSpecialSlot);
         assert output != null;
-        output.setTagCompound(aInput.getTagCompound());
+        NBTTagCompound bookData = aInput.getTagCompound();
+        DataStickDisplay.replaceData(output, bookData == null ? null : (NBTTagCompound) bookData.copy());
         return new GTScannerResult(SCAN_WRITTEN_BOOK_EUT, SCAN_WRITTEN_BOOK_DURATION, 1, 1, 0, output);
     }
 
@@ -230,7 +232,8 @@ public class ScannerHandlerLoader {
 
         ItemStack output = GTUtility.copyAmount(1, aSpecialSlot);
         assert output != null;
-        output.setTagCompound(
+        DataStickDisplay.replaceData(
+            output,
             GTUtility.getNBTContainingShort(new NBTTagCompound(), "map_id", (short) aInput.getItemDamage()));
         return new GTScannerResult(SCAN_FILLED_MAP_EUT, SCAN_FILLED_MAP_DURATION, 1, 1, 0, output);
     }
@@ -248,7 +251,8 @@ public class ScannerHandlerLoader {
 
         ItemStack output = GTUtility.copyAmount(1, aSpecialSlot);
         assert output != null;
-        output.setTagCompound(GTUtility.getNBTContainingShort(new NBTTagCompound(), "rocket_tier", tier));
+        DataStickDisplay
+            .replaceData(output, GTUtility.getNBTContainingShort(new NBTTagCompound(), "rocket_tier", tier));
 
         return new GTScannerResult(
             SCAN_GALACTICRAFT_SCHEMATIC_EUT,

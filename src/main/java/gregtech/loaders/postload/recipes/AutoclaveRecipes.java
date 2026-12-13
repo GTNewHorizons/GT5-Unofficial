@@ -3,6 +3,7 @@ package gregtech.loaders.postload.recipes;
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
 import static gregtech.api.enums.Mods.Chisel;
 import static gregtech.api.enums.Mods.Railcraft;
+import static gregtech.api.enums.Variants.GardenOfGrind;
 import static gregtech.api.recipe.RecipeMaps.autoclaveRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.EIGHTH_INGOTS;
@@ -269,7 +270,8 @@ public class AutoclaveRecipes implements Runnable {
             .addTo(autoclaveRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Olivine, Shapes.gem, 15))
+            .modifiedByVariant(GardenOfGrind)
+            .itemInputs(MaterialLibAPI.getStack(Materials.Olivine, Shapes.dust, 15))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Asbestos, Shapes.dust, 18),
                 MaterialLibAPI.getStack(Materials.Magnetite, Shapes.dust, 7))

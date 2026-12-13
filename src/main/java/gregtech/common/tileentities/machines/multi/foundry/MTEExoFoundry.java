@@ -95,6 +95,7 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -991,8 +992,7 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
             super.onLeftclick(baseMetaTileEntity, player);
             return;
         }
-        dataStick.stackTagCompound = getCopiedData(player);
-        dataStick.setStackDisplayName("Exo-Foundry Data");
+        DataStickDisplay.write(dataStick, getCopiedData(player), "exo_foundry");
         player.addChatMessage(new ChatComponentTranslation("GT5U.gui.text.data_stick.saved"));
     }
 

@@ -69,7 +69,7 @@ public class MTEXLTurbineHPSteam extends MTEXLTurbineBase {
             .beginStructureBlock(9, 9, 29, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_5th_layer"))
             .addCasing(minCasingAmount() + "-440", getCasing().getLocalizedName(), false)
-            .addCasing("100", getRotorCasing().getLocalizedName(), false)
+            .addCasing("99", getRotorCasing().getLocalizedName(), false)
             .addCasing("36", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
             .addCasing(
                 "34",

@@ -7,11 +7,10 @@ import static gregtech.api.util.GTModHandler.getModItem;
 import net.minecraft.item.ItemStack;
 
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.OreDictUtils;
 import gtPlusPlus.core.handler.Recipes.RegistrationHandler;
-import gtPlusPlus.core.item.chemistry.IonParticles;
-import gtPlusPlus.core.item.chemistry.Particle;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderAgriculturalChem;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderCoalTar;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderGenericChem;
@@ -76,14 +75,7 @@ public class CompatHandler {
             OreDictUtils.registerOre("bufferCore_" + GTValues.VN[i - 1], bufferCores[i]);
         }
 
-        for (Particle i : Particle.aMap) {
-            OreDictUtils
-                .registerOre(OrePrefixes.particle + i.mParticleName.replace(" ", ""), Particle.getBaseParticle(i));
-        }
-
-        for (String i : IonParticles.ions) {
-            OreDictUtils.registerOre(OrePrefixes.particle + i, Particle.getIon(i, 0));
-        }
+        OreDictUtils.registerOre(OrePrefixes.particle + "Unknown", ItemList.UnknownParticle.get(1));
     }
 
     public static void registerGregtechMachines() {

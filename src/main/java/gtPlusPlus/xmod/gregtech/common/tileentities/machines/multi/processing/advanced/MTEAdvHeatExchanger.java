@@ -1,6 +1,5 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing.advanced;
 
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -32,24 +31,25 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
-import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.TAE;
+import gregtech.api.enums.Textures;
 import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
-import gregtech.api.interfaces.IIconContainer;
+import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.material.MaterialUtils;
-import gregtech.api.metatileentity.implementations.MTEHatch;
+import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.registries.LHECoolantRegistry;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.IGTHatchAdder;
@@ -57,76 +57,77 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.items.ItemIntegratedCircuit;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
-import gtPlusPlus.core.block.ModBlocks;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger> implements ISurvivalConstructable {
+public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHeatExchanger>
+    implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private static final int CASING_INDEX = TAE.getIndexFromPage(1, 12);
+    // spotless:off
+    private static final String[][] structure = {
+        { " AAA ", "ACCCA", "ACCCA", "ACCCA", " AAA " },
+        { " AAA ", "APPPA", "APPPA", "APPPA", " AAA " },
+        { " AAA ", "APPPA", "APPPA", "APPPA", " AAA " },
+        { " AAA ", "APPPA", "APPPA", "APPPA", " AAA " },
+        { " AAA ", "APPPA", "APPPA", "APPPA", " AAA " },
+        { " A~A ", "APPPA", "APPPA", "APPPA", " AAA " },
+        { " BBB ", "BHHHB", "BHHHB", "BHHHB", " BBB " },
+        { " F F ", "F   F", "     ", "F   F", " F F " },
+        { " F F ", "F   F", "     ", "F   F", " F F " }, };
+    // spotless:on`
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     private static final IStructureDefinition<MTEAdvHeatExchanger> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEAdvHeatExchanger>builder()
-        .addShape(
-            STRUCTURE_PIECE_MAIN,
-            transpose(
-                new String[][] { { " ccc ", "cCCCc", "cCCCc", "cCCCc", " ccc " },
-                    { " ccc ", "cPPPc", "cPPPc", "cPPPc", " ccc " }, { " ccc ", "cPPPc", "cPPPc", "cPPPc", " ccc " },
-                    { " ccc ", "cPPPc", "cPPPc", "cPPPc", " ccc " }, { " ccc ", "cPPPc", "cPPPc", "cPPPc", " ccc " },
-                    { " c~c ", "cPPPc", "cPPPc", "cPPPc", " ccc " }, { " hhh ", "hHHHh", "hHHHh", "hHHHh", " hhh " },
-                    { " f f ", "f   f", "     ", "f   f", " f f " },
-                    { " f f ", "f   f", "     ", "f   f", " f f " }, }))
-        .addElement('P', ofBlock(GregTechAPI.sBlockCasings2, 15))
-        .addElement('f', ofFrame(Materials.Talonite))
+        .addShape(STRUCTURE_PIECE_MAIN, transpose(structure))
+        .addElement('P', Casings.TungstensteelPipeCasing.asElement())
+        .addElement('F', ofFrame(Materials.Talonite))
         .addElement(
             'C',
             ofChain(
                 buildHatchAdder(MTEAdvHeatExchanger.class).atLeast(AdvHEHatches.ColdOutputHatch)
                     .hint(3)
-                    .casingIndex(CASING_INDEX)
+                    .casingIndex(Casings.ReinforcedHeatExchangerCasing.textureId)
                     .build(),
-                onElementPass(MTEAdvHeatExchanger::onCasingAdded, ofBlock(ModBlocks.blockSpecialMultiCasings, 14))))
+                onElementPass(t -> t.casingAmount++, Casings.ReinforcedHeatExchangerCasing.asElement())))
         .addElement(
             'H',
             ofChain(
                 buildHatchAdder(MTEAdvHeatExchanger.class).atLeast(AdvHEHatches.HotInputHatch)
                     .hint(2)
-                    .casingIndex(CASING_INDEX)
+                    .casingIndex(Casings.ReinforcedHeatExchangerCasing.textureId)
                     .build(),
-                onElementPass(MTEAdvHeatExchanger::onCasingAdded, ofBlock(ModBlocks.blockSpecialMultiCasings, 14))))
+                onElementPass(t -> t.casingAmount++, Casings.ReinforcedHeatExchangerCasing.asElement())))
         .addElement(
-            'h',
+            'B',
             ofChain(
                 buildHatchAdder(MTEAdvHeatExchanger.class).atLeast(InputHatch, OutputHatch, Maintenance)
                     .hint(1)
-                    .casingIndex(CASING_INDEX)
+                    .casingIndex(Casings.ReinforcedHeatExchangerCasing.textureId)
                     .build(),
-                onElementPass(MTEAdvHeatExchanger::onCasingAdded, ofBlock(ModBlocks.blockSpecialMultiCasings, 14))))
+                onElementPass(t -> t.casingAmount++, Casings.ReinforcedHeatExchangerCasing.asElement())))
         .addElement(
-            'c',
-            ofChain(onElementPass(MTEAdvHeatExchanger::onCasingAdded, ofBlock(ModBlocks.blockSpecialMultiCasings, 14))))
+            'A',
+            ofChain(onElementPass(t -> t.casingAmount++, Casings.ReinforcedHeatExchangerCasing.asElement())))
         .build();
-    public static float penalty_per_config = 0.015f; // penalize 1.5% efficiency per circuitry level (1-24)
+    public static float PENALTY_PER_CONFIG = 0.015f; // penalize 1.5% efficiency per circuitry level (1-24)
     private static final int BASE_SH_THRESHOLD = 128000; // L per second, scaled by the coolant
     private static final int SH_THRESHOLD_REDUCTION_PER_CONFIG = 4800; // L per second per circuitry level (1-24)
     private static final float BASE_STEAM_MULTIPLIER = 20f; // scaled by the coolant
     private static final int MIN_CIRCUIT_CONFIG = 1; // circuit level without penalty or threshold reduction
 
-    private MTEHatchInput mInputHotFluidHatch;
-    private MTEHatchOutput mOutputColdFluidHatch;
+    private MTEHatchInput hotFluidInputHatch;
+    private MTEHatchOutput coldFluidOutputHatch;
     private boolean superheated = false;
-    private int superheated_threshold = 0;
     private float water;
-    private int mCasingAmount;
+    private int casingAmount;
 
-    public MTEAdvHeatExchanger(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
+    public MTEAdvHeatExchanger(int id, String langKey, String regionalName) {
+        super(id, langKey, regionalName);
     }
 
-    public MTEAdvHeatExchanger(String aName) {
-        super(aName);
+    public MTEAdvHeatExchanger(String langKey) {
+        super(langKey);
     }
 
     @Override
@@ -134,12 +135,12 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         final ImmutableMap.Builder<String, Object> vars = ImmutableMap.builder();
         vars.put("threshold_reduction", 100.0 * SH_THRESHOLD_REDUCTION_PER_CONFIG / BASE_SH_THRESHOLD)
-            .put("steam_penalty", 100.0 * penalty_per_config)
+            .put("steam_penalty", 100.0 * PENALTY_PER_CONFIG)
             .put("min_circuit", MIN_CIRCUIT_CONFIG);
         putCoolantVars(vars, "lava", "lava");
         putCoolantVars(vars, "coolant", "ic2hotcoolant");
         putCoolantVars(vars, "salt", "molten.solarsalthot");
-        tt.addMachineType(getMachineType())
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.extra_large_heat_exchanger"))
             .addMarkdown(new ResourceLocation("gregtech", "advanced-heat-exchanger"), vars.build())
             .beginStructureBlock(5, 9, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
@@ -165,15 +166,15 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
     }
 
     @Override
-    public void loadNBTData(NBTTagCompound aNBT) {
-        superheated = aNBT.getBoolean("superheated");
-        super.loadNBTData(aNBT);
+    public void loadNBTData(NBTTagCompound nbt) {
+        superheated = nbt.getBoolean("superheated");
+        super.loadNBTData(nbt);
     }
 
     @Override
-    public void saveNBTData(NBTTagCompound aNBT) {
-        aNBT.setBoolean("superheated", superheated);
-        super.saveNBTData(aNBT);
+    public void saveNBTData(NBTTagCompound nbt) {
+        nbt.setBoolean("superheated", superheated);
+        super.saveNBTData(nbt);
     }
 
     @Override
@@ -182,28 +183,22 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
     }
 
     @Override
-    protected IIconContainer getActiveOverlay() {
-        return TexturesGtBlock.oMCAAdvancedHeatExchangerActive;
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
+        int colorIndex, boolean active, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            facing,
+            active,
+            TexturesGtBlock.oMCAAdvancedHeatExchanger,
+            TexturesGtBlock.oMCAAdvancedHeatExchangerGlow,
+            TexturesGtBlock.oMCAAdvancedHeatExchangerActive,
+            TexturesGtBlock.oMCAAdvancedHeatExchangerActiveGlow);
     }
 
     @Override
-    protected IIconContainer getActiveGlowOverlay() {
-        return TexturesGtBlock.oMCAAdvancedHeatExchangerActiveGlow;
-    }
-
-    @Override
-    protected IIconContainer getInactiveOverlay() {
-        return TexturesGtBlock.oMCAAdvancedHeatExchanger;
-    }
-
-    @Override
-    protected IIconContainer getInactiveGlowOverlay() {
-        return TexturesGtBlock.oMCAAdvancedHeatExchangerGlow;
-    }
-
-    @Override
-    protected int getCasingTextureId() {
-        return CASING_INDEX;
+    public ITexture getCasingTexture() {
+        return Casings.ReinforcedHeatExchangerCasing.getCasingTexture();
     }
 
     @Override
@@ -214,13 +209,13 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
     @Override
     public @NotNull CheckRecipeResult checkProcessing() {
         FluidStack hotFluid = null;
-        if (mInputHotFluidHatch instanceof MTEHatchInputME inputME) {
+        if (hotFluidInputHatch instanceof MTEHatchInputME inputME) {
             FluidStack[] fluids = inputME.getStoredFluids();
             if (fluids.length > 0) {
                 hotFluid = fluids[0];
             }
         } else {
-            hotFluid = mInputHotFluidHatch.getFluid();
+            hotFluid = hotFluidInputHatch.getFluid();
         }
         if (hotFluid == null) return CheckRecipeResultRegistry.SUCCESSFUL;
 
@@ -228,10 +223,10 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
 
         // The XL LHE works as fast as 32 regular LHEs. These are the comments from the original LHE,
         // with changes where the values needed to change for the 32x speed multiplier
-        superheated_threshold = BASE_SH_THRESHOLD; // default: must have 4000L -> 128000L per second to generate
-                                                   // superheated steam
+        int superheatedThreshold = BASE_SH_THRESHOLD; // default: must have 4000L -> 128000L per second to generate
+        // superheated steam
         float efficiency = 1f; // default: operate at 100% efficiency with no integrated circuitry
-        float steam_output_multiplier = BASE_STEAM_MULTIPLIER; // default: multiply output by 4 * 10 (boosted x5)
+        float steamOutputMultiplier = BASE_STEAM_MULTIPLIER; // default: multiply output by 4 * 10 (boosted x5)
         float penalty = 0.0f; // penalty to apply to output based on circuitry level (1-24).
 
         // Do we have an integrated circuit with a valid configuration?
@@ -240,35 +235,31 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
             int circuit_config = mInventory[1].getItemDamage();
             if (circuit_config >= MIN_CIRCUIT_CONFIG && circuit_config <= ItemIntegratedCircuit.MAX_CIRCUIT_NUMBER) {
                 // If so, apply the penalty and reduced threshold.
-                penalty = (circuit_config - MIN_CIRCUIT_CONFIG) * penalty_per_config;
-                superheated_threshold -= (SH_THRESHOLD_REDUCTION_PER_CONFIG * (circuit_config - MIN_CIRCUIT_CONFIG));
+                penalty = (circuit_config - MIN_CIRCUIT_CONFIG) * PENALTY_PER_CONFIG;
+                superheatedThreshold -= (SH_THRESHOLD_REDUCTION_PER_CONFIG * (circuit_config - MIN_CIRCUIT_CONFIG));
             }
         }
 
         efficiency -= penalty;
 
         var coolant = LHECoolantRegistry.getCoolant(hotFluid.getFluid());
+        if (coolant == null) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        if (coolant == null) {
-            superheated_threshold = 0;
-            return CheckRecipeResultRegistry.NO_RECIPE;
-        } else {
-            steam_output_multiplier *= coolant.steamMultiplier;
-            superheated_threshold *= coolant.superheatedThreshold;
-        }
+        steamOutputMultiplier *= coolant.steamMultiplier;
+        superheatedThreshold *= coolant.superheatedThreshold;
 
         // set the internal superheated flag if we have enough hot fluid. Used in the onRunningTick method.
-        this.superheated = fluidAmountToConsume >= superheated_threshold;
+        this.superheated = fluidAmountToConsume >= superheatedThreshold;
 
         // Don't consume too much hot fluid per second, maximum is 2x SH threshold.
-        fluidAmountToConsume = Math.min(fluidAmountToConsume, superheated_threshold * 2);
+        fluidAmountToConsume = Math.min(fluidAmountToConsume, superheatedThreshold * 2);
         // the 3-arg drain will work on both normal hatch and ME hatch
-        mInputHotFluidHatch
+        hotFluidInputHatch
             .drain(ForgeDirection.UNKNOWN, new FluidStack(hotFluid.getFluid(), fluidAmountToConsume), true);
-        mOutputColdFluidHatch.fill(coolant.getColdFluid(fluidAmountToConsume), true);
+        coldFluidOutputHatch.fill(coolant.getColdFluid(fluidAmountToConsume), true);
 
         this.mMaxProgresstime = 20;
-        this.lEUt = (long) (fluidAmountToConsume * steam_output_multiplier * efficiency);
+        this.lEUt = (long) (fluidAmountToConsume * steamOutputMultiplier * efficiency);
         this.mEfficiencyIncrease = 80;
 
         return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -282,38 +273,32 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
     }
 
     @Override
-    public boolean onRunningTick(ItemStack aStack) {
-        if (this.lEUt > 0) {
-            int tGeneratedEU = (int) (this.lEUt * 2L * this.mEfficiency / 10000L); // APPROXIMATELY how much steam to
-                                                                                   // generate.
-            if (tGeneratedEU > 0) {
+    public boolean onRunningTick(ItemStack stack) {
+        if (this.lEUt <= 0) return true;
+        int generatedEU = (int) (this.lEUt * 2L * this.mEfficiency / 10000L); // APPROXIMATELY how much steam to
+        // generate.
+        if (generatedEU <= 0) return true;
+        if (superheated) generatedEU /= 2; // We produce half as much superheated steam if necessary
 
-                if (superheated) tGeneratedEU /= 2; // We produce half as much superheated steam if necessary
+        int distilledConsumed = useWater(generatedEU / 160f); // how much distilled water to consume
+        // generatedEU = distilledConsumed * 160; // EXACTLY how much steam to generate, producing a perfect
+        // 1:160 ratio with distilled water consumption
 
-                int distilledConsumed = useWater(tGeneratedEU / 160f); // how much distilled water to consume
-                // tGeneratedEU = distilledConsumed * 160; // EXACTLY how much steam to generate, producing a perfect
-                // 1:160 ratio with distilled water consumption
-
-                FluidStack distilledStack = GTModHandler.getDistilledWater(distilledConsumed);
-                startRecipeProcessing();
-                if (depleteInput(distilledStack)) // Consume the distilled water
-                {
-                    if (superheated) {
-                        addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", tGeneratedEU)); // Generate
-                        // superheated
-                        // steam
-                    } else {
-                        addOutputPartial(
-                            MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, tGeneratedEU));
-                    }
-                } else {
-                    GTLog.writeExplosionLog(this, "had no more Distilled water!");
-                    explodeMultiblock(); // Generate crater
-                }
-                endRecipeProcessing();
+        FluidStack distilledStack = GTModHandler.getDistilledWater(distilledConsumed);
+        startRecipeProcessing();
+        // Consume the distilled water
+        if (depleteInput(distilledStack)) {
+            if (superheated) {
+                addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", generatedEU)); // Generate
+                                                                                                   // superheated steam
+            } else {
+                addOutputPartial(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, generatedEU));
             }
-            return true;
+        } else {
+            GTLog.writeExplosionLog(this, "had no more Distilled water!");
+            explodeMultiblock(); // Generate crater
         }
+        endRecipeProcessing();
         return true;
     }
 
@@ -322,51 +307,43 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
         return STRUCTURE_DEFINITION;
     }
 
-    private void onCasingAdded() {
-        mCasingAmount++;
-    }
-
     @Override
-    public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        mOutputColdFluidHatch = null;
-        mInputHotFluidHatch = null;
-        mCasingAmount = 0;
+    public void checkMachine(IGregTechTileEntity igte, ItemStack stack, List<StructureError> errors) {
+        coldFluidOutputHatch = null;
+        hotFluidInputHatch = null;
+        casingAmount = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 2, 5, 0, errors)) return;
-        checkCasingMin(errors, mCasingAmount, 90);
+        checkCasingMin(errors, casingAmount, 90);
         checkHasMaintenanceHatch(errors);
+        if (coldFluidOutputHatch == null) {
+            errors.add(StructureErrors.of("GT5U.gui.text.structure_error.wwxl_missing_cold_fluid_hatch"));
+        }
+        if (hotFluidInputHatch == null) {
+            errors.add(StructureErrors.of("GT5U.gui.text.structure_error.wwxl_missing_hot_fluid_hatch"));
+        }
         checkHasInputHatch(errors);
         checkHasOutputHatch(errors);
     }
 
-    public boolean addColdFluidOutputToMachineList(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
-        if (aTileEntity == null) return false;
-        IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-        if (aMetaTileEntity == null) return false;
-        if (aMetaTileEntity instanceof MTEHatchOutput) {
-            addIfSmartInput(aMetaTileEntity);
-            ((MTEHatch) aMetaTileEntity).updateTexture(aBaseCasingIndex);
-            mOutputColdFluidHatch = (MTEHatchOutput) aMetaTileEntity;
-            return true;
-        }
-        return false;
+    public boolean addColdFluidOutputToMachineList(IGregTechTileEntity igte, int baseCasingIndex) {
+        if (igte == null || !(igte.getMetaTileEntity() instanceof MTEHatchOutput hatch)) return false;
+        addIfSmartInput(hatch);
+        hatch.updateTexture(baseCasingIndex);
+        coldFluidOutputHatch = hatch;
+        return true;
     }
 
-    public boolean addHotFluidInputToMachineList(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
-        if (aTileEntity == null) return false;
-        IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-        if (aMetaTileEntity == null) return false;
-        if (aMetaTileEntity instanceof MTEHatchInput) {
-            addIfSmartInput(aMetaTileEntity);
-            ((MTEHatch) aMetaTileEntity).updateTexture(aBaseCasingIndex);
-            ((MTEHatchInput) aMetaTileEntity).mRecipeMap = getRecipeMap();
-            mInputHotFluidHatch = (MTEHatchInput) aMetaTileEntity;
-            return true;
-        }
-        return false;
+    public boolean addHotFluidInputToMachineList(IGregTechTileEntity igte, int baseCasingIndex) {
+        if (igte == null || !(igte.getMetaTileEntity() instanceof MTEHatchInput hatch)) return false;
+        addIfSmartInput(hatch);
+        hatch.updateTexture(baseCasingIndex);
+        hatch.mRecipeMap = getRecipeMap();
+        hotFluidInputHatch = hatch;
+        return true;
     }
 
     @Override
-    public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
+    public IMetaTileEntity newMetaEntity(IGregTechTileEntity igte) {
         return new MTEAdvHeatExchanger(this.mName);
     }
 
@@ -378,11 +355,6 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 2, 5, 0, elementBudget, env, false, true);
-    }
-
-    @Override
-    public String getMachineType() {
-        return StatCollector.translateToLocal("gt.mbtt.machine_type.extra_large_heat_exchanger");
     }
 
     private static void putCoolantVars(ImmutableMap.Builder<String, Object> vars, String prefix, String hotFluid) {
@@ -403,7 +375,7 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
     @Override
     public void startRecipeProcessing() {
         super.startRecipeProcessing();
-        if (mInputHotFluidHatch instanceof IRecipeProcessingAwareHatch aware && mInputHotFluidHatch.isValid()) {
+        if (hotFluidInputHatch instanceof IRecipeProcessingAwareHatch aware && hotFluidInputHatch.isValid()) {
             aware.startRecipeProcessing();
         }
     }
@@ -411,7 +383,7 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
     @Override
     public void endRecipeProcessing() {
         super.endRecipeProcessing();
-        if (mInputHotFluidHatch instanceof IRecipeProcessingAwareHatch aware && mInputHotFluidHatch.isValid()) {
+        if (hotFluidInputHatch instanceof IRecipeProcessingAwareHatch aware && hotFluidInputHatch.isValid()) {
             aware.endRecipeProcessing(this);
         }
     }
@@ -427,7 +399,7 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
 
             @Override
             public long count(MTEAdvHeatExchanger t) {
-                if (t.mInputHotFluidHatch == null) return 0;
+                if (t.hotFluidInputHatch == null) return 0;
                 return 1;
             }
         },
@@ -436,7 +408,7 @@ public class MTEAdvHeatExchanger extends GTPPMultiBlockBase<MTEAdvHeatExchanger>
 
             @Override
             public long count(MTEAdvHeatExchanger t) {
-                if (t.mOutputColdFluidHatch == null) return 0;
+                if (t.coldFluidOutputHatch == null) return 0;
                 return 1;
             }
         };
