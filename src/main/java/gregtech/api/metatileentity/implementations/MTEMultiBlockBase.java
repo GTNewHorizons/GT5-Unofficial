@@ -4337,9 +4337,15 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     public List<MTEHatch> getExoticAndNormalEnergyHatchList() {
-        List<MTEHatch> tHatches = new ArrayList<>();
-        tHatches.addAll(filterValidMTEs(mExoticEnergyHatches));
-        tHatches.addAll(filterValidMTEs(mEnergyHatches));
-        return tHatches;
+        filterValidMTEs(mExoticEnergyHatches);
+        filterValidMTEs(mEnergyHatches);
+        List<MTEHatch> hatches = new ArrayList<>(mExoticEnergyHatches.size() + mEnergyHatches.size());
+        for (int i = 0; i < mExoticEnergyHatches.size(); i++) {
+            hatches.add(mExoticEnergyHatches.get(i));
+        }
+        for (int i = 0; i < mEnergyHatches.size(); i++) {
+            hatches.add(mEnergyHatches.get(i));
+        }
+        return hatches;
     }
 }
