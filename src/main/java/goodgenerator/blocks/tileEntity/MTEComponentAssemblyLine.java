@@ -382,7 +382,7 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
     @Override
     public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
         ItemStack aTool) {
-        inputSeparation = !inputSeparation;
+        setInputSeparation(!inputSeparation);
         GTUtility.sendChatTrans(
             aPlayer,
             inputSeparation ? "GT5U.machines.separatebus.true" : "GT5U.machines.separatebus.false");
