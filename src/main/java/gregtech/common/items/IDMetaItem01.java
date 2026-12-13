@@ -16,7 +16,7 @@ public enum IDMetaItem01 {
     Coin_Chocolate(10),
 
     // GT Industrial Credits (removed)
-    // merged into the "Greg_" credits during 2.10.0 development cycle
+    // merged into the "Greg_" credits during 2.10.0 development cycle (#9146)
     // Note: These IDs are being remapped in PosteaTransformers.java
     // Credit_Copper(11),
     // Credit_Silver(13),
