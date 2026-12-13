@@ -45,6 +45,8 @@ import net.minecraftforge.fluids.IFluidHandler;
 
 import org.apache.commons.lang3.tuple.MutableTriple;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+
 import cpw.mods.fml.common.Optional;
 import gregtech.GTMod;
 import gregtech.api.enums.Dyes;
@@ -536,15 +538,14 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         if (oldCapacity != newPipe.mCapacity) {
             EnumChatFormatting capacityColor = newPipe.mCapacity > oldCapacity ? EnumChatFormatting.GREEN
                 : EnumChatFormatting.RED;
-            message.appendText(formatNumber(oldCapacity * 20));
-            message.appendSibling(new ChatComponentTranslation("gt.unit.liter_per_second"));
+            message.appendSibling(
+                new ChatComponentTranslation("gt.unit.fluid_per_second", new ChatComponentFluid(oldCapacity * 20)));
             message.appendText(" → ");
             message.appendSibling(
-                new ChatComponentText(formatNumber(newPipe.mCapacity * 20L))
-                    .setChatStyle(new ChatStyle().setColor(capacityColor)));
-            message.appendSibling(
-                new ChatComponentTranslation("gt.unit.liter_per_second")
-                    .setChatStyle(new ChatStyle().setColor(capacityColor)));
+                new ChatComponentTranslation(
+                    "gt.unit.fluid_per_second",
+                    new ChatComponentFluid(newPipe.mCapacity * 20L))
+                        .setChatStyle(new ChatStyle().setColor(capacityColor)));
             hasContent = true;
         }
 
@@ -942,7 +943,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         // Basic pipe stats
         descriptions.add(
             StatCollector
-                .translateToLocalFormatted("gt.blockmachines.fluidpipe.capacity.desc", formatFluid(mCapacity * 20L)));
+                .translateToLocalFormatted("gt.blockmachines.fluidpipe.throughput.desc", formatFluid(mCapacity * 20L)));
 
         descriptions.add(
             StatCollector
@@ -950,7 +951,10 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
 
         // Gas handling info
         descriptions.add(
-            StatCollector.translateToLocal(mGasProof ? "GT5U.item.pipe.gas_proof.yes" : "GT5U.item.pipe.gas_proof.no"));
+            StatCollector.translateToLocalFormatted(
+                mGasProof ? "GT5U.item.pipe.handles_gas.yes" : "GT5U.item.pipe.handles_gas.no",
+                mGasProof ? EnumChatFormatting.GREEN : EnumChatFormatting.RED,
+                EnumChatFormatting.RESET));
 
         // Multi-pipe info
         if (mPipeAmount > 1) {

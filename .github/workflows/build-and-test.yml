@@ -15,3 +15,5 @@ jobs:
     with:
      timeout: 150
      horizonqa: true
+     java-distribution: temurin
+     cache-rfg: true

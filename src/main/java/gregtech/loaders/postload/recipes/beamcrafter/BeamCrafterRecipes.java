@@ -25,7 +25,6 @@ import static gtnhlanth.common.beamline.Particle.TAU;
 import static gtnhlanth.common.beamline.Particle.TAUNEUTRINO;
 import static gtnhlanth.common.beamline.Particle.UPSILON;
 
-import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
 import bartworks.system.material.WerkstoffLoader;
@@ -35,10 +34,8 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
 import gtPlusPlus.core.fluids.GTPPFluids;
-import gtPlusPlus.core.item.ModItems;
 import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.core.material.MaterialsOres;
-import gtPlusPlus.core.material.Particle;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 
@@ -48,7 +45,7 @@ public class BeamCrafterRecipes implements Runnable {
     public void run() {
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.Hydrogen.getGas(2000L))
-            .itemOutputs(new ItemStack(ModItems.itemStandarParticleBase, 1, 24))
+            .itemOutputs(ItemList.UnknownParticle.get(1))
             // unknown particle
             .metadata(
                 BEAMCRAFTER_METADATA,
@@ -65,7 +62,7 @@ public class BeamCrafterRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(GTPPFluids.LiquidHydrogen, 1000))
-            .itemOutputs(new ItemStack(ModItems.itemStandarParticleBase, 64, 24))
+            .itemOutputs(ItemList.UnknownParticle.get(64))
             // unknown particle better recipe
             .metadata(
                 BEAMCRAFTER_METADATA,
@@ -82,7 +79,7 @@ public class BeamCrafterRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.Duranium.getMolten(40L))
-            .itemInputs(new ItemStack(ModItems.itemStandarParticleBase, 1, 24))
+            .itemInputs(ItemList.UnknownParticle.get(1))
             .itemOutputs(GregtechItemList.Laser_Lens_Special.get(1)) // q anomaly
             .metadata(
                 BEAMCRAFTER_METADATA,
@@ -179,9 +176,7 @@ public class BeamCrafterRecipes implements Runnable {
             .addTo(beamcrafterRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(
-                Particle.getBaseParticle(Particle.UNKNOWN, 8),
-                MaterialsElements.getInstance().PLUTONIUM238.getDust(1))
+            .itemInputs(ItemList.UnknownParticle.get(8), MaterialsElements.getInstance().PLUTONIUM238.getDust(1))
             .fluidInputs(new FluidStack(TFFluids.fluidEnder, 1000))
             .itemOutputs(MaterialsOres.DEEP_EARTH_REACTOR_FUEL_DEPOSIT.getDust(1))
             .metadata(

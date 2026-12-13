@@ -14,6 +14,7 @@ public class FishTrapHandler {
 
     static final String prefix = "food";
     static final String suffix = "raw";
+    static final String cookedSuffix = "cooked";
     static final String greenheartFish = "foodGreenheartfish";
     private static final String[] harvestcraftFish = { "Anchovy", "Bass", "Calamari", "Carp", "Catfish", "Charr",
         "Clam", "Crab", "Crayfish", "Eel", "Frog", "Grouper", "Herring", "Jellyfish", "Mudfish", "Octopus", "Perch",
@@ -42,6 +43,16 @@ public class FishTrapHandler {
                     .duration(16 * TICKS)
                     .eut(4)
                     .addTo(fluidExtractionRecipes);
+            }
+            final String cookedItemName = prefix + fish + cookedSuffix;
+            if (ItemUtils.getItemStackOfAmountFromOreDictNoBroken(cookedItemName, 1) != null) {
+                GTValues.RA.stdBuilder()
+                    .itemInputs(ItemUtils.getItemStackOfAmountFromOreDict(cookedItemName, 1))
+                    .itemOutputs(Materials.MeatCooked.getDust(1), Materials.Bone.getDustTiny(1))
+                    .outputChances(10000, 1000)
+                    .duration(20 * SECONDS)
+                    .eut(2)
+                    .addTo(maceratorRecipes);
             }
         }
         if (ItemUtils.getItemStackOfAmountFromOreDictNoBroken(greenheartFish, 1) != null) {
