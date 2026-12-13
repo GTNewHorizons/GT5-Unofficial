@@ -2108,7 +2108,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     protected ArrayList<FluidStack> getStoredFluidsForColor(Optional<Byte> color, Predicate<MTEHatchInput> hatchFilter) {
         ArrayList<FluidStack> rList = new ArrayList<>();
-        Map<Fluid, FluidStack> inputsFromME = new HashMap<>();
+        Map<Fluid, FluidStack> inputsFromME = null;
         for (MTEHatchInput tHatch : validMTEList(mInputHatches)) {
             if (!hatchFilter.test(tHatch)) continue;
             byte hatchColor = tHatch.getColor();
@@ -2127,6 +2127,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                     for (FluidStack fluidStack : meHatch.getStoredFluids()) {
                         if (fluidStack != null) {
                             // Prevent the same fluid from different ME hatches from being recognized
+                            if (inputsFromME == null) inputsFromME = new HashMap<>();
                             inputsFromME.put(fluidStack.getFluid(), fluidStack);
                         }
                     }
@@ -2147,7 +2148,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             }
         }
 
-        if (!inputsFromME.isEmpty()) {
+        if (inputsFromME != null) {
             rList.addAll(inputsFromME.values());
         }
         return rList;
@@ -2196,7 +2197,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     public ArrayList<ItemStack> getStoredInputsForColor(Optional<Byte> color) {
         ArrayList<ItemStack> rList = new ArrayList<>();
-        Map<GTUtility.ItemId, ItemStack> inputsFromME = new HashMap<>();
+        Map<GTUtility.ItemId, ItemStack> inputsFromME = null;
         for (MTEHatchInputBus tHatch : validMTEList(mInputBusses)) {
             if (tHatch instanceof MTEHatchCraftingInputME) {
                 continue;
@@ -2211,6 +2212,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 if (itemStack != null) {
                     if (isMEBus) {
                         // Prevent the same item from different ME buses from being recognized
+                        if (inputsFromME == null) inputsFromME = new HashMap<>();
                         inputsFromME.put(GTUtility.ItemId.createNoCopy(itemStack), itemStack);
                     } else {
                         rList.add(itemStack);
@@ -2222,7 +2224,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         ItemStack stackInSlot1 = getStackInSlot(1);
         if (stackInSlot1 != null && stackInSlot1.getUnlocalizedName()
             .startsWith("gt.integrated_circuit")) rList.add(stackInSlot1);
-        if (!inputsFromME.isEmpty()) {
+        if (inputsFromME != null) {
             rList.addAll(inputsFromME.values());
         }
         return rList;
