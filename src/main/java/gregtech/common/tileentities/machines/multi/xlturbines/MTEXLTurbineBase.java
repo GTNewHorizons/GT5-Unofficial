@@ -32,6 +32,7 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.NotNull;
 
 import com.cleanroommc.modularui.utils.item.LimitingItemStackHandler;
+import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -593,12 +594,13 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
 
     @Override
     public String[] getInfoData() {
-        long flow = (long) realOptFlow / (isUsingDenseSteam ? 1000 : 1);
+        double flow = isUsingDenseSteam ? realOptFlow / 1000 : realOptFlow;
         return ArrayUtils.add(
             super.getInfoData(),
             IGregTechDeviceInformation.encode(
                 "GT5U.infodata.turbine.flow",
-                EnumChatFormatting.YELLOW + formatNumber(flow) + EnumChatFormatting.RESET,
+                EnumChatFormatting.YELLOW + formatNumber(flow, new FormatOptions().setDecimalPlaces(3))
+                    + EnumChatFormatting.RESET,
                 this instanceof MTEXLTurbinePlasma ? "s" : "t",
                 EnumChatFormatting.YELLOW
                     + IGregTechDeviceInformation.decode(looseFit ? "GT5U.turbine.loose" : "GT5U.turbine.tight")
