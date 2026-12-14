@@ -88,8 +88,6 @@ tooltip.labparts.6.name=Ceci est une culture faible, elle ne peut pas se reprodu
 tooltip.labparts.7.name=Une fiole d'ADN contenant: %s
 tooltip.labparts.8.name=Une cellule de plasmide contenant: %s
 
-tooltip.tile.waterpump.0.name=Produit
-tooltip.tile.waterpump.1.name=L/s Water quand il est alimenté.
 tooltip.tile.waterpump.2.name=Doit être placé sur le sol.
 
 tooltip.tile.mbf.1.name=Pollution par seconde
