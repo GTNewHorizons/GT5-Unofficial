@@ -30,6 +30,7 @@ import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
+import com.gtnewhorizon.structurelib.observer.ObservationRecorder;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -703,7 +704,8 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
     }
 
     /**
-     * Add the cable block the elevator
+     * Add the cable block the elevator. The cable must see the sky, and the column above it is recorded for the
+     * structure observer.
      *
      * @param block            Cable block
      * @param aBaseCasingIndex Index of the casing texture it should take
@@ -718,6 +720,8 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
         if (block != GregTechAPI.sSpaceElevatorCable || world == null) {
             return false;
         }
+        ObservationRecorder recorder = ObservationRecorder.current();
+        if (recorder != null) recorder.addBox(x, y + 1, z, x, world.getHeight() - 1, z);
         if (!world.canBlockSeeTheSky(x, y + 1, z)) {
             return false;
         }
