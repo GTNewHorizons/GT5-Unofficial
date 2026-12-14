@@ -486,6 +486,7 @@ gt.blockmachines.pollutioncreator.01.tier.single.tooltip=Загрязнение 
 gt.blockmachines.pollutiondetector.01.tier.single.name=Устройство обнаружения загрязнения
 gt.blockmachines.pollutiondetector.01.tier.single.tooltip=Сообщает вам, живете ли вы уже в Гвалиоре.\nПКМ для проверки уровня загрязнения.\nНастройте с помощью отвёртки количество выходного редстоун сигнала.\nНе потребляет энергию.\nДобавлено: §2Alkalus §7- §c[GT++]
 
+gt.blockmachines.quantum.chest.debug.name=Отладочный сундук
 gt.blockmachines.quantum.tank.debug.name=Отладочный жидкостный резервуар
 
 gt.blockmachines.redstone.lamp.name=Лампа управляемая красным камнем
@@ -843,18 +844,6 @@ gt.blockmachines.basicmachine.fermenter.tier.09.name=Эпический ферм
 gt.blockmachines.basicmachine.fermenter.tier.10.name=Эпический ферментер II
 gt.blockmachines.basicmachine.fermenter.tier.11.name=Эпический ферментер III
 gt.blockmachines.basicmachine.fermenter.tier.12.name=Эпический ферментер IV
-gt.blockmachines.basicmachine.fluidcanner.tier.01.name=Базовый жидкостный наполнитель
-gt.blockmachines.basicmachine.fluidcanner.tier.02.name=Продвинутый жидкостный наполнитель
-gt.blockmachines.basicmachine.fluidcanner.tier.03.name=Быстрый жидкостный наполнитель
-gt.blockmachines.basicmachine.fluidcanner.tier.04.name=Турбо жидкостный наполнитель
-gt.blockmachines.basicmachine.fluidcanner.tier.05.name=Мгновенный жидкостный наполнитель
-gt.blockmachines.basicmachine.fluidcanner.tier.06.name=Элитный жидкостный наполнитель
-gt.blockmachines.basicmachine.fluidcanner.tier.07.name=Элитный жидкостный наполнитель II
-gt.blockmachines.basicmachine.fluidcanner.tier.08.name=Совершенный жидкостный наполнитель
-gt.blockmachines.basicmachine.fluidcanner.tier.09.name=Эпический жидкостный наполнитель
-gt.blockmachines.basicmachine.fluidcanner.tier.10.name=Эпический жидкостный наполнитель II
-gt.blockmachines.basicmachine.fluidcanner.tier.11.name=Эпический жидкостный наполнитель III
-gt.blockmachines.basicmachine.fluidcanner.tier.12.name=Эпический жидкостный наполнитель IV
 gt.blockmachines.basicmachine.fluidextractor.tier.01.name=Базовый жидкостный экстрактор
 gt.blockmachines.basicmachine.fluidextractor.tier.02.name=Продвинутый жидкостный экстрактор
 gt.blockmachines.basicmachine.fluidextractor.tier.03.name=Продвинутый жидкостный экстрактор II
@@ -1011,18 +1000,6 @@ gt.blockmachines.basicmachine.orewasher.tier.09.name=Эпическая рудо
 gt.blockmachines.basicmachine.orewasher.tier.10.name=Эпическая рудопромывочная машина II
 gt.blockmachines.basicmachine.orewasher.tier.11.name=Эпическая рудопромывочная машина III
 gt.blockmachines.basicmachine.orewasher.tier.12.name=Эпическая рудопромывочная машина IV
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.01.name=Базовая плазменная дуговая печь
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.02.name=Продвинутая плазменная дуговая печь
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.03.name=Продвинутая плазменная дуговая печь II
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.04.name=Продвинутая плазменная дуговая печь III
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.05.name=Продвинутая плазменная дуговая печь IV
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.06.name=Элитная плазменная дуговая печь
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.07.name=Элитная плазменная дуговая печь II
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.08.name=Совершенный плазменный нагреватель
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.09.name=Эпический плазменный нагреватель
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.10.name=Эпический плазменный нагреватель II
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.11.name=Эпический плазменный нагреватель III
-gt.blockmachines.basicmachine.plasmaarcfurnace.tier.12.name=Эпический плазменный нагреватель IV
 gt.blockmachines.basicmachine.polarizer.tier.01.name=Базовый поляризатор
 gt.blockmachines.basicmachine.polarizer.tier.02.name=Продвинутый поляризатор
 gt.blockmachines.basicmachine.polarizer.tier.03.name=Продвинутый поляризатор II
@@ -2660,8 +2637,6 @@ gt.recipe.extruder=Экструдер
 gt.recipe.extruder.description=Универсальный механизм для металлообработки
 gt.recipe.fermenter=Ферментер
 gt.recipe.fermenter.description=Ферментирующие жидкости
-gt.recipe.fluidcanner=Жидкостный наполнитель
-gt.recipe.fluidcanner.description=§4[УСТАРЕЛО - Используйте наполнитель]
 gt.recipe.fluidextractor=Жидкостный экстрактор
 gt.recipe.fluidextractor.description=Извлечение жидкости из предметов
 gt.recipe.fluidsolidifier=Жидкостный отвердитель
@@ -2694,8 +2669,6 @@ gt.recipe.oven=Печь
 gt.recipe.oven.description=Просто печь с другим дизайном
 gt.recipe.packager=Упаковщик
 gt.recipe.packager.description="Складывает вещи в ящик"
-gt.recipe.plasmaarcfurnace=Плазменная дуговая печь
-gt.recipe.plasmaarcfurnace.description=§4[УСТАРЕЛО - Используйте дуговую печь]
 gt.recipe.polarizer=Электромагнитный поляризатор
 gt.recipe.polarizer.description=Биполяризация ваших магнитов
 gt.recipe.printer=Принтер
@@ -2803,7 +2776,6 @@ gt.recipe.fluidchemicaleactor=Химический завод
 gt.recipe.RTGgenerators=RTG
 gt.recipe.thermalboiler=Тепловой бойлер
 gt.recipe.solartower=Солнечная башня
-gt.recipe.cyclotron=КОМЕТА - Компактный циклотрон
 gt.recipe.fishpond=Чжухай - Рыбный порт
 gt.recipe.multicentrifuge=Мультиблоковая центрифуга
 gt.recipe.multielectro=Мультиблоковый электролизер
@@ -3848,6 +3820,9 @@ gt.circuitcomponent.plate.processed.hexanite=Обработанная пласт
 
 # NAC Machines
 gt.blockmachines.vacuum.pipe.name=Труба вакуумного конвейера
+gt.blockmachines.vacuum.pipe.desc.paint=Для работы необходимо §cп§eо§aк§2р§3а§bс§dи§5т§6ь§7
+gt.blockmachines.vacuum.pipe.desc.transport=Перемещает §e%s§7 между вакуумными конвейерами
+gt.blockmachines.vacuum.pipe.desc.components=компоненты электросхем
 
 GT5U.gui.hoverable.runningfine=Работает отлично.
 GT5U.gui.hoverable.incomplete=Незавершённая структура.
@@ -4992,18 +4967,6 @@ gt.item.coin.doge.tooltip=вау много монета как деньги т�
 gt.item.coin.chocolate.name=Шоколадная монета
 gt.item.coin.chocolate.tooltip=Завернутые в золото
 
-## Industrial Credit
-gt.item.credit.industrial.copper.name=Промышленная медная монета
-gt.item.credit.industrial.copper.tooltip=0.125 монет
-gt.item.credit.industrial.silver.name=Промышленная серебряная монета
-gt.item.credit.industrial.silver.tooltip=8 монет
-gt.item.credit.industrial.gold.name=Промышленная золотая монета
-gt.item.credit.industrial.gold.tooltip=64 монеты
-gt.item.credit.industrial.platinum.name=Промышленная платиновая монета
-gt.item.credit.industrial.platinum.tooltip=512 монет
-gt.item.credit.industrial.osmium.name=Промышленный осмиевая монета
-gt.item.credit.industrial.osmium.tooltip=4096 монет
-
 ## NAND Chip Array
 gt.item.nand_chip_array.name=NAND-чип (массив)
 gt.item.nand_chip_array.tooltip=Чипы на печатной плате
@@ -5729,8 +5692,6 @@ gt.item.cover.solar_panel.uv.tooltip=UV Солнечная панель (Нуж�
 ### Redstone Covers
 gt.item.cover.redstone_transmitter.name=Передатчик редстоуна (Внутренний)
 gt.item.cover.redstone_transmitter.tooltip=Передает редстоун сигналы по беспроводной сети
-gt.item.cover.redstone_transmitter_internal.name=Передатчик редстоуна (Внутренний)
-gt.item.cover.redstone_transmitter_internal.tooltip=Передает редстоун сигналы по беспроводной сети\n§cУСТАРЕЛО! Будет удалён в следующем крупном обновлении!
 gt.item.cover.redstone_receiver.name=Приёмник редстоуна
 gt.item.cover.redstone_receiver.tooltip=Передает редстоун сигналы по беспроводной сети
 gt.item.cover.wireless_controller.name=Беспроводной модуль управления механизмом
@@ -6068,12 +6029,8 @@ gt.item.food.sliced_cheese.tooltip=ПРИШЕЛЬЦЫ!!! Бросай в них 
 ## Advanced wireless covers
 gt.item.cover.advanced_redstone_transmitter.name=Улучшенный передатчик редстоуна (Внутренний)
 gt.item.cover.advanced_redstone_transmitter.tooltip=Передает редстоун сигналы по беспроводной сети\nМожет подключаться только с улучшенными беспроводными модулями
-gt.item.cover.advanced_redstone_transmitter_internal.name=Улучшенный передатчик редстоуна (Внутренний)
-gt.item.cover.advanced_redstone_transmitter_internal.tooltip=Передает редстоун сигналы по беспроводной сети\nМожет подключаться только с улучшенными беспроводными модулями\n§cУСТАРЕЛО! Будет удалён в следующем крупном обновлении!
 gt.item.cover.advanced_redstone_receiver.name=Улучшенный приёмник редстоуна (Внутренний)
 gt.item.cover.advanced_redstone_receiver.tooltip=Передает редстоун сигналы по беспроводной сети\nМожет подключаться только с улучшенными беспроводными модулями
-gt.item.cover.advanced_redstone_receiver_internal.name=Улучшенный приёмник редстоуна (Внутренний)
-gt.item.cover.advanced_redstone_receiver_internal.tooltip=Передает редстоун сигналы по беспроводной сети\nМожет подключаться только с улучшенными беспроводными модулями\n§cУСТАРЕЛО! Будет удалён в следующем крупном обновлении!
 
 ## Wireless detector covers
 gt.item.cover.wireless_fluid_detector.name=Беспроводной модуль детектор жидкости
@@ -7561,6 +7518,8 @@ entity.gregtech.GT_Entity_Arrow.name= стрела GregTech
 
 # Fluids
 fluid.aniline=Анилин
+fluid.barnadafisarboriatorisfluid=Колония Barnadafis Arboriatoris
+fluid.binnibacteriafluid=Колония Binni Bacteria
 fluid.bioethanol=Биоэтанол
 fluid.biomass=Биомасса
 fluid.boricacid=Борная кислота
@@ -7799,6 +7758,7 @@ fluid.steam=Пар
 fluid.sulfuricapatite=Апатит-сульфатная смесь
 fluid.sulfuriclithium=Литий-сульфатная смесь
 fluid.sulfurousacid=Сернистая кислота
+fluid.tcetieisfucusserratusfluid=Колония TCetiEis Fucus Serratus
 fluid.ureamix=Смесь мочевины
 fluid.uuamplifier=Катализатор материи
 fluid.wet.concrete=Жидкий бетон
@@ -8491,8 +8451,6 @@ achievement.multi.zhuhai=Рыболовная станция Чжухай
 achievement.multi.zhuhai.desc=Реально существует (город в Китае)
 achievement.casing.abs=Медленный прогресс
 achievement.casing.abs.desc=В конце концов, у вас появится ABS.
-achievement.casing.cyclotron.coil=Медленное продвижение
-achievement.casing.cyclotron.coil.desc=Подумайте, зачем вы вообще это делаете...
 achievement.casing.multiuse=Я собираюсь сделать много таких
 achievement.casing.multiuse.desc=Не начинайте считать.
 achievement.casing.containment=Для чего это нужно?
@@ -10044,6 +10002,7 @@ gt.blockmachines.multimachine.purificationunitphadjustment.name=Установк
 gt.blockmachines.multimachine.purificationunitplasmaheater.name=Установка циклической термической очистки воды
 gt.blockmachines.multimachine.purificationunituvtreatment.name=Установка высокоэнергетической лазерной очистки воды
 gt.blockmachines.multimachine.pyro.name=Пиролизная печь
+gt.blockmachines.multimachine.quadcell_plasma_collider.name=Четырёхъячеечный плазменный коллайдер
 gt.blockmachines.multimachine.solarfactory.name=Солнечная фабрика
 gt.blockmachines.multimachine.solidifier.name=Промышленный отвердитель
 gt.blockmachines.multimachine.spinmatron.name=Спинматрон-2737

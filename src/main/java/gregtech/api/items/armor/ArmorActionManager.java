@@ -37,6 +37,14 @@ public class ArmorActionManager {
 
         register(
             new ArmorAction(
+                "haste",
+                "Haste",
+                true,
+                SyncedKeybind.createConfigurable("key.gt.toggle_haste", "Gregtech Armor", Keyboard.KEY_NONE),
+                BehaviorName.Haste));
+
+        register(
+            new ArmorAction(
                 "magnet",
                 "Magnet",
                 true,
@@ -141,6 +149,14 @@ public class ArmorActionManager {
                 true,
                 SyncedKeybind.createConfigurable("key.gt.toggle_levitation_mode", "Gregtech Armor", Keyboard.KEY_NONE),
                 BehaviorName.Levitation));
+
+        register(
+            new ArmorAction(
+                "cloak",
+                "Cloak",
+                true,
+                SyncedKeybind.createConfigurable("key.gt.toggle_cloak", "Gregtech Armor", Keyboard.KEY_NONE),
+                BehaviorName.Cloak));
 
         // Keybinds
 
