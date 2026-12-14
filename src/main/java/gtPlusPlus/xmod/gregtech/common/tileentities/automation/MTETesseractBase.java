@@ -45,6 +45,12 @@ public abstract class MTETesseractBase extends MTEBasicTank {
     protected static final int CONNECTED = 1;
     protected static final int OCCUPIED = 2;
 
+    private static final ITexture[] FRONT_TEXTURES = { TextureFactory.of(TexturesGtBlock.Casing_Machine_Dimensional),
+        TextureFactory.of(TexturesGtBlock.Casing_Machine_Screen_Frequency) };
+
+    private static final ITexture[] SIDE_TEXTURES = { TextureFactory.of(TexturesGtBlock.Casing_Machine_Dimensional),
+        TextureFactory.of(Textures.GlobalIcons.VOID) };
+
     protected int frequency;
     protected UUID ownerUuid;
 
@@ -455,8 +461,6 @@ public abstract class MTETesseractBase extends MTEBasicTank {
     @Override
     public ITexture[] getTexture(IGregTechTileEntity base, ForgeDirection side, ForgeDirection facing, int colorIndex,
         boolean active, boolean redstone) {
-        return new ITexture[] { TextureFactory.of(TexturesGtBlock.Casing_Machine_Dimensional),
-            side == facing ? TextureFactory.of(TexturesGtBlock.Casing_Machine_Screen_Frequency)
-                : TextureFactory.of(Textures.GlobalIcons.VOID) };
+        return side == facing ? FRONT_TEXTURES : SIDE_TEXTURES;
     }
 }

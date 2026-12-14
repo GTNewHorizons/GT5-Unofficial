@@ -1,5 +1,7 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.automation;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.item.ItemStack;
 
 import gregtech.api.interfaces.ITexture;
@@ -53,6 +55,7 @@ public class MTETesseractTerminal extends MTETesseractBase {
         return "GT5U.chat.tesseract.terminal.not_owner";
     }
 
+    @Nullable
     public MTETesseractGenerator getTesseract(int frequency, boolean workIrrelevant) {
         if (!isServerTile()) return null;
         MTETesseractGenerator generator = TesseractRegistry.get(ownerUuid, frequency);
