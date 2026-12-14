@@ -426,12 +426,14 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
     public boolean pasteCopiedData(EntityPlayer player, @Nullable NBTTagCompound nbt) {
         if (!hasElevatorConfiguration(nbt)) return false;
 
-        boolean extensionEnabled = nbt.getBoolean(EXTENSION_ENABLED_KEY);
-        if (isExtensionEnabled != extensionEnabled) {
-            isExtensionEnabled = extensionEnabled;
-            onMachineBlockUpdate();
-        }
+        setExtensionEnabled(nbt.getBoolean(EXTENSION_ENABLED_KEY));
         return true;
+    }
+
+    private void setExtensionEnabled(boolean enabled) {
+        if (isExtensionEnabled == enabled) return;
+        isExtensionEnabled = enabled;
+        requestStructureCheck();
     }
 
     private static boolean hasElevatorConfiguration(@Nullable NBTTagCompound tag) {
@@ -1007,7 +1009,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
 
         // Extension button
         builder.widget(
-            new CycleButtonWidget().setToggle(() -> isExtensionEnabled, val -> isExtensionEnabled = val)
+            new CycleButtonWidget().setToggle(() -> isExtensionEnabled, this::setExtensionEnabled)
                 .setPlayClickSound(true)
                 .setTextureGetter(
                     (state) -> state > 0 ? IG_UITextures.OVERLAY_BUTTON_SPACE_ELEVATOR_EXTENSION_ENABLED
