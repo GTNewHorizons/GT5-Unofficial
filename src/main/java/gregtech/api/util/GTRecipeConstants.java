@@ -9,13 +9,18 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.ArrayUtils;
+
+import com.gtnewhorizon.gtnhlib.util.data.ItemId;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.enums.GTValues;
@@ -555,6 +560,7 @@ public class GTRecipeConstants {
         throw new RuntimeException("Unreachable code reached in Laser Engraver Recipe Transformer");
     });
 
+    private static final Set<List<Object>> REGISTERED_SCANS = new HashSet<>();
     /**
      * The one and only :tm: assline recipe adder. Uses {@link #RESEARCH_ITEM} metadata as research item, and
      * {@link #SCANNING} metadata as research time and voltage.
@@ -638,17 +644,23 @@ public class GTRecipeConstants {
         GTRecipe.RecipeAssemblyLine.sAssemblylineRecipes.add(tRecipe);
 
         Collection<GTRecipe> ret = new ArrayList<>(3);
-        ret.addAll(
-            GTValues.RA.stdBuilder()
-                .itemInputs(aResearchItem)
-                .itemOutputs(aOutput)
-                .special(tRecipe.newDataStickForNEI("Writes Research result", 1))
-                .duration(scanningData.time)
-                .eut(scanningData.voltage)
-                .specialValue(-201) // means it's scanned
-                .ignoreCollision()
-                .fake()
-                .addTo(scannerFakeRecipes));
+
+        List<Object> scanKey = Arrays
+            .asList(ItemId.create(aResearchItem), ItemId.create(aOutput), scanningData.time, scanningData.voltage);
+
+        if (REGISTERED_SCANS.add(scanKey)) {
+            ret.addAll(
+                GTValues.RA.stdBuilder()
+                    .itemInputs(aResearchItem)
+                    .itemOutputs(aOutput)
+                    .special(tRecipe.newDataStickForNEI("Writes Research result", 1))
+                    .duration(scanningData.time)
+                    .eut(scanningData.voltage)
+                    .specialValue(-201) // means it's scanned
+                    .ignoreCollision()
+                    .fake()
+                    .addTo(scannerFakeRecipes));
+        }
 
         ret.add(
             RecipeMaps.assemblylineVisualRecipes.addFakeRecipe(
