@@ -36,7 +36,7 @@ public class ItemChaosLocator extends GTGenericItem implements IGuiHolder<GuiDat
 
     @Override
     public ModularPanel buildUI(GuiData guiData, PanelSyncManager guiSyncManager, UISettings uiSettings) {
-        return new ChaosLocatorGui(guiData).build();
+        return ChaosLocatorGui.build(guiData, guiSyncManager);
     }
 
     @Override
