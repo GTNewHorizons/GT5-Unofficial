@@ -118,6 +118,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
     protected static String FILTER_NBT_TAG = "filter";
     /** Flag if the user modified the filter */
     protected boolean wasFilterModified;
+    private int checkedParentDataState;
 
     public com.cleanroommc.modularui.utils.item.ItemStackHandler filterInventory = new LimitingItemStackHandler(64, 1);
 
@@ -824,7 +825,27 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
     }
 
     @Override
+    public void connect(TileEntitySpaceElevator parent) {
+        super.connect(parent);
+        if (parentDataState() != checkedParentDataState) requestStructureCheck();
+    }
+
+    @Override
+    public void disconnect() {
+        super.disconnect();
+        if (parentDataState() != checkedParentDataState) requestStructureCheck();
+    }
+
+    /// The connected elevator's data hatch state read by [#checkMachine]: 0 without an elevator, 1 with data hatches,
+    /// and 2 without. A change requests a structure check.
+    private int parentDataState() {
+        if (parent == null) return 0;
+        return parent.hasDataHatches() ? 1 : 2;
+    }
+
+    @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+        checkedParentDataState = parentDataState();
         super.checkMachine(aBaseMetaTileEntity, aStack, errors);
         if (!errors.isEmpty()) return;
         checkHasInputBus(errors);
