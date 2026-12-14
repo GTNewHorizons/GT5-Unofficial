@@ -202,10 +202,19 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     private boolean structureRecordAttached, startUpCheckRequested;
     private final ILegacyStructureController structureController = new ILegacyStructureController() {
 
+        /// When the check throws, ends a held start-up countdown and fails the machine as a throwing tick does, then
+        /// rethrows for StructureLib to log.
         @Override
         public void onStructureCheckDue(LegacyStructureRecord record) {
-            if (StructureObservation.mode() == StructureCheckMode.OBSERVER)
-                runObservedStructureCheck(getBaseMetaTileEntity());
+            if (StructureObservation.mode() != StructureCheckMode.OBSERVER) return;
+            IGregTechTileEntity base = getBaseMetaTileEntity();
+            try {
+                runObservedStructureCheck(base);
+            } catch (RuntimeException e) {
+                endStartUpHold();
+                onTickFail(base, base.getTimer());
+                throw e;
+            }
         }
 
         @Override
@@ -692,7 +701,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
                 return structureErrors.isEmpty();
             });
-            if (startUpCheckRequested && mStartUpCheck > 0) mStartUpCheck = 0;
+            endStartUpHold();
         } else checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
         return structureErrors.isEmpty();
     }
@@ -726,6 +735,10 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         if (startUpCheckRequested) return;
         startUpCheckRequested = true;
         structureRecord.requestCheck();
+    }
+
+    private void endStartUpHold() {
+        if (startUpCheckRequested && mStartUpCheck > 0) mStartUpCheck = 0;
     }
 
     protected void onStructureCheckFinished(IGregTechTileEntity aBaseMetaTileEntity) {}
