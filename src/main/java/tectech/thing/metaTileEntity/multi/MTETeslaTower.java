@@ -123,6 +123,7 @@ public class MTETeslaTower extends TTMultiblockBase
     private long energyCapacity = 0; // Total energy storage limited by capacitors
     private long outputVoltageMax = 0; // Tesla voltage output limited by capacitors
     private int tier = -1; // Tesla voltage tier limited by capacitors
+    private int nodeMapRange = -1;
     private long outputCurrentMax = 0; // Tesla current output limited by capacitors
 
     private long outputCurrentLastTick;
@@ -319,8 +320,13 @@ public class MTETeslaTower extends TTMultiblockBase
         // Generate node map
         if (!getBaseMetaTileEntity().isClientSide()) {
             TeslaUtil.teslaSimpleNodeSetAdd(this);
-            TeslaUtil.generateTeslaNodeMap(this);
+            generateNodeMap();
         }
+    }
+
+    private void generateNodeMap() {
+        nodeMapRange = getTeslaTransmissionRange();
+        TeslaUtil.generateTeslaNodeMap(this);
     }
 
     @Override
@@ -337,6 +343,7 @@ public class MTETeslaTower extends TTMultiblockBase
                 tier = (int) cap.getCapacitors()[0];
             }
         }
+        if (getTeslaTransmissionRange() != nodeMapRange) generateNodeMap();
 
         energyCapacity = 0;
         outputCurrentMax = 0;
