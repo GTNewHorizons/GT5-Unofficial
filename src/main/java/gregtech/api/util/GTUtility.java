@@ -1,5 +1,6 @@
 package gregtech.api.util;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.COMPASS_DIRECTIONS;
@@ -91,6 +92,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -134,6 +136,7 @@ import com.google.auto.value.AutoValue;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
@@ -573,6 +576,45 @@ public class GTUtility {
      */
     public static void sendChatComp(EntityPlayer player, @Nonnull IChatComponent component) {
         player.addChatComponentMessage(component);
+    }
+
+    /**
+     * Applies a style to a chat component.
+     * <br>
+     * If you want to apply a single style to a component, such as color, bold, or italic, this function can save you
+     * some boilerplate code. However, if you need to apply multiple styles, please use
+     * {@link IChatComponent#setChatStyle} directly.
+     * <br>
+     * We didn't add overloads that accept String arguments because that could easily be misused.
+     *
+     * @param comp  the chat component to be styled
+     * @param style the style to be applied
+     * @return the styled chat component
+     */
+    public static IChatComponent styledComp(IChatComponent comp, EnumChatFormatting style) {
+        // Even when bold or italic is passed as an argument, setColor still works correctly. The trade-off is that only
+        // one style can be applied at a time.
+        return comp.setChatStyle(new ChatStyle().setColor(style));
+    }
+
+    /**
+     * Same as {@link #styledComp(IChatComponent, EnumChatFormatting)}, but accepts a Number instead of a
+     * {@link IChatComponent}.
+     * <br>
+     * We often want to highlight numeric values used as variables in chat messages with colors. This helper can save
+     * you a lot of boilerplate code. However, if you need to apply multiple styles, please use setChatStyle directly.
+     *
+     * @param number the number to be converted to a chat component and styled
+     * @param style  the style to be applied
+     * @return the styled chat component
+     */
+    public static IChatComponent styledComp(Number number, EnumChatFormatting style) {
+        // The reason we set the component's style directly instead of adding formatting codes like §b before the
+        // placeholder in the lang file is that:
+        // In ChatComponentTranslation, if an argument used to replace a placeholder does not have an explicitly set
+        // style, it inherits the style of its parent component. Therefore, setting a color in the lang file before a
+        // placeholder will have no effect.
+        return styledComp(new ChatComponentNumber(number), style);
     }
 
     public static void sendMessageInRadius(World world, double x, double y, double z, double range,
@@ -1336,7 +1378,7 @@ public class GTUtility {
             ItemList.Display_Fluid.getItem()
                 .getDamage(aDisplayStack));
 
-        return new FluidStack(tFluid, tNBT != null ? (int) tNBT.getLong("mFluidDisplayAmount") : 0);
+        return createFluidStack(tFluid, tNBT != null ? tNBT.getLong("mFluidDisplayAmount") : 0);
     }
 
     public static FluidStack getFluidForFilledItem(ItemStack stack, boolean checkIFluidContainerItems) {
@@ -2056,6 +2098,7 @@ public class GTUtility {
     private static boolean applyHeatDamage(EntityLivingBase aEntity, float aDamage, DamageSource source) {
         if (aDamage > 0 && aEntity != null
             && !aEntity.isImmuneToFire()
+            && !aEntity.isPotionActive(Potion.fireResistance)
             && !HazardProtection.isWearingFullHeatHazmat(aEntity)) {
             try {
                 return aEntity.attackEntityFrom(source, aDamage);
@@ -4287,6 +4330,8 @@ public class GTUtility {
         final String perHourText = translateToLocal("GT5U.gui.text.per_hour") + " ";
         final String perDayText = translateToLocal("GT5U.gui.text.per_day") + " ";
 
+        final Function<Number, String> formatAmount = value -> isLiquid ? formatFluid(value) : formatNumber(value);
+
         final Function<Double, Double> roundNumber = (number) -> {
             if (Math.abs(number) < 10) {
                 return Math.round(number * 100) / 100.0;
@@ -4306,16 +4351,11 @@ public class GTUtility {
             }
         } else {
             ret.append(EnumChatFormatting.RESET);
-            ret.append(
-                amountText + EnumChatFormatting.GOLD
-                    + formatNumber(amount)
-                    + (isLiquid ? "L" : "")
-                    + EnumChatFormatting.RESET);
+            ret.append(amountText + EnumChatFormatting.GOLD + formatAmount.apply(amount) + EnumChatFormatting.RESET);
             ret.append("\n");
             ret.append(
                 perTickText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perTick))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perTick))
                     + (perSecond > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perTick)) : "")
@@ -4323,8 +4363,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perSecondText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perSecond))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perSecond))
                     + (perSecond > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perSecond)) : "")
@@ -4332,8 +4371,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perMinuteText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perMinute))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perMinute))
                     + (perMinute > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perMinute)) : "")
@@ -4341,8 +4379,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perHourText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perHour))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perHour))
                     + (perHour > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perHour)) : "")
@@ -4350,8 +4387,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perDayText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perDay))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perDay))
                     + (perDay > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perDay)) : "")

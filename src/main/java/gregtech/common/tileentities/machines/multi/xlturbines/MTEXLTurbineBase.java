@@ -72,6 +72,8 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     private static final int OFFSET_Z = 0;
     protected static int casingAmount;
     private static final int TURBINE_SLOTS = 12;
+    /** Liters of regular steam that one liter of dense steam replaces. */
+    protected static final int DENSE_STEAM_RATIO = 1000;
     private static final String TURBINE_HOLDER_NBT = "turbineHolder";
     private static final ClassValue<IStructureDefinition<MTEXLTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
@@ -131,7 +133,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                             "F       F", " FFFDFFF " },
                         { " FFFDFFF ", "F       F", "F       F", "F       F", "D   E   D", "F       F", "F       F",
                             "F       F", " FFFDFFF " },
-                        { "  FFDFF  ", " FC  CCF ", "FCC  CCCF", "F CC C  F", "D   C   D", "F  C CC F", "FCCC  CCF",
+                        { "  FFDFF  ", " FC   CF ", "FCC  CCCF", "F CC C  F", "D   C   D", "F  C CC F", "FCCC  CCF",
                             " FC   CF ", "  FFDFF  " },
                         { "  FFDFF  ", " F     F ", "F       F", "F       F", "D   E   D", "F       F", "F       F",
                             " F     F ", "  FFDFF  " },
@@ -647,9 +649,6 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                 startRecipeProcessing();
                 tryRefillTurbineHolder();
                 endRecipeProcessing();
-            }
-            if (this.maxProgresstime() <= 0 && aBaseMetaTileEntity.isAllowedToWork()) {
-                stopMachine(ShutDownReasonRegistry.NONE);
             }
         }
     }
