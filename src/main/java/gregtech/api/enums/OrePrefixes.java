@@ -3158,7 +3158,7 @@ public class OrePrefixes {
             case "MeatCooked" -> {
                 if (name.startsWith("dust")) return materialPrefix + "Cooked Mince Meat";
             }
-            case "Ash", "DarkAsh", "Gunpowder", "Sugar", "Salt", "RockSalt", "VolcanicAsh", "RareEarth" -> {
+            case "Ash", "DarkAsh", "Gunpowder", "Sugar", "VolcanicAsh", "RareEarth" -> {
                 if (name.startsWith("dust")) return materialPrefix + "%material";
             }
             case "Vermiculite", "Bentonite", "Kaolinite", "Talc", "BasalticMineralSand", "GraniticMineralSand", "GlauconiteSand", "CassiteriteSand", "GarnetSand", "QuartzSand", "Pitchblende", "FullersEarth" -> {
