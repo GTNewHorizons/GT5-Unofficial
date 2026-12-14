@@ -107,6 +107,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     public ArrayList<MTEBaseModule> moduleHatches = new ArrayList<>();
 
     private final ForgeOfGodsData data = new ForgeOfGodsData();
+    private int checkedStructureInputs = -1;
 
     private static final int TEXTURE_INDEX = 960;
     private static final long SOUND_LOOP_LENGTH = 440;
@@ -276,10 +277,17 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         }
     };
 
+    /// The upgrades and renderer setting read by [#checkMachine]. A change requests a structure check.
+    private int structureInputs() {
+        return (data.isUpgradeActive(CD) ? 1 : 0) | (data.isUpgradeActive(END) ? 2 : 0)
+            | (data.isRendererDisabled() ? 4 : 0);
+    }
+
     @Override
     public void checkMachine(IGregTechTileEntity iGregTechTileEntity, ItemStack itemStack,
         List<StructureError> errors) {
 
+        checkedStructureInputs = structureInputs();
         moduleHatches.clear();
         // Check structure of multi
         if (data.isRenderActive()) {
@@ -369,6 +377,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             if (aTick == 1) {
                 updateRenderer();
             }
+            if (checkedStructureInputs != -1 && structureInputs() != checkedStructureInputs) requestStructureCheck();
             ticker++;
             // Check and drain fuel
             if (ticker % (5 * SECONDS) == 0) {
