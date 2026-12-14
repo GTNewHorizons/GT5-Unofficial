@@ -943,7 +943,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         // Basic pipe stats
         descriptions.add(
             StatCollector
-                .translateToLocalFormatted("gt.blockmachines.fluidpipe.capacity.desc", formatFluid(mCapacity * 20L)));
+                .translateToLocalFormatted("gt.blockmachines.fluidpipe.throughput.desc", formatFluid(mCapacity * 20L)));
 
         descriptions.add(
             StatCollector
@@ -951,7 +951,10 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
 
         // Gas handling info
         descriptions.add(
-            StatCollector.translateToLocal(mGasProof ? "GT5U.item.pipe.gas_proof.yes" : "GT5U.item.pipe.gas_proof.no"));
+            StatCollector.translateToLocalFormatted(
+                mGasProof ? "GT5U.item.pipe.handles_gas.yes" : "GT5U.item.pipe.handles_gas.no",
+                mGasProof ? EnumChatFormatting.GREEN : EnumChatFormatting.RED,
+                EnumChatFormatting.RESET));
 
         // Multi-pipe info
         if (mPipeAmount > 1) {
