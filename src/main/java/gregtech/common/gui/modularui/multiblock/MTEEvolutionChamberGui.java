@@ -35,6 +35,7 @@ import com.cleanroommc.modularui.value.sync.GenericSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.InteractionSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widget.Widget;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.CategoryList;
 import com.cleanroommc.modularui.widgets.ListWidget;
@@ -232,6 +233,9 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
     public ModularPanel build(PosGuiData guiData, PanelSyncManager syncManager, UISettings uiSettings) {
         registerSyncValues(syncManager);
         ModularPanel panel = GTGuis.mteTemplatePanelBuilder(multiblock, guiData, syncManager, uiSettings)
+            .setWidth(198)
+            .doesAddGregTechLogo(false)
+            .doesBindPlayerInventory(false)
             .build();
 
         // This row displays the currently active traits
@@ -296,9 +300,8 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
             .fullWidth()
             .marginBottom(2));
         panel.child(
-            terminal.size(52, 64)
-                .pos(64, 14))
-            .child(createPowerSwitchButton().pos(155, 14));
+            terminal.size(96, 64)
+                .pos(64, 14));
 
         panel
             // AO count progressbar
@@ -310,7 +313,7 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
                     .texture(AO_PROGRESS_COUNT, 16)
                     .direction(ProgressWidget.Direction.UP)
                     .size(16, 64)
-                    .pos(117, 14)
+                    .pos(161, 14)
                     .tooltipDynamic(tt -> {
                         tt.addLine(
                             StatCollector.translateToLocalFormatted(
@@ -333,7 +336,7 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
                     .texture(AO_PROGRESS_NUTRIENTS, 16)
                     .direction(ProgressWidget.Direction.UP)
                     .size(16, 64)
-                    .pos(134, 14)
+                    .pos(178, 14)
                     .tooltipDynamic(tt -> {
                         tt.addLine(
                             StatCollector.translateToLocalFormatted(
@@ -512,6 +515,9 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
                             StatCollector.translateToLocal("GT5U.artificialorganisms.reproductiondesc"))));
 
         panel.child(traitRow);
+        IWidget inventoryRow = createInventoryRow(panel, syncManager);
+        ((Widget) inventoryRow).bottom(0);
+        panel.child(inventoryRow);
         return panel;
     }
 

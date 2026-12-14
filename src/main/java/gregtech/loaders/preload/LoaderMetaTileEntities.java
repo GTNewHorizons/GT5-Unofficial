@@ -241,6 +241,7 @@ import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEAdvanc
 import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEBioProgrammer;
 import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEBioSynthesizer;
 import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEEvolutionChamber;
+import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEHatchAODetector;
 import gregtech.common.tileentities.machines.multi.artificialorganisms.MTEHatchAOWirelessInput;
 import gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamCrafter;
 import gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMirror;
@@ -703,6 +704,9 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
             .set(new MTEHatchAOInput(BIO_HATCH_INPUT.ID, "hatch.bioinput", "AO Receiver Hatch", 8).getStackForm(1));
         ItemList.Bio_Hatch_Wireless_Input.set(
             new MTEHatchAOWirelessInput(BIO_HATCH_WIRELESS_INPUT.ID, "hatch.biowirelessinput", "", 8).getStackForm(1L));
+        ItemList.Bio_Hatch_Detector.set(
+            new MTEHatchAODetector(BIO_HATCH_DETECTOR.ID, "hatch.biodetector", "AO Detector Hatch", 8)
+                .getStackForm(1L));
         ItemList.Machine_Multi_AOAssembler
             .set(new MTEBioSynthesizer(AO_ASSEMBLER.ID, "multimachine.aoassembler", "Bio Synthesizer").getStackForm(1));
         ItemList.Machine_Multi_AOProgrammer

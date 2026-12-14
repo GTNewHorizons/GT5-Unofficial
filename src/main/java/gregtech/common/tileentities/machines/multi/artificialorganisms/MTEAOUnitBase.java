@@ -56,8 +56,10 @@ public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
                 ArtificialOrganism currentOrganism = getAO();
                 if (currentOrganism == null) return SimpleCheckRecipeResult.ofFailure("missing_ao");
 
-                int aoCost = (int) Math.round(data.requiredCount * currentOrganism.getAOConsumptionMultiplier());
-                if (!currentOrganism.immortal && currentOrganism.getCount() <= aoCost)
+                int parallelism = predictParallels(recipe);
+                int aoCost = (int) Math.round(data.requiredCount * currentOrganism.getAOConsumptionMultiplier())
+                    * parallelism;
+                if (!currentOrganism.immortal && currentOrganism.getCount() < aoCost)
                     return SimpleCheckRecipeResult.ofFailure("insufficient_ao");
                 if (currentOrganism.getIntelligence() < data.requiredIntelligence)
                     return SimpleCheckRecipeResult.ofFailure("ao_too_stupid");
@@ -68,6 +70,15 @@ public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
 
                 currentOrganism.consumeAOs(aoCost);
                 return super.validateRecipe(recipe);
+            }
+
+            private int predictParallels(@NotNull GTRecipe recipe) {
+                ParallelHelper probe = createParallelHelper(recipe);
+                probe.setConsumption(false);
+                probe.setCalculator(createOverclockCalculator(recipe));
+                probe.build();
+                return probe.getResult()
+                    .wasSuccessful() ? probe.getCurrentParallel() : 0;
             }
 
             @NotNull
@@ -126,6 +137,7 @@ public abstract class MTEAOUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
     @Override
     public void setBioHatch(MTEHatchAOInput hatch) {
         bioHatch = hatch;
+        if (hatch != null) doPeriodicChecks = true;
     }
 
     @Override

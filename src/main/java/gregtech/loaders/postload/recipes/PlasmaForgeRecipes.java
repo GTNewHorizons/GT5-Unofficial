@@ -191,7 +191,7 @@ public class PlasmaForgeRecipes implements Runnable {
             .itemOutputs(ItemList.Eternal_Transcendent_Matrix.get(1))
             .duration(50 * SECONDS)
             .eut((int) TierEU.RECIPE_MAX)
-            .metadata(COIL_HEAT, 12600)
+            .metadata(COIL_HEAT, 13500)
             .addTo(plasmaForgeRecipes);
 
         GTValues.RA.stdBuilder()
@@ -200,7 +200,7 @@ public class PlasmaForgeRecipes implements Runnable {
             .itemOutputs(ItemList.Eternal_Transcendent_Matrix.get(1))
             .duration(25 * SECONDS)
             .eut((int) TierEU.RECIPE_MAX)
-            .metadata(COIL_HEAT, 12600)
+            .metadata(COIL_HEAT, 13500)
             .addTo(plasmaForgeRecipes);
 
     }

@@ -166,7 +166,7 @@ public class BioSynthesizerRecipes implements Runnable {
                 ItemList.Neuron_Cell_Cluster.get(32),
                 ItemList.WovenKevlar.get(1),
                 ItemList.Glial_Cell.get(16),
-                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.ElectrumFlux, 16),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.ElectrumFlux, 64),
                 ItemList.Circuit_Chip_CrystalSoC2.get(1))
             .fluidInputs(Materials.PsycofluxSubstrate.getFluid(1000))
             .itemOutputs(ItemList.Bio_Computing_Core.get(1))
@@ -249,7 +249,7 @@ public class BioSynthesizerRecipes implements Runnable {
         // Infinite Evolution Matrix
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Immortal_Cell.get(1), ItemList.Tesseract.get(1), ItemList.NuclearStar.get(1))
-            .fluidInputs(MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(16 * INGOTS))
+            .fluidInputs(MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(4 * INGOTS))
             .itemOutputs(ItemList.Infinite_Evolution_Matrix.get(1))
             .duration(10 * SECONDS)
             .eut(RECIPE_UEV)

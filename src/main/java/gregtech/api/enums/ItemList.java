@@ -1563,6 +1563,7 @@ public enum ItemList implements IItemContainer {
     Bio_Hatch_Input,
     Bio_Hatch_Output,
     Bio_Hatch_Wireless_Input,
+    Bio_Hatch_Detector,
     Bio_Computing_Core,
     Artificial_Heart,
     Axon_Bus,

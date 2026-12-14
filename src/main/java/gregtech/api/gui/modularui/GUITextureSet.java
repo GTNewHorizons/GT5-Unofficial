@@ -57,8 +57,7 @@ public class GUITextureSet {
         .setTitleTab(
             GTUITextures.TAB_TITLE_ORGANIC,
             GTUITextures.TAB_TITLE_DARK_ORGANIC,
-            GTUITextures.TAB_TITLE_ANGULAR_ORGANIC)
-        .setGregTechLogo(GTUITextures.PICTURE_AO_LOGO);
+            GTUITextures.TAB_TITLE_ANGULAR_ORGANIC);
 
     public GUITextureSet() {}
 

@@ -237,6 +237,16 @@ public class MTEBioProgrammer extends MTEAOUnitBase<MTEBioProgrammer> implements
     }
 
     @Override
+    public boolean supportsBatchMode() {
+        return true;
+    }
+
+    @Override
+    public boolean getDefaultBatchMode() {
+        return true;
+    }
+
+    @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
     }

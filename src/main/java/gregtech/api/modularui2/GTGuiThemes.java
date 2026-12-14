@@ -229,7 +229,6 @@ public final class GTGuiThemes {
         .parent(STANDARD)
         .panel(GTTextureIds.BACKGROUND_ORGANIC)
         .color(Dyes.dyeWhite.toInt())
-        .themedTexture(GTWidgetThemes.PICTURE_LOGO.getFullName(), GTTextureIds.PICTURE_GT_LOGO_ORGANIC)
         .themedTexture(GTWidgetThemes.BACKGROUND_TITLE.getFullName(), GTTextureIds.BACKGROUND_TITLE_ORGANIC)
         .itemSlot(GTTextureIds.SLOT_ITEM_ORGANIC)
         .fluidSlot(GTTextureIds.SLOT_FLUID_ORGANIC)

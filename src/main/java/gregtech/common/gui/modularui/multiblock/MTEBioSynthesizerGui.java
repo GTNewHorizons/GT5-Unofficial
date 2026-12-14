@@ -25,6 +25,7 @@ import com.cleanroommc.modularui.value.IntValue;
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widget.Widget;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.CycleButtonWidget;
 import com.cleanroommc.modularui.widgets.ProgressWidget;
@@ -79,6 +80,9 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
     public ModularPanel build(PosGuiData guiData, PanelSyncManager syncManager, UISettings uiSettings) {
         registerSyncValues(syncManager);
         ModularPanel panel = GTGuis.mteTemplatePanelBuilder(multiblock, guiData, syncManager, uiSettings)
+            .setWidth(198)
+            .doesAddGregTechLogo(false)
+            .doesBindPlayerInventory(false)
             .build();
 
         IntSyncValue nutrientAmount = syncManager.findSyncHandler("bioNutrientAmount", IntSyncValue.class);
@@ -91,9 +95,8 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
             .findSyncHandler("bioDifferentiatedCellType", IntSyncValue.class);
 
         panel.child(
-            createTerminalTextWidget(syncManager, panel).size(90, 60)
+            createTerminalTextWidget(syncManager, panel).size(130, 56)
                 .pos(5, 14))
-            .child(createPowerSwitchButton().pos(155, 14))
             .child(
                 new ProgressWidget()
                     .value(
@@ -102,7 +105,7 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                     .texture(AO_PROGRESS_NUTRIENTS, 16)
                     .direction(ProgressWidget.Direction.UP)
                     .size(16, 64)
-                    .pos(100, 14)
+                    .pos(144, 14)
                     .tooltipDynamic(
                         tt -> tt.addLine(
                             StatCollector.translateToLocalFormatted(
@@ -116,7 +119,7 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                         nutrientType.getIntValue() == 3 ? ItemList.Xenoxene_Stemcell.get(1)
                             : ItemList.Circuit_Chip_Stemcell.get(1))).asWidget()
                                 .size(16, 16)
-                                .pos(117, 14))
+                                .pos(161, 14))
             .child(
                 new ProgressWidget()
                     .value(
@@ -125,7 +128,7 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                     .texture(AO_PROGRESS_COUNT, 16)
                     .direction(ProgressWidget.Direction.UP)
                     .size(16, 48)
-                    .pos(117, 30)
+                    .pos(161, 30)
                     .tooltipDynamic(
                         tt -> tt.addLine(
                             StatCollector.translateToLocalFormatted(
@@ -137,7 +140,7 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                     () -> new ItemDrawable(MTEBioSynthesizer.getCellIcon(differentiatedCellType.getIntValue())))
                         .asWidget()
                         .size(16, 16)
-                        .pos(134, 14))
+                        .pos(178, 14))
             .child(
                 new ProgressWidget()
                     .value(
@@ -146,7 +149,7 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                     .texture(AO_PROGRESS_COUNT, 16)
                     .direction(ProgressWidget.Direction.UP)
                     .size(16, 48)
-                    .pos(134, 30)
+                    .pos(178, 30)
                     .tooltipDynamic(
                         tt -> tt.addLine(
                             StatCollector.translateToLocalFormatted(
@@ -154,8 +157,15 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
                                 differentiatedCells.getIntValue(),
                                 cellCapacity.getIntValue()))));
 
-        panel.child(createCalculatorButton(syncManager, panel));
+        IWidget inventoryRow = createInventoryRow(panel, syncManager);
+        ((Widget) inventoryRow).bottom(0);
+        panel.child(inventoryRow);
         return panel;
+    }
+
+    @Override
+    protected Flow createButtonColumn(ModularPanel panel, PanelSyncManager syncManager) {
+        return super.createButtonColumn(panel, syncManager).child(createCalculatorButton(syncManager, panel));
     }
 
     private IWidget createCalculatorButton(PanelSyncManager syncManager, ModularPanel parent) {
@@ -164,7 +174,6 @@ public class MTEBioSynthesizerGui extends MTEMultiBlockBaseGui<MTEBioSynthesizer
             true,
             (panelSyncManager, syncHandler) -> openCalculatorPanel(syncManager, parent));
         return new ButtonWidget<>().size(18, 18)
-            .pos(155, 34)
             .overlay(GTGuiTextures.FOUNDRY_CALCULATOR)
             .onMousePressed(d -> {
                 if (!calculatorPanel.isPanelOpen()) {

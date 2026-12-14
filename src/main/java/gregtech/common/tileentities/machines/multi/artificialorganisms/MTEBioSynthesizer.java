@@ -830,6 +830,8 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         checkHasInputBus(errors);
         checkHasInputHatch(errors);
         checkHasOutputBus(errors);
+        checkHasEnergyHatch(errors);
+        checkOneMaintenanceHatch(errors);
         nutrientTank.setCapacity(getNutrientCapacity());
     }
 

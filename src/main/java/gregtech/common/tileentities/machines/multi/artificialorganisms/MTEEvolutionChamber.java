@@ -123,7 +123,12 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
             'B',
             ofChain(
                 buildHatchAdder(MTEEvolutionChamber.class)
-                    .atLeast(Maintenance, Energy, InputHatch, SpecialHatchElement.BioOutput)
+                    .atLeast(
+                        Maintenance,
+                        Energy,
+                        InputHatch,
+                        SpecialHatchElement.BioOutput,
+                        SpecialHatchElement.AODetector)
                     .casingIndex(((BlockCasingsNH) GregTechAPI.sBlockCasingsNH).getTextureIndex(7))
                     .hint(1)
                     .build(),
@@ -149,6 +154,13 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
             public long count(MTEEvolutionChamber gtMetaTileEntityEvolutionChamber) {
                 return gtMetaTileEntityEvolutionChamber.bioHatches.size();
             }
+        },
+        AODetector(MTEEvolutionChamber::addAODetectorHatch, MTEHatchAODetector.class) {
+
+            @Override
+            public long count(MTEEvolutionChamber gtMetaTileEntityEvolutionChamber) {
+                return gtMetaTileEntityEvolutionChamber.detectorHatch != null ? 1 : 0;
+            }
         };
 
         private final List<Class<? extends IMetaTileEntity>> mteClasses;
@@ -171,6 +183,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     }
 
     private final ArrayList<MTEHatchAOOutput> bioHatches = new ArrayList<>();
+    private MTEHatchAODetector detectorHatch;
 
     /** Base tank capacity for a T1 HMC. Each casing tier multiplies this by 4. */
     public static final int BASE_MAX_AOS = 50_000;
@@ -367,6 +380,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
             .addEnergyHatch("Any Vat Casing", 1, 2)
             .addMaintenanceHatch("Any Vat Casing", 1)
             .addOtherStructurePart("Bio Output Hatch", "Any Vat Casing", 2)
+            .addOtherStructurePart("AO Detector Hatch", "Any Vat Casing", 1)
             .addStructureInfo("Only normal Energy Hatches are accepted; Multi-Amp and Laser Energy Hatches are not")
             .toolTipFinisher("GregTech");
         return tt;
@@ -382,6 +396,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
         for (MTEHatch h : mMaintenanceHatches) h.updateTexture(textureID);
         for (MTEHatch h : mEnergyHatches) h.updateTexture(textureID);
         for (MTEHatch h : bioHatches) h.updateTexture(textureID);
+        if (detectorHatch != null) detectorHatch.updateTexture(textureID);
     }
 
     @Override
@@ -406,6 +421,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
         mCasingAmount = 0;
         casingTier = -1;
         bioHatches.clear();
+        detectorHatch = null;
         mEnergyHatches.clear();
 
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 5, 9, 1, errors)) return;
@@ -647,6 +663,20 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
             }
         }
         return false;
+    }
+
+    private boolean addAODetectorHatch(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
+        if (aTileEntity == null || detectorHatch != null) return false;
+        if (!(aTileEntity.getMetaTileEntity() instanceof MTEHatchAODetector hatch)) return false;
+
+        hatch.updateTexture(aBaseCasingIndex);
+        hatch.setChamber(this);
+        detectorHatch = hatch;
+        return true;
+    }
+
+    public int getStoredAOAmount() {
+        return currentSpecies == null ? 0 : currentSpecies.getCount();
     }
 
     @Override

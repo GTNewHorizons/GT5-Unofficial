@@ -340,6 +340,7 @@ gt.blockmachines.hatch.wireless.receiver.name=%s Wireless Energy Hatch
 gt.blockmachines.hatch.bioinput.name=Artificial Organism Receiver
 gt.blockmachines.hatch.biooutput.name=Artificial Organism Transmission
 gt.blockmachines.hatch.biowirelessinput.name=Wireless Artificial Organism Receiver
+gt.blockmachines.hatch.biodetector.name=Artificial Organism Detector
 gt.blockmachines.transformer.name=%1$s Transformer
 gt.blockmachines.wettransformer.name=%1$s Power Transformer
 gt.blockmachines.transformer.ha.name=%1$s Hi-Amp Transformer
@@ -4034,9 +4035,9 @@ gt.circuitcomponent.bolt.processed.enrichedholmium=Filed Enriched Holmium Bolt
 gt.circuitcomponent.bolt.processed.transcendentmetal=Filed Transcendent Metal Bolt
 gt.circuitcomponent.bolt.processed.yttriumbariumcuprate=Filed Yttrium Barium Cuprate Bolt
 gt.circuitcomponent.bolt.processed.cosmicneutronium=Filed Cosmic Neutronium Bolt
-gt.circuitcomponent.bolt.processed.chromaticglass=Filed Chromatic Glass Bolt
 gt.circuitcomponent.bolt.processed.umvsuperconductor=Filed UMV Superconductor Base Bolt
 gt.circuitcomponent.bolt.processed.whitedwarfmatter=Filed White Dwarf Matter Bolt
+gt.circuitcomponent.bolt.processed.draconiumawakened=Filed Awakened Draconium Bolt
 
 gt.circuitcomponent.circuit.processed.opticalprocessor=Unorganized Optical Processor
 gt.circuitcomponent.circuit.processed.opticalassembly=Unorganized Optical Assembly
@@ -6832,7 +6833,7 @@ gt.item.xenoxene_stemcell.tooltip=A stemcell encased in a xenoxene shell
 gt.item.infinite_evolution_matrix.name=Infinite Evolution Matrix
 gt.item.infinite_evolution_matrix.tooltip=It learns. It mutates. It remembers what you forget
 gt.item.eternal_transcendent_matrix.name=Primary Algorithmic Transcendent Matrix
-gt.item.eternal_transcendent_matrix.tooltip=It remembers everything. It forgets nothing
+gt.item.eternal_transcendent_matrix.tooltip=Ruler of the seven
 gt.item.neural_differentiation_agent.name=Neural Differentiation Agent
 gt.item.neural_differentiation_agent.tooltip=Induces stem cells to differentiate into neural cells
 gt.item.muscle_differentiation_agent.name=Muscle Differentiation Agent
@@ -7429,6 +7430,8 @@ GT5U.artificialorganisms.status.no_nutrients=No Nutritious Medium
 GT5U.artificialorganisms.status.running=Running
 GT5U.artificialorganisms.status.idle=Idle
 GT5U.artificialorganisms.status.disabled=Idle (power switch off)
+
+GT5U.gui.text.ao_detector.threshold=AO Threshold
 
 GT5U.artificialorganisms.progress.soup=Primordial Soup: %d/%d
 GT5U.artificialorganisms.progress.nutrients=Nutritious Medium: %d/%d
