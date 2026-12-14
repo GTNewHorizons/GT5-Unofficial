@@ -25,7 +25,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityFurnace;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidContainerRegistry;
@@ -51,6 +50,7 @@ import bartworks.API.ITileHasDifferentTextureSides;
 import bartworks.API.modularUI.BWUITextures;
 import bartworks.MainMod;
 import bartworks.common.configs.Configuration;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.util.GTUtility;
 import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
@@ -89,9 +89,10 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
         this.fuel = compound.getInteger("fuel");
         this.maxfuel = compound.getInteger("maxfuel");
         this.outputstack = FluidStack.loadFluidStackFromNBT(compound.getCompoundTag("FluidStack"));
-        if (!compound.getCompoundTag("ItemStack")
-            .equals(new NBTTagCompound()))
-            this.fuelstack = ItemStack.loadItemStackFromNBT(compound.getCompoundTag("ItemStack"));
+        this.fuelstack = Optional.of(compound.getCompoundTag("ItemStack"))
+            .map(ItemStack::loadItemStackFromNBT)
+            .filter(is -> is.stackSize > 0)
+            .orElse(null);
         super.readFromNBT(compound);
     }
 
@@ -221,11 +222,13 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
     }
 
     @Override
-    public ItemStack decrStackSize(int slot, int ammount) {
-        if (slot != TileEntityHeatedWaterPump.FUELSLOT || this.fuelstack == null || ammount > this.fuelstack.stackSize)
+    public ItemStack decrStackSize(int slot, int amount) {
+        if (slot != TileEntityHeatedWaterPump.FUELSLOT || this.fuelstack == null || amount > this.fuelstack.stackSize)
             return null;
 
-        return this.fuelstack.splitStack(ammount);
+        ItemStack result = this.fuelstack.splitStack(amount);
+        if (this.fuelstack.stackSize <= 0) this.fuelstack = null;
+        return result;
     }
 
     @Override
@@ -267,7 +270,7 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
 
     @Override
     public boolean isItemValidForSlot(int index, ItemStack stack) {
-        return TileEntityFurnace.getItemBurnTime(stack) > 0 && index == TileEntityHeatedWaterPump.FUELSLOT;
+        return index == TileEntityHeatedWaterPump.FUELSLOT && TileEntityFurnace.getItemBurnTime(stack) > 0;
     }
 
     @Override
@@ -350,13 +353,10 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
 
     @Override
     public String[] getInfoData() {
-        return new String[] {
-            StatCollector.translateToLocal("tooltip.tile.waterpump.0.name") + " "
-                + formatNumber(Configuration.singleBlocks.mbWaterperSec)
-                + StatCollector.translateToLocalFormatted(
-                    "tooltip.tile.waterpump.1.name",
-                    PollutionConfig.pollutionHeatedWaterPumpSecond),
-            StatCollector.translateToLocal("tooltip.tile.waterpump.2.name") };
+        return new String[] { IGregTechDeviceInformation.encode(
+            "tooltip.tile.waterpump.fmt",
+            formatNumber(Configuration.singleBlocks.mbWaterperSec),
+            PollutionConfig.pollutionHeatedWaterPumpSecond), "tooltip.tile.waterpump.2.name" };
     }
 
     @Override

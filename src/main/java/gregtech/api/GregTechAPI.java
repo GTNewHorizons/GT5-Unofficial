@@ -1,5 +1,6 @@
 package gregtech.api;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.B;
 import static gregtech.api.enums.Mods.IndustrialCraft2;
 
@@ -26,6 +27,7 @@ import bartworks.common.loaders.FluidLoader;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import goodgenerator.loader.Loaders;
+import gregtech.GTMod;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.IDamagableItem;
@@ -35,11 +37,8 @@ import gregtech.api.interfaces.tileentity.IMachineBlockUpdateable;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.objects.GTHashSet;
 import gregtech.api.objects.GTItemStack;
-import gregtech.api.threads.RunnableCableUpdate;
-import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.api.util.CircuitryBehavior;
 import gregtech.api.util.GTCreativeTab;
-import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
@@ -178,6 +177,9 @@ public class GregTechAPI {
         sBlockCasings14, sSolenoidCoilCasings, sBlockCasingsNH, sBlockCasingsFoundry, sBlockCasingsBEC, sBlockCasingsSE,
         sBlockCasingsSEMotor, sBlockCasingsDyson, sBlockCasingsSiphon;
     public static Block sBlockLongDistancePipes;
+    public static Block sDroneRender;
+    public static Block sBlockFenceMetal;
+    public static Block sBlockPad;
     public static Block sBlockFrames;
     public static Block sBlockGlass1;
     public static Block sBlockTintedGlass;
@@ -203,9 +205,8 @@ public class GregTechAPI {
     /**
      * Getting assigned by the Mod loading
      */
-    public static boolean sUnificationEntriesRegistered = false, sPreloadStarted = false, sPreloadFinished = false,
-        sLoadStarted = false, sLoadFinished = false, sPostloadStarted = false, sPostloadFinished = false,
-        sFullLoadFinished = false;
+    public static boolean sPreloadStarted = false, sPreloadFinished = false, sLoadStarted = false,
+        sLoadFinished = false, sPostloadStarted = false, sPostloadFinished = false, sFullLoadFinished = false;
 
     @SuppressWarnings("unchecked")
     private static final IntFunction<TileEntity>[] teCreators = new IntFunction[16];
@@ -245,11 +246,10 @@ public class GregTechAPI {
      *         Null-Pointer into it.
      */
     public static ItemStack getUnificatedOreDictStack(ItemStack aOreStack) {
-        if (!GregTechAPI.sPreloadFinished) GTLog.err.println(
-            "GregTechAPI ERROR: " + aOreStack.getItem()
-                + "."
-                + aOreStack.getItemDamage()
-                + " - OreDict Unification Entries are not registered now, please call it in the postload phase.");
+        if (!GregTechAPI.sPreloadFinished) GT_FML_LOGGER.error(
+            "GregTechAPI ERROR: {}.{} - OreDict Unification Entries are not registered now, please call it in the postload phase.",
+            aOreStack.getItem(),
+            aOreStack.getItemDamage());
         return GTOreDictUnificator.get(true, aOreStack);
     }
 
@@ -264,7 +264,8 @@ public class GregTechAPI {
      */
     public static boolean causeMachineUpdate(World aWorld, int aX, int aY, int aZ) {
         if (aWorld != null && !aWorld.isRemote && !isDummyWorld(aWorld)) { // World might be null during World-gen
-            RunnableMachineUpdate.setMachineUpdateValues(aWorld, aX, aY, aZ);
+            GTMod.proxy.getRunnableUpdateManager()
+                .setMachineUpdateValues(aWorld, aX, aY, aZ);
             return true;
         }
         return false;
@@ -275,7 +276,8 @@ public class GregTechAPI {
         if (aWorld == null || aWorld.isRemote || isDummyWorld(aWorld)) {
             return false;
         } // World might be null during World-gen
-        RunnableCableUpdate.setCableUpdateValues(aWorld, aX, aY, aZ);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setCableUpdateValues(aWorld, aX, aY, aZ);
         return true;
     }
 
@@ -333,8 +335,7 @@ public class GregTechAPI {
         if (block == TTCasingsContainer.eyeOfHarmonyRenderBlock) return true;
         if (block == TTCasingsContainer.forgeOfGodsRenderBlock) return true;
         if (block == FluidLoader.bioFluidBlock) return true;
-        if (block == Loaders.antimatterRenderBlock) return true;
-        return false;
+        return block == Loaders.antimatterRenderBlock;
     }
 
     /**
@@ -345,8 +346,8 @@ public class GregTechAPI {
         try {
             return new BaseMetaTileEntity();
         } catch (Exception e) {
-            GTLog.err.println("GTMod: Fatal Error occurred while initializing TileEntities, crashing Minecraft.");
-            e.printStackTrace(GTLog.err);
+            GT_FML_LOGGER.error("GTMod: Fatal Error occurred while initializing TileEntities, crashing Minecraft.");
+            GT_FML_LOGGER.error(e);
             throw new RuntimeException(e);
         }
     }

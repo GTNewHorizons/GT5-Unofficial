@@ -2,7 +2,7 @@ package gregtech.common.tileentities.machines.multi.xlturbines;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
-import static gregtech.GTMod.GT_FML_LOGGER;
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.ExoticDynamo;
 import static gregtech.api.enums.HatchElement.InputBus;
@@ -48,9 +48,7 @@ import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBas
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
-import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.TurbineStatCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
@@ -74,6 +72,8 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     private static final int OFFSET_Z = 0;
     protected static int casingAmount;
     private static final int TURBINE_SLOTS = 12;
+    /** Liters of regular steam that one liter of dense steam replaces. */
+    protected static final int DENSE_STEAM_RATIO = 1000;
     private static final String TURBINE_HOLDER_NBT = "turbineHolder";
     private static final ClassValue<IStructureDefinition<MTEXLTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
@@ -133,7 +133,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                             "F       F", " FFFDFFF " },
                         { " FFFDFFF ", "F       F", "F       F", "F       F", "D   E   D", "F       F", "F       F",
                             "F       F", " FFFDFFF " },
-                        { "  FFDFF  ", " FC  CCF ", "FCC  CCCF", "F CC C  F", "D   C   D", "F  C CC F", "FCCC  CCF",
+                        { "  FFDFF  ", " FC   CF ", "FCC  CCCF", "F CC C  F", "D   C   D", "F  C CC F", "FCCC  CCF",
                             " FC   CF ", "  FFDFF  " },
                         { "  FFDFF  ", " F     F ", "F       F", "F       F", "D   E   D", "F       F", "F       F",
                             " F     F ", "  FFDFF  " },
@@ -185,14 +185,6 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
         super(aName);
     }
 
-    public boolean requiresOutputHatch() {
-        return false;
-    }
-
-    public boolean requiresMufflerHatch() {
-        return false;
-    }
-
     protected List<IHatchElement<? super MTEXLTurbineBase>> getAllowedHatches() {
         List<IHatchElement<? super MTEXLTurbineBase>> hatches = new ArrayList<>();
         hatches.add(InputBus);
@@ -200,7 +192,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
         hatches.add(Maintenance);
         hatches.add(Dynamo.or(ExoticDynamo));
         if (requiresOutputHatch()) hatches.add(OutputHatch);
-        if (requiresMufflerHatch()) {
+        if (getPollutionPerSecond(null) != 0) {
             hatches.add(Muffler);
             hatches.add(Muffler);
             hatches.add(Muffler);
@@ -219,12 +211,12 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
         return STRUCTURE_DEFINITION.get(getClass());
     }
 
-    private boolean requiresMufflers() {
-        return getPollutionPerSecond(null) > 0;
-    }
-
     public int minCasingAmount() {
         return 372;
+    }
+
+    public boolean requiresOutputHatch() {
+        return true;
     }
 
     @Override
@@ -236,18 +228,16 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
             getStructureOffsetY(),
             getStructureOffsetZ(),
             errors)) return;
-        checkOneMaintenanceHatch(errors);
-        if (mDynamoHatches.isEmpty() && mExoticDynamoHatches.isEmpty()) {
-            errors.add(StructureErrors.hatchCount(ErrorType.TOO_FEW, HatchElement.Dynamo, 0, 1));
-        }
-        if (requiresMufflers()) {
+        checkCasingMin(errors, casingAmount, minCasingAmount());
+        checkHasAnyDynamo(errors);
+        checkHasMaintenanceHatch(errors);
+        if (getPollutionPerSecond(null) != 0) {
             checkHatchExact(errors, HatchElement.Muffler, 4);
         }
         checkHasInputHatch(errors);
         if (requiresOutputHatch()) {
             checkHasOutputHatch(errors);
         }
-        checkCasingMin(errors, casingAmount, minCasingAmount());
     }
 
     @Override
@@ -660,9 +650,6 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                 tryRefillTurbineHolder();
                 endRecipeProcessing();
             }
-            if (this.maxProgresstime() <= 0 && aBaseMetaTileEntity.isAllowedToWork()) {
-                stopMachine(ShutDownReasonRegistry.NONE);
-            }
         }
     }
 
@@ -765,11 +752,6 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
 
     public int getTurbineDamageMultiplier() {
         return 1;
-    }
-
-    @Override
-    public boolean supportsBatchMode() {
-        return false;
     }
 
     @Override

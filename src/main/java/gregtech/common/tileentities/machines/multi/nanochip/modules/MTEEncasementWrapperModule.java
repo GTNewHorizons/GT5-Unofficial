@@ -6,14 +6,15 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ENCASEMENT_WR
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ENCASEMENT_WRAPPER_GLOW;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static net.minecraft.util.StatCollector.translateToLocal;
-import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -24,9 +25,9 @@ import gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyM
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleStructureDefinition;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleTypes;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEEncasementWrapperModule extends MTENanochipAssemblyModuleBase<MTEEncasementWrapperModule> {
 
-    protected static final String STRUCTURE_PIECE_MAIN = "main";
     protected static final int ENCASEMENT_WRAPPER_OFFSET_X = 3;
     protected static final int ENCASEMENT_WRAPPER_OFFSET_Y = 6;
     protected static final int ENCASEMENT_WRAPPER_OFFSET_Z = 0;
@@ -99,33 +100,27 @@ public class MTEEncasementWrapperModule extends MTENanochipAssemblyModuleBase<MT
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
-            .addInfo(TOOLTIP_MODULE_DESCRIPTION)
-            .addInfo(
-                translateToLocalFormatted(
-                    "GT5U.tooltip.nac.module.encasement_wrapper.action",
-                    TOOLTIP_CCs,
-                    TOOLTIP_CCs))
-            .addSeparator()
-            .addInfo(tooltipFlavorText(translateToLocal("GT5U.tooltip.nac.module.encasement_wrapper.flavor.1")))
+            .addMarkdown(new ResourceLocation("gregtech", "nanochip-encasement-wrapper"))
             .beginStructureBlock(7, 9, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))
             // Nanochip Mesh Interface Casing
-            .addCasingInfoExactly(translateToLocal("gt.blockcasings12.1.name"), 47, false)
+            .addCasing("47", translateToLocal("gt.blockcasings12.1.name"), false)
             // Nanochip Complex Glass
-            .addCasingInfoExactly(translateToLocal("gt.blockglass1.8.name"), 40, false)
+            .addCasing("40", translateToLocal("gt.blockglass1.8.name"), false)
             // Nanochip Reinforcement Casing
-            .addCasingInfoExactly(translateToLocal("gt.blockcasings12.2.name"), 32, false)
+            .addCasing("32", translateToLocal("gt.blockcasings12.2.name"), false)
             // Quantium Frame Box
-            .addCasingInfoExactly(
-                translateToLocal("gt.blockframes.10.name").replace("%material", Materials.Quantium.getLocalizedName()),
-                32,
-                false)
-            .addStructureInfo(TOOLTIP_STRUCTURE_BASE_VCI)
-            .addStructureInfo(TOOLTIP_STRUCTURE_BASE_VCO)
-            .addStructureInfoSeparator()
-            .addStructureInfo(translateToLocal("GT5U.tooltip.nac.interface.structure.module_description"))
+            .addCasing("32", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Quantium), false)
+            .addInputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addStructureInfo("")
+            .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
+            .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override
@@ -138,4 +133,8 @@ public class MTEEncasementWrapperModule extends MTENanochipAssemblyModuleBase<MT
         return RecipeMaps.nanochipEncasementWrapper;
     }
 
+    @Override
+    public boolean getDefaultInputSeparationMode() {
+        return false;
+    }
 }

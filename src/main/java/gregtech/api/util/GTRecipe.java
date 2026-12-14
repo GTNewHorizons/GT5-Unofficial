@@ -1,6 +1,8 @@
 package gregtech.api.util;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.D2;
+import static gregtech.api.util.GTUtility.addSafe;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -275,7 +277,7 @@ public class GTRecipe implements Comparable<GTRecipe> {
                 case 0 -> {
                     RecipeMaps.dieselFuels.addRecipe(this);
                     RecipeMaps.largeBoilerFakeFuels.getBackend()
-                        .addDieselRecipe(this);
+                        .addDieselGasRecipe(this);
                 }
                 // Gas Turbine
                 case 1 -> RecipeMaps.gasTurbineFuels.addRecipe(this);
@@ -323,7 +325,7 @@ public class GTRecipe implements Comparable<GTRecipe> {
      * Re-unificates all the items present in recipes.
      */
     public static void reInit() {
-        GTLog.out.println("GTMod: Re-Unificating Recipes.");
+        GT_FML_LOGGER.debug("GTMod: Re-Unificating Recipes.");
         for (RecipeMap<?> map : RecipeMap.ALL_RECIPE_MAPS.values()) {
             map.getBackend()
                 .reInit();
@@ -395,13 +397,13 @@ public class GTRecipe implements Comparable<GTRecipe> {
 
         if (tInputAmount < tOutputAmount) {
             if (!Materials.Tin.contains(mInputs)) {
-                GTLog.err.println("You get more Cells, than you put in? There must be something wrong.");
-                new Exception().printStackTrace(GTLog.err);
+                GT_FML_LOGGER.error("You get more Cells, than you put in? There must be something wrong.");
+                GT_FML_LOGGER.error(new Exception());
             }
         } else if (tInputAmount > tOutputAmount) {
             if (!Materials.Tin.contains(mOutputs)) {
-                GTLog.err.println("You get less Cells, than you put in? GT Machines usually don't destroy Cells.");
-                new Exception().printStackTrace(GTLog.err);
+                GT_FML_LOGGER.error("You get less Cells, than you put in? GT Machines usually don't destroy Cells.");
+                GT_FML_LOGGER.error(new Exception());
             }
         }
     }
@@ -493,7 +495,7 @@ public class GTRecipe implements Comparable<GTRecipe> {
     /**
      * @return Computes a (cached) array of all input items, combined by type into stacks. Do not mutate.
      */
-    private @NotNull RecipeItemInput @NotNull [] getCachedCombinedItemInputs() {
+    public @NotNull RecipeItemInput @NotNull [] getCachedCombinedItemInputs() {
         if (mergedInputCache != null) {
             if (mInputs != inputsAtCacheTime) {
                 throw new IllegalStateException(
@@ -565,11 +567,11 @@ public class GTRecipe implements Comparable<GTRecipe> {
                     long totalAvailable = 0;
                     for (FluidStack provided : fluidInputs) {
                         if (provided != null && provided.isFluidEqual(alt)) {
-                            totalAvailable += provided.amount;
+                            totalAvailable = addSafe(totalAvailable, GTUtility.getFluidAmount(provided));
                         }
                     }
-                    if (totalAvailable > 0 && alt.amount > 0) {
-                        double parallelForThisAlt = (double) totalAvailable / alt.amount;
+                    if (totalAvailable > 0 && GTUtility.getFluidAmount(alt) > 0) {
+                        double parallelForThisAlt = (double) totalAvailable / GTUtility.getFluidAmount(alt);
                         if (parallelForThisAlt > bestParallelForSlot) {
                             bestParallelForSlot = parallelForThisAlt;
                             selectedAlt = alt;
@@ -591,18 +593,18 @@ public class GTRecipe implements Comparable<GTRecipe> {
                     if (actualMultiplier <= 0) continue;
                 }
 
-                long remainingCost = (long) selectedAlt.amount * actualMultiplier;
+                long remainingCost = (long) GTUtility.getFluidAmount(selectedAlt) * actualMultiplier;
 
                 for (FluidStack providedFluid : fluidInputs) {
                     if (providedFluid == null || providedFluid.amount <= 0 || remainingCost <= 0) continue;
 
                     if (providedFluid.isFluidEqual(selectedAlt)) {
-                        if (providedFluid.amount >= remainingCost) {
-                            providedFluid.amount -= (int) remainingCost;
+                        if (GTUtility.getFluidAmount(providedFluid) >= remainingCost) {
+                            GTUtility.decFluidAmount(providedFluid, remainingCost);
                             remainingCost = 0;
                         } else {
-                            remainingCost -= providedFluid.amount;
-                            providedFluid.amount = 0;
+                            remainingCost -= GTUtility.getFluidAmount(providedFluid);
+                            GTUtility.setFluidAmount(providedFluid, 0);
                         }
                     }
                 }
@@ -676,7 +678,7 @@ public class GTRecipe implements Comparable<GTRecipe> {
             Reference2LongMap<Fluid> fluidMap = new Reference2LongArrayMap<>(2);
             for (FluidStack fluidStack : aFluidInputs) {
                 if (fluidStack == null) continue;
-                fluidMap.mergeLong(fluidStack.getFluid(), fluidStack.amount, Long::sum);
+                fluidMap.mergeLong(fluidStack.getFluid(), GTUtility.getFluidAmount(fluidStack), GTUtility::addSafe);
             }
 
             for (int i = 0; i < mFluidInputs.length; i++) {
@@ -694,7 +696,7 @@ public class GTRecipe implements Comparable<GTRecipe> {
                     if (alt == null) continue;
                     long available = fluidMap.getOrDefault(alt.getFluid(), 0L);
                     if (alt.amount > 0 && available > 0) {
-                        double parallelForThisAlt = (double) available / alt.amount;
+                        double parallelForThisAlt = (double) available / GTUtility.getFluidAmount(alt);
                         if (parallelForThisAlt > bestParallelForSlot) {
                             bestParallelForSlot = parallelForThisAlt;
                             selectedAlt = alt;
@@ -706,8 +708,9 @@ public class GTRecipe implements Comparable<GTRecipe> {
 
                 // Consume from the chosen alternatives fluid pool
                 if (selectedAlt != null) {
-                    long consumed = (long) (selectedAlt.amount * Math.min(currentParallel, bestParallelForSlot));
-                    fluidMap.mergeLong(selectedAlt.getFluid(), -consumed, Long::sum);
+                    long consumed = (long) (GTUtility.getFluidAmount(selectedAlt)
+                        * Math.min(currentParallel, bestParallelForSlot));
+                    fluidMap.mergeLong(selectedAlt.getFluid(), -consumed, GTUtility::addSafe);
                 }
 
                 currentParallel = Math.min(currentParallel, bestParallelForSlot);
@@ -1082,16 +1085,16 @@ public class GTRecipe implements Comparable<GTRecipe> {
         static {
             if (!Boolean.getBoolean("com.gtnh.gt5u.ignore-invalid-assline-recipe"))
                 GregTechAPI.sFirstWorldTick.add(RecipeAssemblyLine::checkInvalidRecipes);
-            else GTLog.out.println("NOT CHECKING INVALID ASSLINE RECIPE.");
+            else GT_FML_LOGGER.debug("NOT CHECKING INVALID ASSLINE RECIPE.");
         }
 
         private static void checkInvalidRecipes() {
             int invalidCount = 0;
-            GTLog.out.println("Started assline validation");
+            GT_FML_LOGGER.info("Started assline validation");
             for (RecipeAssemblyLine recipe : sAssemblylineRecipes) {
                 if (recipe.getPersistentHash() == 0) {
                     invalidCount++;
-                    GTLog.err.printf("Invalid recipe: %s%n", recipe);
+                    GT_FML_LOGGER.error("Invalid recipe: {}", recipe);
                 }
             }
             if (invalidCount > 0) throw new RuntimeException(
@@ -1164,7 +1167,7 @@ public class GTRecipe implements Comparable<GTRecipe> {
 
         public int getPersistentHash() {
             if (mPersistentHash == 0)
-                GTLog.err.println("Assline recipe persistent hash has not been set! Recipe: " + mOutput);
+                GT_FML_LOGGER.error("Assline recipe persistent hash has not been set! Recipe: {}", mOutput);
             return mPersistentHash;
         }
 
@@ -1206,7 +1209,13 @@ public class GTRecipe implements Comparable<GTRecipe> {
          * methods recklessly as it will cause memory leak!
          */
         public ItemStack newDataStickForNEI(String aDisplayName, long amount) {
-            ItemStack dataStick = ItemList.Tool_DataStick.getWithName(amount, aDisplayName);
+            ItemStack dataStick = switch (aDisplayName) {
+                case "Writes Research result" -> DataStickDisplay
+                    .setName(ItemList.Tool_DataStick.get(amount), "research_write");
+                case "Reads Research result" -> DataStickDisplay
+                    .setName(ItemList.Tool_DataStick.get(amount), "research_read");
+                default -> ItemList.Tool_DataStick.getWithName(amount, aDisplayName);
+            };
             // we don't actually needs to set the recipe data here. no one will read the recipe data before a world load
             // and before a world load id remap will happen and the recipe data will be finally set in the below
             // reInit() method
@@ -1337,7 +1346,10 @@ public class GTRecipe implements Comparable<GTRecipe> {
                     FluidStack fluid = meHatch.getFirstValidStack(true);
                     if (fluid == null) return 0;
                     if (!GTUtility.areFluidsEqual(fluid, fluidConsumptions[i])) return 0;
-                    fluidConsumptionsFromME.merge(fluid.getFluid(), (long) fluidConsumptions[i].amount, Long::sum);
+                    fluidConsumptionsFromME.merge(
+                        fluid.getFluid(),
+                        (long) GTUtility.getFluidAmount(fluidConsumptions[i]),
+                        GTUtility::addSafe);
                 }
             }
             // Calculate parallel from ME input hatches
@@ -1345,7 +1357,8 @@ public class GTRecipe implements Comparable<GTRecipe> {
                 Fluid fluid = entry.getKey();
                 if (!fluidsFromME.containsKey(fluid)) return 0;
                 long consume = entry.getValue();
-                currentParallel = Math.min(currentParallel, (double) fluidsFromME.get(fluid).amount / consume);
+                currentParallel = Math
+                    .min(currentParallel, (double) GTUtility.getFluidAmount(fluidsFromME.get(fluid)) / consume);
                 if (currentParallel <= 0) return 0;
             }
 
@@ -1363,7 +1376,9 @@ public class GTRecipe implements Comparable<GTRecipe> {
                 }
                 if (fluid == null) return 0;
                 if (!GTUtility.areFluidsEqual(fluid, fluidConsumptions[i])) return 0;
-                currentParallel = Math.min(currentParallel, (double) fluid.amount / fluidConsumptions[i].amount);
+                currentParallel = Math.min(
+                    currentParallel,
+                    (double) GTUtility.getFluidAmount(fluid) / GTUtility.getFluidAmount(fluidConsumptions[i]));
                 if (currentParallel <= 0) return 0;
             }
             return currentParallel;
@@ -1413,7 +1428,7 @@ public class GTRecipe implements Comparable<GTRecipe> {
                 } else {
                     fluid = inputHatch.getFillableStack();
                 }
-                fluid.amount -= fluidConsumptions[i].amount * amountMultiplier;
+                GTUtility.decFluidAmount(fluid, GTUtility.getFluidAmount(fluidConsumptions[i]) * amountMultiplier);
             }
         }
     }
@@ -1530,32 +1545,31 @@ public class GTRecipe implements Comparable<GTRecipe> {
             return null;
         }
 
-        public ArrayList<ItemStack> getAltRepresentativeFluidInput(int aIndex) {
-            if (aIndex < 0) return null;
-            if (mFluidInputs == null || aIndex >= mFluidInputs.length) return null;
+        public ArrayList<FluidStack> getAltRepresentativeFluidInput(int index) {
+            if (index < 0) return null;
+            if (mFluidInputs == null || index >= mFluidInputs.length) return null;
 
-            FluidStack mainFluid = mFluidInputs[aIndex];
+            FluidStack mainFluid = mFluidInputs[index];
+            ArrayList<FluidStack> fluids = new ArrayList<>();
 
-            ArrayList<ItemStack> display = new ArrayList<>();
-
-            if (mAltFluidInputs != null && aIndex < mAltFluidInputs.length) {
-                FluidStack[] alts = mAltFluidInputs[aIndex];
-                if (alts != null) {
-                    for (FluidStack alt : alts) {
-                        if (alt != null && alt.getFluid() != null) {
-                            display.add(GTUtility.getFluidDisplayStack(alt, true));
+            if (mAltFluidInputs != null && index < mAltFluidInputs.length) {
+                FluidStack[] alternatives = mAltFluidInputs[index];
+                if (alternatives != null) {
+                    for (FluidStack alternative : alternatives) {
+                        if (alternative != null && alternative.getFluid() != null) {
+                            fluids.add(alternative);
                         }
                     }
                 }
             }
 
             // fallback
-            if (display.isEmpty()) {
+            if (fluids.isEmpty()) {
                 if (mainFluid.getFluid() == null) return null;
-                display.add(GTUtility.getFluidDisplayStack(mainFluid, true));
+                fluids.add(mainFluid);
             }
 
-            return display;
+            return fluids;
         }
 
         @Override

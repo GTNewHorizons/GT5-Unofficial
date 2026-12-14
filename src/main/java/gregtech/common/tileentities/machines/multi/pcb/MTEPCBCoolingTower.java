@@ -1,8 +1,6 @@
 package gregtech.common.tileentities.machines.multi.pcb;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
-import static gregtech.api.enums.GTAuthors.AuthorBlueWeabo;
-import static gregtech.api.enums.GTAuthors.Authorguid118;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE;
@@ -13,33 +11,38 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.HatchElement;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
-import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
-    implements ISurvivalConstructable, INEIPreviewModifier {
+    implements ISurvivalConstructable, INEIPreviewModifier, ICasingTextureProvider {
 
     private static final String STRUCTURE_PIECE_COOLING_TOWER_T1 = "CoolingTowerUpgradeT1";
     private static final String STRUCTURE_PIECE_COOLING_TOWER_T2 = "CoolingTowerUpgradeT2";
@@ -112,6 +115,7 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
         IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
         if (aMetaTileEntity == null) return false;
         if (aMetaTileEntity instanceof MTEHatchInput) {
+            addIfSmartInput(aMetaTileEntity);
             ((MTEHatch) aMetaTileEntity).updateTexture(aBaseCasingIndex);
             ((MTEHatchInput) aMetaTileEntity).mRecipeMap = null;
             mCoolantInputHatch = (MTEHatchInput) aMetaTileEntity;
@@ -147,93 +151,32 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("PCB Factory Upgrade")
-            .addInfo("The Cooling Tower enables overclocking of the PCB Factory")
-            .addInfo("Tier 1 gives a normal overclock")
-            .addInfo("Tier 2 gives a " + EnumChatFormatting.GOLD + "perfect" + EnumChatFormatting.GRAY + " overclock")
-            .addInfo(
-                "It requires " + COOLANT_CONSUMPTION_PER_SEC
-                    + "L/s of cooling fluid per active and connected PCB Factory")
-            .addInfo("Tier 1 Cooling Fluid is: " + EnumChatFormatting.GOLD + "Distilled Water")
-            .addInfo("Tier 2 Cooling Fluid is: " + EnumChatFormatting.GOLD + "Super Coolant")
-            .addInfo(
-                EnumChatFormatting.GRAY + "Place the controller block within "
-                    + EnumChatFormatting.RED
-                    + MTEPCBFactory.UPGRADE_RANGE
-                    + EnumChatFormatting.GRAY
-                    + " blocks of the PCB Factory")
-            .addInfo(EnumChatFormatting.GRAY + "Left click the PCB Factory controller with a data stick,")
-            .addInfo(EnumChatFormatting.GRAY + "then right click this controller to link.")
-            .addInfo(EnumChatFormatting.GRAY + "Can connect to many PCB Factories!")
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.pcb_factory_upgrade"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "pcb-cooling-tower"),
+                ImmutableMap.of("coolant", COOLANT_CONSUMPTION_PER_SEC, "range", MTEPCBFactory.UPGRADE_RANGE))
             .beginStructureBlock(5, 10, 5, false)
-            .addStructureInfo("Tier 1")
-            .addController("Front bottom center")
-            .addCasingInfoExactlyColored(
-                "Reinforced Photolithographic Framework Casing",
-                EnumChatFormatting.GRAY,
-                19,
-                EnumChatFormatting.GOLD,
-                false)
-            .addCasingInfoExactlyColored(
-                "Tungstensteel Pipe Casing",
-                EnumChatFormatting.GRAY,
-                20,
-                EnumChatFormatting.GOLD,
-                false)
-            .addCasingInfoExactlyColored(
-                "Damascus Steel Frame Box",
-                EnumChatFormatting.GRAY,
-                40,
-                EnumChatFormatting.GOLD,
-                false)
-            .addCasingInfoExactlyColored(
-                "Radiant Naquadah Alloy Casing",
-                EnumChatFormatting.GRAY,
-                68,
-                EnumChatFormatting.GOLD,
-                false)
-            .addCasingInfoExactlyColored(
-                "Extreme Engine Intake Casing",
-                EnumChatFormatting.GRAY,
-                12,
-                EnumChatFormatting.GOLD,
-                false)
-            .addInputHatch("Bottom center")
-            .addStructureInfo("Tier 2")
-            .addController("Front bottom center")
-            .addCasingInfoExactlyColored(
-                "Reinforced Photolithographic Framework Casing",
-                EnumChatFormatting.GRAY,
-                39,
-                EnumChatFormatting.GOLD,
-                false)
-            .addCasingInfoExactlyColored(
-                "Americium Steel Frame Box",
-                EnumChatFormatting.GRAY,
-                40,
-                EnumChatFormatting.GOLD,
-                false)
-            .addCasingInfoExactlyColored(
-                "Tungstensteel Pipe Casing",
-                EnumChatFormatting.GRAY,
-                20,
-                EnumChatFormatting.GOLD,
-                false)
-            .addCasingInfoExactlyColored(
-                "Infinity Cooled Casing",
-                EnumChatFormatting.GRAY,
-                48,
-                EnumChatFormatting.GOLD,
-                false)
-            .addCasingInfoExactlyColored(
-                "Superconducting Coil Block",
-                EnumChatFormatting.GRAY,
-                8,
-                EnumChatFormatting.GOLD,
-                false)
-            .addInputHatch("Bottom center")
-            .addStructureInfo(EnumChatFormatting.GRAY + "Does not require maintenance or power.")
-            .toolTipFinisher(AuthorBlueWeabo, Authorguid118);
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
+            .addInputHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.bottom_center_casing"), 1)
+            .addStructureInfo("")
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.One"))
+            .addCasing("68", Casings.RadiantNaquadahAlloyCasing.getLocalizedName(), false)
+            .addCasing("40", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.DamascusSteel), false)
+            .addCasing("20", Casings.TungstensteelPipeCasing.getLocalizedName(), false)
+            .addCasing("19", Casings.ReinforcedPhotolithographicFrameworkCasing.getLocalizedName(), false)
+            .addCasing("12", Casings.ExtremeEngineIntakeCasing.getLocalizedName(), false)
+            .addStructureInfo("")
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Two"))
+            .addCasing("48", Casings.InfinityCooledCasing.getLocalizedName(), false)
+            .addCasing("40", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Americium), false)
+            .addCasing("39", Casings.ReinforcedPhotolithographicFrameworkCasing.getLocalizedName(), false)
+            .addCasing("20", Casings.TungstensteelPipeCasing.getLocalizedName(), false)
+            .addCasing("8", Casings.SuperconductingCoilBlock.getLocalizedName(), false)
+            .addStructureInfo("")
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.no_maintenance_or_power"))
+            .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DataStick.PCB"))
+            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .toolTipFinisher();
         return tt;
     }
 
@@ -280,35 +223,22 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
     }
 
     @Override
-    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
-        int colorIndex, boolean active, boolean redstoneLevel) {
-        if (side == facing) {
-            if (active) return new ITexture[] {
-                Textures.BlockIcons
-                    .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings8, 12)),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE)
-                    .extFacing()
-                    .build(),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE_GLOW)
-                    .extFacing()
-                    .glow()
-                    .build() };
-            return new ITexture[] {
-                Textures.BlockIcons
-                    .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings8, 12)),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_PURIFICATION_PLANT)
-                    .extFacing()
-                    .build(),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_PURIFICATION_PLANT_GLOW)
-                    .extFacing()
-                    .glow()
-                    .build() };
-        }
-        return new ITexture[] { Textures.BlockIcons
-            .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings8, 12)) };
+    public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
+        int colorIndex, boolean aActive, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            aFacing,
+            aActive,
+            OVERLAY_FRONT_PURIFICATION_PLANT,
+            OVERLAY_FRONT_PURIFICATION_PLANT_GLOW,
+            OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE,
+            OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE_GLOW);
+    }
+
+    @Override
+    public ITexture getCasingTexture() {
+        return Textures.BlockIcons
+            .getCasingTextureForId(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings8, 12));
     }
 }

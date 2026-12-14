@@ -1,5 +1,7 @@
 package gtPlusPlus.core.item.base.itemblock;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
+
 import java.util.List;
 
 import net.minecraft.block.Block;
@@ -12,7 +14,6 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
-import gregtech.api.util.GTLog;
 import gregtech.common.config.Client;
 import gtPlusPlus.core.block.base.BlockBaseModular;
 import gtPlusPlus.core.block.base.BlockBaseOre;
@@ -60,7 +61,7 @@ public class ItemBlockGtBlock extends ItemBlock {
                     BlockBaseModular g = (BlockBaseModular) thisBlock;
                     this.mMaterial = g.getMaterialEx();
                 } catch (Exception e) {
-                    e.printStackTrace(GTLog.err);
+                    GT_FML_LOGGER.error(e);
                 }
                 // list.add("Material is Null.");
             }
@@ -77,7 +78,7 @@ public class ItemBlockGtBlock extends ItemBlock {
                             list.add(
                                 StatCollector.translateToLocalFormatted(
                                     "GTPP.tooltip.block.mining_level",
-                                    Math.min(Math.max(aMiningLevel1, 0), 5)));
+                                    Math.clamp(aMiningLevel1, 0, 5)));
                             list.add(StatCollector.translateToLocal("GTPP.tooltip.block.contains"));
                             if (mMaterial.getComposites()
                                 .isEmpty()) {
@@ -100,7 +101,10 @@ public class ItemBlockGtBlock extends ItemBlock {
                 Block b = Block.getBlockFromItem(stack.getItem());
                 if (b != null) {
                     int aMiningLevel1 = b.getHarvestLevel(stack.getItemDamage());
-                    list.add("Mining Level: " + Math.min(Math.max(aMiningLevel1, 0), 5));
+                    list.add(
+                        StatCollector.translateToLocalFormatted(
+                            "GTPP.tooltip.block.mining_level",
+                            Math.clamp(aMiningLevel1, 0, 5)));
                 }
             }
         }
@@ -123,7 +127,7 @@ public class ItemBlockGtBlock extends ItemBlock {
                     mMaterial = ((BlockBaseModular) b).getMaterialEx();
                 }
                 if (mMaterial != null) {
-                    this.sRadiation = mMaterial.vRadiationLevel;
+                    this.sRadiation = mMaterial.radiationLevel;
                 } else {
                     this.sRadiation = 0;
                 }

@@ -60,7 +60,7 @@ public class DEFCRecipes {
             .itemOutputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Ash, 8L))
             .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 288))
             .eut(TierEU.RECIPE_UHV)
-            .duration(14_000)
+            .duration(2100 * SECONDS)
             .addTo(mixerRecipes);
 
         // Casings
@@ -128,7 +128,7 @@ public class DEFCRecipes {
         conversionRecipes();
     }
 
-    private static final Item EMTItems = GameRegistry.findItem("EMT", "EMTItems");
+    private static final Item EMTItems = GameRegistry.findItem(ElectroMagicTools.ID, "EMTItems");
 
     private static void addOldHiddenRecipe(GTRecipe recipe) {
         if (!ElectroMagicTools.isModLoaded()) return;
@@ -273,6 +273,7 @@ public class DEFCRecipes {
             .forEach(DEFCRecipes::addOldHiddenRecipe);
 
         // Dragon Blood
+        // radon plasma
         GTValues.RA.stdBuilder()
             .itemInputs(
                 new ItemStack(Blocks.dragon_egg, 0),
@@ -281,23 +282,9 @@ public class DEFCRecipes {
             .fluidInputs(Materials.Radon.getPlasma(1 * INGOTS))
             .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 288))
             .eut(TierEU.RECIPE_UHV)
-            .duration(4200)
-            .metadata(DEFC_CASING_TIER, 3)
+            .duration(210 * SECONDS)
+            .metadata(DEFC_CASING_TIER, 2)
             .addTo(fusionCraftingRecipes);
-
-        if (Witchery.isModLoaded()) {
-            GTValues.RA.stdBuilder()
-                .itemInputs(
-                    GTModHandler.getModItem(Witchery.ID, "infinityegg", 0),
-                    GTOreDictUnificator.get(OrePrefixes.dust, Materials.DraconiumAwakened, 64))
-                .circuit(1)
-                .fluidInputs(Materials.Radon.getPlasma(72))
-                .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 432))
-                .eut(TierEU.RECIPE_UHV)
-                .duration(3600)
-                .metadata(DEFC_CASING_TIER, 3)
-                .addTo(fusionCraftingRecipes);
-        }
 
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -307,11 +294,49 @@ public class DEFCRecipes {
             .fluidInputs(Materials.Radon.getPlasma(216))
             .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 432))
             .eut(TierEU.RECIPE_UHV)
-            .duration(2800)
-            .metadata(DEFC_CASING_TIER, 3)
+            .duration(140 * SECONDS)
+            .metadata(DEFC_CASING_TIER, 2)
+            .addTo(fusionCraftingRecipes);
+
+        // orikalkum plasma
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                new ItemStack(Blocks.dragon_egg, 0),
+                GTOreDictUnificator.get(OrePrefixes.dust, Materials.DraconiumAwakened, 64))
+            .circuit(1)
+            .fluidInputs(Materials.Orikalkum.getPlasma(1 * INGOTS))
+            .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 288))
+            .eut(TierEU.RECIPE_UHV)
+            .duration(150 * SECONDS)
+            .metadata(DEFC_CASING_TIER, 2)
+            .addTo(fusionCraftingRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                new ItemStack(Blocks.dragon_egg, 0),
+                GTOreDictUnificator.get(OrePrefixes.dust, Materials.DraconiumAwakened, 64),
+                GTPPCombType.DRAGONBLOOD.getStackForType(1))
+            .fluidInputs(Materials.Orikalkum.getPlasma(216))
+            .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 432))
+            .eut(TierEU.RECIPE_UHV)
+            .duration(100 * SECONDS)
+            .metadata(DEFC_CASING_TIER, 2)
             .addTo(fusionCraftingRecipes);
 
         if (Witchery.isModLoaded()) {
+            // radon plasma
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(Witchery.ID, "infinityegg", 0),
+                    GTOreDictUnificator.get(OrePrefixes.dust, Materials.DraconiumAwakened, 64))
+                .circuit(1)
+                .fluidInputs(Materials.Radon.getPlasma(72))
+                .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 432))
+                .eut(TierEU.RECIPE_UHV)
+                .duration(180 * SECONDS)
+                .metadata(DEFC_CASING_TIER, 2)
+                .addTo(fusionCraftingRecipes);
+
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     GTModHandler.getModItem(Witchery.ID, "infinityegg", 0),
@@ -320,9 +345,35 @@ public class DEFCRecipes {
                 .fluidInputs(Materials.Radon.getPlasma(108))
                 .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 648))
                 .eut(TierEU.RECIPE_UHV)
-                .duration(2400)
-                .metadata(DEFC_CASING_TIER, 3)
+                .duration(120 * SECONDS)
+                .metadata(DEFC_CASING_TIER, 2)
                 .addTo(fusionCraftingRecipes);
+
+            // orikalkum plasma
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(Witchery.ID, "infinityegg", 0),
+                    GTOreDictUnificator.get(OrePrefixes.dust, Materials.DraconiumAwakened, 64))
+                .circuit(1)
+                .fluidInputs(Materials.Orikalkum.getPlasma(72))
+                .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 432))
+                .eut(TierEU.RECIPE_UHV)
+                .duration(125 * SECONDS)
+                .metadata(DEFC_CASING_TIER, 2)
+                .addTo(fusionCraftingRecipes);
+
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTModHandler.getModItem(Witchery.ID, "infinityegg", 0),
+                    GTOreDictUnificator.get(OrePrefixes.dust, Materials.DraconiumAwakened, 64),
+                    GTPPCombType.DRAGONBLOOD.getStackForType(1))
+                .fluidInputs(Materials.Orikalkum.getPlasma(108))
+                .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 648))
+                .eut(TierEU.RECIPE_UHV)
+                .duration(85 * SECONDS)
+                .metadata(DEFC_CASING_TIER, 2)
+                .addTo(fusionCraftingRecipes);
+
         }
     }
 }

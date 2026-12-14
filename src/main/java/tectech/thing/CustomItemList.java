@@ -16,6 +16,7 @@ public enum CustomItemList implements IItemContainer {
     hatch_CreativeMaintenance,
     hatch_CreativeData,
     hatch_CreativeUncertainty,
+    hatch_DebugDataAccess,
     Machine_OwnerDetector,
     Machine_BuckConverter_IV,
     Machine_BuckConverter_LuV,
@@ -43,6 +44,7 @@ public enum CustomItemList implements IItemContainer {
     Hatch_BEC_Nanites,
     Hatch_BEC_IOController,
     Hatch_BEC_CondensateDetector,
+    Hatch_LineOfSight_Connector,
     rack_Hatch,
     holder_Hatch,
     capacitor_Hatch,
@@ -250,7 +252,6 @@ public enum CustomItemList implements IItemContainer {
     eM_energyWirelessTunnel8_UXV,
     eM_energyWirelessTunnel9_UXV,
 
-    Uncertainty_Hatch,
     UncertaintyX_Hatch,
     dataIn_Hatch,
     dataOut_Hatch,

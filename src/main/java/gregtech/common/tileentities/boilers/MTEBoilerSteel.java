@@ -1,5 +1,7 @@
 package gregtech.common.tileentities.boilers;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Textures.BlockIcons.BOILER_FRONT;
 import static gregtech.api.enums.Textures.BlockIcons.BOILER_FRONT_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.BOILER_FRONT_ACTIVE_GLOW;
@@ -10,12 +12,10 @@ import static gregtech.api.enums.Textures.BlockIcons.MACHINE_STEELBRICKS_TOP;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
 
 import gregtech.GTMod;
-import gregtech.api.enums.SteamVariant;
+import gregtech.api.enums.TieredVariant;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
-import gregtech.api.modularui2.GTGuiTheme;
-import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.render.TextureFactory;
 
 public class MTEBoilerSteel extends MTEBoilerBronze {
@@ -25,8 +25,10 @@ public class MTEBoilerSteel extends MTEBoilerBronze {
             aID,
             aName,
             aNameRegional,
-            new String[] { "Faster than the Bronze Boiler", "Produces 300L of Steam per second",
-                "Causes " + GTMod.proxy.mPollutionHighPressureCoalBoilerPerSecond + " Pollution per second" });
+            new String[] { "Faster than the Bronze Boiler",
+                "Produces %%%" + formatFluid(300) + "%%% of Steam per second",
+                "Causes %%%" + formatNumber(GTMod.proxy.mPollutionHighPressureCoalBoilerPerSecond)
+                    + "%%% Pollution per second" });
     }
 
     public MTEBoilerSteel(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {
@@ -100,12 +102,7 @@ public class MTEBoilerSteel extends MTEBoilerBronze {
     }
 
     @Override
-    public SteamVariant getSteamVariant() {
-        return SteamVariant.STEEL;
-    }
-
-    @Override
-    protected GTGuiTheme getGuiTheme() {
-        return GTGuiThemes.STEEL;
+    public TieredVariant getTieredVariant() {
+        return TieredVariant.STEEL;
     }
 }

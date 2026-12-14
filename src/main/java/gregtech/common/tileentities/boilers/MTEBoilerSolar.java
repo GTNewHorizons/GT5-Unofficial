@@ -1,5 +1,6 @@
 package gregtech.common.tileentities.boilers;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static mcp.mobius.waila.api.SpecialChars.GOLD;
 
@@ -20,13 +21,13 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures.BlockIcons;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
-import gregtech.api.modularui2.GTGuiTheme;
-import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTSplit;
 import gregtech.common.config.MachineStats;
+import io.netty.buffer.ByteBuf;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -58,8 +59,8 @@ public class MTEBoilerSolar extends MTEBoiler {
     public String[] getDescription() {
         return GTSplit.splitLocalizedFormatted(
             "gt.blockmachines.boiler.solar.desc",
-            formatNumber(getMaxOutputPerSecond()),
-            formatNumber(getMinOutputPerSecond()));
+            formatFluid(getMaxOutputPerSecond()),
+            formatFluid(getMinOutputPerSecond()));
     }
 
     public int getMinOutputPerSecond() {
@@ -221,16 +222,15 @@ public class MTEBoilerSolar extends MTEBoiler {
     }
 
     @Override
-    public NBTTagCompound getDescriptionData() {
-        NBTTagCompound tag = new NBTTagCompound();
-        tag.setInteger("RuntimeTicks", mRunTimeTicks);
-        return tag;
+    public void writeToStream(ByteBuf buffer) {
+        super.writeToStream(buffer);
+        buffer.writeInt(mRunTimeTicks);
     }
 
     @Override
-    public void onDescriptionPacket(NBTTagCompound data) {
-        super.onDescriptionPacket(data);
-        mRunTimeTicks = data.getInteger("RuntimeTicks");
+    public void readFromStream(ByteBuf buffer) {
+        super.readFromStream(buffer);
+        mRunTimeTicks = buffer.readInt();
     }
 
     @Override
@@ -240,14 +240,14 @@ public class MTEBoilerSolar extends MTEBoiler {
 
     @Override
     public String[] getInfoData() {
-        return new String[] { StatCollector.translateToLocalFormatted(
+        return new String[] { IGregTechDeviceInformation.encode(
             "GT5U.infodata.boiler_solar.heat",
             String.format(
                 EnumChatFormatting.GREEN + "%s %%" + EnumChatFormatting.RESET,
                 formatNumber(getHeatCapacityPercent())),
             String
                 .format(EnumChatFormatting.RED + "%s s" + EnumChatFormatting.RESET, formatNumber(getHotTimeSeconds()))),
-            StatCollector.translateToLocalFormatted(
+            IGregTechDeviceInformation.encode(
                 "GT5U.infodata.boiler_solar.output",
                 String.format(
                     EnumChatFormatting.RED + LPS_FMT + EnumChatFormatting.RESET,
@@ -255,7 +255,7 @@ public class MTEBoilerSolar extends MTEBoiler {
                 String.format(
                     EnumChatFormatting.RED + LPS_FMT + EnumChatFormatting.RESET,
                     formatNumber(getMaxOutputPerSecond()))),
-            StatCollector.translateToLocalFormatted(
+            IGregTechDeviceInformation.encode(
                 "GT5U.infodata.boiler_solar.current_output",
                 String.format(
                     EnumChatFormatting.YELLOW + LPS_FMT + EnumChatFormatting.RESET,
@@ -276,11 +276,6 @@ public class MTEBoilerSolar extends MTEBoiler {
     }
 
     @Override
-    protected GTGuiTheme getGuiTheme() {
-        return GTGuiThemes.BRONZE;
-    }
-
-    @Override
     public boolean doesAddFuelSlot() {
         return false;
     }
@@ -296,9 +291,9 @@ public class MTEBoilerSolar extends MTEBoiler {
         final NBTTagCompound tag = accessor.getNBTData();
         currentTip.add(
             GOLD + StatCollector.translateToLocalFormatted(
-                "GT5U.waila.boiler_solar.output",
-                tag.getInteger("calcificationOutput"),
-                tag.getInteger("maxCalcificationOutput")));
+                "GT5U.waila.boiler_solar.output.v2",
+                formatNumber(tag.getInteger("calcificationOutput")),
+                formatFluid(tag.getInteger("maxCalcificationOutput"))));
 
         super.getWailaBody(itemStack, currentTip, accessor, config);
     }
@@ -309,5 +304,6 @@ public class MTEBoilerSolar extends MTEBoiler {
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
         tag.setInteger("calcificationOutput", (getProductionPerSecond()));
         tag.setInteger("maxCalcificationOutput", (getMaxOutputPerSecond()));
+        tag.setInteger("fuel", -1);
     }
 }

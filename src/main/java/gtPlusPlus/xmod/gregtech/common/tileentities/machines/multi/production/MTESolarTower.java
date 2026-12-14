@@ -1,7 +1,7 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
@@ -11,10 +11,11 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.block.Block;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -22,6 +23,8 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
@@ -30,37 +33,228 @@ import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.MetaTileEntityIDs;
 import gregtech.api.enums.SoundResource;
-import gregtech.api.enums.TAE;
-import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.ITurnable;
+import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
+import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gtPlusPlus.api.recipe.GTPPRecipeMaps;
-import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import gtPlusPlus.xmod.gregtech.common.tileentities.misc.MTESolarHeater;
 
-public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements ISurvivalConstructable {
+@IMetaTileEntity.SkipGenerateDescription
+public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
+    implements ISurvivalConstructable, ICasingTextureProvider {
 
-    // 862
-    private static final int mCasingTextureID = TAE.getIndexFromPage(3, 9);
-    private int mHeatLevel = 0;
-    private int mCasing1;
+    private static final String STRUCTURE_PIECE_TOP = "top";
+    private static final String STRUCTURE_PIECE_TOWER = "tower";
+    private static final String STRUCTURE_PIECE_BASE = "base";
+    private static final String STRUCTURE_PIECE_HEATER_RING_1 = "ring1";
+    private static final String STRUCTURE_PIECE_HEATER_RING_2 = "ring2";
+    private static final String STRUCTURE_PIECE_HEATER_RING_3 = "ring3";
+    private static final String STRUCTURE_PIECE_HEATER_RING_4 = "ring4";
+    private static final String STRUCTURE_PIECE_HEATER_RING_5 = "ring5";
 
-    public ArrayList<MTESolarHeater> mSolarHeaters = new ArrayList<>();
+    // spotless:off
+    private static final String[][] STRUCTURE_STRING_TOP = {
+        { "     ", "     ", "  ~  ", "     ", "     " },
+        { "     ", "  S  ", " SSS ", "  S  ", "     " },
+        { "  C  ", " CCC ", "CCSCC", " CCC ", "  C  " },
+        { "  C  ", " CCC ", "CCSCC", " CCC ", "  C  " },
+        { "  C  ", " CCC ", "CCSCC", " CCC ", "  C  " },
+        { "  C  ", " CCC ", "CCSCC", " CCC ", "  C  " },
+        { "  C  ", " CCC ", "CCSCC", " CCC ", "  C  " }, };
+    private static final String[][] STRUCTURE_STRING_TOWER = {
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " },
+        { " I ", "ISI", " I " }, };
+    private static final String[][] STRUCTURE_STRING_BASE = {
+        { "           ", "           ", "     T     ", "    TTT    ", "   TTSTT   ", "  TTSSSTT  ", "   TTSTT   ", "    TTT    ", "     T     ", "           ", "           " },
+        { "           ", "           ", "     T     ", "    TTT    ", "   TSSST   ", "  TTSSSTT  ", "   TSSST   ", "    TTT    ", "     T     ", "           ", "           " },
+        { "           ", "     T     ", "    TTT    ", "   TTTTT   ", "  TTSSSTT  ", " TTTSSSTTT ", "  TTSSSTT  ", "   TTTTT   ", "    TTT    ", "     T     ", "           " },
+        { "           ", "     T     ", "    TTT    ", "   TTTTT   ", "  TTSSSTT  ", " TTTSSSTTT ", "  TTSSSTT  ", "   TTTTT   ", "    TTT    ", "     T     ", "           " },
+        { "    HHH    ", "   TTTTT   ", "  TTTTTTT  ", " TTTTTTTTT ", "HTTTSSSTTTH", "HTTTSSSTTTH", "HTTTSSSTTTH", " TTTTTTTTT ", "  TTTTTTT  ", "   TTTTT   ", "    HHH    " },
+        { "    HHH    ", "   TTTTT   ", "  TTTTTTT  ", " TTTTTTTTT ", "HTTTTTTTTTH", "HTTTTTTTTTH", "HTTTTTTTTTH", " TTTTTTTTT ", "  TTTTTTT  ", "   TTTTT   ", "    HHH    " }, };
+    private static final String[][] STRUCTURE_STRING_HEATER_RING_1 = {
+        {   "     GGGGG     ",
+            "    G     G    ",
+            "   G       G   ",
+            "  G         G  ",
+            " G           G ",
+            "G             G",
+            "G             G",
+            "G             G",
+            "G             G",
+            "G             G",
+            " G           G ",
+            "  G         G  ",
+            "   G       G   ",
+            "    G     G    ",
+            "     GGGGG     ", }};
+    private static final String[][] STRUCTURE_STRING_HEATER_RING_2 = {
+        {   "     GGGGGGGGG     ",
+            "    G         G    ",
+            "   G           G   ",
+            "  G             G  ",
+            " G               G ",
+            "G                 G",
+            "G                 G",
+            "G                 G",
+            "G                 G",
+            "G                 G",
+            "G                 G",
+            "G                 G",
+            "G                 G",
+            "G                 G",
+            " G               G ",
+            "  G             G  ",
+            "   G           G   ",
+            "    G         G    ",
+            "     GGGGGGGGG     ", }};
+    private static final String[][] STRUCTURE_STRING_HEATER_RING_3 = {
+        {   "     GGGGGGGGGGGGG     ",
+            "    G             G    ",
+            "   G               G   ",
+            "  G                 G  ",
+            " G                   G ",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            "G                     G",
+            " G                   G ",
+            "  G                 G  ",
+            "   G               G   ",
+            "    G             G    ",
+            "     GGGGGGGGGGGGG     ", }};
+    private static final String[][] STRUCTURE_STRING_HEATER_RING_4 = {
+        {   "     GGGGGGGGGGGGGGGGG     ",
+            "    G                 G    ",
+            "   G                   G   ",
+            "  G                     G  ",
+            " G                       G ",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            "G                         G",
+            " G                       G ",
+            "  G                     G  ",
+            "   G                   G   ",
+            "    G                 G    ",
+            "     GGGGGGGGGGGGGGGGG     ", }};
+    private static final String[][] STRUCTURE_STRING_HEATER_RING_5 = {
+        {   "     GGGGGGGGGGGGGGGGGGGGG     ",
+            "    G                     G    ",
+            "   G                       G   ",
+            "  G                         G  ",
+            " G                           G ",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            "G                             G",
+            " G                           G ",
+            "  G                         G  ",
+            "   G                       G   ",
+            "    G                     G    ",
+            "     GGGGGGGGGGGGGGGGGGGGG     ", }};
+    // spotless:on
+    private static final int TOP_OFFSET_X = 2;
+    private static final int TOP_OFFSET_Y = 2;
+    private static final int TOP_OFFSET_Z = 0;
+
+    private static final int TOWER_OFFSET_X = 1;
+    private static final int TOWER_OFFSET_Y = 1;
+    private static final int TOWER_OFFSET_Z = -7;
+
+    private static final int BASE_OFFSET_X = 5;
+    private static final int BASE_OFFSET_Y = 5;
+    private static final int BASE_OFFSET_Z = -22;
+
+    private static final int HEATER_RING_OFFSET_Z = -27;
+    private static final int HEATER_RING_BASE_OFFSET = 7;
+    private static final int HEATER_RING_OFFSET_DIFFERENCE = 2;
+    private static final String[] HEATER_RING_PIECES = { STRUCTURE_PIECE_HEATER_RING_1, STRUCTURE_PIECE_HEATER_RING_2,
+        STRUCTURE_PIECE_HEATER_RING_3, STRUCTURE_PIECE_HEATER_RING_4, STRUCTURE_PIECE_HEATER_RING_5 };
+    private static final int[] HEATERS_PER_RING = { 36, 88, 156, 240, 340 };
+
+    private int heatLevel = 0;
+    private int casingAmount;
+    private Fluid coldSalt = null;
+    private Fluid hotSalt = null;
+
+    public ArrayList<MTESolarHeater> solarHeaters = new ArrayList<>();
+
+    private static final int CYCLE_TICKS = 200;
+    private static final int HEAT_CAP = 100_000;
+    private static final int HEAT_EFFICIENCY_CENTER = 50_000;
+    private static final int HEAT_CONVERSION_THRESHOLD = 30_000;
+    private static final double HEAT_EFFICIENCY_COEFFICIENT = 7_000;
+    private static final double HEAT_EFFICIENCY_EXPONENT = 0.8;
+    private static final int HEAT_LOSS_PER_CYCLE = 10;
 
     public MTESolarTower(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -76,154 +270,51 @@ public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements 
     }
 
     @Override
-    public String getMachineType() {
-        return "Solar Tower";
-    }
-
-    @Override
     protected final MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(getMachineType())
-            .addInfo("Contributing Green Energy towards the future")
-            .addInfo("Surround with rings of Solar Reflectors")
-            .addInfo("The Reflectors increase the internal heat value of the Tower (see below for formula)")
-            .addInfo("Each Reflector ring increases tier, the first ring is required for the Tower to work")
-            .addInfo("Input: " + MaterialMisc.SOLAR_SALT_COLD.getDefaultLocalName())
-            .addInfo("Output: " + MaterialMisc.SOLAR_SALT_HOT.getDefaultLocalName())
-            .addInfo("Every cycle (10 seconds), heat increases and all the Cold Solar Salt is heated")
-            .addInfo("Converting Cold to Hot Solar Salt reduces heat, equal to the amount converted")
-            .addInfo("This conversion only happens if heat >= 30000 and controller efficiency = 100%")
-            .addInfo("If there's more Cold Salt than heat, all the heat is used up and returns to 0")
-            .addInfo("The heat increase is most efficient at exactly half of maximum heat")
-            .addInfo("Minimum efficiency at 0 or 100000 heat, maximum efficiency at 50000")
-            .addInfo("Heat Efficiency formula: ( 7000 - [|currentHeat - 50000| ^ 0.8]) / 7000")
-            .addInfo("Heat gain per cycle: numberHeaters * heatEfficiency * (10 + bonus)")
-            .addInfo("Bonus: 1 ring  = +1, 2 rings = +2, 3 rings = +4, 4 rings = +8, 5 rings = +16")
-            .addInfo("Total number of reflectors based on how many rings are built:")
-            .addInfo("1 ring = 36, 2 rings = 88, 3 rings = 156, 4 rings = 240, 5 rings = 340")
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.solar_tower"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "solar-tower"),
+                ImmutableMap.<String, Object>builder()
+                    .put("cycle", formatNumber(CYCLE_TICKS / GTRecipeBuilder.SECONDS))
+                    .put("threshold", formatNumber(HEAT_CONVERSION_THRESHOLD))
+                    .put("center", formatNumber(HEAT_EFFICIENCY_CENTER))
+                    .put("exp", formatNumber(HEAT_EFFICIENCY_EXPONENT, new FormatOptions().setDecimalPlaces(1)))
+                    .put("coefficient", formatNumber(HEAT_EFFICIENCY_COEFFICIENT))
+                    .put("loss", formatNumber(HEAT_LOSS_PER_CYCLE))
+                    .build())
             .beginVariableStructureBlock(15, 31, 28, 28, 15, 31, false)
-            .addController("Top center")
-            .addCasingInfoMin("Structural Solar Casing", 229, false)
-            .addCasingInfoMin("Thermally Insulated Casing", 60, false)
-            .addCasingInfoMin("Salt Containment Casing", 66, false)
-            .addCasingInfoMin("Thermal Containment Casing", 60, false)
-            .addInputHatch("Hint block number 2 (Min 1)", 2)
-            .addOutputHatch("Hint block number 2 (Min 1)", 2)
-            .addMaintenanceHatch("Hint block number 2", 2)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.top_center_28th_layer"))
+            .addCasing("36/88/156/240/340", StatCollector.translateToLocal("gt.blockmachines.solarreflector.simple.single.name"), false)
+            .addCasing("229-250", StatCollector.translateToLocal("gtplusplus.blockspecialcasings.1.6.name"), false)
+            .addCasing("66", StatCollector.translateToLocal("gtplusplus.blockspecialcasings.1.7.name"), false)
+            .addCasing("60", StatCollector.translateToLocal("gtplusplus.blockspecialcasings.1.8.name"), false)
+            .addCasing("60", StatCollector.translateToLocal("gtplusplus.blockcasings.2.11.name"), false)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_side_casing"), 2)
+            .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_side_casing"), 2)
+            .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_side_casing"), 2)
+            .addStructureInfo("")
+            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.rings"))
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
-
-    private static final String STRUCTURE_PIECE_BASE = "base";
-    private static final String STRUCTURE_PIECE_TOWER = "tower";
-    private static final String STRUCTURE_PIECE_TOP = "top";
-
-    private static final String[] STRUCTURE_PIECE_SOLAR_HEATER_RING = { "ring1", "ring2", "ring3", "ring4", "ring5" };
-    private static final String SOLAR_HEATER_RING_1 = STRUCTURE_PIECE_SOLAR_HEATER_RING[0];
-    private static final String SOLAR_HEATER_RING_2 = STRUCTURE_PIECE_SOLAR_HEATER_RING[1];
-    private static final String SOLAR_HEATER_RING_3 = STRUCTURE_PIECE_SOLAR_HEATER_RING[2];
-    private static final String SOLAR_HEATER_RING_4 = STRUCTURE_PIECE_SOLAR_HEATER_RING[3];
-    private static final String SOLAR_HEATER_RING_5 = STRUCTURE_PIECE_SOLAR_HEATER_RING[4];
 
     private static final ClassValue<IStructureDefinition<MTESolarTower>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
         @Override
         protected IStructureDefinition<MTESolarTower> computeValue(Class<?> type) {
             return StructureDefinition.<MTESolarTower>builder()
-
-                // s = salt
-                // c = thermal containment
-                // i = thermal insulated
-                // t = solar structural
-                // h = hatch
-                // g = solar heater
-
-                .addShape(
-                    STRUCTURE_PIECE_TOP,
-                    (new String[][] { { "     ", "     ", "  ~  ", "     ", "     " },
-                        { "     ", "  s  ", " sss ", "  s  ", "     " },
-                        { "  c  ", " ccc ", "ccscc", " ccc ", "  c  " },
-                        { "  c  ", " ccc ", "ccscc", " ccc ", "  c  " },
-                        { "  c  ", " ccc ", "ccscc", " ccc ", "  c  " },
-                        { "  c  ", " ccc ", "ccscc", " ccc ", "  c  " },
-                        { "  c  ", " ccc ", "ccscc", " ccc ", "  c  " }, }))
-                .addShape(
-                    STRUCTURE_PIECE_TOWER,
-                    (new String[][] { { " i ", "isi", " i " }, { " i ", "isi", " i " }, { " i ", "isi", " i " },
-                        { " i ", "isi", " i " }, { " i ", "isi", " i " }, { " i ", "isi", " i " },
-                        { " i ", "isi", " i " }, { " i ", "isi", " i " }, { " i ", "isi", " i " },
-                        { " i ", "isi", " i " }, { " i ", "isi", " i " }, { " i ", "isi", " i " },
-                        { " i ", "isi", " i " }, { " i ", "isi", " i " }, { " i ", "isi", " i " }, }))
-                .addShape(
-                    STRUCTURE_PIECE_BASE,
-                    (new String[][] {
-                        { "           ", "           ", "     t     ", "    ttt    ", "   ttstt   ", "  ttssstt  ",
-                            "   ttstt   ", "    ttt    ", "     t     ", "           ", "           " },
-                        { "           ", "           ", "     t     ", "    ttt    ", "   tssst   ", "  ttssstt  ",
-                            "   tssst   ", "    ttt    ", "     t     ", "           ", "           " },
-                        { "           ", "     t     ", "    ttt    ", "   ttttt   ", "  ttssstt  ", " tttsssttt ",
-                            "  ttssstt  ", "   ttttt   ", "    ttt    ", "     t     ", "           " },
-                        { "           ", "     t     ", "    ttt    ", "   ttttt   ", "  ttssstt  ", " tttsssttt ",
-                            "  ttssstt  ", "   ttttt   ", "    ttt    ", "     t     ", "           " },
-                        { "    hhh    ", "   ttttt   ", "  ttttttt  ", " ttttttttt ", "htttsssttth", "htttsssttth",
-                            "htttsssttth", " ttttttttt ", "  ttttttt  ", "   ttttt   ", "    hhh    " },
-                        { "    hhh    ", "   ttttt   ", "  ttttttt  ", " ttttttttt ", "httttttttth", "httttttttth",
-                            "httttttttth", " ttttttttt ", "  ttttttt  ", "   ttttt   ", "    hhh    " }, }))
-                .addShape(
-                    SOLAR_HEATER_RING_1,
-                    (new String[][] { { "     ggggg     ", "    g     g    ", "   g       g   ", "  g         g  ",
-                        " g           g ", "g             g", "g             g", "g             g", "g             g",
-                        "g             g", " g           g ", "  g         g  ", "   g       g   ", "    g     g    ",
-                        "     ggggg     ", } }))
-                .addShape(
-                    SOLAR_HEATER_RING_2,
-                    (new String[][] {
-                        { "     ggggggggg     ", "    g         g    ", "   g           g   ", "  g             g  ",
-                            " g               g ", "g                 g", "g                 g", "g                 g",
-                            "g                 g", "g                 g", "g                 g", "g                 g",
-                            "g                 g", "g                 g", " g               g ", "  g             g  ",
-                            "   g           g   ", "    g         g    ", "     ggggggggg     ", } }))
-                .addShape(
-                    SOLAR_HEATER_RING_3,
-                    (new String[][] { { "     ggggggggggggg     ", "    g             g    ", "   g               g   ",
-                        "  g                 g  ", " g                   g ", "g                     g",
-                        "g                     g", "g                     g", "g                     g",
-                        "g                     g", "g                     g", "g                     g",
-                        "g                     g", "g                     g", "g                     g",
-                        "g                     g", "g                     g", "g                     g",
-                        " g                   g ", "  g                 g  ", "   g               g   ",
-                        "    g             g    ", "     ggggggggggggg     ", } }))
-                .addShape(
-                    SOLAR_HEATER_RING_4,
-                    (new String[][] { { "     ggggggggggggggggg     ", "    g                 g    ",
-                        "   g                   g   ", "  g                     g  ", " g                       g ",
-                        "g                         g", "g                         g", "g                         g",
-                        "g                         g", "g                         g", "g                         g",
-                        "g                         g", "g                         g", "g                         g",
-                        "g                         g", "g                         g", "g                         g",
-                        "g                         g", "g                         g", "g                         g",
-                        "g                         g", "g                         g", " g                       g ",
-                        "  g                     g  ", "   g                   g   ", "    g                 g    ",
-                        "     ggggggggggggggggg     ", } }))
-                .addShape(
-                    SOLAR_HEATER_RING_5,
-                    (new String[][] { { "     ggggggggggggggggggggg     ", "    g                     g    ",
-                        "   g                       g   ", "  g                         g  ",
-                        " g                           g ", "g                             g",
-                        "g                             g", "g                             g",
-                        "g                             g", "g                             g",
-                        "g                             g", "g                             g",
-                        "g                             g", "g                             g",
-                        "g                             g", "g                             g",
-                        "g                             g", "g                             g",
-                        "g                             g", "g                             g",
-                        "g                             g", "g                             g",
-                        "g                             g", "g                             g",
-                        "g                             g", "g                             g",
-                        " g                           g ", "  g                         g  ",
-                        "   g                       g   ", "    g                     g    ",
-                        "     ggggggggggggggggggggg     ", } }))
-                .addElement('g', lazy(t -> {
+                .addShape(STRUCTURE_PIECE_TOP, STRUCTURE_STRING_TOP)
+                .addShape(STRUCTURE_PIECE_TOWER, STRUCTURE_STRING_TOWER)
+                .addShape(STRUCTURE_PIECE_BASE, STRUCTURE_STRING_BASE)
+                .addShape(STRUCTURE_PIECE_HEATER_RING_1, STRUCTURE_STRING_HEATER_RING_1)
+                .addShape(STRUCTURE_PIECE_HEATER_RING_2, STRUCTURE_STRING_HEATER_RING_2)
+                .addShape(STRUCTURE_PIECE_HEATER_RING_3, STRUCTURE_STRING_HEATER_RING_3)
+                .addShape(STRUCTURE_PIECE_HEATER_RING_4, STRUCTURE_STRING_HEATER_RING_4)
+                .addShape(STRUCTURE_PIECE_HEATER_RING_5, STRUCTURE_STRING_HEATER_RING_5)
+                .addElement('G', lazy(t -> {
                     IStructureElement<MTESolarTower> delegate = buildHatchAdder(MTESolarTower.class)
                         .hatchId(MetaTileEntityIDs.Solar_Tower_Reflector.ID)
                         .adder(MTESolarTower::addSolarHeater)
@@ -277,23 +368,23 @@ public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements 
                         }
                     };
                 }))
-                // mCasing1 is shared with the element `h`, this counting can be removed as well
+                // casingAmount is shared with the element `h`, this counting can be removed as well
                 // but I would need to count how many `t` occurs in the structure.
                 .addElement(
-                    't',
-                    lazy(t -> onElementPass(x -> ++x.mCasing1, ofBlock(t.getCasingBlock(), t.getCasingMeta()))))
+                    'T',
+                    lazy(t -> onElementPass(x -> ++x.casingAmount, Casings.StructuralSolarCasing.asElement())))
                 // Elements that don't have a hatch adder must be casing, no need to count the casing.
-                .addElement('i', lazy(t -> ofBlock(t.getCasingBlock(), t.getCasingMeta2())))
-                .addElement('s', lazy(t -> ofBlock(t.getCasingBlock(), t.getCasingMeta3())))
-                .addElement('c', lazy(t -> ofBlock(t.getCasingBlock2(), t.getCasingMeta4())))
+                .addElement('I', lazy(t -> Casings.ThermallyInsulatedCasing.asElement()))
+                .addElement('S', lazy(t -> Casings.SaltContainmentCasing.asElement()))
+                .addElement('C', lazy(t -> Casings.ThermalContainmentCasing.asElement()))
                 .addElement(
-                    'h',
+                    'H',
                     lazy(
                         t -> buildHatchAdder(MTESolarTower.class).atLeast(InputHatch, OutputHatch, Maintenance)
-                            .casingIndex(t.getCasingTextureIndex())
+                            .casingIndex(Casings.StructuralSolarCasing.textureId)
                             .hint(2)
                             .buildAndChain(
-                                onElementPass(x -> ++x.mCasing1, ofBlock(t.getCasingBlock(), t.getCasingMeta())))))
+                                onElementPass(x -> ++x.casingAmount, Casings.StructuralSolarCasing.asElement()))))
                 .build();
         }
     };
@@ -309,11 +400,11 @@ public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements 
         this.mMaintenanceHatches.clear();
         this.mInputHatches.clear();
         this.mOutputHatches.clear();
-        mCasing1 = 0;
-        if (!checkPiece(STRUCTURE_PIECE_TOP, 2, 2, 0, errors)) return;
-        if (!checkPiece(STRUCTURE_PIECE_TOWER, 1, 1, -7, errors)) return;
-        if (!checkPiece(STRUCTURE_PIECE_BASE, 5, 5, -22, errors)) return;
-        checkCasingMin(errors, mCasing1, 229);
+        casingAmount = 0;
+        if (!checkPiece(STRUCTURE_PIECE_TOP, TOP_OFFSET_X, TOP_OFFSET_Y, TOP_OFFSET_Z, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_TOWER, TOWER_OFFSET_X, TOWER_OFFSET_Y, TOWER_OFFSET_Z, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_BASE, BASE_OFFSET_X, BASE_OFFSET_Y, BASE_OFFSET_Z, errors)) return;
+        checkCasingMin(errors, casingAmount, 229);
         checkOneMaintenanceHatch(errors);
         checkHasInputHatch(errors);
         checkHasOutputHatch(errors);
@@ -322,25 +413,15 @@ public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         // Tower
-        buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, 2, 2, 0);
-        buildPiece(STRUCTURE_PIECE_TOWER, stackSize, hintsOnly, 1, 1, -7);
-        buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, 5, 5, -22);
+        buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, TOP_OFFSET_X, TOP_OFFSET_Y, TOP_OFFSET_Z);
+        buildPiece(STRUCTURE_PIECE_TOWER, stackSize, hintsOnly, TOWER_OFFSET_X, TOWER_OFFSET_Y, TOWER_OFFSET_Z);
+        buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, BASE_OFFSET_X, BASE_OFFSET_Y, BASE_OFFSET_Z);
 
         // Solar Heaters
-        if (stackSize.stackSize >= 1) {
-            buildPiece(SOLAR_HEATER_RING_1, stackSize, hintsOnly, 7, 7, -27);
-            if (stackSize.stackSize >= 2) {
-                buildPiece(SOLAR_HEATER_RING_2, stackSize, hintsOnly, 9, 9, -27);
-                if (stackSize.stackSize >= 3) {
-                    buildPiece(SOLAR_HEATER_RING_3, stackSize, hintsOnly, 11, 11, -27);
-                    if (stackSize.stackSize >= 4) {
-                        buildPiece(SOLAR_HEATER_RING_4, stackSize, hintsOnly, 13, 13, -27);
-                        if (stackSize.stackSize >= 5) {
-                            buildPiece(SOLAR_HEATER_RING_5, stackSize, hintsOnly, 15, 15, -27);
-                        }
-                    }
-                }
-            }
+        int ringCount = Math.min(stackSize.stackSize, HEATER_RING_PIECES.length);
+        for (int i = 0; i < ringCount; i++) {
+            int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
+            buildPiece(HEATER_RING_PIECES[i], stackSize, hintsOnly, offset, offset, HEATER_RING_OFFSET_Z);
         }
     }
 
@@ -349,28 +430,58 @@ public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements 
         int built;
         int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 2);
         // Tower
-        built = survivalBuildPiece(STRUCTURE_PIECE_TOP, stackSize, 2, 2, 0, realBudget, env, false, true);
+        built = survivalBuildPiece(
+            STRUCTURE_PIECE_TOP,
+            stackSize,
+            TOP_OFFSET_X,
+            TOP_OFFSET_Y,
+            TOP_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
         if (built >= 0) return built;
-        built = survivalBuildPiece(STRUCTURE_PIECE_TOWER, stackSize, 1, 1, -7, realBudget, env, false, true);
+        built = survivalBuildPiece(
+            STRUCTURE_PIECE_TOWER,
+            stackSize,
+            TOWER_OFFSET_X,
+            TOWER_OFFSET_Y,
+            TOWER_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
         if (built >= 0) return built;
-        built = survivalBuildPiece(STRUCTURE_PIECE_BASE, stackSize, 5, 5, -22, realBudget, env, false, true);
+        built = survivalBuildPiece(
+            STRUCTURE_PIECE_BASE,
+            stackSize,
+            BASE_OFFSET_X,
+            BASE_OFFSET_Y,
+            BASE_OFFSET_Z,
+            realBudget,
+            env,
+            false,
+            true);
         if (built >= 0) return built;
 
         // Solar Heaters
         if (stackSize.stackSize < 1) return -1;
-        built = survivalBuildPiece(SOLAR_HEATER_RING_1, stackSize, 7, 7, -27, realBudget, env, false, true);
-        if (built >= 0) return built;
-        if (stackSize.stackSize < 2) return -1;
-        built = survivalBuildPiece(SOLAR_HEATER_RING_2, stackSize, 9, 9, -27, realBudget, env, false, true);
-        if (built >= 0) return built;
-        if (stackSize.stackSize < 3) return -1;
-        built = survivalBuildPiece(SOLAR_HEATER_RING_3, stackSize, 11, 11, -27, realBudget, env, false, true);
-        if (built >= 0) return built;
-        if (stackSize.stackSize < 4) return -1;
-        built = survivalBuildPiece(SOLAR_HEATER_RING_4, stackSize, 13, 13, -27, realBudget, env, false, true);
-        if (built >= 0) return built;
-        if (stackSize.stackSize < 5) return -1;
-        return survivalBuildPiece(SOLAR_HEATER_RING_5, stackSize, 15, 15, -27, realBudget, env, false, true);
+        int ringCount = Math.min(stackSize.stackSize, HEATER_RING_PIECES.length);
+        for (int i = 0; i < ringCount; i++) {
+            int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
+            built = survivalBuildPiece(
+                HEATER_RING_PIECES[i],
+                stackSize,
+                offset,
+                offset,
+                HEATER_RING_OFFSET_Z,
+                realBudget,
+                env,
+                false,
+                true);
+            if (built >= 0) return built;
+        }
+        return -1;
     }
 
     @Override
@@ -387,95 +498,56 @@ public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements 
     public ITexture[] getTexture(final IGregTechTileEntity aBaseMetaTileEntity, final ForgeDirection side,
         final ForgeDirection facing, final int aColorIndex, final boolean aActive, final boolean aRedstone) {
         if (side == ForgeDirection.DOWN || side == ForgeDirection.UP) {
-            if (aActive) return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(12)),
+            if (aActive) return new ITexture[] { Casings.SaltContainmentCasing.getCasingTexture(),
                 TextureFactory.builder()
                     .addIcon(TexturesGtBlock.oMCDSolarTowerActive)
                     .extFacing()
                     .build() };
-            return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(12)),
-                TextureFactory.builder()
-                    .addIcon(TexturesGtBlock.oMCDSolarTower)
-                    .extFacing()
-                    .build() };
+            return new ITexture[] { Casings.SaltContainmentCasing.getCasingTexture(), TextureFactory.builder()
+                .addIcon(TexturesGtBlock.oMCDSolarTower)
+                .extFacing()
+                .build() };
         }
-        return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(12)) };
+        return new ITexture[] { Casings.SaltContainmentCasing.getCasingTexture() };
     }
 
     @Override
     public RecipeMap<?> getRecipeMap() {
         // Only for visual
-        return GTPPRecipeMaps.solarTowerRecipes;
+        return RecipeMaps.solarTowerRecipes;
     }
 
-    private int getHeaterTier() {
-        int aSolarHeaterCounter = this.mSolarHeaters.size();
-        if (aSolarHeaterCounter > 0) {
-            if (aSolarHeaterCounter == 36) {
-                return 1;
-            } else if (aSolarHeaterCounter == 88) {
-                return 2;
-            } else if (aSolarHeaterCounter == 156) {
-                return 4;
-            } else if (aSolarHeaterCounter == 240) {
-                return 8;
-            } else if (aSolarHeaterCounter == 340) {
-                return 16;
-            }
-        }
-        return 0;
-    }
-
-    private int getHeaterCountForTier(int aTier) {
-        return switch (aTier) {
-            case 1 -> 36;
-            case 2 -> 88;
-            case 4 -> 156;
-            case 8 -> 240;
-            case 16 -> 340;
-            default -> 0;
+    private int getHeaterTierIndex() {
+        return switch (this.solarHeaters.size()) {
+            case 36 -> 0;
+            case 88 -> 1;
+            case 156 -> 2;
+            case 240 -> 3;
+            case 340 -> 4;
+            default -> -1;
         };
     }
 
-    public boolean getConnectedSolarReflectors() {
-
+    public void connectSolarHeaters() {
         resetSolarHeaters();
         List<StructureError> ignored = new ArrayList<>();
 
-        if (this.mSolarHeaters.size() < 36) {
-            // 15x15
-            checkPiece(SOLAR_HEATER_RING_1, 7, 7, -27, ignored);
+        for (int i = 0; i < HEATERS_PER_RING.length; i++) {
+            int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
+            checkPiece(HEATER_RING_PIECES[i], offset, offset, HEATER_RING_OFFSET_Z, ignored);
 
+            if (solarHeaters.size() < HEATERS_PER_RING[i]) break;
         }
-        if (this.mSolarHeaters.size() < 88) {
-            // 17x17
-            checkPiece(SOLAR_HEATER_RING_2, 9, 9, -27, ignored);
-
-        }
-        if (this.mSolarHeaters.size() < 156) {
-            // 19x19
-            checkPiece(SOLAR_HEATER_RING_3, 11, 11, -27, ignored);
-        }
-        if (this.mSolarHeaters.size() < 240) {
-            // 21x21
-            checkPiece(SOLAR_HEATER_RING_4, 13, 13, -27, ignored);
-        }
-        if (this.mSolarHeaters.size() < 340) {
-            // 23x23
-            checkPiece(SOLAR_HEATER_RING_5, 15, 15, -27, ignored);
-        }
-        return !mSolarHeaters.isEmpty();
     }
 
-    private boolean addSolarHeater(IGregTechTileEntity aTileEntity, int a) {
-        if (aTileEntity == null) {
-            return false;
-        } else {
-            IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-            if (aMetaTileEntity instanceof MTESolarHeater mTile) {
-                if (!mTile.hasSolarTower() && mTile.canSeeSky()) {
-                    mTile.setSolarTower(this);
-                    return this.mSolarHeaters.add(mTile);
-                }
+    private boolean addSolarHeater(IGregTechTileEntity igte, int a) {
+        if (igte == null) return false;
+
+        IMetaTileEntity imte = igte.getMetaTileEntity();
+        if (imte instanceof MTESolarHeater heater) {
+            if (!heater.hasSolarTower() && heater.canSeeSky()) {
+                heater.setSolarTower(this);
+                return this.solarHeaters.add(heater);
             }
         }
         return false;
@@ -486,27 +558,26 @@ public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements 
         return (d, r, f) -> d == ForgeDirection.UP;
     }
 
-    private Fluid mColdSalt = null;
-    private Fluid mHotSalt = null;
-
     @Override
     public @NotNull CheckRecipeResult checkProcessing() {
         this.mEfficiencyIncrease = 100;
-        this.mMaxProgresstime = 200;
+        this.mMaxProgresstime = CYCLE_TICKS;
 
-        if (this.mSolarHeaters.isEmpty() || this.mSolarHeaters.size() < 340
-            || this.getTotalRuntimeInTicks() % 200 == 0) {
-            getConnectedSolarReflectors();
+        if (this.solarHeaters.isEmpty() || this.solarHeaters.size() < 340
+            || this.getTotalRuntimeInTicks() % CYCLE_TICKS == 0) {
+            connectSolarHeaters();
         }
 
-        int aTier = getHeaterTier();
-        int aHeaters = getHeaterCountForTier(aTier);
+        int tierIndex = getHeaterTierIndex();
+        int heaterCount = tierIndex == -1 ? 0 : HEATERS_PER_RING[tierIndex];
+        int tier = tierIndex == -1 ? 0 : (1 << tierIndex);
 
-        // Original formula was (-Math.pow(this.mHeatLevel - 50000, 0.8) + 7000) / 7000
+        // Original formula was (-Math.pow(this.heatLevel - 50000, 0.8) + 7000) / 7000
         // However, negative numbers to the power of a non-integer result in NaN, by default
-        // Max efficiency is 1, at mHeatLevel = 50000, and it lowers at the same rate if going above or below this heat
-        // Min efficiency is 0.179, at mHeatLevel = 0 or 100000
-        double aEfficiency = (-Math.pow(Math.abs(this.mHeatLevel - 50000), 0.8) + 7000) / 7000;
+        // Max efficiency is 1, at heatLevel = 50000, and it lowers at the same rate if going above or below this heat
+        // Min efficiency is 0.179, at heatLevel = 0 or 100000
+        double aEfficiency = (-Math.pow(Math.abs(this.heatLevel - HEAT_EFFICIENCY_CENTER), HEAT_EFFICIENCY_EXPONENT)
+            + HEAT_EFFICIENCY_COEFFICIENT) / HEAT_EFFICIENCY_COEFFICIENT;
 
         World w = this.getBaseMetaTileEntity()
             .getWorld();
@@ -514,42 +585,45 @@ public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements 
         // Manage Heat every 10s
         // Add Heat First, if sources available and it's daytime, heat gain is halved if raining
         if (w != null) {
-            if (aHeaters > 0 && w.isDaytime()) {
+            if (heaterCount > 0 && w.isDaytime()) {
                 if (w.isRaining() && this.getBaseMetaTileEntity()
                     .getBiome().rainfall > 0.0F) {
-                    this.mHeatLevel += GTUtility.safeInt((long) ((aHeaters / 2) * aEfficiency * (10 + aTier)));
+                    this.heatLevel += GTUtility
+                        .safeInt((long) ((heaterCount / 2) * aEfficiency * (HEAT_LOSS_PER_CYCLE + tier)));
+
                 } else {
-                    this.mHeatLevel += GTUtility.safeInt((long) (aHeaters * aEfficiency * (10 + aTier)));
+                    this.heatLevel += GTUtility
+                        .safeInt((long) (heaterCount * aEfficiency * (HEAT_LOSS_PER_CYCLE + tier)));
                 }
             }
 
             // Remove Heat, based on time of day
-            if (mHeatLevel > 0) {
-                if (mHeatLevel > 100000) {
-                    this.mHeatLevel = 100000;
+            if (heatLevel > 0) {
+                if (heatLevel > HEAT_CAP) {
+                    this.heatLevel = HEAT_CAP;
                 } else {
-                    this.mHeatLevel -= 10;
+                    this.heatLevel -= HEAT_LOSS_PER_CYCLE;
                 }
             }
         }
 
-        if (this.mEfficiency == this.getMaxEfficiency(null) && this.mHeatLevel >= 30000) {
-            if (mColdSalt == null) {
-                mColdSalt = MaterialMisc.SOLAR_SALT_COLD.getFluid();
+        if (this.mEfficiency == this.getMaxEfficiency(null) && this.heatLevel >= HEAT_CONVERSION_THRESHOLD) {
+            if (coldSalt == null) {
+                coldSalt = MaterialMisc.SOLAR_SALT_COLD.getFluid();
             }
-            if (mHotSalt == null) {
-                mHotSalt = MaterialMisc.SOLAR_SALT_HOT.getFluid();
+            if (hotSalt == null) {
+                hotSalt = MaterialMisc.SOLAR_SALT_HOT.getFluid();
             }
-            ArrayList<FluidStack> aFluids = this.getStoredFluids();
-            for (FluidStack aFluid : aFluids) {
-                if (aFluid.getFluid()
-                    .equals(mColdSalt)) {
-                    int aFluidAmount = Math.min(aFluid.amount, this.mHeatLevel);
+            ArrayList<FluidStack> storedFluids = this.getStoredFluids();
+            for (FluidStack fluidStack : storedFluids) {
+                if (fluidStack.getFluid()
+                    .equals(coldSalt)) {
+                    int amount = Math.min(fluidStack.amount, this.heatLevel);
 
-                    this.mHeatLevel -= aFluidAmount;
-                    this.depleteInput(new FluidStack(mColdSalt, aFluidAmount));
-                    this.addOutputPartial(new FluidStack(mHotSalt, aFluidAmount));
-                    this.mHeatLevel = Math.max(this.mHeatLevel, 0);
+                    this.heatLevel -= amount;
+                    this.depleteInput(new FluidStack(coldSalt, amount));
+                    this.addOutputPartial(new FluidStack(hotSalt, amount));
+                    this.heatLevel = Math.max(this.heatLevel, 0);
 
                     break;
                 }
@@ -559,44 +633,21 @@ public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements 
         return CheckRecipeResultRegistry.GENERATING;
     }
 
-    public Block getCasingBlock() {
-        return ModBlocks.blockSpecialMultiCasings;
-    }
-
-    public Block getCasingBlock2() {
-        return ModBlocks.blockCasings2Misc;
-    }
-
-    public byte getCasingMeta() {
-        return 6;
-    }
-
-    public byte getCasingMeta2() {
-        return 8;
-    }
-
-    public byte getCasingMeta3() {
-        return 7;
-    }
-
-    public byte getCasingMeta4() {
-        return 11;
-    }
-
-    public byte getCasingTextureIndex() {
-        return (byte) mCasingTextureID;
+    @Override
+    public ITexture getCasingTexture() {
+        return Casings.StructuralSolarCasing.getCasingTexture();
     }
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
-        aNBT.setInteger("mHeatLevel", mHeatLevel);
+        aNBT.setInteger("mHeatLevel", heatLevel);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        mHeatLevel = aNBT.getInteger("mHeatLevel");
+        heatLevel = aNBT.getInteger("mHeatLevel");
     }
 
     @Override
@@ -606,14 +657,24 @@ public class MTESolarTower extends GTPPMultiBlockBase<MTESolarTower> implements 
     }
 
     private void resetSolarHeaters() {
-        for (MTESolarHeater aTile : this.mSolarHeaters) {
-            aTile.clearSolarTower();
+        for (MTESolarHeater heater : this.solarHeaters) {
+            heater.clearSolarTower();
         }
-        this.mSolarHeaters.clear();
+        this.solarHeaters.clear();
     }
 
     @Override
     public boolean supportsSingleRecipeLocking() {
         return false;
+    }
+
+    @Override
+    public boolean supportsBatchMode() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsVoidProtection() {
+        return true;
     }
 }
