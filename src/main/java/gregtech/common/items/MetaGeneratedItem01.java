@@ -154,7 +154,6 @@ import static gregtech.common.items.IDMetaItem01.Cover_NeedsMaintenance;
 import static gregtech.common.items.IDMetaItem01.Cover_PlayerDetector;
 import static gregtech.common.items.IDMetaItem01.Cover_RedstoneReceiver;
 import static gregtech.common.items.IDMetaItem01.Cover_RedstoneTransmitter;
-import static gregtech.common.items.IDMetaItem01.Cover_RedstoneTransmitterInternal;
 import static gregtech.common.items.IDMetaItem01.Cover_Screen;
 import static gregtech.common.items.IDMetaItem01.Cover_Shutter;
 import static gregtech.common.items.IDMetaItem01.Cover_SolarPanel;
@@ -277,6 +276,7 @@ import static gregtech.common.items.IDMetaItem01.Ingot_Heavy1;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy2;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy3;
 import static gregtech.common.items.IDMetaItem01.Ingot_Iridium_Alloy;
+import static gregtech.common.items.IDMetaItem01.ItemFilterCover;
 import static gregtech.common.items.IDMetaItem01.ItemFilter_Export;
 import static gregtech.common.items.IDMetaItem01.ItemFilter_Import;
 import static gregtech.common.items.IDMetaItem01.Large_Fluid_Cell_Aluminium;
@@ -509,6 +509,7 @@ import gregtech.common.covers.CoverFluidRegulator;
 import gregtech.common.covers.CoverFluidStorageMonitor;
 import gregtech.common.covers.CoverFluidfilter;
 import gregtech.common.covers.CoverItemFilter;
+import gregtech.common.covers.CoverItemFilterCover;
 import gregtech.common.covers.CoverItemMeter;
 import gregtech.common.covers.CoverLiquidMeter;
 import gregtech.common.covers.CoverNeedMaintainance;
@@ -516,7 +517,6 @@ import gregtech.common.covers.CoverPlayerDetector;
 import gregtech.common.covers.CoverPump;
 import gregtech.common.covers.CoverRedstoneReceiverExternal;
 import gregtech.common.covers.CoverRedstoneTransmitterExternal;
-import gregtech.common.covers.CoverRedstoneTransmitterInternal;
 import gregtech.common.covers.CoverShutter;
 import gregtech.common.covers.CoverSolarPanel;
 import gregtech.common.covers.CoverSteamRegulator;
@@ -675,33 +675,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                     200,
                     1,
                     100)));
-        ItemList.Credit_Copper.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Copper.ID,
-                "gt.item.credit.industrial.copper.name",
-                "gt.item.credit.industrial.copper.tooltip"));
-
-        ItemList.Credit_Silver.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Silver.ID,
-                "gt.item.credit.industrial.silver.name",
-                "gt.item.credit.industrial.silver.tooltip",
-                new TCAspects.TC_AspectStack(TCAspects.LUCRUM, 1L)));
-        ItemList.Credit_Gold.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Gold.ID,
-                "gt.item.credit.industrial.gold.name",
-                "gt.item.credit.industrial.gold.tooltip"));
-        ItemList.Credit_Platinum.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Platinum.ID,
-                "gt.item.credit.industrial.platinum.name",
-                "gt.item.credit.industrial.platinum.tooltip"));
-        ItemList.Credit_Osmium.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Osmium.ID,
-                "gt.item.credit.industrial.osmium.name",
-                "gt.item.credit.industrial.osmium.tooltip"));
 
         ItemList.NandChipArray.set(
             addItemWithLocalizationKeys(
@@ -2292,6 +2265,12 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.item_filter.import.name",
                 "gt.item.item_filter.import.tooltip"));
 
+        ItemList.ItemFilterCover.set(
+            addItemWithLocalizationKeys(
+                ItemFilterCover.ID,
+                "gt.item.item_filter_cover.name",
+                "gt.item.item_filter_cover.tooltip"));
+
         ItemList.Cover_FluidLimiter.set(
             addItemWithLocalizationKeys(
                 Cover_FluidLimiter.ID,
@@ -3427,13 +3406,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 "gt.item.cover.redstone_transmitter.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.ORDO, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 1L)));
-        ItemList.Cover_RedstoneTransmitterInternal.set(
-            addItemWithLocalizationKeys(
-                Cover_RedstoneTransmitterInternal.ID,
-                "gt.item.cover.redstone_transmitter_internal.name",
-                "gt.item.cover.redstone_transmitter_internal.tooltip",
-                new TCAspects.TC_AspectStack(TCAspects.ORDO, 2L),
-                new TCAspects.TC_AspectStack(TCAspects.MACHINA, 1L)));
         ItemList.Cover_RedstoneReceiver.set(
             addItemWithLocalizationKeys(
                 Cover_RedstoneReceiver.ID,
@@ -4190,6 +4162,11 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
             context -> new CoverItemFilter(context, false, TextureFactory.of(OVERLAY_CONVEYOR)));
 
         CoverRegistry.registerCover(
+            ItemList.ItemFilterCover.get(1L),
+            TextureFactory.of(MACHINE_CASINGS[1][0], TextureFactory.of(OVERLAY_SHUTTER)),
+            context -> new CoverItemFilterCover(context, TextureFactory.of(OVERLAY_SHUTTER)));
+
+        CoverRegistry.registerCover(
             ItemList.Cover_FluidLimiter.get(1L),
             TextureFactory.of(MACHINE_CASINGS[1][0], TextureFactory.of(OVERLAY_SHUTTER)),
             context -> new CoverFluidLimiter(context, TextureFactory.of(OVERLAY_SHUTTER)));
@@ -4398,11 +4375,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
             ItemList.Cover_RedstoneTransmitter.get(1L),
             TextureFactory.of(MACHINE_CASINGS[2][0], TextureFactory.of(OVERLAY_REDSTONE_TRANSMITTER)),
             context -> new CoverRedstoneTransmitterExternal(context, TextureFactory.of(OVERLAY_REDSTONE_TRANSMITTER)),
-            CoverRegistry.INTERCEPTS_RIGHT_CLICK_COVER_PLACER);
-        CoverRegistry.registerCover(
-            ItemList.Cover_RedstoneTransmitterInternal.get(1L),
-            TextureFactory.of(MACHINE_CASINGS[2][0], TextureFactory.of(OVERLAY_REDSTONE_TRANSMITTER)),
-            context -> new CoverRedstoneTransmitterInternal(context, TextureFactory.of(OVERLAY_REDSTONE_TRANSMITTER)),
             CoverRegistry.INTERCEPTS_RIGHT_CLICK_COVER_PLACER);
         CoverRegistry.registerCover(
             ItemList.Cover_RedstoneReceiver.get(1L),
@@ -4803,56 +4775,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
             GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS | GTModHandler.RecipeBits.BUFFERED,
             new Object[] { OrePrefixes.dust.get(Materials.Cocoa), OrePrefixes.dust.get(Materials.Milk),
                 OrePrefixes.dust.get(Materials.Sugar), OrePrefixes.foil.get(Materials.Gold) });
-
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Copper.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Iron });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Iron.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Silver });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Silver.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Gold });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Gold.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Platinum });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Platinum.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Osmium });
-
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Iron.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Copper, ItemList.Credit_Copper, ItemList.Credit_Copper,
-                ItemList.Credit_Copper, ItemList.Credit_Copper, ItemList.Credit_Copper, ItemList.Credit_Copper,
-                ItemList.Credit_Copper });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Silver.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron,
-                ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Gold.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Silver, ItemList.Credit_Silver, ItemList.Credit_Silver,
-                ItemList.Credit_Silver, ItemList.Credit_Silver, ItemList.Credit_Silver, ItemList.Credit_Silver,
-                ItemList.Credit_Silver });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Platinum.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold,
-                ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Osmium.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Platinum, ItemList.Credit_Platinum, ItemList.Credit_Platinum,
-                ItemList.Credit_Platinum, ItemList.Credit_Platinum, ItemList.Credit_Platinum, ItemList.Credit_Platinum,
-                ItemList.Credit_Platinum });
 
         GTModHandler.addShapelessCraftingRecipe(
             ItemList.Credit_Greg_Copper.get(8L),

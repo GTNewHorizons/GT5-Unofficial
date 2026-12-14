@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.machines.multi;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.GTValues.STEAM_PER_WATER;
@@ -639,7 +640,7 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
                     isSuperheated() ? "GT5U.waila.large_boiler.superheated_steam_output"
                         : "GT5U.waila.large_boiler.steam_output",
                     formatNumber(steamPerTick),
-                    "L"));
+                    getFluidUnit()));
         }
         double waterPerTick = tag.getDouble("largeBoilerWaterPerTick");
         if (waterPerTick > 0D) {
@@ -647,7 +648,7 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
                 StatCollector.translateToLocalFormatted(
                     "GT5U.waila.large_boiler.water_consumption",
                     formatNumber(waterPerTick),
-                    "L"));
+                    getFluidUnit()));
         }
     }
 

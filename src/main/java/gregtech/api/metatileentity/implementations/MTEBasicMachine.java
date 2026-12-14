@@ -808,12 +808,10 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
     }
 
     protected boolean isOutputEmpty() {
-        boolean rIsEmpty = true;
-        for (ItemStack tOutputSlotContent : getAllOutputs()) if (tOutputSlotContent != null) {
-            rIsEmpty = false;
-            break;
+        for (int i = 0; i < mOutputItems.length; i++) {
+            if (getOutputAt(i) != null) return false;
         }
-        return rIsEmpty;
+        return true;
     }
 
     @Override
