@@ -311,10 +311,10 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
         int rackComputation;
 
         for (MTEHatchRack rack : validMTEList(eRacks)) {
+            rackComputation = rack.tickComponents((float) overClockRatio, (float) overVoltageRatio);
             if (rack.getHeat() > maxTemp) {
                 maxTemp = rack.getHeat();
             }
-            rackComputation = rack.tickComponents((float) overClockRatio, (float) overVoltageRatio);
             if (rackComputation > 0) {
                 eAvailableData += rackComputation;
                 thingsActive += 4;
