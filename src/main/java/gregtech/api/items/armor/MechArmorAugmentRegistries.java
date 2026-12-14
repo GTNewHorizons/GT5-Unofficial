@@ -874,6 +874,14 @@ public class MechArmorAugmentRegistries {
             return this.builder.getTexture(armorType);
         }
 
+        public AugmentIconSlot getIconSlot(ArmorType armorType) {
+            return this.builder.getIconSlot(armorType);
+        }
+
+        public int getIconPriority(ArmorType armorType) {
+            return this.builder.getIconPriority(armorType);
+        }
+
         public AugmentCategory getCategory() {
             return this.builder.getCategory();
         }

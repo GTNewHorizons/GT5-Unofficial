@@ -542,6 +542,7 @@ gt.blockmachines.pollutioncreator.01.tier.single.tooltip=Polluting the skies.\nA
 gt.blockmachines.pollutiondetector.01.tier.single.name=Pollution Detection Device
 gt.blockmachines.pollutiondetector.01.tier.single.tooltip=Tells you if you're living in Gwalior yet.\nRight click to check pollution levels.\nConfigure with screwdriver to set redstone output amount.\nDoes not use power.
 
+gt.blockmachines.quantum.chest.debug.name=Debug Chest
 gt.blockmachines.quantum.tank.debug.name=Debug Fluid Tank
 
 gt.blockmachines.redstone.lamp.name=Redstone Controlled Lamp
@@ -4085,6 +4086,9 @@ gt.circuitcomponent.primedunattunedcircuitry=Primed Unattuned Circuitry
 
 # NAC Machines
 gt.blockmachines.vacuum.pipe.name=Vacuum Conveyor Pipe
+gt.blockmachines.vacuum.pipe.desc.paint=Must be §cc§eo§al§3o§br§de§5d§7 to work
+gt.blockmachines.vacuum.pipe.desc.transport=Transports §e%s§7 between Vacuum Conveyor Hatches
+gt.blockmachines.vacuum.pipe.desc.components=Circuit Components
 
 GT5U.gui.hoverable.runningfine=Running Fine.
 GT5U.gui.hoverable.incomplete=Structure incomplete.
@@ -4354,7 +4358,6 @@ GT5U.chat.cape.current_none=Current cape: none
 GT5U.chat.cape.list=Your capes:
 GT5U.chat.cape.none=You don't have any capes.
 GT5U.chat.cape.hover_wear=Click to wear
-GT5U.chat.cape.hover_worn=Click to remove
 GT5U.chat.cape.locked=Unknown or locked cape: %s. Use /cape to see yours.
 GT5U.chat.cape.now_wearing=Now wearing %s.
 GT5U.chat.cape.removed=Cape removed.
@@ -5294,18 +5297,6 @@ gt.item.coin.doge.name=Doge Coin
 gt.item.coin.doge.tooltip=wow much coin how money so crypto plz mine v rich very currency wow
 gt.item.coin.chocolate.name=Chocolate Coin
 gt.item.coin.chocolate.tooltip=Wrapped in Gold
-
-## Industrial Credit
-gt.item.credit.industrial.copper.name=Industrial Copper Credit
-gt.item.credit.industrial.copper.tooltip=0.125 Credits
-gt.item.credit.industrial.silver.name=Industrial Silver Credit
-gt.item.credit.industrial.silver.tooltip=8 Credits
-gt.item.credit.industrial.gold.name=Industrial Gold Credit
-gt.item.credit.industrial.gold.tooltip=64 Credits
-gt.item.credit.industrial.platinum.name=Industrial Platinum Credit
-gt.item.credit.industrial.platinum.tooltip=512 Credits
-gt.item.credit.industrial.osmium.name=Industrial Osmium Credit
-gt.item.credit.industrial.osmium.tooltip=4096 Credits
 
 ## NAND Chip Array
 gt.item.nand_chip_array.name=NAND Chip Array
@@ -8257,6 +8248,8 @@ entity.gregtech.GTDrone.name=Drone
 
 # Fluids
 fluid.aniline=Aniline
+fluid.barnadafisarboriatorisfluid=Barnadafis Arboriatoris Fluid
+fluid.binnibacteriafluid=Binni Bacteria Fluid
 fluid.bioethanol=Ethanol
 fluid.biomass=Biomass
 fluid.biogas=Biogas
@@ -8502,6 +8495,7 @@ fluid.steam=Steam
 fluid.sulfuricapatite=Sulfuric Apatite Mix
 fluid.sulfuriclithium=Sulfuric Lithium Mix
 fluid.sulfurousacid=Sulfurous Acid
+fluid.tcetieisfucusserratusfluid=TCetiEis Fucus Serratus Fluid
 fluid.ureamix=Urea Mix
 fluid.uuamplifier=UU Amplifier
 fluid.wet.concrete=Wet Concrete
@@ -10906,7 +10900,7 @@ gt.blockmachines.multimachine.nanochipmodule.cuttingchamber.name=Nanoprecision C
 gt.blockmachines.multimachine.nanochipmodule.encasementwrapper.name=Nanometer Encasement Wrapper
 gt.blockmachines.multimachine.nanochipmodule.etchingarray.name=Ultra-high Energy Etching Array
 gt.blockmachines.multimachine.nanochipmodule.opticalorganizer.name=Optically Optimized Organizer
-gt.blockmachines.multimachine.nanochipmodule.part_processor.name=Part Processing Apparatus
+gt.blockmachines.multimachine.nanochipmodule.smdprocessor.name=Part Processing Apparatus
 gt.blockmachines.multimachine.nanochipmodule.splitter.name=Nanopart Splitter
 gt.blockmachines.multimachine.nanochipmodule.superconductorsplitter.name=Superconductive Strand Splitter
 gt.blockmachines.multimachine.nanochipmodule.wiretracer.name=Nanoprecision Wire Tracer
@@ -10936,6 +10930,7 @@ gt.blockmachines.multimachine.purificationunitphadjustment.name=pH Neutralizatio
 gt.blockmachines.multimachine.purificationunitplasmaheater.name=Extreme Temperature Fluctuation Purification Unit
 gt.blockmachines.multimachine.purificationunituvtreatment.name=High Energy Laser Purification Unit
 gt.blockmachines.multimachine.pyro.name=Pyrolyse Oven
+gt.blockmachines.multimachine.quadcell_plasma_collider.name=Quad-Cell Plasma Collider
 gt.blockmachines.multimachine.solarfactory.name=Solar Factory
 gt.blockmachines.multimachine.spinmatron.name=Spinmatron-2737
 gt.blockmachines.multimachine.transcendentplasmamixer.name=Transcendent Plasma Mixer
