@@ -107,6 +107,22 @@ public class PosteaTransformers implements Runnable {
         ItemStackReplacementManager.addSimpleReplacement("IC2:itemCellEmpty", 6, Materials.Biomass.getCells(1));
         ItemStackReplacementManager.addSimpleReplacement("IC2:itemCellEmpty", 7, Materials.Biogas.getCells(1));
         ItemStackReplacementManager.addSimpleReplacement("IC2:itemCellEmpty", 12, Materials.DistilledWater.getCells(1));
+
+        // IC2 Industrial Credit
+        ItemStackReplacementManager
+            .addSimpleReplacement("IC2:itemCoin", 0, ItemList.Credit_Greg_Cupronickel.get(1), true);
+
+        // GregTech variants of the Industrial Credit
+        ItemStackReplacementManager
+            .addSimpleReplacement("gregtech:gt.metaitem.01", 32011, ItemList.Credit_Greg_Copper.get(1), true);
+        ItemStackReplacementManager
+            .addSimpleReplacement("gregtech:gt.metaitem.01", 32013, ItemList.Credit_Greg_Silver.get(1), true);
+        ItemStackReplacementManager
+            .addSimpleReplacement("gregtech:gt.metaitem.01", 32014, ItemList.Credit_Greg_Gold.get(1), true);
+        ItemStackReplacementManager
+            .addSimpleReplacement("gregtech:gt.metaitem.01", 32015, ItemList.Credit_Greg_Platinum.get(1), true);
+        ItemStackReplacementManager
+            .addSimpleReplacement("gregtech:gt.metaitem.01", 32016, ItemList.Credit_Greg_Osmium.get(1), true);
     }
 
     private void registerIC2BlocksTransformer() {

@@ -75,7 +75,6 @@ import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.RecipeLookupValidator;
 import gregtech.api.recipe.RecipeMapBackend;
 import gregtech.api.registries.LHECoolantRegistry;
-import gregtech.api.registries.RemovedMetaRegistry;
 import gregtech.api.util.AssemblyLineServer;
 import gregtech.api.util.GTForestryCompat;
 import gregtech.api.util.GTLanguageManager;
@@ -831,7 +830,6 @@ public class GTMod {
         if (event.remappedIds.isEmpty()) return;
 
         GTRecipe.reInit();
-        RemovedMetaRegistry.init();
     }
 
     @Mod.EventHandler

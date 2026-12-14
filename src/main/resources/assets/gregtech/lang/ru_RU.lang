@@ -4967,18 +4967,6 @@ gt.item.coin.doge.tooltip=вау много монета как деньги т�
 gt.item.coin.chocolate.name=Шоколадная монета
 gt.item.coin.chocolate.tooltip=Завернутые в золото
 
-## Industrial Credit
-gt.item.credit.industrial.copper.name=Промышленная медная монета
-gt.item.credit.industrial.copper.tooltip=0.125 монет
-gt.item.credit.industrial.silver.name=Промышленная серебряная монета
-gt.item.credit.industrial.silver.tooltip=8 монет
-gt.item.credit.industrial.gold.name=Промышленная золотая монета
-gt.item.credit.industrial.gold.tooltip=64 монеты
-gt.item.credit.industrial.platinum.name=Промышленная платиновая монета
-gt.item.credit.industrial.platinum.tooltip=512 монет
-gt.item.credit.industrial.osmium.name=Промышленный осмиевая монета
-gt.item.credit.industrial.osmium.tooltip=4096 монет
-
 ## NAND Chip Array
 gt.item.nand_chip_array.name=NAND-чип (массив)
 gt.item.nand_chip_array.tooltip=Чипы на печатной плате
