@@ -239,9 +239,6 @@ public class MTEHatchUncertainty extends MTEHatch implements ISmartInputHatch {
         description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.4"));
         description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.5"));
         description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.6"));
-        if (mTier < 6) {
-            description.add(EnumChatFormatting.DARK_RED + translateToLocal("gt.blockmachines.hatch.certain.desc.2"));
-        }
         return description.toArray(new String[0]);
     }
 

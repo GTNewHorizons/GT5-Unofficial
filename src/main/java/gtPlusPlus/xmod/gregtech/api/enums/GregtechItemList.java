@@ -25,17 +25,6 @@ public enum GregtechItemList implements IItemContainer {
     Armour_Hazmat_Advanced_Legs,
     Armour_Hazmat_Advanced_Boots,
 
-    // Mixed Components
-    TransmissionComponent_LV,
-    TransmissionComponent_MV,
-    TransmissionComponent_HV,
-    TransmissionComponent_EV,
-    TransmissionComponent_IV,
-    TransmissionComponent_LuV,
-    TransmissionComponent_ZPM,
-    TransmissionComponent_UV,
-    TransmissionComponent_UHV,
-
     // Batteries
     Battery_RE_EV_Sodium,
     Battery_RE_EV_Cadmium,
@@ -207,10 +196,6 @@ public enum GregtechItemList implements IItemContainer {
 
     // Large Thermal Centrifuge
     Casing_ThermalCentrifuge,
-
-    // Cyclotron
-    Casing_Cyclotron_Coil,
-    Casing_Cyclotron_External,
 
     // Thermal Boiler
     Casing_ThermalContainment,
@@ -409,28 +394,6 @@ public enum GregtechItemList implements IItemContainer {
     Hatch_Muffler_Adv_ZPM,
     Hatch_Muffler_Adv_UV,
     Hatch_Muffler_Adv_MAX,
-
-    // Super Input Busses
-    Hatch_SuperBus_Input_LV,
-    Hatch_SuperBus_Input_MV,
-    Hatch_SuperBus_Input_HV,
-    Hatch_SuperBus_Input_EV,
-    Hatch_SuperBus_Input_IV,
-    Hatch_SuperBus_Input_LuV,
-    Hatch_SuperBus_Input_ZPM,
-    Hatch_SuperBus_Input_UV,
-    Hatch_SuperBus_Input_MAX,
-
-    // Super Output Busses
-    Hatch_SuperBus_Output_LV,
-    Hatch_SuperBus_Output_MV,
-    Hatch_SuperBus_Output_HV,
-    Hatch_SuperBus_Output_EV,
-    Hatch_SuperBus_Output_IV,
-    Hatch_SuperBus_Output_LuV,
-    Hatch_SuperBus_Output_ZPM,
-    Hatch_SuperBus_Output_UV,
-    Hatch_SuperBus_Output_MAX,
 
     // Chisel Buses for Industrial Chisel
     ChiselBus_LV,

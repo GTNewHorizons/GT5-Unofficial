@@ -224,6 +224,11 @@ public class Client {
         @Config.Name("Controller Glow")
         public boolean renderGlowTextures;
 
+        @Config.Comment("if true, animated capes play their animation. If false, they show a still frame.")
+        @Config.DefaultBoolean(true)
+        @Config.Name("Animated Capes")
+        public boolean renderAnimatedCapes;
+
         @Config.Comment("if true, render flipped machine with flipped textures.")
         @Config.DefaultBoolean(true)
         @Config.Name("Flipped Machine Textures")
