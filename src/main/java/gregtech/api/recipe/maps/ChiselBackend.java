@@ -77,7 +77,7 @@ public class ChiselBackend extends RecipeMapBackend {
         if (architectureRecipe != null) return architectureRecipe;
 
         // Default recipe: only when no circuit is set, circuit greater than number of targets will fail
-        if (circuitConfiguration == 0) {
+        if (circuitConfiguration == 0 && specialSlot == null) {
             for (ItemStack item : items) {
                 if (item == null || isArchitectureTarget(item)) continue;
                 GTRecipe recipe = generateDefaultChiselRecipe(item, circuitConfiguration);
@@ -264,7 +264,7 @@ public class ChiselBackend extends RecipeMapBackend {
         }
         List<ItemStack> results = getItemsForChiseling(input);
         if (results.isEmpty()) return null;
-        int nextIndex = (input.getItemDamage() + 1) % results.size();
+        int nextIndex = (results.indexOf(input) + 1) % results.size();
         return buildChiselRecipe(input, results.get(nextIndex), circuitConfiguration);
     }
 
