@@ -2863,7 +2863,7 @@ gt.nei.rtg.days=Fuel Value: %s Minecraft Days
 gt.nei.solar_tower.1=Solar Heater rings boost tier
 gt.nei.solar_tower.2=R1:T1, R2:T2, R3:T4, R4:T8, R5:T16
 gt.nei.solar_tower.3=Input Amount = 1000 x T
-gt.nei.air_intake.dimension=Dimension:
+gt.nei.air_intake.dimension=Dimension:\n  %s
 gt.nei.air_intake.dimension.other=Any other dimension
 gt.nei.air_intake.unobstructed=Needs open air in front
 gt.nei.air_intake.tier_scaling=Scales with hatch tier

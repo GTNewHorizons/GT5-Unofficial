@@ -33,8 +33,10 @@ public class AirIntakeFrontend extends FluidOnlyFrontend {
             List<String> info = new ArrayList<>();
             String dimensionKey = recipeInfo.recipe.getMetadata(GTRecipeConstants.AIR_INTAKE_DIMENSION);
             if (dimensionKey != null) {
-                info.add(StatCollector.translateToLocal("gt.nei.air_intake.dimension"));
-                info.add("  " + StatCollector.translateToLocal(dimensionKey));
+                info.add(
+                    StatCollector.translateToLocalFormatted(
+                        "gt.nei.air_intake.dimension",
+                        StatCollector.translateToLocal(dimensionKey)));
             }
             info.add(StatCollector.translateToLocal("gt.nei.air_intake.unobstructed"));
             info.add(StatCollector.translateToLocal("gt.nei.air_intake.tier_scaling"));
