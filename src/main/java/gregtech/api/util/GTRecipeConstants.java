@@ -295,6 +295,12 @@ public class GTRecipeConstants {
         .create(CircuitCalibration.class, "circuit-calibration");
 
     /**
+     * Localization key describing the required dimension(s) for an Air Intake Hatch NEI recipe.
+     */
+    public static final RecipeMetadataKey<String> AIR_INTAKE_DIMENSION = SimpleRecipeMetadataKey
+        .create(String.class, "air_intake_dimension");
+
+    /**
      * Just some trivia to show in the decay recipes, since they don't have a lot of relevant info. Maybe this will come
      * in handy some day.
      */
