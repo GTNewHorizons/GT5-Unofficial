@@ -55,6 +55,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -63,6 +66,7 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.misc.GTStructureChannels;
 
@@ -161,6 +165,22 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
         Materials.RubberSilicone.getMolten(1L), Materials.StyreneButadieneRubber.getMolten(1L) };
     private static ItemStack SINGULARITY;
 
+    private static final Knob<Integer> BASE_PARALLEL = Knob
+        .ofValues("gregtech:latex_base_parallel", List.of(8, 16), String::valueOf);
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(BASE_PARALLEL, () -> base_parallel);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return super.createCalculator(knobs).setDurationModifier(1.0D / 2.0D)
+            .setEUtDiscount(0.85D)
+            .setParallel(knobs.get(BASE_PARALLEL) * GTUtility.getTier(knobs.maxInputVoltage()));
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -195,9 +215,7 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
 
                 return copy;
             }
-        }.setSpeedBonus(1.0D / 2.0D)
-            .setMaxParallelSupplier(this::getTrueParallel)
-            .setEuModifier(0.85D);
+        };
     }
 
     @Nullable
@@ -359,11 +377,6 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.latex_singularity"));
         }
         checkCasingMin(errors, mCasingAmount, 14);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (base_parallel * GTUtility.getTier(this.getMaxInputVoltage()));
     }
 
     @Override

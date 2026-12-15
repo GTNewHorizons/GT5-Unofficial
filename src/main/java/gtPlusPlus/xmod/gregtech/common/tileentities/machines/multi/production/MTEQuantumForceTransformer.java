@@ -60,6 +60,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchBulkCatalystHousing;
 import gregtech.api.objects.ItemData;
@@ -75,6 +78,7 @@ import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
@@ -88,6 +92,9 @@ import io.netty.buffer.ByteBuf;
 public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<MTEQuantumForceTransformer>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
+    private static final Knob<Integer> CATALYST_COUNT = Knob
+        .<Integer>ofInt("gregtech:quantum_force_transformer_catalyst_count", 1, Integer.MAX_VALUE)
+        .inItem("gt.knob.place.catalyst_housing", count -> null);
     private int mCasing;
     protected int mCraftingTier = 0;
     protected int mFocusingTier = 0;
@@ -343,6 +350,25 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(CATALYST_COUNT, () -> mMaxParallel);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return super.createCalculator(knobs).setAmperage(knobs.maxInputAmperage())
+            .setUnlimitedTierSkips()
+            .setParallel(knobs.get(CATALYST_COUNT));
+    }
+
+    // `powerPanelMaxParallel` doesn't apply to the parallel of the catalyst
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -379,7 +405,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                 }
 
                 mMaxParallel = numberOfCatalyst;
-                maxParallel = mMaxParallel;
                 doFermium = false;
                 doNeptunium = false;
 
@@ -423,6 +448,12 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                 }
 
                 return CheckRecipeResultRegistry.SUCCESSFUL;
+            }
+
+            @NotNull
+            @Override
+            protected KnobValues readInputKnobs() {
+                return knobs.with(CATALYST_COUNT, mMaxParallel);
             }
 
             @NotNull
@@ -491,13 +522,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                 }
             }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(getAverageInputVoltage());
-        logic.setAvailableAmperage(getMaxInputAmps());
-        logic.setUnlimitedTierSkips();
     }
 
     private byte runningTick = 0;

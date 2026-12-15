@@ -46,6 +46,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -166,11 +169,35 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
         return RecipeMaps.transcendentPlasmaMixerRecipes;
     }
 
+    private static final Knob<Integer> PARALLEL = Knob.ofInt("gregtech:transcendent_plasma_mixer_parallel", 1, 1024);
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(PARALLEL, () -> multiplier);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        // the voltage is only used for recipe finding
+        return new OverclockCalculator().setEUt(Long.MAX_VALUE)
+            .setAmperage(1)
+            .setNoOverclock(true)
+            .setParallel(knobs.get(PARALLEL));
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
             BigInteger recipeEU;
+            int startupPowerParallel;
+
+            @NotNull
+            @Override
+            public CheckRecipeResult process() {
+                startupPowerParallel = Integer.MAX_VALUE;
+                return super.process();
+            }
 
             @NotNull
             @Override
@@ -182,8 +209,8 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
                     finalConsumption = BigInteger.ZERO;
                     return CheckRecipeResultRegistry.insufficientStartupPower(recipeEU);
                 }
-                maxParallel = availableEU.divide(recipeEU)
-                    .min(BigInteger.valueOf(maxParallel))
+                startupPowerParallel = availableEU.divide(recipeEU)
+                    .min(BigInteger.valueOf(startupPowerParallel))
                     .intValue();
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
@@ -204,24 +231,11 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
 
             @Nonnull
             @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(recipe);
+            protected OverclockCalculator createCalculator(@Nonnull GTRecipe recipe) {
+                final OverclockCalculator calculator = super.createCalculator(recipe);
+                return calculator.setParallel(Math.min(calculator.getParallel(), startupPowerParallel));
             }
-        }.setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return multiplier;
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        // The voltage is only used for recipe finding
-        logic.setAvailableVoltage(Long.MAX_VALUE);
-        logic.setAvailableAmperage(1);
-        logic.setAmperageOC(false);
-        logic.setUnlimitedTierSkips();
+        };
     }
 
     private static final int HORIZONTAL_OFFSET = 2;

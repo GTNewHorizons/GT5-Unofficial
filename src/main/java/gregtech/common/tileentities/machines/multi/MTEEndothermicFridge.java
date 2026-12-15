@@ -62,6 +62,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
@@ -394,13 +397,36 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
         }
     }
 
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
+    private static final Knob<Float> SPEED_BOOST = Knob
+        .ofValues("gregtech:endothermic_speed_boost", List.of(1f, 1.5f), String::valueOf);
+    private static final Knob<Integer> FREEZER_TIER = Knob.ofInt("gregtech:endothermic_tier", 1, 2);
+    private static final Knob<Integer> BOOSTER_OVERCLOCKS = Knob.ofInt("gregtech:endothermic_booster_overclocks", 0, 3);
 
-        logic.setSpeedBonus(1f / (speedBoost));
-        logic.setAvailableVoltage(this.getMaxInputEu());
-        logic.setAvailableAmperage(1);
-        logic.setUnlimitedTierSkips();
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(SPEED_BOOST, () -> speedBoost)
+            .add(FREEZER_TIER, () -> machineTier)
+            .add(BOOSTER_OVERCLOCKS, this::getBoosterOverclocks);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final OverclockCalculator calculator = createMaxInputCalculator(knobs)
+            .setDurationModifier(1f / knobs.get(SPEED_BOOST))
+            .setParallel(Configuration.Multiblocks.megaMachinesMax);
+        if (knobs.get(FREEZER_TIER) == 1) return calculator;
+
+        final int heat = knobs.get(BOOSTER_OVERCLOCKS) * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD;
+        return calculator.setMachineHeat(heat)
+            .setRecipeHeat(0)
+            .setHeatOC(true)
+            .setHeatDiscount(false);
+    }
+
+    private int getBoosterOverclocks() {
+        final BoosterFluid boosterFluid = findBoosterFluid();
+        return boosterFluid == null ? 0 : boosterFluid.perfectOverclock;
     }
 
     @Override
@@ -414,29 +440,11 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
                         return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
                 }
 
+                if (machineTier != 1) currentBoosterFluid = findBoosterFluid();
                 return super.validateRecipe(recipe);
             }
 
-            @Override
-            protected @NotNull OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                if (machineTier == 1) {
-                    return super.createOverclockCalculator(recipe);
-                }
-                currentBoosterFluid = findBoosterFluid();
-                return super.createOverclockCalculator(recipe)
-                    .setMachineHeat(
-                        currentBoosterFluid == null ? 0
-                            : currentBoosterFluid.perfectOverclock * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD)
-                    .setRecipeHeat(0)
-                    .setHeatOC(true)
-                    .setHeatDiscount(false);
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return Configuration.Multiblocks.megaMachinesMax;
+        };
     }
 
     @Override
