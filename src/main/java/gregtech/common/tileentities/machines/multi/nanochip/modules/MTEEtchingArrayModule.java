@@ -28,9 +28,13 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.HatchElement;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
@@ -39,6 +43,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyModuleBase;
+import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitCalibration;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleStructureDefinition;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleTypes;
 import gtnhlanth.common.register.LanthItemList;
@@ -48,6 +53,11 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoTunnel;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEEtchingArrayModule extends MTENanochipAssemblyModuleBase<MTEEtchingArrayModule> {
+
+    private static final Knob<Integer> LASER_TIER = Knob
+        .ofInt("gregtech:etching_array_laser_tier", 0, VoltageIndex.MAX);
+    private static final Knob<Integer> LASER_AMPERAGE = Knob
+        .ofInt("gregtech:etching_array_laser_amperage", 1, Integer.MAX_VALUE);
 
     protected static final int ETCHING_OFFSET_X = 3;
     protected static final int ETCHING_OFFSET_Y = 4;
@@ -157,13 +167,22 @@ public class MTEEtchingArrayModule extends MTENanochipAssemblyModuleBase<MTEEtch
     }
 
     @Override
-    protected float getEUDiscountModifier(GTRecipe recipe) {
-        return 1f / (GTUtility.log4ceil(laserAmps) - 3 + (baseMulti.crystalT3Active ? 1 : 0));
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(LASER_TIER, () -> laserTier)
+            .add(LASER_AMPERAGE, () -> laserAmps);
     }
 
     @Override
-    protected float getModuleDurationModifier() {
-        return 1f / (Math.max(1, laserTier - 9 + (baseMulti.crystalT3Active ? 1 : 0)));
+    protected float getEUDiscountModifier(KnobValues knobs, GTRecipe recipe) {
+        final int calibrationBonus = knobs.get(CALIBRATION) == CircuitCalibration.CRYSTAL.tier3 ? 1 : 0;
+        return 1f / (GTUtility.log4ceil(knobs.get(LASER_AMPERAGE)) - 3 + calibrationBonus);
+    }
+
+    @Override
+    protected float getModuleDurationModifier(KnobValues knobs) {
+        final int calibrationBonus = knobs.get(CALIBRATION) == CircuitCalibration.CRYSTAL.tier3 ? 1 : 0;
+        return 1f / Math.max(1, knobs.get(LASER_TIER) - 9 + calibrationBonus);
     }
 
     @Override

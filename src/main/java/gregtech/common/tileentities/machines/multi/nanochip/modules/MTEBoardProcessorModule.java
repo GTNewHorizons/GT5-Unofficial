@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.IntStream;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
@@ -34,6 +35,9 @@ import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -53,6 +57,13 @@ import gtPlusPlus.core.material.MaterialsAlloy;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBoardProcessorModule> {
+
+    private static final Knob<Double> IMPURITY = Knob.ofValues(
+        "gregtech:board_processor_impurity",
+        IntStream.rangeClosed(0, 100)
+            .mapToObj(percent -> percent / 100.0)
+            .toList(),
+        impurity -> Math.round(impurity * 100) + "%");
 
     protected static final int BOARD_OFFSET_X = 3;
     protected static final int BOARD_OFFSET_Y = 4;
@@ -225,11 +236,20 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
     }
 
     @Override
-    protected float getModuleDurationModifier() {
-        return durationMultiplier;
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(IMPURITY, this::getImpurityPercentage);
     }
 
-    float durationMultiplier = 1;
+    @Override
+    protected float getModuleDurationModifier(KnobValues knobs) {
+        final double impurity = knobs.get(IMPURITY);
+        if (impurity <= LOW_IMPURITY_THRESHOLD) {
+            return (float) (LOW_IMPURITY_BASE_MULTIPLIER + impurity * LOW_IMPURITY_SLOPE);
+        }
+        if (impurity >= HIGH_IMPURITY_THRESHOLD) return (float) (1 + 2 * (impurity - HIGH_IMPURITY_THRESHOLD));
+        return 1;
+    }
 
     protected FluidStack storedFluidStack;
     protected int fluidAmount;
@@ -262,8 +282,6 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
     @NotNull
     @Override
     public CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-        durationMultiplier = 1;
-
         if (storedFluidStack == null) {
             return CheckRecipeResultRegistry.NO_IMMERSION_FLUID;
         }
@@ -298,12 +316,6 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
         if (recipe.getMetadata(BoardProcessingModuleFluidKey.INSTANCE) == 5
             && !storedFluidStack.isFluidEqual(Materials.UUMatter.getFluid(0))) {
             return CheckRecipeResultRegistry.NO_RECIPE;
-        }
-
-        if (getImpurityPercentage() <= LOW_IMPURITY_THRESHOLD) {
-            durationMultiplier = (float) (LOW_IMPURITY_BASE_MULTIPLIER + getImpurityPercentage() * LOW_IMPURITY_SLOPE);
-        } else if (getImpurityPercentage() >= HIGH_IMPURITY_THRESHOLD) {
-            durationMultiplier = (float) (1 + 2 * (getImpurityPercentage() - HIGH_IMPURITY_THRESHOLD));
         }
 
         return super.validateRecipe(recipe);

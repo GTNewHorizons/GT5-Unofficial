@@ -37,6 +37,9 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -57,6 +60,11 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAssemblyMatrixModule> {
+
+    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:assembly_matrix_casing_tier", 1, 14)
+        .inStructure(
+            GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING,
+            tier -> new ItemStack(Loaders.componentAssemblylineCasing, 1, tier - 1));
 
     protected static final int ASSEMBLY_OFFSET_X = 3;
     protected static final int ASSEMBLY_OFFSET_Y = 4;
@@ -179,33 +187,32 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
 
     @Override
     public GTRecipe transformRecipe(GTRecipe recipe) {
-        GTRecipe transformedRecipe = super.transformRecipe(recipe);
-        ItemStack output = transformedRecipe.mOutputs[0];
+        final CircuitCalibration.CalibrationThreshold threshold = baseMulti.currentThreshold;
+        ItemStack output = recipe.mOutputs[0];
         CircuitComponent cc = CircuitComponent.tryGetFromFakeStack(output);
-        if (cc == null || cc.circuitType != CircuitCalibration.PRIMITIVE || !baseMulti.primitiveT1Active) {
-            return transformedRecipe;
+        if (cc == null || cc.circuitType != CircuitCalibration.PRIMITIVE) return recipe;
+        if (threshold == null || threshold.calibrationType != CircuitCalibration.PRIMITIVE) return recipe;
 
-        }
         // 10% chance to set recipe duration to 10 ticks flat
         if (random.nextFloat() <= 0.1) {
-            transformedRecipe.setDuration(10);
+            recipe.setDuration(10);
         }
 
-        if (cc == CircuitComponent.PrimedUnattunedCircuitry) return transformedRecipe;
+        if (cc == CircuitComponent.PrimedUnattunedCircuitry) return recipe;
 
         // 5% chance to double circuit output T2 calibration
         // 10% chance instead at T3
-        if (baseMulti.primitiveT2Active) {
+        if (threshold != CircuitCalibration.PRIMITIVE.tier1) {
             double chance = 0.05;
-            if (baseMulti.primitiveT3Active) {
+            if (threshold == CircuitCalibration.PRIMITIVE.tier3) {
                 chance += 0.05;
             }
             if (random.nextFloat() <= chance) {
-                transformedRecipe.setOutputs(output, output.copy());
+                recipe.setOutputs(output, output.copy());
             }
         }
 
-        return transformedRecipe;
+        return recipe;
     }
 
     @Override
@@ -237,7 +244,6 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
-            .addSubChannel(GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING)
             .toolTipFinisher();
         // spotless:on
     }
@@ -245,6 +251,12 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
     @Override
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
         return new MTEAssemblyMatrixModule(this.mName);
+    }
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(CASING_TIER, () -> machineTier);
     }
 
     @Override
@@ -261,11 +273,10 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
     }
 
     @Override
-    protected float getEUDiscountModifier(@NotNull GTRecipe recipe) {
+    protected float getEUDiscountModifier(KnobValues knobs, GTRecipe recipe) {
         // assumes machine tier is always >= recipe tier as that is done in validateRecipe
         int recipeTier = recipe.getMetadataOrDefault(NanochipAssemblyMatrixTierKey.INSTANCE, 1);
-        int machineTier = getCasingTier();
-        return (float) Math.pow(EU_DISCOUNT_PER_TIER, machineTier - recipeTier);
+        return (float) Math.pow(EU_DISCOUNT_PER_TIER, knobs.get(CASING_TIER) - recipeTier);
     }
 
     @Override

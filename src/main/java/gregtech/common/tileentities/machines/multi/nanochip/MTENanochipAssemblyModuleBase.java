@@ -41,7 +41,11 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.EnergyHatch;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
@@ -79,6 +83,17 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 
 public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMultiBlockBase<T>> extends
     MTEExtendedPowerMultiBlockBase<T> implements ISurvivalConstructable, NanochipTooltipValues, ICasingTextureProvider {
+
+    /** The value is {@code null} when the complex is below the first threshold. */
+    protected static final Knob<CircuitCalibration.CalibrationThreshold> CALIBRATION = Knob.ofValues(
+        "gregtech:nanochip_calibration",
+        CircuitCalibration::listThresholds,
+        threshold -> threshold == null ? "none" : threshold.title);
+    /** The module's percentage of the EU/t of the complex. */
+    private static final Knob<Integer> POWER_SHARE = Knob.ofInt("gregtech:nanochip_power_share", 1, 100);
+
+    // a recipe of fewer than 5 seconds requires sub-ticking
+    private static final int MIN_OVERCLOCKED_DURATION = 5 * SECONDS;
 
     protected static final String STRUCTURE_PIECE_BASE = "base";
     // spotless:off
@@ -429,10 +444,6 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
         return GTUtility.getTier(recipe.mEUt);
     }
 
-    public int getOCFactorReduction() {
-        return 2;
-    }
-
     @Override
     public boolean drainEnergyInput(long eu) {
         BigInteger euOut = BigInteger.valueOf(eu);
@@ -442,6 +453,54 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
         }
         currentEU = currentEU.subtract(euOut);
         return true;
+    }
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(Knobs.ENERGY_HATCH, () -> baseMulti == null ? null : EnergyHatch.of(baseMulti.getEnergyHatch()))
+            .add(Knobs.ENERGY_HATCH_COUNT, this::countComplexEnergyHatches)
+            .add(CALIBRATION, () -> baseMulti == null ? null : baseMulti.currentThreshold)
+            // getMaxInputEu() of a placed module returns the EU/t after the split
+            .add(POWER_SHARE, () -> 100);
+    }
+
+    // the energy hatches of the complex power the modules
+    private int countComplexEnergyHatches() {
+        if (baseMulti == null) return 0;
+        return baseMulti.getExoticAndNormalEnergyHatchList()
+            .size();
+    }
+
+    @Override
+    public long getMaxInputEu() {
+        return availableEUt;
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final long availableEUt = computeAvailableEUt(knobs);
+
+        // the 2/2 overclocks of the recipe come first, and the 2/4 overclocks use the EU/t that the parallels leave
+        return new OverclockCalculator().setEUt(availableEUt)
+            .setAmperageOC(true)
+            .setParallel(Integer.MAX_VALUE)
+            .setRecipeRule((calculator, recipe) -> {
+                final GTRecipe overclocked = overclockRecipe(knobs, recipe);
+                return calculator.setRecipeEUt(overclocked.mEUt)
+                    .setDuration(overclocked.mDuration)
+                    .setMaxOverclocks(countMaxOverclocks(overclocked.mDuration));
+            });
+    }
+
+    private static long computeAvailableEUt(KnobValues knobs) {
+        final long complexEUt = knobs.maxInputEu();
+        return complexEUt - complexEUt / 100 * (100 - knobs.get(POWER_SHARE));
+    }
+
+    private static int countMaxOverclocks(int duration) {
+        int overclocks = 0;
+        for (int halved = duration / 2; halved >= MIN_OVERCLOCKED_DURATION; halved /= 2) overclocks++;
+        return overclocks;
     }
 
     @NotNull
@@ -487,18 +546,21 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
             return CheckRecipeResultRegistry.noValidOutputColor(this.outputColor);
         }
 
-        GTRecipe properRecipe = this.transformRecipe(recipe);
+        final KnobValues knobs = readKnobs();
+        final GTRecipe properRecipe = transformRecipe(overclockRecipe(knobs, recipe));
 
-        // Do an initial calculation for parallels without consuming items, to determine power needed.
+        // Do an initial calculation for parallels without consuming items, to determine power needed. transformRecipe()
+        // can change the duration
+        final OverclockCalculator calculator = createCalculator(knobs).forRecipe(recipe)
+            .setDuration(properRecipe.mDuration)
+            .setMaxOverclocks(countMaxOverclocks(properRecipe.mDuration));
         ParallelHelper simulatedParallelHelper = new ParallelHelper().setItemInputs(inputs.toArray(new ItemStack[0]))
             .setFluidInputs(fluidInputs)
-            .setAvailableEUt(this.availableEUt)
             .enableBatchMode(0)
             .setRecipe(properRecipe)
             .setMachine(this, false, false)
-            .setMaxParallel(this.getMaximumParallel())
             .setOutputCalculation(true)
-            .setCalculator(OverclockCalculator.ofNoOverclock(properRecipe))
+            .setCalculator(calculator)
             .setConsumption(false)
             .build();
 
@@ -540,20 +602,11 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
                 this.mOutputItems = originalOutputs;
             }
 
-            // apply 2/4 overclock with any excess power
-            // this still keeps the >= 5 seconds rule so we don't have to think about sub-ticking
-            int recipeDuration = properRecipe.mDuration;
-            long recipeEUT = (long) properRecipe.mEUt * currentParallel;
-            while (recipeDuration / 2 >= 5 * SECONDS && recipeEUT * 4 <= this.availableEUt) {
-                recipeDuration /= 2;
-                recipeEUT *= 4;
-            }
-
             mEfficiency = 10000;
             mEfficiencyIncrease = 10000;
-            mMaxProgresstime = recipeDuration;
+            mMaxProgresstime = calculator.getDuration();
             // Needs to be negative obviously to display correctly
-            this.lEUt = -recipeEUT;
+            this.lEUt = -calculator.getConsumption();
         }
 
         return result;
@@ -573,39 +626,36 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
         return true;
     }
 
-    /**
-     * Takes in the original recipe from lookup and applies any changes to it.
-     * Standard logic is overclocking and applying calibration multipliers
-     * Modules can override to further transform the recipe
-     *
-     * @param recipe - initial recipe that is copied and modified
-     * @return modified recipe
-     */
+    /** Changes a recipe in place when the module starts the recipe, such as a random bonus. */
     public GTRecipe transformRecipe(GTRecipe recipe) {
-        double recipeDuration = recipe.mDuration * this.getModuleDurationModifier();
-        double recipeEUT = recipe.mEUt * this.getEUDiscountModifier(recipe) * baseMulti.globalEUMultiplier;
+        return recipe;
+    }
+
+    /** Returns a copy with the modifiers of the module, the calibration multipliers, and the 2/2 overclocks. */
+    private GTRecipe overclockRecipe(KnobValues knobs, GTRecipe recipe) {
+        final CircuitCalibration.CalibrationThreshold threshold = knobs.get(CALIBRATION);
+        final float calibrationEuMultiplier = threshold == null ? 1 : threshold.euMultiplier;
+        double recipeDuration = recipe.mDuration * getModuleDurationModifier(knobs);
+        double recipeEUT = recipe.mEUt * getEUDiscountModifier(knobs, recipe) * calibrationEuMultiplier;
 
         CircuitCalibration recipeCalibration = recipe
             .getMetadataOrDefault(GTRecipeConstants.CIRCUIT_CALIBRATION_TYPE, null);
-        if (recipeCalibration != null && baseMulti.currentThreshold != null
-            && baseMulti.currentThreshold.calibrationType == recipeCalibration) {
-            recipeDuration *= baseMulti.globalDurationMultiplier;
+        if (recipeCalibration != null && threshold != null && threshold.calibrationType == recipeCalibration) {
+            recipeDuration *= threshold.durationMultiplier;
             if (recipeCalibration == CircuitCalibration.SPECIAL) {
                 // restore the EU/t so people aren't getting -50% eu cost per circuit.
-                recipeEUT *= 1 / Math.max(0.1, (1 - baseMulti.globalDurationMultiplier));
+                recipeEUT *= 1 / Math.max(0.1, (1 - threshold.durationMultiplier));
             }
         }
 
-        int remainingOverclocks = (int) Math.max(0, this.baseMulti.getEnergyHatchTier() - this.getRecipeTier(recipe));
-        // max overclocks is ehatch tier - recipe tier
-        // can only overclock if machine has a remaining overclock,
-        // duration when overclocked won't go below 5 seconds
-        // and recipe eu/t after overclock is less than available eu/t
-        final int ocFactor = getOCFactorReduction();
-        while (remainingOverclocks > 0 && (recipeDuration / ocFactor) >= 5 * SECONDS
-            && recipeEUT * ocFactor <= this.availableEUt) {
-            recipeDuration /= ocFactor;
-            recipeEUT *= ocFactor;
+        final long availableEUt = computeAvailableEUt(knobs);
+        final EnergyHatch hatch = knobs.get(Knobs.ENERGY_HATCH);
+        final int hatchTier = hatch == null ? 0 : hatch.tier();
+        int remainingOverclocks = hatchTier - getRecipeTier(recipe);
+        while (remainingOverclocks > 0 && recipeDuration / 2 >= MIN_OVERCLOCKED_DURATION
+            && recipeEUT * 2 <= availableEUt) {
+            recipeDuration /= 2;
+            recipeEUT *= 2;
             remainingOverclocks -= 1;
         }
 
@@ -653,14 +703,6 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        ProcessingLogic aProcessingLogic = new ProcessingLogic();
-        aProcessingLogic.setMachine(this);
-        aProcessingLogic.setAmperageOC(false);
-        return aProcessingLogic;
-    }
-
-    @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide() && isConnected) {
             super.onPostTick(aBaseMetaTileEntity, aTick);
@@ -696,18 +738,10 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
     }
 
     /**
-     * Determines the maximum parallel for use in {@see createParallelHelper}
-     * In case any specific module wants to control this value.
-     */
-    protected int getMaximumParallel() {
-        return Integer.MAX_VALUE;
-    }
-
-    /**
      * Further applies a modifier to speed
      * In case any specific module wants to control this value.
      */
-    protected float getModuleDurationModifier() {
+    protected float getModuleDurationModifier(KnobValues knobs) {
         return 1f;
     }
 
@@ -715,7 +749,7 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
      * Applies an EU Discount
      * In case any specific module wants to control this value
      */
-    protected float getEUDiscountModifier(GTRecipe recipe) {
+    protected float getEUDiscountModifier(KnobValues knobs, GTRecipe recipe) {
         return 1;
     }
 
@@ -842,6 +876,14 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
                     .build() };
         }
         return new ITexture[] { getCasingTexture() };
+    }
+
+    @Override
+    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+        int z) {
+        super.getWailaNBTData(player, tile, tag, world, x, y, z);
+        // only the EU/t and the inputs limit the parallels of a module
+        tag.removeTag("maxParallelRecipes");
     }
 
     @Override
