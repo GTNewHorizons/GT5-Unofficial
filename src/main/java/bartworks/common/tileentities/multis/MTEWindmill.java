@@ -27,8 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
@@ -63,6 +61,9 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
@@ -340,26 +341,33 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
         return processingLogic.process();
     }
 
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
+    private static final Knob<Integer> WIND_PARALLEL = Knob.ofInt("bartworks:windmill_parallel", 0, 64);
 
-            @Override
-            @Nonnull
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(recipe)
-                    .setDurationModifier(RECIPE_DURATION_MULTI);
-            }
-        }.noRecipeCaching()
-            .setMaxParallelSupplier(this::getParallels);
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(WIND_PARALLEL, this::getParallels);
     }
 
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(V[1]);
-        logic.setAvailableAmperage(MAX_PARALLELS);
-        logic.setAmperageOC(false);
-        logic.setMaxTierSkips(0);
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return new OverclockCalculator().setEUt(V[1])
+            .setAmperage(MAX_PARALLELS)
+            .setAmperageOC(false)
+            .setMaxTierSkips(0)
+            .setNoOverclock(true)
+            .setDurationModifier(RECIPE_DURATION_MULTI)
+            .setParallel(knobs.get(WIND_PARALLEL));
+    }
+
+    // `powerPanelMaxParallel` doesn't apply to the windmill
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
+
+    @Override
+    protected ProcessingLogic createProcessingLogic() {
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override

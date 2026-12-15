@@ -10,6 +10,7 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
+import java.util.Arrays;
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -46,6 +47,10 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchMagnet;
 import gregtech.api.modularui2.GTGuiTextures;
@@ -58,6 +63,7 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.items.MetaGeneratedItem01;
 import gregtech.common.misc.GTStructureChannels;
@@ -263,32 +269,41 @@ public class MTEIndustrialElectromagneticSeparator
         checkHasOutputBus(errors);
     }
 
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
+    private static final Knob<MagnetTiers> MAGNET = Knob
+        .ofValues("gregtech:electromagnet", Arrays.asList(MagnetTiers.values()), MagnetTiers::name);
 
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                findMagnet();
-                if (magnetTier != null) {
-                    if (!mExoticEnergyHatches.isEmpty() && !magnetTier.supportsExotic)
-                        return SimpleCheckRecipeResult.ofFailure("electromagnet_insufficient");
-                    euModifier = magnetTier.euModifier;
-                    speedBoost = magnetTier.speedBoost;
-                    return CheckRecipeResultRegistry.SUCCESSFUL;
-                }
-                return SimpleCheckRecipeResult.ofFailure("electromagnet_missing");
-            }
-        }.noRecipeCaching()
-            .setMaxParallelSupplier(this::getTrueParallel);
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(MAGNET, this::findMagnet)
+            .add(Knobs.EXOTIC_ENERGY_HATCH, () -> !mExoticEnergyHatches.isEmpty());
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        findMagnet();
-        if (magnetTier != null) return magnetTier.maxParallel;
-        return 1;
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final MagnetTiers magnet = knobs.get(MAGNET);
+        final OverclockCalculator calculator = super.createCalculator(knobs);
+        if (magnet == null) return calculator;
+
+        return calculator.setEUtDiscount(magnet.euModifier)
+            .setDurationModifier(magnet.speedBoost)
+            .setParallel(magnet.maxParallel);
+    }
+
+    @Override
+    @NotNull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final MagnetTiers magnet = knobs.get(MAGNET);
+        if (magnet == null) return SimpleCheckRecipeResult.ofFailure("electromagnet_missing");
+        if (knobs.get(Knobs.EXOTIC_ENERGY_HATCH) && !magnet.supportsExotic) {
+            return SimpleCheckRecipeResult.ofFailure("electromagnet_insufficient");
+        }
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
+    protected ProcessingLogic createProcessingLogic() {
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Nonnull
@@ -345,7 +360,7 @@ public class MTEIndustrialElectromagneticSeparator
         return true;
     }
 
-    private void findMagnet() {
+    private MagnetTiers findMagnet() {
         magnetTier = null;
         if (mMagHatch != null) {
             ItemStack aSlot = mMagHatch.getStackInSlot(0);
@@ -361,6 +376,7 @@ public class MTEIndustrialElectromagneticSeparator
             }
 
         }
+        return magnetTier;
     }
 
     public static boolean isValidElectromagnet(ItemStack aMagnet) {

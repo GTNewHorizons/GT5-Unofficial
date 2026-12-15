@@ -8,6 +8,8 @@ import static gregtech.api.casing.Casings.ElectromagneticWaveguide;
 import static gregtech.api.casing.Casings.ElectromagneticallyIsolatedCasing;
 import static gregtech.api.casing.Casings.FineStructureConstantManipulator;
 import static gregtech.api.casing.Casings.PeaceEnforcementCasing;
+import static gregtech.api.enums.GTValues.V;
+import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.util.GTDataUtils.oneshot;
@@ -23,7 +25,6 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import javax.annotation.Nonnegative;
-import javax.annotation.Nonnull;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -54,6 +55,9 @@ import gregtech.api.interfaces.OCMethod;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -108,6 +112,13 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
 
     public static final String MIN_PARALLEL_PARAMETER = "minParallel";
     public static final String MAX_PARALLEL_PARAMETER = "maxParallel";
+    private static final Knob<Long> ASSEMBLER_VOLTAGE = Knob.ofValues(
+        "tectech:bec_assembler_voltage",
+        Arrays.stream(V)
+            .boxed()
+            .toList(),
+        voltage -> VN[GTUtility.getTier(voltage)]);
+    private static final Knob<Integer> PARALLEL = Knob.ofInt("tectech:bec_io_node_parallel", 1, Integer.MAX_VALUE);
     public static final String SPEED_DIVISOR_PARAMETER = "speedDivisor";
 
     private final List<MTEHatchNaniteDetector> naniteDetectors = new ArrayList<>();
@@ -258,6 +269,32 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(ASSEMBLER_VOLTAGE, this::getAssemblerVoltage)
+            .add(PARALLEL, this::getControllerMaxParallel);
+    }
+
+    private long getAssemblerVoltage() {
+        final MTEBECAssembler assembler = getAssembler();
+        return GTUtility.roundUpVoltage(assembler == null ? 0 : assembler.getMaxInputEu());
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return new OverclockCalculator().setEUt(knobs.get(ASSEMBLER_VOLTAGE))
+            .setAmperage(1)
+            .setUnlimitedTierSkips()
+            .setNoOverclock(true)
+            .setParallel(knobs.get(PARALLEL));
+    }
+
+    // `powerPanelMaxParallel` of the node doesn't apply to the parallel of the controller
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -266,12 +303,6 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
                 setCurrentRecipe(recipe);
 
                 return super.onRecipeStart(recipe);
-            }
-
-            @Nonnull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).setNoOverclock(true);
             }
 
             private static final CheckRecipeResult NOT_ENOUGH_PARALLELS = SimpleCheckRecipeResult
@@ -291,17 +322,6 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
                 }
             }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        var assembler = getAssembler();
-
-        logic.setAmperageOC(false);
-        logic.setAvailableVoltage(GTUtility.roundUpVoltage(assembler == null ? 0 : assembler.getMaxInputEu()));
-        logic.setAvailableAmperage(1);
-        logic.setUnlimitedTierSkips();
-        logic.setMaxParallel(getControllerMaxParallel());
     }
 
     @Override

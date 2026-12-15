@@ -55,6 +55,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
@@ -62,6 +65,7 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.common.tileentities.machines.IDualInputHatch;
@@ -404,18 +408,26 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
         if (controllerTier > 1) aNBT.setByte(TIER, (byte) controllerTier);
     }
 
+    private static final Knob<Boolean> UPGRADE_CHIP = Knob.ofBoolean("gregtech:maceration_upgrade_chip")
+        .inItem("gt.knob.place.controller", chip -> chip ? GregtechItemList.Maceration_Upgrade_Chip.get(1) : null);
+
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().noRecipeCaching()
-            .setMaxParallelSupplier(this::getTrueParallel)
-            .setSpeedBonusSupplier(this::getSpeedBonus);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(UPGRADE_CHIP, () -> controllerTier == 2);
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        final long tVoltage = getMaxInputVoltage();
-        final byte tTier = (byte) Math.max(1, GTUtility.getTier(tVoltage));
-        return Math.max(1, (controllerTier == 1 ? PARALLEL_T1 : PARALLEL_T2) * tTier);
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final boolean hasChip = knobs.get(UPGRADE_CHIP);
+        final int tier = Math.max(1, GTUtility.getTier(knobs.maxInputVoltage()));
+        return super.createCalculator(knobs).setParallel((hasChip ? PARALLEL_T2 : PARALLEL_T1) * tier)
+            .setDurationModifier(1.0D / (hasChip ? SPEED_T2 : SPEED_T1));
+    }
+
+    @Override
+    protected ProcessingLogic createProcessingLogic() {
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override
@@ -490,9 +502,5 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
         if (b == Casings.MacerationStackCasing.getBlock() && m == Casings.MacerationStackCasing.getBlockMeta())
             return 2;
         return null;
-    }
-
-    public double getSpeedBonus() {
-        return 1.0D / (structureTier == 2 ? SPEED_T2 : SPEED_T1);
     }
 }

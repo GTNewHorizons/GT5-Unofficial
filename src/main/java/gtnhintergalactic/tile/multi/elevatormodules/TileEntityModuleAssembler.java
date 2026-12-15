@@ -27,6 +27,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -34,6 +37,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gtnhintergalactic.recipe.IGRecipeMaps;
 import gtnhintergalactic.recipe.ResultNoSpaceProject;
 import gtnhintergalactic.tile.multi.elevator.ElevatorUtil;
@@ -132,15 +136,27 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
         return IGRecipeMaps.spaceAssemblerRecipes;
     }
 
-    /**
-     * Set the power that is available to the processing logic
-     *
-     * @param logic Logic that will be configured
-     */
+    private static final Knob<Integer> PARALLEL_SETTING = Knob.ofInt("gtnhintergalactic:assembler_parallel", 1, 64);
+
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(V[tTier]);
-        logic.setAvailableAmperage(getMaxParallels());
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(PARALLEL_SETTING, () -> parallelParameter.getValue());
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int parallel = Math.min(getMaxParallels(), knobs.get(PARALLEL_SETTING));
+        return new OverclockCalculator().setEUt(V[tTier])
+            .setAmperage(getMaxParallels())
+            .setDurationModifier(getSpeedBonus())
+            .setParallel(parallel);
+    }
+
+    // the parallel setting of the module replaces the power panel
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
     }
 
     /**
@@ -169,9 +185,7 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
 
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-        }.setAmperageOC(false)
-            .setMaxParallelSupplier(() -> Math.min(getMaxParallels(), parallelParameter.getValue()))
-            .setSpeedBonus(getSpeedBonus());
+        };
     }
 
     /** Texture that will be displayed on the side of the module */

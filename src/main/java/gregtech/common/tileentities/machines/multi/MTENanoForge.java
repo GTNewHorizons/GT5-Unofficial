@@ -54,6 +54,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -71,7 +74,6 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
-import gregtech.api.util.ParallelHelper;
 import gregtech.common.blocks.BlockCasings13;
 import gregtech.common.blocks.BlockCasings8;
 import gregtech.common.gui.modularui.multiblock.MTENanoForgeGui;
@@ -356,6 +358,13 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
         .addElement('Y', ofBlock(GregTechAPI.sBlockCasings8, 10))
         .addElement('Z', isAir())
         .build();
+    private static final Knob<Integer> STRUCTURE_TIER = Knob.ofInt("gregtech:nano_forge_tier", 1, 4);
+    /** Litres of MagMatter that a tier 4 forge drains at the start of a recipe. */
+    private static final Knob<Integer> MAGMATTER_AMOUNT = Knob
+        .<Integer>ofInt("gregtech:nano_forge_magmatter_amount", 0, Integer.MAX_VALUE - 1)
+        .inItem(
+            "gt.knob.place.input_hatch",
+            amount -> GTUtility.getFluidDisplayStack(Materials.MagMatter.getMolten(amount), true));
     private byte mSpecialTier = 0;
     private boolean renderActive = false;
     private boolean renderDisabled = false;
@@ -422,6 +431,42 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
     }
 
     int drainedMagmatter = 0;
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(STRUCTURE_TIER, () -> (int) mSpecialTier)
+            .add(MAGMATTER_AMOUNT, () -> drainedMagmatter);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int structureTier = knobs.get(STRUCTURE_TIER);
+        final int magmatter = structureTier >= 4 ? knobs.get(MAGMATTER_AMOUNT) : 0;
+        return createMaxInputCalculator(knobs).setAmperageOC(false)
+            .setRecipeRule((calculator, recipe) -> {
+                final int recipeTier = recipe.mSpecialValue;
+                final int parallel = computeParallel(magmatter, recipeTier);
+                return calculator.setParallel(parallel)
+                    .setDurationDecreasePerOC(hasPerfectOC(structureTier, recipeTier, parallel) ? 4.0 : 2.0)
+                    .setDurationModifier(structureTier >= 4 ? GTUtility.powInt(0.9999, parallel) : 1);
+            });
+    }
+
+    private static int computeParallel(int magmatter, int recipeTier) {
+        return Math.max((int) (magmatter / (288 / GTUtility.powInt(2, 4 - recipeTier))), 1);
+    }
+
+    private static boolean hasPerfectOC(int structureTier, int recipeTier, int parallel) {
+        final boolean isBelowStructureTier = (structureTier < 4 || recipeTier < 3) && structureTier > recipeTier;
+        return isBelowStructureTier || (recipeTier == 3 && parallel > 1);
+    }
+
+    // `powerPanelMaxParallel` doesn't apply to the parallel of the MagMatter
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
@@ -502,41 +547,16 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
                         }
                     }
                 }
-                maxParallel = Math
-                    .max((int) (drainedMagmatter / (288 / GTUtility.powInt(2, 4 - recipe.mSpecialValue))), 1);
                 return recipe.mSpecialValue <= mSpecialTier ? CheckRecipeResultRegistry.SUCCESSFUL
                     : CheckRecipeResultRegistry.NO_RECIPE;
             }
 
-            @NotNull
-            @Override
-            protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
-                return super.createParallelHelper(recipe);
-            }
-
             @Nonnull
             @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                // Perfect OC for recipes for struct tier 1-3 if recipe tier is lower than struct tier
-                // If struct is t4, only apply perfect OC if the parallel mechanic is used
-                double OCFactor = 2.0;
-                if ((mSpecialTier < 4 || recipe.mSpecialValue < 3) && mSpecialTier > recipe.mSpecialValue) {
-                    OCFactor = 4.0;
-                } else if (recipe.mSpecialValue == 3 && maxParallel > 1) {
-                    OCFactor = 4.0;
-                }
-                return super.createOverclockCalculator(recipe).setDurationDecreasePerOC(OCFactor)
-                    .setDurationModifier(mSpecialTier >= 4 ? GTUtility.powInt(0.9999, maxParallel) : 1);
+            protected KnobValues readInputKnobs() {
+                return knobs.with(MAGMATTER_AMOUNT, drainedMagmatter);
             }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(getMaxInputEu());
-        logic.setAvailableAmperage(1);
-        logic.setAmperageOC(false);
-        logic.setUnlimitedTierSkips();
     }
 
     private int timer = 0;

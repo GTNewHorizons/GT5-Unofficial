@@ -69,6 +69,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -535,6 +538,59 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
         searchAndDecrementCatalysts();
     }
 
+    private static final Knob<Integer> BLACK_HOLE_STATUS = Knob.ofInt("gregtech:black_hole_status", 1, 5);
+    // 0 at a stability of 50 or more, 1 under 50, and 2 under 20
+    private static final Knob<Integer> BLACK_HOLE_INSTABILITY = Knob.ofInt("gregtech:black_hole_instability", 0, 2);
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(BLACK_HOLE_STATUS, () -> (int) blackHoleStatus)
+            .add(BLACK_HOLE_INSTABILITY, this::getBlackHoleInstability);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int voltageTier = GTUtility.getTier(knobs.voltage());
+        final int tierExtended = GTUtility.getTierExtended(knobs.maxInputEu());
+        return super.createCalculator(knobs).setDurationModifier(0.2D)
+            .setEUtDiscount(0.7D)
+            .setParallel(getMaxParallel(knobs, tierExtended, true))
+            .setRecipeRule((calculator, recipe) -> {
+                final boolean isBlackHoleRecipe = recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) >= 2;
+                // black hole recipes use extra EU
+                final int euMultiplier = isBlackHoleRecipe ? BLACK_HOLE_EU_MULTIPLIER : 1;
+                return calculator.setMaxOverclocks(voltageTier - GTUtility.getTier(recipe.mEUt))
+                    .setEUtDiscount(0.7D * euMultiplier)
+                    .setParallel(getMaxParallel(knobs, tierExtended, !isBlackHoleRecipe));
+            });
+    }
+
+    private int getBlackHoleInstability() {
+        if (blackHoleStability < 20) return 2;
+        return blackHoleStability < 50 ? 1 : 0;
+    }
+
+    private static int getMaxParallel(KnobValues knobs, int tierExtended, boolean isNotBlackHoleRecipe) {
+        final int status = knobs.get(BLACK_HOLE_STATUS);
+        final int instability = knobs.get(BLACK_HOLE_INSTABILITY);
+        int parallels = 8 * tierExtended;
+        if (status == 4) {
+            if (isNotBlackHoleRecipe) return Integer.MAX_VALUE;
+            return parallels * 4;
+        }
+
+        if (status == 5) parallels *= 4;
+        if (instability >= 1) {
+            parallels *= 2;
+            if (instability == 2) {
+                if (isNotBlackHoleRecipe) return Integer.MAX_VALUE;
+                parallels *= 2;
+            }
+        }
+        return parallels;
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -570,13 +626,6 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
 
             @NotNull
             @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe)
-                    .setMaxOverclocks(GTUtility.getTier(getAverageInputVoltage()) - GTUtility.getTier(recipe.mEUt));
-            }
-
-            @NotNull
-            @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 isNotBlackHoleRecipe = false;
                 if (blackHoleStatus == 1) return CheckRecipeResultRegistry.NO_BLACK_HOLE;
@@ -584,19 +633,9 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
                 if (result != CheckRecipeResultRegistry.SUCCESSFUL) return result;
                 int comp_tier = recipe.getMetadataOrDefault(COMPRESSION_TIER, 0);
                 isNotBlackHoleRecipe = comp_tier < 2;
-
-                // Forces a recalculation of the parallels right after the attribute is set
-                maxParallel = maxParallelSupplier.get();
-
-                // Black hole recipes use extra EU
-                int euMultiplier = isNotBlackHoleRecipe ? 1 : BLACK_HOLE_EU_MULTIPLIER;
-                setEuModifier(0.7D * euMultiplier);
-
                 return result;
             }
-        }.noRecipeCaching()
-            .setMaxParallelSupplier(this::getTrueParallel)
-            .setSpeedBonus(0.2D);
+        }.noRecipeCaching();
     }
 
     @Override
@@ -723,25 +762,6 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
         for (MTEHatchBlackHoleUtility hatch : utilityHatches) {
             hatch.blackHoleClosed();
         }
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        int parallels = (8 * GTUtility.getTierExtended(this.getMaxInputEu()));
-        if (blackHoleStatus == 4) {
-            if (isNotBlackHoleRecipe) return Integer.MAX_VALUE;
-            parallels *= 4;
-        } else {
-            if (blackHoleStatus == 5) parallels *= 4;
-            if (blackHoleStability < 50) {
-                parallels *= 2;
-                if (blackHoleStability < 20) {
-                    if (isNotBlackHoleRecipe) return Integer.MAX_VALUE;
-                    parallels *= 2;
-                }
-            }
-        }
-        return parallels;
     }
 
     private static final int MACHINEMODE_COMPRESSOR = 0;
