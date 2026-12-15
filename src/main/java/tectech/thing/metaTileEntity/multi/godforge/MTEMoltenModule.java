@@ -52,6 +52,16 @@ public class MTEMoltenModule extends MTEBaseModule {
     }
 
     @Override
+    protected OverclockCalculator createModuleCalculator() {
+        return super.createModuleCalculator().setHeatOC(true)
+            .setHeatDiscount(true)
+            .setHeatDiscountMultiplier(getHeatEnergyDiscount())
+            .setRecipeRule(
+                (calculator, recipe) -> calculator.setRecipeHeat(recipe.mSpecialValue)
+                    .setMachineHeat(Math.max(recipe.mSpecialValue, getHeatForOC())));
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new GorgeModuleProcessingLogic() {
 
@@ -75,19 +85,6 @@ public class MTEMoltenModule extends MTEBaseModule {
 
             @NotNull
             @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).setEUt(getSafeProcessingVoltage())
-                    .setRecipeHeat(recipe.mSpecialValue)
-                    .setHeatOC(true)
-                    .setHeatDiscount(true)
-                    .setMachineHeat(Math.max(recipe.mSpecialValue, getHeatForOC()))
-                    .setHeatDiscountMultiplier(getHeatEnergyDiscount())
-                    .setDurationDecreasePerOC(getOverclockTimeFactor());
-
-            }
-
-            @NotNull
-            @Override
             protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
                 BigInteger powerForRecipe = BigInteger.valueOf(calculatedEut)
                     .multiply(BigInteger.valueOf(duration));
@@ -104,17 +101,6 @@ public class MTEMoltenModule extends MTEBaseModule {
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(Long.MAX_VALUE);
-        logic.setAvailableAmperage(Integer.MAX_VALUE);
-        logic.setAmperageOC(false);
-        logic.setUnlimitedTierSkips();
-        logic.setMaxParallel(getActualParallel());
-        logic.setSpeedBonus(getSpeedBonus());
-        logic.setEuModifier(getEnergyDiscount());
     }
 
     @Override
