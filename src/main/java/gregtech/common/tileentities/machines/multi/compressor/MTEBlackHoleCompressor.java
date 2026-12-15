@@ -534,8 +534,9 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
 
     @Override
     protected void setupProcessingLogic(ProcessingLogic logic) {
-        super.setupProcessingLogic(logic);
+        // searchAndDecrementCatalysts() changes the black hole status that super.setupProcessingLogic() reads
         searchAndDecrementCatalysts();
+        super.setupProcessingLogic(logic);
     }
 
     private static final Knob<Integer> BLACK_HOLE_STATUS = Knob.ofInt("gregtech:black_hole_status", 1, 5);
