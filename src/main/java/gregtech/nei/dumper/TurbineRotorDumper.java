@@ -17,12 +17,9 @@ import net.minecraft.item.ItemStack;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
-import bartworks.system.material.Werkstoff;
 import codechicken.nei.config.DataDumper;
-import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
-import gregtech.api.enums.OrePrefixes;
-import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.logic.knob.TurbineRotor;
 import gregtech.api.util.TurbineStatCalculator;
 import gregtech.common.items.MetaGeneratedTool01;
 
@@ -106,21 +103,7 @@ public class TurbineRotorDumper extends DataDumper {
     }
 
     private List<Materials> collectMaterials() {
-        List<Materials> result = new ArrayList<>();
-        for (Materials mat : GregTechAPI.sGeneratedMaterials) {
-            if (mat == null) continue;
-            if (mat.mDurability <= 0 || mat.mToolSpeed <= 0) continue;
-            if (GTOreDictUnificator.get(OrePrefixes.turbineBlade, mat, 1L) == null) continue;
-            result.add(mat);
-        }
-        // BartWorks materials are not in sGeneratedMaterials, iterate separately
-        for (Werkstoff werkstoff : Werkstoff.werkstoffHashSet) {
-            if (!werkstoff.hasItemType(OrePrefixes.turbineBlade)) continue;
-            Materials mat = werkstoff.getBridgeMaterial();
-            if (mat == null) continue;
-            if (mat.mDurability <= 0 || mat.mToolSpeed <= 0) continue;
-            result.add(mat);
-        }
+        List<Materials> result = TurbineRotor.collectMaterials();
         result.sort(
             Comparator.comparingInt((Materials m) -> (int) m.mToolQuality)
                 .reversed()

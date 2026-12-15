@@ -45,6 +45,14 @@ public final class Knobs {
             tier -> new ItemStack(GregTechAPI.sBlockCasings11, 1, tier - 1));
     public static final Knob<Integer> PIPE_CASING = Knob.ofInt("gregtech:pipe_casing", 1, 10)
         .inStructure(GTStructureChannels.PIPE_CASING, Knobs::getFluidPipeCasing);
+    public static final Knob<Boolean> ENGINE_BOOST = Knob.ofBoolean("gregtech:engine_boost");
+    /** The engine efficiency reaches 100 at {@code getMaxEfficiency()}. */
+    public static final Knob<Integer> ENGINE_EFFICIENCY = Knob.ofInt("gregtech:engine_efficiency", 0, 100);
+    public static final Knob<TurbineRotor> TURBINE_ROTOR = Knob
+        .ofValues("gregtech:turbine_rotor", TurbineRotor::createRotors, TurbineRotor::getName)
+        .inItem("gt.knob.place.turbine_rotor", TurbineRotor::getItem);
+    /** The screwdriver setting of a turbine. */
+    public static final Knob<Boolean> LOOSE_FIT = Knob.ofBoolean("gregtech:loose_fit");
     public static final Knob<TieredVariant> STEAM_TIER = Knob
         .ofValues("gregtech:steam_tier", List.of(TieredVariant.BRONZE, TieredVariant.STEEL), TieredVariant::toString);
     static final String MODE_ID = "gregtech:mode";
