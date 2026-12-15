@@ -375,15 +375,16 @@ public class ProcessingLogic {
 
         final ParallelHelper helper = createParallelHelper(adjusted);
         final OverclockCalculator calculator = createCalculator(adjusted);
-        helper.setCalculator(calculator);
-        helper.build();
+        // an adjusted recipe in the lock or in `lastRecipe` would be adjusted again in the next recipe check
+        helper.setRecipeToLock(recipe)
+            .setCalculator(calculator)
+            .build();
 
         if (!helper.getResult()
             .wasSuccessful()) {
             return CalculationResult.ofFailure(helper.getResult());
         }
 
-        // an adjusted recipe in the cache would be adjusted again in the next recipe check
         lastRecipe = recipe.mCanBeBuffered ? recipe : null;
         return CalculationResult.ofSuccess(applyRecipe(adjusted, helper, calculator, result));
     }
