@@ -839,8 +839,7 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
         return getPhysicalCollisionBoundingBox(x, y, z);
     }
 
-    // Package-private for tests
-    boolean boundingBoxShouldBeFullBlock() {
+    private boolean boundingBoxShouldBeFullBlock() {
         // While holding tool, make it full block.
         return (GTMod.GT.isClientSide() && GTMod.clientProxy()
             .forceFullBlockBB()) || getCollisionThickness() == 1;
