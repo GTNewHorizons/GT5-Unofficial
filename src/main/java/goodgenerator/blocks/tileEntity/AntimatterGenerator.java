@@ -19,6 +19,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -28,6 +32,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -42,7 +47,6 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -254,8 +258,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
         wirelessEnabled = !wirelessEnabled;
         GTUtility.sendChatTrans(
             aPlayer,
-            wirelessEnabled ? "gg.chat.antimatter_generator.wireless_mode.enable"
-                : "gg.chat.antimatter_generator.wireless_mode.disable");
+            wirelessEnabled ? "GT5U.chat.wireless_mode.enabled" : "GT5U.chat.wireless_mode.disabled");
         if (wirelessEnabled) {
             GTUtility.sendChatTrans(aPlayer, "gg.chat.antimatter_generator.wireless_mode.enable.hint");
         }
@@ -309,19 +312,23 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
-        info.add("gg.infodata.antimatter_generator.header");
+    public void getExtraInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("gg.infodata.antimatter_generator.header"));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_generator.eu_produced", formatNumber(this.euLastCycle)));
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_generator.eu_produced",
+                new ChatComponentNumber(this.euLastCycle)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         info.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "gg.infodata.antimatter_generator.efficiency",
-                formatNumber(Math.ceil(this.annihilationEfficiency * 100))));
+                new ChatComponentNumber(Math.ceil(this.annihilationEfficiency * 100))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
         info.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "gg.infodata.antimatter_generator.efficiency.avg",
-                formatNumber(Math.ceil(this.avgEffCache * 100))));
+                new ChatComponentNumber(Math.ceil(this.avgEffCache * 100))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
     }
 
     public long getEnergyProduced() {

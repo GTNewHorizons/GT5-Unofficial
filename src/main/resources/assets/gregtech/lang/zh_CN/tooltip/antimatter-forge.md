@@ -16,17 +16,17 @@
 {gray:{hr}}
 可提供稳定液以提升反物质生成效率
 每一类稳定化同时只能使用一种流体
-{green:{bold:{underline:M}}}{green:-磁性稳定化} (每次运行消耗{dark_aqua:反物质量}^0.5 L的流体)
+{green:{bold:{underline:M}}}{green:-磁性稳定化} (每次运行消耗{dark_aqua:反物质量}^0.5 {L}的流体)
 1. {fluid:molten.tengampurified} = {green:0.1}
 2. {fluid:temporalfluid} = {green:0.2}
 3. {fluid:molten.magmatter} = {green:0.3}
-{dark_purple:{bold:{underline:G}}}{dark_purple:-重力稳定化} (每次运行消耗{dark_aqua:反物质量}^0.5 L流体)
+{dark_purple:{bold:{underline:G}}}{dark_purple:-重力稳定化} (每次运行消耗{dark_aqua:反物质量}^0.5 {L}流体)
 1. {fluid:molten.spacetime} = {dark_purple:0.05}
 2. {fluid:spatialfluid} = {dark_purple:0.10}
 3. {fluid:molten.eternity} = {dark_purple:0.15}
-{gold:{bold:{underline:C}}}{gold:-遏制稳定化} (每次运行消耗{dark_aqua:反物质量}^(2/7) L流体)
+{gold:{bold:{underline:C}}}{gold:-遏制稳定化} (每次运行消耗{dark_aqua:反物质量}^(2/7) {L}流体)
 1. {fluid:molten.shirabon} = {gold:0.05}
 2. {fluid:molten.magnetohydrodynamicallyconstrainedstarmatter} = {gold:0.10}
-{aqua:{bold:{underline:A}}}{aqua:-活化稳定化} (每次运行消耗{dark_aqua:反物质量}^(1/3) L流体)
+{aqua:{bold:{underline:A}}}{aqua:-活化稳定化} (每次运行消耗{dark_aqua:反物质量}^(1/3) {L}流体)
 1. {fluid:naquadah based liquid fuel mk-v (depleted)} = {aqua:0.05}
 2. {fluid:naquadah based liquid fuel mk-vi (depleted)} = {aqua:0.10}

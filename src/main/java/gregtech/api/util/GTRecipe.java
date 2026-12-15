@@ -1209,7 +1209,13 @@ public class GTRecipe implements Comparable<GTRecipe> {
          * methods recklessly as it will cause memory leak!
          */
         public ItemStack newDataStickForNEI(String aDisplayName, long amount) {
-            ItemStack dataStick = ItemList.Tool_DataStick.getWithName(amount, aDisplayName);
+            ItemStack dataStick = switch (aDisplayName) {
+                case "Writes Research result" -> DataStickDisplay
+                    .setName(ItemList.Tool_DataStick.get(amount), "research_write");
+                case "Reads Research result" -> DataStickDisplay
+                    .setName(ItemList.Tool_DataStick.get(amount), "research_read");
+                default -> ItemList.Tool_DataStick.getWithName(amount, aDisplayName);
+            };
             // we don't actually needs to set the recipe data here. no one will read the recipe data before a world load
             // and before a world load id remap will happen and the recipe data will be finally set in the below
             // reInit() method

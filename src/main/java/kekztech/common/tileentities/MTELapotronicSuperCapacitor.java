@@ -1,6 +1,5 @@
 package kekztech.common.tileentities;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
@@ -12,11 +11,10 @@ import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.filterByMTEClass;
 import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 import static java.lang.Math.min;
-import static kekztech.util.Util.toPercentageFrom;
-import static kekztech.util.Util.toStandardForm;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.text.NumberFormat;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -31,7 +29,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -41,6 +41,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
@@ -57,7 +58,6 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -75,6 +75,8 @@ import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.LongData;
 import gregtech.api.util.LongRunningAverage;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentNumberForm;
+import gregtech.api.util.scanner.ScannerHelper;
 import gregtech.common.gui.modularui.multiblock.MTELapotronicSuperCapacitorGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
@@ -843,7 +845,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         return min(hatchWatts, remStoredLimited.longValue());
     }
 
-    public String getTimeTo() {
+    public IChatComponent getTimeTo() {
         double avgIn = energyInputValues.avgLong();
         double avgOut = energyOutputValues.avgLong();
         double passLoss = passiveDischargeAmount;
@@ -853,15 +855,17 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
             // Calculate time to full if charging
             if (avgIn - passLoss > 0) {
                 double timeToFull = (cap - sto) / (avgIn - (passLoss + avgOut)) / 20;
-                return IGregTechDeviceInformation
-                    .encode("kekztech.infodata.lapotronic_super_capacitor.time_to.full", formatTime(timeToFull, true));
+                return new ChatComponentTranslation(
+                    "kekztech.infodata.lapotronic_super_capacitor.time_to.full",
+                    ScannerHelper.timeUntil(timeToFull, true));
             }
-            return "kekztech.infodata.lapotronic_super_capacitor.time_to.sth";
+            return new ChatComponentTranslation("kekztech.infodata.lapotronic_super_capacitor.time_to.sth");
         } else {
             // Calculate time to empty if discharging
             double timeToEmpty = sto / ((avgOut + passLoss) - avgIn) / 20;
-            return IGregTechDeviceInformation
-                .encode("kekztech.infodata.lapotronic_super_capacitor.time_to.empty", formatTime(timeToEmpty, false));
+            return new ChatComponentTranslation(
+                "kekztech.infodata.lapotronic_super_capacitor.time_to.empty",
+                ScannerHelper.timeUntil(timeToEmpty, false));
         }
     }
 
@@ -882,124 +886,119 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
     }
 
     @Override
-    public String[] getInfoData() {
-        NumberFormat nf = NumberFormat.getNumberInstance();
+    public void getInfoData(List<IChatComponent> ll) {
         int secInterval = DURATION_AVERAGE_TICKS / 20;
 
-        final ArrayList<String> ll = new ArrayList<>();
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.operational_data"));
+        ll.add(new ChatComponentTranslation("kekztech.infodata.operational_data"));
         ll.add(
-            IGregTechDeviceInformation
-                .encode("kekztech.infodata.lapotronic_super_capacitor.eu_stored", nf.format(stored)));
+            new ChatComponentTranslation(
+                "kekztech.infodata.lapotronic_super_capacitor.eu_stored",
+                ChatComponentNumberForm.exact(stored)));
         ll.add(
-            IGregTechDeviceInformation
-                .encode("kekztech.infodata.lapotronic_super_capacitor.eu_stored", toStandardForm(stored)));
+            new ChatComponentTranslation(
+                "kekztech.infodata.lapotronic_super_capacitor.eu_stored",
+                ChatComponentNumberForm.scientific(stored)));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.used_capacity",
-                toPercentageFrom(stored, capacity)));
+                getUsedCapacityPercent()));
         ll.add(
-            IGregTechDeviceInformation
-                .encode("kekztech.infodata.lapotronic_super_capacitor.total_capacity", nf.format(capacity)));
+            new ChatComponentTranslation(
+                "kekztech.infodata.lapotronic_super_capacitor.total_capacity",
+                ChatComponentNumberForm.exact(capacity)));
         ll.add(
-            IGregTechDeviceInformation
-                .encode("kekztech.infodata.lapotronic_super_capacitor.total_capacity", toStandardForm(capacity)));
+            new ChatComponentTranslation(
+                "kekztech.infodata.lapotronic_super_capacitor.total_capacity",
+                ChatComponentNumberForm.scientific(capacity)));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.passive_loss",
-                nf.format(passiveDischargeAmount)));
+                new ChatComponentNumber(passiveDischargeAmount)));
         ll.add(
-            IGregTechDeviceInformation
-                .encode("kekztech.infodata.lapotronic_super_capacitor.eu_in", formatNumber(inputLastTick)));
+            new ChatComponentTranslation(
+                "kekztech.infodata.lapotronic_super_capacitor.eu_in",
+                new ChatComponentNumber(inputLastTick)));
         ll.add(
-            IGregTechDeviceInformation
-                .encode("kekztech.infodata.lapotronic_super_capacitor.eu_out", formatNumber(outputLastTick)));
+            new ChatComponentTranslation(
+                "kekztech.infodata.lapotronic_super_capacitor.eu_out",
+                new ChatComponentNumber(outputLastTick)));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.avg_eu_in.sec",
-                nf.format(energyInputValues.avgLong()),
-                secInterval));
+                new ChatComponentNumber(energyInputValues.avgLong()),
+                new ChatComponentNumber(secInterval)));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.avg_eu_out.sec",
-                nf.format(energyOutputValues.avgLong()),
-                secInterval));
+                new ChatComponentNumber(energyOutputValues.avgLong()),
+                new ChatComponentNumber(secInterval)));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.avg_eu_in.min5",
-                nf.format(energyInputValues5m.avgLong())));
+                new ChatComponentNumber(energyInputValues5m.avgLong())));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.avg_eu_out.min5",
-                nf.format(energyOutputValues5m.avgLong())));
+                new ChatComponentNumber(energyOutputValues5m.avgLong())));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.avg_eu_in.hour1",
-                nf.format(energyInputValues1h.avgLong())));
+                new ChatComponentNumber(energyInputValues1h.avgLong())));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.avg_eu_out.hour1",
-                nf.format(energyOutputValues1h.avgLong())));
+                new ChatComponentNumber(energyOutputValues1h.avgLong())));
 
         ll.add(getTimeTo());
 
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 super.getRepairStatus() == super.getIdealStatus() ? "kekztech.infodata.multi.maintenance_status.ok"
                     : "kekztech.infodata.multi.maintenance_status.bad"));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 wireless_mode ? "kekztech.infodata.lapotronic_super_capacitor.wireless_mode.enabled"
                     : "kekztech.infodata.lapotronic_super_capacitor.wireless_mode.disabled"));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.capacitors",
                 GTValues.TIER_COLORS[9] + GTValues.VN[9] + EnumChatFormatting.RESET,
-                getUHVCapacitorCount()));
+                new ChatComponentNumber(getUHVCapacitorCount())));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.capacitors",
                 GTValues.TIER_COLORS[10] + GTValues.VN[10] + EnumChatFormatting.RESET,
-                getUEVCapacitorCount()));
+                new ChatComponentNumber(getUEVCapacitorCount())));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.capacitors",
                 GTValues.TIER_COLORS[11] + GTValues.VN[11] + EnumChatFormatting.RESET,
-                getUIVCapacitorCount()));
+                new ChatComponentNumber(getUIVCapacitorCount())));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.capacitors",
                 GTValues.TIER_COLORS[12] + GTValues.VN[12] + EnumChatFormatting.RESET,
-                getUMVCapacitorCount()));
+                new ChatComponentNumber(getUMVCapacitorCount())));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.wireless_eu",
-                EnumChatFormatting.RED + nf.format(WirelessNetworkManager.getUserEU(global_energy_user_uuid))));
+                ChatComponentNumberForm.exact(WirelessNetworkManager.getUserEU(global_energy_user_uuid))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kekztech.infodata.lapotronic_super_capacitor.wireless_eu",
-                EnumChatFormatting.RED + toStandardForm(WirelessNetworkManager.getUserEU(global_energy_user_uuid))));
+                ChatComponentNumberForm.scientific(WirelessNetworkManager.getUserEU(global_energy_user_uuid))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
 
-        final String[] a = new String[ll.size()];
-        return ll.toArray(a);
     }
 
-    // Method to format time in seconds, minutes, days, and years
-    private String formatTime(double time, boolean fill) {
-        if (time < 1) {
-            return "Completely " + (fill ? "full" : "empty");
-        } else if (time < 60) {
-            return String.format("%.2f seconds", time);
-        } else if (time < 3600) {
-            return String.format("%.2f minutes", time / 60);
-        } else if (time < 86400) {
-            return String.format("%.2f hours", time / 3600);
-        } else if (time < 31536000) {
-            return String.format("%.2f days", time / 86400);
-        } else {
-            double y = time / 31536000;
-            return y < 9_000 ? String.format("%.2f years", y) : "Over9000 years";
-        }
+    /** How full the store is, with more decimals when it's under 1% so a slow fill still shows. */
+    private IChatComponent getUsedCapacityPercent() {
+        if (capacity.signum() == 0) return new ChatComponentNumber(0).appendText("%");
+        BigDecimal percent = new BigDecimal(stored).multiply(BigDecimal.valueOf(100))
+            .divide(new BigDecimal(capacity), 8, RoundingMode.HALF_UP);
+        int decimals = percent.compareTo(BigDecimal.ONE) < 0 ? 6 : 2;
+        return new ChatComponentNumberForm(percent, ChatComponentNumberForm.Form.EXACT, decimals).appendText("%");
     }
 
     @Override
@@ -1108,14 +1107,14 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         ItemStack aTool) {
         if (canUseWireless()) {
             wireless_mode = !wireless_mode;
-            GTUtility.sendChatToPlayer(aPlayer, "Wireless network mode " + (wireless_mode ? "enabled." : "disabled."));
-        } else {
-            GTUtility.sendChatToPlayer(
+            GTUtility.sendChatTrans(
                 aPlayer,
-                "Wireless mode cannot be enabled without at least 1 " + GTValues.TIER_COLORS[9]
-                    + GTValues.VN[9]
-                    + EnumChatFormatting.RESET
-                    + "+ capacitor.");
+                wireless_mode ? "GT5U.chat.wireless_mode.enabled" : "GT5U.chat.wireless_mode.disabled");
+        } else {
+            GTUtility.sendChatTrans(
+                aPlayer,
+                "GT5U.chat.supercapacitor.wireless_requirement",
+                GTValues.TIER_COLORS[9] + GTValues.VN[9] + EnumChatFormatting.RESET);
             wireless_mode = false;
         }
     }

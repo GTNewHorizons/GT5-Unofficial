@@ -14,11 +14,13 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.cleanroommc.modularui.utils.item.IItemHandlerModifiable;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
 
@@ -406,9 +408,12 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
                 tList.add(
                     new ChatComponentTranslation(
                         "GT5U.scanner.debug.tick_stats",
-                        GTUtility.styledComp(tAverageTime / samples, EnumChatFormatting.GOLD),
-                        GTUtility.styledComp(samples, EnumChatFormatting.GOLD),
-                        GTUtility.styledComp(tWorstTime, EnumChatFormatting.GOLD)));
+                        new ChatComponentNumber(tAverageTime / samples)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                        new ChatComponentNumber(samples)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                        new ChatComponentNumber(tWorstTime)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
             }
         } else {
             startTimeStatistics();
@@ -419,13 +424,13 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
                 tList.add(
                     new ChatComponentTranslation(
                         "GT5U.scanner.debug.lag_warnings_many",
-                        GregTechAPI.MILLISECOND_THRESHOLD_UNTIL_LAG_WARNING));
+                        new ChatComponentNumber(GregTechAPI.MILLISECOND_THRESHOLD_UNTIL_LAG_WARNING)));
             } else {
                 tList.add(
                     new ChatComponentTranslation(
                         "GT5U.scanner.debug.lag_warnings",
-                        mLagWarningCount,
-                        GregTechAPI.MILLISECOND_THRESHOLD_UNTIL_LAG_WARNING));
+                        new ChatComponentNumber(mLagWarningCount),
+                        new ChatComponentNumber(GregTechAPI.MILLISECOND_THRESHOLD_UNTIL_LAG_WARNING)));
             }
         }
     }
@@ -619,7 +624,32 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
     public IChatComponent getInterfaceNameSuffix() {
         IChatComponent suffix = null;
 
-        // Ghost + physical circuit suffix
+        final List<Integer> circuitNumbers = getInterfaceCircuitNumbers();
+        if (!circuitNumbers.isEmpty()) {
+            suffix = new ChatComponentGhostCircuitSuffix(circuitNumbers);
+        }
+
+        // Non-consumed items suffix (e.g. molds in Extruder)
+        final List<ItemStack> items = getInterfaceNonConsumedItems();
+        if (!items.isEmpty()) {
+            IChatComponent itemSuffix = new ChatComponentNonConsumedItemsSuffix(items);
+            suffix = suffix == null ? itemSuffix : suffix.appendSibling(itemSuffix);
+        }
+
+        return suffix;
+    }
+
+    @Override
+    public List<ItemStack> getMachineConfigIcons() {
+        final List<ItemStack> icons = new ArrayList<>();
+        for (int circuit : getInterfaceCircuitNumbers()) {
+            icons.add(GTUtility.getIntegratedCircuit(circuit));
+        }
+        icons.addAll(getInterfaceNonConsumedItems());
+        return icons;
+    }
+
+    private List<Integer> getInterfaceCircuitNumbers() {
         List<Integer> circuitNumbers = new ArrayList<>();
         final IConfigurationCircuitSupport ccs = getConfigurationCircuitSupport();
         if (ccs != null && ccs.allowSelectCircuit()) {
@@ -631,20 +661,13 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
         if (hasValidMetaTileEntity() && getMetaTileEntity() instanceof IPhysicalCircuitDisplay provider) {
             circuitNumbers.addAll(provider.getPhysicalCircuitNumbers());
         }
-        if (!circuitNumbers.isEmpty()) {
-            suffix = new ChatComponentGhostCircuitSuffix(circuitNumbers);
-        }
+        return circuitNumbers;
+    }
 
-        // Non-consumed items suffix (e.g. molds in Extruder)
-        if (hasValidMetaTileEntity() && getMetaTileEntity() instanceof INonConsumedItemDisplay provider) {
-            List<ItemStack> items = provider.getNonConsumedInputDisplayItems();
-            if (!items.isEmpty()) {
-                IChatComponent itemSuffix = new ChatComponentNonConsumedItemsSuffix(items);
-                suffix = suffix == null ? itemSuffix : suffix.appendSibling(itemSuffix);
-            }
-        }
-
-        return suffix;
+    private List<ItemStack> getInterfaceNonConsumedItems() {
+        return hasValidMetaTileEntity() && getMetaTileEntity() instanceof INonConsumedItemDisplay provider
+            ? provider.getNonConsumedInputDisplayItems()
+            : Collections.emptyList();
     }
 
     /**

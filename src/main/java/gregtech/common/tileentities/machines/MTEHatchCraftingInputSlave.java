@@ -5,8 +5,6 @@ import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_COLORS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_CRAFTING_INPUT_SLAVE;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -19,9 +17,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -33,7 +31,6 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -153,22 +150,24 @@ public final class MTEHatchCraftingInputSlave extends MTEHatchInputBus
     }
 
     @Override
-    public String[] getInfoData() {
-        var ret = new ArrayList<String>();
+    public void getInfoData(List<IChatComponent> info) {
         if (getMaster() != null) {
-            ret.add(
-                IGregTechDeviceInformation
-                    .encode("GT5U.infodata.hatch.crafting_input_slave.linked_to", masterX, masterY, masterZ));
-            ret.addAll(Arrays.asList(getMaster().getInfoData()));
-        } else ret.add("GT5U.infodata.hatch.crafting_input_slave.not_linked_to");
-        ret.add(
-            IGregTechDeviceInformation.encode(
+            info.add(
+                new ChatComponentTranslation(
+                    "GT5U.infodata.hatch.crafting_input_slave.linked_to",
+                    masterX,
+                    masterY,
+                    masterZ));
+            getMaster().getInfoData(info);
+        } else info.add(new ChatComponentTranslation("GT5U.infodata.hatch.crafting_input_slave.not_linked_to"));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.hatch.crafting_input_slave.recipeOrder",
-                IGregTechDeviceInformation.translatable(recipeOrder.getLangKey())));
-        ret.add(
-            IGregTechDeviceInformation
-                .encode("GT5U.infodata.hatch.crafting_input_slave.patternOrder", getRecipeOrderInfo()));
-        return ret.toArray(new String[0]);
+                new ChatComponentTranslation(recipeOrder.getLangKey())));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.hatch.crafting_input_slave.patternOrder",
+                getRecipeOrderInfo()));
     }
 
     public MTEHatchCraftingInputME getMaster() {
@@ -283,10 +282,10 @@ public final class MTEHatchCraftingInputSlave extends MTEHatchInputBus
         int y = nbt.getInteger("y");
         int z = nbt.getInteger("z");
         if (trySetMasterFromCoord(x, y, z) != null) {
-            aPlayer.addChatMessage(new ChatComponentText("Link successful"));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.success"));
             return true;
         }
-        aPlayer.addChatMessage(new ChatComponentText("Link failed"));
+        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.failed"));
         return true;
     }
 
@@ -316,7 +315,7 @@ public final class MTEHatchCraftingInputSlave extends MTEHatchInputBus
         if (!ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) return;
         var master = getMaster();
         if (master == null) {
-            aPlayer.addChatMessage(new ChatComponentText("Can't copy an unlinked proxy!"));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.unlinked_proxy"));
             return;
         }
 
@@ -390,7 +389,13 @@ public final class MTEHatchCraftingInputSlave extends MTEHatchInputBus
                         .getLangKey())));
 
         if (tag.hasKey("masterName")) {
-            currenttip.add(EnumChatFormatting.GOLD + tag.getString("masterName") + EnumChatFormatting.RESET);
+            NBTTagCompound nameData = tag.getCompoundTag("masterName");
+            String name = MTEHatchCraftingInputME.getWailaDisplayName(nameData);
+            if (nameData.hasKey("suffix")) {
+                IChatComponent suffix = IChatComponent.Serializer.func_150699_a(nameData.getString("suffix"));
+                if (suffix != null) name += suffix.getUnformattedText();
+            }
+            currenttip.add(EnumChatFormatting.GOLD + name + EnumChatFormatting.RESET);
         }
 
         super.getWailaBody(itemStack, currenttip, accessor, config);
@@ -400,14 +405,20 @@ public final class MTEHatchCraftingInputSlave extends MTEHatchInputBus
     public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
 
-        tag.setBoolean("linked", getMaster() != null);
+        MTEHatchCraftingInputME currentMaster = getMaster();
+        tag.setBoolean("linked", currentMaster != null);
         tag.setByte("recipeOrder", (byte) recipeOrder.ordinal());
         if (masterSet) {
             tag.setInteger("masterX", masterX);
             tag.setInteger("masterY", masterY);
             tag.setInteger("masterZ", masterZ);
         }
-        if (getMaster() != null) tag.setString("masterName", getMaster().getName());
+        if (currentMaster != null) {
+            NBTTagCompound nameData = currentMaster.getWailaNameData();
+            IChatComponent suffix = currentMaster.getNameSuffix();
+            if (suffix != null) nameData.setString("suffix", IChatComponent.Serializer.func_150696_a(suffix));
+            tag.setTag("masterName", nameData);
+        }
 
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
     }

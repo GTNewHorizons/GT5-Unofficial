@@ -128,7 +128,7 @@ public class AssemblyLineUtils {
         }
 
         final String author;
-        final String displayName = ItemStackNBT.getDisplayName(aDataStick);
+        final String displayName = DataStickDisplay.getUserName(aDataStick);
 
         if (ItemStackNBT.hasKey(aDataStick, "author", NBT.TAG_STRING)) {
             author = ItemStackNBT.getString(aDataStick, "author");
@@ -137,8 +137,11 @@ public class AssemblyLineUtils {
         }
 
         // remove possible old NBTTagCompound
-        aDataStick.setTagCompound(new NBTTagCompound());
-        NBTTagCompound rootTag = aDataStick.getTagCompound();
+        NBTTagCompound rootTag = new NBTTagCompound();
+        if (!setUpdateTime) {
+            DataStickDisplay.copyName(aDataStick.getTagCompound(), rootTag);
+        }
+        aDataStick.setTagCompound(rootTag);
 
         if (displayName != null) aDataStick.setStackDisplayName(displayName);
 

@@ -46,11 +46,9 @@ import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 import static kubatech.api.utils.ItemUtils.readItemStackFromNBT;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -62,7 +60,10 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -74,6 +75,8 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -91,7 +94,6 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchOutputBus;
@@ -135,10 +137,10 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
         "kubatech.gui.text.output" };
 
     private static final Fluid WEEDEX_FLUID = Materials.WeedEX9000.mFluid;
-    private static final LinkedList<ItemStack> FERTILIZER_ITEM_LIST = new LinkedList<>();
+    private static final List<ItemStack> FERTILIZER_ITEM_LIST = new ArrayList<>();
 
     public static void addFertilizerItem(ItemStack fertilizer) {
-        FERTILIZER_ITEM_LIST.addLast(fertilizer);
+        FERTILIZER_ITEM_LIST.add(fertilizer);
     }
 
     private static final Block DIRT_BLOCK = RandomThings.isModLoaded()
@@ -156,7 +158,7 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
     private static final int NBT_REVISION = 2;
     private static final int CONFIGURATION_WINDOW_ID = 999;
 
-    public final List<EIGBucket> buckets = new LinkedList<>();
+    public final List<EIGBucket> buckets = new ArrayList<>();
     public final EIGDropTable dropTracker = new EIGDropTable();
     public Collection<EIGMigrationHolder> toMigrate;
     public EIGDropTable guiDropTracker = new EIGDropTable();
@@ -525,6 +527,11 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
 
     // region crop visuals rendering
 
+    private static final int CROP_VISUAL_REFRESH_INTERVAL = 40;
+
+    @SideOnly(Side.CLIENT)
+    private CropRenderer cropRenderer;
+
     @Override
     public byte getUpdateData() {
         return 0;
@@ -534,9 +541,43 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
     public void receiveClientEvent(byte eventID, byte value) {}
 
     @SideOnly(Side.CLIENT)
-    public void spawnVisualCrops(World world, int x, int y, int z, ExtendedFacing facing, int age) {
-        CropRenderer crop = new CropRenderer(world, x, y, z, facing, age);
-        Minecraft.getMinecraft().effectRenderer.addEffect(crop);
+    private void updateVisualCrops(IGregTechTileEntity baseTile, long tick) {
+        if (!baseTile.isActive()) {
+            if (cropRenderer != null) {
+                cropRenderer.setDead();
+                cropRenderer = null;
+            }
+            return;
+        }
+
+        World world = baseTile.getWorld();
+        ExtendedFacing facing = getExtendedFacing();
+        if (cropRenderer != null && (cropRenderer.worldObj != world || !cropRenderer.keepAlive())) {
+            cropRenderer.setDead();
+            cropRenderer = null;
+        }
+
+        if (cropRenderer == null || !cropRenderer.isFacing(facing)) {
+            int[] abc = { 0, -2, 1 };
+            int[] xyz = new int[3];
+            facing.getWorldOffset(abc, xyz);
+            int x = baseTile.getXCoord() + xyz[0];
+            int y = baseTile.getYCoord() + xyz[1];
+            int z = baseTile.getZCoord() + xyz[2];
+
+            if (cropRenderer == null) {
+                cropRenderer = new CropRenderer(world, x, y, z, facing, CROP_VISUAL_REFRESH_INTERVAL);
+                Minecraft.getMinecraft().effectRenderer.addEffect(cropRenderer);
+                return;
+            }
+
+            cropRenderer.updateOrigin(x, y, z);
+            cropRenderer.updateFacing(facing);
+        }
+
+        if (tick % CROP_VISUAL_REFRESH_INTERVAL == 0) {
+            cropRenderer.refreshGrowthStages();
+        }
     }
 
     @Override
@@ -548,28 +589,21 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
         if (aBaseMetaTileEntity.isClientSide()) {
-            if (aBaseMetaTileEntity.isActive() && aTick % 40 == 0) {
-                int[] abc = new int[] { 0, -2, 1 };
-                int[] xyz = new int[] { 0, 0, 0 };
-                this.getExtendedFacing()
-                    .getWorldOffset(abc, xyz);
-                xyz[0] += aBaseMetaTileEntity.getXCoord();
-                xyz[1] += aBaseMetaTileEntity.getYCoord();
-                xyz[2] += aBaseMetaTileEntity.getZCoord();
-                spawnVisualCrops(aBaseMetaTileEntity.getWorld(), xyz[0], xyz[1], xyz[2], this.getExtendedFacing(), 40);
-            }
+            updateVisualCrops(aBaseMetaTileEntity, aTick);
         } else {
             if (isCheckingDirtWater && aTick % 20 == 0) {
                 World world = aBaseMetaTileEntity.getWorld();
+                final ExtendedFacing extendedFacing = this.getExtendedFacing();
+                final int[] abc = new int[] { 0, -1, 0 };
+                final int[] xyz = new int[3];
                 int didPlace = 0;
                 // try to till the dirt and place the water
                 for (int x = -1; x <= 1; x++) {
                     for (int z = 1; z <= 7; z++) {
                         if (didPlace >= 3) return;
-                        int[] abc = new int[] { x, -1, z };
-                        int[] xyz = new int[] { 0, 0, 0 };
-                        this.getExtendedFacing()
-                            .getWorldOffset(abc, xyz);
+                        abc[0] = x;
+                        abc[2] = z;
+                        extendedFacing.getWorldOffset(abc, xyz);
                         xyz[0] += aBaseMetaTileEntity.getXCoord();
                         xyz[1] += aBaseMetaTileEntity.getYCoord();
                         xyz[2] += aBaseMetaTileEntity.getZCoord();
@@ -590,10 +624,9 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
                 for (int x = -2; x <= 2; x += 4) {
                     for (int z = 1; z <= 7; z++) {
                         if (didPlace >= 3) return;
-                        int[] abc = new int[] { x, -1, z };
-                        int[] xyz = new int[] { 0, 0, 0 };
-                        this.getExtendedFacing()
-                            .getWorldOffset(abc, xyz);
+                        abc[0] = x;
+                        abc[2] = z;
+                        extendedFacing.getWorldOffset(abc, xyz);
                         xyz[0] += aBaseMetaTileEntity.getXCoord();
                         xyz[1] += aBaseMetaTileEntity.getYCoord();
                         xyz[2] += aBaseMetaTileEntity.getZCoord();
@@ -624,9 +657,10 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
      * @return The number of seeds in the EIG.
      */
     public int getTotalSeedCount() {
-        return buckets.stream()
-            .mapToInt(EIGBucket::getSeedCount)
-            .sum();
+        int total = 0;
+        for (int i = 0; i < this.buckets.size(); i++) total += this.buckets.get(i)
+            .getSeedCount();
+        return total;
     }
 
     /**
@@ -678,9 +712,11 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
      * @return True if the item can be consumed as fertilizer.
      */
     public static boolean isFertilizer(ItemStack item) {
-        return item != null && item.stackSize > 0
-            && FERTILIZER_ITEM_LIST.stream()
-                .anyMatch(fert -> GTUtility.areStacksEqual(item, fert));
+        if (item == null || item.stackSize <= 0) return false;
+        for (int i = 0; i < FERTILIZER_ITEM_LIST.size(); i++) {
+            if (GTUtility.areStacksEqual(item, FERTILIZER_ITEM_LIST.get(i))) return true;
+        }
+        return false;
     }
 
     private boolean tryEmptyBucket(EIGBucket bucket) {
@@ -772,7 +808,7 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
 
         // Compute the Weed-EX and water requirements,
         // TODO: We only really need to update water usage and WeedEX usage when adding seeds or when loading NBT.
-        this.waterUsage = seedCount * 1000;
+        this.waterUsage = seedCount * EIG_BALANCE_WATER_USAGE_PER_SEED;
         this.weedEXUsage = seedCount >= EIG_BALANCE_WEED_EX_USAGE_BEGINS_AT ? seedCount : 0;
 
         // Consume water, fail if we don't have enough
@@ -814,12 +850,15 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
             }
             if (consumedFertilizer == maxFertilizerToConsume) break;
         }
-        double multiplier = 1.d
-            + (((double) consumedFertilizer / (double) maxFertilizerToConsume) * EIG_BALANCE_MAX_FERTILIZER_BOOST);
+        double multiplier = 1.0d;
+        if (maxFertilizerToConsume > 0) {
+            double ratio = (double) consumedFertilizer / maxFertilizerToConsume;
+            multiplier += ratio * EIG_BALANCE_MAX_FERTILIZER_BOOST;
+        }
 
         // compute drops based on the drop tracker
         this.guiDropTracker = new EIGDropTable();
-        this.mMaxProgresstime = Math.max(20, 100 / (tier - 3)); // Min 1 s
+        this.mMaxProgresstime = Math.max(20, 100 / Math.max(1, tier - 3)); // Min 1 s
         for (EIGBucket bucket : this.buckets) {
             bucket.addProgress(multiplier, this.guiDropTracker);
         }
@@ -879,56 +918,64 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
     // region ui
 
     @Override
-    public String[] getInfoData() {
-        List<String> info = new ArrayList<>(
-            Arrays.asList(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
                 this.setupPhase == 0 ? "kubatech.infodata.eig.running_mode.operational"
                     : (this.setupPhase == 1 ? "kubatech.infodata.eig.running_mode.setup_mode.input"
-                        : "kubatech.infodata.eig.running_mode.setup_mode.output"),
-                IGregTechDeviceInformation.encode("kubatech.infodata.eig.uses.water", waterUsage),
-                IGregTechDeviceInformation.encode("kubatech.infodata.eig.uses.weedex", weedEXUsage),
-                IGregTechDeviceInformation.encode("kubatech.infodata.eig.max_slots", this.maxSeedTypes),
-                IGregTechDeviceInformation.encode(
-                    "kubatech.infodata.eig.used_slots",
-                    ((this.buckets.size() > maxSeedTypes) ? EnumChatFormatting.RED : EnumChatFormatting.GREEN)
-                        + Integer.toString(this.buckets.size())
-                        + EnumChatFormatting.RESET)));
+                        : "kubatech.infodata.eig.running_mode.setup_mode.output")));
+        info.add(new ChatComponentTranslation("kubatech.infodata.eig.uses.water", new ChatComponentFluid(waterUsage)));
+        info.add(
+            new ChatComponentTranslation("kubatech.infodata.eig.uses.weedex", new ChatComponentFluid(weedEXUsage)));
+        info.add(
+            new ChatComponentTranslation(
+                "kubatech.infodata.eig.max_slots",
+                new ChatComponentNumber(this.maxSeedTypes)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "kubatech.infodata.eig.used_slots",
+                new ChatComponentNumber(this.buckets.size()).setChatStyle(
+                    new ChatStyle().setColor(
+                        (this.buckets.size() > maxSeedTypes) ? EnumChatFormatting.RED : EnumChatFormatting.GREEN))));
         for (EIGBucket bucket : buckets) {
             info.add(bucket.getInfoData());
         }
         if (this.buckets.size() > this.maxSeedTypes) {
-            info.add("kubatech.infodata.eig.too_many_types");
+            info.add(new ChatComponentTranslation("kubatech.infodata.eig.too_many_types"));
         }
         if (this.getTotalSeedCount() > this.maxSeedCount) {
-            info.add("kubatech.infodata.eig.too_many_seeds");
+            info.add(new ChatComponentTranslation("kubatech.infodata.eig.too_many_seeds"));
         }
-        info.addAll(Arrays.asList(super.getInfoData()));
-        return info.toArray(new String[0]);
+        super.getInfoData(info);
     }
+
+    private static final ITexture OVERLAY_TOWER = TextureFactory.builder()
+        .addIcon(OVERLAY_FRONT_DISTILLATION_TOWER)
+        .extFacing()
+        .build();
+    private static final ITexture OVERLAY_TOWER_GLOW = TextureFactory.builder()
+        .addIcon(OVERLAY_FRONT_DISTILLATION_TOWER_GLOW)
+        .extFacing()
+        .glow()
+        .build();
+    private static final ITexture OVERLAY_TOWER_ACTIVE = TextureFactory.builder()
+        .addIcon(OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE)
+        .extFacing()
+        .build();
+    private static final ITexture OVERLAY_TOWER_ACTIVE_GLOW = TextureFactory.builder()
+        .addIcon(OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW)
+        .extFacing()
+        .glow()
+        .build();
 
     @Override
     public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
         int colorIndex, boolean aActive, boolean aRedstone) {
         final ITexture casingTexture = getCasingTexture();
         if (side == facing) {
-            if (aActive) return new ITexture[] { casingTexture, TextureFactory.builder()
-                .addIcon(OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE)
-                .extFacing()
-                .build(),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW)
-                    .extFacing()
-                    .glow()
-                    .build() };
-            return new ITexture[] { casingTexture, TextureFactory.builder()
-                .addIcon(OVERLAY_FRONT_DISTILLATION_TOWER)
-                .extFacing()
-                .build(),
-                TextureFactory.builder()
-                    .addIcon(OVERLAY_FRONT_DISTILLATION_TOWER_GLOW)
-                    .extFacing()
-                    .glow()
-                    .build() };
+            return aActive ? new ITexture[] { casingTexture, OVERLAY_TOWER_ACTIVE, OVERLAY_TOWER_ACTIVE_GLOW }
+                : new ITexture[] { casingTexture, OVERLAY_TOWER, OVERLAY_TOWER_GLOW };
         }
         return new ITexture[] { casingTexture };
     }
