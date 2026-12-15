@@ -90,6 +90,12 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
     private static final double LOG4 = Math.log10(4);
     private static final int MINING_PIPES_PER_DEPTH = 64;
 
+    private static final int BASE_SPEED = 200;
+    private static final int MIN_DEPTH = 1;
+    private static final int MAX_DEPTH = 4;
+    private static final int POWER_BASE = 4;
+    private static final int TIER_OFFSET = 2;
+
     private HeatingCoilLevel coilLevel;
     private int casingAmount;
 
@@ -232,8 +238,13 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
         tt.addMarkdown(
             new ResourceLocation("gregtech", "planetary-gas-siphon"),
             ImmutableMap.<String, Object>builder()
+                .put("baseSpeed", BASE_SPEED)
                 .put("speed", Math.round(SPEED_PER_COIL * 100))
-                .put("pipes_per_depth", MINING_PIPES_PER_DEPTH)
+                .put("minDepth", MIN_DEPTH)
+                .put("maxDepth", MAX_DEPTH)
+                .put("powerBase", POWER_BASE)
+                .put("tierOffset", TIER_OFFSET)
+                .put("pipesPerDepth", MINING_PIPES_PER_DEPTH)
                 .build())
             .beginStructureBlock(13, 23, 13, false)
             .addController(StatCollector.translateToLocal("ig.siphon.structure.ControllerPos"))

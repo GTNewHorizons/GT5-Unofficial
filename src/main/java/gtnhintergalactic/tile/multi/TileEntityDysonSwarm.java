@@ -448,6 +448,8 @@ public class TileEntityDysonSwarm extends TTMultiblockBase implements ISurvivalC
         final Map<String, Object> vars = Map.of(
             "euPerModule",
             getDecimalFormat().format(IGConfig.dysonSwarm.euPerModule),
+            "maxModules",
+            getDecimalFormat().format(IGConfig.dysonSwarm.maxModules),
             "destroyModuleChance",
             getDecimalFormat().format(IGConfig.dysonSwarm.destroyModuleChance),
             "destroyModuleA",
