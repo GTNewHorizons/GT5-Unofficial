@@ -3453,7 +3453,7 @@ GT5U.gui.text.recipe_result.insufficient_startup_power_with_amperage=§7Recipe n
 GT5U.gui.text.recipe_result.internal_error=§4Recipe was found, but had internal error
 GT5U.gui.text.drill_ores_left_chunk=Ores left in current chunk: §a%s
 GT5U.gui.text.drill_ores_left_layer=Ores left at y-level %s: §a%s
-GT5U.gui.text.drill_chunks_left=Drilling chunk: §a%s / %s
+GT5U.gui.text.drill_chunks_left=Drilling chunk: §a%s§a / %s
 GT5U.gui.text.drill_current_vein=Current Vein: §a%s
 GT5U.gui.text.drill_offline_reason=Drill Offline: %s
 GT5U.gui.text.drill_offline_generic=Drill Offline
@@ -4236,6 +4236,11 @@ GT5U.gui.text.hour=%s hour
 GT5U.gui.text.hour.plural=%s hours
 GT5U.gui.text.day=%s day
 GT5U.gui.text.day.plural=%s days
+GT5U.gui.text.year=%s year
+GT5U.gui.text.year.plural=%s years
+GT5U.infodata.time.completely_full=Completely full
+GT5U.infodata.time.completely_empty=Completely empty
+GT5U.infodata.time.over_9000=It's over 9000 years!!
 
 GT5U.gui.text.show-powerfail-layer=Show Powerfails
 GT5U.gui.chat.powerfail=%s at %s in %s powerfailed %s time %s ago
@@ -4960,8 +4965,8 @@ GT5U.multiblock.scanner.pollution=Pollution reduced to: §a%s§r%%
 GT5U.multiblock.scanner.energy=Stored Energy: §a%s §rEU / §e%s §rEU
 GT5U.multiblock.scanner.Progress=Progress: §a%s §rs / §e%s §rs
 GT5U.multiblock.scanner.efficiency=Efficiency: §e%s§r%%
-GT5U.large_boiler.scanner.steam_output=Steam Output: §e%s§r %s/t
-GT5U.large_boiler.scanner.water_consumption=Water Consumption: §e%s§r %s/t
+GT5U.large_boiler.scanner.steam_output=Steam Output: §e%s§r/t
+GT5U.large_boiler.scanner.water_consumption=Water Consumption: §e%s§r/t
 GT5U.large_boiler.scanner.fuel_combination=Fuel Combination: §e%d§r/§e%d§r fuels, target §e%s§r%%
 GT5U.multiblock.scanner.problems=Problems: §c%s
 GT5U.multiblock.scanner.mei=Max Energy Input: §e%s §rEU/t
@@ -8872,14 +8877,14 @@ GT5U.infodata.hatch.output_me.contains=The hatch contains %s cached fluids:
 
 GT5U.infodata.juke_box.uuid=Jukebox UUID: %s
 GT5U.infodata.juke_box.uuid.unset=unset
-GT5U.infodata.juke_box.loop_mode=Loop mode: %b
-GT5U.infodata.juke_box.shuffle_mode=Shuffle mode: %b
-GT5U.infodata.juke_box.played=Played the disc for [ms]: %d
-GT5U.infodata.juke_box.current=Current disc duration [ms]: %d
-GT5U.infodata.juke_box.playback_range=Playback range [blocks]: %f
-GT5U.infodata.juke_box.p2p_range=P2P range [blocks]: %f
-GT5U.infodata.juke_box.raw_playback_strength=Raw playback strength: %f
-GT5U.infodata.juke_box.raw_p2p_strength=Raw p2p strength: %f
+GT5U.infodata.juke_box.loop_mode=Loop mode: %s
+GT5U.infodata.juke_box.shuffle_mode=Shuffle mode: %s
+GT5U.infodata.juke_box.played=Played the disc for [ms]: %s
+GT5U.infodata.juke_box.current=Current disc duration [ms]: %s
+GT5U.infodata.juke_box.playback_range=Playback range [blocks]: %s
+GT5U.infodata.juke_box.p2p_range=P2P range [blocks]: %s
+GT5U.infodata.juke_box.raw_playback_strength=Raw playback strength: %s
+GT5U.infodata.juke_box.raw_p2p_strength=Raw p2p strength: %s
 
 GT5U.infodata.coordinates=Coordinates:
 GT5U.infodata.coordinates.x=X: %s
@@ -8894,6 +8899,16 @@ GT5U.infodata.dimension.registered.yes=Dimension Registered: §aYes§r
 GT5U.infodata.dimension.registered.no=Dimension Registered: §cNo§r
 GT5U.infodata.yes=Yes
 GT5U.infodata.no=No
+GT5U.infodata.none=None
+GT5U.infodata.decay_warehouse.isotope=Isotope: %s
+GT5U.infodata.decay_warehouse.product=Product: %s
+GT5U.infodata.decay_warehouse.isotope_amount=Isotope Amount: %s
+GT5U.infodata.decay_warehouse.product_amount=Product Amount: %s
+GT5U.infodata.decay_warehouse.decay_rate=Decay Rate: %s
+GT5U.infodata.decay_warehouse.capacity=Capacity: %s
+GT5U.infodata.vacuum_conveyor.contents=Contents:
+GT5U.infodata.vacuum_conveyor.hatch_id=Hatch ID: %s
+GT5U.infodata.vacuum_conveyor.renamed=(Renamed to: %s)
 
 
 GT5U.infodata.world_accelerator.mode=Accelerator running in %s mode
@@ -8903,9 +8918,9 @@ GT5U.infodata.world_accelerator.speed=Speed setting: [%s / %s]
 GT5U.infodata.world_accelerator.consuming=Consuming %s EU/t
 GT5U.infodata.world_accelerator.radius=Radius setting: [%s / %s]
 
-GT5U.infodata.air_filter.has_filter=Has a filter in it: %b
+GT5U.infodata.air_filter.has_filter=Has a filter in it: %s
 GT5U.infodata.air_filter.pollution_reduction=Pollution reduction: %s gibbl/t
-GT5U.infodata.air_filter.remaining_cycles=remaining cycles for the filter (if present): %d
+GT5U.infodata.air_filter.remaining_cycles=remaining cycles for the filter (if present): %s
 
 GT5U.infodata.fusion_reactor_mk=Fusion Reactor Mk
 GT5U.infodata.engine.diesel_title=§9Diesel Engine§r
@@ -8913,9 +8928,9 @@ GT5U.infodata.engine.extreme_diesel_title=§9Extreme Diesel Engine§r
 GT5U.infodata.engine.maintenance.ok=§aNo Maintenance issues§r
 GT5U.infodata.engine.maintenance.needed=§cNeeds Maintenance§r
 GT5U.infodata.engine.output=Current Output: §c%s§r EU/t
-GT5U.infodata.engine.consumption=Fuel Consumption: §e%s§r L/t
-GT5U.infodata.engine.value=Fuel Value: §e%s§r EU/L
-GT5U.infodata.engine.fuel_remaining=Fuel Remaining: §6%s§r L
+GT5U.infodata.engine.consumption=Fuel Consumption: §e%s§r/t
+GT5U.infodata.engine.value=Fuel Value: §e%s§r EU/%s
+GT5U.infodata.engine.fuel_remaining=Fuel Remaining: §6%s§r
 GT5U.infodata.engine.efficiency=Current Efficiency: §e%s§r %%
 GT5U.infodata.ms.multismelting=Multi Smelting: §a%s§r
 GT5U.infodata.lhe.steam=Currently uses (in steam): %s EU/t
@@ -8923,44 +8938,46 @@ GT5U.infodata.lhe.superheated=Superheated: %s
 GT5U.infodata.lhe.threshold=Superheated threshold: §a%s§r
 GT5U.infodata.fusion.mk_tier=§9Fusion Reactor Mk-§r%s
 GT5U.infodata.fusion.req=EU Required: §c%s§rEU/t
-GT5U.infodata.fusion.plasma=Plasma Output: §e%s§rL/t
+GT5U.infodata.fusion.plasma=Plasma Output: §e%s§r/t
 GT5U.infodata.naquadah_refinery.coil_tier=Coil Tier: %s
 
 GT5U.infodata.turbine.output=%s: %s EU/t
 GT5U.infodata.turbine.efficiency=Current Speed: %s %%
-GT5U.infodata.turbine.flow=Optimal Flow: %s L/%s (%s)
-GT5U.infodata.turbine.fuel=Fuel Remaining: %s L
+GT5U.infodata.turbine.flow.t=Optimal Flow: %s/t (%s)
+GT5U.infodata.turbine.flow.s=Optimal Flow: %s/s (%s)
+GT5U.infodata.turbine.fuel=Fuel Remaining: %s
 GT5U.infodata.turbine.dmg=Turbine Damage: %s %%
 GT5U.infodata.turbine.pollution=Pollution reduced to: %s %%
 
-GT5U.infodata.large_fluid_extractor.max_parallels=Max Parallels: %s%d%s
-GT5U.infodata.large_fluid_extractor.heating_coil_speed_bonus=Heating Coil Speed Bonus: +%s%s%s %%
-GT5U.infodata.large_fluid_extractor.total_speed_multiplier=Total Speed Multiplier: %s%s%s %%
-GT5U.infodata.large_fluid_extractor.total_eu_multiplier=Total EU/t Multiplier: %s%s%s %%
+GT5U.infodata.large_fluid_extractor.max_parallels=Max Parallels: %s
+GT5U.infodata.large_fluid_extractor.heating_coil_speed_bonus=Heating Coil Speed Bonus: +%s %%
+GT5U.infodata.large_fluid_extractor.total_speed_multiplier=Total Speed Multiplier: %s %%
+GT5U.infodata.large_fluid_extractor.total_eu_multiplier=Total EU/t Multiplier: %s %%
 
 GT5U.infodata.large_neutralization_engine=Large Neutralization Engine
 GT5U.infodata.engine.large_neutralization_title=§9Large Neutralization Engine§r
 
 GT5U.infodata.oil_drill.title=§9Oil/Fluid Pump§r
-GT5U.infodata.oil_drill.work_area=Work Area: §a%s x %s§r Chunks
+GT5U.infodata.oil_drill.work_area=Work Area: §a%s§a x %s§r Chunks
 GT5U.infodata.oil_drill.drilling_fluid=Drilling Fluid: %s
-GT5U.infodata.oil_drill.drilling_flow=Drilling flow: %s L/t
+GT5U.infodata.oil_drill.drilling_flow=Drilling flow: %s/t
 
 GT5U.infodata.ore_drill.title=§9Multiblock Miner§r
-GT5U.infodata.ore_drill.work_area=Work Area: §a%sx%s§r Chunks
+GT5U.infodata.ore_drill.work_area=Work Area: §a%s§ax%s§r Chunks
 
 GT5U.infodata.integrated_ore_factory.parallelism=Max Parallel: §9%s§r
 
 GT5U.infodata.pcb_factory.mei=Max Energy Income: §e%s§r EU/t(*%s A) Tier: §e%s§r
 GT5U.infodata.pcb_factory.parallel=Max Parallel: §a%s§r, Current Parallel: §a%s§r
 GT5U.infodata.pcb_factory.upgrades=Upgrades: %s
+GT5U.infodata.pcb_factory.cooling_tower=%s Tier %s
 
 GT5U.infodata.pcb_upgrade_base.linked_at=Linked at: %s, %s, %s
 GT5U.infodata.pcb_upgrade_base.not_linked=Not linked
 
 GT5U.infodata.critical_info=Critical Information
 GT5U.infodata.critical_info.hdr=§m------------§r §lCritical Information§r §m------------
-GT5U.infodata.plasma_forge.ticks_run_fuel_discount=Ticks run: %s, Fuel Discount: %s (Extra catalyst use: %sL)
+GT5U.infodata.plasma_forge.ticks_run_fuel_discount=Ticks run: %s, Fuel Discount: %s (Extra catalyst use: %s)
 GT5U.infodata.plasma_forge.fuel_discount=Fuel Discount: §6%s§r%%
 GT5U.infodata.plasma_forge.convergence=Convergence: %s
 GT5U.infodata.plasma_forge.convergence.progress=, perfect convergence reached in %s min
@@ -8979,8 +8996,8 @@ GT5U.infodata.wormhole_generator.status.inactive=Wormhole status: §7Inactive§f
 GT5U.infodata.wormhole_generator.status.no_energy=Wormhole status: §7No energy in input hatches§f
 GT5U.infodata.wormhole_generator.diameter=Wormhole diameter: §b%s§r angstrom
 GT5U.infodata.wormhole_generator.optimal_transfer_speed=Optimal transfer speed: §b%s§r EU/t
-GT5U.infodata.wormhole_generator.transferred=%s hatch (%sA %s) transferred §b%s§f EU (equivalent to %sA) with an efficiency of %s%% in the last %s seconds
-GT5U.infodata.wormhole_generator.received=%s hatch (%sA %s) received §b%s§f EU (equivalent to %sA) with an efficiency of %s%% in the last %s seconds
+GT5U.infodata.wormhole_generator.transferred=%s hatch (%sA %s) transferred §b%s§f EU (equivalent to %s§fA) with an efficiency of %s%% in the last %s§f seconds
+GT5U.infodata.wormhole_generator.received=%s hatch (%sA %s) received §b%s§f EU (equivalent to %s§fA) with an efficiency of %s%% in the last %s§f seconds
 GT5U.infodata.wormhole_generator.not_present=%s hatch is not present
 
 GT5U.infodata.wormhole_generator.hatch.top=Top
@@ -9018,17 +9035,17 @@ GT5U.infodata.pubp.catalyst_history=Catalyst insertion history for this recipe c
 GT5U.infodata.pubp.catalyst_entry=%s: %s
 GT5U.infodata.pubp.quark_combination=Quark Combination correctly identified: %s
 
-GT5U.infodata.purification_unit_base.linked_at=This Purification Unit is linked to the Water Purification Plant at %d, %d, %d.
+GT5U.infodata.purification_unit_base.linked_at=This Purification Unit is linked to the Water Purification Plant at %s, %s, %s.
 GT5U.infodata.purification_unit_base.success_chance=Success chance: %s
 GT5U.infodata.purification_unit_base.not_linked=This Purification Unit is not linked to any Water Purification Plant.
 
 GT5U.infodata.purification_unit_degasser.control_signal=Current control signal (binary): 0b%s
 GT5U.infodata.purification_unit_degasser.output_multiplier=Current output multiplier: %s
-GT5U.infodata.purification_unit_degasser.fluid_inserted=Fluid inserted this cycle: %sL %s
-GT5U.infodata.purification_unit_degasser.bit=Bit %d status: %s
+GT5U.infodata.purification_unit_degasser.fluid_inserted=Fluid inserted this cycle: %s %s
+GT5U.infodata.purification_unit_degasser.bit=Bit %s status: %s
 GT5U.infodata.purification_unit_degasser.bit.ok=OK
 GT5U.infodata.purification_unit_degasser.bit.not_ok=NOT OK
-GT5U.infodata.purification_unit_flocculation.consumed=%s consumed this cycle: %sL
+GT5U.infodata.purification_unit_flocculation.consumed=%s consumed this cycle: %s
 GT5U.infodata.purification_unit_ph_adjustment.ph=Current pH Value: %s pH
 GT5U.infodata.purification_unit_plasma_heater.temperature=Current temperature: %sK
 GT5U.infodata.purification_unit_plasma_heater.heating_cycles=Heating cycles completed this run: %s
