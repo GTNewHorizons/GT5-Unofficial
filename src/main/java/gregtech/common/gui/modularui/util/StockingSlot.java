@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.cleanroommc.modularui.api.UpOrDown;
+import com.cleanroommc.modularui.api.widget.Interactable;
 import com.cleanroommc.modularui.drawable.DynamicDrawable;
 import com.cleanroommc.modularui.drawable.GuiTextures;
 import com.cleanroommc.modularui.network.NetworkUtils;
@@ -59,7 +60,7 @@ public class StockingSlot extends PhantomItemSlot {
 
     @Override
     public @NotNull Result onMousePressed(int mouseButton) {
-        if (mouseButton == 2) {
+        if (mouseButton == 2 && Interactable.hasControlDown()) {
             if (isLocked.getBoolValue() || onMiddleClick == null) {
                 return Result.IGNORE;
             }
