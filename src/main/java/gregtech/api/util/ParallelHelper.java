@@ -92,6 +92,7 @@ public class ParallelHelper {
      * What is the duration multiplier with batch mode enabled
      */
     protected double durationMultiplier;
+    protected GTRecipe recipeToLock;
     /**
      * Multiplier that is applied on the output chances
      */
@@ -143,6 +144,17 @@ public class ParallelHelper {
     @Nonnull
     public ParallelHelper setRecipe(@Nonnull GTRecipe aRecipe) {
         recipe = Objects.requireNonNull(aRecipe);
+        recipeToLock = recipe;
+        return this;
+    }
+
+    /**
+     * Sets the recipe for the single recipe lock of the machine. {@link #setRecipe} sets the recipe of the lock too, so
+     * call this method after {@link #setRecipe}.
+     */
+    @Nonnull
+    public ParallelHelper setRecipeToLock(@Nonnull GTRecipe foundRecipe) {
+        recipeToLock = Objects.requireNonNull(foundRecipe);
         return this;
     }
 
@@ -448,7 +460,7 @@ public class ParallelHelper {
                     // If recipe checker is not built yet, build and set it
                     inputConsumer.consume(recipe, 1, fluidInputs, itemInputs);
                     SingleRecipeCheck builtCheck = recipeLockBuilder.setAfter(itemInputs, fluidInputs)
-                        .setRecipe(recipe)
+                        .setRecipe(recipeToLock)
                         .build();
                     singleRecipeMachine.setSingleRecipeCheck(builtCheck);
                     inputConsumer.consume(recipe, currentParallel - 1, fluidInputs, itemInputs);
