@@ -44,7 +44,7 @@ public class MTEIntakePlantGui extends MTEMultiBlockBaseGui<MTEIntakePlant> {
         return new ModularPanel("filters").relative(parent)
             .leftRel(1)
             .topRel(0)
-            .size(90, 70)
+            .size(80, 70)
             .child(
                 Flow.col()
                     .sizeRel(1)
