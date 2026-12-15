@@ -102,7 +102,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                 ItemList.Sensor_UHV.get(3), ItemList.Field_Generator_UHV.get(3),
                 GTOreDictUnificator.get(OrePrefixes.screw, Materials.Neutronium, 12) },
             new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(9 * INGOTS),
-                Materials.Neutronium.getMolten(4 * INGOTS) },
+                Materials.Neutronium.getMolten(4 * INGOTS), Materials.HyperdenseUUMatter.getFluid(2_000) },
             ItemList.InfiniteFluidDrillingRig.get(1),
             6000,
             (int) TierEU.RECIPE_UHV);
@@ -219,7 +219,8 @@ public class ResearchStationAssemblyLine implements Runnable {
                             ItemList.Reactor_Coolant_Sp_2.get(1L) },
                         ItemList.Electric_Pump_UHV.get(1L) },
                     new FluidStack[] { GTModHandler.getIC2Coolant(16_000),
-                        MaterialsAlloy.INDALLOY_140.getFluidStack(40 * INGOTS) },
+                        MaterialsAlloy.INDALLOY_140.getFluidStack(40 * INGOTS),
+                        Materials.UUMatter.getFluid(64_000) },
                     ItemList.Hatch_Energy_UHV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UHV);
@@ -238,7 +239,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Electric_Pump_UEV.get(1L) },
                     new FluidStack[] { GTModHandler.getIC2Coolant(32_000),
                         MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(20 * INGOTS),
-                        Materials.UUMatter.getFluid(8_000) },
+                        Materials.HyperdenseUUMatter.getFluid(16_000) },
                     ItemList.Hatch_Energy_UEV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UEV);
@@ -258,7 +259,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Electric_Pump_UIV.get(1L) },
                     new FluidStack[] { Materials.SuperCoolant.getFluid(16_000),
                         MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(20 * INGOTS),
-                        Materials.UUMatter.getFluid(16_000) },
+                        Materials.HyperdenseUUMatter.getFluid(64_000) },
                     ItemList.Hatch_Energy_UIV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UIV);
@@ -279,7 +280,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Electric_Pump_UMV.get(1L) },
                     new FluidStack[] { Materials.SuperCoolant.getFluid(32_000),
                         MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(40 * INGOTS),
-                        Materials.UUMatter.getFluid(32_000) },
+                        Materials.HyperdenseUUMatter.getFluid(128_000) },
                     ItemList.Hatch_Energy_UMV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UMV);
@@ -301,7 +302,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Electric_Pump_UXV.get(1L) },
                     new FluidStack[] { Materials.SuperCoolant.getFluid(64_000),
                         MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(1 * STACKS + 16 * INGOTS),
-                        Materials.UUMatter.getFluid(64_000) },
+                        Materials.HyperdenseUUMatter.getFluid(512_000) },
                     ItemList.Hatch_Energy_UXV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UXV);
@@ -338,7 +339,8 @@ public class ResearchStationAssemblyLine implements Runnable {
                             ItemList.Reactor_Coolant_Sp_2.get(1L) },
                         ItemList.Electric_Pump_UHV.get(1L) },
                     new FluidStack[] { GTModHandler.getIC2Coolant(16_000),
-                        MaterialsAlloy.INDALLOY_140.getFluidStack(40 * INGOTS) },
+                        MaterialsAlloy.INDALLOY_140.getFluidStack(40 * INGOTS),
+                        Materials.UUMatter.getFluid(64_000) },
                     ItemList.Hatch_Dynamo_UHV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UHV);
@@ -357,7 +359,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Electric_Pump_UEV.get(1L) },
                     new FluidStack[] { GTModHandler.getIC2Coolant(32_000),
                         MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(20 * INGOTS),
-                        Materials.UUMatter.getFluid(8_000) },
+                        Materials.HyperdenseUUMatter.getFluid(16_000) },
                     ItemList.Hatch_Dynamo_UEV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UEV);
@@ -377,7 +379,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Electric_Pump_UIV.get(1L) },
                     new FluidStack[] { Materials.SuperCoolant.getFluid(16_000L),
                         MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(20 * INGOTS),
-                        Materials.UUMatter.getFluid(16_000L) },
+                        Materials.HyperdenseUUMatter.getFluid(64_000L) },
                     ItemList.Hatch_Dynamo_UIV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UIV);
@@ -398,7 +400,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Electric_Pump_UMV.get(1L) },
                     new FluidStack[] { Materials.SuperCoolant.getFluid(32_000),
                         MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(40 * INGOTS),
-                        Materials.UUMatter.getFluid(32_000) },
+                        Materials.HyperdenseUUMatter.getFluid(128_000) },
                     ItemList.Hatch_Dynamo_UMV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UMV);
@@ -420,7 +422,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                         ItemList.Reactor_Coolant_Sp_6.get(1L), ItemList.Electric_Pump_UXV.get(1L) },
                     new FluidStack[] { Materials.SuperCoolant.getFluid(64_000),
                         MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(1 * STACKS + 16 * INGOTS),
-                        Materials.UUMatter.getFluid(64_000) },
+                        Materials.HyperdenseUUMatter.getFluid(512_000) },
                     ItemList.Hatch_Dynamo_UXV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UXV);
@@ -851,7 +853,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Neutronium, 1),
                 ItemList.Field_Generator_UHV.get(2), ItemList.Circuit_Wafer_FPIC.get(64),
                 GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 32) },
-            new FluidStack[] { Materials.UUMatter.getFluid(50_000), CINOBITE.getFluidStack(1 * STACKS),
+            new FluidStack[] { Materials.HyperdenseUUMatter.getFluid(64_000), CINOBITE.getFluidStack(1 * STACKS),
                 MaterialsAlloy.OCTIRON.getFluidStack(1 * STACKS),
                 MaterialsElements.STANDALONE.ASTRAL_TITANIUM.getFluidStack(1 * STACKS), },
             GregtechItemList.FusionComputer_UV2.get(1),
@@ -870,7 +872,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                 new Object[] { OrePrefixes.circuit.get(Materials.UV), 8L },
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.Neutronium, 8), ItemList.Emitter_UHV.get(1),
                 ItemList.Sensor_UHV.get(1), ItemList.Casing_Fusion_Coil.get(1L), },
-            new FluidStack[] { Materials.UUMatter.getFluid(8_000), CINOBITE.getFluidStack(16 * INGOTS),
+            new FluidStack[] { Materials.HyperdenseUUMatter.getFluid(16_000), CINOBITE.getFluidStack(16 * INGOTS),
                 MaterialsAlloy.OCTIRON.getFluidStack(16 * INGOTS),
                 MaterialsElements.STANDALONE.ASTRAL_TITANIUM.getFluidStack(16 * INGOTS), },
             GregtechItemList.Casing_Fusion_Internal.get(1),
@@ -891,7 +893,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Neutronium, 8),
                     ItemList.Electric_Motor_UHV.get(2), ItemList.Electric_Piston_UHV.get(1),
                     ItemList.Casing_Fusion2.get(1L), },
-                new FluidStack[] { Materials.UUMatter.getFluid(1_000), CINOBITE.getFluidStack(4 * INGOTS),
+                new FluidStack[] { Materials.HyperdenseUUMatter.getFluid(1_000), CINOBITE.getFluidStack(4 * INGOTS),
                     MaterialsAlloy.OCTIRON.getFluidStack(4 * INGOTS),
                     MaterialsElements.STANDALONE.ASTRAL_TITANIUM.getFluidStack(4 * INGOTS), },
                 GregtechItemList.Casing_Fusion_External.get(1),
@@ -2231,7 +2233,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             4,
             new Object[] { LanthItemList.LUV_BEAMLINE_OUTPUT_HATCH, ItemList.Sensor_UV.get(4),
                 ItemList.Emitter_UV.get(4), ItemList.ActivatedCarbonFilterMesh.get(32), },
-            new FluidStack[] { Materials.UUMatter.getFluid(1000) },
+            new FluidStack[] { Materials.UUMatter.getFluid(10_000) },
             ItemList.AdvancedBeamlineOutputHatch.get(1),
             60 * SECONDS,
             (int) TierEU.RECIPE_UV);
