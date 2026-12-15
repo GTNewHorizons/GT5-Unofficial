@@ -219,8 +219,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                             ItemList.Reactor_Coolant_Sp_2.get(1L) },
                         ItemList.Electric_Pump_UHV.get(1L) },
                     new FluidStack[] { GTModHandler.getIC2Coolant(16_000),
-                        MaterialsAlloy.INDALLOY_140.getFluidStack(40 * INGOTS),
-                        Materials.UUMatter.getFluid(64_000) },
+                        MaterialsAlloy.INDALLOY_140.getFluidStack(40 * INGOTS), Materials.UUMatter.getFluid(64_000) },
                     ItemList.Hatch_Energy_UHV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UHV);
@@ -339,8 +338,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                             ItemList.Reactor_Coolant_Sp_2.get(1L) },
                         ItemList.Electric_Pump_UHV.get(1L) },
                     new FluidStack[] { GTModHandler.getIC2Coolant(16_000),
-                        MaterialsAlloy.INDALLOY_140.getFluidStack(40 * INGOTS),
-                        Materials.UUMatter.getFluid(64_000) },
+                        MaterialsAlloy.INDALLOY_140.getFluidStack(40 * INGOTS), Materials.UUMatter.getFluid(64_000) },
                     ItemList.Hatch_Dynamo_UHV.get(1L),
                     1000,
                     (int) TierEU.RECIPE_UHV);
