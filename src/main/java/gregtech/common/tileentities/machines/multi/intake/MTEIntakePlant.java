@@ -61,6 +61,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.multiblock.MTEIntakePlantGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.items.MetaGeneratedItem03;
@@ -78,7 +79,8 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
             .addStaticParallelInfo(BASE_PARALLELS)
             .addMarkdown(
                 new ResourceLocation("gregtech", "intakeplant"),
-                ImmutableMap.<String, Object>builder().put("filter_max", FILTER_MAX)
+                ImmutableMap.<String, Object>builder()
+                    .put("filter_max", FILTER_MAX)
                     .build())
             .addSupportMultiAmp()
             .addSeparator()
@@ -217,8 +219,10 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
     private static final int BASE_PARALLELS = 4;
     private static final float BASE_SPEED = 1f;
     private static final float BASE_EU_EFF = 1f;
+    private static final float BASE_OC_FAC = 0;
     int parallels = BASE_PARALLELS;
     double speed = BASE_SPEED;
+    double ocFactor = 0;
     double euEfficiency = BASE_EU_EFF;
 
     public void updateDimension() {
@@ -284,6 +288,11 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
                 // otherwise, good to go.
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
+
+            @Override
+            protected @NotNull OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
+                return super.createOverclockCalculator(recipe).setDurationDecreasePerOC(2 + ocFactor);
+            }
         }.setSpeedBonusSupplier(() -> 1 / this.speed)
             .setEuModifierSupplier(() -> this.euEfficiency)
             .setMaxParallelSupplier(this::getTrueParallel);
@@ -340,6 +349,7 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
         this.parallels = BASE_PARALLELS;
         this.speed = BASE_SPEED;
         this.euEfficiency = BASE_EU_EFF;
+        this.ocFactor = BASE_OC_FAC;
         for (int i = 0; i < FILTER_MAX; i++) { // 2 slots per tier
             ItemStack stack = filterHolder.getStackInSlot(i);
             if (stack == null) continue;

@@ -14,13 +14,11 @@ public enum IntakeFilterType {
     Noble("gt.item.filter.noble", "gt.item.intake_plant_filter.noble.sh.name", plant -> {}, false, true),
     // Processing Upgrades
     Clean("gt.item.filter.clean", "gt.item.intake_plant_filter.clean.sh.name", plant -> { plant.euEfficiency *= 0.5; },
-        true, false), // EU Eff
-    Scope("gt.item.filter.scope", "gt.item.intake_plant_filter.scope.sh.name", plant -> {
-        plant.speed *= 2;
-        plant.euEfficiency *= 1.4;
-    }, true, false), // Parallels
+        true, false),
+    Scope("gt.item.filter.scope", "gt.item.intake_plant_filter.scope.sh.name", plant -> { plant.ocFactor += 0.2; },
+        true, false),
     Breadth("gt.item.filter.breadth", "gt.item.intake_plant_filter.breadth.sh.name", plant -> { plant.parallels *= 4; },
-        true, false), // Speed
+        true, false),
     Causal("gt.item.filter.causal", "gt.item.intake_plant_filter.causal.sh.name", plant -> {
         if (plant.hasCausal) return;
         plant.hasCausal = true;

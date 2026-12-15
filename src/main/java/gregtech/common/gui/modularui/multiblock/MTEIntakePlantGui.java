@@ -45,16 +45,23 @@ public class MTEIntakePlantGui extends MTEMultiBlockBaseGui<MTEIntakePlant> {
             .leftRel(1)
             .topRel(0)
             .size(90, 70)
-            .child(Flow.col().sizeRel(1).paddingTop(4).child(IKey.lang("GT5U.gui.text.filter_title").asWidget().paddingBottom(4))
-                .child(
-                    SlotGroupWidget.builder()
-                        .matrix("II", "II")
-                        .key(
-                            'I',
-                            index -> new ItemSlot().slot(
-                                new ModularSlot(multiblock.filterHolder, index).singletonSlotGroup(50 + index)
-                                    .filter(multiblock::isFilter)))
-                        .build().horizontalCenter()))
-           ;
+            .child(
+                Flow.col()
+                    .sizeRel(1)
+                    .paddingTop(4)
+                    .child(
+                        IKey.lang("GT5U.gui.text.filter_title")
+                            .asWidget()
+                            .paddingBottom(4))
+                    .child(
+                        SlotGroupWidget.builder()
+                            .matrix("II", "II")
+                            .key(
+                                'I',
+                                index -> new ItemSlot().slot(
+                                    new ModularSlot(multiblock.filterHolder, index).singletonSlotGroup(50 + index)
+                                        .filter(multiblock::isFilter)))
+                            .build()
+                            .horizontalCenter()));
     }
 }

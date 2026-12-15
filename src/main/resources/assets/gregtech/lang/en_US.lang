@@ -6627,7 +6627,7 @@ gt.item.filter.noble=Filters out incoming Air to prioritize Noble Gases
 
 gt.item.filter.voltage=Allows for the usage of a singular Multi-Amp Energy Hatch
 gt.item.filter.clean=0.5x EU Cost
-gt.item.filter.scope=2x Speed, 1.4x EU Cost
+gt.item.filter.scope=+0.2 OC Factor
 gt.item.filter.breadth=4x Parallels
 gt.item.filter.causal=64x Parallels, 4x Speed, 0.8x EU Cost\nLimit of 1 Causal Filter per Intake Plant
 
