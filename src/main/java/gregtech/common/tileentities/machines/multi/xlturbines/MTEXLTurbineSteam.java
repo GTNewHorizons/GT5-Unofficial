@@ -15,6 +15,8 @@ import gregtech.api.casing.Casings;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.TurbineStatCalculator;
@@ -73,16 +75,19 @@ public class MTEXLTurbineSteam extends MTEXLTurbineBase {
     }
 
     @Override
-    long fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
-        long tEU = 0;
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        return createSteamCalculator(knobs, 0.5f);
+    }
+
+    @Override
+    long fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine, FuelCalculator fuelCalculator) {
         int totalFlow = 0;
         int flow = 0;
         int denseFlow = 0;
         int steamFlowForWater = 0;
 
-        realOptFlow = getSpeedMultiplier()
-            * (looseFit ? turbine.getOptimalLooseSteamFlow() : turbine.getOptimalSteamFlow());
-        int remainingFlow = MathUtils.safeInt((long) (realOptFlow * 1.25f));
+        realOptFlow = fuelCalculator.getFuelUse();
+        int remainingFlow = (int) fuelCalculator.getMaxFuelUse();
         boolean hasConsumedSteam = false;
 
         storedFluid = 0;
@@ -137,23 +142,10 @@ public class MTEXLTurbineSteam extends MTEXLTurbineBase {
             }
         }
         if (totalFlow <= 0) return 0;
-        tEU = (long) (totalFlow * 0.5f);
         int waterToOutput = isUsingDenseSteam ? useWater(steamFlowForWater / 160.1f)
             : useWater(totalFlow / (float) STEAM_PER_WATER);
         addOutputPartial(GTModHandler.getDistilledWater(waterToOutput));
-        if (totalFlow != realOptFlow) {
-            float efficiency = 1.0f - Math.abs((totalFlow - (float) realOptFlow) / (float) realOptFlow);
-            tEU *= efficiency;
-            tEU = Math.max(
-                1,
-                MathUtils.safeInt(
-                    (long) (tEU * (looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency()))));
-        } else {
-            tEU = MathUtils
-                .safeInt((long) (tEU * (looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency())));
-        }
-
-        return tEU;
+        return fuelCalculator.computeEUt(totalFlow);
     }
 
     @Override

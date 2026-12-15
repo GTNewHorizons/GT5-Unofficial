@@ -21,11 +21,14 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -33,6 +36,8 @@ import gregtech.api.util.TurbineStatCalculator;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeTurbinePlasma extends MTELargeTurbineBase {
+
+    private static final int DURATION = 20;
 
     public MTELargeTurbinePlasma(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -114,30 +119,38 @@ public class MTELargeTurbinePlasma extends MTELargeTurbineBase {
         return false;
     }
 
-    public int getFuelValue(FluidStack aLiquid) {
-        if (aLiquid == null) return 0;
-        GTRecipe tFuel = RecipeMaps.plasmaFuels.getBackend()
-            .findFuel(aLiquid);
-        if (tFuel != null) return tFuel.mSpecialValue;
-        return 0;
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final TurbineStatCalculator turbine = knobs.get(Knobs.TURBINE_ROTOR)
+            .getStats();
+        final boolean isLoose = knobs.get(Knobs.LOOSE_FIT);
+        final double optimalFlow = isLoose ? turbine.getOptimalLoosePlasmaFlow() : turbine.getOptimalPlasmaFlow();
+        final float efficiency = isLoose ? turbine.getLoosePlasmaEfficiency() : turbine.getPlasmaEfficiency();
+        final int overflow = turbine.getOverflowEfficiency();
+
+        return new FuelCalculator().setDuration(fuel -> DURATION)
+            .setFuelUse(fuel -> GTUtility.safeInt((long) Math.ceil(optimalFlow * DURATION / fuel.mSpecialValue)))
+            .setMaxFuelUse((fuel, fuelUse) -> GTUtility.safeInt((long) ((int) fuelUse * (1.5f * overflow + 1))))
+            .setOutput((fuel, fuelUse, litres) -> {
+                int fullOutput = GTUtility.safeInt((long) (fuel.mSpecialValue / (double) DURATION * litres));
+                if (litres != fuelUse) fullOutput *= getOverflowEfficiency((int) litres, (int) fuelUse, overflow);
+                return GTUtility.safeInt((long) (efficiency * fullOutput));
+            });
     }
 
     @Override
-    public int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
+    public int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine,
+        FuelCalculator fuelCalculator) {
         if (aFluids.isEmpty()) return 0;
 
         FluidStack firstFuelType = new FluidStack(aFluids.get(0), 0);
-        int fuelValue = getFuelValue(firstFuelType);
-        if (fuelValue <= 0) return 0;
+        GTRecipe recipe = RecipeMaps.plasmaFuels.getBackend()
+            .findFuel(firstFuelType);
+        if (recipe == null || recipe.mSpecialValue <= 0) return 0;
 
-        int actualOptimalFlow = GTUtility.safeInt(
-            (long) Math.ceil(
-                (double) (looseFit ? turbine.getOptimalLoosePlasmaFlow() : turbine.getOptimalPlasmaFlow()) * 20
-                    / (double) fuelValue));
-        this.realOptFlow = actualOptimalFlow;
-
-        int remainingFlow = GTUtility
-            .safeInt((long) (actualOptimalFlow * (1.5f * turbine.getOverflowEfficiency() + 1)));
+        final FuelCalculator fuel = fuelCalculator.forFuel(recipe);
+        this.realOptFlow = fuel.getFuelUse();
+        int remainingFlow = (int) fuel.getMaxFuelUse();
         int flow = 0;
         int totalFlow = 0;
 
@@ -164,23 +177,7 @@ public class MTELargeTurbinePlasma extends MTELargeTurbineBase {
             if (output != null) addOutputPartial(output);
         }
 
-        if (totalFlow <= 0) return 0;
-
-        int tEU = GTUtility.safeInt((long) ((fuelValue / 20D) * totalFlow));
-
-        if (totalFlow != actualOptimalFlow) {
-            float efficiency = getOverflowEfficiency(totalFlow, actualOptimalFlow, turbine.getOverflowEfficiency());
-            tEU = (int) (tEU * efficiency);
-        }
-
-        tEU = GTUtility
-            .safeInt((long) ((looseFit ? turbine.getLoosePlasmaEfficiency() : turbine.getPlasmaEfficiency()) * tEU));
-
-        if (tEU > getMaximumOutput()) {
-            tEU = GTUtility.safeInt(getMaximumOutput());
-        }
-
-        return tEU;
+        return (int) Math.min(fuel.computeEUt(totalFlow), GTUtility.safeInt(getMaximumOutput()));
     }
 
     @Override
@@ -200,8 +197,7 @@ public class MTELargeTurbinePlasma extends MTELargeTurbineBase {
     public CheckRecipeResult checkProcessing() {
         CheckRecipeResult status = super.checkProcessing();
         if (status == CheckRecipeResultRegistry.GENERATING) {
-            // Plasma turbine runs once every 20 ticks instead of every tick
-            this.mMaxProgresstime = 20;
+            this.mMaxProgresstime = DURATION;
             this.mEfficiencyIncrease = 200;
         }
         return status;

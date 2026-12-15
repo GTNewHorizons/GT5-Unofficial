@@ -20,9 +20,12 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -123,40 +126,56 @@ public class MTELargeTurbineGas extends MTELargeTurbineBase {
         return GTMod.proxy.mPollutionLargeGasTurbinePerSecond;
     }
 
-    public int getFuelValue(FluidStack aLiquid) {
-        if (aLiquid == null) return 0;
-        GTRecipe tFuel = RecipeMaps.gasTurbineFuels.getBackend()
-            .findFuel(aLiquid);
-        if (tFuel != null) return tFuel.mSpecialValue;
-        return 0;
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final TurbineStatCalculator turbine = knobs.get(Knobs.TURBINE_ROTOR)
+            .getStats();
+        final boolean isLoose = knobs.get(Knobs.LOOSE_FIT);
+        final float optimalEUt = turbine.getOptimalGasEUt();
+        final float optimalFlow = isLoose ? turbine.getOptimalLooseGasFlow() : turbine.getOptimalGasFlow();
+        final float efficiency = isLoose ? turbine.getLooseGasEfficiency() : turbine.getGasEfficiency();
+        final int overflow = turbine.getOverflowEfficiency();
+
+        // a rotor that is too weak for the fuel burns 1 L/t
+        return new FuelCalculator().setFuelUse(
+            fuel -> optimalEUt < fuel.mSpecialValue ? 1 : GTUtility.safeInt((long) (optimalFlow / fuel.mSpecialValue)))
+            .setMaxFuelUse(
+                (fuel, fuelUse) -> optimalEUt < fuel.mSpecialValue ? 1
+                    : GTUtility.safeInt((long) ((int) fuelUse * (1.5f * overflow))))
+            .setOutput((fuel, fuelUse, litres) -> {
+                if (optimalEUt < fuel.mSpecialValue) return GTUtility.safeInt((long) optimalEUt);
+                int fullOutput = GTUtility.safeInt(litres * fuel.mSpecialValue);
+                if (litres != fuelUse) fullOutput *= getOverflowEfficiency((int) litres, (int) fuelUse, overflow);
+                return GTUtility.safeInt((long) (fullOutput * efficiency));
+            });
     }
 
     @Override
-    public int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
+    public int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine,
+        FuelCalculator fuelCalculator) {
         if (aFluids.isEmpty()) return 0;
 
         FluidStack firstFuelType = new FluidStack(aFluids.get(0), 0);
-        int fuelValue = getFuelValue(firstFuelType);
-        if (fuelValue <= 0) return 0;
+        GTRecipe recipe = RecipeMaps.gasTurbineFuels.getBackend()
+            .findFuel(firstFuelType);
+        if (recipe == null || recipe.mSpecialValue <= 0) return 0;
+
+        final FuelCalculator fuel = fuelCalculator.forFuel(recipe);
+        this.realOptFlow = fuel.getFuelUse();
 
         // If the turbine is too weak for the fuel, consume exactly 1L and output
         // the turbine's optimal EU/t directly rather than trying to scale flow
-        if (turbine.getOptimalGasEUt() < fuelValue) {
-            this.realOptFlow = 1;
+        if (turbine.getOptimalGasEUt() < recipe.mSpecialValue) {
             depleteInput(new FluidStack(firstFuelType, 1));
             this.storedFluid += 1;
-            return GTUtility.safeInt((long) turbine.getOptimalGasEUt());
+            return (int) fuel.computeEUt(1);
         }
-
-        int actualOptimalFlow = GTUtility
-            .safeInt((long) ((looseFit ? turbine.getOptimalLooseGasFlow() : turbine.getOptimalGasFlow()) / fuelValue));
-        this.realOptFlow = actualOptimalFlow;
 
         // Allowed up to 450% optimal flow depending on overflowMultiplier:
         // - 150% if overflowMultiplier = 1
         // - 300% if overflowMultiplier = 2
         // - 450% if overflowMultiplier = 3
-        int remainingFlow = GTUtility.safeInt((long) (actualOptimalFlow * (1.5f * turbine.getOverflowEfficiency())));
+        int remainingFlow = (int) fuel.getMaxFuelUse();
         int flow = 0;
         int totalFlow = 0;
 
@@ -171,23 +190,7 @@ public class MTELargeTurbineGas extends MTELargeTurbineBase {
             }
         }
 
-        if (totalFlow <= 0) return 0;
-
-        int tEU = GTUtility.safeInt((long) totalFlow * fuelValue);
-
-        if (totalFlow != actualOptimalFlow) {
-            float efficiency = getOverflowEfficiency(totalFlow, actualOptimalFlow, turbine.getOverflowEfficiency());
-            tEU *= efficiency;
-        }
-
-        tEU = GTUtility
-            .safeInt((long) (tEU * (looseFit ? turbine.getLooseGasEfficiency() : turbine.getGasEfficiency())));
-
-        if (tEU > getMaximumOutput()) {
-            tEU = GTUtility.safeInt(getMaximumOutput());
-        }
-
-        return tEU;
+        return (int) Math.min(fuel.computeEUt(totalFlow), GTUtility.safeInt(getMaximumOutput()));
     }
 
     @Override
