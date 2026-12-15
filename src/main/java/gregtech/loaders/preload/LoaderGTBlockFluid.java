@@ -945,7 +945,7 @@ public class LoaderGTBlockFluid implements Runnable {
             .withColorRGBA(Materials.HyperdenseUUMatter.mRGBa)
             .buildAndRegister()
             .configureMaterials(Materials.HyperdenseUUMatter)
-            .addLocalizedName(Materials.HyperdenseUUMatter)
+            .addLocalizedName(Materials.HyperdenseUUMatter);
         GTFluidFactory.builder("Air")
             .withDefaultLocalName("Air")
             .withStateAndTemperature(GAS, 295)
