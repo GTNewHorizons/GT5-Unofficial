@@ -159,7 +159,6 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
                 .buildAndChain(ofBlock(GregTechAPI.sBlockCasings10, 11)))
         .build();
 
-    private boolean isNotBlackHoleRecipe;
     private int catalyzingCounter = 0;
     private float blackHoleStability = 100;
     private final ArrayList<MTEHatchInput> spacetimeHatches = new ArrayList<>();
@@ -593,6 +592,14 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
     }
 
     @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (knobs.get(BLACK_HOLE_STATUS) == 1) {
+            return CheckRecipeResultRegistry.NO_BLACK_HOLE;
+        }
+        return super.validateRecipe(knobs, recipe);
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -601,7 +608,6 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
             @NotNull
             @Override
             protected Stream<GTRecipe> findRecipeMatches(@Nullable RecipeMap<?> map) {
-                isNotBlackHoleRecipe = false;
                 int mode = getModeFromCircuit(inputItems);
 
                 if (mode == -1) {
@@ -623,18 +629,6 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
                         return super.findRecipeMatches(null);
                     }
                 }
-            }
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                isNotBlackHoleRecipe = false;
-                if (blackHoleStatus == 1) return CheckRecipeResultRegistry.NO_BLACK_HOLE;
-                CheckRecipeResult result = super.validateRecipe(recipe);
-                if (result != CheckRecipeResultRegistry.SUCCESSFUL) return result;
-                int comp_tier = recipe.getMetadataOrDefault(COMPRESSION_TIER, 0);
-                isNotBlackHoleRecipe = comp_tier < 2;
-                return result;
             }
         }.noRecipeCaching();
     }

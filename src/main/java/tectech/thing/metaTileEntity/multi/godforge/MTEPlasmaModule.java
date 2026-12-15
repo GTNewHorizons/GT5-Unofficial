@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -59,6 +60,17 @@ public class MTEPlasmaModule extends MTEBaseModule {
         return new MTEPlasmaModule(mName);
     }
 
+    @NotNull
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final MTEBaseModule module = createModule(knobs);
+        final boolean hasPlasmaTier = module.getPlasmaTier() >= recipe.getMetadataOrDefault(FOG_PLASMA_TIER, 0);
+        final boolean canRunSteps = module.isMultiStepPlasma()
+            || !recipe.getMetadataOrDefault(FOG_PLASMA_MULTISTEP, false);
+        return hasPlasmaTier && canRunSteps ? CheckRecipeResultRegistry.SUCCESSFUL
+            : SimpleCheckRecipeResult.ofFailure("missing_upgrades");
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new GorgeModuleProcessingLogic() {
@@ -69,10 +81,6 @@ public class MTEPlasmaModule extends MTEBaseModule {
                 BigInteger powerForRecipe = predictDrainedEnergy(recipe);
                 if (getUserEU(userUUID).compareTo(powerForRecipe) < 0) {
                     return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
-                }
-                if (recipe.getMetadataOrDefault(FOG_PLASMA_TIER, 0) > getPlasmaTier()
-                    || (recipe.getMetadataOrDefault(FOG_PLASMA_MULTISTEP, false) && !isMultiStepPlasmaCapable)) {
-                    return SimpleCheckRecipeResult.ofFailure("missing_upgrades");
                 }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }

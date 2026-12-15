@@ -311,18 +311,16 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
     }
 
     @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) == 2) {
+            return CheckRecipeResultRegistry.NO_RECIPE;
+        }
+        return super.validateRecipe(knobs, recipe);
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                // If Black Hole required, no recipe
-                if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) == 2) {
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                }
-                return super.validateRecipe(recipe);
-            }
 
             @NotNull
             @Override

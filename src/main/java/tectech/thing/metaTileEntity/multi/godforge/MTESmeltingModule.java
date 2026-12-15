@@ -28,6 +28,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -85,6 +86,12 @@ public class MTESmeltingModule extends MTEBaseModule {
                     .setMachineHeat(Math.max(recipe.mSpecialValue, getHeatForOC())));
     }
 
+    @NotNull
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        return validateHeatAndVoltage(knobs, recipe);
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new GorgeModuleProcessingLogic() {
@@ -92,15 +99,6 @@ public class MTESmeltingModule extends MTEBaseModule {
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-
-                if (recipe.mSpecialValue > getHeat()) {
-                    return CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
-                }
-
-                if (recipe.mEUt > getProcessingVoltage()) {
-                    return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
-                }
-
                 BigInteger powerForRecipe = predictDrainedEnergy(recipe);
                 if (getUserEU(userUUID).compareTo(powerForRecipe) < 0) {
                     return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);

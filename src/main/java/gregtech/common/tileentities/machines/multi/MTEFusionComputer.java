@@ -52,6 +52,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
@@ -210,9 +211,12 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
 
     @Override
     public long maxEUStore() {
-        return (capableStartupCanonical() + (3000L * Math.abs(tier() - 5)))
-            * (Math.min(((long) MAX_ENERGY_HATCHES), this.mEnergyHatches.size()))
-            / ((long) MAX_ENERGY_HATCHES);
+        return computeEUCapacity(mEnergyHatches.size());
+    }
+
+    protected long computeEUCapacity(int energyHatches) {
+        final long fullCapacity = capableStartupCanonical() + 3000L * Math.abs(tier() - 5);
+        return fullCapacity * Math.min(MAX_ENERGY_HATCHES, energyHatches) / MAX_ENERGY_HATCHES;
     }
 
     /**
@@ -310,6 +314,17 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
     }
 
     @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final long powerToStart = recipe.getMetadataOrDefault(FUSION_THRESHOLD, 0L);
+        final long capacity = computeEUCapacity(knobs.get(Knobs.ENERGY_HATCH_COUNT));
+        if (!mRunningOnLoad && powerToStart > capacity) {
+            return CheckRecipeResultRegistry.insufficientStartupPower(BigInteger.valueOf(powerToStart));
+        }
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -318,16 +333,6 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
             protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
                 // When the fusion first loads and is still processing, it does the recipe check without consuming.
                 return super.createParallelHelper(recipe).setConsumption(!mRunningOnLoad);
-            }
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (!mRunningOnLoad && recipe.getMetadataOrDefault(FUSION_THRESHOLD, 0L) > maxEUStore()) {
-                    return CheckRecipeResultRegistry.insufficientStartupPower(
-                        BigInteger.valueOf(recipe.getMetadataOrDefault(FUSION_THRESHOLD, 0L)));
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
             @NotNull

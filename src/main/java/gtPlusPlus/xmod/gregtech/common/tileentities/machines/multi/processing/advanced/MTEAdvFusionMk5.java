@@ -48,8 +48,8 @@ public class MTEAdvFusionMk5 extends MTEFusionComputer {
     }
 
     @Override
-    public long maxEUStore() {
-        return (640010000L * 16) * (Math.min(16, this.mEnergyHatches.size())) / 8L;
+    protected long computeEUCapacity(int energyHatches) {
+        return (640010000L * 16) * Math.min(16, energyHatches) / 8L;
     }
 
     @Override

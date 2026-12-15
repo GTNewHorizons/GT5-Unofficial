@@ -751,25 +751,30 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
     }
 
     @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final FoundryData data = createFoundryData(knobs);
+        final CoolingFluid coolingFluid = knobs.get(COOLING_FLUID);
+        final boolean canCool = coolingFluid != null
+            && (coolingFluid.material != Materials.Eternity || data.allowEternity);
+        if (data.hypercoolerPresent && !canCool) return CheckRecipeResultRegistry.NO_FUEL_FOUND;
+
+        final boolean needsModules = getTier(recipe.mEUt) >= MIN_TIER_WHERE_MODULES_NEEDED;
+        if (needsModules && !data.moduleOnlyRecipesEnabled) {
+            return CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt);
+        }
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
             @NotNull
             @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (foundryData.hypercoolerPresent) {
-                    currentCoolingFluid = findCoolingFluid();
-                    if (currentCoolingFluid == null
-                        || (currentCoolingFluid.material == Materials.Eternity && !foundryData.allowEternity)) {
-                        return CheckRecipeResultRegistry.NO_FUEL_FOUND;
-                    }
-                }
-
-                if (GTUtility.getTier(recipe.mEUt) >= MIN_TIER_WHERE_MODULES_NEEDED
-                    && !foundryData.moduleOnlyRecipesEnabled) {
-                    return CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt);
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
+            protected GTRecipe adjustRecipeForInputs(@NotNull GTRecipe recipe) {
+                if (foundryData.hypercoolerPresent) currentCoolingFluid = findCoolingFluid();
+                return super.adjustRecipeForInputs(recipe);
             }
 
             @Override

@@ -535,6 +535,9 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
         // Refresh the output color if needed
         this.outputColor = allInputs.getPrimaryColor(recipe, this.outputColor);
 
+        final CheckRecipeResult machineResult = validateRecipe(readKnobs(), recipe);
+        if (!machineResult.wasSuccessful()) return machineResult;
+
         // Validate it with custom logic, by default does nothing but can be overridden
         // by the module
         CheckRecipeResult validationResult = validateRecipe(recipe);
