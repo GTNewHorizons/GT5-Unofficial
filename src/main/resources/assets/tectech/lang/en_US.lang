@@ -1266,7 +1266,7 @@ tt.keyphrase.Energy_Hatches=Energy Hatches
 tt.keyphrase.Probably_uses=Currently uses
 tt.keyphrase.Probably_makes=Currently generates
 tt.keyphrase.Tier_Rating=Tier Rating
-tt.keyphrase.Amp_Rating=Amp Rating §a%s A
+tt.keyphrase.Amp_Rating=Amp Rating §a%s§a A
 tt.keyphrase.Computation_Available=Computation Available
 tt.keyphrase.Computation_Remaining=Computation Remaining
 tt.keyphrase.AL_Recipe_Providing=Providing §6%s§7 Assembly Line Recipes
@@ -1800,7 +1800,7 @@ tt.infodata.eoh.effective_astral_array_fabricators=Effective Astral Array Fabric
 tt.infodata.eoh.total_parallel=Total Parallel: %s
 tt.infodata.eoh.eu_output=EU Output: %s EU
 tt.infodata.eoh.eu_input=EU Input: %s EU
-tt.infodata.eoh.avg_output=Average %s Output: %s L, %s L/s
+tt.infodata.eoh.avg_output=Average %s Output: %s, %s/s
 tt.infodata.eoh.estimated_eu=Estimated EU/t: %s EU/t
 
 ## Quantum Computer
@@ -1815,11 +1815,17 @@ tt.infodata.fog.connected=Connected Modules: %s
 
 ## Tesla Tower
 tt.infodata.tesla.energy=Tesla Energy: %s EU / %s EU
-tt.infodata.tesla.current_output=Current Output: %s EU / %s EU
+tt.infodata.tesla.current_output=Current Output: %s A / %s A
 
 ## Base factory pipe
 tt.infodata.pipe.active=Active.
 tt.infodata.pipe.inactive=Not active.
+tt.infodata.bec.network=BEC Network: %s
+tt.infodata.los.connected=Connected: %s
+tt.infodata.data_packet.stack_count=Stack Count: %s
+tt.infodata.rack.base_computation=Base computation: %s
+tt.infodata.rack.heat_accumulated=Heat Accumulated: %s
+tt.infodata.uncertainty.status=Status: %s
 
 ## Space Elevator
 tt.spaceelevator.storedEnergy=Stored Energy: %d

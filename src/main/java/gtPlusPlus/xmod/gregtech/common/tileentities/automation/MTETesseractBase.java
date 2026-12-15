@@ -1,6 +1,7 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.automation;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -10,6 +11,8 @@ import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -250,16 +253,19 @@ public abstract class MTETesseractBase extends MTEBasicTank {
     }
 
     @Override
-    public String[] getInfoData() {
-        IGregTechDeviceInformation info = getTargetInformation();
-        if (info != null) return info.getInfoData();
-        return new String[] { getLocalNameKey(),
-            IGregTechDeviceInformation.encode("gtpp.infodata.tesseract_generator.frequency", frequency),
-            switch (getConnectionStatus()) {
+    public void getInfoData(List<IChatComponent> info) {
+        IGregTechDeviceInformation target = getTargetInformation();
+        if (target != null) {
+            target.getInfoData(info);
+            return;
+        }
+        info.add(new ChatComponentTranslation(getLocalNameKey()));
+        info.add(new ChatComponentTranslation("gtpp.infodata.tesseract_generator.frequency", frequency));
+        info.add(new ChatComponentTranslation(switch (getConnectionStatus()) {
             case CONNECTED -> "gtpp.infodata.tesseract_generator.status.active";
             case OCCUPIED -> "GT5U.chat.tesseract.occupied";
             default -> "gtpp.infodata.tesseract_generator.status.inactive";
-            } };
+        }));
     }
 
     @Override
