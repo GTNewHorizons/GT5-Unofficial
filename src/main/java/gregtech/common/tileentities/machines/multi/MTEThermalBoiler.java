@@ -45,6 +45,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -76,6 +79,9 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
     private static final int lavaFilterResilience = 30;
     private int dryHeatCounter = 0;
     private static final int dryHeatMaximum = 10;
+
+    private static final Knob<Boolean> LAVA_FILTER = Knob.ofBoolean("gregtech:thermal_boiler_lava_filter")
+        .inItem("gt.knob.place.controller", isPresent -> isPresent ? ItemList.Component_LavaFilter.get(1) : null);
 
     private static final Item itemObsidian = Item.getItemFromBlock(Blocks.obsidian);
     private static final Fluid fluidWater = FluidRegistry.WATER;
@@ -115,6 +121,23 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(LAVA_FILTER, () -> ItemList.Component_LavaFilter.isStackEqual(getControllerSlot(), true, true));
+    }
+
+    @Override
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (knobs.get(LAVA_FILTER)) return recipe;
+
+        final GTRecipe adjusted = recipe.copy();
+        for (ItemStack output : adjusted.mOutputs) {
+            if (output != null && output.getItem() != itemObsidian) output.stackSize = 0;
+        }
+        return adjusted;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -132,9 +155,16 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
                     .filter(recipe -> depleteInput(recipe.mFluidInputs[0], true));
             }
 
+            @Nonnull
+            @Override
+            protected GTRecipe adjustRecipeForInputs(@Nonnull GTRecipe recipe) {
+                return MTEThermalBoiler.this.adjustRecipe(knobs.with(LAVA_FILTER, findLavaFilter()), recipe);
+            }
+
             @NotNull
             @Override
             protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
+                // `useWater()` consumes the water after the recipe starts
                 GTRecipe adjustedRecipe = recipe.copy();
 
                 for (FluidStack inputFluid : adjustedRecipe.mFluidInputs) {
@@ -144,13 +174,6 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
                     }
                 }
 
-                if (!findLavaFilter()) {
-                    for (ItemStack outputItem : adjustedRecipe.mOutputs) {
-                        if (outputItem != null && outputItem.getItem() != itemObsidian) {
-                            outputItem.stackSize = 0;
-                        }
-                    }
-                }
                 return super.createParallelHelper(adjustedRecipe);
             }
         };

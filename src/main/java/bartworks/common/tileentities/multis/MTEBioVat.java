@@ -91,6 +91,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -117,6 +120,9 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
     public static final HashMap<Coords, Integer> staticColorMap = new HashMap<>();
 
     private static final byte TIMERDIVIDER = 20;
+    /** The multiplier is highest when the output hatch is half full. */
+    private static final Knob<Integer> FLUID_MULTIPLIER = Knob
+        .ofInt("bartworks:bio_vat_fluid_multiplier", 1, Configuration.Multiblocks.bioVatMaxParallelBonus + 1);
 
     private final HashSet<EntityPlayerMP> playerMPHashSet = new HashSet<>();
     private final ArrayList<MTERadioHatch> mRadHatches = new ArrayList<>();
@@ -252,8 +258,46 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(FLUID_MULTIPLIER, () -> Math.max(mTimes, 1));
+    }
+
+    @Override
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        final int multiplier = knobs.get(FLUID_MULTIPLIER);
+        final GTRecipe adjusted = recipe.copy();
+        adjusted.mFluidInputs[0].amount *= multiplier;
+        adjusted.mFluidOutputs[0].amount *= multiplier;
+        return adjusted;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
+
+            private GTRecipe foundRecipe;
+
+            @NotNull
+            @Override
+            protected GTRecipe adjustRecipeForInputs(@NotNull GTRecipe recipe) {
+                foundRecipe = recipe;
+                mExpectedMultiplier = getExpectedMultiplier(recipe.getFluidOutput(0), true);
+
+                long storedInput = 0;
+                for (FluidStack fluid : inputFluids) {
+                    if (recipe.mFluidInputs[0].isFluidEqual(fluid)) storedInput += fluid.amount;
+                }
+                final long inputMultiplier = Math.max(storedInput / recipe.mFluidInputs[0].amount, 1);
+                mTimes = (int) Math.min(mExpectedMultiplier, inputMultiplier);
+                return MTEBioVat.this.adjustRecipe(readInputKnobs(), recipe);
+            }
+
+            @NotNull
+            @Override
+            protected KnobValues readInputKnobs() {
+                return knobs.with(FLUID_MULTIPLIER, mTimes);
+            }
 
             @NotNull
             @Override
@@ -284,16 +328,15 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
             @NotNull
             @Override
             protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
-                return super.createParallelHelper(recipeWithMultiplier(recipe, inputFluids))
-                    .setRecipeLocked(null, false)
+                return super.createParallelHelper(recipe).setRecipeLocked(null, false)
                     .setInputConsumer((adjustedRecipe, amountMultiplier, fluids, items) -> {
                         if (isRecipeLocked && getSingleRecipeCheck() == null) {
                             ItemStack[] copiedItems = GTUtility.copyItemArray(items);
                             FluidStack[] copiedFluids = GTUtility.copyFluidArray(fluids);
                             SingleRecipeCheck.Builder builder = SingleRecipeCheck.builder(getRecipeMap())
-                                .setRecipe(recipe)
+                                .setRecipe(foundRecipe)
                                 .setBefore(copiedItems, copiedFluids);
-                            recipe.consumeInput(1, copiedFluids, copiedItems);
+                            foundRecipe.consumeInput(1, copiedFluids, copiedItems);
                             setSingleRecipeCheck(
                                 builder.setAfter(copiedItems, copiedFluids)
                                     .build());
@@ -313,26 +356,6 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
             .filter(cost -> FluidRegistry.getFluid(cost.getString("id")) == inputFluid.getFluid())
             .forEach(cost -> cost.setInteger("count", inputFluid.amount));
         return super.loadSingleRecipeChecker(aNBT);
-    }
-
-    protected GTRecipe recipeWithMultiplier(GTRecipe recipe, FluidStack[] fluidInputs) {
-        GTRecipe tRecipe = recipe.copy();
-        int multiplier = getExpectedMultiplier(recipe.getFluidOutput(0), true);
-        mExpectedMultiplier = multiplier;
-        // Calculate max multiplier limited by input fluids
-        long fluidAmount = 0;
-        for (FluidStack fluid : fluidInputs) {
-            if (recipe.mFluidInputs[0].isFluidEqual(fluid)) {
-                fluidAmount += fluid.amount;
-            }
-        }
-        multiplier = (int) Math.min(multiplier, fluidAmount / recipe.mFluidInputs[0].amount);
-        // In case multiplier is 0
-        multiplier = Math.max(multiplier, 1);
-        mTimes = multiplier;
-        tRecipe.mFluidInputs[0].amount *= multiplier;
-        tRecipe.mFluidOutputs[0].amount *= multiplier;
-        return tRecipe;
     }
 
     @Override

@@ -13,9 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -24,8 +28,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import bartworks.common.tileentities.multis.MTEBioVat;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.logic.CalculatorCache;
 import gregtech.api.logic.knob.Knob;
@@ -34,11 +40,19 @@ import gregtech.api.logic.knob.StructureSource;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.recipe.metadata.SolarFactoryRecipeDataKey;
 import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.recipe.SolarFactoryRecipeData;
+import gregtech.common.tileentities.machines.multi.MTELatex;
 import gregtech.common.tileentities.machines.multi.MTEPlasmaForge;
+import gregtech.common.tileentities.machines.multi.MTESolarFactory;
+import gregtech.common.tileentities.machines.multi.MTEThermalBoiler;
+import gregtech.common.tileentities.machines.multi.pcb.MTEPCBFactory;
 import gtPlusPlus.xmod.gregtech.common.tileentities.generators.MTERTGenerator;
+import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTEQuantumForceTransformer;
 
 /** The registered instance of a multiblock isn't placed, so each test has the same machine data as PlanNH. */
 class GTKnobTest {
@@ -138,21 +152,13 @@ class GTKnobTest {
 
     @Test
     void plasmaForgeHalvesTheCatalystAtTheMaximumRunningTime() {
-        final MTEMultiBlockBase forge = listMultiblocks().map(arguments -> (MTEMultiBlockBase) arguments.get()[1])
-            .filter(machine -> machine instanceof MTEPlasmaForge)
-            .findFirst()
-            .orElseThrow();
-
+        final MTEMultiBlockBase forge = findMachine(MTEPlasmaForge.class);
+        final Knob<?> runningTime = findKnob(forge, "gregtech:plasma_forge_running_time");
+        final int lastIndex = runningTime.values()
+            .size() - 1;
         // index 0 of the convergence knob is `false`
-        KnobValues started = new KnobValues();
-        KnobValues discounted = new KnobValues();
-        for (Knob<?> knob : forge.getKnobs()) {
-            final boolean isRunningTime = knob.id.equals("gregtech:plasma_forge_running_time");
-            final int lastIndex = knob.values()
-                .size() - 1;
-            started = withValueAt(started, knob, 0);
-            discounted = withValueAt(discounted, knob, isRunningTime ? lastIndex : 0);
-        }
+        final KnobValues started = withFirstValuesExcept(forge, Map.of());
+        final KnobValues discounted = withFirstValuesExcept(forge, Map.of(runningTime.id, lastIndex));
 
         for (GTRecipe recipe : RecipeMaps.plasmaForgeRecipes.getAllRecipes()) {
             final FluidStack[] original = recipe.mFluidInputs;
@@ -165,6 +171,209 @@ class GTKnobTest {
                 assertTrue(halvedAmount == amount || halvedAmount == Math.round(amount * 0.5));
             }
         }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("listMultiblocks")
+    void adjustRecipeLeavesTheRecipeOfTheMapUnchanged(String name, MTEMultiBlockBase machine) {
+        if (machine.getRecipeMap() == null) return;
+
+        final KnobValues knobs = withFirstValuesExcept(machine, Map.of());
+        for (GTRecipe recipe : machine.getRecipeMap()
+            .getAllRecipes()) {
+            final GTRecipe before = recipe.copy();
+            machine.adjustRecipe(knobs, recipe);
+            assertEquals(describeRecipe(before), describeRecipe(recipe));
+        }
+    }
+
+    private static List<Object> describeRecipe(GTRecipe recipe) {
+        return Arrays.asList(
+            Arrays.toString(recipe.mInputs),
+            Arrays.toString(recipe.mOutputs),
+            Arrays.toString(recipe.mOutputChances),
+            describeFluids(recipe.mFluidInputs),
+            describeFluids(recipe.mFluidOutputs),
+            recipe.mDuration,
+            recipe.mEUt);
+    }
+
+    private static List<String> describeFluids(FluidStack[] fluids) {
+        return Arrays.stream(fluids)
+            .map(fluid -> fluid == null ? "null" : fluid.getUnlocalizedName() + " " + fluid.amount)
+            .toList();
+    }
+
+    @Test
+    void copiedRecipeHasTheMetadataOfTheRecipe() {
+        for (GTRecipe recipe : RecipeMaps.quantumForceTransformerRecipes.getAllRecipes()) {
+            final ItemStack catalyst = recipe.getMetadata(GTRecipeConstants.QFT_CATALYST);
+            assertSame(
+                catalyst,
+                recipe.copy()
+                    .getMetadata(GTRecipeConstants.QFT_CATALYST));
+        }
+    }
+
+    @Test
+    void latexDiscountsRubberByPipeTierAndSingularity() {
+        final MTEMultiBlockBase latex = findMachine(MTELatex.class);
+        final KnobValues lowest = withFirstValuesExcept(latex, Map.of());
+        final KnobValues highest = withFirstValuesExcept(
+            latex,
+            Map.of("gregtech:item_pipe_casing", 7, "gregtech:latex_rubber_singularity", 1));
+        final FluidStack rubber = Materials.Rubber.getMolten(16_000);
+        final GTRecipe recipe = new GTRecipe(
+            new ItemStack[0],
+            new ItemStack[0],
+            null,
+            null,
+            null,
+            null,
+            null,
+            new FluidStack[] { rubber },
+            new FluidStack[0],
+            20,
+            30,
+            0);
+
+        assertEquals(15_000, latex.adjustRecipe(lowest, recipe).mFluidInputs[0].amount);
+        assertEquals(4_000, latex.adjustRecipe(highest, recipe).mFluidInputs[0].amount);
+    }
+
+    @Test
+    void quantumForceTransformerFocusesOneOutput() {
+        final MTEMultiBlockBase transformer = findMachine(MTEQuantumForceTransformer.class);
+        final String prefix = "gregtech:quantum_force_transformer_";
+        final KnobValues unfocused = withFirstValuesExcept(transformer, Map.of(prefix + "focusing_tier", 3));
+        final KnobValues focused = withFirstValuesExcept(
+            transformer,
+            Map.of(prefix + "focusing_tier", 3, prefix + "focused_output", 1, prefix + "neptunium_plasma", 1));
+
+        for (GTRecipe recipe : RecipeMaps.quantumForceTransformerRecipes.getAllRecipes()) {
+            final int baseChance = MTEQuantumForceTransformer.getBaseOutputChance(recipe);
+            final int[] baseChances = listChances(transformer.adjustRecipe(unfocused, recipe));
+            final int[] focusedChances = listChances(transformer.adjustRecipe(focused, recipe));
+            assertTrue(
+                Arrays.stream(baseChances)
+                    .allMatch(chance -> chance == baseChance));
+            assertTrue(focusedChances[0] > baseChance || baseChances.length == 1);
+            assertTrue(
+                Arrays.stream(focusedChances)
+                    .skip(1)
+                    .allMatch(chance -> chance < baseChance));
+        }
+    }
+
+    @Test
+    void quantumForceTransformerFluidModeKeepsTheOutputCount() {
+        final MTEMultiBlockBase transformer = findMachine(MTEQuantumForceTransformer.class);
+        final KnobValues fluidMode = withFirstValuesExcept(
+            transformer,
+            Map.of("gregtech:quantum_force_transformer_fluid_mode", 1));
+        for (GTRecipe recipe : RecipeMaps.quantumForceTransformerRecipes.getAllRecipes()) {
+            final GTRecipe adjusted = transformer.adjustRecipe(fluidMode, recipe);
+            assertEquals(recipe.mOutputs.length + recipe.mFluidOutputs.length, listChances(adjusted).length);
+            assertTrue(adjusted.mFluidOutputs.length >= recipe.mFluidOutputs.length);
+        }
+    }
+
+    private static int[] listChances(GTRecipe recipe) {
+        return IntStream.concat(Arrays.stream(recipe.mOutputChances), Arrays.stream(recipe.mFluidOutputChances))
+            .toArray();
+    }
+
+    @Test
+    void solarFactoryBonusGrowsWithTheWaferTierUpToTwice() {
+        final MTEMultiBlockBase factory = findMachine(MTESolarFactory.class);
+        for (GTRecipe recipe : RecipeMaps.solarFactoryRecipes.getAllRecipes()) {
+            final SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
+            if (data == null || data.minimumWaferTier == 0) continue;
+
+            int previousChance = 10_000;
+            for (int tierIndex = data.minimumWaferTier - 1; tierIndex < 7; tierIndex++) {
+                final KnobValues knobs = withFirstValuesExcept(
+                    factory,
+                    Map.of("gregtech:solar_factory_tier", 2, "gregtech:solar_factory_wafer_tier", tierIndex));
+                final GTRecipe adjusted = factory.adjustRecipe(knobs, recipe);
+                final int chance = adjusted.getOutputChance(0);
+                assertTrue(chance >= previousChance && chance <= 20_000);
+                assertEquals(recipe.mInputs.length + 1, adjusted.mInputs.length);
+                previousChance = chance;
+            }
+        }
+    }
+
+    @Test
+    void pcbFactoryScalesOutputChanceByTraceSize() {
+        final MTEMultiBlockBase factory = findMachine(MTEPCBFactory.class);
+        final Knob<?> traceSize = findKnob(factory, "gregtech:pcb_factory_trace_size");
+        final List<GTRecipe> recipes = List.copyOf(RecipeMaps.pcbFactoryRecipes.getAllRecipes());
+        for (int i = 0; i < traceSize.values()
+            .size(); i++) {
+            final int size = (Integer) traceSize.values()
+                .get(i);
+            final KnobValues knobs = withFirstValuesExcept(factory, Map.of(traceSize.id, i));
+            for (GTRecipe recipe : recipes) {
+                final double expected = recipe.getOutputChance(0) * 100D / size;
+                assertEquals(
+                    expected,
+                    factory.adjustRecipe(knobs, recipe)
+                        .getOutputChance(0),
+                    1);
+            }
+        }
+    }
+
+    @Test
+    void thermalBoilerWithoutLavaFilterOutputsOnlyObsidian() {
+        final MTEMultiBlockBase boiler = findMachine(MTEThermalBoiler.class);
+        final KnobValues withoutFilter = withFirstValuesExcept(boiler, Map.of());
+        final KnobValues withFilter = withFirstValuesExcept(boiler, Map.of("gregtech:thermal_boiler_lava_filter", 1));
+        for (GTRecipe recipe : boiler.getRecipeMap()
+            .getAllRecipes()) {
+            assertSame(recipe, boiler.adjustRecipe(withFilter, recipe));
+            for (ItemStack output : boiler.adjustRecipe(withoutFilter, recipe).mOutputs) {
+                final boolean isObsidian = output.getItem() == Item.getItemFromBlock(Blocks.obsidian);
+                assertEquals(isObsidian, output.stackSize > 0);
+            }
+        }
+    }
+
+    @Test
+    void bioVatMultipliesTheFluidInputAndOutputByTheSameFactor() {
+        final MTEMultiBlockBase vat = findMachine(MTEBioVat.class);
+        final KnobValues knobs = withFirstValuesExcept(vat, Map.of("bartworks:bio_vat_fluid_multiplier", 9));
+        for (GTRecipe recipe : vat.getRecipeMap()
+            .getAllRecipes()) {
+            final GTRecipe adjusted = vat.adjustRecipe(knobs, recipe);
+            assertEquals(recipe.mFluidInputs[0].amount * 10, adjusted.mFluidInputs[0].amount);
+            assertEquals(recipe.mFluidOutputs[0].amount * 10, adjusted.mFluidOutputs[0].amount);
+        }
+    }
+
+    private static MTEMultiBlockBase findMachine(Class<?> machineClass) {
+        return listMultiblocks().map(arguments -> (MTEMultiBlockBase) arguments.get()[1])
+            .filter(machineClass::isInstance)
+            .findFirst()
+            .orElseThrow();
+    }
+
+    private static Knob<?> findKnob(MTEMultiBlockBase machine, String id) {
+        return machine.getKnobs()
+            .stream()
+            .filter(knob -> knob.id.equals(id))
+            .findFirst()
+            .orElseThrow();
+    }
+
+    /** Sets each knob to its first value, except a knob with an index in {@code indexesById}. */
+    private static KnobValues withFirstValuesExcept(MTEMultiBlockBase machine, Map<String, Integer> indexesById) {
+        KnobValues values = new KnobValues();
+        for (Knob<?> knob : machine.getKnobs()) {
+            values = withValueAt(values, knob, indexesById.getOrDefault(knob.id, 0));
+        }
+        return values;
     }
 
     private static <T> KnobValues withValueAt(KnobValues values, Knob<T> knob, int index) {
