@@ -18,8 +18,11 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.objects.XSTR;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -69,13 +72,30 @@ public class MTELargeTurbineSCSteam extends MTELargeTurbineBase {
     }
 
     @Override
-    public int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
-        int tEU = 0;
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final TurbineStatCalculator turbine = knobs.get(Knobs.TURBINE_ROTOR)
+            .getStats();
+        final boolean isLoose = knobs.get(Knobs.LOOSE_FIT);
+        final float optimalFlow = isLoose ? turbine.getOptimalLooseSteamFlow() : turbine.getOptimalSteamFlow();
+        final float efficiency = isLoose ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency();
+
+        return new FuelCalculator().setFuelUse(fuel -> optimalFlow)
+            .setMaxFuelUse((fuel, fuelUse) -> GTUtility.safeInt((long) (fuelUse * 1.25f)))
+            .setOutput((fuel, fuelUse, litres) -> {
+                if (litres == fuelUse) return GTUtility.safeInt((long) (litres * efficiency));
+                final float lossFactor = 1.0f - Math.abs((litres - (float) fuelUse) / (float) fuelUse);
+                return Math.max(1, GTUtility.safeInt((long) (litres * lossFactor * efficiency)));
+            });
+    }
+
+    @Override
+    public int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine,
+        FuelCalculator fuelCalculator) {
         int totalFlow = 0;
 
-        realOptFlow = looseFit ? turbine.getOptimalLooseSteamFlow() : turbine.getOptimalSteamFlow();
+        realOptFlow = fuelCalculator.getFuelUse();
 
-        int remainingFlow = GTUtility.safeInt((long) (realOptFlow * 1.25f));
+        int remainingFlow = (int) fuelCalculator.getMaxFuelUse();
         storedFluid = 0;
 
         FluidStack tSCSteam = FluidRegistry.getFluidStack("supercriticalsteam", 1);
@@ -99,23 +119,9 @@ public class MTELargeTurbineSCSteam extends MTELargeTurbineBase {
 
         if (totalFlow <= 0) return 0;
 
-        tEU = totalFlow;
         addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", totalFlow));
 
-        float turbineEfficiency = looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency();
-
-        if (totalFlow == realOptFlow) {
-            tEU = GTUtility.safeInt((long) (tEU * turbineEfficiency));
-        } else {
-            float efficiency = 1.0f - Math.abs((totalFlow - (float) realOptFlow) / (float) realOptFlow);
-            tEU = Math.max(1, GTUtility.safeInt((long) (tEU * efficiency * turbineEfficiency)));
-        }
-
-        if (tEU > maxPower) {
-            tEU = GTUtility.safeInt(maxPower);
-        }
-
-        return tEU;
+        return (int) Math.min(fuelCalculator.computeEUt(totalFlow), GTUtility.safeInt(maxPower));
     }
 
     @Override
