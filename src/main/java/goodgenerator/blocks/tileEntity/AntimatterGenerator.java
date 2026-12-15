@@ -198,13 +198,13 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
             return;
         }
 
+        // Clamp the EU to the total capacity of the laser source hatches
+        generatedEU = generatedEU.min(euCapacity);
+        this.euLastCycle = generatedEU;
+
         if (wirelessEnabled && modifier >= 1.03F) {
-            // Clamp the EU to the maximum of the hatches so wireless cannot bypass the limitations
-            generatedEU = generatedEU.min(euCapacity);
-            this.euLastCycle = generatedEU;
             addEUToGlobalEnergyMap(owner_uuid, generatedEU);
         } else {
-            this.euLastCycle = generatedEU;
             long euPerHatch = generatedEU.divide(hatchCount)
                 .longValue();
             for (MTEHatch tHatch : getExoticDynamoHatches()) {
