@@ -41,13 +41,18 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.CalculatorCache;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -55,11 +60,13 @@ import kekztech.common.Blocks;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelCellMK1Legacy>
-    implements ISurvivalConstructable, ICasingTextureProvider {
+    implements ISurvivalConstructable, ICasingTextureProvider, FuelGenerator {
 
     private final int OXYGEN_PER_SEC = 100;
     private final int EU_PER_TICK = 2048;
     private final int STEAM_PER_SEC = 20000;
+    private static final int DURATION = 20;
+    private final CalculatorCache<FuelCalculator> fuelCalculators = new CalculatorCache<>();
 
     public MTESOFuelCellMK1Legacy(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -157,10 +164,22 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
         return Textures.BlockIcons.getCasingTextureForId(CASING_TEXTURE_ID);
     }
 
+    // the generator doesn't have energy hatches
+    @Override
+    protected void declareKnobs(KnobList knobs) {}
+
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        return new FuelCalculator().setDuration(fuel -> DURATION)
+            .setFuelUse(fuel -> (EU_PER_TICK * DURATION) / fuel.mSpecialValue)
+            .setOutput((fuel, fuelUse, litres) -> EU_PER_TICK);
+    }
+
     @Nonnull
     @Override
     public CheckRecipeResult checkProcessing() {
         final ArrayList<FluidStack> storedFluids = super.getStoredFluids();
+        final FuelCalculator fuelCalculator = fuelCalculators.get(readKnobs(), this::createFuelCalculator);
         Collection<GTRecipe> recipeList = RecipeMaps.gasTurbineFuels.getAllRecipes();
 
         for (FluidStack hatchFluid : storedFluids) {
@@ -169,7 +188,8 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
                 if ((liquid = GTUtility.getFluidForFilledItem(aFuel.getRepresentativeInput(0), true)) != null
                     && hatchFluid.isFluidEqual(liquid)) {
 
-                    liquid.amount = (EU_PER_TICK * 20) / aFuel.mSpecialValue;
+                    liquid.amount = (int) fuelCalculator.forFuel(aFuel)
+                        .getFuelUse();
 
                     if (super.depleteInput(liquid)) {
 
@@ -180,7 +200,7 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
                         }
 
                         super.mEUt = EU_PER_TICK;
-                        super.mMaxProgresstime = 20;
+                        super.mMaxProgresstime = DURATION;
                         super.mEfficiencyIncrease = 40;
                         if (super.mEfficiency == getMaxEfficiency(null)) {
                             super.addOutputPartial(Materials.Steam.getGas(STEAM_PER_SEC));

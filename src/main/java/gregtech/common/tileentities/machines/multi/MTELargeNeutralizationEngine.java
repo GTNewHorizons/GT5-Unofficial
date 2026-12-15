@@ -57,9 +57,14 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.CalculatorCache;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -70,6 +75,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.maps.FuelBackend;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
@@ -80,7 +86,7 @@ import gregtech.common.tileentities.machines.IDualInputHatch;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTELargeNeutralizationEngine>
-    implements ISurvivalConstructable, ICasingTextureProvider {
+    implements ISurvivalConstructable, ICasingTextureProvider, FuelGenerator {
 
     private static final int TOOLTIP_RATE_DIVIDER = 1200;
     private static final float SODIUM_HYDROXIDE_EFF = 1.5F;
@@ -134,11 +140,12 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
     private static final int RANDOM_MAX = 1300;
 
     private int maxFluidUse = 200;
+    private final CalculatorCache<FuelCalculator> fuelCalculators = new CalculatorCache<>();
 
-    private final static ItemStack FRANCIUM_HYDROXIDE_DUST = Materials.FranciumHydroxide.getDust(1);
-    private final static ItemStack CAESIUM_HYDROXIDE_DUST = Materials.CaesiumHydroxide.getDust(1);
-    private final static ItemStack POTASSIUM_HYDROXIDE_DUST = Materials.PotassiumHydroxide.getDust(1);
-    private final static ItemStack SODIUM_HYDROXIDE_DUST = Materials.SodiumHydroxide.getDust(1);
+    private static final Knob<Booster> BOOSTER = Knob
+        .ofValues("gregtech:neutralization_booster", List.of(Booster.values()), Booster::getName)
+        .inItem("gt.knob.place.input_bus", Booster::getDust);
+    private static final Knob<Integer> MAX_FLUID_USE = Knob.ofInt("gregtech:neutralization_fluid_use", 0, 300_000);
 
     private final ArrayList<MTEHatchToxicResidueSensor> sensorHatches = new ArrayList<>();
 
@@ -457,21 +464,17 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
     }
 
     private void useBooster() {
-        if (depleteInput(FRANCIUM_HYDROXIDE_DUST)) {
-            this.boosterEUBoost = FRANCIUM_HYDROXIDE_EFF;
-            this.boosterBoostTicks = FRANCIUM_HYDROXIDE_TICKS;
-        } else if (depleteInput(CAESIUM_HYDROXIDE_DUST)) {
-            this.boosterEUBoost = CAESIUM_HYDROXIDE_EFF;
-            this.boosterBoostTicks = CAESIUM_HYDROXIDE_TICKS;
-        } else if (depleteInput(POTASSIUM_HYDROXIDE_DUST)) {
-            this.boosterEUBoost = POTASSIUM_HYDROXIDE_EFF;
-            this.boosterBoostTicks = POTASSIUM_HYDROXIDE_TICKS;
-        } else if (depleteInput(SODIUM_HYDROXIDE_DUST)) {
-            this.boosterEUBoost = SODIUM_HYDROXIDE_EFF;
-            this.boosterBoostTicks = SODIUM_HYDROXIDE_TICKS;
-        } else {
-            this.boosterEUBoost = 1.0F;
+        final Booster booster = consumeBestBooster();
+        boosterEUBoost = booster.euMultiplier;
+        boosterBoostTicks = booster.ticks;
+    }
+
+    private Booster consumeBestBooster() {
+        final Booster[] boosters = Booster.values();
+        for (int i = boosters.length - 1; i > 0; i--) {
+            if (depleteInput(boosters[i].getDust())) return boosters[i];
         }
+        return Booster.NONE;
     }
 
     @Override
@@ -546,13 +549,18 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
         return aTotal;
     }
 
-    private int getFuelEUOutput(int fluidAmount) {
-        return this.fuelValue * fluidAmount;
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(MAX_FLUID_USE, this::getMaxFluidUse)
+            .add(BOOSTER, () -> Booster.of(boosterEUBoost));
     }
 
-    private int getEUOutput(int fluidAmount) {
-        return Math
-            .min((int) (getFuelEUOutput(fluidAmount) * this.boosterEUBoost), GTUtility.safeInt(getMaximumEUOutput()));
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final float euMultiplier = knobs.get(BOOSTER).euMultiplier;
+
+        return new FuelCalculator().setFuelUse(fuel -> knobs.get(MAX_FLUID_USE))
+            .setOutput((fuel, fuelUse, litres) -> (int) (fuel.mSpecialValue * (int) litres * euMultiplier));
     }
 
     @Override
@@ -577,7 +585,10 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
             } else {
                 useBooster();
             }
-            this.mEUt = getEUOutput(fuelConsumption);
+            final long fuelEUt = fuelCalculators.get(readKnobs(), this::createFuelCalculator)
+                .forFuel(recipe)
+                .computeEUt(fuelConsumption);
+            this.mEUt = (int) Math.min(fuelEUt, GTUtility.safeInt(getMaximumEUOutput()));
             this.mEfficiencyIncrease = 50;
             this.mProgresstime = 1;
             this.mMaxProgresstime = 1;
@@ -722,6 +733,42 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
         @Override
         public String getDescriptionLangKey() {
             return name;
+        }
+    }
+
+    private enum Booster {
+
+        NONE(null, 1.0F, 0),
+        SODIUM_HYDROXIDE(Materials.SodiumHydroxide, SODIUM_HYDROXIDE_EFF, SODIUM_HYDROXIDE_TICKS),
+        POTASSIUM_HYDROXIDE(Materials.PotassiumHydroxide, POTASSIUM_HYDROXIDE_EFF, POTASSIUM_HYDROXIDE_TICKS),
+        CAESIUM_HYDROXIDE(Materials.CaesiumHydroxide, CAESIUM_HYDROXIDE_EFF, CAESIUM_HYDROXIDE_TICKS),
+        FRANCIUM_HYDROXIDE(Materials.FranciumHydroxide, FRANCIUM_HYDROXIDE_EFF, FRANCIUM_HYDROXIDE_TICKS);
+
+        @Nullable
+        private final Materials material;
+        private final float euMultiplier;
+        private final int ticks;
+
+        Booster(@Nullable Materials material, float euMultiplier, int ticks) {
+            this.material = material;
+            this.euMultiplier = euMultiplier;
+            this.ticks = ticks;
+        }
+
+        private static Booster of(float euMultiplier) {
+            for (Booster booster : values()) {
+                if (booster.euMultiplier == euMultiplier) return booster;
+            }
+            return NONE;
+        }
+
+        @Nullable
+        private ItemStack getDust() {
+            return material == null ? null : material.getDust(1);
+        }
+
+        private String getName() {
+            return material == null ? "none" : material.getLocalizedName();
         }
     }
 }

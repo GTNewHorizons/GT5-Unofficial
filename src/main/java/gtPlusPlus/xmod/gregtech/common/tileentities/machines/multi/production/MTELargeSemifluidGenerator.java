@@ -32,9 +32,13 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.CalculatorCache;
+import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -42,6 +46,7 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -50,12 +55,15 @@ import gregtech.common.pollution.PollutionConfig;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<MTELargeSemifluidGenerator>
-    implements ISurvivalConstructable, ICasingTextureProvider {
+    implements ISurvivalConstructable, ICasingTextureProvider, FuelGenerator {
+
+    private static final int STARTUP_EFFICIENCY = 2000;
 
     private int fuelConsumption = 0;
     private int fuelValue = 0;
     private long fuelRemaining = 0;
     private boolean boostEu = false;
+    private final CalculatorCache<FuelCalculator> fuelCalculators = new CalculatorCache<>();
     private FluidStack lubricant;
     private FluidStack oxygen;
 
@@ -144,6 +152,31 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(Knobs.ENGINE_BOOST, () -> boostEu)
+            .add(Knobs.ENGINE_EFFICIENCY, () -> mEfficiency * 100 / getMaxEfficiency(boostEu));
+    }
+
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final boolean isBoosted = knobs.get(Knobs.ENGINE_BOOST);
+        final int nominalOutput = getNominalOutput(isBoosted);
+        final int efficiency = knobs.get(Knobs.ENGINE_EFFICIENCY) * getMaxEfficiency(isBoosted) / 100;
+        final long outputEUt = efficiency < STARTUP_EFFICIENCY ? 0 : (long) nominalOutput * efficiency / 10000;
+
+        return new FuelCalculator().setFuelUse(fuel -> nominalOutput / fuel.mSpecialValue)
+            .setOutput((fuel, fuelUse, litres) -> outputEUt);
+    }
+
+    private static int getNominalOutput(boolean isBoosted) {
+        return isBoosted ? 4096 : 2048;
+    }
+
+    private static int getMaxEfficiency(boolean isBoosted) {
+        return isBoosted ? 15000 : 10000;
+    }
+
+    @Override
     public @NotNull CheckRecipeResult checkProcessing() {
         ArrayList<FluidStack> fluids = getStoredFluids();
 
@@ -169,6 +202,7 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
             return SimpleCheckRecipeResult.ofFailure("no_lubricant");
         }
 
+        final FuelCalculator fuelCalculator = fuelCalculators.get(readKnobs(), this::createFuelCalculator);
         for (FluidStack hatchFluid : fluids) { // Loops through hatches
             GTRecipe fuel = RecipeMaps.semiFluidFuels.getBackend()
                 .findFuel(hatchFluid);
@@ -177,8 +211,8 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
                 continue;
             }
 
-            int newEUt = boostEu ? 4096 : 2048;
-            fuelConsumption = newEUt / fuel.mSpecialValue; // Calc fuel consumption
+            fuelConsumption = (int) fuelCalculator.forFuel(fuel)
+                .getFuelUse();
             FluidStack fuelStack = new FluidStack(hatchFluid.getFluid(), fuelConsumption);
             if (depleteInput(fuelStack)) { // Deplete that amount
                 // We checked beforehand, so both of these depletions should succeed.
@@ -197,7 +231,8 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
 
                 fuelValue = fuel.mSpecialValue;
                 fuelRemaining = GTUtility.getFluidAmount(hatchFluid); // Record available fuel
-                this.lEUt = mEfficiency < 2000 ? 0 : newEUt; // Output 0 if startup is less than 20%
+                this.lEUt = mEfficiency < STARTUP_EFFICIENCY ? 0 : getNominalOutput(boostEu); // Output 0 if startup is
+                                                                                              // less than 20%
                 this.mProgresstime = 1;
                 this.mMaxProgresstime = 1;
                 this.mEfficiencyIncrease = 15;
@@ -278,7 +313,7 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
 
     @Override
     public int getMaxEfficiency(ItemStack aStack) {
-        return boostEu ? 15000 : 10000;
+        return getMaxEfficiency(boostEu);
     }
 
     @Override
