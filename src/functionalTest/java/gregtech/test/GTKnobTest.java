@@ -11,10 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -28,26 +31,54 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import bartworks.common.loaders.RadioHatchMaterialLoader;
 import bartworks.common.tileentities.multis.MTEBioVat;
+import bartworks.common.tileentities.multis.MTECircuitAssemblyLine;
+import goodgenerator.blocks.tileEntity.MTELargeFusionComputer5;
 import gregtech.api.GregTechAPI;
+import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 import gregtech.api.logic.CalculatorCache;
+import gregtech.api.logic.knob.EnergyHatch;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.logic.knob.StructureSource;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.recipe.RecipeMetadataKey;
+import gregtech.api.recipe.metadata.CentrifugeRecipeKey;
+import gregtech.api.recipe.metadata.NanochipAssemblyMatrixTierKey;
 import gregtech.api.recipe.metadata.SolarFactoryRecipeDataKey;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.recipe.Sievert;
 import gregtech.api.util.recipe.SolarFactoryRecipeData;
+import gregtech.common.tileentities.machines.multi.MTEFusionComputer3;
 import gregtech.common.tileentities.machines.multi.MTELatex;
+import gregtech.common.tileentities.machines.multi.MTENanoForge;
 import gregtech.common.tileentities.machines.multi.MTEPlasmaForge;
 import gregtech.common.tileentities.machines.multi.MTESolarFactory;
+import gregtech.common.tileentities.machines.multi.MTESpinmatron;
 import gregtech.common.tileentities.machines.multi.MTEThermalBoiler;
+import gregtech.common.tileentities.machines.multi.compressor.MTEBlackHoleCompressor;
+import gregtech.common.tileentities.machines.multi.compressor.MTEHIPCompressor;
+import gregtech.common.tileentities.machines.multi.compressor.MTEIndustrialCompressor;
+import gregtech.common.tileentities.machines.multi.compressor.MTENeutroniumCompressor;
+import gregtech.common.tileentities.machines.multi.foundry.FoundryModule;
+import gregtech.common.tileentities.machines.multi.foundry.MTEExoFoundry;
+import gregtech.common.tileentities.machines.multi.nanochip.modules.MTEAssemblyMatrixModule;
 import gregtech.common.tileentities.machines.multi.pcb.MTEPCBFactory;
+import gregtech.common.tileentities.machines.multi.steam.MTESteamAlloySmelter;
+import gregtech.common.tileentities.machines.multi.steam.MTESteamCompressor;
+import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing.advanced.MTEAdvFusionMk5;
 import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTEQuantumForceTransformer;
+import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.chemplant.MTEChemicalPlant;
+import gtnhintergalactic.recipe.IGRecipeMaps;
+import gtnhintergalactic.tile.multi.elevatormodules.TileEntityModuleAssembler;
+import tectech.thing.metaTileEntity.multi.godforge.MTEPlasmaModule;
+import tectech.thing.metaTileEntity.multi.godforge.MTESmeltingModule;
 
 /** The registered instance of a multiblock isn't placed, so each test has the same machine data as PlanNH. */
 class GTKnobTest {
@@ -76,18 +107,8 @@ class GTKnobTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("listMultiblocks")
     void plannerCreatesCalculatorFromFirstAndLastKnobValues(String name, MTEMultiBlockBase machine) {
-        final List<Knob<?>> knobs = machine.getKnobs();
-        KnobValues first = new KnobValues();
-        KnobValues last = new KnobValues();
-        for (Knob<?> knob : knobs) {
-            first = withValueAt(first, knob, 0);
-            last = withValueAt(
-                last,
-                knob,
-                knob.values()
-                    .size() - 1);
-        }
-
+        final KnobValues first = withFirstValuesExcept(machine, Map.of());
+        final KnobValues last = withLastValues(machine);
         assertNotNull(machine.createCalculator(first));
         assertNotNull(machine.createCalculator(last));
     }
@@ -311,6 +332,260 @@ class GTKnobTest {
             assertEquals(recipe.mFluidInputs[0].amount * 10, adjusted.mFluidInputs[0].amount);
             assertEquals(recipe.mFluidOutputs[0].amount * 10, adjusted.mFluidOutputs[0].amount);
         }
+    }
+
+    static Stream<Arguments> listKnobsThatUnlockRecipes() {
+        return Stream.of(
+            Arguments.of(MTEBlackHoleCompressor.class, "gregtech:black_hole_status"),
+            Arguments.of(MTEChemicalPlant.class, "gregtech:chemical_plant_casing_tier"),
+            Arguments.of(MTEFusionComputer3.class, "gregtech:energy_hatch_count"),
+            Arguments.of(MTEAdvFusionMk5.class, "gregtech:energy_hatch_count"),
+            Arguments.of(MTELargeFusionComputer5.class, "gregtech:energy_hatch_count"),
+            Arguments.of(MTENanoForge.class, "gregtech:nano_forge_tier"),
+            Arguments.of(MTEPCBFactory.class, "gregtech:pcb_factory_bio_chamber"),
+            Arguments.of(MTEPCBFactory.class, "gregtech:pcb_factory_tier"),
+            Arguments.of(MTESmeltingModule.class, "tectech:godforge_processing_voltage"));
+    }
+
+    @ParameterizedTest(name = "{0} {1}")
+    @MethodSource("listKnobsThatUnlockRecipes")
+    void higherKnobValueAddsRecipesAndRemovesNone(Class<?> machineClass, String knobId) {
+        final MTEMultiBlockBase machine = findMachine(machineClass);
+        final Knob<?> knob = findKnob(machine, knobId);
+        final KnobValues best = withLastValues(machine);
+
+        Set<GTRecipe> previous = null;
+        int firstCount = 0;
+        for (int i = 0; i < knob.values()
+            .size(); i++) {
+            final Set<GTRecipe> valid = listValidRecipes(machine, withValueAt(best, knob, i));
+            if (previous == null) firstCount = valid.size();
+            else assertTrue(valid.containsAll(previous), "value " + i);
+            previous = valid;
+        }
+        assertTrue(previous.size() > firstCount);
+    }
+
+    static Stream<Arguments> listTierKnobs() {
+        return Stream.of(
+            Arguments.of(MTEBioVat.class, "gregtech:glass", createTierMetadata(GTRecipeConstants.GLASS)),
+            Arguments.of(
+                MTESolarFactory.class,
+                "gregtech:solar_factory_tier",
+                (IntFunction<GTRecipe>) tier -> createRecipe(
+                    SolarFactoryRecipeDataKey.INSTANCE,
+                    new SolarFactoryRecipeData(1, 1, tier))),
+            Arguments.of(
+                MTESolarFactory.class,
+                "gregtech:solar_factory_wafer_tier",
+                (IntFunction<GTRecipe>) tier -> createRecipe(
+                    SolarFactoryRecipeDataKey.INSTANCE,
+                    new SolarFactoryRecipeData(tier, 1))),
+            Arguments.of(
+                MTEAssemblyMatrixModule.class,
+                "gregtech:assembly_matrix_casing_tier",
+                createTierMetadata(NanochipAssemblyMatrixTierKey.INSTANCE)));
+    }
+
+    private static IntFunction<GTRecipe> createTierMetadata(RecipeMetadataKey<Integer> key) {
+        return tier -> createRecipe(key, tier);
+    }
+
+    private static <T> GTRecipe createRecipe(RecipeMetadataKey<T> key, T value) {
+        return GTValues.RA.stdBuilder()
+            .itemInputs(new ItemStack(Blocks.stone))
+            .itemOutputs(new ItemStack(Blocks.cobblestone))
+            .metadata(key, value)
+            .duration(20)
+            .eut(1)
+            .build()
+            .orElseThrow();
+    }
+
+    @ParameterizedTest(name = "{0} {1}")
+    @MethodSource("listTierKnobs")
+    void recipeNeedsAtLeastItsTier(Class<?> machineClass, String knobId, IntFunction<GTRecipe> createTierRecipe) {
+        final MTEMultiBlockBase machine = findMachine(machineClass);
+        final Knob<?> knob = findKnob(machine, knobId);
+        final KnobValues best = withLastValues(machine);
+        for (Object neededTier : knob.values()) {
+            final GTRecipe recipe = createTierRecipe.apply((Integer) neededTier);
+            for (int i = 0; i < knob.values()
+                .size(); i++) {
+                final int tier = (Integer) knob.values()
+                    .get(i);
+                assertEquals(tier >= (Integer) neededTier, isValid(machine, withValueAt(best, knob, i), recipe));
+            }
+        }
+    }
+
+    static Stream<Arguments> listCompressors() {
+        return Stream.of(
+            Arguments.of(MTESteamCompressor.class, 0),
+            Arguments.of(MTESteamAlloySmelter.class, 0),
+            Arguments.of(MTEIndustrialCompressor.class, 0),
+            Arguments.of(MTENeutroniumCompressor.class, 0),
+            Arguments.of(MTEHIPCompressor.class, 1),
+            Arguments.of(MTEBlackHoleCompressor.class, 2));
+    }
+
+    @ParameterizedTest(name = "{0} up to tier {1}")
+    @MethodSource("listCompressors")
+    void compressorAcceptsRecipesUpToItsCompressionTier(Class<?> machineClass, int maxTier) {
+        final MTEMultiBlockBase compressor = findMachine(machineClass);
+        final KnobValues knobs = withLastValues(compressor);
+        for (int tier = 0; tier <= 2; tier++) {
+            final GTRecipe recipe = createRecipe(GTRecipeConstants.COMPRESSION_TIER, tier);
+            assertEquals(tier <= maxTier, isValid(compressor, knobs, recipe));
+        }
+    }
+
+    @Test
+    void plasmaModuleNeedsTheUpgradesOfTheRecipe() {
+        final MTEMultiBlockBase module = findMachine(MTEPlasmaModule.class);
+        final KnobValues withoutUpgrades = withFirstValuesExcept(module, Map.of());
+        final KnobValues withSeds = withFirstValuesExcept(module, Map.of("tectech:godforge_upgrade_seds", 1));
+        final KnobValues withEe = withFirstValuesExcept(module, Map.of("tectech:godforge_upgrade_ee", 1));
+        final KnobValues withTptp = withFirstValuesExcept(module, Map.of("tectech:godforge_upgrade_tptp", 1));
+
+        for (int tier = 0; tier <= 2; tier++) {
+            final GTRecipe recipe = createRecipe(GTRecipeConstants.FOG_PLASMA_TIER, tier);
+            assertEquals(tier == 0, isValid(module, withoutUpgrades, recipe));
+            assertEquals(tier <= 1, isValid(module, withSeds, recipe));
+            assertTrue(isValid(module, withEe, recipe));
+        }
+        final GTRecipe multiStep = createRecipe(GTRecipeConstants.FOG_PLASMA_MULTISTEP, true);
+        assertFalse(isValid(module, withoutUpgrades, multiStep));
+        assertTrue(isValid(module, withTptp, multiStep));
+    }
+
+    @Test
+    void bioVatSievertKnobCoversEachRadioactiveItemAndRecipe() {
+        final MTEMultiBlockBase vat = findMachine(MTEBioVat.class);
+        final Knob<?> sievertKnob = findKnob(vat, "bartworks:bio_vat_sievert");
+        final int maxSievert = RadioHatchMaterialLoader.getRadioHatchMaterialList()
+            .stream()
+            .mapToInt(item -> item.recipeSievert)
+            .max()
+            .orElseThrow();
+        assertEquals(
+            maxSievert,
+            sievertKnob.values()
+                .size() - 1);
+
+        final KnobValues best = withLastValues(vat);
+        for (GTRecipe recipe : vat.getRecipeMap()
+            .getAllRecipes()) {
+            final Sievert needed = recipe.getMetadataOrDefault(GTRecipeConstants.SIEVERT, new Sievert(0, false));
+            assertTrue(isValid(vat, withValueAt(best, sievertKnob, needed.sievert), recipe));
+            if (needed.sievert > 0) {
+                assertFalse(isValid(vat, withValueAt(best, sievertKnob, needed.sievert - 1), recipe));
+            }
+            final boolean acceptsMore = isValid(vat, withValueAt(best, sievertKnob, needed.sievert + 1), recipe);
+            assertEquals(!needed.isExact, acceptsMore);
+        }
+    }
+
+    @Test
+    void circuitAssemblyLineInAssemblerModeNeedsAHatchOneTierAboveTheRecipe() {
+        final MTEMultiBlockBase line = findMachine(MTECircuitAssemblyLine.class);
+        final Knob<EnergyHatch> hatchKnob = Knobs.ENERGY_HATCH;
+        final KnobValues assembler = withLastValues(line);
+        for (GTRecipe recipe : RecipeMaps.circuitAssemblerRecipes.getAllRecipes()) {
+            for (EnergyHatch hatch : hatchKnob.values()) {
+                final KnobValues knobs = assembler.with(hatchKnob, hatch)
+                    .with(Knobs.ENERGY_HATCH_COUNT, 1);
+                final boolean hasSpareTier = hatch.tier() > 0 && GTValues.V[hatch.tier() - 1] >= recipe.mEUt;
+                assertEquals(hasSpareTier, isValid(line, knobs, recipe));
+            }
+        }
+    }
+
+    @Test
+    void spinmatronRunsHeavyRecipesOnlyInHeavyModeWithTheTier2Fluid() {
+        final MTEMultiBlockBase spinmatron = findMachine(MTESpinmatron.class);
+        final Knob<?> mode = findKnob(spinmatron, "gregtech:spinmatron_mode");
+        final Knob<?> tier2Fluid = findKnob(spinmatron, "gregtech:spinmatron_tier2_fluid");
+        final KnobValues heavy = withLastValues(spinmatron);
+
+        assertTrue(listValidRecipes(spinmatron, withValueAt(heavy, tier2Fluid, 0)).isEmpty());
+        final Set<GTRecipe> heavyRecipes = listValidRecipes(spinmatron, heavy);
+        assertTrue(
+            heavyRecipes.stream()
+                .anyMatch(GTKnobTest::isHeavyCentrifugeRecipe));
+        for (int lighterMode = 0; lighterMode < 2; lighterMode++) {
+            final Set<GTRecipe> valid = listValidRecipes(spinmatron, withValueAt(heavy, mode, lighterMode));
+            assertFalse(valid.isEmpty());
+            assertTrue(
+                valid.stream()
+                    .noneMatch(GTKnobTest::isHeavyCentrifugeRecipe));
+        }
+    }
+
+    private static boolean isHeavyCentrifugeRecipe(GTRecipe recipe) {
+        return recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, false);
+    }
+
+    @Test
+    void spaceAssemblerModuleRunsRecipesUpToItsTier() {
+        final List<Class<?>> moduleClasses = List.of(
+            TileEntityModuleAssembler.TileEntityModuleAssemblerT1.class,
+            TileEntityModuleAssembler.TileEntityModuleAssemblerT2.class,
+            TileEntityModuleAssembler.TileEntityModuleAssemblerT3.class);
+        for (int tier = 1; tier <= 3; tier++) {
+            final MTEMultiBlockBase module = findMachine(moduleClasses.get(tier - 1));
+            final KnobValues knobs = withLastValues(module);
+            for (int neededTier = 1; neededTier <= 3; neededTier++) {
+                final GTRecipe recipe = createRecipe(IGRecipeMaps.MODULE_TIER, neededTier);
+                assertEquals(tier >= neededTier, isValid(module, knobs, recipe));
+            }
+        }
+    }
+
+    @Test
+    void exoFoundryNeedsAUniversalCollapserForHighTierRecipes() {
+        final MTEMultiBlockBase foundry = findMachine(MTEExoFoundry.class);
+        final KnobValues withoutModules = withFirstValuesExcept(foundry, Map.of());
+        final KnobValues withCollapser = withFirstValuesExcept(
+            foundry,
+            Map.of("gregtech:foundry_module_1", FoundryModule.UNIVERSAL_COLLAPSER.ordinal()));
+
+        final Set<GTRecipe> allRecipes = listValidRecipes(foundry, withCollapser);
+        final Set<GTRecipe> lowTierRecipes = listValidRecipes(foundry, withoutModules);
+        listRecipes(foundry).forEach(recipe -> assertTrue(allRecipes.contains(recipe)));
+        assertTrue(!lowTierRecipes.isEmpty() && lowTierRecipes.size() < allRecipes.size());
+    }
+
+    private static KnobValues withLastValues(MTEMultiBlockBase machine) {
+        KnobValues values = new KnobValues();
+        for (Knob<?> knob : machine.getKnobs()) {
+            values = withValueAt(
+                values,
+                knob,
+                knob.values()
+                    .size() - 1);
+        }
+        return values;
+    }
+
+    private static Stream<GTRecipe> listRecipes(MTEMultiBlockBase machine) {
+        return machine.getAvailableRecipeMaps()
+            .stream()
+            .flatMap(
+                recipeMap -> recipeMap.getAllRecipes()
+                    .stream());
+    }
+
+    private static Set<GTRecipe> listValidRecipes(MTEMultiBlockBase machine, KnobValues knobs) {
+        final Set<GTRecipe> valid = Collections.newSetFromMap(new IdentityHashMap<>());
+        listRecipes(machine).filter(recipe -> isValid(machine, knobs, recipe))
+            .forEach(valid::add);
+        return valid;
+    }
+
+    private static boolean isValid(MTEMultiBlockBase machine, KnobValues knobs, GTRecipe recipe) {
+        return machine.validateRecipe(knobs, recipe)
+            .wasSuccessful();
     }
 
     private static MTEMultiBlockBase findMachine(Class<?> machineClass) {
