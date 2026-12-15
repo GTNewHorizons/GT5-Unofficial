@@ -538,6 +538,7 @@ gt.blockmachines.pollutioncreator.01.tier.single.tooltip=Polluting the skies.\nA
 gt.blockmachines.pollutiondetector.01.tier.single.name=Pollution Detection Device
 gt.blockmachines.pollutiondetector.01.tier.single.tooltip=Tells you if you're living in Gwalior yet.\nRight click to check pollution levels.\nConfigure with screwdriver to set redstone output amount.\nDoes not use power.
 
+gt.blockmachines.quantum.chest.debug.name=Debug Chest
 gt.blockmachines.quantum.tank.debug.name=Debug Fluid Tank
 
 gt.blockmachines.redstone.lamp.name=Redstone Controlled Lamp
@@ -1273,7 +1274,6 @@ gt.item.desc.progress=Progress: %s/%s
 gt.item.desc.progress.bare=%ss/%ss
 gt.item.desc.haz_rad=Radiation Hazard
 gt.item.desc.turbine_eff=Turbine Efficiency (Loose): %s
-gt.item.desc.steam_rate=Optimal Steam flow (Loose): %s L/t
 gt.item.desc.eff_tier=Overflow Efficiency Tier: §6%s§7
 gt.item.desc.steam_eut=Energy from Optimal Steam Flow: %s EU/t
 gt.item.desc.steam_eut_loose=Energy from Optimal Steam Flow (Loose): %s EU/t
@@ -2499,8 +2499,6 @@ GT5U.MBTT.PCB.XOffset=X Offset
 GT5U.MBTT.PCB.ZOffset=Z Offset
 GT5U.MBTT.PCB.Tooltip.1=Enables nanites to construct organic circuitry. Required for Bioware and Wetware boards.
 GT5U.MBTT.PCB.Tooltip.2=Rotates the biochamber by 90 degrees.
-GT5U.MBTT.PCB.Tooltip.3=Allows for overclocking. Requires 10 L/s of distilled water. Cooling upgrades are mutually exclusive.
-GT5U.MBTT.PCB.Tooltip.4=Enables perfect overclocking by allowing nanites to work with extreme speed and efficiency. Uses 10 L/s of Super Coolant.
 GT5U.MBTT.PCB.Tooltip.5=Set the trace size. Smaller traces allow material savings but take longer to fabricate. Larger traces waste material but are fast. 50-200 μm.
 GT5U.MBTT.PCB.Tooltip.6=Can't change configuration when running!
 GT5U.MBTT.AlchemyCasingAny=Alchemically Resistant/Inert/Immune Casing
@@ -3213,12 +3211,9 @@ GT5U.machines.antimatter_forge.disableRender=Disable Antimatter Forge Render
 GT5U.machines.coke_oven_hatch.mode.input=Hatch now inputs items
 GT5U.machines.coke_oven_hatch.mode.output=Hatch now outputs items
 GT5U.machines.coke_oven_hatch.mode.output_fluid=Hatch now outputs fluids
-GT5U.machines.large_boiler.info.tooltip.1.sh=Produces %sL of Superheated Steam with 1 Coal at %sL/s
-GT5U.machines.large_boiler.info.tooltip.1.normal=Produces %sL of Steam with 1 Coal at %sL/s
 GT5U.machines.large_boiler.info.tooltip.2.sh=Only some fuels are allowed (check the NEI Large Boiler tab for details)
 GT5U.machines.large_boiler.info.tooltip.2.normal=Fuels with a burn value that is too low will not work
 GT5U.machines.large_boiler.info.tooltip.3=Has an added formula for long time burn fuels in form of 1+log(BurnTime/10)*0.025
-GT5U.machines.large_boiler.info.tooltip.4=A programmed circuit in the main block throttles the boiler (-1000L/s per config)
 GT5U.machines.large_boiler.info.tooltip.5=Allows burning solid and fluid fuels at the same time, giving 25% speed boost
 GT5U.machines.large_boiler.info.tooltip.6=Takes %s seconds to heat up
 GT5U.machines.large_boiler.gui.consumption_fluid=Fluid consumption
@@ -4064,6 +4059,9 @@ gt.circuitcomponent.primedunattunedcircuitry=Primed Unattuned Circuitry
 
 # NAC Machines
 gt.blockmachines.vacuum.pipe.name=Vacuum Conveyor Pipe
+gt.blockmachines.vacuum.pipe.desc.paint=Must be §cc§eo§al§3o§br§de§5d§7 to work
+gt.blockmachines.vacuum.pipe.desc.transport=Transports §e%s§7 between Vacuum Conveyor Hatches
+gt.blockmachines.vacuum.pipe.desc.components=Circuit Components
 
 GT5U.gui.hoverable.runningfine=Running Fine.
 GT5U.gui.hoverable.incomplete=Structure incomplete.
@@ -4333,7 +4331,6 @@ GT5U.chat.cape.current_none=Current cape: none
 GT5U.chat.cape.list=Your capes:
 GT5U.chat.cape.none=You don't have any capes.
 GT5U.chat.cape.hover_wear=Click to wear
-GT5U.chat.cape.hover_worn=Click to remove
 GT5U.chat.cape.locked=Unknown or locked cape: %s. Use /cape to see yours.
 GT5U.chat.cape.now_wearing=Now wearing %s.
 GT5U.chat.cape.removed=Cape removed.
@@ -4454,7 +4451,7 @@ GT5U.chat.powerfail.help.show=show - Enables in-world powerfail icons
 GT5U.chat.prospector.add_to_map=Adding to oremap %s
 GT5U.chat.prospector.chunk_bounds=Chunk at %s|%s to %s|%s%s
 GT5U.chat.prospector.chunk_failed=Failed on this chunk
-GT5U.chat.pump.drained=Drained %s L of %s.
+GT5U.chat.pump.drained=Drained %s of %s.
 GT5U.chat.pump.insufficient_power=Not enough power.
 GT5U.chat.space_project.arguments.players=Not enough arguments. Needs to mention 2 players
 GT5U.chat.space_project.arguments.project_location=Not enough arguments. Needs to mention a project and a location
@@ -5272,18 +5269,6 @@ gt.item.coin.doge.name=Doge Coin
 gt.item.coin.doge.tooltip=wow much coin how money so crypto plz mine v rich very currency wow
 gt.item.coin.chocolate.name=Chocolate Coin
 gt.item.coin.chocolate.tooltip=Wrapped in Gold
-
-## Industrial Credit
-gt.item.credit.industrial.copper.name=Industrial Copper Credit
-gt.item.credit.industrial.copper.tooltip=0.125 Credits
-gt.item.credit.industrial.silver.name=Industrial Silver Credit
-gt.item.credit.industrial.silver.tooltip=8 Credits
-gt.item.credit.industrial.gold.name=Industrial Gold Credit
-gt.item.credit.industrial.gold.tooltip=64 Credits
-gt.item.credit.industrial.platinum.name=Industrial Platinum Credit
-gt.item.credit.industrial.platinum.tooltip=512 Credits
-gt.item.credit.industrial.osmium.name=Industrial Osmium Credit
-gt.item.credit.industrial.osmium.tooltip=4096 Credits
 
 ## NAND Chip Array
 gt.item.nand_chip_array.name=NAND Chip Array
@@ -8126,6 +8111,8 @@ entity.gregtech.GTDrone.name=Drone
 
 # Fluids
 fluid.aniline=Aniline
+fluid.barnadafisarboriatorisfluid=Barnadafis Arboriatoris Fluid
+fluid.binnibacteriafluid=Binni Bacteria Fluid
 fluid.bioethanol=Ethanol
 fluid.biomass=Biomass
 fluid.biogas=Biogas
@@ -8365,6 +8352,7 @@ fluid.steam=Steam
 fluid.sulfuricapatite=Sulfuric Apatite Mix
 fluid.sulfuriclithium=Sulfuric Lithium Mix
 fluid.sulfurousacid=Sulfurous Acid
+fluid.tcetieisfucusserratusfluid=TCetiEis Fucus Serratus Fluid
 fluid.ureamix=Urea Mix
 fluid.uuamplifier=UU Amplifier
 fluid.wet.concrete=Wet Concrete
@@ -10764,7 +10752,7 @@ gt.blockmachines.multimachine.nanochipmodule.cuttingchamber.name=Nanoprecision C
 gt.blockmachines.multimachine.nanochipmodule.encasementwrapper.name=Nanometer Encasement Wrapper
 gt.blockmachines.multimachine.nanochipmodule.etchingarray.name=Ultra-high Energy Etching Array
 gt.blockmachines.multimachine.nanochipmodule.opticalorganizer.name=Optically Optimized Organizer
-gt.blockmachines.multimachine.nanochipmodule.part_processor.name=Part Processing Apparatus
+gt.blockmachines.multimachine.nanochipmodule.smdprocessor.name=Part Processing Apparatus
 gt.blockmachines.multimachine.nanochipmodule.splitter.name=Nanopart Splitter
 gt.blockmachines.multimachine.nanochipmodule.superconductorsplitter.name=Superconductive Strand Splitter
 gt.blockmachines.multimachine.nanochipmodule.wiretracer.name=Nanoprecision Wire Tracer
@@ -10794,6 +10782,7 @@ gt.blockmachines.multimachine.purificationunitphadjustment.name=pH Neutralizatio
 gt.blockmachines.multimachine.purificationunitplasmaheater.name=Extreme Temperature Fluctuation Purification Unit
 gt.blockmachines.multimachine.purificationunituvtreatment.name=High Energy Laser Purification Unit
 gt.blockmachines.multimachine.pyro.name=Pyrolyse Oven
+gt.blockmachines.multimachine.quadcell_plasma_collider.name=Quad-Cell Plasma Collider
 gt.blockmachines.multimachine.solarfactory.name=Solar Factory
 gt.blockmachines.multimachine.spinmatron.name=Spinmatron-2737
 gt.blockmachines.multimachine.transcendentplasmamixer.name=Transcendent Plasma Mixer

@@ -1492,10 +1492,14 @@ public enum MetaTileEntityIDs {
     HumongousInputHatch(12799),
     CreativeScanner(12800),
     ResearchCompleter(13001),
-    sofc1(13101),
-    sofc2(13102),
+    @Deprecated
+    SOFC_MK1_LEGACY(13101),
+    @Deprecated
+    SOFC_MK2_LEGACY(13102),
     tfft(13104),
     lsc(13106),
+    SOFC_MK1(13107),
+    SOFC_MK2(13108),
     tfftHatch(13109),
     WORMHOLE_GENERATOR_CONTROLLER(13115),
     // UNUSED(13366),

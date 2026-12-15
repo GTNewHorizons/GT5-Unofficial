@@ -88,16 +88,14 @@ public class PluginGT5UndergroundFluid extends PluginBase {
 
     /**
      * Centers of the dimension, chance and amount columns. The three columns, with a fixed gap between them, are
-     * centered
-     * in the panel. The amount header is measured with the widest unit so that the layout does not depend on the fluid
-     * unit setting.
+     * centered in the panel.
      */
     private int[] getColumnCenters() {
         int dimensionWidth = Math
             .max(2 * halfItemLength, GuiDraw.fontRenderer.getStringWidth(I18n.format("gtnop.gui.nei.dimension")));
         int chanceWidth = GuiDraw.fontRenderer.getStringWidth(I18n.format("gtnop.gui.nei.chance"));
         int amountWidth = GuiDraw.fontRenderer
-            .getStringWidth(I18n.format("gtnop.gui.nei.fluidAmountPerOperation", "mB"));
+            .getStringWidth(I18n.format("gtnop.gui.nei.fluidAmountPerOperation", getFluidUnit()));
         int x = (getGuiWidth() - (dimensionWidth + chanceWidth + amountWidth + 2 * COLUMN_GAP)) / 2;
         int dimensionCenter = x + dimensionWidth / 2;
         x += dimensionWidth + COLUMN_GAP;

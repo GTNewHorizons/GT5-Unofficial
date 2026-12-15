@@ -177,12 +177,6 @@ public enum ItemList implements IItemContainer {
     PadSticky,
     FenceIron,
 
-    Credit_Copper,
-    Credit_Iron,
-    Credit_Silver,
-    Credit_Gold,
-    Credit_Platinum,
-    Credit_Osmium,
     Credit_Greg_Copper,
     Credit_Greg_Cupronickel,
     Credit_Greg_Silver,
@@ -3318,6 +3312,9 @@ public enum ItemList implements IItemContainer {
     // Reserved for Ice creams, don't you dare (to 700)
     Ice_Cream_Trophy,
     QuadcellPlasmaCollider,
+
+    Sofc_Mk1,
+    Sofc_Mk2,
     // semicolon after the comment to reduce merge conflicts
     ;
 
