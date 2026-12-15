@@ -295,7 +295,8 @@ public class MachineRecipes implements Runnable {
                 new Object[] { OrePrefixes.circuit.get(Materials.UIV), 16 }, ItemList.Electric_Pump_UIV.get(8),
                 GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.SpaceTime, 4), metaStableOgScrew_64, },
             new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(32 * INGOTS),
-                Materials.MoltenProtoHalkoniteBase.getFluid(16 * INGOTS), Materials.HyperdenseUUMatter.getFluid(16_000) },
+                Materials.MoltenProtoHalkoniteBase.getFluid(16 * INGOTS),
+                Materials.HyperdenseUUMatter.getFluid(16_000) },
             ItemList.SpaceElevatorModulePumpT2.get(1),
             2 * MINUTE,
             (int) TierEU.RECIPE_UIV);
@@ -311,7 +312,8 @@ public class MachineRecipes implements Runnable {
                 metaStableOgScrew_64,
                 GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.ProtoHalkonite, 16))
             .itemOutputs(ItemList.SpaceElevatorModulePumpT2.get(1))
-            .fluidInputs(MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(32 * INGOTS),
+            .fluidInputs(
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(32 * INGOTS),
                 Materials.HyperdenseUUMatter.getFluid(16_000))
             .duration(2 * MINUTE)
             .eut(TierEU.RECIPE_UIV)
@@ -347,7 +349,8 @@ public class MachineRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.screw, Materials.WhiteDwarfMatter, 64),
                 GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Eternity, 16))
             .itemOutputs(ItemList.SpaceElevatorModulePumpT3.get(1))
-            .fluidInputs(MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(1 * STACKS),
+            .fluidInputs(
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(1 * STACKS),
                 Materials.HyperdenseUUMatter.getFluid(64_000))
             .duration(2 * MINUTE)
             .eut(TierEU.RECIPE_UIV)
@@ -370,7 +373,7 @@ public class MachineRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.screw, Materials.Neutronium, 32) },
             new FluidStack[] { MaterialsAlloy.INDALLOY_140.getFluidStack(9 * INGOTS),
                 Materials.Naquadria.getMolten(9 * INGOTS), Materials.Lubricant.getFluid(16_000),
-                Materials.HyperdenseUUMatter.getFluid(16_000)},
+                Materials.HyperdenseUUMatter.getFluid(16_000) },
             ItemList.SpaceElevatorModuleAssemblerT1.get(1),
             2 * MINUTE,
             (int) TierEU.RECIPE_UEV);
