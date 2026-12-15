@@ -35,13 +35,16 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -98,7 +101,6 @@ public class MTEIndustrialForgeHammer extends MTEExtendedPowerMultiBlockBase<MTE
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_base_forge_casing"), 1)
             .addOutputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_base_forge_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.SOLENOID)
             .toolTipFinisher();
         return tt;
     }
@@ -200,15 +202,18 @@ public class MTEIndustrialForgeHammer extends MTEExtendedPowerMultiBlockBase<MTE
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setSpeedBonus(1.0D / 2.0D)
-            .setMaxParallelSupplier(this::getTrueParallel);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.SOLENOID, () -> solenoidLevel == null ? null : solenoidLevel.intValue());
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return (PARALLEL_PER_TIER * (solenoidLevel == null ? 1 : solenoidLevel)
-            * GTUtility.getTier(this.getMaxInputVoltage()));
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final Integer solenoid = knobs.get(Knobs.SOLENOID);
+        final int parallel = PARALLEL_PER_TIER * (solenoid == null ? 1 : solenoid)
+            * GTUtility.getTier(knobs.maxInputVoltage());
+        return super.createCalculator(knobs).setDurationModifier(1.0D / 2.0D)
+            .setParallel(parallel);
     }
 
     @Override

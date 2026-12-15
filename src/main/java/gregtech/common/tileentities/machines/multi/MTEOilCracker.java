@@ -44,7 +44,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchMultiInput;
@@ -55,6 +57,7 @@ import gregtech.api.recipe.maps.OilCrackerBackend;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
@@ -157,7 +160,6 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
             .addOutputHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.mega_oil_cracker_output_hatch"), 2, 3)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -188,8 +190,17 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setEuModifierSupplier(this::getEuModifier);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.COIL, () -> heatLevel);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
+        final double maxDiscount = MAX_DISCOUNT_PERCENT / 100.0;
+        final double discount = Math.min(EU_USAGE_REDUCTION_PERCENT / 100.0 * (coil.getTier() + 1), maxDiscount);
+        return super.createCalculator(knobs).setEUtDiscount(1.0 - discount);
     }
 
     @Override
@@ -203,12 +214,6 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
 
     public void setCoilLevel(HeatingCoilLevel aCoilLevel) {
         heatLevel = aCoilLevel;
-    }
-
-    public double getEuModifier() {
-        double discountPerTier = EU_USAGE_REDUCTION_PERCENT / 100.0;
-        double maxDiscount = MAX_DISCOUNT_PERCENT / 100.0;
-        return 1.0 - Math.min(discountPerTier * (heatLevel.getTier() + 1), maxDiscount);
     }
 
     private boolean addMiddleInputToMachineList(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {

@@ -41,7 +41,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -125,23 +127,22 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.COIL, this::getCoilLevel);
+    }
 
-            @Nonnull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).enablePerfectOC();
-            }
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return super.createCalculator(knobs).enablePerfectOC();
+    }
 
-            @Override
-            protected @Nonnull CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                return recipe.mSpecialValue <= MTEDigester.this.getCoilLevel()
-                    .getHeat() ? CheckRecipeResultRegistry.SUCCESSFUL
-                        : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
-            }
-
-        };
+    @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        return recipe.mSpecialValue <= knobs.get(Knobs.COIL)
+            .getHeat() ? CheckRecipeResultRegistry.SUCCESSFUL
+                : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
     }
 
     @Override
@@ -219,7 +220,6 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
             .addOutputAny("1+", StatCollector.translateToLocal("gtnhlanth.tt.digester.structure.any_casing"), 1)
             .addAir(StatCollector.translateToLocal("gtnhlanth.tt.digester.structure.air"))
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         return tt;
     }

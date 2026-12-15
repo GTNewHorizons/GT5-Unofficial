@@ -44,13 +44,15 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -117,16 +119,26 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(Knobs.HEIGHT.range(MINIMUM_STRUCTURE_HEIGHT, 256), () -> height);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final double durationMultiplier = GTUtility.powInt(0.9f, knobs.get(Knobs.HEIGHT) - 4);
+        // the activator doesn't take EU. The neutron accelerators take the EU
+        return new OverclockCalculator().setEUt(Long.MAX_VALUE)
+            .setAmperage(1)
+            .setUnlimitedTierSkips()
+            .setNoOverclock(true)
+            .setRecipeRule(
+                (calculator, recipe) -> calculator.setDuration((int) Math.ceil(recipe.mDuration * durationMultiplier))
+                    .setDurationUnderOneTickSupplier(() -> recipe.mDuration * durationMultiplier));
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(recipe)
-                    .setDuration((int) Math.ceil(recipe.mDuration * GTUtility.powInt(0.9f, height - 4)))
-                    .setDurationUnderOneTickSupplier(() -> recipe.mDuration * GTUtility.powInt(0.9f, height - 4));
-            }
 
             @NotNull
             @Override
@@ -145,15 +157,6 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
                 return result;
             }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        // NA does not use power, to prevent GT_ParallelHelper from failing we trick it into thinking
-        // we have infinite power
-        logic.setAvailableVoltage(Long.MAX_VALUE);
-        logic.setAvailableAmperage(1);
-        logic.setUnlimitedTierSkips();
     }
 
     @Override

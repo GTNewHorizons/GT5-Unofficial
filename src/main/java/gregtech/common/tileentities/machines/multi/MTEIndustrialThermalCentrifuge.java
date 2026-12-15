@@ -17,6 +17,8 @@ import static gregtech.api.util.GTStructureUtility.ofSolenoidCoil;
 
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -40,13 +42,16 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -115,8 +120,6 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_thermal_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_thermal_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
-            .addSubChannel(GTStructureChannels.SOLENOID)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         return tt;
@@ -223,16 +226,22 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel)
-            .setEuModifierSupplier(this::getEUMultiplier)
-            .setSpeedBonusSupplier(this::getSpeedBonus);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.COIL, () -> coilLevel)
+            .add(Knobs.SOLENOID, () -> solenoidLevel == null ? null : solenoidLevel.intValue());
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return (BASE_PARALLELS * GTUtility.getTier(this.getMaxInputVoltage()))
-            + (solenoidLevel == null ? 0 : (PARALLELS_PER_SOLENOID * solenoidLevel));
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
+        final Integer solenoid = knobs.get(Knobs.SOLENOID);
+        final double heatingBonus = coil == null ? 0 : GTUtility.powInt(HEATING_COIL_EU_MULTIPLIER, coil.getTier());
+        return super.createCalculator(knobs).setDurationModifier(1.0D / (BASE_SPEED_BONUS + getCoilSpeedBonus(coil)))
+            .setEUtDiscount(BASE_EU_MULTIPLIER * heatingBonus)
+            .setParallel(
+                BASE_PARALLELS * GTUtility.getTier(knobs.maxInputVoltage())
+                    + (solenoid == null ? 0 : PARALLELS_PER_SOLENOID * solenoid));
     }
 
     @Override
@@ -262,19 +271,8 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
         solenoidLevel = level;
     }
 
-    public double getCoilSpeedBonus() {
-        return (coilLevel == null ? 0 : SPEED_PER_COIL * coilLevel.getTier());
-    }
-
-    public double getSpeedBonus() {
-        return 1.0D / (BASE_SPEED_BONUS + getCoilSpeedBonus());
-    }
-
-    public double getEUMultiplier() {
-        double heatingBonus = (coilLevel == null ? 0
-            : GTUtility.powInt(HEATING_COIL_EU_MULTIPLIER, coilLevel.getTier()));
-
-        return BASE_EU_MULTIPLIER * heatingBonus;
+    public static double getCoilSpeedBonus(@Nullable HeatingCoilLevel coilLevel) {
+        return coilLevel == null ? 0 : SPEED_PER_COIL * coilLevel.getTier();
     }
 
     @Override

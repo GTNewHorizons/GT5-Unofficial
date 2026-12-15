@@ -15,6 +15,8 @@ import static tectech.thing.metaTileEntity.multi.base.TTMultiblockBase.HatchElem
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -23,7 +25,6 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -40,7 +41,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -226,7 +229,6 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
             .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_refinery_casing"), 1)
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.coiltier"))
-            .addSubChannel(GTStructureChannels.FIELD_RESTRICTION_COIL)
             .toolTipFinisher();
         return tt;
     }
@@ -265,37 +267,30 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
         return new MaxSpecialValue(tier);
     }
 
+    private static final Knob<Integer> COIL_TIER = Knob
+        .ofInt("gregtech:naquadah_fuel_refinery_coil_tier", 1, coils.length)
+        .inStructure(GTStructureChannels.FIELD_RESTRICTION_COIL, tier -> new ItemStack(coils[tier - 1]));
+
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (!getPatternRecipeFilter().test(recipe)) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).setMaxOverclocks(tier - recipe.mSpecialValue);
-            }
-        }.enablePerfectOverclock()
-            .setMaxParallelSupplier(this::getTrueParallel);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(COIL_TIER, () -> tier);
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return 4 * Math.max(1, tier);
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int coilTier = knobs.get(COIL_TIER);
+        return super.createCalculator(knobs).setUnlimitedTierSkips()
+            .enablePerfectOC()
+            .setParallel(4 * Math.max(1, coilTier))
+            .setRecipeRule((calculator, recipe) -> calculator.setMaxOverclocks(coilTier - recipe.mSpecialValue));
     }
 
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        super.setProcessingLogicPower(logic);
-        logic.setUnlimitedTierSkips();
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        return recipe.mSpecialValue <= knobs.get(COIL_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL
+            : CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
     }
 
     @Override
