@@ -4410,7 +4410,7 @@ public class MaterialsInit {
             .removeOrePrefix(OrePrefixes.cell) // IC2:itemCellEmpty:3
             .constructMaterial();
     }
-    
+
     private static Materials loadHyperdenseUUMatter() {
         return new MaterialBuilder().setName("HyperdenseUUMatter")
             .setDefaultLocalName("Hyperdense UU-Matter")
@@ -4418,7 +4418,7 @@ public class MaterialsInit {
             .setFlavorText("Universally usable matter in a hyperdense state")
             .setIconSet(TextureSet.SET_FLUID)
             .setColor(Dyes.dyePink)
-            .setARGB(0x00480078)  // Darker purple than normal UU matter
+            .setARGB(0x00480078) // Darker purple than normal UU matter
             .constructMaterial();
     }
 
