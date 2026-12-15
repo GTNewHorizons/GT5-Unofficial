@@ -61,7 +61,11 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -70,6 +74,8 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -98,7 +104,6 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -844,48 +849,58 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         info.add(
-            mPrimaryMode == 0 ? "kubatech.infodata.mia.running_mode.input"
-                : (mPrimaryMode == 1 ? "kubatech.infodata.mia.running_mode.output"
-                    : (mSecondaryMode == 0 ? "kubatech.infodata.mia.running_mode.operating.normal"
-                        : "kubatech.infodata.mia.running_mode.operating.swarmer")));
+            new ChatComponentTranslation(
+                mPrimaryMode == 0 ? "kubatech.infodata.mia.running_mode.input"
+                    : (mPrimaryMode == 1 ? "kubatech.infodata.mia.running_mode.output"
+                        : (mSecondaryMode == 0 ? "kubatech.infodata.mia.running_mode.operating.normal"
+                            : "kubatech.infodata.mia.running_mode.operating.swarmer"))));
         info.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "kubatech.infodata.mia.running_mode.bee_storage",
-                "" + EnumChatFormatting.GOLD + beeCount + EnumChatFormatting.RESET,
-                (beeCount > mMaxSlots ? EnumChatFormatting.DARK_RED.toString() : EnumChatFormatting.GOLD.toString())
-                    + mMaxSlots
-                    + EnumChatFormatting.RESET));
-        HashMap<String, Integer> infos = new HashMap<>();
+                new ChatComponentNumber(beeCount).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                new ChatComponentNumber(mMaxSlots).setChatStyle(
+                    new ChatStyle()
+                        .setColor(beeCount > mMaxSlots ? EnumChatFormatting.DARK_RED : EnumChatFormatting.GOLD))));
+        // Queens of one species and flower share a line, keyed on what the line shows
+        Map<String, BeeGroup> shown = new LinkedHashMap<>();
+        Map<String, Integer> counts = new HashMap<>();
         for (BeeGroup group : beeGroups.values()) {
-            StringBuilder builder = new StringBuilder();
-            builder.append(EnumChatFormatting.GOLD);
-            builder.append(group.getDisplayName());
-            // bee flower info
             String flowerType = group.getFlowerType();
             boolean flowerExists = !missingFlowers || flowerCheckingMap.get(flowerType) == null;
-            builder.append(" ")
-                .append(flowerExists ? EnumChatFormatting.GREEN : EnumChatFormatting.RED)
-                .append("(")
-                .append(flowerType)
-                .append(")");
-            infos.merge(builder.toString(), group.count, Integer::sum);
+            String key = group.getSpeciesKey() + "|" + flowerType + "|" + flowerExists;
+            shown.putIfAbsent(key, group);
+            counts.merge(key, group.count, Integer::sum);
         }
-        infos.forEach((key, value) -> info.add("x" + value + ": " + key));
+        shown.forEach((key, group) -> {
+            String flowerType = group.getFlowerType();
+            boolean flowerExists = !missingFlowers || flowerCheckingMap.get(flowerType) == null;
+            info.add(
+                new ChatComponentText("x").appendSibling(new ChatComponentNumber(counts.get(key)))
+                    .appendText(": ")
+                    .appendSibling(
+                        new ChatComponentItemName(group.queen)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)))
+                    .appendText(" ")
+                    .appendSibling(
+                        new ChatComponentText("(" + flowerType + ")").setChatStyle(
+                            new ChatStyle()
+                                .setColor(flowerExists ? EnumChatFormatting.GREEN : EnumChatFormatting.RED))));
+        });
 
         if (mMaxSlots > 0 && beeCount >= mMaxSlots) {
             info.add(
-                EnumChatFormatting.YELLOW + StatCollector.translateToLocal("kubatech.infodata.mia.inventory_full"));
+                new ChatComponentTranslation("kubatech.infodata.mia.inventory_full")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         }
         if (mPrimaryMode == MODE_PRIMARY_OPERATING && mMaxProgresstime > 0) {
             info.add(
-                EnumChatFormatting.RED
-                    + StatCollector.translateToLocal("kubatech.infodata.mia.gui_locked_while_running"));
+                new ChatComponentTranslation("kubatech.infodata.mia.gui_locked_while_running")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
         }
 
-        return info.toArray(new String[0]);
     }
 
     @Override

@@ -7,6 +7,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.Constants.NBT;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -164,6 +167,17 @@ public class CoverFluidfilter extends Cover {
             "gt.interact.desc.filtering_fuild",
             sFluid.getLocalizedName(),
             getFilterMode(mFilterMode)));
+    }
+
+    @Override
+    public IChatComponent getDescriptionComponent() {
+        final Fluid fluid = FluidRegistry.getFluid(mFluidID);
+        if (fluid == null) return new ChatComponentText(E);
+
+        return new ChatComponentTranslation(
+            "gt.interact.desc.filtering_fuild",
+            new ChatComponentFluidName(new FluidStack(fluid, 1000)),
+            new ChatComponentTranslation(getFilterModeKey(mFilterMode)));
     }
 
     public String getFilterMode(int aFilterMode) {
