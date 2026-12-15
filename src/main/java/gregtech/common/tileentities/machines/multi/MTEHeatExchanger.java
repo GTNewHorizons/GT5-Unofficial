@@ -22,6 +22,10 @@ import javax.annotation.Nonnull;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -29,6 +33,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -56,6 +61,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.common.items.ItemIntegratedCircuit;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
 
@@ -93,9 +99,9 @@ public class MTEHeatExchanger extends MTEEnhancedMultiBlockBase<MTEHeatExchanger
                 .buildAndChain(
                     onElementPass(MTEHeatExchanger::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings4, (byte) 2))))
         .build();
-    public static float penalty_per_config = 0.015f; // penalize 1.5% efficiency per circuitry level (1-25)
+    public static float penalty_per_config = 0.015f; // penalize 1.5% efficiency per circuitry level (1-24)
     private static final int BASE_SH_THRESHOLD = 4000; // L per second, scaled by the coolant
-    private static final int SH_THRESHOLD_REDUCTION_PER_CONFIG = 150; // L per second per circuitry level (1-25)
+    private static final int SH_THRESHOLD_REDUCTION_PER_CONFIG = 150; // L per second per circuitry level (1-24)
     private static final float BASE_STEAM_MULTIPLIER = 20f; // scaled by the coolant
     private static final int MIN_CIRCUIT_CONFIG = 1; // circuit level without penalty or threshold reduction
 
@@ -221,13 +227,13 @@ public class MTEHeatExchanger extends MTEEnhancedMultiBlockBase<MTEHeatExchanger
         float efficiency = 1f; // default: operate at 100% efficiency with no integrated circuitry
         int shs_reduction_per_config = SH_THRESHOLD_REDUCTION_PER_CONFIG; // reduce threshold 150L/s per circuitry level
         float steam_output_multiplier = BASE_STEAM_MULTIPLIER; // default: multiply output by 4 * 10 (boosted x5)
-        float penalty = 0.0f; // penalty to apply to output based on circuitry level (1-25).
+        float penalty = 0.0f; // penalty to apply to output based on circuitry level (1-24).
 
         // Do we have an integrated circuit with a valid configuration?
         if (mInventory[1] != null && mInventory[1].getUnlocalizedName()
             .startsWith("gt.integrated_circuit")) {
             int circuit_config = mInventory[1].getItemDamage();
-            if (circuit_config >= MIN_CIRCUIT_CONFIG && circuit_config <= 25) {
+            if (circuit_config >= MIN_CIRCUIT_CONFIG && circuit_config <= ItemIntegratedCircuit.MAX_CIRCUIT_NUMBER) {
                 // If so, apply the penalty and reduce the threshold.
                 penalty = (circuit_config - MIN_CIRCUIT_CONFIG) * penalty_per_config;
                 superheated_threshold -= shs_reduction_per_config * (circuit_config - MIN_CIRCUIT_CONFIG);
@@ -366,23 +372,41 @@ public class MTEHeatExchanger extends MTEEnhancedMultiBlockBase<MTEHeatExchanger
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.Progress.fmt.s",
-                formatNumber(mProgresstime / 20),
-                formatNumber(mMaxProgresstime / 20)),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.lhe.steam",
-                (superheated ? "§c" : "§e") + formatNumber(superheated ? -2L * mEUt : -mEUt) + "§r"),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(superheated ? -2L * mEUt : -mEUt).setChatStyle(
+                    new ChatStyle().setColor(superheated ? EnumChatFormatting.RED : EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.problems.efficiency.fmt",
-                getIdealStatus() - getRepairStatus(),
-                mEfficiency / 100.0F + " %"),
-            IGregTechDeviceInformation
-                .encode("GT5U.infodata.lhe.superheated", (superheated ? "§c" : "§9") + superheated + "§r"),
-            IGregTechDeviceInformation.encode("GT5U.infodata.lhe.threshold", formatNumber(superheated_threshold)),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentNumber(mEfficiency / 100.0F).appendText(" %")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.lhe.superheated",
+                IGregTechDeviceInformation.trueFalse(superheated)
+                    .setChatStyle(
+                        new ChatStyle().setColor(superheated ? EnumChatFormatting.RED : EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.lhe.threshold",
+                new ChatComponentNumber(superheated_threshold)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

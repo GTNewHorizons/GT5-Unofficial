@@ -33,7 +33,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.falsepattern.chunk.api.DataRegistry;
 import com.google.common.base.Stopwatch;
-import com.gtnewhorizon.gtnhlib.config.ConfigException;
+import com.gtnewhorizon.gtnhlib.chat.ChatComponentCustomRegistry;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
 import bwcrossmod.galacticgreg.VoidMinerLoader;
@@ -76,7 +76,6 @@ import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.RecipeLookupValidator;
 import gregtech.api.recipe.RecipeMapBackend;
 import gregtech.api.registries.LHECoolantRegistry;
-import gregtech.api.registries.RemovedMetaRegistry;
 import gregtech.api.util.AssemblyLineServer;
 import gregtech.api.util.GTForestryCompat;
 import gregtech.api.util.GTLanguageManager;
@@ -86,6 +85,9 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeRegistrator;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.scanner.ChatComponentCheckRecipeResult;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
+import gregtech.api.util.scanner.ChatComponentNumberForm;
 import gregtech.common.GTCapesLoader;
 import gregtech.common.GTClient;
 import gregtech.common.GTDummyWorld;
@@ -111,6 +113,7 @@ import gregtech.common.powergoggles.handlers.PowerGogglesConfigHandler;
 import gregtech.crossmod.ae2.AE2Compat;
 import gregtech.crossmod.chunkapi.ClientMetaManager;
 import gregtech.crossmod.holoinventory.HoloInventory;
+import gregtech.crossmod.liquidlogged.GTFluidHolders;
 import gregtech.crossmod.waila.Waila;
 import gregtech.loaders.load.FissionFuelLoader;
 import gregtech.loaders.load.FuelLoader;
@@ -151,9 +154,11 @@ import ic2.api.recipe.RecipeOutput;
     version = GT_Version.VERSION,
     guiFactory = "gregtech.client.GTGuiFactory",
     dependencies = "required-after:IC2;" + "required-after:structurelib;"
-        + "required-after:gtnhlib@[0.6.35,);"
+        + "required-after:gtnhlib@[0.12.4,);"
+        + "required-after:endlessids@[1.7.3,);"
+        + "required-after:postea@[1.2.7,);"
         + "required-after:modularui@[1.1.12,);"
-        + "required-after:appliedenergistics2@[rv3-beta-258,);"
+        + "required-after:appliedenergistics2;"
         + "after:dreamcraft;"
         + "after:Forestry;"
         + "after:PFAAGeologica;"
@@ -189,56 +194,10 @@ import ic2.api.recipe.RecipeOutput;
         + "after:TConstruct;"
         + "after:Translocator;"
         + "after:gendustry;"
+        + "after:dashboard@[1.0.13,);"
         + "after:etfuturum;"
         + "before:computronics;")
 public class GTMod {
-
-    static {
-        try {
-            // Client
-            ConfigurationManager.registerConfig(Client.class);
-
-            // GregTech.cfg
-            ConfigurationManager.registerConfig(Gregtech.class);
-
-            // MachineStats.cfg
-            ConfigurationManager.registerConfig(MachineStats.class);
-
-            // OverPoweredStuff
-            ConfigurationManager.registerConfig(OPStuff.class);
-
-            // Other
-            ConfigurationManager.registerConfig(Other.class);
-
-            // WorldGeneration
-            ConfigurationManager.registerConfig(Worldgen.class);
-
-        } catch (ConfigException e) {
-            throw new RuntimeException(e);
-        }
-
-        File minecraftHome = Launch.minecraftHome == null ? new File(".") : Launch.minecraftHome;
-        try {
-            GTLog.configureExplosionLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure explosion logger", e);
-        }
-        try {
-            GTLog.configureOreDictLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure ore dictionary logger", e);
-        }
-        try {
-            GTLog.configureIconLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure icon logger", e);
-        }
-        try {
-            GTLog.configureRecipeRemovalLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure recipe removal logger", e);
-        }
-    }
 
     public static final int NBT_VERSION = calculateTotalGTVersion(VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
 
@@ -259,6 +218,34 @@ public class GTMod {
     public static GTAchievements achievements;
 
     public GTMod() {
+        ConfigurationManager.registerConfig(Client.class);
+        ConfigurationManager.registerConfig(Gregtech.class);
+        ConfigurationManager.registerConfig(MachineStats.class);
+        ConfigurationManager.registerConfig(OPStuff.class);
+        ConfigurationManager.registerConfig(Other.class);
+        ConfigurationManager.registerConfig(Worldgen.class);
+        final File minecraftHome = Launch.minecraftHome == null ? new File(".") : Launch.minecraftHome;
+        try {
+            GTLog.configureExplosionLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure explosion logger", e);
+        }
+        try {
+            GTLog.configureOreDictLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure ore dictionary logger", e);
+        }
+        try {
+            GTLog.configureIconLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure icon logger", e);
+        }
+        try {
+            GTLog.configureRecipeRemovalLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure recipe removal logger", e);
+        }
+
         GTValues.DW = new GTDummyWorld();
         GTValues.NW = new GTNetwork();
         GTValues.RA = new RecipeAdder();
@@ -274,7 +261,7 @@ public class GTMod {
         }
 
         for (int i = 4; i < 12; i++) {
-            GregTechAPI.registerTileEntityConstructor(i, i2 -> new BaseMetaPipeEntity());
+            GregTechAPI.registerTileEntityConstructor(i, BaseMetaPipeEntity::new);
         }
 
         UnificationOreAdapter.load();
@@ -350,6 +337,9 @@ public class GTMod {
         GTPreLoad.adjustScrap();
 
         AE2Compat.onPreInit();
+        ChatComponentCustomRegistry.register(ChatComponentNumberForm::new);
+        ChatComponentCustomRegistry.register(ChatComponentCheckRecipeResult::new);
+        ChatComponentCustomRegistry.register(ChatComponentFluidUnit::new);
 
         GTPreLoad.runMineTweakerCompat();
 
@@ -386,6 +376,10 @@ public class GTMod {
     @Mod.EventHandler
     public void onInitialization(FMLInitializationEvent event) {
         DataRegistry.registerDataManager(new ClientMetaManager(), 1000);
+
+        if (Mods.LiquidLogged.isModLoaded()) {
+            GTFluidHolders.register();
+        }
 
         if (GregTechAPI.sLoadStarted) {
             return;
@@ -843,7 +837,6 @@ public class GTMod {
         if (event.remappedIds.isEmpty()) return;
 
         GTRecipe.reInit();
-        RemovedMetaRegistry.init();
     }
 
     @Mod.EventHandler

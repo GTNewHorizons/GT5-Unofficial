@@ -66,6 +66,7 @@ import gregtech.api.recipe.maps.AlgaePondFrontend;
 import gregtech.api.recipe.maps.AssemblerBackend;
 import gregtech.api.recipe.maps.AssemblyLineFrontend;
 import gregtech.api.recipe.maps.CauldronFrontend;
+import gregtech.api.recipe.maps.CentrifugeFrontend;
 import gregtech.api.recipe.maps.ChemicalPlantFrontend;
 import gregtech.api.recipe.maps.ChiselBackend;
 import gregtech.api.recipe.maps.DistillationTowerFrontend;
@@ -83,6 +84,7 @@ import gregtech.api.recipe.maps.IceCreamMachineFrontend;
 import gregtech.api.recipe.maps.IsotopeDecayFrontend;
 import gregtech.api.recipe.maps.LargeBoilerFuelBackend;
 import gregtech.api.recipe.maps.LargeBoilerFuelFrontend;
+import gregtech.api.recipe.maps.LargeCentrifugeFrontend;
 import gregtech.api.recipe.maps.LargeNEIFrontend;
 import gregtech.api.recipe.maps.MicrowaveBackend;
 import gregtech.api.recipe.maps.MillingFrontend;
@@ -787,7 +789,7 @@ public final class RecipeMaps {
         .frontend(FluidOnlyFrontend::new)
         .build();
     public static final RecipeMap<RecipeMapBackend> centrifugeRecipes = RecipeMapBuilder.of("gt.recipe.centrifuge")
-        .maxIO(2, 6, 1, 1)
+        .maxIO(2, 9, 1, 1)
         .slotOverlays((index, isFluid, isOutput, isSpecial) -> {
             if (isOutput) {
                 return null;
@@ -816,6 +818,7 @@ public final class RecipeMaps {
         })
         .progressBar(GTUITextures.PROGRESSBAR_EXTRACT)
         .progressBarMUI2(GTGuiTextures.PROGRESSBAR_EXTRACT)
+        .frontend(CentrifugeFrontend::new)
         .build();
     public static final RecipeMap<RecipeMapBackend> electrolyzerRecipes = RecipeMapBuilder.of("gt.recipe.electrolyzer")
         .maxIO(2, 6, 1, 1)
@@ -1087,7 +1090,7 @@ public final class RecipeMaps {
             if (tGunpowder < 65) coll.derive()
                 .setInputs(input, ItemList.Block_Powderbarrel.get(tGunpowder));
             if (tDynamite < 17) coll.derive()
-                .setInputs(input, GTModHandler.getIC2Item("dynamite", tDynamite, null));
+                .setInputs(input, ItemList.Dynamite.get(tDynamite));
             coll.derive()
                 .setInputs(input, new ItemStack(Blocks.tnt, tTNT));
             coll.derive()
@@ -1410,21 +1413,22 @@ public final class RecipeMaps {
             int aDuration = b.getDuration(), aEUt = b.getEUt();
             Collection<GTRecipe> ret = new ArrayList<>();
             b.copy()
-                .fluidInputs(Materials.Water.getFluid(clamp(aDuration * aEUt / 320, 4, 1000)))
+                .fluidInputs(Materials.Water.getFluid(clamp((long) aDuration * aEUt / 320, 4, 1000)))
                 .duration(aDuration * 2)
                 .build()
                 .ifPresent(ret::add);
             b.copy()
-                .fluidInputs(GTModHandler.getDistilledWater(clamp(aDuration * aEUt / 426, 3, 750)))
+                .fluidInputs(GTModHandler.getDistilledWater(clamp((long) aDuration * aEUt / 426, 3, 750)))
                 .duration(aDuration * 2)
                 .build()
                 .ifPresent(ret::add);
             b.copy()
-                .fluidInputs(Materials.Lubricant.getFluid(clamp(aDuration * aEUt / 1280, 1, 250)))
+                .fluidInputs(Materials.Lubricant.getFluid(clamp((long) aDuration * aEUt / 1280, 1, 250)))
                 .duration(aDuration)
                 .build()
                 .ifPresent(ret::add);
-            b.fluidInputs(Materials.DimensionallyShiftedSuperfluid.getFluid(clamp(aDuration * aEUt / 4000, 1, 10)))
+            b.fluidInputs(
+                Materials.DimensionallyShiftedSuperfluid.getFluid(clamp((long) aDuration * aEUt / 4000, 1, 10)))
                 .duration((int) (aDuration / 2.5))
                 .build()
                 .ifPresent(ret::add);
@@ -1791,8 +1795,8 @@ public final class RecipeMaps {
             float amount_B = metadata.amount_B;
 
             return Arrays.asList(
-                StatCollector.translateToLocal("beamcrafting.amount_A") + ": " + formatNumber(amount_A),
-                StatCollector.translateToLocal("beamcrafting.amount_B") + ": " + formatNumber(amount_B));
+                StatCollector.translateToLocalFormatted("beamcrafting.nei.amount_A", formatNumber(amount_A)),
+                StatCollector.translateToLocalFormatted("beamcrafting.nei.amount_B", formatNumber(amount_B)));
         }))
         .neiItemInputsGetter(recipe -> {
             BeamCrafterMetadata metadata = recipe.getMetadata(BEAMCRAFTER_METADATA);
@@ -2122,8 +2126,8 @@ public final class RecipeMaps {
         .neiSpecialInfoFormatter(recipeInfo -> {
             int tier = recipeInfo.recipe.mSpecialValue + 1;
             String materialName = StatCollector.translateToLocal("gt.nei.chemplant.tier." + tier);
-            return Collections
-                .singletonList(StatCollector.translateToLocalFormatted("GT5U.nei.tier", tier + " - " + materialName));
+            return Collections.singletonList(
+                StatCollector.translateToLocalFormatted("gt.nei.chemplant.casing_tier", tier, materialName));
         })
         .frontend(ChemicalPlantFrontend::new)
         .build();
@@ -2146,9 +2150,6 @@ public final class RecipeMaps {
                 StatCollector.translateToLocal("gt.nei.solar_tower.3")))
         .frontend(FluidOnlyFrontend::new)
         .build();
-    public static final RecipeMap<RecipeMapBackend> cyclotronRecipes = RecipeMapBuilder.of("gt.recipe.cyclotron")
-        .maxIO(9, 9, 1, 1)
-        .build();
     public static final RecipeMap<RecipeMapBackend> fishPondRecipes = RecipeMapBuilder.of("gt.recipe.fishpond")
         .maxIO(1, 25, 0, 0)
         .slotOverlays(
@@ -2167,10 +2168,10 @@ public final class RecipeMaps {
         .build();
     public static final RecipeMap<RecipeMapBackend> centrifugeNonCellRecipes = RecipeMapBuilder
         .of("gt.recipe.multicentrifuge")
-        .maxIO(6, 6, 6, 6)
+        .maxIO(9, 9, 6, 6)
         .progressBar(GTUITextures.PROGRESSBAR_EXTRACT)
         .progressBarMUI2(GTGuiTextures.PROGRESSBAR_EXTRACT)
-        .frontend(LargeNEIFrontend::new)
+        .frontend(LargeCentrifugeFrontend::new)
         .build();
     public static final RecipeMap<RecipeMapBackend> electrolyzerNonCellRecipes = RecipeMapBuilder
         .of("gt.recipe.multielectro")
@@ -2221,10 +2222,10 @@ public final class RecipeMaps {
         .maxIO(1, VoidMinerFrontend.MAX_ITEM_OUTPUTS, 0, 0)
         .minInputs(1, 0)
         .progressBar(GTUITextures.PROGRESSBAR_HAMMER, ProgressBar.Direction.DOWN)
-        .progressBarPos(75, 26)
+        .progressBarPos(78, 26)
         .logoPos(10, 10)
         .neiHandlerInfo(
-            builder -> builder.setHeight(240)
+            builder -> builder.setHeight(243)
                 .setMultipleWidgetsAllowed(false))
         .frontend(VoidMinerFrontend::new)
         .build();

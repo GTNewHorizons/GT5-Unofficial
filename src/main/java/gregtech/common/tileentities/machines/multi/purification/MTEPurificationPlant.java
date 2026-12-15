@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.multi.purification;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -27,7 +26,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -36,6 +38,8 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -51,10 +55,10 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -138,7 +142,10 @@ public class MTEPurificationPlant extends MTEExtendedPowerMultiBlockBase<MTEPuri
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
-        if (mMachine) return -1;
+        if (mMachine) {
+            needsWaterFill = true;
+            return -1;
+        }
         return survivialBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 3, 6, 0, elementBudget, env, false, true);
     }
 
@@ -152,7 +159,7 @@ public class MTEPurificationPlant extends MTEExtendedPowerMultiBlockBase<MTEPuri
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.purification_plant"))
             .addMarkdown(
-                new ResourceLocation("gregtech", "purification-plant"),
+                new ResourceLocation("gregtech", "purification/purification-plant"),
                 ImmutableMap.of(
                     "distance",
                     MAX_UNIT_DISTANCE,
@@ -409,42 +416,42 @@ public class MTEPurificationPlant extends MTEExtendedPowerMultiBlockBase<MTEPuri
         tag.setInteger("y", aBaseMetaTileEntity.getYCoord());
         tag.setInteger("z", aBaseMetaTileEntity.getZCoord());
 
-        dataStick.stackTagCompound = tag;
-        dataStick.setStackDisplayName(
-            "Purification Plant Link Data Stick (" + aBaseMetaTileEntity
-                .getXCoord() + ", " + aBaseMetaTileEntity.getYCoord() + ", " + aBaseMetaTileEntity.getZCoord() + ")");
-        aPlayer.addChatMessage(new ChatComponentText("Saved Link Data to Data Stick"));
+        DataStickDisplay
+            .write(dataStick, tag, "purification_link", tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
+        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.saved"));
     }
 
     @Override
-    public String[] getInfoData() {
-        var ret = new ArrayList<String>();
-        ret.add(
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.recipesDone.fmt",
-                EnumChatFormatting.GREEN + formatNumber(recipesDone) + EnumChatFormatting.RESET));
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         // Show linked purification units and their status
-        ret.add("GT5U.infodata.purification_plant.linked_units");
+        info.add(new ChatComponentTranslation("GT5U.infodata.purification_plant.linked_units"));
         for (LinkedPurificationUnit unit : this.linkedUnits) {
-            String text = EnumChatFormatting.AQUA + unit.metaTileEntity()
-                .getLocalName() + ": ";
-            PurificationUnitStatus status = unit.metaTileEntity()
-                .status();
-            switch (status) {
-                case ACTIVE -> text = text + EnumChatFormatting.GREEN
-                    + IGregTechDeviceInformation.decode("GT5U.infodata.purification_plant.linked_units.status.active");
-                case IDLE -> text = text + EnumChatFormatting.GREEN
-                    + IGregTechDeviceInformation.decode("GT5U.infodata.purification_plant.linked_units.status.idle");
-                case DISABLED -> text = text + EnumChatFormatting.YELLOW
-                    + IGregTechDeviceInformation
-                        .decode("GT5U.infodata.purification_plant.linked_units.status.disabled");
-                case INCOMPLETE_STRUCTURE -> text = text + EnumChatFormatting.RED
-                    + IGregTechDeviceInformation
-                        .decode("GT5U.infodata.purification_plant.linked_units.status.incomplete");
-            }
-            ret.add(text);
+            final IChatComponent status = switch (unit.metaTileEntity()
+                .status()) {
+                case ACTIVE -> new ChatComponentTranslation(
+                    "GT5U.infodata.purification_plant.linked_units.status.active")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN));
+                case IDLE -> new ChatComponentTranslation("GT5U.infodata.purification_plant.linked_units.status.idle")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN));
+                case DISABLED -> new ChatComponentTranslation(
+                    "GT5U.infodata.purification_plant.linked_units.status.disabled")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW));
+                case INCOMPLETE_STRUCTURE -> new ChatComponentTranslation(
+                    "GT5U.infodata.purification_plant.linked_units.status.incomplete")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
+            };
+            info.add(
+                new ChatComponentText("").appendSibling(
+                    new ChatComponentItemName(
+                        unit.metaTileEntity()
+                            .getStackForm(1)).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)))
+                    .appendText(": ")
+                    .appendSibling(status));
         }
-        return ret.toArray(new String[0]);
     }
 
     @Override

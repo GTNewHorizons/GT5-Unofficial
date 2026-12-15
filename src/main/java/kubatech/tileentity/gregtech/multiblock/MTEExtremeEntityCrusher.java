@@ -44,7 +44,6 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -62,8 +61,12 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.EnumDifficulty;
@@ -81,6 +84,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -112,7 +116,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -515,7 +518,9 @@ public class MTEExtremeEntityCrusher extends KubaTechGTMultiBlockBase<MTEExtreme
         float aX, float aY, float aZ, ItemStack aTool) {
         if (wrenchingSide == getBaseMetaTileEntity().getFrontFacing()) {
             mAnimationEnabled = !mAnimationEnabled;
-            GTUtility.sendChatToPlayer(aPlayer, "Animations are " + (mAnimationEnabled ? "enabled" : "disabled"));
+            GTUtility.sendChatTrans(
+                aPlayer,
+                mAnimationEnabled ? "GT5U.machines.animations.enabled" : "GT5U.machines.animations.disabled");
             return true;
         } else return super.onSolderingToolRightClick(side, wrenchingSide, aPlayer, aX, aY, aZ, aTool);
     }
@@ -1045,58 +1050,78 @@ public class MTEExtremeEntityCrusher extends KubaTechGTMultiBlockBase<MTEExtreme
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         String mobName = getCurrentMob();
         info.add(
-            mobName != null ? IGregTechDeviceInformation.encode("kubatech.infodata.eec.current_mob", mobName)
-                : "kubatech.infodata.eec.current_mob.none");
+            mobName != null
+                ? new ChatComponentTranslation(
+                    "kubatech.infodata.eec.current_mob",
+                    getMobNameComponent(mobName).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)))
+                : new ChatComponentTranslation("kubatech.infodata.eec.current_mob.none"));
         info.add(
-            mAnimationEnabled ? "kubatech.infodata.eec.animations.enabled"
-                : "kubatech.infodata.eec.animations.disabled");
+            mAnimationEnabled ? new ChatComponentTranslation("kubatech.infodata.eec.animations.enabled")
+                : new ChatComponentTranslation("kubatech.infodata.eec.animations.disabled"));
         info.add(
-            mIsProducingInfernalDrops ? "kubatech.infodata.eec.produce_infernal_drops.allowed"
-                : "kubatech.infodata.eec.produce_infernal_drops.not_allowed");
+            mIsProducingInfernalDrops
+                ? new ChatComponentTranslation("kubatech.infodata.eec.produce_infernal_drops.allowed")
+                : new ChatComponentTranslation("kubatech.infodata.eec.produce_infernal_drops.not_allowed"));
         info.add(
-            voidAllDamagedAndEnchantedItems ? "kubatech.infodata.eec.void_damaged.yes"
-                : "kubatech.infodata.eec.void_damaged.no");
+            voidAllDamagedAndEnchantedItems ? new ChatComponentTranslation("kubatech.infodata.eec.void_damaged.yes")
+                : new ChatComponentTranslation("kubatech.infodata.eec.void_damaged.no"));
         info.add(
-            isInRitualMode ? "kubatech.infodata.eec.in_ritual_mode.yes" : "kubatech.infodata.eec.in_ritual_mode.no");
+            isInRitualMode ? new ChatComponentTranslation("kubatech.infodata.eec.in_ritual_mode.yes")
+                : new ChatComponentTranslation("kubatech.infodata.eec.in_ritual_mode.no"));
         if (isInRitualMode) info.add(
-            mIsRitualValid ? "kubatech.infodata.eec.connected_to_ritual.yes"
-                : "kubatech.infodata.eec.connected_to_ritual.no");
+            mIsRitualValid ? new ChatComponentTranslation("kubatech.infodata.eec.connected_to_ritual.yes")
+                : new ChatComponentTranslation("kubatech.infodata.eec.connected_to_ritual.no"));
         else {
             info.add(
-                mCycleWeapons ? "kubatech.infodata.eec.cycle_weapons.yes" : "kubatech.infodata.eec.cycle_weapons.no");
+                mCycleWeapons ? new ChatComponentTranslation("kubatech.infodata.eec.cycle_weapons.yes")
+                    : new ChatComponentTranslation("kubatech.infodata.eec.cycle_weapons.no"));
 
             info.add(
-                mPreserveWeapon ? "kubatech.infodata.eec.weapon_preservation.yes"
-                    : "kubatech.infodata.eec.weapon_preservation.no");
+                mPreserveWeapon ? new ChatComponentTranslation("kubatech.infodata.eec.weapon_preservation.yes")
+                    : new ChatComponentTranslation("kubatech.infodata.eec.weapon_preservation.no"));
 
             info.add(
-                weaponCache.isValid ? "kubatech.infodata.eec.inserted_weapon.yes"
-                    : "kubatech.infodata.eec.inserted_weapon.no");
+                weaponCache.isValid ? new ChatComponentTranslation("kubatech.infodata.eec.inserted_weapon.yes")
+                    : new ChatComponentTranslation("kubatech.infodata.eec.inserted_weapon.no"));
 
             double tAttackDamage = DIAMOND_SPIKES_DAMAGE;
 
             if (weaponCache.isValid) {
                 tAttackDamage += weaponCache.attackDamage;
                 info.add(
-                    IGregTechDeviceInformation.encode("kubatech.infodata.eec.weapon.damage", weaponCache.attackDamage));
+                    new ChatComponentTranslation(
+                        "kubatech.infodata.eec.weapon.damage",
+                        new ChatComponentNumber(weaponCache.attackDamage)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
                 info.add(
-                    IGregTechDeviceInformation
-                        .encode("kubatech.infodata.eec.weapon.looting_level", weaponCache.looting));
+                    new ChatComponentTranslation(
+                        "kubatech.infodata.eec.weapon.looting_level",
+                        new ChatComponentNumber(weaponCache.looting)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             }
 
-            info.add(IGregTechDeviceInformation.encode("kubatech.infodata.eec.total_damage", tAttackDamage));
+            info.add(
+                new ChatComponentTranslation(
+                    "kubatech.infodata.eec.total_damage",
+                    new ChatComponentNumber(tAttackDamage)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
-        return info.toArray(new String[0]);
     }
 
     @SideOnly(Side.CLIENT)
     @Override
     protected SoundResource getActivitySoundLoop() {
         return SoundResource.GT_MACHINES_EXTREME_ENTITY_CRUSHER_LOOP;
+    }
+
+    /** The mob's name for the reader's client to translate, or its raw ID when it has no name key, like WAILA. */
+    private static IChatComponent getMobNameComponent(String mob) {
+        String mobKey = "entity." + mob + ".name";
+        return StatCollector.canTranslate(mobKey) ? new ChatComponentTranslation(mobKey) : new ChatComponentText(mob);
     }
 
     private String getCurrentMob() {

@@ -46,10 +46,10 @@ import gtPlusPlus.core.block.ModBlocks;
 
 public class MTEVoidMiners {
 
+    @IMetaTileEntity.SkipGenerateDescription
     public static class VMLUV extends MTEVoidMinerBase<VMLUV> {
 
         private static final String STRUCTURE_PIECE_MAIN = "main";
-        private static final String STRUCTURE_PIECE_OLD = "old";
 
         private static final IStructureDefinition<VMLUV> STRUCTURE_DEFINITION = StructureDefinition.<VMLUV>builder()
             // spotless:off
@@ -155,10 +155,10 @@ public class MTEVoidMiners {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateDescription
     public static class VMZPM extends MTEVoidMinerBase<VMZPM> {
 
         private static final String STRUCTURE_PIECE_MAIN = "main";
-        private static final String STRUCTURE_PIECE_OLD = "old";
 
         private static final IStructureDefinition<VMZPM> STRUCTURE_DEFINITION = StructureDefinition.<VMZPM>builder()
             // spotless:off
@@ -263,6 +263,7 @@ public class MTEVoidMiners {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateDescription
     public static class VMUV extends MTEVoidMinerBase<VMUV> {
 
         private static final String STRUCTURE_PIECE_MAIN = "main";

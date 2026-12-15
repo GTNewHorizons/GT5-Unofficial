@@ -623,14 +623,6 @@ public class RecipeLoader {
             .requiresCleanRoom()
             .addTo(blastFurnaceRecipes);
 
-        /*
-         * GT_Values.RA.stdBuilder().itemInputs(GTOreDictUnificator.get(OrePrefixes.foil, Materials.Silicon, 1))
-         * .fluidInputs(Materials.SiliconTetrachloride.getFluid(3_000), Materials.Ammonia.getFluid(4_000))
-         * .fluidOutputs(Materials.HydrochloricAcid.getFluid(12_000))
-         * .itemOutputs(WerkstoffMaterialPool.SiliconNitride.get(OrePrefixes.plate)) .duration(GTRecipeBuilder.SECONDS *
-         * 30) .eut(TierEU.RECIPE_EV) .addTo(GTRecipe.GTRecipe_Map.sPlasmaArcFurnaceRecipes);
-         */
-
         for (ItemStack lens : OreDictionary.getOres("craftingLensYellow")) {
 
             GTValues.RA.stdBuilder()
@@ -1490,15 +1482,6 @@ public class RecipeLoader {
             .itemOutputs(Materials.Europium.getDust(1))
             .fluidOutputs(Materials.Oxygen.getGas(1_000))
             .duration(15 * SECONDS)
-            .eut(33_000)
-            .addTo(electrolyzerRecipes);
-
-        // EuS = Eu + S
-        // TODO old recipe. for compat only. remove material and recipe half a year later, i.e. after September 2023.
-        GTValues.RA.stdBuilder()
-            .itemInputs(WerkstoffMaterialPool.EuropiumSulfide.get(OrePrefixes.dust, 2))
-            .itemOutputs(Materials.Europium.getDust(1), Materials.Sulfur.getDust(1))
-            .duration(30 * SECONDS)
             .eut(33_000)
             .addTo(electrolyzerRecipes);
 

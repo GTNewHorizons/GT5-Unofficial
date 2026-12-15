@@ -1,6 +1,5 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing;
 
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -13,16 +12,18 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -36,12 +37,16 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
-import gregtech.api.enums.MetaTileEntityIDs;
-import gregtech.api.enums.TAE;
+import gregtech.api.casing.Casings;
+import gregtech.api.enums.Textures;
+import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
+import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -54,21 +59,29 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtilityClient;
+import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.api.objects.minecraft.BlockPos;
-import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.core.item.chemistry.general.ItemGenericChemBase;
 import gtPlusPlus.core.util.math.MathUtils;
 import gtPlusPlus.core.util.minecraft.EntityUtils;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.nbthandlers.MTEHatchMillingBalls;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock.CustomIcon;
 
-public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvivalConstructable {
+@IMetaTileEntity.SkipGenerateDescription
+public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
+    implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private int mCasing;
+    private int casingAmount;
+    // spotless:off
+    private static final String[][] structure = {
+        { "---", "DDD", "CCC", "CCC", "CCC", "CCC", "CCC", "CCC" },
+        { "---", "D~D", "CGC", "CGC", "CGC", "CGC", "CGC", "CCC" },
+        { "---", "DDD", "CCC", "CCC", "CCC", "CCC", "CCC", "CCC" }, };
+    // spotless:on
+    private static final String STRUCTURE_PIECE_MAIN = "main";
     private static IStructureDefinition<MTEIsaMill> STRUCTURE_DEFINITION = null;
 
     private static final Set<GTUtility.ItemId> MILLING_BALLS = new HashSet<>();
@@ -87,8 +100,10 @@ public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvi
 
     protected final List<RenderOverlay.OverlayTicket> overlayTickets = new ArrayList<>();
 
-    private final ArrayList<MTEHatchMillingBalls> mMillingBallBuses = new ArrayList<>();
-    private static final DamageSource mIsaMillDamageSource = new DamageSource("gtpp.grinder").setDamageBypassesArmor();
+    private final ArrayList<MTEHatchMillingBalls> millingBallBuses = new ArrayList<>();
+    private static final DamageSource ISA_MILL_DAMAGE_SOURCE = new DamageSource("gtpp.grinder")
+        .setDamageBypassesArmor();
+    private final ArrayList<BlockPos> frontBlockPosCache = new ArrayList<>();
 
     public MTEIsaMill(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -101,22 +116,27 @@ public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvi
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(getMachineType())
-            .addInfo(EnumChatFormatting.GREEN + "G.O.G, Grinds Ores Good")
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.grinding_machine"))
+            .addMarkdown(new ResourceLocation("gregtech", "isamill"))
             .addPerfectOCInfo()
             .addPollutionAmount(getPollutionPerSecond(null))
-            .addInfo(EnumChatFormatting.GREEN + "It'sa mill!")
-            .beginStructureBlock(3, 3, 7, false)
-            .addController("Front center, 2nd layer")
-            .addCasing("40-43", "IsaMill Exterior Casing", false)
-            .addCasing("8", "IsaMill Piping", false)
-            .addCasing("5", "IsaMill Gearbox", false)
-            .addMiscHatch("1", "Ball Housing", "Any casing", 1)
-            .addEnergyHatch("1+", "Any casing", 1)
-            .addMaintenanceHatch("1", "Any casing", 1)
-            .addMufflerHatch("1", "Any casing", 1)
-            .addInputBus("1+", "Any casing", 1)
-            .addOutputBus("1+", "Any casing", 1)
+            .beginStructureBlock(3, 3, 8, false)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
+            .addCasing("40-43", Casings.IsaMillExteriorCasing.getLocalizedName(), false)
+            .addCasing("8", Casings.IsaMillPiping.getLocalizedName(), false)
+            .addCasing("5", Casings.IsaMillGearboxCasing.getLocalizedName(), false)
+            .addMiscHatch(
+                "1",
+                GregtechItemList.Bus_Milling_Balls.get(1)
+                    .getDisplayName(),
+                StatCollector.translateToLocal("gt.mbtt.structure.any_casing"),
+                1)
+            .addEnergyHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addMufflerHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addAir(StatCollector.translateToLocal("gt.mbtt.structure.area_3x3_in_front_of_controller"))
             .toolTipFinisher();
         return tt;
     }
@@ -125,109 +145,129 @@ public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvi
     public IStructureDefinition<MTEIsaMill> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
             STRUCTURE_DEFINITION = StructureDefinition.<MTEIsaMill>builder()
-                .addShape(
-                    mName,
-                    transpose(
-                        new String[][] { { "DDD", "CCC", "CCC", "CCC", "CCC", "CCC", "CCC" },
-                            { "D~D", "CGC", "CGC", "CGC", "CGC", "CGC", "CCC" },
-                            { "DDD", "CCC", "CCC", "CCC", "CCC", "CCC", "CCC" }, }))
+                .addShape(STRUCTURE_PIECE_MAIN, transpose(structure))
                 .addElement(
                     'C',
                     ofChain(
-                        buildHatchAdder(MTEIsaMill.class).adder(MTEIsaMill::addMillingBallsHatch)
-                            .hatchId(MetaTileEntityIDs.Bus_Milling_Balls.ID)
-                            .shouldReject(t -> !t.mMillingBallBuses.isEmpty())
-                            .casingIndex(getCasingTextureIndex())
+                        buildHatchAdder(MTEIsaMill.class).atLeast(Maintenance)
+                            .casingIndex(Casings.IsaMillExteriorCasing.textureId)
                             .hint(1)
                             .build(),
-                        buildHatchAdder(MTEIsaMill.class)
-                            .atLeast(InputBus, OutputBus, OutputHatch, Maintenance, Energy, Muffler)
-                            .casingIndex(getCasingTextureIndex())
+                        buildHatchAdder(MTEIsaMill.class).atLeast(InputBus, OutputBus, OutputHatch, Energy, Muffler)
+                            .casingIndex(Casings.IsaMillExteriorCasing.textureId)
                             .hint(1)
                             .build(),
-                        onElementPass(x -> ++x.mCasing, ofBlock(getCasingBlock(), getCasingMeta()))))
-                .addElement('D', ofBlock(getIntakeBlock(), getIntakeMeta()))
-                .addElement('G', ofBlock(getGearboxBlock(), getGearboxMeta()))
+                        buildHatchAdder(MTEIsaMill.class).atLeast(MillingBallHatchElement.MILLING_BALL_BUS)
+                            .shouldReject(t -> !t.millingBallBuses.isEmpty())
+                            .casingIndex(Casings.IsaMillExteriorCasing.textureId)
+                            .hint(1)
+                            .build(),
+                        onElementPass(x -> ++x.casingAmount, Casings.IsaMillExteriorCasing.asElement())))
+                .addElement('D', Casings.IsaMillPiping.asElement())
+                .addElement('G', Casings.IsaMillGearboxCasing.asElement())
                 .build();
         }
         return STRUCTURE_DEFINITION;
     }
 
+    private boolean addMillingBallBus(IGregTechTileEntity igte, int casingIndex) {
+        if (igte == null) return false;
+        if (igte.getMetaTileEntity() instanceof MTEHatchMillingBalls imte) {
+            imte.updateTexture(casingIndex);
+            imte.updateCraftingIcon(this.getMachineCraftingIcon(), this.getBaseMetaTileEntity());
+            addIfSmartInput(imte);
+            return millingBallBuses.add(imte);
+        }
+
+        return false;
+    }
+
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(mName, stackSize, hintsOnly, 1, 1, 0);
+        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 1, 1);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        return survivalBuildPiece(mName, stackSize, 1, 1, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 1, 1, elementBudget, env, false, true);
+    }
+
+    @Override
+    public void clearHatches() {
+        super.clearHatches();
+        millingBallBuses.clear();
+    }
+
+    public void updateFrontBlockPosCache() {
+        if (!frontBlockPosCache.isEmpty()) return;
+        IGregTechTileEntity igte = this.getBaseMetaTileEntity();
+        if (igte == null) return;
+
+        int tileX = igte.getXCoord();
+        int tileY = igte.getYCoord();
+        int tileZ = igte.getZCoord();
+
+        // Check Casings
+        int[] in = { -1, -1, -1 };
+        int[] out = new int[3];
+        for (int horizontalOffset = -1; horizontalOffset < 2; horizontalOffset++) {
+            for (int verticalOffset = -1; verticalOffset < 2; verticalOffset++) {
+                in[0] = horizontalOffset;
+                in[1] = verticalOffset;
+
+                this.getExtendedFacing()
+                    .getWorldOffset(in, out);
+
+                frontBlockPosCache.add(new BlockPos(tileX + out[0], tileY + out[1], tileZ + out[2], igte.getWorld()));
+            }
+        }
     }
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        mCasing = 0;
-        mMillingBallBuses.clear();
-        if (!checkPiece(mName, 1, 1, 0, errors)) return;
-        if (mMillingBallBuses.size() != 1) {
+        casingAmount = 0;
+        frontBlockPosCache.clear();
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 1, 1, errors)) return;
+        if (millingBallBuses.size() != 1) {
             errors.add(
                 StructureErrors.hatchCount(
                     ErrorType.NOT_MATCH,
                     GregtechItemList.Bus_Milling_Balls.get(1),
-                    mMillingBallBuses.size(),
+                    millingBallBuses.size(),
                     1));
         }
-        checkCasingMin(errors, mCasing, 40);
+        checkCasingMin(errors, casingAmount, 40);
         checkHasEnergyHatch(errors);
         checkHasMaintenanceHatch(errors);
         checkHasMufflerHatch(errors);
         checkHasInputBus(errors);
         checkHasOutputBus(errors);
+        updateFrontBlockPosCache();
     }
 
     @Override
-    protected IIconContainer getActiveOverlay() {
-        return frontFaceActive;
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
+        int colorIndex, boolean active, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            facing,
+            active,
+            frontFace,
+            frontFace,
+            frontFaceActive,
+            frontFaceActive);
     }
 
     @Override
-    protected IIconContainer getInactiveOverlay() {
-        return frontFace;
-    }
-
-    @Override
-    protected int getCasingTextureId() {
-        return TAE.GTPP_INDEX(2);
+    public ITexture getCasingTexture() {
+        return Casings.IsaMillExteriorCasing.getCasingTexture();
     }
 
     @Override
     public boolean isCorrectMachinePart(ItemStack aStack) {
         return getMaxEfficiency(aStack) > 0;
-    }
-
-    private boolean addMillingBallsHatch(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
-        if (aTileEntity == null) {
-            return false;
-        } else {
-            IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-            if (aMetaTileEntity instanceof MTEHatchMillingBalls hatch) {
-                return addToMachineListInternal(mMillingBallBuses, hatch, aBaseCasingIndex);
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public boolean addToMachineList(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
-
-        final IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-        if (aMetaTileEntity == null) {
-            return false;
-        }
-        if (aMetaTileEntity instanceof MTEHatchMillingBalls hatch) {
-            return addToMachineListInternal(mMillingBallBuses, hatch, aBaseCasingIndex);
-        }
-        return super.addToMachineList(aTileEntity, aBaseCasingIndex);
     }
 
     @Override
@@ -238,11 +278,8 @@ public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvi
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
-            if (this.mUpdate == 1 || this.mStartUpCheck == 1) {
-                this.mMillingBallBuses.clear();
-            }
-            if (aTick % 20 == 0 && isMachineRunning()) {
-                checkForEntities(aBaseMetaTileEntity, aTick);
+            if (aTick % 20 == 0 && aBaseMetaTileEntity.isActive()) {
+                checkForEntities(aBaseMetaTileEntity);
             }
         }
         super.onPostTick(aBaseMetaTileEntity, aTick);
@@ -286,143 +323,87 @@ public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvi
         if (getBaseMetaTileEntity().isClientSide()) GTUtilityClient.clearTurbineOverlay(overlayTickets);
     }
 
-    private final ArrayList<BlockPos> mFrontBlockPosCache = new ArrayList<>();
+    public void checkForEntities(IGregTechTileEntity igte) {
+        final ArrayList<EntityLivingBase> entities = getEntities(frontBlockPosCache, igte.getWorld());
+        final boolean generateParticles = igte.isClientSide() && igte.isActive();
 
-    public void checkForEntities(IGregTechTileEntity aBaseMetaTileEntity, long aTime) {
+        for (EntityLivingBase foundEntity : entities) {
+            if (foundEntity.getHealth() <= 0) continue;
 
-        if (aTime % 100 == 0) {
-            mFrontBlockPosCache.clear();
-        }
-        if (mFrontBlockPosCache.isEmpty()) {
-            ForgeDirection tSide = aBaseMetaTileEntity.getBackFacing();
-            int aTileX = aBaseMetaTileEntity.getXCoord();
-            int aTileY = aBaseMetaTileEntity.getYCoord();
-            int aTileZ = aBaseMetaTileEntity.getZCoord();
-            boolean xFacing = tSide.offsetX != 0;
-            boolean zFacing = tSide.offsetZ != 0;
-
-            // Check Casings
-            int aDepthOffset = (tSide == ForgeDirection.NORTH || tSide == ForgeDirection.WEST) ? 1 : -1;
-            for (int aHorizontalOffset = -1; aHorizontalOffset < 2; aHorizontalOffset++) {
-                for (int aVerticalOffset = -1; aVerticalOffset < 2; aVerticalOffset++) {
-                    int aX = !xFacing ? (aTileX + aHorizontalOffset) : (aTileX + aDepthOffset);
-                    int aY = aTileY + aVerticalOffset;
-                    int aZ = !zFacing ? (aTileZ + aHorizontalOffset) : (aTileZ + aDepthOffset);
-                    mFrontBlockPosCache.add(new BlockPos(aX, aY, aZ, aBaseMetaTileEntity.getWorld()));
-                }
-            }
-        }
-
-        final ArrayList<EntityLivingBase> aEntities = getEntities(mFrontBlockPosCache, aBaseMetaTileEntity.getWorld());
-        final boolean generateParticles = aBaseMetaTileEntity.isClientSide() && aBaseMetaTileEntity.isActive();
-
-        for (EntityLivingBase aFoundEntity : aEntities) {
-            if (aFoundEntity.getHealth() <= 0) continue;
-
-            if (aFoundEntity instanceof EntityPlayer aPlayer) {
-                if (aPlayer.capabilities.isCreativeMode) continue;
-                if (aPlayer.capabilities.disableDamage) continue;
-                final int damage = getPlayerDamageValue(aPlayer, 10);
-                aFoundEntity.attackEntityFrom(mIsaMillDamageSource, damage);
+            if (foundEntity instanceof EntityPlayer player) {
+                if (player.capabilities.isCreativeMode || player.capabilities.disableDamage) continue;
+                final int damage = getPlayerDamageValue(player);
+                foundEntity.attackEntityFrom(ISA_MILL_DAMAGE_SOURCE, damage);
             } else {
-                final int damage = Math.max(1, (int) (aFoundEntity.getMaxHealth() / 3));
-                aFoundEntity.attackEntityFrom(mIsaMillDamageSource, damage);
+                final int damage = Math.max(1, (int) (foundEntity.getMaxHealth() / 3));
+                foundEntity.attackEntityFrom(ISA_MILL_DAMAGE_SOURCE, damage);
             }
 
-            if (generateParticles) generateParticles(aFoundEntity);
+            if (generateParticles) generateParticles(foundEntity);
         }
     }
 
     // 20 armor points add 80% damage reduction, more points add more damage reduction
-    private int getPlayerDamageValue(EntityPlayer player, int damage) {
+    private int getPlayerDamageValue(EntityPlayer player) {
         int armorValue = player.getTotalArmorValue();
+        int damage = 10;
         int reducedDamage = (int) (damage - damage * (armorValue * 0.04));
         return Math.max(reducedDamage, 0);
     }
 
-    private static ArrayList<EntityLivingBase> getEntities(ArrayList<BlockPos> aPositionsToCheck, World aWorld) {
-        ArrayList<EntityLivingBase> aEntities = new ArrayList<>();
-        HashSet<Chunk> aChunksToCheck = new HashSet<>();
-        if (!aPositionsToCheck.isEmpty()) {
-            Chunk aLocalChunk;
-            for (BlockPos aPos : aPositionsToCheck) {
-                aLocalChunk = aWorld.getChunkFromBlockCoords(aPos.xPos, aPos.zPos);
-                aChunksToCheck.add(aLocalChunk);
+    private static ArrayList<EntityLivingBase> getEntities(ArrayList<BlockPos> positionsToCheck, World world) {
+        ArrayList<EntityLivingBase> entities = new ArrayList<>();
+        HashSet<Chunk> chunksToCheck = new HashSet<>();
+        if (!positionsToCheck.isEmpty()) {
+            Chunk localChunk;
+            for (BlockPos pos : positionsToCheck) {
+                localChunk = world.getChunkFromBlockCoords(pos.xPos, pos.zPos);
+                chunksToCheck.add(localChunk);
             }
         }
         // early exit
-        if (aChunksToCheck.isEmpty()) return aEntities;
+        if (chunksToCheck.isEmpty()) return entities;
 
-        for (Chunk aChunk : aChunksToCheck) {
-            if (!aChunk.isChunkLoaded) continue;
+        for (Chunk chunk : chunksToCheck) {
+            if (!chunk.isChunkLoaded) continue;
 
-            List[] aEntityLists = aChunk.entityLists;
-            for (List aEntitySubList : aEntityLists) {
-                for (Object aEntity : aEntitySubList) {
-                    if (!(aEntity instanceof EntityLivingBase aPlayer)) continue;
+            // noinspection unchecked
+            List<Entity>[] entityLists = chunk.entityLists;
+            for (List<Entity> entitySubList : entityLists) {
+                for (Entity entity : entitySubList) {
+                    if (!(entity instanceof EntityLivingBase livingBase)) continue;
 
-                    BlockPos aPlayerPos = EntityUtils.findBlockPosOfEntity(aPlayer);
-                    for (BlockPos aBlockSpaceToCheck : aPositionsToCheck) {
-                        if (aBlockSpaceToCheck.equals(aPlayerPos)) {
-                            aEntities.add(aPlayer);
-                        }
+                    BlockPos playerPos = EntityUtils.findBlockPosOfEntity(livingBase);
+                    if (positionsToCheck.contains(playerPos)) {
+                        entities.add(livingBase);
                     }
                 }
             }
-
         }
 
-        return aEntities;
+        return entities;
     }
 
-    private static void generateParticles(EntityLivingBase aEntity) {
-        BlockPos aPlayerPosBottom = EntityUtils.findBlockPosOfEntity(aEntity);
-        BlockPos aPlayerPosTop = aPlayerPosBottom.getUp();
-        ArrayList<BlockPos> aEntityPositions = new ArrayList<>();
-        aEntityPositions.add(aPlayerPosBottom);
-        aEntityPositions.add(aPlayerPosTop);
+    private static void generateParticles(EntityLivingBase entity) {
+        BlockPos playerPosBottom = EntityUtils.findBlockPosOfEntity(entity);
+        BlockPos playerPosTop = playerPosBottom.getUp();
+        ArrayList<BlockPos> entityPositions = new ArrayList<>();
+        entityPositions.add(playerPosBottom);
+        entityPositions.add(playerPosTop);
         for (int i = 0; i < 64; i++) {
-            BlockPos aEffectPos = aEntityPositions.get(aEntity.height > 1f ? MathUtils.randInt(0, 1) : 0);
-            float aOffsetX = MathUtils.randFloat(-0.35f, 0.35f);
-            float aOffsetY = MathUtils.randFloat(-0.25f, 0.35f);
-            float aOffsetZ = MathUtils.randFloat(-0.35f, 0.35f);
-            aEntity.worldObj.spawnParticle(
+            BlockPos effectPos = entityPositions.get(entity.height > 1f ? MathUtils.randInt(0, 1) : 0);
+            float offsetX = MathUtils.randFloat(-0.35f, 0.35f);
+            float offsetY = MathUtils.randFloat(-0.25f, 0.35f);
+            float offsetZ = MathUtils.randFloat(-0.35f, 0.35f);
+            entity.worldObj.spawnParticle(
                 "reddust",
-                aEffectPos.xPos + aOffsetX,
-                aEffectPos.yPos + 0.3f + aOffsetY,
-                aEffectPos.zPos + aOffsetZ,
+                effectPos.xPos + offsetX,
+                effectPos.yPos + 0.3f + offsetY,
+                effectPos.zPos + offsetZ,
                 0.0D,
                 0.0D,
                 0.0D);
         }
-    }
-
-    public Block getCasingBlock() {
-        return ModBlocks.blockCasings5Misc;
-    }
-
-    public byte getCasingMeta() {
-        return 0;
-    }
-
-    public Block getIntakeBlock() {
-        return ModBlocks.blockCasings5Misc;
-    }
-
-    public byte getIntakeMeta() {
-        return 1;
-    }
-
-    public Block getGearboxBlock() {
-        return ModBlocks.blockCasings5Misc;
-    }
-
-    public byte getGearboxMeta() {
-        return 2;
-    }
-
-    public byte getCasingTextureIndex() {
-        return 66;
     }
 
     @Override
@@ -431,22 +412,12 @@ public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvi
     }
 
     @Override
-    public int getDamageToComponent(ItemStack aStack) {
-        return 1;
-    }
-
-    @Override
     public int getPollutionPerSecond(ItemStack aStack) {
         return PollutionConfig.pollutionPerSecondMultiIsaMill;
     }
 
-    @Override
-    public String getMachineType() {
-        return "Grinding Machine, IGM";
-    }
-
-    public int getMaxBallDurability(ItemStack aStack) {
-        return ItemGenericChemBase.getMaxBallDurability(aStack);
+    public int getMaxBallDurability(ItemStack stack) {
+        return ItemGenericChemBase.getMaxBallDurability(stack);
     }
 
     public static void registerMillingBall(ItemStack stack) {
@@ -454,8 +425,8 @@ public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvi
         MILLING_BALLS.add(GTUtility.ItemId.createWithoutNBT(stack));
     }
 
-    public static boolean isMillingBall(ItemStack aStack) {
-        return aStack != null && MILLING_BALLS.contains(GTUtility.ItemId.createWithoutNBT(aStack));
+    public static boolean isMillingBall(ItemStack stack) {
+        return stack != null && MILLING_BALLS.contains(GTUtility.ItemId.createWithoutNBT(stack));
     }
 
     static {
@@ -465,41 +436,39 @@ public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvi
 
     @NotNull
     private ItemStack[] getAvailableMillingBalls() {
-        if (mMillingBallBuses.size() != 1) return new ItemStack[0];
+        if (millingBallBuses.size() != 1) return new ItemStack[0];
 
-        MTEHatchMillingBalls aBus = mMillingBallBuses.get(0);
+        MTEHatchMillingBalls bus = millingBallBuses.get(0);
 
-        if (aBus == null) return new ItemStack[0];
+        if (bus == null) return new ItemStack[0];
         @NotNull
-        ArrayList<ItemStack> availableItems = aBus.getContentUsageSlots();
+        ArrayList<ItemStack> availableItems = bus.getContentUsageSlots();
         return availableItems.toArray(new ItemStack[0]);
 
     }
 
-    private ItemStack searchForMillingBall(ItemStack[] aItemInputs, ItemStack millingBallType) {
-        for (final ItemStack aInput : aItemInputs) {
-            if (GTUtility.areStacksEqual(millingBallType, aInput, true)) return aInput;
+    private ItemStack searchForMillingBall(ItemStack[] itemInputs, ItemStack millingBallType) {
+        for (final ItemStack input : itemInputs) {
+            if (GTUtility.areStacksEqual(millingBallType, input, true)) return input;
         }
         return null;
     }
 
-    private void damageMillingBall(ItemStack aStack) {
-        if (MathUtils.randFloat(0, 10000000) / 10000000f < (1.2f - (0.2 * 1))) {
-            int damage = getMillingBallDamage(aStack) + 1;
-            if (damage >= getMaxBallDurability(aStack)) {
-                aStack.stackSize -= 1;
-            } else {
-                setDamage(aStack, damage);
-            }
+    private void damageMillingBall(ItemStack stack) {
+        int damage = getMillingBallDamage(stack) + 1;
+        if (damage >= getMaxBallDurability(stack)) {
+            stack.stackSize -= 1;
+        } else {
+            setDamage(stack, damage);
         }
     }
 
-    private int getMillingBallDamage(ItemStack aStack) {
-        return ItemGenericChemBase.getMillingBallDamage(aStack);
+    private int getMillingBallDamage(ItemStack stack) {
+        return ItemGenericChemBase.getMillingBallDamage(stack);
     }
 
-    private void setDamage(ItemStack aStack, int aAmount) {
-        ItemGenericChemBase.setMillingBallDamage(aStack, aAmount);
+    private void setDamage(ItemStack stack, int amount) {
+        ItemGenericChemBase.setMillingBallDamage(stack, amount);
     }
 
     @Override
@@ -508,6 +477,7 @@ public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvi
 
             ItemStack millingBall;
 
+            @NotNull
             @Override
             public CheckRecipeResult process() {
                 if (getAvailableMillingBalls().length == 0) return SimpleCheckRecipeResult.ofFailure("no_milling_ball");
@@ -554,5 +524,51 @@ public class MTEIsaMill extends GTPPMultiBlockBase<MTEIsaMill> implements ISurvi
             }
 
         }.enablePerfectOverclock();
+    }
+
+    @Override
+    public boolean supportsVoidProtection() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsBatchMode() {
+        return true;
+    }
+
+    private enum MillingBallHatchElement implements IHatchElement<MTEIsaMill> {
+
+        MILLING_BALL_BUS("gt.blockmachines.hatch.catalysts.name");
+
+        private final String name;
+
+        MillingBallHatchElement(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public List<? extends Class<? extends IMetaTileEntity>> mteClasses() {
+            return Collections.singletonList(MTEHatchMillingBalls.class);
+        }
+
+        @Override
+        public IGTHatchAdder<? super MTEIsaMill> adder() {
+            return MTEIsaMill::addMillingBallBus;
+        }
+
+        @Override
+        public long count(MTEIsaMill mte) {
+            return mte.millingBallBuses.size();
+        }
+
+        @Override
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
+        }
     }
 }
