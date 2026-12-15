@@ -79,7 +79,7 @@ public class NaniteChain {
          * General Rules for making nanite recipes: 1. Never make a nanite that takes a long time to make and only gives
          * 1, just to be consumed. 2. Nanites meant to be consumed should either have a short duration or a big output.
          * 3. Nanites which aren't consumed should have a long duration and output less than 16. 4. Nanites should
-         * always take UUM as a fluid and a lot of power to make.
+         * always take Hyperdense UUM as a fluid and a lot of power to make.
          */
 
         // Carbon Nanites - Used to make more Nano Forge Controllers
@@ -89,7 +89,7 @@ public class NaniteChain {
                 new ItemStack(WerkstoffLoader.BWBlockCasingsAdvanced, 8, 31776),
                 ItemList.Circuit_Chip_SoC.get(64))
             .itemOutputs(Materials.Carbon.getNanite(64))
-            .fluidInputs(Materials.UUMatter.getFluid(200_000))
+            .fluidInputs(Materials.HyperdenseUUMatter.getFluid(200_000))
             .metadata(NANO_FORGE_TIER, 1)
             .duration(8 * MINUTES + 20 * SECONDS)
             .eut(10_000_000)
@@ -99,7 +99,7 @@ public class NaniteChain {
         GTValues.RA.stdBuilder()
             .itemInputs(aUEVTierLens, Materials.Silver.getBlocks(8), ItemList.Circuit_Chip_SoC.get(16))
             .itemOutputs(Materials.Silver.getNanite(1))
-            .fluidInputs(Materials.UUMatter.getFluid(200_000))
+            .fluidInputs(Materials.HyperdenseUUMatter.getFluid(200_000))
             .metadata(NANO_FORGE_TIER, 2)
             .duration(12 * MINUTES + 30 * SECONDS)
             .eut(10_000_000)
@@ -113,7 +113,7 @@ public class NaniteChain {
                 ItemList.Circuit_Chip_SoC2.get(64),
                 ItemList.Circuit_Chip_SoC2.get(32))
             .itemOutputs(Materials.Neutronium.getNanite(1))
-            .fluidInputs(Materials.UUMatter.getFluid(200_000))
+            .fluidInputs(Materials.HyperdenseUUMatter.getFluid(200_000))
             .metadata(NANO_FORGE_TIER, 1)
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(100_000_000)
@@ -126,7 +126,7 @@ public class NaniteChain {
                 GregtechItemList.DoubleCompressedGlowstone.get(8),
                 ItemList.Circuit_Chip_SoC2.get(64))
             .itemOutputs(Materials.Glowstone.getNanite(64))
-            .fluidInputs(Materials.UUMatter.getFluid(50_000))
+            .fluidInputs(Materials.HyperdenseUUMatter.getFluid(50_000))
             .metadata(NANO_FORGE_TIER, 2)
             .duration(3 * MINUTES + 20 * SECONDS)
             .eut(50_000_000)
@@ -136,7 +136,7 @@ public class NaniteChain {
         GTValues.RA.stdBuilder()
             .itemInputs(aUMVTierLens, Materials.Gold.getBlocks(8), ItemList.Circuit_Chip_SoC.get(16))
             .itemOutputs(Materials.Gold.getNanite(1))
-            .fluidInputs(Materials.UUMatter.getFluid(300_000))
+            .fluidInputs(Materials.HyperdenseUUMatter.getFluid(300_000))
             .metadata(NANO_FORGE_TIER, 3)
             .duration(16 * MINUTES + 40 * SECONDS)
             .eut(100_000_000)
@@ -151,7 +151,7 @@ public class NaniteChain {
                 ItemList.Circuit_Chip_SoC2.get(64),
                 ItemList.Circuit_Chip_SoC2.get(64))
             .itemOutputs(Materials.TranscendentMetal.getNanite(1))
-            .fluidInputs(Materials.UUMatter.getFluid(2_000_000))
+            .fluidInputs(Materials.HyperdenseUUMatter.getFluid(2_000_000))
             .metadata(NANO_FORGE_TIER, 2)
             .duration(12 * MINUTES + 30 * SECONDS)
             .eut(1_000_000_000)
@@ -167,7 +167,7 @@ public class NaniteChain {
                 ItemList.Circuit_Chip_SoC2.get(64))
             .itemOutputs(Materials.SixPhasedCopper.getNanite(8))
             .fluidInputs(
-                Materials.UUMatter.getFluid(500_000),
+                Materials.HyperdenseUUMatter.getFluid(500_000),
                 Materials.DTR.getFluid(50_000),
                 Materials.Creon.getMolten(8 * STACKS))
             .metadata(NANO_FORGE_TIER, 3)
@@ -187,7 +187,7 @@ public class NaniteChain {
                 ItemList.Circuit_Parts_Crystal_Chip_Wetware.get(64))
             .itemOutputs(Materials.WhiteDwarfMatter.getNanite(4))
             .fluidInputs(
-                Materials.UUMatter.getFluid(500_000),
+                Materials.HyperdenseUUMatter.getFluid(500_000),
                 Materials.RawStarMatter.getFluid(50_000),
                 Materials.Space.getMolten(5 * INGOTS))
             .metadata(NANO_FORGE_TIER, 3)
@@ -207,7 +207,7 @@ public class NaniteChain {
                 ItemList.Circuit_Parts_Crystal_Chip_Wetware.get(64))
             .itemOutputs(Materials.BlackDwarfMatter.getNanite(4))
             .fluidInputs(
-                Materials.UUMatter.getFluid(500_000),
+                Materials.HyperdenseUUMatter.getFluid(500_000),
                 Materials.RawStarMatter.getFluid(50_000),
                 Materials.Time.getMolten(5 * INGOTS))
             .metadata(NANO_FORGE_TIER, 3)
