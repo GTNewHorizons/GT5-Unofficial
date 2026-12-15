@@ -265,10 +265,9 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
     }
 
     @Override
-    public @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
+    public @NotNull CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
         int recipeTier = recipe.getMetadataOrDefault(NanochipAssemblyMatrixTierKey.INSTANCE, 1);
-        int machineTier = getCasingTier();
-        if (machineTier >= recipeTier) return CheckRecipeResultRegistry.SUCCESSFUL;
+        if (knobs.get(CASING_TIER) >= recipeTier) return CheckRecipeResultRegistry.SUCCESSFUL;
         return CheckRecipeResultRegistry.insufficientMachineTier(recipeTier);
     }
 

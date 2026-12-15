@@ -159,6 +159,14 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
         return Integer.MAX_VALUE;
     }
 
+    @NotNull
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final int recipeTier = recipe.getMetadataOrDefault(IGRecipeMaps.MODULE_TIER, 1);
+        return tModuleTier >= recipeTier ? CheckRecipeResultRegistry.SUCCESSFUL
+            : CheckRecipeResultRegistry.insufficientMachineTier(recipeTier);
+    }
+
     /**
      * @return Processing logic of this machine
      */
@@ -176,11 +184,6 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
                         .isProjectAvailable(getBaseMetaTileEntity().getOwnerUuid(), neededProject, neededLocation)) {
                         return new ResultNoSpaceProject(neededProject, neededLocation);
                     }
-                }
-
-                int recipeTier = recipe.getMetadataOrDefault(IGRecipeMaps.MODULE_TIER, 1);
-                if (tModuleTier < recipeTier) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(recipeTier);
                 }
 
                 return CheckRecipeResultRegistry.SUCCESSFUL;

@@ -17,8 +17,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -190,16 +188,16 @@ public class MTEIndustrialCompressor extends MTEExtendedPowerMultiBlockBase<MTEI
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (!PATTERN_RECIPE_FILTER.test(recipe)) {
+            return CheckRecipeResultRegistry.NO_RECIPE;
+        }
+        return super.validateRecipe(knobs, recipe);
+    }
 
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (!PATTERN_RECIPE_FILTER.test(recipe)) return CheckRecipeResultRegistry.NO_RECIPE;
-                return super.validateRecipe(recipe);
-            }
-        }.noRecipeCaching();
+    @Override
+    protected ProcessingLogic createProcessingLogic() {
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override

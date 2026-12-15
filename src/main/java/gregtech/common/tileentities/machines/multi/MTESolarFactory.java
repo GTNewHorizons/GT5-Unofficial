@@ -91,6 +91,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     int casingTier;
     boolean hasEnoughCasings;
 
+    /** 0 without a wafer. */
     private int waferTier = 1;
 
     // Left side represents the wafers to look for, right side represents their tier.
@@ -320,9 +321,9 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     @Override
     public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
         final SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
-        if (data == null || data.minimumWaferTier == 0) return recipe;
-
         final int waferTier = knobs.get(WAFER_TIER);
+        if (data == null || data.minimumWaferTier == 0 || waferTier == 0) return recipe;
+
         final ItemStack wafer = validWafers.get(waferTier - 1)
             .getLeft();
         final GTRecipe adjusted = recipe.copy();
@@ -344,6 +345,21 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     }
 
     @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
+        if (data == null || data.minimumWaferTier == 0) return CheckRecipeResultRegistry.SUCCESSFUL;
+
+        if (knobs.get(FACTORY_TIER) < data.tierRequired) {
+            return CheckRecipeResultRegistry.insufficientMachineTier(data.tierRequired);
+        }
+        final int waferTier = knobs.get(WAFER_TIER);
+        if (waferTier == 0) return SimpleCheckRecipeResult.ofFailure("no_wafer");
+        if (waferTier < data.minimumWaferTier) return SimpleCheckRecipeResult.ofFailure("low_wafer_tier");
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -353,6 +369,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
             @Override
             protected GTRecipe adjustRecipeForInputs(@Nonnull GTRecipe recipe) {
                 foundWafers = null;
+                waferTier = 0;
                 for (ItemStack input : inputItems) {
                     for (Pair<ItemStack, Integer> wafer : validWafers) {
                         if (!input.isItemEqual(wafer.getLeft())) continue;
@@ -360,7 +377,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
                         waferTier = wafer.getRight();
                     }
                 }
-                return foundWafers == null ? recipe : MTESolarFactory.this.adjustRecipe(readInputKnobs(), recipe);
+                return MTESolarFactory.this.adjustRecipe(readInputKnobs(), recipe);
             }
 
             @Nonnull
@@ -375,15 +392,8 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
                 final SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
                 if (data == null || data.minimumWaferTier == 0) return CheckRecipeResultRegistry.SUCCESSFUL;
 
-                if (mTier < data.tierRequired) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(data.tierRequired);
-                }
-                if (foundWafers == null) return SimpleCheckRecipeResult.ofFailure("no_wafer");
-                if (data.minimumWaferTier > waferTier) return SimpleCheckRecipeResult.ofFailure("low_wafer_tier");
-                if (data.minimumWaferCount > foundWafers.stackSize) {
-                    return SimpleCheckRecipeResult.ofFailure("not_enough_wafer");
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
+                return data.minimumWaferCount <= foundWafers.stackSize ? CheckRecipeResultRegistry.SUCCESSFUL
+                    : SimpleCheckRecipeResult.ofFailure("not_enough_wafer");
             }
 
             @NotNull

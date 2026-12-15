@@ -363,7 +363,7 @@ public class ProcessingLogic {
     @Nonnull
     private CalculationResult validateAndCalculateRecipe(@Nonnull GTRecipe recipe) {
         final GTRecipe adjusted = adjustRecipeForInputs(recipe);
-        final CheckRecipeResult machineResult = machine.validateRecipe(knobs, adjusted);
+        final CheckRecipeResult machineResult = machine.validateRecipe(readInputKnobs(), adjusted);
         if (!machineResult.wasSuccessful()) {
             return CalculationResult.ofFailure(machineResult);
         }

@@ -24,8 +24,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -189,19 +187,16 @@ public class MTENeutroniumCompressor extends MTEExtendedPowerMultiBlockBase<MTEN
     }
 
     @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) > 0) {
+            return CheckRecipeResultRegistry.NO_BLACK_HOLE;
+        }
+        return super.validateRecipe(knobs, recipe);
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
-
-        return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) > 0) {
-                    return CheckRecipeResultRegistry.NO_BLACK_HOLE;
-                }
-                return super.validateRecipe(recipe);
-            }
-        }.noRecipeCaching();
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override

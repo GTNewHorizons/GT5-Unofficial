@@ -311,16 +311,17 @@ public class MTESteamCompressor extends MTESteamMultiBlockBase<MTESteamCompresso
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) > 0) {
+            return CheckRecipeResultRegistry.NO_RECIPE;
+        }
+        return super.validateRecipe(knobs, recipe);
+    }
 
-            @Nonnull
-            @Override
-            protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) > 0) return CheckRecipeResultRegistry.NO_RECIPE;
-                return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
-        }.noRecipeCaching();
+    @Override
+    protected ProcessingLogic createProcessingLogic() {
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override

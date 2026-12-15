@@ -323,6 +323,16 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
         return super.createCalculator(knobs).enablePerfectOC();
     }
 
+    @Nonnull
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        // limit CA mode recipes to hatch tier - 1
+        if (knobs.mode() == ASSEMBLER && recipe.mEUt > knobs.maxInputVoltage() / 4) {
+            return CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt * 4L);
+        }
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -330,11 +340,6 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
             @Override
             @Nonnull
             protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                // limit CA mode recipes to hatch tier - 1
-                if (getCurrentMachineMode() == ASSEMBLER
-                    && recipe.mEUt > MTECircuitAssemblyLine.this.getMaxInputVoltage() / 4) {
-                    return CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt * 4L);
-                }
                 if (getCurrentMachineMode() == CAL) {
                     if (mInputBusses.size() < recipe.mInputs.length) {
                         return CheckRecipeResultRegistry.NO_RECIPE;

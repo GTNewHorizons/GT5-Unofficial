@@ -117,7 +117,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
     public double mode = 1.0; // i think it has to be a double cuz slider. 0 = speed, 1 = normal, 2 = heavy
     public int RP = 0;
     public double speed = BASE_SPEED;
-    public double euMultiplier = 1.0D;
     private final int horizontalOffset = 8; // base offset for tier 1
     private final int verticalOffset = 8; // base offset for tier 2
     private final int depthOffset = 2;
@@ -610,6 +609,19 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
         return Math.max(1, parallels);
     }
 
+    @NotNull
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final int spinMode = knobs.get(SPIN_MODE);
+        final int tierDifference = GTUtility.getTier(knobs.voltage()) - GTUtility.getTier(recipe.mEUt);
+        if (spinMode == 0 && tierDifference < LIGHT_MODE_TIER_OFFSET) return CheckRecipeResultRegistry.NO_RECIPE;
+        if (spinMode == 2 && !knobs.get(TIER2_FLUID)) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
+
+        final boolean needsHeavyMode = recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE);
+        return needsHeavyMode && spinMode != 2 ? CheckRecipeResultRegistry.NO_RECIPE
+            : CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -619,18 +631,7 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 final int recipeTier = GTUtility.getTier(recipe.mEUt);
                 amountToDrain = Math.max(1, recipeTier) * FLUID_PER_RECIPE_TIER;
-                euMultiplier = 1;
                 if (!checkFluid(5 * amountToDrain)) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
-                if (mode == 0.0 && GTUtility.getTier(getAverageInputVoltage()) - recipeTier < LIGHT_MODE_TIER_OFFSET)
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                if (mode == 2.0) {
-                    if (!tier2Fluid) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
-                    euMultiplier = HEAVY_MODE_EU_MULTIPLIER;
-                }
-
-                if (recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE) && mode != 2.0)
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-
                 getSpeed();
                 return super.validateRecipe(recipe);
             }

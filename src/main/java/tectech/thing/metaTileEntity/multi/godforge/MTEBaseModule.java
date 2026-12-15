@@ -44,6 +44,8 @@ import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
@@ -333,6 +335,10 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
 
     @Override
     public final OverclockCalculator createCalculator(KnobValues knobs) {
+        return createModule(knobs).createModuleCalculator();
+    }
+
+    protected final MTEBaseModule createModule(KnobValues knobs) {
         final ForgeOfGodsData data = createForgeData(knobs);
         // GodforgeMath writes to the fields of a module, so a module without a tile entity gets the numbers of `knobs`
         final MTEBaseModule module = (MTEBaseModule) newMetaEntity(null);
@@ -347,7 +353,18 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
         GodforgeMath.setMiscModuleParameters(module, data);
         if (module.getVoltageConfig()) module.setProcessingVoltage(knobs.get(PROCESSING_VOLTAGE));
         else GodforgeMath.calculateProcessingVoltageForModules(module, data);
-        return module.createModuleCalculator();
+        return module;
+    }
+
+    protected final CheckRecipeResult validateHeatAndVoltage(KnobValues knobs, GTRecipe recipe) {
+        final MTEBaseModule module = createModule(knobs);
+        if (recipe.mSpecialValue > module.getHeat()) {
+            return CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
+        }
+        if (recipe.mEUt > module.getProcessingVoltage()) {
+            return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
+        }
+        return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     private static ForgeOfGodsData createForgeData(KnobValues knobs) {
