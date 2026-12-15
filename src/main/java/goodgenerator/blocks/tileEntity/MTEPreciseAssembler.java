@@ -57,7 +57,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -206,44 +208,46 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
         return getCurrentMachineMode() == PRECISE ? new MaxSpecialValue(casingTier + 1) : null;
     }
 
+    private static final Knob<Integer> CASING_TIER = Knob.ofInt("goodgenerator:precise_assembler_casing_tier", -1, 3)
+        .inStructure(
+            GTStructureChannels.PRASS_UNIT_CASING,
+            tier -> tier < 0 ? new ItemStack(Loaders.impreciseUnitCasing)
+                : new ItemStack(Loaders.preciseUnitCasing, 1, tier));
+    private static final Knob<Integer> MACHINE_TIER = Knob.ofInt("goodgenerator:precise_assembler_machine_tier", 0, 9)
+        .inStructure(
+            GTStructureChannels.TIER_MACHINE_CASING,
+            tier -> new ItemStack(GregTechAPI.sBlockCasings1, 1, tier));
+    private static final Knob<Integer> ENERGY_HATCH_TIER = Knob
+        .ofInt("goodgenerator:precise_assembler_hatch_tier", 0, 14);
+
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @Nonnull
-            @Override
-            protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                final MaxSpecialValue filter = getPatternRecipeFilter();
-                if (filter != null && !filter.test(recipe)) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
-
-            @Nonnull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe)
-                    .setDurationModifier(getCurrentMachineMode() == PRECISE ? 1 : 0.5);
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(CASING_TIER, () -> casingTier)
+            .add(MACHINE_TIER, () -> machineTier)
+            .add(ENERGY_HATCH_TIER, () -> energyHatchTier);
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return getCurrentMachineMode() == PRECISE ? 1 : (int) GTUtility.powInt(2, 4 + (casingTier + 1));
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final boolean isPrecise = knobs.mode() == PRECISE;
+        final long voltageLimit = getMachineVoltageLimit(knobs.get(MACHINE_TIER), knobs.get(ENERGY_HATCH_TIER));
+        final int normalParallel = (int) GTUtility.powInt(2, 4 + (knobs.get(CASING_TIER) + 1));
+        return super.createCalculator(knobs).setEUt(voltageLimit)
+            .setMaxTierSkips(0)
+            .setDurationModifier(isPrecise ? 1 : 0.5)
+            .setParallel(isPrecise ? 1 : normalParallel);
     }
 
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        boolean useSingleAmp = !debugEnergyPresent && mEnergyHatches.size() == 1 && mExoticEnergyHatches.isEmpty();
-        logic.setAvailableVoltage(getMachineVoltageLimit());
-        logic.setAvailableAmperage(useSingleAmp ? 1 : getMaxInputAmps());
-        logic.setAmperageOC(true);
-        logic.setMaxTierSkips(0);
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final boolean isTierTooLow = knobs.mode() == PRECISE && recipe.mSpecialValue > knobs.get(CASING_TIER) + 1;
+        return isTierTooLow ? CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue)
+            : CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
-    public long getMachineVoltageLimit() {
+    private static long getMachineVoltageLimit(int machineTier, int energyHatchTier) {
         if (machineTier < 0) return 0;
         if (machineTier >= 9) return GTValues.V[energyHatchTier];
         else return GTValues.V[Math.min(machineTier, energyHatchTier)];
@@ -312,9 +316,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
             .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_unit_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_unit_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.PRASS_UNIT_CASING)
             .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.TIER_MACHINE_CASING)
             .toolTipFinisher();
         // spotless:on
         return tt;

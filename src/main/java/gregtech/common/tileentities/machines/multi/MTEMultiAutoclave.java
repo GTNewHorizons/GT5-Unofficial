@@ -25,7 +25,6 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import java.text.DecimalFormat;
 import java.util.List;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
@@ -59,14 +58,16 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.tooltip.TooltipTier;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.misc.GTStructureChannels;
@@ -210,9 +211,6 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_containment_casing"), 1)
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.PIPE_CASING)
-            .addSubChannel(GTStructureChannels.ITEM_PIPE_CASING)
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         return tt;
     }
@@ -288,22 +286,20 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return itemPipeTier * 12;
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.COIL, () -> heatLevel)
+            .add(Knobs.PIPE_CASING, () -> fluidPipeTier)
+            .add(Knobs.ITEM_PIPE_CASING, () -> itemPipeTier);
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @Override
-            @Nonnull
-            public CheckRecipeResult process() {
-                euModifier = euModifier(fluidPipeTier);
-                speedBoost = speedBoost(getCoilTier());
-                return super.process();
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
+        final int coilTier = coil == null ? 0 : coil.getTier() + 1;
+        return super.createCalculator(knobs).setEUtDiscount(euModifier(knobs.get(Knobs.PIPE_CASING)))
+            .setDurationModifier(speedBoost(coilTier))
+            .setParallel(knobs.get(Knobs.ITEM_PIPE_CASING) * 12);
     }
 
     @Override

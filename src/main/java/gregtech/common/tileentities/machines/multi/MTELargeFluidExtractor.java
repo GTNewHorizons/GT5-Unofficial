@@ -47,6 +47,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -54,6 +57,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.tooltip.TooltipTier;
 import gregtech.common.gui.modularui.multiblock.MTELargeFluidExtractorGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -210,11 +214,24 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.COIL, () -> coilLevel)
+            .add(Knobs.SOLENOID, () -> solenoidLevel == null ? null : solenoidLevel.intValue());
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
+        final Integer solenoid = knobs.get(Knobs.SOLENOID);
+        return super.createCalculator(knobs).setDurationModifier(1.0D / (BASE_SPEED_BONUS + getCoilSpeedBonus(coil)))
+            .setEUtDiscount(getEUMultiplier(coil))
+            .setParallel(Math.max(1, solenoid == null ? 0 : PARALLELS_PER_SOLENOID * solenoid));
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().noRecipeCaching()
-            .setMaxParallelSupplier(this::getTrueParallel)
-            .setEuModifierSupplier(this::getEUMultiplier)
-            .setSpeedBonusSupplier(this::getSpeedBonus);
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override
@@ -290,8 +307,6 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
             .addOutputHatch("1+", "Any casing", 1)
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
-            .addSubChannel(GTStructureChannels.SOLENOID)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -338,41 +353,31 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
             IGregTechDeviceInformation.encode(
                 "GT5U.infodata.large_fluid_extractor.heating_coil_speed_bonus",
                 YELLOW,
-                formatNumber(getCoilSpeedBonus() * 100),
+                formatNumber(getCoilSpeedBonus(coilLevel) * 100),
                 RESET));
         data.add(
             IGregTechDeviceInformation.encode(
                 "GT5U.infodata.large_fluid_extractor.total_speed_multiplier",
                 YELLOW,
-                formatNumber((BASE_SPEED_BONUS + getCoilSpeedBonus()) * 100),
+                formatNumber((BASE_SPEED_BONUS + getCoilSpeedBonus(coilLevel)) * 100),
                 RESET));
         data.add(
             IGregTechDeviceInformation.encode(
                 "GT5U.infodata.large_fluid_extractor.total_eu_multiplier",
                 YELLOW,
-                formatNumber(getEUMultiplier() * 100),
+                formatNumber(getEUMultiplier(coilLevel) * 100),
                 RESET));
 
         return data.toArray(new String[0]);
     }
 
-    @Override
-    public int getMaxParallelRecipes() {
-        return Math.max(1, solenoidLevel == null ? 0 : (PARALLELS_PER_SOLENOID * solenoidLevel));
+    public static double getEUMultiplier(@Nullable HeatingCoilLevel coilLevel) {
+        final double heatingBonus = coilLevel == null ? 0
+            : GTUtility.powInt(HEATING_COIL_EU_MULTIPLIER, coilLevel.getTier());
+        return BASE_EU_MULTIPLIER * heatingBonus;
     }
 
-    public double getCoilSpeedBonus() {
-        return ((coilLevel == null ? 0 : SPEED_PER_COIL * coilLevel.getTier()));
-    }
-
-    public double getSpeedBonus() {
-        return 1.0D / (BASE_SPEED_BONUS + getCoilSpeedBonus());
-    }
-
-    public double getEUMultiplier() {
-        double heatingBonus = (coilLevel == null ? 0
-            : GTUtility.powInt(HEATING_COIL_EU_MULTIPLIER, coilLevel.getTier()));
-
-        return (BASE_EU_MULTIPLIER * heatingBonus);
+    public static double getCoilSpeedBonus(@Nullable HeatingCoilLevel coilLevel) {
+        return coilLevel == null ? 0 : SPEED_PER_COIL * coilLevel.getTier();
     }
 }

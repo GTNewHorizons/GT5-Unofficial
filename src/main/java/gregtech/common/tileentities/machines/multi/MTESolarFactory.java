@@ -50,6 +50,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -298,6 +301,29 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
         return new ItemStack[] { copyAmountUnsafe(outputSize, currentOutput) };
     }
 
+    private static final Knob<Integer> FACTORY_TIER = Knob.ofInt("gregtech:solar_factory_tier", 1, 3);
+    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:solar_factory_casing_tier", 0, 3)
+        .inStructure(GTStructureChannels.PRASS_UNIT_CASING, tier -> new ItemStack(Loaders.preciseUnitCasing, 1, tier));
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(FACTORY_TIER, () -> mTier)
+            .add(CASING_TIER, () -> casingTier);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return super.createCalculator(knobs)
+            .setParallel(getMaxParallel(knobs.get(FACTORY_TIER), knobs.get(CASING_TIER)));
+    }
+
+    // `powerPanelMaxParallel` doesn't apply to the solar factory
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -385,7 +411,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
             protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
                 return super.createParallelHelper(adjustRecipe(recipe));
             }
-        }.setMaxParallelSupplier(this::getMaxParallel);
+        };
     }
 
     protected int getMaxParallel() {
@@ -450,7 +476,6 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
             .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.PRASS_UNIT_CASING)
             .toolTipFinisher();
         return tt;
     }

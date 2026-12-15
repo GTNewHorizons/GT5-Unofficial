@@ -44,6 +44,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
@@ -53,6 +56,7 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.tooltip.TooltipTier;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
@@ -177,10 +181,23 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.ITEM_PIPE_CASING)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         return tt;
+    }
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.ITEM_PIPE_CASING, () -> itemPipeTier);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return super.createCalculator(knobs)
+            .setDurationModifier(1.0D / (SPEED_INCREASE_TIER * (knobs.get(Knobs.ITEM_PIPE_CASING) + 1)))
+            .setEUtDiscount(EU_EFFICIENCY)
+            .setParallel(PARALLEL_PER_TIER * GTUtility.getTier(knobs.maxInputVoltage()));
     }
 
     @Override
@@ -195,9 +212,7 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
                 GTRecipe schematicRecipe = findSchematicRecipe(inputItems);
                 return schematicRecipe == null ? recipes : Stream.concat(recipes, Stream.of(schematicRecipe));
             }
-        }.setMaxParallelSupplier(this::getTrueParallel)
-            .setEuModifier(EU_EFFICIENCY)
-            .setSpeedBonusSupplier(this::getSpeedBonus);
+        };
     }
 
     private static GTRecipe findSchematicRecipe(ItemStack[] inputs) {
@@ -233,15 +248,6 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
                 .orElse(null);
         }
         return null;
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (PARALLEL_PER_TIER * GTUtility.getTier(this.getMaxInputVoltage()));
-    }
-
-    public double getSpeedBonus() {
-        return 1.0D / (SPEED_INCREASE_TIER * (itemPipeTier + 1));
     }
 
     private int casingAmount;

@@ -46,7 +46,10 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.modularui2.GTGuiTextures;
@@ -56,6 +59,7 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 
@@ -218,7 +222,6 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
             .addOutputHatch("2-11", StatCollector.translateToLocal("gt.mbtt.structure.one_per_layer_except_bottom"), 2)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
             .toolTipFinisher();
         return tt;
     }
@@ -391,22 +394,23 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
         return getOutputHatchesByLayers(toOutput, outputHatchesByLayer);
     }
 
+    private static final Knob<Integer> TOWER_HEIGHT = Knobs.HEIGHT.range(2, 11)
+        .inStructureSize(GTStructureChannels.STRUCTURE_HEIGHT, height -> height + 1);
+
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(TOWER_HEIGHT, () -> height);
     }
 
     @Override
-    protected void setupProcessingLogic(ProcessingLogic logic) {
-        super.setupProcessingLogic(logic);
-        logic.setEuModifier(getCurrentMachineMode() == DISTILLERY ? 0.15D : 1.0D);
-        logic.setSpeedBonus(getCurrentMachineMode() == DISTILLERY ? 1.0D / 2.0D : 1.0D / 3.0D);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return getCurrentMachineMode() == TOWER ? DT_MODE_MAX_PARALLELS
-            : (int) (2 * Math.floor((height + 1) / 3f)) * GTUtility.getTier(this.getMaxInputVoltage());
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final boolean isDistillery = knobs.mode() == DISTILLERY;
+        final int towerParallel = (int) (2 * Math.floor((knobs.get(TOWER_HEIGHT) + 1) / 3f))
+            * GTUtility.getTier(knobs.maxInputVoltage());
+        return super.createCalculator(knobs).setEUtDiscount(isDistillery ? 0.15D : 1.0D)
+            .setDurationModifier(isDistillery ? 1.0D / 2.0D : 1.0D / 3.0D)
+            .setParallel(knobs.mode() == TOWER ? DT_MODE_MAX_PARALLELS : towerParallel);
     }
 
     @Override

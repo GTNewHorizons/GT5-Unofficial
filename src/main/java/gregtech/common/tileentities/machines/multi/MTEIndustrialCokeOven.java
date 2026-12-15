@@ -50,13 +50,17 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.core.block.ModBlocks;
@@ -141,8 +145,6 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
             .addCasing("3", Casings.SteelPipeCasing.getLocalizedName(), false)
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
-            .addSubChannel(GTStructureChannels.COKE_OVEN_CASING)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -344,17 +346,30 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
         return RecipeMaps.industrialCokeOvenRecipes;
     }
 
+    private static final Knob<Integer> OVEN_TIER = Knob.ofInt("gregtech:coke_oven_tier", 0, 1)
+        .inStructure(
+            GTStructureChannels.COKE_OVEN_CASING,
+            tier -> new ItemStack(ModBlocks.blockCasingsMisc, 1, tier + 2));
+    private static final Knob<Integer> OVEN_WIDTH = Knob.ofInt("gregtech:coke_oven_width", 0, 64);
+
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel)
-            .setEuModifierSupplier(this::getEuModifier);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.COIL, () -> coilLevel)
+            .add(OVEN_TIER, () -> tier)
+            .add(OVEN_WIDTH, () -> width);
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        int base = (tier == 0) ? PARALLELS_T1 : PARALLELS_T2;
-        int perSlice = (tier == 0) ? SLICE_PARALLELS_T1 : SLICE_PARALLELS_T2;
-        return base + (width * perSlice);
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
+        final int coilTier = coil == null ? 0 : coil.getTier() + 1;
+        final boolean isTier1 = knobs.get(OVEN_TIER) == 0;
+        final int base = isTier1 ? PARALLELS_T1 : PARALLELS_T2;
+        final int perSlice = isTier1 ? SLICE_PARALLELS_T1 : SLICE_PARALLELS_T2;
+
+        return super.createCalculator(knobs).setEUtDiscount(powInt(EU_MODIFIER, coilTier))
+            .setParallel(base + knobs.get(OVEN_WIDTH) * perSlice);
     }
 
     public double getEuModifier() {

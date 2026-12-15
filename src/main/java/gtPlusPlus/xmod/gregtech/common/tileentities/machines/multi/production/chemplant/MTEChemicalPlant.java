@@ -65,6 +65,10 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -85,6 +89,8 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
+import gregtech.common.blocks.BlockCasings5;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
@@ -193,8 +199,6 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.METAL_MACHINE_CASING)
             .addSubChannel(GTStructureChannels.TIER_MACHINE_CASING)
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
-            .addSubChannel(GTStructureChannels.PIPE_CASING)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -505,11 +509,6 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
         return RecipeMaps.chemicalPlantRecipes;
     }
 
-    @Override
-    public int getMaxParallelRecipes() {
-        return PARALLELS_PER_PIPE_TIER * pipeCasingTier;
-    }
-
     private int getCasingTextureID() {
         return tieredBlockRegistry.getOrDefault(solidCasingTier, tieredBlockRegistry.get(0))
             .getRight();
@@ -583,6 +582,29 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
         return new MaxSpecialValue(solidCasingTier);
     }
 
+    private static final Knob<Integer> COIL_TIER = Knob
+        .ofInt("gregtech:chemical_plant_coil_tier", 0, HeatingCoilLevel.getMaxTier())
+        .inStructure(GTStructureChannels.HEATING_COIL, MTEChemicalPlant::getCoilBlock);
+
+    private static ItemStack getCoilBlock(int tier) {
+        final HeatingCoilLevel level = HeatingCoilLevel.getFromTier((byte) tier);
+        return new ItemStack(GregTechAPI.sBlockCasings5, 1, BlockCasings5.getMetaFromCoilHeat(level));
+    }
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.PIPE_CASING, () -> pipeCasingTier)
+            .add(COIL_TIER, () -> coilTier);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        // same speed bonus as the pyrolyse oven
+        return super.createCalculator(knobs).setDurationModifier(2.0D / (1.0D + knobs.get(COIL_TIER)))
+            .setParallel(PARALLELS_PER_PIPE_TIER * knobs.get(Knobs.PIPE_CASING));
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -635,14 +657,7 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
                 return super.onRecipeStart(recipe);
             }
 
-        }.setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    protected void setupProcessingLogic(ProcessingLogic logic) {
-        super.setupProcessingLogic(logic);
-        // Same speed bonus as pyro oven
-        logic.setSpeedBonus(2.0D / (1.0D + (double) this.coilTier));
+        };
     }
 
     @Override
