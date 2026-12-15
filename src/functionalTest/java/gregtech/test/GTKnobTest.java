@@ -41,6 +41,7 @@ import goodgenerator.blocks.tileEntity.MTELargeFusionComputer5;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
+import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.logic.CalculatorCache;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.EnergyHatch;
@@ -48,12 +49,14 @@ import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
 import gregtech.api.logic.knob.StructureSource;
+import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.api.recipe.metadata.CentrifugeRecipeKey;
 import gregtech.api.recipe.metadata.NanochipAssemblyMatrixTierKey;
 import gregtech.api.recipe.metadata.SolarFactoryRecipeDataKey;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
@@ -77,6 +80,7 @@ import gregtech.common.tileentities.machines.multi.nanochip.modules.MTEAssemblyM
 import gregtech.common.tileentities.machines.multi.pcb.MTEPCBFactory;
 import gregtech.common.tileentities.machines.multi.steam.MTESteamAlloySmelter;
 import gregtech.common.tileentities.machines.multi.steam.MTESteamCompressor;
+import gtPlusPlus.xmod.gregtech.common.tileentities.generators.MTERTGenerator;
 import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing.advanced.MTEAdvFusionMk5;
 import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTEQuantumForceTransformer;
 import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.chemplant.MTEChemicalPlant;
@@ -114,8 +118,13 @@ class GTKnobTest {
     void plannerCreatesCalculatorFromFirstAndLastKnobValues(String name, MTEMultiBlockBase machine) {
         final KnobValues first = withFirstValuesExcept(machine, Map.of());
         final KnobValues last = withLastValues(machine);
-        assertNotNull(machine.createCalculator(first));
-        assertNotNull(machine.createCalculator(last));
+        if (machine instanceof FuelGenerator generator) {
+            assertNotNull(generator.createFuelCalculator(first));
+            assertNotNull(generator.createFuelCalculator(last));
+        } else {
+            assertNotNull(machine.createCalculator(first));
+            assertNotNull(machine.createCalculator(last));
+        }
     }
 
     @ParameterizedTest(name = "{0}")
@@ -134,6 +143,35 @@ class GTKnobTest {
                 .applyAsInt(value);
             assertTrue(channelValue > previous, knob.id);
             previous = channelValue;
+        }
+    }
+
+    static Stream<Arguments> listGeneratorsWithFuelRecipes() {
+        // getFuelValue() of the RTG changes the tier of the registered instance
+        return Arrays.stream(GregTechAPI.METATILEENTITIES)
+            .filter(machine -> machine instanceof MTEBasicGenerator && !(machine instanceof MTERTGenerator))
+            .filter(machine -> ((MTEBasicGenerator) machine).getRecipeMap() != null)
+            .map(machine -> Arguments.of(machine.getMetaName(), machine));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("listGeneratorsWithFuelRecipes")
+    void generatorCalculatorHasTheFuelValueOfThePlacedGenerator(String name, MTEBasicGenerator generator) {
+        final FuelCalculator calculator = generator.createFuelCalculator(new KnobValues());
+        final long ratedEUt = GTValues.V[generator.mTier];
+
+        for (GTRecipe fuel : generator.getRecipeMap()
+            .getAllRecipes()) {
+            final ItemStack item = fuel.getRepresentativeInput(0);
+            final FluidStack fluid = item == null ? fuel.getRepresentativeFluidInput(0)
+                : GTUtility.getFluidForFilledItem(item, true);
+            final long fuelValue = fluid == null ? generator.getFuelValue(item, true)
+                : generator.getFuelValue(fluid, true);
+            if (fuel.mHidden || fuelValue <= 0) continue;
+
+            final FuelCalculator fuelCalculator = calculator.forFuel(fuel);
+            assertEquals(Math.min(ratedEUt, fuelValue), fuelCalculator.computeEUt(1));
+            assertEquals(ratedEUt, fuelCalculator.computeEUt(fuelCalculator.getMaxFuelUse()));
         }
     }
 

@@ -2,6 +2,7 @@ package gregtech.common.tileentities.generators;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAYS_ENERGY_OUT;
 import static gregtech.api.enums.Textures.BlockIcons.STEAM_TURBINE_BACK;
 import static gregtech.api.enums.Textures.BlockIcons.STEAM_TURBINE_BACK_ACTIVE;
@@ -30,16 +31,20 @@ import net.minecraftforge.fluids.FluidStack;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESteamTurbine extends MTEBasicGenerator {
+
+    private static final int EU_PER_OPERATION = 3;
 
     public MTESteamTurbine(int aID, String aName, String aNameRegional, int aTier) {
         super(aID, aName, aNameRegional, aTier, (String) null);
@@ -94,7 +99,16 @@ public class MTESteamTurbine extends MTEBasicGenerator {
     @Override
     public int getFuelValue(FluidStack aLiquid) {
         if (aLiquid == null) return 0;
-        return GTModHandler.isAnySteam(aLiquid) ? 3 : 0;
+        return GTModHandler.isAnySteam(aLiquid) ? EU_PER_OPERATION : 0;
+    }
+
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final long ratedEUt = V[mTier];
+        final int litresPerOperation = getEfficiency();
+        return new FuelCalculator().setFuelUse(fuel -> (double) ratedEUt * litresPerOperation / EU_PER_OPERATION)
+            .setMaxFuelUse((fuel, fuelUse) -> (long) Math.ceil(fuelUse))
+            .setOutput((fuel, fuelUse, litres) -> Math.min(ratedEUt, litres * EU_PER_OPERATION / litresPerOperation));
     }
 
     @Override

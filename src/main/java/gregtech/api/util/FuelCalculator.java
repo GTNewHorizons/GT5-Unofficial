@@ -7,8 +7,9 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
- * Computes the fuel use and the EU/t of a generator. {@link #forFuel} sets the fuel recipe. Steam doesn't have a fuel
- * recipe, so the functions of a steam turbine get a null recipe.
+ * Computes the fuel use and the EU/t of a generator. {@link #forFuel} sets the fuel recipe. Steam and antimatter don't
+ * have a fuel recipe, so the functions of their generators get a null recipe. Amounts are in litres, or in items for a
+ * solid fuel.
  */
 public class FuelCalculator {
 
@@ -19,7 +20,7 @@ public class FuelCalculator {
     @Nullable
     private GTRecipe fuel;
 
-    /** Sets the litres per run at the rated output. The rated output of a turbine is at the optimal flow. */
+    /** Sets the fuel per run at the rated output. The rated output of a turbine is at the optimal flow. */
     @Nonnull
     public FuelCalculator setFuelUse(@Nonnull ToDoubleFunction<GTRecipe> fuelUse) {
         this.fuelUse = fuelUse;
