@@ -118,6 +118,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     private static final Knob<Integer> NANITE_COUNT = Knob
         .<Integer>ofInt("gregtech:pcb_factory_nanite_count", 0, Integer.MAX_VALUE - 1)
         .inItem("gt.knob.place.nanite_bus", count -> null);
+    private static final Knob<Integer> STRUCTURE_TIER = Knob.ofInt("gregtech:pcb_factory_tier", 1, 3);
     private static final Knob<Boolean> BIO_CHAMBER = Knob.ofBoolean("gregtech:pcb_factory_bio_chamber");
     /** Tier 0 is a factory without a cooling tower. */
     private static final Knob<Integer> COOLING_TOWER_TIER = Knob.ofInt("gregtech:pcb_factory_cooling_tower_tier", 0, 2);
@@ -398,7 +399,8 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     @Override
     protected void declareKnobs(KnobList knobs) {
         super.declareKnobs(knobs);
-        knobs.add(NANITE_COUNT, () -> naniteCount)
+        knobs.add(STRUCTURE_TIER, () -> (int) mTier)
+            .add(NANITE_COUNT, () -> naniteCount)
             .add(BIO_CHAMBER, () -> compatMode.isSet ? compatMode.bioUpgrade : mBioChamber != null)
             .add(COOLING_TOWER_TIER, this::getCoolingTowerTier)
             .add(TRACE_SIZE, () -> Math.round(100f / mRoughnessMultiplier));
@@ -456,6 +458,18 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         return Integer.MAX_VALUE;
     }
 
+    @Nonnull
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final PCBFactoryUpgrade requiredUpgrade = recipe.getMetadata(PCBFactoryUpgradeKey.INSTANCE);
+        if (requiredUpgrade == PCBFactoryUpgrade.BIO && !knobs.get(BIO_CHAMBER)) {
+            return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
+        }
+        final int requiredTier = recipe.getMetadataOrDefault(PCBFactoryTierKey.INSTANCE, 1);
+        return requiredTier <= knobs.get(STRUCTURE_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL
+            : CheckRecipeResultRegistry.insufficientMachineTier(requiredTier);
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -489,18 +503,9 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                 mMaxParallel = computeNaniteParallel(naniteCount);
 
                 PCBFactoryUpgrade requiredUpgrade = recipe.getMetadata(PCBFactoryUpgradeKey.INSTANCE);
-                if (!compatMode.isSet) {
-                    if (requiredUpgrade == PCBFactoryUpgrade.BIO && mBioChamber == null
-                        || requiredUpgrade == PCBFactoryUpgrade.BIO && !mBioChamber.isAllowedToWork())
-                        return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
-                } else {
-                    if (requiredUpgrade == PCBFactoryUpgrade.BIO && !compatMode.bioUpgrade) {
-                        return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
-                    }
+                if (requiredUpgrade == PCBFactoryUpgrade.BIO && !compatMode.isSet && !mBioChamber.isAllowedToWork()) {
+                    return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
                 }
-                int requiredPCBTier = recipe.getMetadataOrDefault(PCBFactoryTierKey.INSTANCE, 1);
-                if (requiredPCBTier > mTier) return CheckRecipeResultRegistry.insufficientMachineTier(requiredPCBTier);
-
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 

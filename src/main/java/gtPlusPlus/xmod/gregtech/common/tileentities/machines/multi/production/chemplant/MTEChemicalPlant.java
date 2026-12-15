@@ -586,6 +586,14 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
         .ofInt("gregtech:chemical_plant_coil_tier", 0, HeatingCoilLevel.getMaxTier())
         .inStructure(GTStructureChannels.HEATING_COIL, MTEChemicalPlant::getCoilBlock);
 
+    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:chemical_plant_casing_tier", 0, 7)
+        .inStructure(GTStructureChannels.METAL_MACHINE_CASING, MTEChemicalPlant::getCasingBlock);
+
+    private static ItemStack getCasingBlock(int tier) {
+        final Triple<Block, Integer, Integer> casing = tieredBlockRegistry.get(tier);
+        return new ItemStack(casing.getLeft(), 1, casing.getMiddle());
+    }
+
     private static ItemStack getCoilBlock(int tier) {
         final HeatingCoilLevel level = HeatingCoilLevel.getFromTier((byte) tier);
         return new ItemStack(GregTechAPI.sBlockCasings5, 1, BlockCasings5.getMetaFromCoilHeat(level));
@@ -595,7 +603,8 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
     protected void declareKnobs(KnobList knobs) {
         super.declareKnobs(knobs);
         knobs.add(Knobs.PIPE_CASING, () -> pipeCasingTier)
-            .add(COIL_TIER, () -> coilTier);
+            .add(COIL_TIER, () -> coilTier)
+            .add(CASING_TIER, () -> solidCasingTier);
     }
 
     @Override
@@ -603,6 +612,13 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
         // same speed bonus as the pyrolyse oven
         return super.createCalculator(knobs).setDurationModifier(2.0D / (1.0D + knobs.get(COIL_TIER)))
             .setParallel(PARALLELS_PER_PIPE_TIER * knobs.get(Knobs.PIPE_CASING));
+    }
+
+    @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        return recipe.mSpecialValue <= knobs.get(CASING_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL
+            : CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue + 1);
     }
 
     @Override
@@ -614,9 +630,6 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (!getPatternRecipeFilter().test(recipe)) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue + 1);
-                }
                 // checks if it has a catalyst
                 ItemStack catalystInRecipe = null;
                 for (ItemStack item : recipe.mInputs) {

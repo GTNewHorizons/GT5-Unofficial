@@ -1228,8 +1228,9 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     @Nullable
     protected EnergyHatch getBestEnergyHatch() {
         EnergyHatch best = null;
-        for (MTEHatch hatch : validMTEList(mEnergyHatches)) best = pickBetterHatch(best, EnergyHatch.of(hatch));
-        for (MTEHatch hatch : validMTEList(mExoticEnergyHatches)) best = pickBetterHatch(best, EnergyHatch.of(hatch));
+        for (MTEHatch hatch : getExoticAndNormalEnergyHatchList()) {
+            best = pickBetterHatch(best, EnergyHatch.of(hatch));
+        }
         return best;
     }
 
@@ -1239,10 +1240,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     protected int countEnergyHatches() {
-        int count = 0;
-        for (MTEHatch ignored : validMTEList(mEnergyHatches)) count++;
-        for (MTEHatch ignored : validMTEList(mExoticEnergyHatches)) count++;
-        return count;
+        return getExoticAndNormalEnergyHatchList().size();
     }
 
     /**
