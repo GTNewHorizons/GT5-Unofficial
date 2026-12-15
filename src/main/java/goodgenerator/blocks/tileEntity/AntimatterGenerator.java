@@ -10,6 +10,8 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.strongCheckOrAddUser;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -69,7 +71,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     private UUID owner_uuid;
     private boolean wirelessEnabled = false;
     private long lastCycleTick = 0;
-    private long euLastCycle = 0;
+    private BigInteger euLastCycle = BigInteger.ZERO;
     private int avgEffCounter = 0;
 
     private float annihilationEfficiency = 0f;
@@ -154,7 +156,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
         }
         // Set stats if one fluid supplied.
         if ((containedAntimatter == 0 && catalystFluid != null) || (containedAntimatter > 0 && catalystFluid == null)) {
-            this.euLastCycle = 0;
+            this.euLastCycle = BigInteger.ZERO;
             updateAnnihilationEfficiency(0f);
         }
 
@@ -174,36 +176,34 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
             modifier = 1.03F;
         }
         long catalystCount = catalyst.amount;
-        long generatedEU = 0;
+        BigInteger generatedEU;
 
         if (modifier != null) {
             float efficiency = Math
                 .min(((float) antimatter / (float) catalystCount), ((float) catalystCount / (float) antimatter));
             updateAnnihilationEfficiency(efficiency);
-            generatedEU = (long) ((Math.pow(antimatter, modifier) * ANTIMATTER_FUEL_VALUE) * efficiency);
+            generatedEU = BigDecimal.valueOf(Math.pow(antimatter, modifier) * ANTIMATTER_FUEL_VALUE * efficiency)
+                .toBigInteger();
         } else { // Set stats and return if supplied antimatter with incorrect fluid.
-            this.euLastCycle = 0;
+            this.euLastCycle = BigInteger.ZERO;
             updateAnnihilationEfficiency(0f);
             return;
         }
 
         if (wirelessEnabled && modifier >= 1.03F) {
             // Clamp the EU to the maximum of the hatches so wireless cannot bypass the limitations
-            long euCapacity = 0;
+            BigInteger euCapacity = BigInteger.ZERO;
             for (MTEHatch tHatch : getExoticDynamoHatches()) {
-                euCapacity += tHatch.maxEUStore();
+                euCapacity = euCapacity.add(BigInteger.valueOf(tHatch.maxEUStore()));
             }
-
-            // Prevent -Generation when long overflow
-            if (generatedEU < 0) generatedEU = Long.MAX_VALUE;
-            if (euCapacity < 0) euCapacity = Long.MAX_VALUE;
-
-            generatedEU = Math.min(generatedEU, euCapacity);
+            generatedEU = generatedEU.min(euCapacity);
             this.euLastCycle = generatedEU;
             addEUToGlobalEnergyMap(owner_uuid, generatedEU);
         } else {
-            this.euLastCycle = generatedEU;
-            long euPerHatch = generatedEU / mExoticDynamoHatches.size();
+            long longGeneratedEU = generatedEU.min(BigInteger.valueOf(Long.MAX_VALUE))
+                .longValue();
+            this.euLastCycle = BigInteger.valueOf(longGeneratedEU);
+            long euPerHatch = longGeneratedEU / mExoticDynamoHatches.size();
             for (MTEHatch tHatch : getExoticDynamoHatches()) {
                 tHatch.setEUVar(tHatch.getEUVar() + euPerHatch);
             }
@@ -285,7 +285,6 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
             .addMarkdown(
                 new ResourceLocation("gregtech", "antimatter-generator"),
                 ImmutableMap.of(
-                    "max_output", GTUtility.scientificFormat(Long.MAX_VALUE),
                     "fuel_value", GTUtility.scientificFormat(ANTIMATTER_FUEL_VALUE)))
             .beginStructureBlock(35, 43, 35, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
@@ -323,7 +322,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
                 formatNumber(Math.ceil(this.avgEffCache * 100))));
     }
 
-    public long getEnergyProduced() {
+    public BigInteger getEnergyProduced() {
         return this.euLastCycle;
     }
 
@@ -362,9 +361,11 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     @Override
     public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
         IWailaDataAccessor accessor, IWailaConfigHandler config) {
+        String producedEU = tag.getString("curProducedEU");
         list.add(
-            StatCollector
-                .translateToLocalFormatted("gui.AntimatterGenerator.0.s", formatNumber(tag.getLong("curProducedEU"))));
+            StatCollector.translateToLocalFormatted(
+                "gui.AntimatterGenerator.0.s",
+                formatNumber(producedEU.isEmpty() ? BigInteger.ZERO : new BigInteger(producedEU))));
         list.add(
             StatCollector.translateToLocalFormatted(
                 "gui.AntimatterGenerator.1.s",
@@ -378,7 +379,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setLong("curProducedEU", euLastCycle);
+        tag.setString("curProducedEU", euLastCycle.toString());
         tag.setFloat("curEff", annihilationEfficiency);
         tag.setFloat("avgEff", avgEffCache);
     }
