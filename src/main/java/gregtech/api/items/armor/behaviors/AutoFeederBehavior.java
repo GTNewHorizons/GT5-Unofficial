@@ -30,6 +30,7 @@ import gregtech.api.items.armor.ArmorHelper;
 import gregtech.api.items.armor.ArmorMELink;
 import gregtech.api.util.GTFoodStat;
 import gregtech.api.util.GTUtility;
+import gregtech.common.config.Gregtech;
 import gregtech.common.items.behaviors.BehaviourTinCan;
 
 public class AutoFeederBehavior implements IArmorBehavior {
@@ -103,9 +104,9 @@ public class AutoFeederBehavior implements IArmorBehavior {
 
         if (player.getFoodStats()
             .getFoodLevel() >= HUNGER_THRESHOLD || !canAfford(context, EU_PER_MEAL)) return;
-        if (network != null && !canAfford(context, EU_PER_NETWORK_MEAL)) network = null;
-
-        if (network != null && eatFoodFromNetwork(context, player, world, network, source)) return;
+        if (network != null && Gregtech.general.autoFeederNetworkFood
+            && canAfford(context, EU_PER_NETWORK_MEAL)
+            && eatFoodFromNetwork(context, player, world, network, source)) return;
 
         if (foodSlot != -1) eatFoodFromInventory(context, player, world, foodSlot);
     }
