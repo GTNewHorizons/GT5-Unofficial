@@ -314,6 +314,7 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     public static Materials Tartarite;
     public static Materials UUAmplifier;
     public static Materials UUMatter;
+    public static Materials HyperdenseUUMatter;
     public static Materials Void;
     public static Materials Voidstone;
     public static Materials Vulcanite;
