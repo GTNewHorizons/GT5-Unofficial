@@ -40,17 +40,9 @@ public class ParallelHelper {
      */
     protected GTRecipe recipe;
     /**
-     * EUt available to the multiblock (This should be the total eut available)
-     */
-    protected long availableEUt;
-    /**
      * The current parallel possible for the multiblock
      */
     protected int currentParallel = 0;
-    /**
-     * The maximum possible parallel possible for the multiblock
-     */
-    protected int maxParallel = 1;
     /**
      * The Batch Modifier applied when batch mode is enabled. 1 does nothing. 2 doubles max possible parallel, but also
      * duration
@@ -100,10 +92,6 @@ public class ParallelHelper {
      * What is the duration multiplier with batch mode enabled
      */
     protected double durationMultiplier;
-    /**
-     * Modifier which is applied on the recipe eut. Useful for GT++ machines
-     */
-    protected double eutModifier = 1;
     /**
      * Multiplier that is applied on the output chances
      */
@@ -184,24 +172,6 @@ public class ParallelHelper {
     }
 
     /**
-     * Sets the available eut when trying for more parallels
-     */
-    @Nonnull
-    public ParallelHelper setAvailableEUt(long aAvailableEUt) {
-        this.availableEUt = aAvailableEUt;
-        return this;
-    }
-
-    /**
-     * Sets the modifier for recipe eut. 1 does nothing 0.9 is 10% less. 1.1 is 10% more
-     */
-    @Nonnull
-    public ParallelHelper setEUtModifier(double aEUtModifier) {
-        this.eutModifier = aEUtModifier;
-        return this;
-    }
-
-    /**
      * Sets the multiplier that is applied on output chances. 1 does nothing. 0.9 is 10% less. 1.1 is 10% more. Only
      * useful for item outputs for sure.
      */
@@ -225,15 +195,6 @@ public class ParallelHelper {
     @Nonnull
     public ParallelHelper setConsumption(boolean consume) {
         this.consume = consume;
-        return this;
-    }
-
-    /**
-     * Sets the MaxParallel a multi can handle
-     */
-    @Nonnull
-    public ParallelHelper setMaxParallel(int maxParallel) {
-        this.maxParallel = maxParallel;
         return this;
     }
 
@@ -373,6 +334,11 @@ public class ParallelHelper {
      * Called by build(). Determines the parallels and everything else that needs to be done at build time
      */
     protected void determineParallel() {
+        // the calculator has the machine's parallel, EU budget and EU multiplier
+        Objects.requireNonNull(calculator, "ParallelHelper needs setCalculator");
+        final long availableEUt = calculator.getAvailableEUt();
+        final double eutModifier = calculator.getEUtDiscount();
+        int maxParallel = calculator.getParallel();
         if (maxParallel <= 0) {
             return;
         }
@@ -385,13 +351,6 @@ public class ParallelHelper {
 
         if (!consume) {
             copyInputs();
-        }
-
-        if (calculator == null) {
-            calculator = new OverclockCalculator().setEUt(availableEUt)
-                .setRecipeEUt(recipe.mEUt)
-                .setDuration(recipe.mDuration)
-                .setEUtDiscount(eutModifier);
         }
 
         double heatDiscountMultiplier = calculator.calculateHeatDiscountMultiplier();

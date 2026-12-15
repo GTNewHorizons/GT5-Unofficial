@@ -49,12 +49,16 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.TurbineStatCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
@@ -80,6 +84,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     /** Liters of regular steam that one liter of dense steam replaces. */
     protected static final int DENSE_STEAM_RATIO = 1000;
     private static final String TURBINE_HOLDER_NBT = "turbineHolder";
+    private static final Knob<Integer> TURBINE_COUNT = Knob.ofInt("gregtech:xl_turbine_count", 0, TURBINE_SLOTS);
     private static final ClassValue<IStructureDefinition<MTEXLTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
         @Override
@@ -578,8 +583,13 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return getLoadedTurbineCount();
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(TURBINE_COUNT, this::getLoadedTurbineCount);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return new OverclockCalculator().setParallel(knobs.get(TURBINE_COUNT));
     }
 
     abstract long fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine);

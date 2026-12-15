@@ -112,6 +112,11 @@ import gregtech.api.interfaces.modularui.IControllerWithOptionalFeatures;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.EnergyHatch;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.recipe.RecipeMap;
@@ -132,6 +137,7 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTWaila;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.OutputHatchWrapper;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.VoidProtectionHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
@@ -391,9 +397,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 aNBT.setTag("mOutputFluids" + i, tNBT);
             }
         }
-        if (processingLogic != null) {
-            aNBT.setInteger("lastParallel", processingLogic.getCurrentParallels());
-        }
+        aNBT.setInteger("lastParallel", processingLogic.getCurrentParallels());
         aNBT.setBoolean("mWrench", mWrench);
         aNBT.setBoolean("mScrewdriver", mScrewdriver);
         aNBT.setBoolean("mSoftMallet", mSoftMallet);
@@ -473,9 +477,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             for (int i = 0; i < mOutputFluids.length; i++)
                 mOutputFluids[i] = GTUtility.loadFluid(aNBT, "mOutputFluids" + i);
         }
-        if (processingLogic != null) {
-            lastParallel = aNBT.getInteger("lastParallel");
-        }
+        lastParallel = aNBT.getInteger("lastParallel");
         if (shouldCheckMaintenance()) {
             mWrench = aNBT.getBoolean("mWrench");
             mScrewdriver = aNBT.getBoolean("mScrewdriver");
@@ -594,6 +596,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             clearHatches();
             structureErrors.clear();
             checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
+            processingLogic.clearCalculatorCache();
             mMachine = structureErrors.isEmpty();
 
             onStructureCheckFinished(aBaseMetaTileEntity);
@@ -876,11 +879,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                         mOutputItems = null;
                         mProgresstime = 0;
                         mMaxProgresstime = 0;
-                        if (processingLogic != null) {
-                            recipesDone += Math.max(processingLogic.getCurrentParallels(), lastParallel);
-                        } else {
-                            recipesDone += 1;
-                        }
+                        recipesDone += getParallelOfLastRecipe();
                         mEfficiencyIncrease = 0;
                         mLastWorkingTick = mTotalRunTime;
                         if (aBaseMetaTileEntity.isAllowedToWork()) {
@@ -904,6 +903,11 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             }
             if (mMaxProgresstime <= 0) mEfficiency = Math.max(0, mEfficiency - efficiencyDecrease);
         }
+    }
+
+    protected final int getParallelOfLastRecipe() {
+        // both parallels are 0 when `checkProcessing()` doesn't run `processingLogic`
+        return Math.max(1, Math.max(processingLogic.getCurrentParallels(), lastParallel));
     }
 
     protected void outputAfterRecipe() {
@@ -1115,26 +1119,12 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     /**
-     * @deprecated Use {@link #createProcessingLogic()} or {@link #checkProcessing()}
-     */
-    @Deprecated
-    public boolean checkRecipe(ItemStack aStack) {
-        return false;
-    }
-
-    /**
      * Checks recipe and setup machine if it's successful.
      * <p>
      * For generic machine working with recipemap, use {@link #createProcessingLogic()} to make use of shared codebase.
      */
     @Nonnull
     public CheckRecipeResult checkProcessing() {
-        // If no logic is found, try legacy checkRecipe
-        if (processingLogic == null) {
-            return checkRecipe(mInventory[1]) ? CheckRecipeResultRegistry.SUCCESSFUL
-                : CheckRecipeResultRegistry.NO_RECIPE;
-        }
-
         setupProcessingLogic(processingLogic);
 
         CheckRecipeResult result = doCheckRecipe();
@@ -1169,22 +1159,65 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      */
     protected void setupProcessingLogic(ProcessingLogic logic) {
         logic.clear();
-        logic.setMachine(this);
+        logic.setKnobs(this, readKnobs())
+            .setParallelLimit(getPowerPanelParallelLimit());
         logic.setRecipeMapSupplier(this::getRecipeMap);
         logic.setVoidProtection(protectsExcessItem(), protectsExcessFluid());
         logic.setBatchSize(isBatchModeEnabled() ? getMaxBatchSize() : 1);
         logic.setRecipeLocking(this, isRecipeLockingEnabled());
-        setProcessingLogicPower(logic);
+    }
+
+    protected int getPowerPanelParallelLimit() {
+        return alwaysMaxParallel ? Integer.MAX_VALUE : powerPanelMaxParallel;
+    }
+
+    /** A calculator that takes the whole input EU/t of the energy hatches as one amp, without a limit on tier skips. */
+    protected final OverclockCalculator createMaxInputCalculator(KnobValues knobs) {
+        return new OverclockCalculator().setEUt(knobs.maxInputEu())
+            .setAmperage(1)
+            .setAmperageOC(true)
+            .setUnlimitedTierSkips();
+    }
+
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        return recipe;
+    }
+
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    public final List<Knob<?>> getKnobs() {
+        return collectKnobs().getKnobs();
+    }
+
+    public final KnobValues readKnobs() {
+        final KnobValues.Energy energy = new KnobValues.Energy(
+            getAverageInputVoltage(),
+            getProcessingAmperage(),
+            getMaxInputAmps(),
+            getMaxInputVoltage(),
+            getMaxInputEu());
+        return collectKnobs().readValues(energy);
+    }
+
+    private KnobList collectKnobs() {
+        final KnobList knobs = new KnobList();
+        final List<MachineMode> modes = getMachineModes();
+        if (!modes.isEmpty()) knobs.add(Knobs.mode(modes), this::getCurrentMachineMode);
+        declareKnobs(knobs);
+        return knobs;
     }
 
     /**
-     * Initializes processing logic for use, specifically for power-related parameters. Unlike
-     * {@link #createProcessingLogic}, this method is called every time checking for recipes.
+     * The knobs of the machine, each with the getter that reads the value from the placed machine. The default has the
+     * best energy hatch and the count of energy hatches. A machine without energy hatches, such as a steam machine or a
+     * generator, doesn't call super.
      */
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(getAverageInputVoltage());
-        logic.setAvailableAmperage(getProcessingAmperage());
-        logic.setAmperageOC(true);
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(Knobs.ENERGY_HATCH, this::getBestEnergyHatch)
+            .add(Knobs.ENERGY_HATCH_COUNT, this::countEnergyHatches);
     }
 
     private long getProcessingAmperage() {
@@ -1192,11 +1225,35 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             : getMaxInputAmps();
     }
 
-    private long getPatternMaxRecipeEUt() {
-        final ProcessingLogic logic = createProcessingLogic();
-        final ProcessingLogic power = logic == null ? new ProcessingLogic() : logic;
-        setProcessingLogicPower(power);
-        return power.getPatternMaxRecipeEUt();
+    @Nullable
+    protected EnergyHatch getBestEnergyHatch() {
+        EnergyHatch best = null;
+        for (MTEHatch hatch : validMTEList(mEnergyHatches)) best = pickBetterHatch(best, EnergyHatch.of(hatch));
+        for (MTEHatch hatch : validMTEList(mExoticEnergyHatches)) best = pickBetterHatch(best, EnergyHatch.of(hatch));
+        return best;
+    }
+
+    private static EnergyHatch pickBetterHatch(@Nullable EnergyHatch best, @Nullable EnergyHatch hatch) {
+        final boolean isBetter = hatch != null && (best == null || hatch.getEUt() > best.getEUt());
+        return isBetter ? hatch : best;
+    }
+
+    protected int countEnergyHatches() {
+        int count = 0;
+        for (MTEHatch ignored : validMTEList(mEnergyHatches)) count++;
+        for (MTEHatch ignored : validMTEList(mExoticEnergyHatches)) count++;
+        return count;
+    }
+
+    /**
+     * Returns the calculator of the machine for {@code knobs}. {@link OverclockCalculator#forRecipe} adds the numbers
+     * of each recipe. The method reads only {@code knobs}, so a planner gets the numbers of a machine that isn't
+     * placed.
+     */
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return new OverclockCalculator().setEUt(knobs.voltage())
+            .setAmperage(knobs.amperage())
+            .setAmperageOC(true);
     }
 
     /** Returns an immutable recipe filter with value equality for the current machine configuration. */
@@ -1220,7 +1277,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         final SingleRecipeCheck lock = isRecipeLockingEnabled() ? getSingleRecipeCheck() : null;
         return PatternTargetKey.ofSets(
             maps,
-            getPatternMaxRecipeEUt(),
+            createCalculator(readKnobs()).getPatternMaxRecipeEUt(),
             getPatternItemSets(hatch, maps),
             lock == null ? null : lock.getRecipe(),
             getPatternRecipeFilter());
@@ -2370,7 +2427,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      */
     @ApiStatus.OverrideOnly
     protected ProcessingLogic createProcessingLogic() {
-        return null;
+        return new ProcessingLogic();
     }
 
     public void updateSlots() {
@@ -2795,9 +2852,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                         .translateToLocalFormatted("GT5U.multiblock.scanner.mei", formatNumber(totalInputPower)));
             }
 
-            if (processingLogic != null) {
-                setupProcessingLogic(processingLogic);
-                long maxRecipeEUt = processingLogic.getMaxAllowedRecipeEUt();
+            if (getRecipeMap() != null) {
+                long maxRecipeEUt = createCalculator(readKnobs()).getMaxAllowedRecipeEUt();
                 byte recipeTier = GTUtility.getTier(maxRecipeEUt);
                 if (recipeTier == 15) {
                     info.add(StatCollector.translateToLocal("GT5U.multiblock.scanner.mrv_infinite"));
@@ -3492,13 +3548,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return true;
     }
 
-    /**
-     * Do not use this method as a supplier to ProcessingLogic, use getTrueParallel()
-     *
-     * @return The absolute maximum number of parallels possible right now.
-     */
-    public int getMaxParallelRecipes() {
-        return 1;
+    public final int getMaxParallelRecipes() {
+        return createCalculator(readKnobs()).getParallel();
     }
 
     /**

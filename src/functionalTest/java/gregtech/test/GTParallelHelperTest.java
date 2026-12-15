@@ -13,6 +13,7 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.test.mock.MockIVoidableMachine;
 
@@ -52,8 +53,7 @@ public class GTParallelHelperTest {
         ParallelHelper helper = new ParallelHelper().setRecipe(rubberRecipe)
             .setMachine(machine, false, false)
             .setItemInputs(inputItems)
-            .setMaxParallel(4_000_000)
-            .setAvailableEUt(4_000_000)
+            .setCalculator(calculatorFor(4_000_000, 4_000_000))
             .setOutputCalculation(true)
             .setConsumption(false);
         helper.build();
@@ -70,8 +70,7 @@ public class GTParallelHelperTest {
         ParallelHelper helperWithoutBatchMode = new ParallelHelper().setRecipe(rubberRecipe)
             .setMachine(machine, false, false)
             .setItemInputs(inputItems)
-            .setMaxParallel(Integer.MAX_VALUE)
-            .setAvailableEUt(TierEU.MAX * 16)
+            .setCalculator(calculatorFor(Integer.MAX_VALUE, TierEU.MAX * 16))
             .setConsumption(false)
             .build();
         assertEquals(Integer.MAX_VALUE, helperWithoutBatchMode.getCurrentParallel());
@@ -80,8 +79,7 @@ public class GTParallelHelperTest {
         ParallelHelper helperWithBatchMode = new ParallelHelper().setRecipe(rubberRecipe)
             .setMachine(machine, false, false)
             .setItemInputs(inputItems)
-            .setMaxParallel(Integer.MAX_VALUE / 50)
-            .setAvailableEUt(TierEU.MAX * 16)
+            .setCalculator(calculatorFor(Integer.MAX_VALUE / 50, TierEU.MAX * 16))
             .enableBatchMode(128)
             .setConsumption(false)
             .build();
@@ -93,8 +91,7 @@ public class GTParallelHelperTest {
         ParallelHelper helper = new ParallelHelper().setRecipe(rubberRecipe)
             .setMachine(machine, false, false)
             .setItemInputs(inputItems)
-            .setMaxParallel(10)
-            .setAvailableEUt(10)
+            .setCalculator(calculatorFor(10, 10))
             .setConsumption(false)
             .setOutputCalculation(true)
             .setChanceMultiplier(10)
@@ -107,4 +104,9 @@ public class GTParallelHelperTest {
         assertTrue(rubberDustTinyAmount >= 60 && rubberDustTinyAmount <= 70);
     }
 
+    private static OverclockCalculator calculatorFor(int maxParallel, long availableEUt) {
+        return new OverclockCalculator().setEUt(availableEUt)
+            .setParallel(maxParallel)
+            .forRecipe(rubberRecipe);
+    }
 }

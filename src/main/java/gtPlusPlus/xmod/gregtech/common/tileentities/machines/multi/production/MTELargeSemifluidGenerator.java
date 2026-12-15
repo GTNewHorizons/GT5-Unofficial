@@ -34,6 +34,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -44,6 +45,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -285,8 +287,8 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return 0;
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return new OverclockCalculator().setParallel(0);
     }
 
     @Override
