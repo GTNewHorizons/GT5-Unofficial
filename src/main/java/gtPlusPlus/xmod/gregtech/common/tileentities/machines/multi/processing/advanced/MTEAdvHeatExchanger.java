@@ -39,6 +39,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -51,6 +52,7 @@ import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.items.ItemIntegratedCircuit;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
@@ -363,8 +365,8 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return 0;
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return super.createCalculator(knobs).setParallel(0);
     }
 
     @Override

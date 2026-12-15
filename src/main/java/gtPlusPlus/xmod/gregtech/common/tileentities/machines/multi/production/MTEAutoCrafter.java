@@ -28,7 +28,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -36,6 +36,7 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -156,14 +157,9 @@ public class MTEAutoCrafter extends MTEExtendedPowerMultiBlockBase<MTEAutoCrafte
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setSpeedBonus(1F / 3F)
-            .setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return 2 * (Math.max(1, GTUtility.getTier(getMaxInputVoltage())));
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return super.createCalculator(knobs).setDurationModifier(1F / 3F)
+            .setParallel(2 * Math.max(1, GTUtility.getTier(knobs.maxInputVoltage())));
     }
 
     @Override

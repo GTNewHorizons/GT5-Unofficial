@@ -70,6 +70,7 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -522,6 +523,29 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     }
 
     @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final long amperage = getSingleHatchPower() * MAX_ENERGY_HATCHES / GTValues.V[tier()];
+        // `ParallelHelper` splits the EU/t of the fusion tier. `overclockDescriber.createCalculator()` sets the EU/t of
+        // the overclock
+        return new OverclockCalculator().setEUt(GTValues.V[tier()])
+            .setAmperage(amperage)
+            .setAmperageOC(true)
+            .setUnlimitedTierSkips()
+            .pinParallelBudget()
+            .setRecipeRule((calculator, recipe) -> {
+                final int parallel = getMaxPara() * extraPara(recipe.getMetadataOrDefault(FUSION_THRESHOLD, 0L));
+                return overclockDescriber.createCalculator(calculator, recipe)
+                    .setParallel(parallel);
+            });
+    }
+
+    // `powerPanelMaxParallel` doesn't apply to the fusion reactor
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -530,12 +554,6 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
             protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
                 // When the fusion first loads and is still processing, it does the recipe check without consuming.
                 return super.createParallelHelper(recipe).setConsumption(!mRunningOnLoad);
-            }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return overclockDescriber.createCalculator(super.createOverclockCalculator(recipe), recipe);
             }
 
             @NotNull
@@ -550,7 +568,6 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
                         return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
                     }
                 }
-                maxParallel = getMaxPara() * extraPara(powerToStart);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
@@ -569,13 +586,6 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
                 return result;
             }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(GTValues.V[tier()]);
-        logic.setAvailableAmperage(getSingleHatchPower() * MAX_ENERGY_HATCHES / GTValues.V[tier()]);
-        logic.setUnlimitedTierSkips();
     }
 
     public int getChunkX() {

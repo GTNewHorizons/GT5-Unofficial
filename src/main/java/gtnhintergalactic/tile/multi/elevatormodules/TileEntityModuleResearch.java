@@ -11,11 +11,13 @@ import org.jetbrains.annotations.NotNull;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gtnhintergalactic.recipe.IGRecipeMaps;
 import gtnhintergalactic.recipe.ResultNoSpaceProject;
 import gtnhintergalactic.tile.multi.elevator.ElevatorUtil;
@@ -100,15 +102,11 @@ public class TileEntityModuleResearch extends TileEntityModuleBase {
         return IGRecipeMaps.spaceResearchRecipes;
     }
 
-    /**
-     * Set the power that is available to the processing logic
-     *
-     * @param logic Logic that will be configured
-     */
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(V[tTier]);
-        logic.setAvailableAmperage(1);
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return new OverclockCalculator().setEUt(V[tTier])
+            .setAmperage(1)
+            .setAmperageOC(true);
     }
 
     /**
