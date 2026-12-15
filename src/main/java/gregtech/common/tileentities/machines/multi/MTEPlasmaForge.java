@@ -16,6 +16,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FUSION1_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_RAINBOWSCREEN_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
+import static gregtech.api.util.GTRecipeBuilder.HOURS;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
@@ -39,6 +40,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
@@ -67,6 +69,10 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
@@ -84,7 +90,6 @@ import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
-import gregtech.api.util.ParallelHelper;
 import gregtech.common.data.GTCoilTracker;
 import gregtech.common.gui.modularui.multiblock.MTEPlasmaForgeGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -97,8 +102,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForge>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    // 3600 seconds in an hour, 8 hours, 20 ticks in a second.
-    private static final double max_efficiency_time_in_ticks = 3600d * 8d * 20d;
+    private static final int max_efficiency_time_in_ticks = 8 * HOURS;
     // Multiplier for the efficiency decay rate
     private static final double efficiency_decay_rate = 100;
     private static final double maximum_discount = 0.5d;
@@ -110,6 +114,21 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
         Materials.ExcitedDTPC.getFluid(1L), Materials.ExcitedDTRC.getFluid(1L), Materials.ExcitedDTEC.getFluid(1L),
         Materials.ExcitedDTSC.getFluid(1L) };
 
+    private static final Knob<Boolean> CONVERGENCE = Knob.ofBoolean("gregtech:plasma_forge_convergence")
+        .inItem("gt.knob.place.controller", isOn -> isOn ? ItemList.Transdimensional_Alignment_Matrix.get(1) : null);
+    private static final Knob<Integer> RUNNING_TIME = Knob.ofInt(
+        "gregtech:plasma_forge_running_time",
+        0,
+        max_efficiency_time_in_ticks,
+        ticks -> formatNumber(100 * (1 - computeDiscount(ticks))) + "%");
+    /** The position in {@link #valid_fuels} plus 1. Only recipes without a catalyst use the value. */
+    private static final Knob<Integer> CATALYST_TYPE = Knob
+        .ofInt(
+            "gregtech:plasma_forge_catalyst_type",
+            1,
+            valid_fuels.length,
+            type -> valid_fuels[type - 1].getLocalizedName())
+        .inItem("gt.knob.place.input_hatch", type -> GTUtility.getFluidDisplayStack(valid_fuels[type - 1], false));
     private static final HashMap<Fluid, Pair<Long, Float>> FUEL_ENERGY_VALUES = new HashMap<>() {
 
         {
@@ -142,9 +161,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     private int mCasing = 0;
     private long running_time = 0;
     private boolean convergence = false;
-    private HeatingCoilLevel mCoilLevel;
-    private OverclockCalculator overclockCalculator;
-    private boolean enoughCatalyst = false;
+    private HeatingCoilLevel mCoilLevel = HeatingCoilLevel.None;
 
     @SuppressWarnings("SpellCheckingInspection")
     private static final String[][] structure_string = new String[][] { { "                                 ",
@@ -605,7 +622,6 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_injection_casing"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_injection_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -677,8 +693,102 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.COIL, this::getCoilLevel)
+            .add(CONVERGENCE, this::getConvergenceStatus)
+            .add(RUNNING_TIME, () -> (int) Math.min(running_time, max_efficiency_time_in_ticks))
+            .add(CATALYST_TYPE, this::getCatalystTypeForRecipesWithoutCatalyst);
+    }
+
+    @Override
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        final boolean isConverged = knobs.get(CONVERGENCE) && knobs.get(RUNNING_TIME) == max_efficiency_time_in_ticks;
+        final boolean hasCatalyst = findCatalyst(recipe) != null;
+        if (!hasCatalyst && !isConverged) return recipe;
+
+        final GTRecipe adjusted = recipe.copy();
+        if (!hasCatalyst) {
+            final FluidStack selectedCatalyst = valid_fuels[knobs.get(CATALYST_TYPE) - 1];
+            adjusted.mFluidInputs = ArrayUtils
+                .add(adjusted.mFluidInputs, GTUtility.createFluidStack(selectedCatalyst, 0));
+            adjusted.mFluidOutputs = ArrayUtils.add(adjusted.mFluidOutputs, Materials.DTR.getFluid(0));
+        }
+
+        final FluidStack catalyst = findCatalyst(adjusted);
+        if (isConverged) {
+            final long extraCatalyst = computeExtraCatalyst(knobs, recipe, catalyst);
+            final float residuePerCatalyst = FUEL_ENERGY_VALUES.get(catalyst.getFluid())
+                .getRight();
+            final long extraResidue = (long) (extraCatalyst * residuePerCatalyst);
+
+            GTUtility.incFluidAmount(catalyst, extraCatalyst);
+            for (FluidStack output : adjusted.mFluidOutputs) {
+                if (output.isFluidEqual(Materials.DTR.getFluid(1))) GTUtility.incFluidAmount(output, extraResidue);
+            }
+        }
+
+        final long amount = GTUtility.getFluidAmount(catalyst);
+        final double discount = computeDiscount(knobs.get(RUNNING_TIME));
+        GTUtility.setFluidAmount(catalyst, hasCatalyst ? Math.round(amount * discount) : amount / 2);
+        return adjusted;
+    }
+
+    @Nullable
+    private static FluidStack findCatalyst(GTRecipe recipe) {
+        for (FluidStack input : recipe.mFluidInputs) {
+            for (FluidStack fuel : valid_fuels) {
+                if (input.isFluidEqual(fuel)) return input;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Returns the litres of catalyst that the perfect overclocks of one recipe add. The catalyst discount isn't
+     * included.
+     */
+    private static long computeExtraCatalyst(KnobValues knobs, GTRecipe recipe, FluidStack catalyst) {
+        final long numberOfOverclocks = GTUtility.log4(knobs.maxInputEu() / recipe.mEUt);
+        final long machineConsumption = recipe.mEUt * (1L << (2 * numberOfOverclocks));
+        final double recipeDuration = recipe.mDuration / GTUtility.powInt(4, numberOfOverclocks);
+
+        // power difference between regular and perfect overclocks for this recipe duration
+        final long extraPower = (long) (((1L << numberOfOverclocks) - 1) * machineConsumption * recipeDuration);
+        return extraPower / FUEL_ENERGY_VALUES.get(catalyst.getFluid())
+            .getLeft();
+    }
+
+    private static double computeDiscount(long runningTicks) {
+        final double runningShare = Math.min((double) runningTicks / max_efficiency_time_in_ticks, 1);
+        return 1 - runningShare * (1 - maximum_discount);
+    }
+
+    @Nonnull
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final long coilHeat = knobs.get(Knobs.COIL)
+            .getHeat();
+        return recipe.mSpecialValue <= coilHeat ? CheckRecipeResultRegistry.SUCCESSFUL
+            : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int coilHeat = (int) knobs.get(Knobs.COIL)
+            .getHeat();
+        final OverclockCalculator calculator = super.createCalculator(knobs).setUnlimitedTierSkips()
+            .setMachineHeat(coilHeat)
+            .setRecipeRule((recipeCalculator, recipe) -> recipeCalculator.setRecipeHeat(recipe.mSpecialValue));
+        final boolean isConverged = knobs.get(CONVERGENCE) && knobs.get(RUNNING_TIME) == max_efficiency_time_in_ticks;
+        return isConverged ? calculator.enablePerfectOC() : calculator;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
+
+            private boolean hasExtraCatalyst = true;
 
             @Override
             @Nonnull
@@ -711,76 +821,37 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
 
             @Nonnull
             @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                overclockCalculator = super.createOverclockCalculator(recipeAfterAdjustments(recipe, inputFluids))
-                    .setRecipeHeat(recipe.mSpecialValue)
-                    .setMachineHeat(mHeatingCapacity);
-                if (isConvergenceActive() && enoughCatalyst) {
-                    overclockCalculator = overclockCalculator.enablePerfectOC();
+            protected GTRecipe adjustRecipeForInputs(@Nonnull GTRecipe recipe) {
+                recalculateDiscount();
+                extraCatalystNeeded = 0;
+                hasExtraCatalyst = true;
+                final GTRecipe adjusted = super.adjustRecipeForInputs(recipe);
+                final boolean isConverged = knobs.get(CONVERGENCE)
+                    && knobs.get(RUNNING_TIME) == max_efficiency_time_in_ticks;
+                if (!isConverged) return adjusted;
+
+                final FluidStack catalyst = findCatalyst(adjusted);
+                extraCatalystNeeded = computeExtraCatalyst(knobs, recipe, catalyst);
+                getBaseMetaTileEntity().sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
+
+                hasExtraCatalyst = countInputLitres(catalyst) >= GTUtility.getFluidAmount(catalyst);
+                return hasExtraCatalyst ? adjusted : MTEPlasmaForge.this.adjustRecipe(readInputKnobs(), recipe);
+            }
+
+            private long countInputLitres(FluidStack fluid) {
+                long litres = 0;
+                for (FluidStack input : inputFluids) {
+                    if (input.isFluidEqual(fluid)) litres += GTUtility.getFluidAmount(input);
                 }
-                return overclockCalculator;
+                return litres;
             }
 
-            @NotNull
+            @Nonnull
             @Override
-            protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
-                return super.createParallelHelper(recipeAfterAdjustments(recipe, inputFluids));
+            protected KnobValues readInputKnobs() {
+                return hasExtraCatalyst ? knobs : knobs.with(CONVERGENCE, false);
             }
-
-            @Override
-            protected @Nonnull CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                return recipe.mSpecialValue <= mHeatingCapacity ? CheckRecipeResultRegistry.SUCCESSFUL
-                    : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
-            }
-        }.setUnlimitedTierSkips();
-    }
-
-    @Nonnull
-    protected GTRecipe recipeAfterAdjustments(@Nonnull GTRecipe recipe, FluidStack[] inputFluids) {
-        extraCatalystNeeded = 0;
-        GTRecipe tRecipe = recipe.copy();
-        for (int i = 0; i < recipe.mFluidInputs.length; i++) {
-            for (FluidStack fuel : valid_fuels) {
-                if (tRecipe.mFluidInputs[i].isFluidEqual(fuel)) {
-                    recalculateDiscount();
-                    if (isConvergenceActive()) {
-                        calculateCatalystIncrease(tRecipe, inputFluids, i);
-                        getBaseMetaTileEntity()
-                            .sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
-                    }
-                    long discountAmount = Math.round(GTUtility.getFluidAmount(tRecipe.mFluidInputs[i]) * discount);
-                    GTUtility.setFluidAmount(tRecipe.mFluidInputs[i], discountAmount);
-                    return tRecipe;
-                }
-            }
-        }
-        // Convergence adjusts the recipe even if it has no catalyst input
-        if (isConvergenceActive()) {
-            // Append 0 of the chosen catalyst to input fluids for calculations.
-            FluidStack[] fluidInputsWithCatalyst = new FluidStack[tRecipe.mFluidInputs.length + 1];
-            for (int i = 0; i < tRecipe.mFluidInputs.length; i++) {
-                fluidInputsWithCatalyst[i] = tRecipe.mFluidInputs[i].copy();
-            }
-            fluidInputsWithCatalyst[tRecipe.mFluidInputs.length] = GTUtility
-                .createFluidStack(valid_fuels[catalystTypeForRecipesWithoutCatalyst - 1], 0);
-            tRecipe.mFluidInputs = fluidInputsWithCatalyst;
-
-            // Append 0 residue to output fluids for calculations.
-            FluidStack[] fluidOutputsWithResidue = new FluidStack[tRecipe.mFluidOutputs.length + 1];
-            for (int i = 0; i < tRecipe.mFluidOutputs.length; i++) {
-                fluidOutputsWithResidue[i] = tRecipe.mFluidOutputs[i].copy();
-            }
-            fluidOutputsWithResidue[tRecipe.mFluidOutputs.length] = Materials.DTR.getFluid(0);
-            tRecipe.mFluidOutputs = fluidOutputsWithResidue;
-            recalculateDiscount();
-
-            calculateCatalystIncrease(tRecipe, inputFluids, tRecipe.mFluidInputs.length - 1);
-            // We know that we have max discount here, so divide by 2.
-            long halvedAmount = GTUtility.getFluidAmount(tRecipe.mFluidInputs[tRecipe.mFluidInputs.length - 1]) / 2;
-            GTUtility.setFluidAmount(tRecipe.mFluidInputs[tRecipe.mFluidInputs.length - 1], halvedAmount);
-            getBaseMetaTileEntity().sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
-        }
-        return tRecipe;
+        };
     }
 
     private void onCasingFound() {
@@ -880,59 +951,12 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     }
 
     private void recalculateDiscount() {
-        double time_percentage = running_time / max_efficiency_time_in_ticks;
-        time_percentage = Math.min(time_percentage, 1.0d);
-        // Multiplied by 0.5 because that is the maximum achievable discount
-        discount = 1 - time_percentage * 0.5;
-        discount = Math.max(maximum_discount, discount);
+        discount = computeDiscount(running_time);
     }
 
     private int catalystTypeForRecipesWithoutCatalyst = 1;
 
     private long extraCatalystNeeded = 0;
-
-    private void calculateCatalystIncrease(GTRecipe recipe, FluidStack[] inputFluids, int fuelIndex) {
-        FluidStack validFuelStack = recipe.mFluidInputs[fuelIndex];
-        Fluid validFuel = validFuelStack.getFluid();
-
-        long numberOfOverclocks = GTUtility.log4(getMaxInputEu() / recipe.mEUt);
-        long machineConsumption = recipe.mEUt * (1L << (2 * numberOfOverclocks));
-        double recipeDuration = recipe.mDuration / GTUtility.powInt(4, numberOfOverclocks);
-        // Power difference between regular and perfect OCs for this recipe duration
-        long extraPowerNeeded = (long) (((1L << numberOfOverclocks) - 1) * machineConsumption * recipeDuration);
-        extraCatalystNeeded = extraPowerNeeded / FUEL_ENERGY_VALUES.get(validFuel)
-            .getLeft();
-
-        // Check if we have enough catalyst,
-        // if we don't leave the recipe unchanged.
-        // if we do then enable perfect overclocks and update the recipe.
-        enoughCatalyst = true;
-        long needed = (GTUtility.getFluidAmount(validFuelStack) + extraCatalystNeeded) / 2;
-        for (FluidStack stack : inputFluids) {
-            if (needed <= 0) {
-                break;
-            }
-
-            if (stack.isFluidEqual(validFuelStack)) {
-                needed -= GTUtility.getFluidAmount(stack);
-            }
-        }
-        if (needed > 0) {
-            enoughCatalyst = false;
-            return;
-        }
-
-        GTUtility.incFluidAmount(recipe.mFluidInputs[fuelIndex], extraCatalystNeeded);
-
-        // Increase present catalyst and residue by calculated amount
-        for (FluidStack outputFluid : recipe.mFluidOutputs) {
-            if (outputFluid.isFluidEqual(Materials.DTR.getFluid(1))) {
-                long increaseAmount = (long) (extraCatalystNeeded * FUEL_ENERGY_VALUES.get(validFuel)
-                    .getRight());
-                GTUtility.incFluidAmount(outputFluid, increaseAmount);
-            }
-        }
-    }
 
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
