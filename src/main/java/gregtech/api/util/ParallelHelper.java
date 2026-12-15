@@ -94,10 +94,6 @@ public class ParallelHelper {
     protected double durationMultiplier;
     protected GTRecipe recipeToLock;
     /**
-     * Multiplier that is applied on the output chances
-     */
-    protected double chanceMultiplier = 1;
-    /**
      * Method for calculating max parallel from given inputs.
      */
     protected MaxParallelCalculator maxParallelCalculator = GTRecipe::maxParallelCalculatedByInputs;
@@ -180,16 +176,6 @@ public class ParallelHelper {
     @Nonnull
     public ParallelHelper setFluidInputs(FluidStack... aFluidInputs) {
         this.fluidInputs = aFluidInputs;
-        return this;
-    }
-
-    /**
-     * Sets the multiplier that is applied on output chances. 1 does nothing. 0.9 is 10% less. 1.1 is 10% more. Only
-     * useful for item outputs for sure.
-     */
-    @Nonnull
-    public ParallelHelper setChanceMultiplier(double chanceMultiplier) {
-        this.chanceMultiplier = chanceMultiplier;
         return this;
     }
 
@@ -428,7 +414,6 @@ public class ParallelHelper {
                 .setFluidOutputs(truncatedFluidOutputs)
                 .setOutputChanceGetter(recipe::getOutputChance)
                 .setFluidOutputChanceGetter(recipe::getFluidOutputChance)
-                .setOutputChanceMultiplier(chanceMultiplier)
                 .setMaxParallel(maxParallel)
                 .build();
 
@@ -533,7 +518,7 @@ public class ParallelHelper {
                 .copy();
             final long itemStackSize = origin.stackSize;
             long chancedOutputMultiplier = calculateIntegralChancedOutputMultiplier(
-                (int) (recipe.getOutputChance(i) * chanceMultiplier),
+                recipe.getOutputChance(i),
                 currentParallel);
             long items = itemStackSize * chancedOutputMultiplier;
             addItemsLong(itemOutputsList, origin, items);
@@ -553,7 +538,7 @@ public class ParallelHelper {
             FluidStack origin = recipe.getFluidOutput(i)
                 .copy();
             final long chancedFluidMultiplier = calculateIntegralChancedOutputMultiplier(
-                (int) (recipe.getFluidOutputChance(i) * chanceMultiplier),
+                recipe.getFluidOutputChance(i),
                 currentParallel);
             long fluids = (long) origin.amount * chancedFluidMultiplier;
             addFluidsLong(fluidOutputsList, origin, fluids);

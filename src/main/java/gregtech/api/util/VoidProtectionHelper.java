@@ -51,10 +51,6 @@ public class VoidProtectionHelper {
      * Has this helper been built?
      */
     private boolean built;
-    /**
-     * Multiplier that is applied on the output chances
-     */
-    private double outputChanceMultiplier = 1;
 
     private Int2IntFunction outputChanceGetter = i -> 10000;
     private Int2IntFunction fluidOutputChanceGetter = i -> 10000;
@@ -93,11 +89,6 @@ public class VoidProtectionHelper {
      */
     public VoidProtectionHelper setMaxParallel(int maxParallel) {
         this.maxParallel = maxParallel;
-        return this;
-    }
-
-    public VoidProtectionHelper setOutputChanceMultiplier(double chanceMultiplier) {
-        this.outputChanceMultiplier = chanceMultiplier;
         return this;
     }
 
@@ -183,8 +174,7 @@ public class VoidProtectionHelper {
                     // Find the max possible output for this stack (note the .ceil)
                     // We can't know how many items per parallel will be eventually ejected, so we just check the
                     // worst-case scenario
-                    int stackSize = (int) (stack.stackSize
-                        * Math.ceil(outputChanceMultiplier * outputChanceGetter.apply(i) / 10000d));
+                    int stackSize = (int) (stack.stackSize * Math.ceil(outputChanceGetter.apply(i) / 10000d));
 
                     maxItemOutputs.add(GTUtility.copyAmount(stackSize, stack));
                 }
@@ -231,7 +221,7 @@ public class VoidProtectionHelper {
             // We can't know how many fluids per parallel will be eventually ejected, so we just check the
             // worst-case scenario
             long stackSize = (long) (GTUtility.getFluidAmount(stack)
-                * Math.ceil(outputChanceMultiplier * fluidOutputChanceGetter.apply(i) / 10000d));
+                * Math.ceil(fluidOutputChanceGetter.apply(i) / 10000d));
 
             maxFluidOutputs.add(GTUtility.copyAmount(stackSize, stack));
         }

@@ -94,7 +94,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
-import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.blocks.BlockCasings8;
@@ -428,6 +427,17 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             .setParallel(computeNaniteParallel(knobs.get(NANITE_COUNT)));
     }
 
+    @Override
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        final float roughness = 100f / knobs.get(TRACE_SIZE);
+        final GTRecipe adjusted = recipe.copy();
+        adjusted.mOutputChances = new int[recipe.mOutputs.length];
+        for (int i = 0; i < recipe.mOutputs.length; i++) {
+            adjusted.mOutputChances[i] = (int) (recipe.getOutputChance(i) * (double) roughness);
+        }
+        return adjusted;
+    }
+
     private static int countStructures(boolean hasBioChamber, boolean hasCoolingTower) {
         int structures = 1;
         if (hasBioChamber) structures++;
@@ -513,12 +523,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                 return calculator.setEUtDiscount((float) Math.sqrt(placedStructures))
                     .pinParallelBudget()
                     .setEUtDiscount(Math.sqrt(structures));
-            }
-
-            @Nonnull
-            @Override
-            protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
-                return super.createParallelHelper(recipe).setChanceMultiplier(mRoughnessMultiplier);
             }
         };
     }
