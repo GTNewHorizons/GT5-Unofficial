@@ -72,6 +72,16 @@ public class AirIntakeRecipes implements Runnable {
             .eut(TierEU.RECIPE_MV)
             .addTo(airIntakePlantRecipes);
 
+        GTValues.RA.stdBuilder()
+            .circuit(0)
+            .fluidOutputs(Materials.ToxicSlurry.getFluid(BASE_RECIPE_AMOUNT/ 4))
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Everglades)
+            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Freezing)
+            .duration(BASE_RECIPE_TIME*3)
+            .eut(TierEU.RECIPE_EV)
+            .addTo(airIntakePlantRecipes);
+
+
         // behavior Noble
         GTValues.RA.stdBuilder()
             .circuit(1)

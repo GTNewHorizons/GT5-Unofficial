@@ -78,7 +78,7 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
             .addStaticParallelInfo(BASE_PARALLELS)
             .addMarkdown(
                 new ResourceLocation("gregtech", "intakeplant"),
-                ImmutableMap.<String, Object>builder()
+                ImmutableMap.<String, Object>builder().put("filter_max", FILTER_MAX)
                     .build())
             .addSupportMultiAmp()
             .addSeparator()
