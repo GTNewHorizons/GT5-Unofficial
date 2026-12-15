@@ -3073,6 +3073,7 @@ gt.knob.place.input_hatch=Input hatch
 gt.knob.place.nanite_bus=Nanite bus
 gt.knob.place.turbine_rotor=Turbine rotor slot
 gt.knob.bartworks.windmill_parallel=Windmill Parallel
+gt.knob.goodgenerator.antimatter_catalyst=Catalyst
 gt.knob.goodgenerator.component_assembly_line_casing=Component Assembly Line Casing
 gt.knob.goodgenerator.precise_assembler_casing_tier=Casing Tier
 gt.knob.goodgenerator.precise_assembler_hatch_tier=Hatch Tier
