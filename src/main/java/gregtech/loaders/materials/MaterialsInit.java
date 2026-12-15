@@ -4400,7 +4400,7 @@ public class MaterialsInit {
 
     private static Materials loadUUMatter() {
         return new MaterialBuilder().setName("UUMatter")
-        setDefaultLocalName("UU-Matter")
+            .setDefaultLocalName("UU-Matter")
             .setChemicalFormula("\u2217")
             .setFlavorText("Universally usable matter")
             .setIconSet(TextureSet.SET_FLUID)
@@ -4413,7 +4413,7 @@ public class MaterialsInit {
     
     private static Materials loadHyperdenseUUMatter() {
         return new MaterialBuilder().setName("HyperdenseUUMatter")
-        setDefaultLocalName("Hyperdense UU-Matter")
+            .setDefaultLocalName("Hyperdense UU-Matter")
             .setChemicalFormula("\u2217")
             .setFlavorText("Universally usable matter in a hyperdense state")
             .setIconSet(TextureSet.SET_FLUID)
