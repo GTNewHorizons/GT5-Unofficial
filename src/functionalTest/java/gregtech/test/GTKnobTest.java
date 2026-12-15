@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.junit.jupiter.api.Test;
@@ -24,16 +25,20 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import gregtech.api.GregTechAPI;
+import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.logic.CalculatorCache;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.StructureSource;
+import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.common.tileentities.machines.multi.MTEPlasmaForge;
+import gtPlusPlus.xmod.gregtech.common.tileentities.generators.MTERTGenerator;
 
 /** The registered instance of a multiblock isn't placed, so each test has the same machine data as PlanNH. */
 class GTKnobTest {
@@ -99,6 +104,35 @@ class GTKnobTest {
                 .applyAsInt(value);
             assertTrue(channelValue > previous, knob.id);
             previous = channelValue;
+        }
+    }
+
+    static Stream<Arguments> listGeneratorsWithFuelRecipes() {
+        // getFuelValue() of the RTG changes the tier of the registered instance
+        return Arrays.stream(GregTechAPI.METATILEENTITIES)
+            .filter(machine -> machine instanceof MTEBasicGenerator && !(machine instanceof MTERTGenerator))
+            .filter(machine -> ((MTEBasicGenerator) machine).getRecipeMap() != null)
+            .map(machine -> Arguments.of(machine.getMetaName(), machine));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("listGeneratorsWithFuelRecipes")
+    void generatorCalculatorHasTheFuelValueOfThePlacedGenerator(String name, MTEBasicGenerator generator) {
+        final FuelCalculator calculator = generator.createFuelCalculator(new KnobValues());
+        final long ratedEUt = GTValues.V[generator.mTier];
+
+        for (GTRecipe fuel : generator.getRecipeMap()
+            .getAllRecipes()) {
+            final ItemStack item = fuel.getRepresentativeInput(0);
+            final FluidStack fluid = item == null ? fuel.getRepresentativeFluidInput(0)
+                : GTUtility.getFluidForFilledItem(item, true);
+            final long fuelValue = fluid == null ? generator.getFuelValue(item, true)
+                : generator.getFuelValue(fluid, true);
+            if (fuel.mHidden || fuelValue <= 0) continue;
+
+            final FuelCalculator fuelCalculator = calculator.forFuel(fuel);
+            assertEquals(Math.min(ratedEUt, fuelValue), fuelCalculator.computeEUt(1));
+            assertEquals(ratedEUt, fuelCalculator.computeEUt(fuelCalculator.getMaxFuelUse()));
         }
     }
 
