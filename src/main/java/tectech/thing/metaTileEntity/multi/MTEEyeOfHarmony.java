@@ -27,8 +27,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
@@ -56,6 +58,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.casing.Casings;
+import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
@@ -66,6 +69,10 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -75,9 +82,12 @@ import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
+import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
@@ -128,11 +138,29 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
     private static final int TOTAL_CASING_TIERS_WITH_POWER_PENALTY = 8;
     private static final long PRECISION_MULTIPLIER = 1_000_000;
     // Exact value to get 2^21 parallels.
-    private static final long ASTRAL_ARRAY_LIMIT = 8637;
+    private static final int ASTRAL_ARRAY_LIMIT = 8637;
+    private static final int MAX_CIRCUIT = 24;
+
+    private static final Knob<Integer> COMPRESSION = Knob.ofInt("tectech:eoh_compression", 0, 8)
+        .inStructure(
+            GTStructureChannels.EOH_COMPRESSION,
+            meta -> new ItemStack(TTCasingsContainer.SpacetimeCompressionFieldGenerators, 1, meta));
+    private static final Knob<Integer> TIME_DILATION = Knob.ofInt("tectech:eoh_time_dilation", 0, 8)
+        .inStructure(
+            GTStructureChannels.EOH_DILATION,
+            meta -> new ItemStack(TTCasingsContainer.TimeAccelerationFieldGenerator, 1, meta));
+    private static final Knob<Integer> STABILISATION = Knob.ofInt("tectech:eoh_stabilisation", 0, 8)
+        .inStructure(
+            GTStructureChannels.EOH_STABILISATION,
+            meta -> new ItemStack(TTCasingsContainer.StabilisationFieldGenerators, 1, meta));
+    /** The duration is half, and the start EU is 4 times as high, for each step of the circuit number. */
+    private static final Knob<Integer> CIRCUIT = Knob.ofInt("tectech:eoh_circuit", 0, MAX_CIRCUIT)
+        .inItem("gt.knob.place.input_bus", GTUtility::getIntegratedCircuit);
+    private static final Knob<Integer> ASTRAL_ARRAYS = Knob.ofInt("tectech:eoh_astral_arrays", 0, ASTRAL_ARRAY_LIMIT)
+        .inItem("gt.knob.place.input_bus", count -> CustomItemList.astralArrayFabricator.get(1));
 
     private UUID userUUID;
     private BigInteger outputEU_BigInt = BigInteger.ZERO;
-    private long startEU = 0;
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, IItemSource source, EntityPlayerMP actor) {
@@ -801,10 +829,8 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         stellarPlasmaOverflowProbabilityAdjustment = 1 - exp(-GTUtility.powInt(30 * stellarPlasmaExcessPercentage, 2));
     }
 
-    private double recipeChanceCalculator() {
-        double chance = currentRecipe.getBaseRecipeSuccessChance()
-            - timeAccelerationFieldMetadata * TIME_ACCEL_DECREASE_CHANCE_PER_TIER
-            + stabilisationFieldMetadata * STABILITY_INCREASE_PROBABILITY_DECREASE_YIELD_PER_TIER;
+    private double recipeChanceCalculator(KnobValues knobs) {
+        double chance = computeSuccessChance(knobs, currentRecipe);
 
         if (parallelAmount > 1) {
             chance -= stellarPlasmaOverflowProbabilityAdjustment;
@@ -819,8 +845,8 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         return MathHelper.clamp_double(chance, 0.0, 1.0);
     }
 
-    private double recipeYieldCalculator() {
-        double yield = 1.0 - stabilisationFieldMetadata * STABILITY_INCREASE_PROBABILITY_DECREASE_YIELD_PER_TIER;
+    private double recipeYieldCalculator(KnobValues knobs) {
+        double yield = computeYield(knobs);
 
         if (parallelAmount > 1) {
             yield -= stellarPlasmaOverflowProbabilityAdjustment;
@@ -830,21 +856,86 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         return MathHelper.clamp_double(yield, 0.0, 1.0);
     }
 
-    private int recipeProcessTimeCalculator(final long recipeTime, final long recipeSpacetimeCasingRequired) {
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(COMPRESSION, () -> spacetimeCompressionFieldMetadata)
+            .add(TIME_DILATION, () -> timeAccelerationFieldMetadata)
+            .add(STABILISATION, () -> stabilisationFieldMetadata)
+            .add(CIRCUIT, () -> (int) currentCircuitMultiplier)
+            .add(ASTRAL_ARRAYS, () -> (int) Math.min(astralArrayAmount, ASTRAL_ARRAY_LIMIT));
+    }
 
-        // Tier 1 recipe.
-        // Tier 2 spacetime blocks.
-        // = 3% discount.
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return new OverclockCalculator().setNoOverclock(true)
+            .setUnlimitedTierSkips()
+            .setParallel(computeParallel(knobs))
+            .setRecipeRule(
+                (calculator, recipe) -> calculator.setDuration(computeDuration(knobs, getEyeOfHarmonyRecipe(recipe))));
+    }
 
-        // Tier 1 recipe.
-        // Tier 3 spacetime blocks.
-        // = 3%*3% = 5.91% discount.
+    @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final int requiredTier = (int) getEyeOfHarmonyRecipe(recipe).getSpacetimeCasingTierRequired();
+        return knobs.get(COMPRESSION) < requiredTier ? CheckRecipeResultRegistry.insufficientMachineTier(requiredTier)
+            : CheckRecipeResultRegistry.SUCCESSFUL;
+    }
 
-        final long spacetimeCasingDifference = (recipeSpacetimeCasingRequired - spacetimeCompressionFieldMetadata);
-        final double recipeTimeDiscounted = recipeTime * GTUtility.powInt(2.0, -timeAccelerationFieldMetadata)
-            * GTUtility.powInt(1 - SPACETIME_CASING_DIFFERENCE_DISCOUNT_PERCENTAGE, -spacetimeCasingDifference)
-            * Math.min(1, GTUtility.powInt(2, -currentCircuitMultiplier));
-        return (int) Math.max(recipeTimeDiscounted, 1.0);
+    private static EyeOfHarmonyRecipe getEyeOfHarmonyRecipe(GTRecipe recipe) {
+        return (EyeOfHarmonyRecipe) recipe.mSpecialItems;
+    }
+
+    private static int computeParallel(KnobValues knobs) {
+        return (int) GTUtility.powInt(2, computeParallelExponent(knobs));
+    }
+
+    private static long computeParallelExponent(KnobValues knobs) {
+        final int astralArrays = knobs.get(ASTRAL_ARRAYS);
+        if (astralArrays == 0) return 0;
+        return (long) Math.floor(Math.log(PARALLEL_FOR_FIRST_ASTRAL_ARRAY * astralArrays) / LOG_CONSTANT);
+    }
+
+    private static int computeDuration(KnobValues knobs, EyeOfHarmonyRecipe recipe) {
+        final long tiersAboveRecipe = knobs.get(COMPRESSION) - recipe.getSpacetimeCasingTierRequired();
+        final double duration = recipe.getRecipeTimeInTicks() * GTUtility.powInt(2.0, -knobs.get(TIME_DILATION))
+            * GTUtility.powInt(1 - SPACETIME_CASING_DIFFERENCE_DISCOUNT_PERCENTAGE, tiersAboveRecipe)
+            * Math.min(1, GTUtility.powInt(2, -knobs.get(CIRCUIT)));
+        return (int) Math.max(duration, 1.0);
+    }
+
+    /** Returns the EU that the recipe start takes from the owner's wireless network. */
+    public static BigInteger computeStartEU(KnobValues knobs, EyeOfHarmonyRecipe recipe) {
+        final BigInteger startEU = BigInteger.valueOf(recipe.getEUStartCost())
+            .multiply(BigInteger.valueOf((long) GTUtility.powInt(4, knobs.get(CIRCUIT))));
+        return scaleToParallel(startEU, knobs, PARALLEL_MULTIPLIER_CONSTANT);
+    }
+
+    /** Returns the EU that the wireless network of the owner gets when the recipe ends, even for a failed recipe. */
+    public static BigInteger computeOutputEU(KnobValues knobs, EyeOfHarmonyRecipe recipe) {
+        final double penalty = (TOTAL_CASING_TIERS_WITH_POWER_PENALTY - knobs.get(STABILISATION))
+            * STABILITY_INCREASE_PROBABILITY_DECREASE_YIELD_PER_TIER;
+        final BigInteger outputEU = BigInteger.valueOf((long) (recipe.getEUOutput() * (1 - penalty)));
+        return scaleToParallel(outputEU, knobs, 1);
+    }
+
+    private static BigInteger scaleToParallel(BigInteger eu, KnobValues knobs, double multiplier) {
+        final long exponent = computeParallelExponent(knobs);
+        if (exponent == 0) return eu;
+
+        final double powerMultiplier = Math.max(1, GTUtility.powInt(POWER_INCREASE_CONSTANT, exponent));
+        return eu.multiply(BigInteger.valueOf((long) (powerMultiplier * multiplier * PRECISION_MULTIPLIER)))
+            .divide(BigInteger.valueOf((long) (PRECISION_MULTIPLIER * POWER_DIVISION_CONSTANT)));
+    }
+
+    /** Returns the chance without the penalty for excess input fluid. The chance can be above 1. */
+    public static double computeSuccessChance(KnobValues knobs, EyeOfHarmonyRecipe recipe) {
+        return recipe.getBaseRecipeSuccessChance() - knobs.get(TIME_DILATION) * TIME_ACCEL_DECREASE_CHANCE_PER_TIER
+            + knobs.get(STABILISATION) * STABILITY_INCREASE_PROBABILITY_DECREASE_YIELD_PER_TIER;
+    }
+
+    public static double computeYield(KnobValues knobs) {
+        return 1.0 - knobs.get(STABILISATION) * STABILITY_INCREASE_PROBABILITY_DECREASE_YIELD_PER_TIER;
     }
 
     @Override
@@ -982,9 +1073,6 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
             .addOutputBus("1", ItemList.Hatch_Output_Bus_ME.get(1).getDisplayName(), 1)
             .addOutputHatch("1", ItemList.Hatch_Output_ME.get(1).getDisplayName(), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.EOH_STABILISATION)
-            .addSubChannel(GTStructureChannels.EOH_DILATION)
-            .addSubChannel(GTStructureChannels.EOH_COMPRESSION)
             .toolTipFinisher(EnumChatFormatting.GRAY, 41);
         // spotless:on
         return tt;
@@ -1081,7 +1169,9 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         if (currentRecipe == null) {
             return CheckRecipeResultRegistry.NO_RECIPE;
         }
-        CheckRecipeResult result = processRecipe(currentRecipe);
+        readInputBus();
+        CheckRecipeResult result = checkStoredFluids();
+        if (result.wasSuccessful()) result = super.checkProcessing_EM();
         if (!result.wasSuccessful()) currentRecipe = null;
         return result;
     }
@@ -1098,14 +1188,60 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         return validFluidMap.get(Materials.RawStarMatter.mFluid);
     }
 
-    public CheckRecipeResult processRecipe(EyeOfHarmonyRecipe recipeObject) {
+    @Override
+    protected ProcessingLogic createProcessingLogic() {
+        return new ProcessingLogic() {
 
+            @Nonnull
+            @Override
+            protected Stream<GTRecipe> findRecipeMatches(@Nullable RecipeMap<?> map) {
+                return getRecipeMap().getAllRecipes()
+                    .stream()
+                    .filter(recipe -> recipe.mSpecialItems == currentRecipe);
+            }
+
+            // the internal storage has the input fluids, and `outputAfterRecipe_EM()` ejects the outputs
+            @Nonnull
+            @Override
+            protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
+                return new ParallelHelper().setRecipe(recipe)
+                    .setMachine(machine, false, false)
+                    .setMaxParallelCalculator((gtRecipe, maxParallel, fluids, items) -> maxParallel)
+                    .setInputConsumer((gtRecipe, parallel, fluids, items) -> {})
+                    .setConsumption(true)
+                    .setCustomItemOutputCalculation(parallel -> GTValues.emptyItemStackArray)
+                    .setCustomFluidOutputCalculation(parallel -> GTValues.emptyFluidStackArray)
+                    .setOutputCalculation(true);
+            }
+
+            @Nonnull
+            @Override
+            protected CheckRecipeResult onRecipeStart(@Nonnull GTRecipe recipe) {
+                return startRecipe(knobs, currentRecipe);
+            }
+        };
+    }
+
+    // the planet block and the internal storage are the inputs, so the input hatches aren't searched
+    @Override
+    @Nonnull
+    protected CheckRecipeResult doCheckRecipe() {
+        return processingLogic.process();
+    }
+
+    // the astral arrays set the parallel, and the power panel doesn't limit the parallel
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
+
+    private void readInputBus() {
         // Get circuit damage, clamp it and then use it later for overclocking.
         currentCircuitMultiplier = 0;
         for (ItemStack itemStack : mInputBusses.get(0)
             .getRealInventory()) {
             if (GTUtility.isAnyIntegratedCircuit(itemStack)) {
-                currentCircuitMultiplier = MathHelper.clamp_int(itemStack.getItemDamage(), 0, 24);
+                currentCircuitMultiplier = MathHelper.clamp_int(itemStack.getItemDamage(), 0, MAX_CIRCUIT);
                 break;
             }
         }
@@ -1120,17 +1256,10 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
             }
         }
 
-        long parallelExponent = 1;
+        parallelAmount = computeParallel(readKnobs());
+    }
 
-        if (astralArrayAmount != 0) {
-            parallelExponent = (long) Math.floor(
-                Math.log(PARALLEL_FOR_FIRST_ASTRAL_ARRAY * Math.min(astralArrayAmount, ASTRAL_ARRAY_LIMIT))
-                    / LOG_CONSTANT);
-            parallelAmount = (long) GTUtility.powInt(2, parallelExponent);
-        } else {
-            parallelAmount = 1;
-        }
-
+    private CheckRecipeResult checkStoredFluids() {
         // Debug mode, overwrites the required fluids to initiate the recipe to 100L of each.
         if (parallelAmount > 1) {
             if ((EOH_DEBUG_MODE && getStellarPlasmaStored() < 100) || (!EOH_DEBUG_MODE && getStellarPlasmaStored()
@@ -1151,50 +1280,17 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
             }
         }
 
-        if (spacetimeCompressionFieldMetadata == -1) {
-            return CheckRecipeResultRegistry
-                .insufficientMachineTier((int) recipeObject.getSpacetimeCasingTierRequired());
-        }
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
 
-        // Check tier of spacetime compression blocks is high enough.
-        if (spacetimeCompressionFieldMetadata < recipeObject.getSpacetimeCasingTierRequired()) {
-            return CheckRecipeResultRegistry
-                .insufficientMachineTier((int) recipeObject.getSpacetimeCasingTierRequired());
-        }
-
-        // Calculate multipliers used in power calculations
-        double powerMultiplier = Math.max(1, GTUtility.powInt(POWER_INCREASE_CONSTANT, parallelExponent));
-
-        // Determine EU recipe input
-        startEU = recipeObject.getEUStartCost();
-
-        // Calculate normal EU values
-        double outputEUPenalty = (TOTAL_CASING_TIERS_WITH_POWER_PENALTY - stabilisationFieldMetadata)
-            * STABILITY_INCREASE_PROBABILITY_DECREASE_YIELD_PER_TIER;
-        outputEU_BigInt = BigInteger.valueOf((long) (recipeObject.getEUOutput() * (1 - outputEUPenalty)));
-        usedEU = BigInteger.valueOf(-startEU)
-            .multiply(BigInteger.valueOf((long) GTUtility.powInt(4, currentCircuitMultiplier)));
-
-        // Calculate parallel EU values
-        if (parallelAmount > 1) {
-            outputEU_BigInt = outputEU_BigInt
-                .multiply(BigInteger.valueOf((long) (powerMultiplier * PRECISION_MULTIPLIER)))
-                .divide(BigInteger.valueOf((long) (PRECISION_MULTIPLIER * POWER_DIVISION_CONSTANT)));
-
-            usedEU = usedEU
-                .multiply(
-                    BigInteger.valueOf((long) (powerMultiplier * PARALLEL_MULTIPLIER_CONSTANT * PRECISION_MULTIPLIER)))
-                .divide(BigInteger.valueOf((long) (PRECISION_MULTIPLIER * POWER_DIVISION_CONSTANT)));
-        }
+    private CheckRecipeResult startRecipe(KnobValues knobs, EyeOfHarmonyRecipe recipeObject) {
+        outputEU_BigInt = computeOutputEU(knobs, recipeObject);
+        usedEU = computeStartEU(knobs, recipeObject).negate();
 
         // Remove EU from the users network.
         if (!addEUToGlobalEnergyMap(userUUID, usedEU)) {
             return CheckRecipeResultRegistry.insufficientStartupPower(usedEU.abs());
         }
-
-        mMaxProgresstime = recipeProcessTimeCalculator(
-            recipeObject.getRecipeTimeInTicks(),
-            recipeObject.getSpacetimeCasingTierRequired());
 
         calculateInputFluidExcessValues(recipeObject.getHydrogenRequirement(), recipeObject.getHeliumRequirement());
 
@@ -1206,13 +1302,11 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
 
         // If pityChance needs to be reset, it will be set to Double.MIN_Value at the end of the recipe.
         if (pityChance == Double.MIN_VALUE) {
-            pityChance = currentRecipe.getBaseRecipeSuccessChance()
-                - timeAccelerationFieldMetadata * TIME_ACCEL_DECREASE_CHANCE_PER_TIER
-                + stabilisationFieldMetadata * STABILITY_INCREASE_PROBABILITY_DECREASE_YIELD_PER_TIER;
+            pityChance = computeSuccessChance(knobs, recipeObject);
         }
 
         previousRecipeChance = successChance;
-        successChance = recipeChanceCalculator();
+        successChance = recipeChanceCalculator(knobs);
         currentRecipeRocketTier = currentRecipe.getRocketTier();
 
         // Reduce internal storage by input fluid quantity required for recipe.
@@ -1223,7 +1317,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
             validFluidMap.put(Materials.Helium.mGas, 0L);
         }
 
-        yield = recipeYieldCalculator();
+        yield = recipeYieldCalculator(knobs);
         if (EOH_DEBUG_MODE) {
             successChance = 1; // Debug recipes, sets them to 100% output chance.
         }
@@ -1363,7 +1457,6 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         // Output EU
         addEUToGlobalEnergyMap(userUUID, outputEU_BigInt);
 
-        startEU = 0;
         outputEU_BigInt = BigInteger.ZERO;
 
         outputFailedChance();

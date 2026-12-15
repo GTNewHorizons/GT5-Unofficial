@@ -33,7 +33,6 @@ import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.godforge.MTEPlasmaModuleGui;
@@ -94,25 +93,7 @@ public class MTEPlasmaModule extends MTEBaseModule {
                 overwriteCalculatedEut(0);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).setEUt(getSafeProcessingVoltage())
-                    .setDurationDecreasePerOC(getOverclockTimeFactor());
-            }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(Long.MAX_VALUE);
-        logic.setAvailableAmperage(Integer.MAX_VALUE);
-        logic.setAmperageOC(false);
-        logic.setUnlimitedTierSkips();
-        logic.setMaxParallel(getActualParallel());
-        logic.setSpeedBonus(getSpeedBonus());
-        logic.setEuModifier(getEnergyDiscount());
     }
 
     public int getInputMaxParallel() {

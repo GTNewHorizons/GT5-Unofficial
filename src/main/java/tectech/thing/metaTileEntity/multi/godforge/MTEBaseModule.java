@@ -6,8 +6,13 @@ import static gregtech.common.misc.WirelessNetworkManager.processInitialSettings
 import static tectech.thing.casing.TTCasingsContainer.GodforgeCasings;
 
 import java.math.BigInteger;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.LongStream;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -32,6 +37,9 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.recipe.RecipeMap;
@@ -40,10 +48,14 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTStructureUtility;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
+import tectech.thing.metaTileEntity.multi.godforge.upgrade.ForgeOfGodsUpgrade;
+import tectech.thing.metaTileEntity.multi.godforge.util.ForgeOfGodsData;
+import tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath;
 
 public abstract class MTEBaseModule extends TTMultiblockBase implements ISurvivalConstructable {
 
@@ -66,8 +78,31 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
     protected BigInteger powerTally = BigInteger.ZERO;
     protected long recipeTally = 0;
     private long currentRecipeHeat = 0;
+    private ForgeOfGodsData forgeData = new ForgeOfGodsData();
     private static IIconContainer ScreenON;
     private static IIconContainer ScreenOFF;
+
+    private static final Knob<Integer> FUEL_FACTOR = Knob.ofInt("tectech:godforge_fuel_factor", 1, Integer.MAX_VALUE);
+    private static final Knob<Integer> RING_AMOUNT = Knob.ofInt("tectech:godforge_ring_amount", 1, 3);
+    private static final List<Long> POWERS_OF_TEN = LongStream.iterate(1, power -> power * 10)
+        .limit(19)
+        .boxed()
+        .toList();
+    /** A player can type any charge in the battery window of the Forge of the Gods. */
+    private static final Knob<Long> MAX_BATTERY_CHARGE = Knob
+        .ofValues("tectech:godforge_max_battery_charge", POWERS_OF_TEN, String::valueOf);
+    private static final Knob<Long> BATTERY_CHARGE = Knob
+        .ofValues("tectech:godforge_battery_charge", POWERS_OF_TEN, String::valueOf);
+    /** The calculator reads this voltage when the upgrade {@link ForgeOfGodsUpgrade#TBF} is active. */
+    private static final Knob<Long> PROCESSING_VOLTAGE = Knob.ofValues(
+        "tectech:godforge_processing_voltage",
+        Arrays.stream(GTValues.V)
+            .boxed()
+            .toList(),
+        voltage -> GTValues.VN[GTUtility.getTier(voltage)]);
+    private static final Knob<Integer> PARALLEL_LIMIT = Knob
+        .ofInt("tectech:godforge_parallel_limit", 1, Integer.MAX_VALUE);
+    private static final Map<ForgeOfGodsUpgrade, Knob<Boolean>> UPGRADES = createUpgradeKnobs();
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final int TEXTURE_INDEX = 960;
@@ -106,7 +141,8 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
         }
     }
 
-    public void connect() {
+    public void connect(ForgeOfGodsData data) {
+        forgeData = data;
         isConnected = true;
     }
 
@@ -272,6 +308,74 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
     @Override
     public long getMaxInputVoltage() {
         return GTValues.V[tier];
+    }
+
+    private static Map<ForgeOfGodsUpgrade, Knob<Boolean>> createUpgradeKnobs() {
+        final Map<ForgeOfGodsUpgrade, Knob<Boolean>> knobs = new EnumMap<>(ForgeOfGodsUpgrade.class);
+        for (ForgeOfGodsUpgrade upgrade : ForgeOfGodsUpgrade.VALUES) {
+            final String upgradeName = upgrade.name()
+                .toLowerCase(Locale.ROOT);
+            knobs.put(upgrade, Knob.ofBoolean("tectech:godforge_upgrade_" + upgradeName));
+        }
+        return knobs;
+    }
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(FUEL_FACTOR, () -> forgeData.getFuelConsumptionFactor())
+            .add(RING_AMOUNT, () -> forgeData.getRingAmount())
+            .add(MAX_BATTERY_CHARGE, () -> forgeData.getMaxBatteryCharge())
+            .add(BATTERY_CHARGE, () -> forgeData.getInternalBattery())
+            .add(PROCESSING_VOLTAGE, this::getProcessingVoltage)
+            .add(PARALLEL_LIMIT, this::getPowerPanelParallelLimit);
+        UPGRADES.forEach((upgrade, knob) -> knobs.add(knob, () -> forgeData.isUpgradeActive(upgrade)));
+    }
+
+    @Override
+    public final OverclockCalculator createCalculator(KnobValues knobs) {
+        final ForgeOfGodsData data = createForgeData(knobs);
+        // GodforgeMath writes to the fields of a module, so a module without a tile entity gets the numbers of `knobs`
+        final MTEBaseModule module = (MTEBaseModule) newMetaEntity(null);
+        module.alwaysMaxParallel = false;
+        module.powerPanelMaxParallel = knobs.get(PARALLEL_LIMIT);
+
+        // the parallel depends on the heat, and the speed bonus depends on both
+        GodforgeMath.calculateMaxHeatForModules(module, data);
+        GodforgeMath.calculateMaxParallelForModules(module, data);
+        GodforgeMath.calculateSpeedBonusForModules(module, data);
+        GodforgeMath.calculateEnergyDiscountForModules(module, data);
+        GodforgeMath.setMiscModuleParameters(module, data);
+        if (module.getVoltageConfig()) module.setProcessingVoltage(knobs.get(PROCESSING_VOLTAGE));
+        else GodforgeMath.calculateProcessingVoltageForModules(module, data);
+        return module.createModuleCalculator();
+    }
+
+    private static ForgeOfGodsData createForgeData(KnobValues knobs) {
+        final ForgeOfGodsData data = new ForgeOfGodsData();
+        data.setFuelConsumptionFactor(knobs.get(FUEL_FACTOR));
+        data.setRingAmount(knobs.get(RING_AMOUNT));
+        data.setMaxBatteryCharge(knobs.get(MAX_BATTERY_CHARGE));
+        data.setInternalBattery(knobs.get(BATTERY_CHARGE));
+        UPGRADES.forEach(
+            (upgrade, knob) -> {
+                if (knobs.get(knob)) data.getUpgrades()
+                    .unlockUpgrade(upgrade);
+            });
+        return data;
+    }
+
+    /** Creates the calculator from the fields of this module. */
+    protected OverclockCalculator createModuleCalculator() {
+        // `ParallelHelper` splits an EU/t without a limit, and the overclock gets the safe processing voltage
+        return new OverclockCalculator().setEUt(Long.MAX_VALUE)
+            .setAmperage(Integer.MAX_VALUE)
+            .setUnlimitedTierSkips()
+            .setDurationModifier(getSpeedBonus())
+            .setEUtDiscount(getEnergyDiscount())
+            .pinParallelBudget()
+            .setEUt(getSafeProcessingVoltage())
+            .setDurationDecreasePerOC(getOverclockTimeFactor())
+            .setParallel(getActualParallel());
     }
 
     // This prevents processingLogic from overflowing on energy, can be changed if/when it can handle > max long
@@ -450,7 +554,7 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
     protected static class GorgeModuleProcessingLogic extends ProcessingLogic {
 
         protected final BigInteger predictDrainedEnergy(GTRecipe recipe) {
-            OverclockCalculator calculator = this.createOverclockCalculator(recipe);
+            OverclockCalculator calculator = this.createCalculator(recipe);
             ParallelHelper helper = this.createParallelHelper(recipe);
             helper.setConsumption(false);
             helper.setCalculator(calculator);
