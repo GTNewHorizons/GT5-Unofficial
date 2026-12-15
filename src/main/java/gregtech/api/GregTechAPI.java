@@ -339,6 +339,47 @@ public class GregTechAPI {
     }
 
     /**
+     * Merges specific block metadata values (0-31) into the machine-block update bitmask for {@code aBlock}.
+     */
+    public static boolean registerMachineBlockMetas(Block aBlock, int... aMetas) {
+        if (aBlock == null || aMetas == null || aMetas.length == 0) return false;
+        int bitmask = sMachineIDs.getOrDefault(aBlock, 0);
+        for (int meta : aMetas) {
+            if (meta >= 0 && meta < Integer.SIZE) {
+                bitmask |= 1 << meta;
+            }
+        }
+        return registerMachineBlock(aBlock, bitmask);
+    }
+
+    /**
+     * Registers vanilla and GT metal storage blocks used inside multiblock structures so placing, breaking, or
+     * propagating through them triggers structure updates.
+     */
+    public static void registerStructureMetalMachineBlocks(Block ironBlock) {
+        // Steam Presser / Compressor / Mixer
+        registerMachineBlockMetas(ironBlock, 0);
+        registerMachineBlockMetas(sBlockMetal6, 13);
+        // Industrial Chemical Bath
+        registerMachineBlockMetas(sBlockMetal2, 7);
+        registerMachineBlockMetas(sBlockMetal8, 6);
+        // Spinmatron / Electric Implosion Compressor / Exo-Foundry
+        registerMachineBlockMetas(sBlockMetal4, 13);
+        registerMachineBlockMetas(sBlockMetal5, 2, 3);
+        registerMachineBlockMetas(sBlockMetal9, 3, 4, 6, 7, 8, 13);
+    }
+
+    /**
+     * Triggers a machine block update at the given coordinates when {@code aBlock} and {@code aMeta} are registered on
+     * the server side.
+     */
+    public static boolean causeMachineUpdateIfRegistered(Block aBlock, World aWorld, int aX, int aY, int aZ,
+        int aMeta) {
+        if (aWorld == null || aWorld.isRemote || !isMachineBlock(aBlock, aMeta)) return false;
+        return causeMachineUpdate(aWorld, aX, aY, aZ);
+    }
+
+    /**
      * Provides a new BaseMetaTileEntity. Because some interfaces are not always loaded (Buildcraft, Universal
      * Electricity) we have to use invocation at the constructor of the BaseMetaTileEntity.
      */
