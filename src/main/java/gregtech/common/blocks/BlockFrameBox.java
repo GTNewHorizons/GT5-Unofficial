@@ -40,6 +40,7 @@ import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.BaseTileEntity;
 import gregtech.api.metatileentity.CoverableTileEntity;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.LightingHelper;
 import gregtech.common.config.Gregtech;
 import gregtech.common.render.GTRendererBlock;
 
@@ -160,6 +161,24 @@ public class BlockFrameBox extends BlockContainer implements IBlockWithTextures,
     @Override
     public int getRenderType() {
         return GTRendererBlock.RENDER_ID;
+    }
+
+    /**
+     * The material color, which our renderer takes from {@link #getTextures(int)}. Reported for renderers that draw the
+     * plain icon from {@link #getIcon(int, int)}, like slopes of other mods.
+     */
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int getRenderColor(int meta) {
+        Materials material = getMaterial(meta);
+        if (material == null) return super.getRenderColor(meta);
+        return LightingHelper.getColor(material.mRGBa);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
+        return getRenderColor(world.getBlockMetadata(x, y, z));
     }
 
     @Override

@@ -165,7 +165,7 @@ beamline.rate=Скорость
 beamline.temperature=Температура
 beamline.temperature.fmt=Температура: §4%s§r К
 beamline.coolusage=Потребляется хладогента
-beamline.coolusage.fmt=Потребляется хладогента: §b%s§r кЛ/с
+beamline.coolusage.fmt=Потребляется хладогента: §b%s§r/с
 
 beamline.out_pre=Мультиблоковый выход установки для литографии
 beamline.out_pre.hdr=§lМультиблоковый выход: §r
