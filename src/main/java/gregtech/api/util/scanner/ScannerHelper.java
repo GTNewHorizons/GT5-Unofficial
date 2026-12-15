@@ -1,9 +1,7 @@
 package gregtech.api.util.scanner;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.D1;
-import static gregtech.api.enums.GTValues.E;
 import static gregtech.api.util.GTUtility.getFluidName;
 import static gregtech.api.util.GTUtility.getTier;
 import static gregtech.common.UndergroundOil.undergroundOilReadInformation;
@@ -21,7 +19,6 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.MinecraftForge;
@@ -35,6 +32,7 @@ import org.apache.commons.lang3.StringUtils;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignment;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentProvider;
 
@@ -50,6 +48,9 @@ import gregtech.api.interfaces.tileentity.IBasicEnergyContainer;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.metatileentity.implementations.MTECable;
+import gregtech.api.metatileentity.implementations.MTEFluidPipe;
+import gregtech.api.metatileentity.implementations.MTEItemPipe;
 import gregtech.common.pollution.Pollution;
 import ic2.api.energy.tile.IEnergyConductor;
 import ic2.api.reactor.IReactor;
@@ -59,14 +60,6 @@ import ic2.api.tile.IWrenchable;
 public class ScannerHelper {
 
     // region Translate
-    private static String trans(String name) {
-        return StatCollector.translateToLocal("GT5U.scanner." + name);
-    }
-
-    private static String trans(String name, Object... param) {
-        return StatCollector.translateToLocalFormatted("GT5U.scanner." + name, param);
-    }
-
     private static IChatComponent transComp(String name) {
         return new ChatComponentTranslation("GT5U.scanner." + name);
     }
@@ -78,6 +71,10 @@ public class ScannerHelper {
     private static IChatComponent goldComp(Object val) {
         return new ChatComponentText(String.valueOf(val))
             .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
+    }
+
+    private static IChatComponent goldNumComp(Number val) {
+        return new ChatComponentNumber(val).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
     }
 
     private static IChatComponent goldFluidComp(Number amount) {
@@ -232,10 +229,18 @@ public class ScannerHelper {
             int metaTileId = gtTE.getMetaTileID();
             if (metaTileId >= 0 && metaTileId < GregTechAPI.METATILEENTITIES.length) {
                 IMetaTileEntity machine = GregTechAPI.METATILEENTITIES[metaTileId];
-                if (machine != null && machine.getClass()
-                    .isAnnotationPresent(IMetaTileEntity.SkipGenerateName.class)
-                    && nameKey.equals(machine.getLocalNameKey())) {
-                    return new ChatComponentItemName(new ItemStack(block, 1, metaTileId));
+                if (machine != null) {
+                    // Pipe getInventoryName() is a server-side translated string, not a key, so the
+                    // client cannot re-translate it; resolve via item stack for the client locale.
+                    if (machine.getClass() == MTEFluidPipe.class || machine.getClass() == MTEItemPipe.class
+                        || machine.getClass() == MTECable.class) {
+                        return new ChatComponentItemName(new ItemStack(block, 1, metaTileId));
+                    }
+                    if (machine.getClass()
+                        .isAnnotationPresent(IMetaTileEntity.SkipGenerateName.class)
+                        && nameKey.equals(machine.getLocalNameKey())) {
+                        return new ChatComponentItemName(new ItemStack(block, 1, metaTileId));
+                    }
                 }
             }
         }
@@ -245,8 +250,7 @@ public class ScannerHelper {
     private static void addBaseInfoComp(EntityPlayer player, World world, int x, int y, int z,
         List<IChatComponent> list, TileEntity tileEntity, Block block) {
         list.add(addTitleComp("title_base_info"));
-        list.add(
-            transComp("base_info_1", goldComp(formatNumber(x)), goldComp(formatNumber(y)), goldComp(formatNumber(z))));
+        list.add(transComp("base_info_1", goldNumComp(x), goldNumComp(y), goldNumComp(z)));
         try {
             IChatComponent nameComp = getScannedBlockName(tileEntity, block)
                 .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
@@ -264,7 +268,7 @@ public class ScannerHelper {
                             gtTE.getMetaTileEntity()
                                 .getMetaName())));
             }
-            list.add(transComp("base_info_3", goldComp(hardness), goldComp(explosionResist)));
+            list.add(transComp("base_info_3", goldNumComp(hardness), goldNumComp(explosionResist)));
 
             if (block.isBeaconBase(world, x, y, z, x, y + 1, z)) {
                 list.add(transComp("base_info_4").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)));
@@ -313,11 +317,12 @@ public class ScannerHelper {
             }
             if (tileEntity instanceof IReactor reactor) {
                 list.add(addTitleComp("title_reactor_info"));
-                String currHeat = formatNumber(reactor.getHeat());
-                String maxHeat = formatNumber(reactor.getMaxHeat());
-                float heatModifier = reactor.getHeatEffectModifier();
-
-                list.add(transComp("reactor_info_1", goldComp(currHeat), goldComp(maxHeat), goldComp(heatModifier)));
+                list.add(
+                    transComp(
+                        "reactor_info_1",
+                        goldNumComp(reactor.getHeat()),
+                        goldNumComp(reactor.getMaxHeat()),
+                        goldNumComp(reactor.getHeatEffectModifier())));
                 euAmount += 500;
             }
         } catch (Exception e) {
@@ -350,11 +355,12 @@ public class ScannerHelper {
     private static void addMachineInfoComp(List<IChatComponent> list, TileEntity tileEntity) {
         try {
             if (tileEntity instanceof IGregTechDeviceInformation info && info.isGivingInformation()) {
-                final String[] data = info.getInfoData();
-                if (data == null || data.length == 0) return;
+                final List<IChatComponent> data = new ArrayList<>();
+                info.getInfoData(data);
+                if (data.isEmpty()) return;
 
                 list.add(addTitleComp("title_machine_info"));
-                for (String s : data) list.add(IGregTechDeviceInformation.toComponent(s));
+                list.addAll(data);
             }
         } catch (Exception e) {
             list.add(transComp("error_machine_info").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
@@ -365,12 +371,12 @@ public class ScannerHelper {
     private static void addCustomInfoComp(List<IChatComponent> list, TileEntity tileEntity) {
         try {
             if (tileEntity instanceof IGregTechDeviceInformation info && info.isGivingInformation()) {
-                final List<String> resultList = new ArrayList<>();
+                final List<IChatComponent> resultList = new ArrayList<>();
                 info.getExtraInfoData(resultList);
                 if (resultList.isEmpty()) return;
 
                 list.add(addTitleComp("title_custom_info"));
-                for (String s : resultList) list.add(IGregTechDeviceInformation.toComponent(s));
+                list.addAll(resultList);
             }
         } catch (Exception e) {
             list.add(transComp("error_custom_info").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
@@ -385,7 +391,12 @@ public class ScannerHelper {
                 final IAlignment alignment = alignmentProvider.getAlignment();
                 if (alignment != null) {
                     list.add(addTitleComp("title_side_info"));
-                    list.add(transComp("side_info_1", goldComp(alignment.getExtendedFacing())));
+                    list.add(
+                        transComp(
+                            "side_info_1",
+                            new ChatComponentTranslation(
+                                "structurelib.facing." + alignment.getExtendedFacing()
+                                    .getIndex()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
                     euAmount += 100;
                 }
             }
@@ -404,7 +415,7 @@ public class ScannerHelper {
                 float chance = wrenchable.getWrenchDropRate() * 100;
 
                 list.add(addTitleComp("title_wrench_info"));
-                list.add(transComp("wrench_info_1", goldComp(face), goldComp(chance)));
+                list.add(transComp("wrench_info_1", goldComp(face), goldNumComp(chance)));
                 list.add(
                     wrenchable.wrenchCanRemove(player)
                         ? transComp("wrench_info_2").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))
@@ -426,16 +437,13 @@ public class ScannerHelper {
             if (hasConductor || hasStorage) {
                 list.add(addTitleComp("title_ic2_info"));
                 if (hasConductor) {
-                    list.add(transComp("ic2_info_1", goldComp(((IEnergyConductor) tileEntity).getConductionLoss())));
+                    list.add(transComp("ic2_info_1", goldNumComp(((IEnergyConductor) tileEntity).getConductionLoss())));
                     euAmount += 200;
                 }
                 if (hasStorage) {
                     IEnergyStorage storage = (IEnergyStorage) tileEntity;
                     list.add(
-                        transComp(
-                            "ic2_info_2",
-                            goldComp(formatNumber(storage.getStored())),
-                            goldComp(formatNumber(storage.getCapacity()))));
+                        transComp("ic2_info_2", goldNumComp(storage.getStored()), goldNumComp(storage.getCapacity())));
                     euAmount += 200;
                 }
             }
@@ -450,11 +458,12 @@ public class ScannerHelper {
         int euAmount = 0;
         try {
             if (tileEntity instanceof ICoverable coverable) {
-                final String coverInfo = coverable.getCoverAtSide(side)
-                    .getDescription();
-                if (coverInfo != null && !coverInfo.equals(E)) {
+                final IChatComponent coverInfo = coverable.getCoverAtSide(side)
+                    .getDescriptionComponent();
+                if (coverInfo != null && !coverInfo.getUnformattedText()
+                    .isEmpty()) {
                     list.add(addTitleComp("title_cover_info"));
-                    list.add(new ChatComponentText(coverInfo));
+                    list.add(coverInfo);
                     euAmount += 300;
                 }
             }
@@ -469,20 +478,26 @@ public class ScannerHelper {
         try {
             if (tileEntity instanceof IBasicEnergyContainer energyContainer && energyContainer.getEUCapacity() > 0) {
                 list.add(addTitleComp("title_energy_info"));
-                String inputVoltage = formatNumber(energyContainer.getInputVoltage());
                 String inputTier = GTValues.VN[getTier(energyContainer.getInputVoltage())];
-                String inputAmperage = formatNumber(energyContainer.getInputAmperage());
-
-                String outputVoltage = formatNumber(energyContainer.getOutputVoltage());
                 String outputTier = GTValues.VN[getTier(energyContainer.getOutputVoltage())];
-                String outputAmperage = formatNumber(energyContainer.getOutputAmperage());
 
-                String storedEU = formatNumber(energyContainer.getStoredEU());
-                String euCapacity = formatNumber(energyContainer.getEUCapacity());
-
-                list.add(transComp("energy_info_1", goldComp(inputVoltage), inputTier, goldComp(inputAmperage)));
-                list.add(transComp("energy_info_2", goldComp(outputVoltage), outputTier, goldComp(outputAmperage)));
-                list.add(transComp("energy_info_3", goldComp(storedEU), goldComp(euCapacity)));
+                list.add(
+                    transComp(
+                        "energy_info_1",
+                        goldNumComp(energyContainer.getInputVoltage()),
+                        inputTier,
+                        goldNumComp(energyContainer.getInputAmperage())));
+                list.add(
+                    transComp(
+                        "energy_info_2",
+                        goldNumComp(energyContainer.getOutputVoltage()),
+                        outputTier,
+                        goldNumComp(energyContainer.getOutputAmperage())));
+                list.add(
+                    transComp(
+                        "energy_info_3",
+                        goldNumComp(energyContainer.getStoredEU()),
+                        goldNumComp(energyContainer.getEUCapacity())));
             }
         } catch (Exception e) {
             list.add(transComp("error_energy_info").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
@@ -515,7 +530,7 @@ public class ScannerHelper {
         list.add(addTitleComp("title_chunk_info"));
         if (Pollution.hasPollution(currentChunk)) {
             list.add(
-                transComp("chunk_info_1", goldComp(formatNumber(Pollution.getPollution(currentChunk))))
+                transComp("chunk_info_1", goldNumComp(Pollution.getPollution(currentChunk)))
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
         } else {
             list.add(transComp("chunk_info_2").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));
@@ -532,4 +547,34 @@ public class ScannerHelper {
     }
 
     // endregion
+
+    /**
+     * How long until a store is full or empty, as text the reader's client translates.
+     *
+     * @param seconds how long it takes
+     * @param fill    true when it is filling up, false when it is draining
+     */
+    public static IChatComponent timeUntil(double seconds, boolean fill) {
+        if (seconds < 1) {
+            return new ChatComponentTranslation(
+                fill ? "GT5U.infodata.time.completely_full" : "GT5U.infodata.time.completely_empty");
+        } else if (seconds < 60) {
+            return timeIn(seconds, "GT5U.gui.text.second");
+        } else if (seconds < 3600) {
+            return timeIn(seconds / 60, "GT5U.gui.text.minute");
+        } else if (seconds < 86400) {
+            return timeIn(seconds / 3600, "GT5U.gui.text.hour");
+        } else if (seconds < 31536000) {
+            return timeIn(seconds / 86400, "GT5U.gui.text.day");
+        }
+        double years = seconds / 31536000;
+        return years < 9_000 ? timeIn(years, "GT5U.gui.text.year")
+            : new ChatComponentTranslation("GT5U.infodata.time.over_9000");
+    }
+
+    private static IChatComponent timeIn(double amount, String unitKey) {
+        // ChatComponentNumber shows at most 2 decimals, so pick singular or plural on the shown value
+        double shown = Math.round(amount * 100) / 100.0;
+        return new ChatComponentTranslation(shown == 1 ? unitKey : unitKey + ".plural", new ChatComponentNumber(shown));
+    }
 }
