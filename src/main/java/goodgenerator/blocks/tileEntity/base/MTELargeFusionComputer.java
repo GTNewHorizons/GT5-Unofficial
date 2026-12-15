@@ -70,7 +70,10 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -124,6 +127,9 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     public static final String MAIN_NAME = "largeFusion";
     public static final int M = 1_000_000;
     private static final int MAX_ENERGY_HATCHES = 32;
+    private static final Knob<Integer> ENERGY_HATCH_COUNT = Knob
+        .ofInt(Knobs.ENERGY_HATCH_COUNT.id, 1, MAX_ENERGY_HATCHES)
+        .countOf(Knobs.ENERGY_HATCH);
     public GTRecipe lastRecipe;
     public int para;
     protected OverclockDescriber overclockDescriber;
@@ -251,9 +257,11 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
 
     @Override
     public long maxEUStore() {
-        return capableStartupCanonical()
-            * (Math.min((long) MAX_ENERGY_HATCHES, this.mEnergyHatches.size() + this.eEnergyMulti.size()))
-            / ((long) MAX_ENERGY_HATCHES);
+        return computeEUCapacity(mEnergyHatches.size() + eEnergyMulti.size());
+    }
+
+    private long computeEUCapacity(int energyHatches) {
+        return capableStartupCanonical() * Math.min(MAX_ENERGY_HATCHES, energyHatches) / MAX_ENERGY_HATCHES;
     }
 
     /**
@@ -523,6 +531,25 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(Knobs.ENERGY_HATCH, this::getBestEnergyHatch)
+            .add(ENERGY_HATCH_COUNT, this::countEnergyHatches);
+    }
+
+    @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (mRunningOnLoad) return CheckRecipeResultRegistry.SUCCESSFUL;
+
+        final long powerToStart = recipe.getMetadataOrDefault(FUSION_THRESHOLD, 0L);
+        if (powerToStart > computeEUCapacity(knobs.get(ENERGY_HATCH_COUNT))) {
+            return CheckRecipeResultRegistry.insufficientStartupPower(BigInteger.valueOf(powerToStart));
+        }
+        if (recipe.mEUt > GTValues.V[tier()]) return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
     public OverclockCalculator createCalculator(KnobValues knobs) {
         final long amperage = getSingleHatchPower() * MAX_ENERGY_HATCHES / GTValues.V[tier()];
         // `ParallelHelper` splits the EU/t of the fusion tier. `overclockDescriber.createCalculator()` sets the EU/t of
@@ -554,21 +581,6 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
             protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
                 // When the fusion first loads and is still processing, it does the recipe check without consuming.
                 return super.createParallelHelper(recipe).setConsumption(!mRunningOnLoad);
-            }
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                long powerToStart = recipe.getMetadataOrDefault(FUSION_THRESHOLD, 0L);
-                if (!mRunningOnLoad) {
-                    if (powerToStart > maxEUStore()) {
-                        return CheckRecipeResultRegistry.insufficientStartupPower(BigInteger.valueOf(powerToStart));
-                    }
-                    if (recipe.mEUt > GTValues.V[tier()]) {
-                        return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
-                    }
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
             @NotNull

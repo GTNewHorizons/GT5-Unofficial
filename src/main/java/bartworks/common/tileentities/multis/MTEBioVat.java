@@ -37,6 +37,7 @@ import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -73,6 +74,7 @@ import bartworks.API.recipe.BartWorksRecipeMaps;
 import bartworks.common.configs.Configuration;
 import bartworks.common.items.ItemLabParts;
 import bartworks.common.loaders.FluidLoader;
+import bartworks.common.loaders.RadioHatchMaterialLoader;
 import bartworks.common.net.PacketBioVatRenderer;
 import bartworks.common.tileentities.tiered.MTERadioHatch;
 import bartworks.util.BWUtil;
@@ -94,6 +96,7 @@ import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -123,6 +126,9 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
     /** The multiplier is highest when the output hatch is half full. */
     private static final Knob<Integer> FLUID_MULTIPLIER = Knob
         .ofInt("bartworks:bio_vat_fluid_multiplier", 1, Configuration.Multiblocks.bioVatMaxParallelBonus + 1);
+    // an Extremely Unstable Naquadah rod has the highest sievert
+    private static final Knob<Integer> SIEVERT = Knob.ofInt("bartworks:bio_vat_sievert", 0, 200)
+        .inItem("gt.knob.place.radio_hatch", MTEBioVat::findRadioactiveRod);
 
     private final HashSet<EntityPlayerMP> playerMPHashSet = new HashSet<>();
     private final ArrayList<MTERadioHatch> mRadHatches = new ArrayList<>();
@@ -260,7 +266,20 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
     @Override
     protected void declareKnobs(KnobList knobs) {
         super.declareKnobs(knobs);
-        knobs.add(FLUID_MULTIPLIER, () -> Math.max(mTimes, 1));
+        knobs.add(FLUID_MULTIPLIER, () -> Math.max(mTimes, 1))
+            .add(Knobs.GLASS, () -> glassTier)
+            .add(SIEVERT, () -> mSievert);
+    }
+
+    /** Returns the weakest rod with {@code sievert} or more. */
+    @Nullable
+    private static ItemStack findRadioactiveRod(int sievert) {
+        return RadioHatchMaterialLoader.getRadioHatchMaterialList()
+            .stream()
+            .filter(rod -> sievert > 0 && rod.recipeSievert >= sievert)
+            .min(Comparator.comparingInt(rod -> rod.recipeSievert))
+            .map(RadioHatchMaterialLoader.RadioHatchMaterial::getRecipeInput)
+            .orElse(null);
     }
 
     @Override
@@ -270,6 +289,19 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
         adjusted.mFluidInputs[0].amount *= multiplier;
         adjusted.mFluidOutputs[0].amount *= multiplier;
         return adjusted;
+    }
+
+    @Override
+    @NotNull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final int glass = recipe.getMetadataOrDefault(GLASS, 0);
+        if (knobs.get(Knobs.GLASS) < glass) return CheckRecipeResultRegistry.insufficientMachineTier(glass);
+
+        final Sievert needed = recipe.getMetadataOrDefault(GTRecipeConstants.SIEVERT, defaultSievertData);
+        final int sievert = knobs.get(SIEVERT);
+        if (needed.isExact && sievert != needed.sievert) return ResultWrongSievert.wrongSievert(needed.sievert);
+        if (sievert < needed.sievert) return ResultWrongSievert.insufficientSievert(needed.sievert);
+        return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     @Override
@@ -302,26 +334,9 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                Sievert data = recipe.getMetadataOrDefault(GTRecipeConstants.SIEVERT, defaultSievertData);
-                int sievert = data.sievert;
-                boolean isExact = data.isExact;
-                int glass = recipe.getMetadataOrDefault(GLASS, 0);
                 if (!BWUtil.areStacksEqualOrNull((ItemStack) recipe.mSpecialItems, MTEBioVat.this.getControllerSlot()))
                     return CheckRecipeResultRegistry.NO_RECIPE;
-                MTEBioVat.this.mNeededSievert = sievert;
-
-                if (MTEBioVat.this.glassTier < glass) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(glass);
-                }
-
-                if (!isExact) {
-                    if (MTEBioVat.this.mSievert < MTEBioVat.this.mNeededSievert) {
-                        return ResultWrongSievert.insufficientSievert(MTEBioVat.this.mNeededSievert);
-                    }
-                } else if (MTEBioVat.this.mSievert != sievert) {
-                    return ResultWrongSievert.wrongSievert(sievert);
-                }
-
+                mNeededSievert = recipe.getMetadataOrDefault(GTRecipeConstants.SIEVERT, defaultSievertData).sievert;
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
