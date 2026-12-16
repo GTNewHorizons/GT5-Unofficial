@@ -61,7 +61,8 @@ public enum GTStructureChannels implements IStructureChannels {
     ANGLE("angle"),
     RINGS("rings"),
     LHC_MODULES("lhc_modules"),
-    STRUCTURE_WIDTH("width");
+    STRUCTURE_WIDTH("width"),
+    PRIMARY_TESLA_WINDINGS("primary_tesla_windings");
     //
 
     private final String channel;
