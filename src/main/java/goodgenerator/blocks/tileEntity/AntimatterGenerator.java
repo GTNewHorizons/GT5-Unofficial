@@ -69,7 +69,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<AntimatterGenerator>
     implements ISurvivalConstructable {
 
-    public static final BigInteger ANTIMATTER_FUEL_VALUE = BigInteger.valueOf(1_000_000_000_000L);
+    public static final BigDecimal ANTIMATTER_FUEL_VALUE = BigDecimal.valueOf(1_000_000_000_000L);
     public static final String MAIN_NAME = "antimatterGenerator";
 
     private UUID owner_uuid;
@@ -188,8 +188,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
             float efficiency = Math
                 .min(((float) antimatter / (float) catalystCount), ((float) catalystCount / (float) antimatter));
             updateAnnihilationEfficiency(efficiency);
-            generatedEU = new BigDecimal(ANTIMATTER_FUEL_VALUE)
-                .multiply(BigDecimal.valueOf(Math.pow(antimatter, modifier)))
+            generatedEU = ANTIMATTER_FUEL_VALUE.multiply(BigDecimal.valueOf(Math.pow(antimatter, modifier)))
                 .multiply(BigDecimal.valueOf(efficiency))
                 .toBigInteger();
         } else { // Set stats and return if supplied antimatter with incorrect fluid.
@@ -300,7 +299,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
             .addMarkdown(
                 new ResourceLocation("gregtech", "antimatter-generator"),
                 ImmutableMap.of(
-                    "fuel_value", GTUtility.scientificFormat(ANTIMATTER_FUEL_VALUE)))
+                    "fuel_value", GTUtility.scientificFormat(ANTIMATTER_FUEL_VALUE.toBigInteger())))
             .beginStructureBlock(35, 43, 35, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
             .addCasing("4127-4128", new ItemStack(Loaders.magneticFluxCasing, 1).getDisplayName(), false)
