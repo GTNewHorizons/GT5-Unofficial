@@ -632,11 +632,6 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     }
 
     @Override
-    public void onRemoval() {
-        super.onRemoval();
-    }
-
-    @Override
     public boolean supportsSingleRecipeLocking() {
         return false;
     }
