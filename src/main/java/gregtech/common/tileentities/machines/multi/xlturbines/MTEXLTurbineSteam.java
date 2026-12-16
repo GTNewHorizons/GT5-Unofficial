@@ -26,7 +26,6 @@ public class MTEXLTurbineSteam extends MTEXLTurbineBase {
 
     private float water;
     private boolean achievement = false;
-    private boolean isUsingDenseSteam;
 
     public MTEXLTurbineSteam(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
