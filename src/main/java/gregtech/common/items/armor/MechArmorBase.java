@@ -44,6 +44,8 @@ import gregtech.api.items.armor.ArmorActionManager;
 import gregtech.api.items.armor.ArmorContext;
 import gregtech.api.items.armor.ArmorContext.ArmorContextImpl;
 import gregtech.api.items.armor.ArmorState;
+import gregtech.api.items.armor.ArmorStateCache;
+import gregtech.api.items.armor.MechArmorAugmentRegistries;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.ArmorType;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.Cores;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.Frames;
@@ -324,8 +326,8 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
         model.bipedLeftLeg.showModel = (armorType == 2 || armorType == 3);
         model.bipedRightLeg.showModel = (armorType == 2 || armorType == 3);
 
-        ArmorState state = ArmorState.load(itemStack);
-        Frames frame = getFrame(itemStack);
+        ArmorState state = ArmorStateCache.get(itemStack);
+        Frames frame = state.frame;
 
         model.setState(
             frame != null ? frame.getColor() : new short[] { -1 },
@@ -356,20 +358,18 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
     }
 
     protected Cores getCore(ItemStack stack) {
-        ArmorState state = ArmorState.load(stack);
-
-        return state == null ? null : state.core;
+        NBTTagCompound tag = stack.getTagCompound();
+        return tag == null ? null : MechArmorAugmentRegistries.coresMap.get(tag.getString(MECH_CORE_KEY));
     }
 
     protected Frames getFrame(ItemStack stack) {
-        ArmorState state = ArmorState.load(stack);
-
-        return state == null ? null : state.frame;
+        NBTTagCompound tag = stack.getTagCompound();
+        return tag == null ? null : MechArmorAugmentRegistries.framesMap.get(tag.getString(MECH_FRAME_KEY));
     }
 
     @Override
     public boolean showDurabilityBar(ItemStack stack) {
-        ArmorState state = ArmorState.load(stack);
+        ArmorState state = ArmorStateCache.get(stack);
 
         if (state == null || state.core == null) return false;
         return !state.hasBehavior(BehaviorName.InfiniteEnergy);

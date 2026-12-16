@@ -11,6 +11,8 @@ import java.util.function.Consumer;
 
 import net.minecraft.util.ResourceLocation;
 
+import com.gtnewhorizon.gtnhlib.color.ColorResource;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -82,8 +84,8 @@ public final class AugmentModel {
     private int priority;
     private boolean tinted;
     private boolean glow;
-    private float[] glowColor;
-    private float[] visorColor;
+    private ColorResource glowColor;
+    private ColorResource visorColor;
     private int blinkPeriod;
     private int blinkLength;
     private GlowLevel glowLevel = context -> 1F;
@@ -124,9 +126,9 @@ public final class AugmentModel {
         return this;
     }
 
-    public AugmentModel glow(int rgb) {
+    public AugmentModel glow(ColorResource color) {
         glow = true;
-        glowColor = toColor(rgb);
+        glowColor = color;
         return this;
     }
 
@@ -135,8 +137,8 @@ public final class AugmentModel {
         return this;
     }
 
-    public AugmentModel visorColor(int rgb) {
-        visorColor = toColor(rgb);
+    public AugmentModel visorColor(ColorResource color) {
+        visorColor = color;
         return this;
     }
 
@@ -225,11 +227,11 @@ public final class AugmentModel {
     }
 
     float[] glowColor(float[] frameGlow) {
-        return glowColor != null ? glowColor : frameGlow;
+        return glowColor != null ? toColor(glowColor.getColor()) : frameGlow;
     }
 
     float[] visorColor() {
-        return visorColor;
+        return visorColor != null ? toColor(visorColor.getColor()) : null;
     }
 
     Consumer<ArmorRenderContext> effect() {

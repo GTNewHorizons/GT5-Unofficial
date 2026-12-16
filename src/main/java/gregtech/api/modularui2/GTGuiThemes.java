@@ -231,7 +231,7 @@ public final class GTGuiThemes {
         .textColor(new Color(0xA0B4CC).getRGB())
         .textShadow(false)
         .customTextColor(GTWidgetThemes.TEXT_TITLE.getFullName(), new Color(0x6ED2FF).getRGB())
-        .customTextColor(GTWidgetThemes.DISPLAY_TEXT_GRAY.getFullName(), new Color(0x6E7890).getRGB())
+        .customTextColor(GTWidgetThemes.TEXT_MODIFICATION_TABLE_LABEL.getFullName(), new Color(0x6E7890).getRGB())
         .build();
 
     public static final GTGuiTheme NANOCHIP = GTGuiTheme.builder("nanochip")

@@ -11,10 +11,14 @@ import net.minecraftforge.client.IItemRenderer;
 
 import org.lwjgl.opengl.GL11;
 
+import com.gtnewhorizon.gtnhlib.color.ColorResource;
+
 import gregtech.api.items.armor.ArmorState;
+import gregtech.api.items.armor.ArmorStateCache;
 import gregtech.api.items.armor.AugmentIconSlot;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.ArmorType;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.Augments;
+import gregtech.api.util.ColorUtils;
 import gregtech.common.items.armor.MechArmorBase;
 import gregtech.common.items.armor.MechArmorCosmetics;
 import gregtech.common.render.GTRenderUtil;
@@ -23,9 +27,8 @@ public class MechanicalArmorRenderer implements IItemRenderer {
 
     private static final long ANIMATION_MILLIS = 60_000L;
 
-    private static final float[][] CORE_COLORS = { { 0.796F, 0.016F, 0.106F }, { 0.184F, 0.706F, 0.098F },
-        { 0.169F, 0.561F, 0.816F }, { 0.871F, 0.424F, 0.118F } };
-    private static final float[] VISOR_COLOR = { 0.85F, 0.93F, 1F };
+    private static final ColorResource[] CORE_COLORS = { ColorUtils.mechArmorCore1, ColorUtils.mechArmorCore2,
+        ColorUtils.mechArmorCore3, ColorUtils.mechArmorCore4 };
 
     private final Augments[] slotIcons = new Augments[AugmentIconSlot.VALUES.length];
 
@@ -56,7 +59,7 @@ public class MechanicalArmorRenderer implements IItemRenderer {
             return;
         }
 
-        ArmorState state = ArmorState.load(item);
+        ArmorState state = ArmorStateCache.get(item);
 
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
@@ -118,7 +121,8 @@ public class MechanicalArmorRenderer implements IItemRenderer {
 
     private static void renderCore(ItemRenderType type, MechArmorBase armorItem, int tier, float ticks,
         boolean framed) {
-        float[] core = CORE_COLORS[MathHelper.clamp_int(tier, 1, CORE_COLORS.length) - 1];
+        int coreColor = CORE_COLORS[MathHelper.clamp_int(tier, 1, CORE_COLORS.length) - 1].getColor();
+        float[] core = { (coreColor >> 16 & 0xFF) / 255F, (coreColor >> 8 & 0xFF) / 255F, (coreColor & 0xFF) / 255F };
         float level = 1F;
         float boost = 0F;
         if (tier == 3) {
@@ -143,7 +147,8 @@ public class MechanicalArmorRenderer implements IItemRenderer {
 
         IIcon visor = armorItem.getVisorIcon();
         if (visor != null && framed) {
-            GL11.glColor4f(VISOR_COLOR[0], VISOR_COLOR[1], VISOR_COLOR[2], 1);
+            int tint = ColorUtils.mechArmorVisor.getColor();
+            GL11.glColor4f((tint >> 16 & 0xFF) / 255F, (tint >> 8 & 0xFF) / 255F, (tint & 0xFF) / 255F, 1);
             GTRenderUtil.renderItem(type, visor);
             GL11.glColor4f(1, 1, 1, 1);
         }

@@ -2,14 +2,18 @@ package gregtech.common.items.armor;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.StatCollector;
 
 public final class MechArmorStyle {
 
     public static final String HELMET_TAG = "MechArmorHelmetStyle";
     public static final String SLEEVE_TAG = "MechArmorSleeveStyle";
 
-    public enum Helmet {
+    public interface Style {
+
+        String getTranslationKey();
+    }
+
+    public enum Helmet implements Style {
 
         NO_VISOR("no_visor"),
         VISOR("visor"),
@@ -24,20 +28,13 @@ public final class MechArmorStyle {
             this.key = key;
         }
 
+        @Override
         public String getTranslationKey() {
             return "gt.gui.mechArmorStyle.helmet." + key;
         }
-
-        public String getLocalizedName() {
-            return StatCollector.translateToLocal(getTranslationKey());
-        }
-
-        public Helmet next() {
-            return VALUES[(ordinal() + 1) % VALUES.length];
-        }
     }
 
-    public enum Sleeves {
+    public enum Sleeves implements Style {
 
         NO_SLEEVES("no_sleeves"),
         SLEEVES("sleeves"),
@@ -52,16 +49,9 @@ public final class MechArmorStyle {
             this.key = key;
         }
 
+        @Override
         public String getTranslationKey() {
             return "gt.gui.mechArmorStyle.sleeves." + key;
-        }
-
-        public String getLocalizedName() {
-            return StatCollector.translateToLocal(getTranslationKey());
-        }
-
-        public Sleeves next() {
-            return VALUES[(ordinal() + 1) % VALUES.length];
         }
     }
 
@@ -87,6 +77,13 @@ public final class MechArmorStyle {
 
     public static void setSleeves(ItemStack stack, Sleeves style) {
         setStyle(stack, SLEEVE_TAG, style.ordinal(), style == Sleeves.DEFAULT);
+    }
+
+    public static void clear(ItemStack stack) {
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag == null) return;
+        tag.removeTag(HELMET_TAG);
+        tag.removeTag(SLEEVE_TAG);
     }
 
     private static void setStyle(ItemStack stack, String key, int value, boolean isDefault) {

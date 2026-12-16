@@ -55,6 +55,17 @@ public class ColorUtils {
         modificationTableMeshDefault  = color.rgb("modificationTableMeshDefault",   "0x2A2D34"),
         modificationTableNoFrame      = color.rgb("modificationTableNoFrame",       "0x808080"),
         modificationTableCursorOuter  = color.argb("modificationTableCursorOuter",  "0xFFFFFFFF"),
-        modificationTableCursorInner  = color.argb("modificationTableCursorInner",  "0xFF000000");
+        modificationTableCursorInner  = color.argb("modificationTableCursorInner",  "0xFF000000"),
+
+        mechArmorCore1                = color.rgb("mechArmorCore1",                 "0xCB041B"),
+        mechArmorCore2                = color.rgb("mechArmorCore2",                 "0x2FB419"),
+        mechArmorCore3                = color.rgb("mechArmorCore3",                 "0x2B8FD0"),
+        mechArmorCore4                = color.rgb("mechArmorCore4",                 "0xDE6C1E"),
+        mechArmorVisor                = color.rgb("mechArmorVisor",                 "0xD9EDFF"),
+        mechArmorNightVisionVisor     = color.rgb("mechArmorNightVisionVisor",      "0x15662A"),
+        mechArmorAntennaGlow          = color.rgb("mechArmorAntennaGlow",           "0xFF2828"),
+        mechArmorRevealingGlow        = color.rgb("mechArmorRevealingGlow",         "0xB070FF"),
+        mechArmorJetpackGlow          = color.rgb("mechArmorJetpackGlow",           "0xFF9924"),
+        mechArmorGravityGlow          = color.rgb("mechArmorGravityGlow",           "0x3C8CFF");
     // spotless:on
 }

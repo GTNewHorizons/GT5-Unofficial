@@ -19,21 +19,25 @@ import net.minecraft.util.MathHelper;
 
 import org.lwjgl.opengl.GL11;
 
+import com.gtnewhorizon.gtnhlib.color.ColorResource;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.Augments;
 import gregtech.api.items.armor.behaviors.BehaviorName;
+import gregtech.api.util.ColorUtils;
 import gregtech.common.items.armor.AugmentModel.Anchor;
 import gregtech.common.items.armor.MechArmorPart.Layer;
 
 @SideOnly(Side.CLIENT)
 public class ModelMechArmor extends ModelBiped {
 
+    private static final int ANIMATION_TICKS = 50_400;
+
     public static final String SPINE = "spine";
 
-    private static final float[][] CORE_COLORS = { { 0.796F, 0.016F, 0.106F }, { 0.184F, 0.706F, 0.098F },
-        { 0.169F, 0.561F, 0.816F }, { 0.871F, 0.424F, 0.118F } };
-    private static final float[] VISOR_COLOR = { 0.85F, 0.93F, 1F };
+    private static final ColorResource[] CORE_COLORS = { ColorUtils.mechArmorCore1, ColorUtils.mechArmorCore2,
+        ColorUtils.mechArmorCore3, ColorUtils.mechArmorCore4 };
 
     private final boolean leggings;
     private final List<MechArmorPart> parts = new ArrayList<>();
@@ -295,13 +299,19 @@ public class ModelMechArmor extends ModelBiped {
             .ordinal()] == augment;
     }
 
+    private static float animationTicks(Entity entity, float ageInTicks) {
+        if (entity == null) return ageInTicks % ANIMATION_TICKS;
+        float partial = ageInTicks - entity.ticksExisted;
+        return entity.ticksExisted % ANIMATION_TICKS + partial;
+    }
+
     @Override
     public void render(Entity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
         float headPitch, float scale) {
         setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, entity);
-        this.ticks = ageInTicks;
+        this.ticks = animationTicks(entity, ageInTicks);
         this.scale = scale;
-        context.update(entity, ageInTicks, scale, false);
+        context.update(entity, ticks, scale, false);
 
         if (!isFramed()) {
             renderLayer(Layer.BASE, null);
@@ -410,7 +420,7 @@ public class ModelMechArmor extends ModelBiped {
     }
 
     private void renderCores() {
-        float[] core = CORE_COLORS[Math.min(coreTier, CORE_COLORS.length) - 1];
+        float[] core = rgbFloats(CORE_COLORS[Math.min(coreTier, CORE_COLORS.length) - 1].getColor());
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
 
         switch (coreTier) {
@@ -504,7 +514,11 @@ public class ModelMechArmor extends ModelBiped {
         for (AugmentModel augment : activeAugments) {
             if (augment != null && augment.visorColor() != null) return augment.visorColor();
         }
-        return VISOR_COLOR;
+        return rgbFloats(ColorUtils.mechArmorVisor.getColor());
+    }
+
+    private static float[] rgbFloats(int rgb) {
+        return new float[] { (rgb >> 16 & 0xFF) / 255F, (rgb >> 8 & 0xFF) / 255F, (rgb & 0xFF) / 255F };
     }
 
     private int customColor(MechArmorCosmetics.Channel channel) {

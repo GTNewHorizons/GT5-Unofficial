@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.IBlockAccess;
@@ -51,7 +52,6 @@ public final class ModificationTableRenderer {
     private static final ColorResource LASER = ColorUtils.modificationTableLaser;
     private static final ColorResource HOT = ColorUtils.modificationTableHot;
     private static final ColorResource SPARK = ColorUtils.modificationTableSpark;
-
 
     private static final float PLATE_TOP = 15F;
     private static final float PLATE_HALF = 5.5F;
@@ -134,24 +134,26 @@ public final class ModificationTableRenderer {
     private static int lists = -1;
     private static int compiledPalette;
     private static final ThreadLocal<WorldTarget> WORLD_TARGET = new ThreadLocal<>();
-    private static Etching[] etchings;
+    private static volatile Etching[] etchings;
+    private static boolean reloadRegistered;
 
     private ModificationTableRenderer() {}
 
     public static void render(World world, int blockX, int blockY, int blockZ, double x, double y, double z,
         ForgeDirection facing, float partialTicks) {
         compileIfNeeded();
-        if (etchings == null) loadEtchings();
+        Etching[] all = etchings;
+        if (all == null) all = loadEtchings();
 
         double cycleLength = 0;
-        for (Etching etching : etchings) cycleLength += etching.totalTicks;
+        for (Etching etching : all) cycleLength += etching.totalTicks;
         float time = (float) ((world.getTotalWorldTime() + (double) partialTicks) % cycleLength);
         int index = 0;
-        while (index < etchings.length - 1 && time >= etchings[index].totalTicks) {
-            time -= etchings[index].totalTicks;
+        while (index < all.length - 1 && time >= all[index].totalTicks) {
+            time -= all[index].totalTicks;
             index++;
         }
-        Etching etching = etchings[index];
+        Etching etching = all[index];
 
         float headX = PARK_X;
         float headZ = PARK_Z;
@@ -396,8 +398,13 @@ public final class ModificationTableRenderer {
         }
     }
 
-    private static void loadEtchings() {
-        etchings = new Etching[PIECES.length];
+    private static Etching[] loadEtchings() {
+        if (!reloadRegistered && Minecraft.getMinecraft()
+            .getResourceManager() instanceof IReloadableResourceManager manager) {
+            manager.registerReloadListener(resources -> etchings = null);
+            reloadRegistered = true;
+        }
+        Etching[] loaded = new Etching[PIECES.length];
         for (int p = 0; p < PIECES.length; p++) {
             Etching etching = new Etching();
             int[][] rgb = new int[16][16];
@@ -446,8 +453,10 @@ public final class ModificationTableRenderer {
             }
             etching.etchTicks = etching.path.size() / ETCH_SPEED;
             etching.totalTicks = MOVE_TICKS * 2 + etching.etchTicks + HOLD_TICKS + WIPE_TICKS;
-            etchings[p] = etching;
+            loaded[p] = etching;
         }
+        etchings = loaded;
+        return loaded;
     }
 
     private static BufferedImage readImage(String piece, String layer) {

@@ -96,6 +96,13 @@ public final class MechArmorCosmetics {
         else tag.setTag(HIDDEN_TAG, hiddenTag);
     }
 
+    public static void clear(ItemStack stack) {
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag == null) return;
+        tag.removeTag(COLORS_TAG);
+        tag.removeTag(HIDDEN_TAG);
+    }
+
     public static int brightenLight(int color) {
         float[] hsb = Color.RGBtoHSB(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, null);
         if (hsb[2] >= MIN_LIGHT_BRIGHTNESS) return color & 0xFFFFFF;

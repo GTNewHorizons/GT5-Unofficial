@@ -18,6 +18,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.Augments;
 import gregtech.api.items.armor.behaviors.BehaviorName;
+import gregtech.api.util.ColorUtils;
 import gregtech.common.items.armor.AugmentModel.Anchor;
 import gregtech.common.items.armor.AugmentModel.Slot;
 
@@ -75,7 +76,7 @@ public final class MechArmorAugmentModels {
     private static AugmentModel antenna() {
         return AugmentModel.create("antenna", 4, 4)
             .slot(Slot.HEAD_TOP, 0)
-            .glow(0xFF2828)
+            .glow(ColorUtils.mechArmorAntennaGlow)
             .blink(40, 6)
             .part(Anchor.HEAD, 0, 0, part -> part.box(-5.6F, -9F, 0.5F, 1, 3, 1));
     }
@@ -83,13 +84,13 @@ public final class MechArmorAugmentModels {
     private static AugmentModel nightVision() {
         return AugmentModel.textureless("night_vision")
             .slot(Slot.VISOR, 0)
-            .visorColor(0x15662A);
+            .visorColor(ColorUtils.mechArmorNightVisionVisor);
     }
 
     private static AugmentModel revealing() {
         return AugmentModel.create("revealing", 16, 8)
             .slot(Slot.HEAD_FRONT, 0)
-            .glow(0xB070FF)
+            .glow(ColorUtils.mechArmorRevealingGlow)
             .part(Anchor.HEAD, 0, 0, lens -> lens.box(-1F, -8.3F, -5.6F, 2, 3, 1))
             .part(
                 Anchor.HEAD,
@@ -103,7 +104,7 @@ public final class MechArmorAugmentModels {
     private static AugmentModel jetpack() {
         return AugmentModel.create("jetpack", 32, 16)
             .slot(Slot.BACK, 0)
-            .glow(0xFF9924)
+            .glow(ColorUtils.mechArmorJetpackGlow)
             .effect(MechArmorAugmentModels::jetpackFlames)
             .part(
                 Anchor.BODY,
@@ -154,7 +155,7 @@ public final class MechArmorAugmentModels {
     private static AugmentModel gravityModule() {
         return AugmentModel.create("gravity_module", 64, 16)
             .slot(Slot.BACK, 1)
-            .glow(0x3C8CFF)
+            .glow(ColorUtils.mechArmorGravityGlow)
             .glowFrames(16, 3)
             .glowLevel(MechArmorAugmentModels::gravityDeploy)
             .hides(ModelMechArmor.SPINE)
