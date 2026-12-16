@@ -434,7 +434,7 @@ ig.infodata.dyson_swarm.current_output.fmt=Current Output: §e%s§r EU/t
 ig.infodata.dyson_swarm.modules_lost.fmt=Modules consumed this cycle: §e%s§r
 ig.infodata.dyson_swarm.computation.fmt=Computation required: §e%s§r/t
 ig.infodata.gas_siphon.depth.fmt=Depth: §e%s§r
-ig.infodata.gas_siphon.fluid.fmt=Fluid: §e%s§rL/s §9%s§r
+ig.infodata.gas_siphon.fluid.fmt=Fluid: §e%s§r/s §9%s§r
 ig.infodata.gas_siphon.eu_required.fmt=EU/t required: §e%s§r EU/t
 
 # Multiblocks

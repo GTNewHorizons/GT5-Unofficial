@@ -26,6 +26,9 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -65,6 +68,7 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.common.gui.modularui.multiblock.MTELargeBoilerGui;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -606,28 +610,22 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>();
-        for (String line : super.getInfoData()) {
-            info.add(line);
-        }
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         double steamPerTick = getCurrentSteamOutputPerTick();
         if (steamPerTick > 0D) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                new ChatComponentTranslation(
                     "GT5U.large_boiler.scanner.steam_output",
-                    formatNumber(steamPerTick),
-                    "L"));
+                    ChatComponentFluidUnit.amount(steamPerTick, EnumChatFormatting.YELLOW)));
         }
         double waterPerTick = getCurrentWaterConsumptionPerTick();
         if (waterPerTick > 0D) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                new ChatComponentTranslation(
                     "GT5U.large_boiler.scanner.water_consumption",
-                    formatNumber(waterPerTick),
-                    "L"));
+                    ChatComponentFluidUnit.amount(waterPerTick, EnumChatFormatting.YELLOW)));
         }
-        return info.toArray(new String[0]);
     }
 
     @Override

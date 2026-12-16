@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.multi.xlturbines;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
@@ -23,16 +22,18 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.NotNull;
 
 import com.cleanroommc.modularui.utils.item.LimitingItemStackHandler;
-import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -46,7 +47,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.IToolStats;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -56,6 +56,8 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.TurbineStatCalculator;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
+import gregtech.api.util.scanner.ChatComponentNumberForm;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEXLTurbineGui;
@@ -595,18 +597,20 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         double flow = isUsingDenseSteam ? realOptFlow / 1000 : realOptFlow;
-        return ArrayUtils.add(
-            super.getInfoData(),
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.turbine.flow",
-                EnumChatFormatting.YELLOW + formatNumber(flow, new FormatOptions().setDecimalPlaces(3))
-                    + EnumChatFormatting.RESET,
-                this instanceof MTEXLTurbinePlasma ? "s" : "t",
-                EnumChatFormatting.YELLOW
-                    + IGregTechDeviceInformation.decode(looseFit ? "GT5U.turbine.loose" : "GT5U.turbine.tight")
-                    + EnumChatFormatting.RESET));
+        info.add(
+            new ChatComponentTranslation(
+                this instanceof MTEXLTurbinePlasma ? "GT5U.infodata.turbine.flow.s" : "GT5U.infodata.turbine.flow.t",
+                new ChatComponentText("")
+                    .appendSibling(
+                        new ChatComponentNumberForm(flow, ChatComponentNumberForm.Form.DEFAULT, 3)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)))
+                    .appendSibling(new ChatComponentText(" "))
+                    .appendSibling(new ChatComponentFluidUnit()),
+                new ChatComponentTranslation(looseFit ? "GT5U.turbine.loose" : "GT5U.turbine.tight")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
     public boolean isLooseMode() {
