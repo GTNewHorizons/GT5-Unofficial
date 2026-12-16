@@ -176,23 +176,32 @@ public class MTETeslaCoil extends MTEBasicBatteryBuffer implements ITeslaConnect
 
     @Override
     public String getAlternativeModeText() {
-        // Hysteresis based ePowerPass Config
-        long energyMax = getStoredEnergy()[1];
-        long energyStored = getStoredEnergy()[0];
-        float energyFrac = (float) energyStored / energyMax;
+        updateHysteresis(true);
+
+        // And after this cheeky-ness, toss the string XD
+        return powerPassToggle ? translateToLocal("tt.keyphrase.Sending_power")
+            : translateToLocal("tt.keyphrase.Receiving_power");
+    }
+
+    private void updateHysteresis(boolean toggleInDeadband) {
+        long[] stored = getStoredEnergy();
+        long energyMax = stored[1];
+        if (energyMax <= 0) {
+            if (toggleInDeadband) {
+                powerPassToggle = false;
+            }
+            return;
+        }
+        float energyFrac = (float) stored[0] / energyMax;
 
         // ePowerPass hist toggle
         if (energyFrac > histHigh) {
             powerPassToggle = true;
         } else if (energyFrac < histLow) {
             powerPassToggle = false;
-        } else {
+        } else if (toggleInDeadband) {
             powerPassToggle = !powerPassToggle;
         }
-
-        // And after this cheeky-ness, toss the string XD
-        return powerPassToggle ? translateToLocal("tt.keyphrase.Sending_power")
-            : translateToLocal("tt.keyphrase.Receiving_power");
     }
 
     @Override
@@ -253,8 +262,46 @@ public class MTETeslaCoil extends MTEBasicBatteryBuffer implements ITeslaConnect
     }
 
     @Override
+    public void saveNBTData(NBTTagCompound aNBT) {
+        super.saveNBTData(aNBT);
+        aNBT.setInteger("eTransferRadius", transferRadius);
+        aNBT.setBoolean("ePowerPass", powerPassToggle);
+        aNBT.setInteger("eHistLow", histSettingLow);
+        aNBT.setInteger("eHistHigh", histSettingHigh);
+        aNBT.setBoolean("eOverdrive", overdriveToggle);
+    }
+
+    @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
+        if (aNBT.hasKey("eTransferRadius")) {
+            transferRadius = Math
+                .max(transferRadiusMin, Math.min(transferRadiusMax, aNBT.getInteger("eTransferRadius")));
+        }
+        if (aNBT.hasKey("eHistLow") && aNBT.hasKey("eHistHigh")) {
+            int low = aNBT.getInteger("eHistLow");
+            int high = aNBT.getInteger("eHistHigh");
+            if (low >= histLowLimit && high <= histHighLimit && low < high) {
+                histSettingLow = low;
+                histSettingHigh = high;
+                histLow = (float) histSettingLow / histSteps;
+                histHigh = (float) histSettingHigh / histSteps;
+            }
+        }
+        if (aNBT.hasKey("eOverdrive")) {
+            overdriveToggle = aNBT.getBoolean("eOverdrive");
+        }
+        if (aNBT.hasKey("ePowerPass")) {
+            powerPassToggle = aNBT.getBoolean("ePowerPass");
+        } else if (getBaseMetaTileEntity() != null) {
+            // Migrate legacy saves without saved hysteresis state: treat transceivers above histLow as idle/sending
+            // so server restarts do not force every receiver to pull power simultaneously up to histHigh.
+            long[] stored = getStoredEnergy();
+            long energyMax = stored[1];
+            if (energyMax > 0 && (float) stored[0] / energyMax > histLow) {
+                powerPassToggle = true;
+            }
+        }
         TeslaUtil.teslaSimpleNodeSetAdd(this);
     }
 
@@ -266,16 +313,7 @@ public class MTETeslaCoil extends MTEBasicBatteryBuffer implements ITeslaConnect
         }
 
         // Hysteresis based ePowerPass Config
-        long energyMax = getStoredEnergy()[1];
-        long energyStored = getStoredEnergy()[0];
-        float energyFrac = (float) energyStored / energyMax;
-
-        // ePowerPass hist toggle
-        if (!powerPassToggle && energyFrac > histHigh) {
-            powerPassToggle = true;
-        } else if (powerPassToggle && energyFrac < histLow) {
-            powerPassToggle = false;
-        }
+        updateHysteresis(false);
 
         // Send Power
         TeslaUtil.powerTeslaNodeMap(this);

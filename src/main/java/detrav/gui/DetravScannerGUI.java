@@ -1,5 +1,6 @@
 package detrav.gui;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ import detrav.client.DetravOreMarker;
 import detrav.client.DetravOreMarkerRenderer;
 import detrav.gui.textures.DetravMapTexture;
 import detrav.items.DetravMetaGeneratedTool01;
+import gregtech.common.UndergroundOil;
 
 /**
  * Created by wital_000 on 21.03.2016.
@@ -400,8 +402,8 @@ public class DetravScannerGUI extends GuiScreen {
                         StatCollector.translateToLocalFormatted("gui.detrav.scanner.tooltip.fluid_name", object.name));
                     info.add(
                         StatCollector.translateToLocalFormatted(
-                            "gui.detrav.scanner.tooltip.fluid_amount",
-                            formatNumber(amount)));
+                            "gui.detrav.scanner.tooltip.fluid_amount_per_operation",
+                            formatFluid(UndergroundOil.toAmountPerOperation(amount))));
                 } else {
                     info.add(StatCollector.translateToLocal("gui.detrav.scanner.tooltip.no_fluid"));
                 }

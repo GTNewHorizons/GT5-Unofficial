@@ -19,6 +19,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkCoordIntPair;
@@ -32,6 +37,7 @@ import org.jetbrains.annotations.Nullable;
 import com.github.bsideup.jabel.Desugar;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.util.CoordinatePacker;
 
 import cpw.mods.fml.relauncher.Side;
@@ -44,7 +50,6 @@ import gregtech.api.enums.SubTag;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetricsExporter;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.objects.GTChunkManager;
 import gregtech.api.objects.ItemData;
@@ -242,10 +247,15 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
     }
 
     @Override
-    public String[] getInfoData() {
-        final String diameter = formatNumber(chunkRadiusConfig * 2L);
-        return new String[] { "GT5U.infodata.ore_drill.title",
-            IGregTechDeviceInformation.encode("GT5U.infodata.ore_drill.work_area", diameter, diameter) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("GT5U.infodata.ore_drill.title"));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.ore_drill.work_area",
+                new ChatComponentNumber(chunkRadiusConfig * 2L)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(chunkRadiusConfig * 2L)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override
@@ -388,7 +398,7 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
      * Implemented IMetricsExporter
      *******************************************************/
     @Override
-    public @NotNull List<String> reportMetrics() {
+    public @NotNull List<IChatComponent> reportMetrics() {
         IGregTechTileEntity base = getBaseMetaTileEntity();
         if (base == null) {
             return ImmutableList.of();
@@ -396,27 +406,40 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
 
         if (!base.isActive()) {
             return ImmutableList.of(
-                getEncodedFailureReason()
-                    .map(reason -> IGregTechDeviceInformation.encode("GT5U.gui.text.drill_offline_reason", reason))
-                    .orElse("GT5U.gui.text.drill_offline_generic"));
+                getFailureReason()
+                    .map(reason -> new ChatComponentTranslation("GT5U.gui.text.drill_offline_reason", reason))
+                    .orElse(new ChatComponentTranslation("GT5U.gui.text.drill_offline_generic")));
         }
 
         return switch (workState) {
             case AT_BOTTOM -> ImmutableList.of(
-                IGregTechDeviceInformation
-                    .encode("GT5U.gui.text.drill_ores_left_chunk", formatNumber(oreBlockPositions.size())),
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
+                    "GT5U.gui.text.drill_ores_left_chunk",
+                    new ChatComponentNumber(oreBlockPositions.size())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))),
+                new ChatComponentTranslation(
                     "GT5U.gui.text.drill_chunks_left",
-                    formatNumber(getChunkNumber()),
-                    formatNumber(getTotalChunkCount())),
-                veinName == null ? ""
-                    : IGregTechDeviceInformation.encode("GT5U.gui.text.drill_current_vein", veinName));
+                    new ChatComponentNumber(getChunkNumber())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                    new ChatComponentNumber(getTotalChunkCount())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))),
+                veinName == null ? new ChatComponentText("")
+                    : new ChatComponentTranslation(
+                        "GT5U.gui.text.drill_current_vein",
+                        new ChatComponentText(veinName)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
             case DOWNWARD -> ImmutableList.of(
-                IGregTechDeviceInformation
-                    .encode("GT5U.gui.text.drill_ores_left_layer", getYHead(), formatNumber(oreBlockPositions.size())),
-                veinName == null ? ""
-                    : IGregTechDeviceInformation.encode("GT5U.gui.text.drill_current_vein", veinName));
-            case UPWARD, ABORT -> ImmutableList.of("GT5U.gui.text.retracting_pipe");
+                new ChatComponentTranslation(
+                    "GT5U.gui.text.drill_ores_left_layer",
+                    getYHead(),
+                    new ChatComponentNumber(oreBlockPositions.size())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))),
+                veinName == null ? new ChatComponentText("")
+                    : new ChatComponentTranslation(
+                        "GT5U.gui.text.drill_current_vein",
+                        new ChatComponentText(veinName)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+            case UPWARD, ABORT -> ImmutableList.of(new ChatComponentTranslation("GT5U.gui.text.retracting_pipe"));
         };
     }
 

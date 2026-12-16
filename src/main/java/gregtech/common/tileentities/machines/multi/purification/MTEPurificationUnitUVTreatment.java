@@ -22,7 +22,10 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -30,6 +33,8 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -47,7 +52,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
@@ -219,7 +223,7 @@ public class MTEPurificationUnitUVTreatment extends MTEPurificationUnitBase<MTEP
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.purification_unit_uv_treatment"))
             .addMarkdown(
-                new ResourceLocation("gregtech", "purification-unit-uv-treatment"),
+                new ResourceLocation("gregtech", "purification/unit-uv-treatment"),
                 ImmutableMap.<String, Object>builder()
                     .put("tier", getWaterTier())
                     .put("housing", StatCollector.translateToLocal("GT5U.tooltip.structure.lens_housing"))
@@ -358,23 +362,24 @@ public class MTEPurificationUnitUVTreatment extends MTEPurificationUnitBase<MTEP
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> infoData = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> infoData) {
+        super.getInfoData(infoData);
         if (this.lensCycle != null) {
             infoData.add(
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
                     "GT5U.infodata.purification_unit_uv_treatment.lens_swaps",
-                    "" + EnumChatFormatting.YELLOW + numSwapsPerformed));
+                    new ChatComponentNumber(numSwapsPerformed)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             infoData.add(
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
                     "GT5U.infodata.purification_unit_uv_treatment.lens_requested",
-                    EnumChatFormatting.GREEN + lensCycle.current()
-                        .getDisplayName()));
+                    new ChatComponentItemName(lensCycle.current())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
             if (removedTooEarly) {
-                infoData.add("GT5U.infodata.purification_unit_uv_treatment.removed_too_early");
+                infoData.add(
+                    new ChatComponentTranslation("GT5U.infodata.purification_unit_uv_treatment.removed_too_early"));
             }
         }
-        return infoData.toArray(new String[] {});
     }
 
     @Override

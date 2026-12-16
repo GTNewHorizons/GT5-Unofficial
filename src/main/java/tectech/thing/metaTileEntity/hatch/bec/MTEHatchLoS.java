@@ -2,8 +2,6 @@ package tectech.thing.metaTileEntity.hatch.bec;
 
 import java.awt.Color;
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -15,6 +13,8 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -29,6 +29,8 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.util.GTUtility;
@@ -40,6 +42,7 @@ import tectech.thing.metaTileEntity.hatch.MTEBaseFactoryHatch;
 import tectech.thing.metaTileEntity.multi.bec.MTEBECAssembler;
 
 /// Line of sight connector hatch for observation arrays + teleportation nodes
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchLoS extends MTEBaseFactoryHatch implements IMTERenderer, ISmartInputHatch {
 
     private static final int SCAN_DIST = 128;
@@ -80,7 +83,7 @@ public class MTEHatchLoS extends MTEBaseFactoryHatch implements IMTERenderer, IS
         if (tooltip == null) {
             tooltip = new Lazy<>(
                 () -> MarkdownTooltipLoader.STANDARD.loadStandardPath(
-                    new ResourceLocation(Mods.ModIDs.GREG_TECH, "los-connector"),
+                    new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec/los-connector"),
                     Map.of("range", SCAN_DIST)));
         }
         return ArrayUtils.addAll(
@@ -95,12 +98,14 @@ public class MTEHatchLoS extends MTEBaseFactoryHatch implements IMTERenderer, IS
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> data) {
+        super.getInfoData(data);
 
-        data.add("Connected: " + (connection != null));
+        data.add(
+            new ChatComponentTranslation(
+                "tt.infodata.los.connected",
+                IGregTechDeviceInformation.trueFalse(connection != null)));
 
-        return data.toArray(new String[0]);
     }
 
     public void disconnectImpl() {

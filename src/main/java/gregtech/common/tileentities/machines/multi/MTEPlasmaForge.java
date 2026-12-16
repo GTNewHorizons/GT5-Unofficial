@@ -31,7 +31,11 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -43,6 +47,8 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.util.CoordinatePacker;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -64,7 +70,6 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
@@ -691,11 +696,11 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
                 // Allow recipes to start without having 100% of the catalyst required, aka discount > 0%
                 FluidStack[] queryFluids = new FluidStack[inputFluids.length];
                 for (int i = 0; i < inputFluids.length; i++) {
-                    queryFluids[i] = new FluidStack(inputFluids[i].getFluid(), inputFluids[i].amount);
+                    queryFluids[i] = inputFluids[i].copy();
                     for (FluidStack fuel : valid_fuels) {
                         if (queryFluids[i].isFluidEqual(fuel)) {
-                            queryFluids[i].amount = (int) Math
-                                .min(Math.round(queryFluids[i].amount / discount), Integer.MAX_VALUE);
+                            long fuelAmount = Math.round(GTUtility.getFluidAmount(queryFluids[i]) / discount);
+                            GTUtility.setFluidAmount(queryFluids[i], fuelAmount);
                             break;
                         }
                     }
@@ -748,7 +753,8 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
                         getBaseMetaTileEntity()
                             .sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
                     }
-                    tRecipe.mFluidInputs[i].amount = (int) Math.round(tRecipe.mFluidInputs[i].amount * discount);
+                    long discountAmount = Math.round(GTUtility.getFluidAmount(tRecipe.mFluidInputs[i]) * discount);
+                    GTUtility.setFluidAmount(tRecipe.mFluidInputs[i], discountAmount);
                     return tRecipe;
                 }
             }
@@ -760,9 +766,8 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
             for (int i = 0; i < tRecipe.mFluidInputs.length; i++) {
                 fluidInputsWithCatalyst[i] = tRecipe.mFluidInputs[i].copy();
             }
-            fluidInputsWithCatalyst[tRecipe.mFluidInputs.length] = new FluidStack(
-                valid_fuels[catalystTypeForRecipesWithoutCatalyst - 1],
-                0);
+            fluidInputsWithCatalyst[tRecipe.mFluidInputs.length] = GTUtility
+                .createFluidStack(valid_fuels[catalystTypeForRecipesWithoutCatalyst - 1], 0);
             tRecipe.mFluidInputs = fluidInputsWithCatalyst;
 
             // Append 0 residue to output fluids for calculations.
@@ -776,7 +781,8 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
 
             calculateCatalystIncrease(tRecipe, inputFluids, tRecipe.mFluidInputs.length - 1);
             // We know that we have max discount here, so divide by 2.
-            tRecipe.mFluidInputs[tRecipe.mFluidInputs.length - 1].amount /= 2;
+            long halvedAmount = GTUtility.getFluidAmount(tRecipe.mFluidInputs[tRecipe.mFluidInputs.length - 1]) / 2;
+            GTUtility.setFluidAmount(tRecipe.mFluidInputs[tRecipe.mFluidInputs.length - 1], halvedAmount);
             getBaseMetaTileEntity().sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
         }
         return tRecipe;
@@ -839,43 +845,48 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
         if (aLiquid == null) return false;
         FluidStack tLiquid = aLiquid.copy();
         addOutputPartial(tLiquid);
-        return tLiquid.amount == 0;
+        return GTUtility.getFluidAmount(tLiquid) == 0;
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
-        info.add(IGregTechDeviceInformation.encode("GT5U.EBF.heat.s", formatNumber(this.mHeatingCapacity)));
+    public void getExtraInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.EBF.heat.s",
+                new ChatComponentNumber(this.mHeatingCapacity)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
 
         // Calculate discount to make sure it is shown properly even when machine is off but decaying
         recalculateDiscount();
 
         info.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.plasma_forge.ticks_run_fuel_discount",
-                EnumChatFormatting.GREEN + formatNumber(running_time) + EnumChatFormatting.RESET,
-                EnumChatFormatting.RED + formatNumber(100 * (1 - discount)) + EnumChatFormatting.RESET + "%",
-                extraCatalystNeeded));
+                new ChatComponentNumber(running_time).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentText("")
+                    .appendSibling(
+                        new ChatComponentNumber(100 * (1 - discount))
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)))
+                    .appendText("%"),
+                new ChatComponentFluid(extraCatalystNeeded)));
 
-        String convergenceStatus;
+        final IChatComponent convergenceStatus;
         if (convergence) {
-            String progressStr;
-            if (discount == maximum_discount) {
-                progressStr = IGregTechDeviceInformation.decode("GT5U.infodata.plasma_forge.convergence.achieved");
-            } else {
-                progressStr = IGregTechDeviceInformation.decode(
-                    IGregTechDeviceInformation.encode(
-                        "GT5U.infodata.plasma_forge.convergence.progress",
-                        formatNumber((max_efficiency_time_in_ticks - running_time) / (20 * 60))));
-            }
-            convergenceStatus = EnumChatFormatting.GREEN
-                + IGregTechDeviceInformation.decode("GT5U.infodata.plasma_forge.convergence.active")
-                + EnumChatFormatting.RESET
-                + progressStr;
+            final IChatComponent progress = discount == maximum_discount
+                ? new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence.achieved")
+                : new ChatComponentTranslation(
+                    "GT5U.infodata.plasma_forge.convergence.progress",
+                    new ChatComponentNumber((max_efficiency_time_in_ticks - running_time) / (20 * 60)));
+            convergenceStatus = new ChatComponentText("")
+                .appendSibling(
+                    new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence.active")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))
+                .appendSibling(progress);
         } else {
-            convergenceStatus = EnumChatFormatting.RED
-                + IGregTechDeviceInformation.decode("GT5U.infodata.plasma_forge.convergence.inactive");
+            convergenceStatus = new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence.inactive")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
         }
-        info.add(IGregTechDeviceInformation.encode("GT5U.infodata.plasma_forge.convergence", convergenceStatus));
+        info.add(new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence", convergenceStatus));
     }
 
     private void recalculateDiscount() {
@@ -888,7 +899,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
 
     private int catalystTypeForRecipesWithoutCatalyst = 1;
 
-    private int extraCatalystNeeded = 0;
+    private long extraCatalystNeeded = 0;
 
     private void calculateCatalystIncrease(GTRecipe recipe, FluidStack[] inputFluids, int fuelIndex) {
         FluidStack validFuelStack = recipe.mFluidInputs[fuelIndex];
@@ -899,21 +910,21 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
         double recipeDuration = recipe.mDuration / GTUtility.powInt(4, numberOfOverclocks);
         // Power difference between regular and perfect OCs for this recipe duration
         long extraPowerNeeded = (long) (((1L << numberOfOverclocks) - 1) * machineConsumption * recipeDuration);
-        extraCatalystNeeded = (int) (extraPowerNeeded / FUEL_ENERGY_VALUES.get(validFuel)
-            .getLeft());
+        extraCatalystNeeded = extraPowerNeeded / FUEL_ENERGY_VALUES.get(validFuel)
+            .getLeft();
 
         // Check if we have enough catalyst,
         // if we don't leave the recipe unchanged.
         // if we do then enable perfect overclocks and update the recipe.
         enoughCatalyst = true;
-        int needed = (validFuelStack.amount + extraCatalystNeeded) / 2;
+        long needed = (GTUtility.getFluidAmount(validFuelStack) + extraCatalystNeeded) / 2;
         for (FluidStack stack : inputFluids) {
             if (needed <= 0) {
                 break;
             }
 
             if (stack.isFluidEqual(validFuelStack)) {
-                needed -= stack.amount;
+                needed -= GTUtility.getFluidAmount(stack);
             }
         }
         if (needed > 0) {
@@ -921,13 +932,14 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
             return;
         }
 
-        recipe.mFluidInputs[fuelIndex].amount += extraCatalystNeeded;
+        GTUtility.incFluidAmount(recipe.mFluidInputs[fuelIndex], extraCatalystNeeded);
 
         // Increase present catalyst and residue by calculated amount
         for (FluidStack outputFluid : recipe.mFluidOutputs) {
             if (outputFluid.isFluidEqual(Materials.DTR.getFluid(1))) {
-                outputFluid.amount += (int) (extraCatalystNeeded * FUEL_ENERGY_VALUES.get(validFuel)
+                long increaseAmount = (long) (extraCatalystNeeded * FUEL_ENERGY_VALUES.get(validFuel)
                     .getRight());
+                GTUtility.incFluidAmount(outputFluid, increaseAmount);
             }
         }
     }
