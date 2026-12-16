@@ -287,6 +287,7 @@ public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerS
                     GTStructureChannels.PSS_CELL.use(
                         // Adding this so preview looks correct
                         ofBlocksTiered(cellTierConverter(), getAllCellTiers(), -1, (te, t) -> {}, (te) -> -1)))
+                .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 1, 15)
                 .build();
         }
         return STRUCTURE_DEFINITION;
