@@ -620,7 +620,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         super.getInfoData(info);
         info.add(
             new ChatComponentTranslation(
-                "gtpp.infodata.solar_heater.amount",
+                "gtpp.infodata.solar_tower.heater_amount",
                 new ChatComponentNumber(getHeaterAmount()),
                 new ChatComponentNumber(HEATERS_PER_RING[HEATERS_PER_RING.length - 1])));
         info.add(
