@@ -109,10 +109,9 @@ public class PluginGT5UndergroundFluid extends PluginBase {
         CachedUndergroundFluidRecipe recipe = (CachedUndergroundFluidRecipe) this.arecipes.get(recipeIndex);
         drawTitle(recipe.title);
 
-        int[] columns = getColumnCenters();
-        int xDimension = columns[0];
-        int xChance = columns[1];
-        int xAmount = columns[2];
+        int xDimension = recipe.xDimension;
+        int xChance = recipe.xChance;
+        int xAmount = recipe.xAmount;
         int yHeader = HEADER_Y_POS + recipe.titleHeight;
 
         GuiDraw.drawStringC(
@@ -182,6 +181,9 @@ public class PluginGT5UndergroundFluid extends PluginBase {
         private final List<String> title;
         public final int titleHeight;
         public final int totalHeight;
+        private final int xDimension;
+        private final int xChance;
+        private final int xAmount;
 
         private CachedUndergroundFluidRecipe(Fluid fluid, List<UndergroundFluidWrapper> wrappers) {
             String titleText = fluid.getLocalizedName(new FluidStack(fluid, 1));
@@ -190,12 +192,16 @@ public class PluginGT5UndergroundFluid extends PluginBase {
             }
             title = getTitleLines(titleText);
             titleHeight = title.size() * 10 + 1;
+            int[] columnCenters = getColumnCenters();
+            xDimension = columnCenters[0];
+            xChance = columnCenters[1];
+            xAmount = columnCenters[2];
 
             targetFluidDisplay = new PositionedStack(
                 new FluidStack(fluid, 0),
                 getGuiWidth() / 2 - halfItemLength,
                 3 + titleHeight);
-            int xDimensionIcon = getColumnCenters()[0] - halfItemLength;
+            int xDimensionIcon = xDimension - halfItemLength;
             int y = ROW_START_Y - halfItemLength + titleHeight;
             for (UndergroundFluidWrapper wrapper : wrappers) {
                 ItemStack dimensionDisplay = ItemDimensionDisplay.getItem(wrapper.dimension);
