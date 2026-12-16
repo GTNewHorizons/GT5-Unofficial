@@ -14,6 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.Nullable;
@@ -118,9 +119,11 @@ public class MTEModificationTable extends MetaTileEntity implements IMTERenderer
 
     @Override
     public String[] getDescription() {
-        return new String[] { EnumChatFormatting.AQUA + "Modifies Modular Mechanisms",
-            "Can be used to alter Mechanical Armor", "Insert armor, then frame, then energy core, then augments",
-            "Remove all augments before removing frame or core" };
+        return new String[] {
+            EnumChatFormatting.AQUA + StatCollector.translateToLocal("gt.tooltip.modificationTable.0"),
+            StatCollector.translateToLocal("gt.tooltip.modificationTable.1"),
+            StatCollector.translateToLocal("gt.tooltip.modificationTable.2"),
+            StatCollector.translateToLocal("gt.tooltip.modificationTable.3") };
     }
 
     @Override

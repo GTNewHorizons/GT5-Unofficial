@@ -3,6 +3,7 @@ package gregtech.api.modularui2;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import net.minecraftforge.common.MinecraftForge;
 
@@ -15,10 +16,6 @@ import com.cleanroommc.modularui.utils.JsonBuilder;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
-/**
- * Theme object gets applied to the entire panel. If you want to customize the appearance of specific widget, see
- * {@link GTWidgetThemes}.
- */
 public class GTGuiTheme {
 
     private static final List<GTGuiTheme> THEMES = new ArrayList<>();
@@ -165,14 +162,6 @@ public class GTGuiTheme {
          */
         public Builder textShadow() {
             theme.elementBuilder.add(b -> b.add("textShadow", true));
-            return this;
-        }
-
-        /**
-         * Set whether the global UI text for this theme has a text shadow.
-         */
-        public Builder textShadow(boolean textShadow) {
-            theme.elementBuilder.add(b -> b.add("textShadow", textShadow));
             return this;
         }
 
@@ -345,69 +334,26 @@ public class GTGuiTheme {
             theme.elementBuilder.add(
                 b -> b.add(
                     "toggleButton",
-                    toggleButtonJson(
-                        backgroundId,
-                        hoverBackgroundId,
-                        selectedBackgroundId,
-                        selectedHoverBackgroundId,
-                        selectedColor,
-                        textColor,
-                        textShadow)));
+                    new JsonBuilder().add(
+                        "background",
+                        new JsonBuilder().add("type", "texture")
+                            .add("id", backgroundId))
+                        .add(
+                            "background:hover",
+                            new JsonBuilder().add("type", "texture")
+                                .add("id", hoverBackgroundId))
+                        .add(
+                            "selectedBackground",
+                            new JsonBuilder().add("type", "texture")
+                                .add("id", selectedBackgroundId))
+                        .add(
+                            "selectedBackground:hover",
+                            new JsonBuilder().add("type", "texture")
+                                .add("id", selectedHoverBackgroundId))
+                        .add("selectedColor", selectedColor)
+                        .add("textColor", textColor)
+                        .add("textShadow", textShadow)));
             return this;
-        }
-
-        /**
-         * Set the theme options for a ToggleButton widget, with a separate text color while pressed.
-         *
-         * @param backgroundId              The main background for the unpressed button
-         * @param hoverBackgroundId         The on-hover background for the unpressed button
-         * @param selectedBackgroundId      The main background for the pressed button
-         * @param selectedHoverBackgroundId The on-hover background for the pressed button
-         * @param selectedColor             The color to apply to the pressed button
-         * @param textColor                 The color for text overlaid on this button
-         * @param selectedTextColor         The color for text overlaid on this button while pressed
-         * @param textShadow                Whether to apply text shadow to text overlaid on this button
-         */
-        public Builder toggleButton(String backgroundId, String hoverBackgroundId, String selectedBackgroundId,
-            String selectedHoverBackgroundId, int selectedColor, int textColor, int selectedTextColor,
-            boolean textShadow) {
-            theme.elementBuilder.add(
-                b -> b.add(
-                    "toggleButton",
-                    toggleButtonJson(
-                        backgroundId,
-                        hoverBackgroundId,
-                        selectedBackgroundId,
-                        selectedHoverBackgroundId,
-                        selectedColor,
-                        textColor,
-                        textShadow).add("selectedTextColor", selectedTextColor)
-                            .add("selectedTextShadow", textShadow)));
-            return this;
-        }
-
-        private static JsonBuilder toggleButtonJson(String backgroundId, String hoverBackgroundId,
-            String selectedBackgroundId, String selectedHoverBackgroundId, int selectedColor, int textColor,
-            boolean textShadow) {
-            return new JsonBuilder().add(
-                "background",
-                new JsonBuilder().add("type", "texture")
-                    .add("id", backgroundId))
-                .add(
-                    "background:hover",
-                    new JsonBuilder().add("type", "texture")
-                        .add("id", hoverBackgroundId))
-                .add(
-                    "selectedBackground",
-                    new JsonBuilder().add("type", "texture")
-                        .add("id", selectedBackgroundId))
-                .add(
-                    "selectedBackground:hover",
-                    new JsonBuilder().add("type", "texture")
-                        .add("id", selectedHoverBackgroundId))
-                .add("selectedColor", selectedColor)
-                .add("textColor", textColor)
-                .add("textShadow", textShadow);
         }
 
         /**
@@ -450,6 +396,17 @@ public class GTGuiTheme {
          */
         public Builder customTextColor(String textType, int color) {
             theme.elementBuilder.add(b -> b.add(textType, new JsonBuilder().add("textColor", color)));
+            return this;
+        }
+
+        /**
+         * Set the full options of a widget theme, for example a sub widget theme of a standard widget.
+         *
+         * @param widgetThemeId Widget theme id. See {@link GTWidgetThemes}.
+         * @param json          Creates the widget theme options, called each time the theme is built.
+         */
+        public Builder widgetTheme(String widgetThemeId, Supplier<JsonBuilder> json) {
+            theme.elementBuilder.add(b -> b.add(widgetThemeId, json.get()));
             return this;
         }
 

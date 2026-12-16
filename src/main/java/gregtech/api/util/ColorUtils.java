@@ -48,8 +48,6 @@ public class ColorUtils {
         modificationTableSlotInvalid  = color.argb("modificationTableSlotInvalid",  "0x70E03030"),
         modificationTableHiddenDim    = color.argb("modificationTableHiddenDim",    "0xB00A0C10"),
         modificationTableFlash        = color.rgb("modificationTableFlash",         "0x6ED2FF"),
-        modificationTableGrooveDark   = color.argb("modificationTableGrooveDark",   "0xFF07090C"),
-        modificationTableGrooveLight  = color.argb("modificationTableGrooveLight",  "0xFF384156"),
         modificationTableSwatchBorder = color.argb("modificationTableSwatchBorder", "0xFF07090C"),
         modificationTableSliderHandle = color.argb("modificationTableSliderHandle", "0xFFFFFFFF"),
         modificationTableMeshDefault  = color.rgb("modificationTableMeshDefault",   "0x2A2D34"),

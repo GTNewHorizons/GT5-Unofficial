@@ -2456,19 +2456,6 @@ public final class GTGuiTextures {
 
     // endregion machine modes
 
-    public static final UITexture MODIFICATION_TABLE_BACKGROUND = UITexture.builder()
-        .location(GregTech.ID, "gui/modification_table/background")
-        .imageSize(32, 32)
-        .adaptable(4)
-        .name(GTTextureIds.BACKGROUND_MODIFICATION_TABLE)
-        .canApplyTheme()
-        .build();
-    public static final UITexture MODIFICATION_TABLE_TITLE = UITexture.builder()
-        .location(GregTech.ID, "gui/modification_table/title")
-        .imageSize(32, 24)
-        .adaptable(4)
-        .canApplyTheme()
-        .build();
     public static final UITexture MODIFICATION_TABLE_TAB = UITexture.builder()
         .location(GregTech.ID, "gui/modification_table/tab")
         .fullImage()
@@ -2489,17 +2476,10 @@ public final class GTGuiTextures {
         .fullImage()
         .canApplyTheme()
         .build();
-    public static final UITexture MODIFICATION_TABLE_INSET = UITexture.builder()
-        .location(GregTech.ID, "gui/modification_table/inset")
-        .imageSize(16, 16)
-        .adaptable(2)
-        .canApplyTheme()
-        .build();
-    public static final UITexture MODIFICATION_TABLE_SLOT = UITexture.builder()
-        .location(GregTech.ID, "gui/modification_table/slot")
+    public static final UITexture MODIFICATION_TABLE_SLOT_PART = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_part")
         .imageSize(18, 18)
         .adaptable(1)
-        .name(GTTextureIds.SLOT_ITEM_MODIFICATION_TABLE)
         .canApplyTheme()
         .build();
     public static final UITexture MODIFICATION_TABLE_SLOT_PROTECTION = UITexture.builder()
@@ -2526,19 +2506,8 @@ public final class GTGuiTextures {
         .adaptable(1)
         .canApplyTheme()
         .build();
-    public static final UITexture MODIFICATION_TABLE_SLOT_ARMOR = UITexture.builder()
-        .location(GregTech.ID, "gui/modification_table/slot_armor")
-        .imageSize(18, 18)
-        .adaptable(1)
-        .canApplyTheme()
-        .build();
     public static final UITexture MODIFICATION_TABLE_SLOT_LOCKED = UITexture.builder()
         .location(GregTech.ID, "gui/modification_table/slot_locked")
-        .fullImage()
-        .canApplyTheme()
-        .build();
-    public static final UITexture MODIFICATION_TABLE_SELECTED = UITexture.builder()
-        .location(GregTech.ID, "gui/modification_table/selected")
         .fullImage()
         .canApplyTheme()
         .build();
@@ -2626,6 +2595,13 @@ public final class GTGuiTextures {
     public static final UITexture MODIFICATION_TABLE_EMPTY_BOOTS = UITexture.builder()
         .location("minecraft", "items/empty_armor_slot_boots")
         .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_TEXT_FIELD = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/text_field")
+        .imageSize(8, 8)
+        .adaptable(1)
+        .name(GTTextureIds.TEXT_FIELD_MODIFICATION_TABLE)
         .canApplyTheme()
         .build();
     public static final UITexture MODIFICATION_TABLE_CATEGORY_PROTECTION = UITexture.builder()

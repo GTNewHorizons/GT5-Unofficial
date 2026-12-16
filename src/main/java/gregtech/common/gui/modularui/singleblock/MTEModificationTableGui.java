@@ -79,22 +79,47 @@ public class MTEModificationTableGui {
     private static final long FLASH_MILLIS = 350;
     private static final int FLASH_STEPS = 6;
     private static final long COLOR_SEND_MILLIS = 100;
+    private static final int MESSAGE_WIDTH = 120;
     private static final int GUI_WIDTH = 214;
-    private static final int GUI_HEIGHT = 216;
-    private static final int ROW_TOP = 24;
+    private static final int GUI_HEIGHT = 222;
+    private static final int SCREEN_X = 37;
+    private static final int SCREEN_Y = 6;
+    private static final int SCREEN_WIDTH = 170;
+    private static final int SCREEN_HEIGHT = 128;
+    private static final int ROW_TOP = 31;
     private static final int ROW_STEP = 20;
-    private static final int CONTENT_X = 45;
-    private static final int CONTENT_WIDTH = 160;
-    private static final int RIGHT_X = 151;
-    private static final int BUTTON_ROW = 106;
-    private static final int VIEW_TOP = 26;
-    private static final int PICKER_TOP = 46;
+    private static final int GRID_WIDTH = 5 + LARGEST_FRAME * 18;
+    private static final int PART_LABEL_WIDTH = 36;
+    private static final int SECTION_GAP = 10;
+    private static final int PART_LABEL_X = SCREEN_X + (SCREEN_WIDTH - PART_LABEL_WIDTH - SECTION_GAP - GRID_WIDTH) / 2;
+    private static final int PART_X = PART_LABEL_X + (PART_LABEL_WIDTH - 18) / 2;
+    private static final int GRID_X = PART_LABEL_X + PART_LABEL_WIDTH + SECTION_GAP;
+    private static final int LABEL_HEIGHT = 14;
+    private static final int GRID_HEIGHT = AugmentCategory.VALUES.length * ROW_STEP - 2;
+    private static final int GRID_TOP = SCREEN_Y + (SCREEN_HEIGHT - LABEL_HEIGHT - 2 - GRID_HEIGHT) / 2
+        + LABEL_HEIGHT
+        + 2;
+    private static final int VISIBILITY_BUTTON_WIDTH = 46;
+    private static final int VISIBILITY_X = SCREEN_X
+        + (SCREEN_WIDTH - VISIBILITY_BUTTON_WIDTH - SECTION_GAP - GRID_WIDTH) / 2;
+    private static final int VISIBILITY_GRID_X = VISIBILITY_X + VISIBILITY_BUTTON_WIDTH + SECTION_GAP;
+    private static final int CONTENT_X = 43;
+    private static final int CONTENT_TOP = 12;
+    private static final int CONTENT_WIDTH = 158;
+    private static final int GAP = 4;
+    private static final int VIEW_TOP = CONTENT_TOP + 14 + GAP;
+    private static final int PICKER_TOP = VIEW_TOP + 16 + GAP;
     private static final int PICKER_SIZE = 58;
-    private static final int STYLE_TOP = 108;
-    private static final int GAP = 2;
+    private static final int STYLE_TOP = PICKER_TOP + PICKER_SIZE + GAP;
+    private static final int CHIP_WIDTH = (CONTENT_WIDTH - 2 * GAP) / 3;
+    private static final int VISIBILITY_TOP = VIEW_TOP + (SCREEN_Y + SCREEN_HEIGHT - VIEW_TOP - GRID_HEIGHT - GAP) / 2;
     private static final Icon PALETTE_ICON = GTGuiTextures.MODIFICATION_TABLE_ICON_PALETTE.asIcon()
-        .size(10, 10);
+        .size(16, 14);
     private static final Icon WRENCH_ICON = GTGuiTextures.MODIFICATION_TABLE_ICON_WRENCH.asIcon()
+        .size(14, 14);
+    private static final Icon EJECT_ICON = GTGuiTextures.MODIFICATION_TABLE_ICON_EJECT.asIcon()
+        .size(10, 9);
+    private static final Icon STRIP_ICON = GTGuiTextures.MODIFICATION_TABLE_ICON_STRIP.asIcon()
         .size(10, 10);
     private static final IDrawable HIDDEN_ICON = GTGuiTextures.MODIFICATION_TABLE_ICON_HIDDEN.asIcon()
         .size(10, 10)
@@ -122,7 +147,6 @@ public class MTEModificationTableGui {
         ModularPanel panel = GTGuis.mteTemplatePanelBuilder(machine, data, syncManager, uiSettings)
             .setWidth(GUI_WIDTH)
             .setHeight(GUI_HEIGHT)
-            .doesAddTitle(false)
             .doesAddGregTechLogo(false)
             .doesBindPlayerInventory(false)
             .build();
@@ -154,29 +178,26 @@ public class MTEModificationTableGui {
         }
 
         panel.child(
-            new Widget<>().pos(0, -16)
-                .size(101, 19)
-                .background(GTGuiTextures.MODIFICATION_TABLE_TITLE));
-        panel.child(
-            new TextWidget<>(IKey.str(machine.getLocalName())).widgetTheme(GTWidgetThemes.TEXT_TITLE)
-                .pos(8, -10));
-        panel.child(SlotGroupWidget.playerInventory(10, true));
-        for (int piece = 0; piece < PIECES; piece++) {
-            addPieceRow(panel, selectedSync, piece);
-        }
-        addGroove(panel, 39);
+            new Widget<>().pos(SCREEN_X, SCREEN_Y)
+                .size(SCREEN_WIDTH, SCREEN_HEIGHT)
+                .widgetTheme(GTWidgetThemes.BACKGROUND_TERMINAL));
+        panel.child(SlotGroupWidget.playerInventory(6, true));
 
         PagedWidget.Controller pages = new PagedWidget.Controller();
-        ParentWidget<?> augmentPage = new ParentWidget<>().size(GUI_WIDTH, BUTTON_ROW + 18);
-        ParentWidget<?> cosmeticsPage = new ParentWidget<>().size(GUI_WIDTH, BUTTON_ROW + 18);
+        ParentWidget<?> augmentPage = new ParentWidget<>().size(GUI_WIDTH, SCREEN_Y + SCREEN_HEIGHT);
+        ParentWidget<?> cosmeticsPage = new ParentWidget<>().size(GUI_WIDTH, SCREEN_Y + SCREEN_HEIGHT);
         panel.child(
             new PagedWidget<>().pos(0, 0)
-                .size(GUI_WIDTH, BUTTON_ROW + 18)
+                .size(GUI_WIDTH, SCREEN_Y + SCREEN_HEIGHT)
                 .controller(pages)
                 .addPage(augmentPage)
                 .addPage(cosmeticsPage));
         addPageTab(panel, pages, 0, WRENCH_ICON, "button.page_augments.tooltip");
         addPageTab(panel, pages, 1, PALETTE_ICON, "button.page_cosmetics.tooltip");
+        for (int piece = 0; piece < PIECES; piece++) {
+            addPieceRow(panel, selectedSync, piece);
+        }
+        addRemoveButton(panel, player);
 
         addAugmentPage(augmentPage, player);
         addCosmeticsPage(cosmeticsPage, syncManager);
@@ -205,24 +226,39 @@ public class MTEModificationTableGui {
                 .tooltip(tooltip -> tooltip.addLine(text(key))));
     }
 
-    private void addLabel(ParentWidget<?> container, String key, int slotX, int y) {
+    private void addLabel(ParentWidget<?> container, String key, int y) {
         container.child(
-            new TextWidget<>(text(key)).widgetTheme(GTWidgetThemes.TEXT_MODIFICATION_TABLE_LABEL)
-                .alignment(Alignment.Center)
-                .pos(slotX - 19, y)
-                .size(56, 9)
+            label(text(key)).pos(PART_LABEL_X, y)
+                .size(PART_LABEL_WIDTH, LABEL_HEIGHT)
                 .setEnabledIf(widget -> machine.getArmorStack() != null));
     }
 
-    private static void addGroove(ParentWidget<?> parent, int x) {
-        parent.child(
-            new Widget<>().pos(x, ROW_TOP)
-                .size(1, 78)
-                .background(colored(ColorUtils.modificationTableGrooveDark)));
-        parent.child(
-            new Widget<>().pos(x + 1, ROW_TOP)
-                .size(1, 78)
-                .background(colored(ColorUtils.modificationTableGrooveLight)));
+    private static TextWidget<?> label(IKey key) {
+        return new TextWidget<>(key).widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_TITLE)
+            .background(GTGuiTextures.MODIFICATION_TABLE_BUTTON_SELECTED)
+            .alignment(Alignment.Center);
+    }
+
+    private void addRemoveButton(ModularPanel panel, EntityPlayer player) {
+        panel.child(
+            new ButtonWidget<>().pos(7, ROW_TOP + PIECES * ROW_STEP)
+                .size(18, 18)
+                .overlay(new DynamicDrawable(() -> Interactable.hasShiftDown() ? STRIP_ICON : EJECT_ICON))
+                .syncHandler(new InteractionSyncHandler().setOnMousePressed(mouse -> {
+                    if (mouse.isClient()) return;
+                    if (mouse.shift) machine.removeEverything(player);
+                    else machine.removeAllAugments(player);
+                }))
+                .tooltipAutoUpdate(true)
+                .tooltipDynamic(tooltip -> {
+                    if (Interactable.hasShiftDown()) {
+                        tooltip.addLine(text("button.remove_all.tooltip"));
+                        tooltip.addLine(text("button.remove_all.detail.tooltip").style(EnumChatFormatting.GRAY));
+                        return;
+                    }
+                    tooltip.addLine(text("button.remove_augments.tooltip"));
+                    tooltip.addLine(text("button.remove_augments.shift.tooltip").style(EnumChatFormatting.GRAY));
+                }));
     }
 
     private void addPieceRow(ModularPanel panel, IntSyncValue selectedSync, int piece) {
@@ -239,27 +275,22 @@ public class MTEModificationTableGui {
                         (newItem, onlyAmountChanged, client, init) -> {
                             if (!client) machine.onArmorChanged(piece, newItem, init);
                         }))
-                .pos(8, y)
-                .background(
-                    GTGuiTextures.MODIFICATION_TABLE_SLOT_ARMOR,
+                .pos(7, y)
+                .overlay(
                     whenEmpty(
                         () -> machine.getArmorHandler()
                             .getStackInSlot(piece),
                         emptyArmorIcon(type).asIcon()
                             .size(16, 16))));
 
-        IDrawable active = new DynamicDrawable(
-            () -> machine.getArmorHandler()
-                .getStackInSlot(piece) != null ? GTGuiTextures.MODIFICATION_TABLE_SELECT_ACTIVE
-                    : GTGuiTextures.MODIFICATION_TABLE_SELECT);
         panel.child(
-            new SelectButton().pos(28, y)
+            new SelectButton().pos(26, y)
                 .size(8, 18)
                 .value(LinkedBoolValue.of(selectedSync, piece))
                 .background(false, GTGuiTextures.MODIFICATION_TABLE_SELECT)
                 .hoverBackground(false, GTGuiTextures.MODIFICATION_TABLE_SELECT)
-                .background(true, active)
-                .hoverBackground(true, active)
+                .background(true, GTGuiTextures.MODIFICATION_TABLE_SELECT_ACTIVE)
+                .hoverBackground(true, GTGuiTextures.MODIFICATION_TABLE_SELECT_ACTIVE)
                 .tooltipAutoUpdate(true)
                 .tooltipDynamic(tooltip -> {
                     tooltip.addLine(pieceName(type));
@@ -276,18 +307,19 @@ public class MTEModificationTableGui {
 
     private void addAugmentPage(ParentWidget<?> container, EntityPlayer player) {
         container.child(
-            new TextWidget<>(IKey.dynamicKey(() -> pieceName(MTEModificationTable.PIECE_TYPES[machine.getSelected()])))
-                .widgetTheme(GTWidgetThemes.TEXT_TITLE)
-                .pos(CONTENT_X, 10));
+            label(IKey.dynamicKey(() -> pieceName(MTEModificationTable.PIECE_TYPES[machine.getSelected()])))
+                .pos(GRID_X, GRID_TOP - LABEL_HEIGHT - 2)
+                .size(GRID_WIDTH, LABEL_HEIGHT));
 
         for (AugmentCategory category : AugmentCategory.VALUES) {
-            int y = ROW_TOP + category.ordinal() * ROW_STEP;
-            addCategoryTab(container, category, y);
+            int y = GRID_TOP + category.ordinal() * ROW_STEP;
+            addCategoryTab(container, category, GRID_X, y);
             for (int column = 0; column < LARGEST_FRAME; column++) {
-                int x = CONTENT_X + 6 + column * 18;
+                int x = GRID_X + 5 + column * 18;
                 container.child(
                     new Widget<>().pos(x, y)
                         .size(18, 18)
+                        .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN)
                         .background(GTGuiTextures.MODIFICATION_TABLE_SLOT_LOCKED)
                         .tooltipAutoUpdate(true)
                         .tooltipDynamic(
@@ -298,10 +330,11 @@ public class MTEModificationTableGui {
             }
         }
 
-        addGroove(container, RIGHT_X - 4);
-        int slotX = RIGHT_X + 18;
-        addLabel(container, "label.frame", slotX, 10);
-        addLabel(container, "label.core", slotX, ROW_TOP + 46);
+        int slotX = PART_X;
+        int frameY = GRID_TOP;
+        int coreY = GRID_TOP + GRID_HEIGHT - 18;
+        addLabel(container, "label.frame", frameY - LABEL_HEIGHT - 2);
+        addLabel(container, "label.core", coreY - LABEL_HEIGHT - 2);
         container.child(
             new ItemSlot()
                 .slot(
@@ -310,10 +343,11 @@ public class MTEModificationTableGui {
                         .slotGroup("parts")
                         .filter(stack -> stack.getItem() instanceof ItemAugmentFrame)
                         .changeListener((newItem, onlyAmountChanged, client, init) -> machine.updateFrameSlot(newItem)))
-                .pos(slotX, ROW_TOP)
+                .pos(slotX, frameY)
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_SLOT)
                 .setEnabledIf(slot -> machine.getArmorStack() != null)
                 .background(
-                    GTGuiTextures.MODIFICATION_TABLE_SLOT,
+                    GTGuiTextures.MODIFICATION_TABLE_SLOT_PART,
                     whenEmpty(
                         machine::getFrameStack,
                         GTGuiTextures.MODIFICATION_TABLE_ICON_FRAME.asIcon()
@@ -321,18 +355,19 @@ public class MTEModificationTableGui {
                 .tooltip(tooltip -> tooltip.addLine(text("label.frame"))));
 
         container.child(
-            new Widget<>().pos(slotX + 4, ROW_TOP + 22)
+            new Widget<>().pos(slotX + 4, frameY + 22)
                 .size(10, 19)
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN)
                 .background(
                     new DynamicDrawable(
                         () -> machine.getFrameStack() != null ? GTGuiTextures.MODIFICATION_TABLE_CHEVRONS_LIT
                             : GTGuiTextures.MODIFICATION_TABLE_CHEVRONS))
                 .setEnabledIf(widget -> machine.getArmorStack() != null));
 
-        int coreY = ROW_TOP + 3 * ROW_STEP;
         container.child(
             new Widget<>().pos(slotX, coreY)
                 .size(18, 18)
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN)
                 .background(GTGuiTextures.MODIFICATION_TABLE_SLOT_LOCKED)
                 .setEnabledIf(widget -> machine.getArmorStack() != null && machine.getFrameStack() == null)
                 .tooltip(tooltip -> tooltip.addLine(text("error.no_frame").style(EnumChatFormatting.GRAY))));
@@ -345,42 +380,22 @@ public class MTEModificationTableGui {
                         .filter(stack -> stack.getItem() instanceof ItemAugmentCore)
                         .changeListener((newItem, onlyAmountChanged, client, init) -> machine.updateCoreSlot(newItem)))
                 .pos(slotX, coreY)
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_SLOT)
                 .setEnabledIf(slot -> machine.getArmorStack() != null && machine.getFrameStack() != null)
                 .background(
-                    GTGuiTextures.MODIFICATION_TABLE_SLOT,
+                    GTGuiTextures.MODIFICATION_TABLE_SLOT_PART,
                     whenEmpty(
                         machine::getCoreStack,
                         GTGuiTextures.MODIFICATION_TABLE_ICON_CORE.asIcon()
                             .size(16, 16)))
                 .tooltip(tooltip -> tooltip.addLine(text("label.core"))));
-
-        int buttonWidth = (LARGEST_FRAME * 18 - GAP) / 2;
-        container.child(
-            new ButtonWidget<>().pos(CONTENT_X + 6, BUTTON_ROW)
-                .size(buttonWidth, 18)
-                .overlay(
-                    GTGuiTextures.MODIFICATION_TABLE_ICON_EJECT.asIcon()
-                        .size(12, 12))
-                .syncHandler(
-                    new InteractionSyncHandler()
-                        .setOnMousePressed(mouse -> { if (!mouse.isClient()) machine.removeAllAugments(player); }))
-                .tooltip(tooltip -> tooltip.addLine(text("button.remove_all.tooltip"))));
-        container.child(
-            new ButtonWidget<>().pos(CONTENT_X + 6 + buttonWidth + GAP, BUTTON_ROW)
-                .size(buttonWidth, 18)
-                .overlay(
-                    GTGuiTextures.MODIFICATION_TABLE_ICON_STRIP.asIcon()
-                        .size(12, 12))
-                .syncHandler(
-                    new InteractionSyncHandler()
-                        .setOnMousePressed(mouse -> { if (!mouse.isClient()) machine.removeEverything(player); }))
-                .tooltip(tooltip -> tooltip.addLine(text("button.remove_everything.tooltip"))));
     }
 
-    private static void addCategoryTab(ParentWidget<?> container, AugmentCategory category, int y) {
+    private static void addCategoryTab(ParentWidget<?> container, AugmentCategory category, int x, int y) {
         container.child(
-            new Widget<>().pos(CONTENT_X, y + 1)
+            new Widget<>().pos(x, y + 1)
                 .size(3, 16)
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN)
                 .background(categoryTab(category))
                 .tooltip(tooltip -> tooltip.addLine(categoryName(category))));
     }
@@ -397,6 +412,7 @@ public class MTEModificationTableGui {
                 .changeListener(
                     (newItem, onlyAmountChanged, client, init) -> machine.updateAugmentSlot(newItem, category, column)))
             .setEnabledIf(slot -> machine.hasAugmentSlot(category, column))
+            .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_SLOT)
             .background(categorySlot(category))
             .overlay(new DynamicDrawable(() -> {
                 long elapsed = System.currentTimeMillis() - flashStart[index];
@@ -440,24 +456,26 @@ public class MTEModificationTableGui {
             machine::setSleevesStyle).allowC2S();
         syncManager.syncValue("sleeves_style", sleevesSync);
 
+        IKey noArmor = text("error.no_armor");
+        IKey needsFrame = text("info.needs_frame").style(EnumChatFormatting.ITALIC);
         container.child(
-            new TextWidget<>(
-                IKey.dynamicKey(() -> text(machine.getArmorStack() == null ? "error.no_armor" : "info.needs_frame")))
-                    .alignment(Alignment.Center)
-                    .pos(CONTENT_X, ROW_TOP + 28)
-                    .size(CONTENT_WIDTH, 23)
-                    .setEnabledIf(widget -> !machine.hasFrame()));
+            new TextWidget<>(IKey.dynamicKey(() -> machine.getArmorStack() == null ? noArmor : needsFrame))
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN)
+                .alignment(Alignment.Center)
+                .pos(SCREEN_X + (SCREEN_WIDTH - MESSAGE_WIDTH) / 2, SCREEN_Y)
+                .size(MESSAGE_WIDTH, SCREEN_HEIGHT)
+                .setEnabledIf(widget -> !machine.hasFrame()));
 
         PagedWidget.Controller views = new PagedWidget.Controller();
-        ParentWidget<?> colorsView = new ParentWidget<>().size(GUI_WIDTH, BUTTON_ROW + 18);
-        ParentWidget<?> augmentsView = new ParentWidget<>().size(GUI_WIDTH, BUTTON_ROW + 18);
+        ParentWidget<?> colorsView = new ParentWidget<>().size(GUI_WIDTH, SCREEN_Y + SCREEN_HEIGHT);
+        ParentWidget<?> augmentsView = new ParentWidget<>().size(GUI_WIDTH, SCREEN_Y + SCREEN_HEIGHT);
         ParentWidget<?> framed = new ParentWidget<>().pos(0, 0)
-            .size(GUI_WIDTH, BUTTON_ROW + 18)
+            .size(GUI_WIDTH, SCREEN_Y + SCREEN_HEIGHT)
             .setEnabledIf(widget -> machine.hasFrame());
         container.child(framed);
         framed.child(
             new PagedWidget<>().pos(0, 0)
-                .size(GUI_WIDTH, BUTTON_ROW + 18)
+                .size(GUI_WIDTH, SCREEN_Y + SCREEN_HEIGHT)
                 .controller(views)
                 .addPage(colorsView)
                 .addPage(augmentsView));
@@ -479,35 +497,39 @@ public class MTEModificationTableGui {
     private static void addViewButton(ParentWidget<?> container, PagedWidget.Controller views, int index, int x,
         int width, String key) {
         container.child(
-            new PageButton(index, views).pos(x, 8)
+            new PageButton(index, views).pos(x, CONTENT_TOP)
                 .size(width, 14)
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_TOGGLE)
                 .overlay(text(key)));
     }
 
     private void addColorTools(ParentWidget<?> container, BooleanSyncValue applyAllSync) {
-        int chipWidth = (CONTENT_WIDTH - 2 * GAP) / 3;
         for (MechArmorCosmetics.Channel channel : MechArmorCosmetics.Channel.VALUES) {
             int index = channel.ordinal();
-            int x = CONTENT_X + index * (chipWidth + GAP);
+            int x = CONTENT_X + index * (CHIP_WIDTH + GAP);
             container.child(
                 new SelectButton().pos(x, VIEW_TOP)
-                    .size(chipWidth, 16)
+                    .size(CHIP_WIDTH, 16)
+                    .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_TOGGLE)
                     .value(new BoolValue.Dynamic(() -> editingChannel == index, selected -> editingChannel = index)));
             Rectangle swatch = new Rectangle();
             container.child(
-                new Widget<>().pos(x + 4, VIEW_TOP + 4)
+                new Widget<>().pos(x + 5, VIEW_TOP + 4)
                     .size(8, 8)
                     .background(
                         colored(ColorUtils.modificationTableSwatchBorder),
                         new DynamicDrawable(() -> swatch.setColor(0xFF000000 | displayColor(channel))).asIcon()
                             .margin(1)));
-            container.child(new TextWidget<>(IKey.lang(channel.getTranslationKey())).pos(x + 15, VIEW_TOP + 4));
+            container.child(
+                new TextWidget<>(IKey.lang(channel.getTranslationKey()))
+                    .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN)
+                    .pos(x + 17, VIEW_TOP + 4));
         }
 
         container.child(
             new ColorSquare().pos(CONTENT_X, PICKER_TOP)
                 .size(PICKER_SIZE, PICKER_SIZE));
-        int hueX = CONTENT_X + PICKER_SIZE + 5;
+        int hueX = CONTENT_X + PICKER_SIZE + GAP;
         container.child(
             new SliderWidget().setAxis(GuiAxis.Y)
                 .pos(hueX, PICKER_TOP)
@@ -524,19 +546,20 @@ public class MTEModificationTableGui {
                     queueEdit();
                 })));
 
-        int sideX = hueX + 8 + 5;
+        int sideX = hueX + 8 + GAP;
         int sideWidth = CONTENT_X + CONTENT_WIDTH - sideX;
         Rectangle preview = new Rectangle();
         container.child(
             new Widget<>().pos(sideX, PICKER_TOP)
-                .size(sideWidth, 22)
+                .size(sideWidth, 20)
                 .background(
                     colored(ColorUtils.modificationTableSwatchBorder),
                     new DynamicDrawable(() -> preview.setColor(0xFF000000 | displayColor(editingChannel()))).asIcon()
                         .margin(1)));
         container.child(
-            new TextFieldWidget().pos(sideX, PICKER_TOP + 25)
+            new TextFieldWidget().pos(sideX, PICKER_TOP + 20 + GAP)
                 .size(sideWidth, 14)
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_TEXT_FIELD)
                 .setMaxLength(7)
                 .setValidator(raw -> raw.startsWith("#") ? raw : "#" + raw)
                 .value(new StringValue.Dynamic(() -> String.format("#%06X", displayColor(editingChannel())), raw -> {
@@ -551,6 +574,7 @@ public class MTEModificationTableGui {
         container.child(
             new ButtonWidget<>().pos(sideX, buttonY)
                 .size(halfWidth, 16)
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_BUTTON)
                 .overlay(text("button.reset"))
                 .onMousePressed(mouseButton -> {
                     queuedColor = -1;
@@ -562,6 +586,7 @@ public class MTEModificationTableGui {
         container.child(
             new ToggleButton().pos(sideX + halfWidth + GAP, buttonY)
                 .size(sideWidth - halfWidth - GAP, 16)
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_TOGGLE)
                 .value(applyAllSync)
                 .overlay(text("button.all"))
                 .tooltip(tooltip -> tooltip.addLine(text("button.all.tooltip").style(EnumChatFormatting.GRAY))));
@@ -569,12 +594,12 @@ public class MTEModificationTableGui {
 
     private <E extends Enum<E> & MechArmorStyle.Style> void addStyleRow(ParentWidget<?> container,
         EnumSyncValue<E, ?> sync, Supplier<E> current, E[] values, ArmorType type) {
-        int chipWidth = (CONTENT_WIDTH - 2 * GAP) / 3;
         for (int i = 0; i < values.length; i++) {
             E value = values[i];
             container.child(
-                new SelectButton().pos(CONTENT_X + i * (chipWidth + GAP), STYLE_TOP)
-                    .size(chipWidth, 16)
+                new SelectButton().pos(CONTENT_X + i * (CHIP_WIDTH + GAP), STYLE_TOP)
+                    .size(CHIP_WIDTH, 16)
+                    .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_TOGGLE)
                     .value(new BoolValue.Dynamic(() -> current.get() == value, selected -> sync.setValue(value)))
                     .overlay(IKey.lang(value.getTranslationKey()))
                     .setEnabledIf(widget -> MTEModificationTable.PIECE_TYPES[machine.getSelected()] == type));
@@ -584,15 +609,16 @@ public class MTEModificationTableGui {
     private void addAugmentVisibility(ParentWidget<?> container) {
         IDrawable hiddenDim = colored(ColorUtils.modificationTableHiddenDim);
         for (AugmentCategory category : AugmentCategory.VALUES) {
-            int y = VIEW_TOP + category.ordinal() * ROW_STEP;
-            addCategoryTab(container, category, y);
+            int y = VISIBILITY_TOP + category.ordinal() * ROW_STEP;
+            addCategoryTab(container, category, VISIBILITY_GRID_X, y);
             for (int column = 0; column < LARGEST_FRAME; column++) {
-                int x = CONTENT_X + 6 + column * 18;
+                int x = VISIBILITY_GRID_X + 5 + column * 18;
                 int index = column + LARGEST_FRAME * category.ordinal();
                 int slot = column;
                 container.child(
                     new Widget<>().pos(x, y)
                         .size(18, 18)
+                        .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN)
                         .background(GTGuiTextures.MODIFICATION_TABLE_SLOT_LOCKED)
                         .setEnabledIf(widget -> !machine.hasAugmentSlot(category, slot)));
                 container.child(
@@ -600,6 +626,7 @@ public class MTEModificationTableGui {
                         () -> machine.getAugmentsHandler()
                             .getStackInSlot(index)).pos(x, y)
                                 .size(18, 18)
+                                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_SLOT)
                                 .background(categorySlot(category))
                                 .overlay(
                                     new DynamicDrawable(() -> machine.isHiddenAt(index) ? hiddenDim : null),
@@ -621,13 +648,13 @@ public class MTEModificationTableGui {
             }
         }
 
-        addGroove(container, RIGHT_X - 4);
         String[] keys = { "button.show_all", "button.hide_all" };
         for (int i = 0; i < keys.length; i++) {
             boolean hide = i == 1;
             container.child(
-                new ButtonWidget<>().pos(RIGHT_X, VIEW_TOP + i * (16 + GAP))
-                    .size(CONTENT_X + CONTENT_WIDTH - RIGHT_X, 16)
+                new ButtonWidget<>().pos(VISIBILITY_X, VISIBILITY_TOP + 1 + i * ROW_STEP)
+                    .size(VISIBILITY_BUTTON_WIDTH, 16)
+                    .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_BUTTON)
                     .overlay(text(keys[i]))
                     .syncHandler(
                         new InteractionSyncHandler()

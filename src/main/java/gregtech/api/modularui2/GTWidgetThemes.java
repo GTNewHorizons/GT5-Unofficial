@@ -14,6 +14,7 @@ import com.cleanroommc.modularui.drawable.GuiTextures;
 import com.cleanroommc.modularui.drawable.Rectangle;
 import com.cleanroommc.modularui.theme.SelectableTheme;
 import com.cleanroommc.modularui.theme.SlotTheme;
+import com.cleanroommc.modularui.theme.TextFieldTheme;
 import com.cleanroommc.modularui.theme.WidgetTheme;
 import com.cleanroommc.modularui.theme.WidgetThemeKey;
 import com.cleanroommc.modularui.theme.WidgetThemeParser;
@@ -63,11 +64,18 @@ public final class GTWidgetThemes {
         .defaultHoverTheme(null)
         .register();
 
-    public static WidgetThemeKey<WidgetTheme> TEXT_MODIFICATION_TABLE_LABEL = themeApi
-        .widgetThemeKeyBuilder("textModificationTableLabel", WidgetTheme.class)
-        .defaultTheme(new WidgetTheme(0, 0, null, Color.WHITE.main, Color.GREY.main, false, 0))
-        .defaultHoverTheme(null)
-        .register();
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_SCREEN = IThemeApi.FALLBACK
+        .createSubKey("modificationTableScreen");
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_SCREEN_TITLE = IThemeApi.FALLBACK
+        .createSubKey("modificationTableScreenTitle");
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_SCREEN_BUTTON = IThemeApi.BUTTON
+        .createSubKey("modificationTableScreen");
+    public static WidgetThemeKey<SelectableTheme> MODIFICATION_TABLE_SCREEN_TOGGLE = IThemeApi.TOGGLE_BUTTON
+        .createSubKey("modificationTableScreen");
+    public static WidgetThemeKey<SlotTheme> MODIFICATION_TABLE_SCREEN_SLOT = IThemeApi.ITEM_SLOT
+        .createSubKey("modificationTableScreen");
+    public static WidgetThemeKey<TextFieldTheme> MODIFICATION_TABLE_SCREEN_TEXT_FIELD = IThemeApi.TEXT_FIELD
+        .createSubKey("modificationTableScreen");
 
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_POPUP = registerThemedTexture("backgroundPopup");
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_TITLE = registerThemedTexture("backgroundTitle");
