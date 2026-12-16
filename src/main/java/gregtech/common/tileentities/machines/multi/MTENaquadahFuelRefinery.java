@@ -18,6 +18,8 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -38,7 +40,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.recipe.RecipeMap;
@@ -303,12 +304,9 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
     }
 
     @Override
-    public String[] getInfoData() {
-        String[] infoData = new String[super.getInfoData().length + 1];
-        System.arraycopy(super.getInfoData(), 0, infoData, 0, super.getInfoData().length);
-        infoData[super.getInfoData().length] = IGregTechDeviceInformation
-            .encode("GT5U.infodata.naquadah_refinery.coil_tier", this.tier);
-        return infoData;
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        info.add(new ChatComponentTranslation("GT5U.infodata.naquadah_refinery.coil_tier", this.tier));
     }
 
     @Override

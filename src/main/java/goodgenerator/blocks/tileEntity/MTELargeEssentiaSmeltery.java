@@ -16,7 +16,6 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -25,6 +24,10 @@ import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -35,6 +38,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -47,7 +51,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchMuffler;
 import gregtech.api.objects.XSTR;
@@ -258,16 +261,18 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
     }
 
     @Override
-    public String[] getInfoData() {
-        String[] origData = super.getInfoData();
-        String[] info = Arrays.copyOf(origData, origData.length + 1);
-        info[origData.length] = IGregTechDeviceInformation.encode(
-            "gg.infodata.les.stats",
-            Math.round(this.mParallel),
-            this.nodePower,
-            this.nodePurificationEfficiency,
-            this.nodeIncrease);
-        return info;
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.les.stats",
+                new ChatComponentNumber(Math.round(this.mParallel))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(this.nodePower).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentNumber(this.nodePurificationEfficiency)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)),
+                new ChatComponentNumber(this.nodeIncrease)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GRAY))));
     }
 
     @Override

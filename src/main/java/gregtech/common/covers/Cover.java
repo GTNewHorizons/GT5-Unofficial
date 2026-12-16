@@ -11,6 +11,8 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 
@@ -265,6 +267,14 @@ public class Cover implements IGuiHolder<CoverGuiData> {
      */
     public String getDescription() {
         return "";
+    }
+
+    /**
+     * The status of the cover for the scanner, as text the reader's client translates. Defaults to
+     * {@link #getDescription()}.
+     */
+    public IChatComponent getDescriptionComponent() {
+        return new ChatComponentText(getDescription());
     }
 
     // region GUI

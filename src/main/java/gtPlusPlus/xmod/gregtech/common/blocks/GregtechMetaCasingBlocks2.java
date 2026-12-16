@@ -34,8 +34,6 @@ public class GregtechMetaCasingBlocks2 extends GregtechMetaCasingBlocksAbstract 
         list.add(new ItemStack(item, 1, 6));
         list.add(new ItemStack(item, 1, 7));
         list.add(new ItemStack(item, 1, 8));
-        list.add(new ItemStack(item, 1, 9));
-        list.add(new ItemStack(item, 1, 10));
         list.add(new ItemStack(item, 1, 11));
         list.add(new ItemStack(item, 1, 12));
         list.add(new ItemStack(item, 1, 13));
@@ -65,7 +63,7 @@ public class GregtechMetaCasingBlocks2 extends GregtechMetaCasingBlocksAbstract 
     public GregtechMetaCasingBlocks2() {
         super(GregtechMetaCasingItemBlocks2.class, "gtplusplus.blockcasings.2", MaterialCasings.INSTANCE);
         for (byte i = 0; i < 16; i = (byte) (i + 1)) {
-            if (i == 4 || i == 10 || i == 11 || i == 12 || i == 14) {
+            if (i == 4 || i == 9 || i == 10 || i == 11 || i == 12 || i == 14) {
                 continue;
             }
             TAE.registerTexture(1, i, TextureFactory.of(this, i));
@@ -81,8 +79,6 @@ public class GregtechMetaCasingBlocks2 extends GregtechMetaCasingBlocksAbstract 
         GregtechItemList.Casing_SifterGrate.set(new ItemStack(this, 1, 6));
         GregtechItemList.Casing_Vanadium_Redox.set(new ItemStack(this, 1, 7));
         GregtechItemList.Casing_Power_SubStation.set(new ItemStack(this, 1, 8));
-        GregtechItemList.Casing_Cyclotron_Coil.set(new ItemStack(this, 1, 9));
-        GregtechItemList.Casing_Cyclotron_External.set(new ItemStack(this, 1, 10));
         GregtechItemList.Casing_ThermalContainment.set(new ItemStack(this, 1, 11));
         GregtechItemList.Casing_Autocrafter.set(new ItemStack(this, 1, 12));
         GregtechItemList.Casing_CuttingFactoryFrame.set(new ItemStack(this, 1, 13));
@@ -106,8 +102,7 @@ public class GregtechMetaCasingBlocks2 extends GregtechMetaCasingBlocksAbstract 
                 case 6 -> Textures.BlockIcons.LARGE_SIEVE_GRATE.getIcon();
                 case 7 -> Textures.BlockIcons.CASING_REDOX_EV.getIcon();
                 case 8 -> Textures.BlockIcons.SUB_STATION_EXTERNAL_CASING.getIcon();
-                case 9 -> Textures.BlockIcons.CYCLOTRON_COIL.getIcon();
-                case 10 -> Textures.BlockIcons.MACHINE_CASING_RADIATIONPROOF.getIcon();
+                case 9, 10 -> Textures.GlobalIcons.RENDERING_ERROR.getIcon();
                 case 11 -> TexturesGtBlock.Casing_Material_Tantalloy61.getIcon();
                 case 12 -> TexturesGtBlock.Casing_Machine_Simple_Top.getIcon();
                 case 13 -> Textures.BlockIcons.CUTTING_FACTORY_FRAME.getIcon();

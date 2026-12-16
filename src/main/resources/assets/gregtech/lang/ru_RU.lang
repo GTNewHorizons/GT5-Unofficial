@@ -310,12 +310,9 @@ gt.blockmachines.basicgenerator.rtg.tier.01.name=Радиоизотопный т
 gt.blockmachines.basicgenerator.rtg.tier.01.tooltip=Требуется Пеллета РИТЭГ\nТопливо измеряется в minecraft дней (проверьте с помощью сканера)\nРИТЭГ изменяет выходной вольтаж в зависимости от топлива\nГенерирует энергию с эффективностью %s%% за тик\nВыходной вольтаж: %s EU/t\nДобавлено: §2Alkalus §7- §c[GT++]
 
 gt.blockmachines.boiler.bronze.name=Маленький угольный бойлер
-gt.blockmachines.boiler.bronze.tooltip=Ранний способ получения паровой энергии\nПроизводит 120Л пара в секунду\nПроизводит 20 загрязнения в секунду
 gt.blockmachines.boiler.lava.name=Укреплённый лавовый бойлер
-gt.blockmachines.boiler.lava.tooltip=Бойлер, работающий на лаве\nПроизводит 600Л пара в секунду\nПроизводит 20 загрязнения в секунду\nРасходует 3,0Л лавы каждые 20 тиков при полном нагреве
 gt.blockmachines.boiler.solar.name=Солнечный паровой бойлер
 gt.blockmachines.boiler.steel.name=Большой угольный бойлер
-gt.blockmachines.boiler.steel.tooltip=Быстрее, чем бронзовый бойлер\nПроизводит 300Л пара в секунду\nПроизводит 30 загрязнения в секунду
 gt.blockmachines.boiler.steel.solar.name=Продвинутый солнечный бойлер
 
 gt.blockmachines.bronzemachine.alloysmelter.name=Паровая сплавоплавильная печь
@@ -340,11 +337,8 @@ gt.blockmachines.debug.tt.certain.name=Решитель неопределенн
 gt.blockmachines.debugstructurewriter.name=Отладочный инструмент записи структур
 
 gt.blockmachines.electricboiler.1.tier.single.name=Продвинутый бойлер [LV]
-gt.blockmachines.electricboiler.1.tier.single.tooltip=Производит 750Л пара в секунду\nПроизводит 35 загрязнения/сек\nПотребляет топливо только при температуре ниже 100°C\nТопливо с временем горения больше 500 более эффективно.\nНе взрывается при отсутствии воды\nДобавлено: §2Alkalus §7- §c[GT++]
 gt.blockmachines.electricboiler.2.tier.single.name=Продвинутый бойлер [MV]
-gt.blockmachines.electricboiler.2.tier.single.tooltip=Производит 1500Л пара в секунду\nПроизводит 50 загрязнения/сек\nПотребляет топливо только при температуре ниже 100°C\nТопливо с временем горения больше 500 более эффективно.\nНе взрывается при отсутствии воды\nДобавлено: §2Alkalus §7- §c[GT++]
 gt.blockmachines.electricboiler.3.tier.single.name=Продвинутый бойлер [HV]
-gt.blockmachines.electricboiler.3.tier.single.tooltip=Производит 2250Л пара в секунду\nПроизводит 65 загрязнения/сек\nПотребляет топливо только при температуре ниже 100°C\nТопливо с временем горения больше 500 более эффективно.\nНе взрывается при отсутствии воды\nДобавлено: §2Alkalus §7- §c[GT++]
 
 gt.blockmachines.electrodedetectorhatch.name=Люк детектора электродов
 gt.blockmachines.electrodedetectorhatch.tooltip=Может быть установлен в электрическую дуговую печь.\nВыходной сигнал редстоуна согласно урону электрода используется в механизме.\nПКМ чтобы открыть интерфейс и настройки.
@@ -422,7 +416,6 @@ gt.blockmachines.hatch.nanite.tooltip=Содержит наниты для ис�
 gt.blockmachines.hatch.nanite.singularity.name=Сингулярное хранилище нанитов
 gt.blockmachines.hatch.nanite.singularity.tooltip=Содержит наниты для использования в мультиблоках\nСохраняет своё содержимое при сборе
 gt.blockmachines.hatch.output.me.name=Выходной шлюз (МЭ)
-gt.blockmachines.hatch.output.me.tooltip=Выход жидкости из мультиблока\nЁмкость: 0 Л\nЩёлкните ПКМ с отвёрткой, чтобы ограничить вывод\nМожно ограничить вывод предметами и/или паром/без пара/одной определённой жидкостью\nОграниченные выходные шлюзы имеют приоритет при выводе жидкостей мультиблоком.
 gt.blockmachines.hatch.output_battery.tier.00.name=Люк разрядки (MV)
 gt.blockmachines.hatch.output_battery.tier.00.tooltip=Люк для разрядки предметов в мультиблоке\nВместимость: 4 слота\nДобавлено: §2Alkalus §7- §c[GT++]
 gt.blockmachines.hatch.output_battery.tier.01.name=Люк разрядки (EV)
@@ -486,6 +479,7 @@ gt.blockmachines.pollutioncreator.01.tier.single.tooltip=Загрязнение 
 gt.blockmachines.pollutiondetector.01.tier.single.name=Устройство обнаружения загрязнения
 gt.blockmachines.pollutiondetector.01.tier.single.tooltip=Сообщает вам, живете ли вы уже в Гвалиоре.\nПКМ для проверки уровня загрязнения.\nНастройте с помощью отвёртки количество выходного редстоун сигнала.\nНе потребляет энергию.\nДобавлено: §2Alkalus §7- §c[GT++]
 
+gt.blockmachines.quantum.chest.debug.name=Отладочный сундук
 gt.blockmachines.quantum.tank.debug.name=Отладочный жидкостный резервуар
 
 gt.blockmachines.redstone.lamp.name=Лампа управляемая красным камнем
@@ -1235,7 +1229,6 @@ gt.item.desc.progress=Прогресс: %s/%s
 gt.item.desc.progress.bare=%sс/%sс
 gt.item.desc.haz_rad=Радиационная опасность
 gt.item.desc.turbine_eff=Эффективность турбины (Форсированный): %s
-gt.item.desc.steam_rate=Оптимальный поток пара (Форсированный): %s Л/тик
 gt.item.desc.eff_tier=Тир эффективности переполнения: §6%s§7
 gt.item.desc.steam_eut=Энергия от оптимального потока пара: %s EU/t
 gt.item.desc.steam_eut_loose=Энергия от оптимального потока пара (Форсированный): %s EU/t
@@ -2411,8 +2404,6 @@ GT5U.MBTT.PCB.XOffset=X смещение
 GT5U.MBTT.PCB.ZOffset=Z смещение
 GT5U.MBTT.PCB.Tooltip.1=Позволяет нанитам создавать органические платы. Требуется для плат Био и жизнеобеспечения.
 GT5U.MBTT.PCB.Tooltip.2=Поворачивает биокамеру на 90 градусов.
-GT5U.MBTT.PCB.Tooltip.3=Позволяет разгонять. Требуется 10 Л/с дистиллированной воды. Улучшение охлаждения являются взаимоисключающими.
-GT5U.MBTT.PCB.Tooltip.4=Обеспечивает идеальный разгон, позволяя нанитам работать с экстремальной скоростью и эффективностью. Использует 10 Л/с промышленного хладагента.
 GT5U.MBTT.PCB.Tooltip.5=Установите ширину дорожки. Более мелкие дорожки позволяют экономить материал, но требуют больше времени на изготовление. Более крупные дорожки тратят материал впустую, но работают быстро. 50-200 мкм.
 GT5U.MBTT.PCB.Tooltip.6=Невозможно изменить конфигурацию во время работы!
 
@@ -2775,7 +2766,6 @@ gt.recipe.fluidchemicaleactor=Химический завод
 gt.recipe.RTGgenerators=RTG
 gt.recipe.thermalboiler=Тепловой бойлер
 gt.recipe.solartower=Солнечная башня
-gt.recipe.cyclotron=КОМЕТА - Компактный циклотрон
 gt.recipe.fishpond=Чжухай - Рыбный порт
 gt.recipe.multicentrifuge=Мультиблоковая центрифуга
 gt.recipe.multielectro=Мультиблоковый электролизер
@@ -2867,7 +2857,6 @@ GT5U.machines.digitalchest.inputfilter.enabled=Входной фильтр §aВ
 GT5U.machines.digitalchest.inputfilter.disabled=Входной фильтр §cОткл.§r
 GT5U.machines.digitalchest.tooltip=Хранит %s предметов
 GT5U.machines.digitalchest.tooltip1=Используйте отвёртку, чтобы включить\nудаление предметов при переполнении
-GT5U.machines.digitaltank.tooltip=Хранит %s Л жидкости
 GT5U.machines.digitaltank.tooltip1=Сохраняет своё содержимое при сборе
 GT5U.machines.digitaltank.debugtooltip=Пополняется бесконечно
 GT5U.machines.digitaltank.autooutput.tooltip=Авто-вывод жидкости
@@ -3109,12 +3098,9 @@ GT5U.machines.antimatter_forge.disableRender=Отключить рендерин
 GT5U.machines.coke_oven_hatch.mode.input=Люк теперь принимает предметы
 GT5U.machines.coke_oven_hatch.mode.output=Люк теперь выдаёт предметы
 GT5U.machines.coke_oven_hatch.mode.output_fluid=Люк теперь выдаёт жидкости
-GT5U.machines.large_boiler.info.tooltip.1.sh=Производит %sЛ перегретого пара из 1 угля со скоростью %sЛ/сек
-GT5U.machines.large_boiler.info.tooltip.1.normal=Производит %sЛ пара из 1 угля со скоростью %sЛ/сек
 GT5U.machines.large_boiler.info.tooltip.2.sh=Подходит не любое топливо (подробности во вкладке NEI большого котла)
 GT5U.machines.large_boiler.info.tooltip.2.normal=Топливо со слишком низкой теплотворностью не работает
 GT5U.machines.large_boiler.info.tooltip.3=Для долго горящего топлива применяется формула 1+log(BurnTime/10)*0.025
-GT5U.machines.large_boiler.info.tooltip.4=Программируемая схема в основном блоке ограничивает котёл (-1000Л/сек за единицу)
 GT5U.machines.large_boiler.info.tooltip.5=Позволяет одновременно сжигать твердое и жидкое топливо, обеспечивая увеличение скорости на 25%
 GT5U.machines.large_boiler.info.tooltip.6=Прогрев занимает %s секунд
 GT5U.machines.large_boiler.gui.production=Производит §7%s§r: §7%s §rЛ/t
@@ -3351,7 +3337,7 @@ GT5U.gui.text.recipe_result.insufficient_startup_power=§7Рецепту нуж�
 GT5U.gui.text.recipe_result.internal_error=§4Рецепт найден, но произошла внутренняя ошибка
 GT5U.gui.text.drill_ores_left_chunk=Руды, оставшиеся в текущем чанке: §a%s
 GT5U.gui.text.drill_ores_left_layer=Руды, оставшиеся на уровне y %s: §a%s
-GT5U.gui.text.drill_chunks_left=Пробурено чанков: §a%s / %s
+GT5U.gui.text.drill_chunks_left=Пробурено чанков: §a%s§a / %s
 GT5U.gui.text.drill_current_vein=Текущая жила: §a%s
 GT5U.gui.text.drill_offline_reason=Бур отключён: %s
 GT5U.gui.text.drill_offline_generic=Бур отключён
@@ -3820,6 +3806,9 @@ gt.circuitcomponent.plate.processed.hexanite=Обработанная пласт
 
 # NAC Machines
 gt.blockmachines.vacuum.pipe.name=Труба вакуумного конвейера
+gt.blockmachines.vacuum.pipe.desc.paint=Для работы необходимо §cп§eо§aк§2р§3а§bс§dи§5т§6ь§7
+gt.blockmachines.vacuum.pipe.desc.transport=Перемещает §e%s§7 между вакуумными конвейерами
+gt.blockmachines.vacuum.pipe.desc.components=компоненты электросхем
 
 GT5U.gui.hoverable.runningfine=Работает отлично.
 GT5U.gui.hoverable.incomplete=Незавершённая структура.
@@ -4186,7 +4175,6 @@ GT5U.chat.powerfail.help.show=show - включает значки отключ�
 GT5U.chat.prospector.add_to_map=Добавление в карту руд: %s
 GT5U.chat.prospector.chunk_bounds=Границы чанка: от %s|%s до %s|%s%s
 GT5U.chat.prospector.chunk_failed=Не удалось просканировать этот чанк
-GT5U.chat.pump.drained=Откачано %s л жидкости «%s».
 GT5U.chat.pump.insufficient_power=Недостаточно энергии.
 GT5U.chat.space_project.arguments.players=Укажите двух игроков
 GT5U.chat.space_project.arguments.project_location=Укажите проект и местоположение
@@ -4665,8 +4653,8 @@ GT5U.multiblock.scanner.pollution=Загрязнение снижено до: §
 GT5U.multiblock.scanner.energy=Энергии накоплено: §a%s §rEU / §e%s §rEU
 GT5U.multiblock.scanner.Progress=Прогресс: §a%s §rс / §e%s §rс
 GT5U.multiblock.scanner.efficiency=Эффективность: §e%s§r%%
-GT5U.large_boiler.scanner.steam_output=Выход пара: §e%s§r %s/t
-GT5U.large_boiler.scanner.water_consumption=Потребление воды: §e%s§r %s/t
+GT5U.large_boiler.scanner.steam_output=Выход пара: §e%s§r/t
+GT5U.large_boiler.scanner.water_consumption=Потребление воды: §e%s§r/t
 GT5U.large_boiler.scanner.fuel_combination=Топливная комбинация: §e%d§r/§e%d§r топливо, цель §e%s§r%%
 GT5U.multiblock.scanner.problems=Проблемы: §c%s
 GT5U.multiblock.scanner.mei=Максимальный ввод энергии: §e%s §rEU/t
@@ -4963,18 +4951,6 @@ gt.item.coin.doge.name=Doge монета
 gt.item.coin.doge.tooltip=вау много монета как деньги так крипта плз майни оч богат очень валюта вау
 gt.item.coin.chocolate.name=Шоколадная монета
 gt.item.coin.chocolate.tooltip=Завернутые в золото
-
-## Industrial Credit
-gt.item.credit.industrial.copper.name=Промышленная медная монета
-gt.item.credit.industrial.copper.tooltip=0.125 монет
-gt.item.credit.industrial.silver.name=Промышленная серебряная монета
-gt.item.credit.industrial.silver.tooltip=8 монет
-gt.item.credit.industrial.gold.name=Промышленная золотая монета
-gt.item.credit.industrial.gold.tooltip=64 монеты
-gt.item.credit.industrial.platinum.name=Промышленная платиновая монета
-gt.item.credit.industrial.platinum.tooltip=512 монет
-gt.item.credit.industrial.osmium.name=Промышленный осмиевая монета
-gt.item.credit.industrial.osmium.tooltip=4096 монет
 
 ## NAND Chip Array
 gt.item.nand_chip_array.name=NAND-чип (массив)
@@ -7527,6 +7503,8 @@ entity.gregtech.GT_Entity_Arrow.name= стрела GregTech
 
 # Fluids
 fluid.aniline=Анилин
+fluid.barnadafisarboriatorisfluid=Колония Barnadafis Arboriatoris
+fluid.binnibacteriafluid=Колония Binni Bacteria
 fluid.bioethanol=Биоэтанол
 fluid.biomass=Биомасса
 fluid.boricacid=Борная кислота
@@ -7765,6 +7743,7 @@ fluid.steam=Пар
 fluid.sulfuricapatite=Апатит-сульфатная смесь
 fluid.sulfuriclithium=Литий-сульфатная смесь
 fluid.sulfurousacid=Сернистая кислота
+fluid.tcetieisfucusserratusfluid=Колония TCetiEis Fucus Serratus
 fluid.ureamix=Смесь мочевины
 fluid.uuamplifier=Катализатор материи
 fluid.wet.concrete=Жидкий бетон
@@ -8175,14 +8154,14 @@ GT5U.infodata.hatch.output_me.contains=Шлюз содержит %s жидкос
 
 GT5U.infodata.juke_box.uuid=UUID проигрывателя: %s
 GT5U.infodata.juke_box.uuid.unset=сбросить
-GT5U.infodata.juke_box.loop_mode=Режим цикла: %b
-GT5U.infodata.juke_box.shuffle_mode=Режим случайного воспроизведения: %b
-GT5U.infodata.juke_box.played=Проиграл пластинку для [мс]: %d
-GT5U.infodata.juke_box.current=Текущая длительность пластинки [мс]: %d
-GT5U.infodata.juke_box.playback_range=Дальность воспроизведения [блоков]: %f
-GT5U.infodata.juke_box.p2p_range=Дальность P2P [блоки]: %f
-GT5U.infodata.juke_box.raw_playback_strength=Сила исходного воспроизведения: %f
-GT5U.infodata.juke_box.raw_p2p_strength=Чистая сила P2P: %f
+GT5U.infodata.juke_box.loop_mode=Режим цикла: %s
+GT5U.infodata.juke_box.shuffle_mode=Режим случайного воспроизведения: %s
+GT5U.infodata.juke_box.played=Проиграл пластинку для [мс]: %s
+GT5U.infodata.juke_box.current=Текущая длительность пластинки [мс]: %s
+GT5U.infodata.juke_box.playback_range=Дальность воспроизведения [блоков]: %s
+GT5U.infodata.juke_box.p2p_range=Дальность P2P [блоки]: %s
+GT5U.infodata.juke_box.raw_playback_strength=Сила исходного воспроизведения: %s
+GT5U.infodata.juke_box.raw_p2p_strength=Чистая сила P2P: %s
 
 GT5U.infodata.coordinates=Координаты:
 GT5U.infodata.coordinates.x=X: %s
@@ -8200,9 +8179,9 @@ GT5U.infodata.world_accelerator.speed=Настройка скорости: [%s /
 GT5U.infodata.world_accelerator.consuming=Расходует %s EU/t
 GT5U.infodata.world_accelerator.radius=Настройка радиуса: [%s / %s]
 
-GT5U.infodata.air_filter.has_filter=Внутри есть фильтр: %b
+GT5U.infodata.air_filter.has_filter=Внутри есть фильтр: %s
 GT5U.infodata.air_filter.pollution_reduction=Снижение загрязнения: %s gibbl/t
-GT5U.infodata.air_filter.remaining_cycles=оставшиеся циклы для фильтра (если есть): %d
+GT5U.infodata.air_filter.remaining_cycles=оставшиеся циклы для фильтра (если есть): %s
 
 GT5U.infodata.diesel_engine=Дизельный двигатель
 GT5U.infodata.extreme_diesel_engine=Экстремальный дизельный двигатель
@@ -8212,9 +8191,9 @@ GT5U.infodata.engine.extreme_diesel_title=§9Экстремальный дизе
 GT5U.infodata.engine.maintenance.ok=§aМеханизм исправен§r
 GT5U.infodata.engine.maintenance.needed=§cНуждается в техобслуживании§r
 GT5U.infodata.engine.output=Текущий выход: §c%s§r EU/t
-GT5U.infodata.engine.consumption=Расход топлива: §e%s§r L/t
-GT5U.infodata.engine.value=Стоимость топлива: §e%s§r EU/L
-GT5U.infodata.engine.fuel_remaining=Остаток топлива: §6%s§r L
+GT5U.infodata.engine.consumption=Расход топлива: §e%s§r/t
+GT5U.infodata.engine.value=Стоимость топлива: §e%s§r EU/%s
+GT5U.infodata.engine.fuel_remaining=Остаток топлива: §6%s§r
 GT5U.infodata.engine.efficiency=Текущая эффективность: §e%s§r %%
 GT5U.infodata.ebf.heat=Температура в печи: §a%s§r K
 GT5U.infodata.ms.multismelting=Мультиплавка: §a%s§r
@@ -8223,23 +8202,23 @@ GT5U.infodata.lhe.superheated=Перегретый: %s
 GT5U.infodata.lhe.threshold=Порог перегрева: §a%s§r
 GT5U.infodata.fusion.mk_tier=§9Термоядерный реактор Mk-§r%s
 GT5U.infodata.fusion.req=EU требуется: §c%s§rEU/t
-GT5U.infodata.fusion.plasma=Выход плазмы: §e%s§rL/t
+GT5U.infodata.fusion.plasma=Выход плазмы: §e%s§r/t
 GT5U.infodata.naquadah_refinery.coil_tier=Тир катушки: %s
 
 GT5U.infodata.large_neutralization_engine=Большой нейтрализационный двигатель
 
-GT5U.infodata.large_fluid_extractor.max_parallels=Макс. параллелей: %s%d%s
-GT5U.infodata.large_fluid_extractor.heating_coil_speed_bonus=Бонус нагревательной катушки к скорости: +%s%s%s %%
-GT5U.infodata.large_fluid_extractor.total_speed_multiplier=Множитель общей скорости: %s%s%s %%
-GT5U.infodata.large_fluid_extractor.total_eu_multiplier=Общий множитель EU/t: %s%s%s %%
+GT5U.infodata.large_fluid_extractor.max_parallels=Макс. параллелей: %s
+GT5U.infodata.large_fluid_extractor.heating_coil_speed_bonus=Бонус нагревательной катушки к скорости: +%s %%
+GT5U.infodata.large_fluid_extractor.total_speed_multiplier=Множитель общей скорости: %s %%
+GT5U.infodata.large_fluid_extractor.total_eu_multiplier=Общий множитель EU/t: %s %%
 
 GT5U.infodata.oil_drill.title=§9Помпа для Нефти/Жидкости§r
-GT5U.infodata.oil_drill.work_area=Рабочая область: §a%s x %s§r чанков
+GT5U.infodata.oil_drill.work_area=Рабочая область: §a%s§a x %s§r чанков
 GT5U.infodata.oil_drill.drilling_fluid=Буровой раствор: %s
-GT5U.infodata.oil_drill.drilling_flow=Поток бурения: %s Л/тик
+GT5U.infodata.oil_drill.drilling_flow=Поток бурения: %s/тик
 
 GT5U.infodata.ore_drill.title=§9Мультиблочный шахтёр§r
-GT5U.infodata.ore_drill.work_area=Рабочая область: §a%sx%s§r чанков
+GT5U.infodata.ore_drill.work_area=Рабочая область: §a%s§ax%s§r чанков
 
 GT5U.infodata.engine.large_neutralization_title=§9Большой нейтрализационный двигатель§r
 
@@ -8254,7 +8233,7 @@ GT5U.infodata.pcb_upgrade_base.not_linked=Не привязан
 
 GT5U.infodata.critical_info=Важнейшая информация
 GT5U.infodata.critical_info.hdr=§m------------§r §lВажнейшая информация§r §m------------
-GT5U.infodata.plasma_forge.ticks_run_fuel_discount=Отработано тиков: %s, скидка на топливо: %s (дополнительный расход катализатора: %sЛ)
+GT5U.infodata.plasma_forge.ticks_run_fuel_discount=Отработано тиков: %s, скидка на топливо: %s (дополнительный расход катализатора: %s)
 GT5U.infodata.plasma_forge.fuel_discount=Скидка на топливо: §6%s§r%%
 GT5U.infodata.plasma_forge.convergence=Конвергенция: %s
 GT5U.infodata.plasma_forge.convergence.progress=, идеальная конвергенция достигнута за %s мин.
@@ -8273,8 +8252,8 @@ GT5U.infodata.wormhole_generator.status.inactive=Статус Червоточи
 GT5U.infodata.wormhole_generator.status.no_energy=Статус Червоточины: §7Отсутствет энергия во энерговводах§f
 GT5U.infodata.wormhole_generator.diameter=Диаметр червоточины: §b%s§r ангстрем
 GT5U.infodata.wormhole_generator.optimal_transfer_speed=Оптимальная скорость передачи: §b%s§r EU/t
-GT5U.infodata.wormhole_generator.transferred=Шлюз %s (%sA/t %s) передал §b%s§f EU (эквивалент %sA/t) с эффективностью %s%% за последние %s секунд
-GT5U.infodata.wormhole_generator.received=Шлюз %s (%sA/t %s) принял §b%s§f EU (эквивалент %sA/t) с эффективностью %s%% за последние %s секунд
+GT5U.infodata.wormhole_generator.transferred=Шлюз %s (%sA/t %s) передал §b%s§f EU (эквивалент %s§fA/t) с эффективностью %s%% за последние %s§f секунд
+GT5U.infodata.wormhole_generator.received=Шлюз %s (%sA/t %s) принял §b%s§f EU (эквивалент %s§fA/t) с эффективностью %s%% за последние %s§f секунд
 GT5U.infodata.wormhole_generator.not_present=Шлюз %s отсутствует
 
 GT5U.infodata.wormhole_generator.hatch.top=Сверху
@@ -8311,17 +8290,17 @@ GT5U.gui.multimachine.spinmatron.parallels=Параллелей: %s
 GT5U.infodata.pubp.catalyst_history=История добавления катализаторов за этот цикл рецептов
 GT5U.infodata.pubp.quark_combination=Правильно идентифицированая кварковая комбинация: %s
 
-GT5U.infodata.purification_unit_base.linked_at=Данная очистная установка привязана с Водоочистной станцией: %d, %d, %d.
+GT5U.infodata.purification_unit_base.linked_at=Данная очистная установка привязана с Водоочистной станцией: %s, %s, %s.
 GT5U.infodata.purification_unit_base.success_chance=Шанс успеха: %s
 GT5U.infodata.purification_unit_base.not_linked=Эта очистная установка не привязана к Водоочистной станции.
 
 GT5U.infodata.purification_unit_degasser.control_signal=Текущий управляющий сигнал (двоичный): 0b%s
 GT5U.infodata.purification_unit_degasser.output_multiplier=Текущий выходной множитель: %s
-GT5U.infodata.purification_unit_degasser.fluid_inserted=Жидкость введенная в этом цикле: %sЛ %s
-GT5U.infodata.purification_unit_degasser.bit=Бит %d статус: %s
+GT5U.infodata.purification_unit_degasser.fluid_inserted=Жидкость введенная в этом цикле: %s %s
+GT5U.infodata.purification_unit_degasser.bit=Бит %s статус: %s
 GT5U.infodata.purification_unit_degasser.bit.ok=ОК
 GT5U.infodata.purification_unit_degasser.bit.not_ok=НЕ ОК
-GT5U.infodata.purification_unit_flocculation.consumed=%s израсходовано за этот цикл: %sЛ
+GT5U.infodata.purification_unit_flocculation.consumed=%s израсходовано за этот цикл: %s
 GT5U.infodata.purification_unit_ph_adjustment.ph=Текущее значение pH: %s pH
 GT5U.infodata.purification_unit_plasma_heater.temperature=Текущая температура: %sK
 GT5U.infodata.purification_unit_plasma_heater.heating_cycles=Циклов нагрева, выполненных в этом цикле: %s
@@ -8457,8 +8436,6 @@ achievement.multi.zhuhai=Рыболовная станция Чжухай
 achievement.multi.zhuhai.desc=Реально существует (город в Китае)
 achievement.casing.abs=Медленный прогресс
 achievement.casing.abs.desc=В конце концов, у вас появится ABS.
-achievement.casing.cyclotron.coil=Медленное продвижение
-achievement.casing.cyclotron.coil.desc=Подумайте, зачем вы вообще это делаете...
 achievement.casing.multiuse=Я собираюсь сделать много таких
 achievement.casing.multiuse.desc=Не начинайте считать.
 achievement.casing.containment=Для чего это нужно?
@@ -10010,6 +9987,7 @@ gt.blockmachines.multimachine.purificationunitphadjustment.name=Установк
 gt.blockmachines.multimachine.purificationunitplasmaheater.name=Установка циклической термической очистки воды
 gt.blockmachines.multimachine.purificationunituvtreatment.name=Установка высокоэнергетической лазерной очистки воды
 gt.blockmachines.multimachine.pyro.name=Пиролизная печь
+gt.blockmachines.multimachine.quadcell_plasma_collider.name=Четырёхъячеечный плазменный коллайдер
 gt.blockmachines.multimachine.solarfactory.name=Солнечная фабрика
 gt.blockmachines.multimachine.solidifier.name=Промышленный отвердитель
 gt.blockmachines.multimachine.spinmatron.name=Спинматрон-2737

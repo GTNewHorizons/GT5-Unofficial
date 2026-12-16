@@ -3356,8 +3356,6 @@ gt.blockmachines.advancedgenerator.geothermalfuel.desc=需要熔岩岩浆或普�
 gt.blockmachines.advancedgenerator.rocketfuel.desc=需要GT++火箭燃料\n燃料效率：%1$s%%\n每秒产生%2$s-%3$s点污染
 gt.blockmachines.hatch.extrusion.machine=压模机
 gt.blockmachines.hatch.extrusion.desc=用于%1$s的含模具输入总线\n容量：%2$s格\n添加者：%3$s
-gt.blockmachines.hatch.custom_fluid.desc=多方块机器的流体输入端\n容量：%1$sL\n接收流体：%2$s
-gt.blockmachines.hatch.custom_fluid.steam.desc=蒸汽多方块机器的流体输入端\n容量：%1$sL\n接收流体：%2$s
 gt.blockmachines.hatch.custom_fluid.empty=空
 
 # GT++ items

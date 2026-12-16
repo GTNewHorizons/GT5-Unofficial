@@ -48,9 +48,11 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -58,6 +60,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -74,7 +77,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -756,18 +758,19 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        str.add(SCANNER_INFO_BAR);
-        str.add(IGregTechDeviceInformation.encode("tt.infodata.fog.rings", data.getRingAmount()));
+    public void getInfoData(List<IChatComponent> str) {
+        super.getInfoData(str);
+        str.add(new ChatComponentText(SCANNER_INFO_BAR));
+        str.add(new ChatComponentTranslation("tt.infodata.fog.rings", new ChatComponentNumber(data.getRingAmount())));
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "tt.infodata.fog.upgrades.unlocked",
-                data.getUpgrades()
-                    .getTotalActiveUpgrades()));
-        str.add(IGregTechDeviceInformation.encode("tt.infodata.fog.connected", moduleHatches.size()));
-        str.add(SCANNER_INFO_BAR);
-        return str.toArray(new String[0]);
+                new ChatComponentNumber(
+                    data.getUpgrades()
+                        .getTotalActiveUpgrades())));
+        str.add(
+            new ChatComponentTranslation("tt.infodata.fog.connected", new ChatComponentNumber(moduleHatches.size())));
+        str.add(new ChatComponentText(SCANNER_INFO_BAR));
     }
 
     @Override

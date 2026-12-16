@@ -24,7 +24,9 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -33,6 +35,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -49,7 +52,6 @@ import gregtech.api.enums.TickTime;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -465,18 +467,34 @@ public class MTELargeHadronCollider extends MTEBeamMultiBase<MTELargeHadronColli
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
 
         if (cachedOutputParticle == null) {
-            return new String[] { EnumChatFormatting.GRAY
-                + StatCollector.translateToLocal("gt.blockmachines.multimachine.beamcrafting.machineoff") };
+            info.add(
+                new ChatComponentTranslation("gt.blockmachines.multimachine.beamcrafting.machineoff")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GRAY)));
+            return;
         }
 
-        BeamLinePacket dataPacket = new BeamLinePacket(cachedOutputParticle);
-
-        return new String[] {
-            IGregTechDeviceInformation.encode("tt.keyword.Content.fmt", dataPacket.getContentString()),
-            IGregTechDeviceInformation.encode("tt.keyword.PacketHistory.fmt", dataPacket.getTraceSize()), };
+        info.add(new ChatComponentTranslation("beamline.out_pre.hdr"));
+        info.add(
+            cachedOutputParticle.getParticle()
+                .getInfoComponent());
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.energy.keV.fmt",
+                new ChatComponentNumber(cachedOutputParticle.getEnergy())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.focus.fmt",
+                new ChatComponentNumber(cachedOutputParticle.getFocus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.amount.fmt",
+                new ChatComponentNumber(cachedOutputParticle.getRate())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
     }
 
     public double getCachedBeamEnergy() {

@@ -23,7 +23,6 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
-import gtPlusPlus.core.item.ModItems;
 import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 
@@ -110,6 +109,37 @@ public class PlasmaForgeRecipes implements Runnable {
                 .eut((int) TierEU.RECIPE_UIV)
                 .metadata(COIL_HEAT, 10800)
                 .addTo(plasmaForgeRecipes);
+
+            // Tier 3 - Grade 7 water. these recipes use more water + radox and take more time but aren't
+            // gated behind grade 8 water, allowing players to put it if they wish.
+            // Better recipe, unlocks with Hypogen coil.
+            GTValues.RA.stdBuilder()
+                .fluidInputs(
+                    GGMaterial.metastableOganesson.getMolten(1 * INGOTS),
+                    Materials.Grade7PurifiedWater.getFluid(3_200),
+                    new FluidStack(celestialTungstenPlasma, 24 * INGOTS),
+                    Materials.RadoxSuperHeavy.getFluid(3_000),
+                    Materials.ExcitedDTRC.getFluid(2_000))
+                .fluidOutputs(Materials.DimensionallyShiftedSuperfluid.getFluid(30_000), Materials.DTR.getFluid(1_000))
+                .duration(60 * SECONDS)
+                .eut((int) TierEU.RECIPE_UMV)
+                .metadata(COIL_HEAT, 12600)
+                .addTo(plasmaForgeRecipes);
+
+            // Tier 2 - Grade 7 Water
+            // First recipe using AwDr coil and super heavy radox
+            GTValues.RA.stdBuilder()
+                .fluidInputs(
+                    GGMaterial.metastableOganesson.getMolten(1 * INGOTS),
+                    Materials.Grade7PurifiedWater.getFluid(800),
+                    new FluidStack(celestialTungstenPlasma, 24 * INGOTS),
+                    Materials.RadoxSuperHeavy.getFluid(3_000),
+                    Materials.ExcitedDTPC.getFluid(1_000))
+                .fluidOutputs(Materials.DimensionallyShiftedSuperfluid.getFluid(7_500), Materials.DTR.getFluid(250))
+                .duration(60 * SECONDS)
+                .eut((int) TierEU.RECIPE_UIV)
+                .metadata(COIL_HEAT, 10800)
+                .addTo(plasmaForgeRecipes);
         }
 
         // Giga chad trophy.
@@ -128,7 +158,7 @@ public class PlasmaForgeRecipes implements Runnable {
         // Quantum anomaly recipe bypass for UEV+. Avoids RNG.
         GTValues.RA.stdBuilder()
             .itemInputs(
-                new ItemStack(ModItems.itemStandarParticleBase, 1, 24),
+                ItemList.UnknownParticle.get(1),
                 getModItem(NewHorizonsCoreMod.ID, "ChromaticLens", 0),
                 new ItemStack(huiCircuit, 0, 4))
             .fluidInputs(Materials.ExcitedDTRC.getFluid(92), Materials.Duranium.getMolten(1 * INGOTS))
