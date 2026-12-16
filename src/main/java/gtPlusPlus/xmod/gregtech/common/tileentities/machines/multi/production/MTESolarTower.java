@@ -9,11 +9,12 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -24,6 +25,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -38,7 +40,6 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -614,17 +615,19 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
 
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+        super.getInfoData(info);
         info.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "gtpp.infodata.solar_heater.amount",
-                getHeaterAmount(),
-                HEATERS_PER_RING[HEATERS_PER_RING.length - 1]));
-        info.add(IGregTechDeviceInformation.encode("gtpp.infodata.solar_tower.heat", heatLevel, HEAT_CAP));
-
-        return info.toArray(new String[0]);
+                new ChatComponentNumber(getHeaterAmount()),
+                new ChatComponentNumber(HEATERS_PER_RING[HEATERS_PER_RING.length - 1])));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.solar_tower.heat",
+                new ChatComponentNumber(heatLevel),
+                new ChatComponentNumber(HEAT_CAP)));
 
     }
 
