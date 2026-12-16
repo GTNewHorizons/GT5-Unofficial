@@ -323,29 +323,27 @@ public class MTEHatchTurbine extends MTEHatch {
     public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
         ItemStack aTool) {
         if (!aPlayer.isSneaking()) {
-            GTUtility.sendChatToPlayer(aPlayer, "Using Animations? " + usingAnimations());
+            GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.animations", usingAnimations());
             GTUtility.sendChatToPlayer(aPlayer, "Has Controller? " + this.mHasController);
             if (mHasController) {
                 GTUtility.sendChatToPlayer(aPlayer, "Controller Location: " + mControllerLocation.getLocationString());
                 GTUtility.sendChatToPlayer(aPlayer, "Controller Active? " + this.isControllerActive());
             }
-            GTUtility.sendChatToPlayer(
-                aPlayer,
-                "Active? " + this.getBaseMetaTileEntity()
-                    .isActive());
-            GTUtility.sendChatToPlayer(aPlayer, "Has Turbine inserted? " + this.hasTurbine());
-            if (this.hasTurbine()) {
+            GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.active", getBaseMetaTileEntity().isActive());
+            boolean hasTurbine = this.hasTurbine();
+            GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.inserted", hasTurbine);
+            if (hasTurbine) {
                 Materials aMat = MetaGeneratedTool.getPrimaryMaterial(getTurbine());
                 String aSize = MTELargerTurbineBaseLegacy
                     .getTurbineSizeString(MTELargerTurbineBaseLegacy.getTurbineSize(getTurbine()));
-                GTUtility.sendChatToPlayer(aPlayer, "Using: " + aMat.getLocalizedName() + " " + aSize);
+                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.in_use", aMat.getLocalizedName(), aSize);
             }
         } else {
             this.mUsingAnimation = !mUsingAnimation;
             if (this.mUsingAnimation) {
-                GTUtility.sendChatToPlayer(aPlayer, "Using Animated Turbine Texture.");
+                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.spinmatron.texture.animated");
             } else {
-                GTUtility.sendChatToPlayer(aPlayer, "Using Static Turbine Texture.");
+                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.spinmatron.texture.static");
             }
         }
     }
@@ -386,14 +384,14 @@ public class MTEHatchTurbine extends MTEHatch {
                     || GTModHandler.damageOrDechargeItem(tCurrentItem, 1, 1000, aPlayer)) {
                     aPlayer.inventory.addItemStackToInventory((this.getTurbine()));
                     this.mInventory[0] = null;
-                    GTUtility.sendChatToPlayer(aPlayer, "Removed turbine with wrench.");
+                    GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.removed");
                     sendUpdate();
                     return true;
                 }
             } else {
-                GTUtility.sendChatToPlayer(
+                GTUtility.sendChatTrans(
                     aPlayer,
-                    aHasTurbine ? "Cannot remove turbine, no free inventory space." : "No turbine to remove.");
+                    aHasTurbine ? "GT5U.chat.turbine.no_inventory_space" : "GT5U.chat.turbine.missing");
             }
         } else if (GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSolderingToolList)) {
             if (mControllerLocation != null) {
