@@ -207,6 +207,33 @@ public final class GTGuiThemes {
         .themedTexture(GTWidgetThemes.PICTURE_LOGO.getFullName(), GTTextureIds.PICTURE_INTERGALACTIC_LOGO)
         .build();
 
+    public static final GTGuiTheme MODIFICATION_TABLE = GTGuiTheme.builder("gregtech:modification_table")
+        .parent(STANDARD)
+        .panel(GTTextureIds.BACKGROUND_MODIFICATION_TABLE)
+        .itemSlot(GTTextureIds.SLOT_ITEM_MODIFICATION_TABLE)
+        .button(
+            GTTextureIds.BUTTON_MODIFICATION_TABLE,
+            GTTextureIds.BUTTON_MODIFICATION_TABLE_HOVER,
+            new Color(0xA0B4CC).getRGB(),
+            false)
+        .toggleButton(
+            GTTextureIds.BUTTON_MODIFICATION_TABLE,
+            GTTextureIds.BUTTON_MODIFICATION_TABLE_HOVER,
+            GTTextureIds.BUTTON_MODIFICATION_TABLE_SELECTED,
+            GTTextureIds.BUTTON_MODIFICATION_TABLE_SELECTED,
+            Dyes.dyeWhite.toInt(),
+            new Color(0xA0B4CC).getRGB(),
+            new Color(0x6ED2FF).getRGB(),
+            false)
+        .themedTexture(GTWidgetThemes.BACKGROUND_POPUP.getFullName(), GTTextureIds.BACKGROUND_MODIFICATION_TABLE)
+        .themedTexture(GTWidgetThemes.BACKGROUND_COLOR_SWATCH.getFullName(), GTTextureIds.SLOT_ITEM_MODIFICATION_TABLE)
+        .color(Dyes.dyeWhite.toInt())
+        .textColor(new Color(0xA0B4CC).getRGB())
+        .textShadow(false)
+        .customTextColor(GTWidgetThemes.TEXT_TITLE.getFullName(), new Color(0x6ED2FF).getRGB())
+        .customTextColor(GTWidgetThemes.DISPLAY_TEXT_GRAY.getFullName(), new Color(0x6E7890).getRGB())
+        .build();
+
     public static final GTGuiTheme NANOCHIP = GTGuiTheme.builder("nanochip")
         .parent(STANDARD)
         .panel(GTTextureIds.BACKGROUND_NANOCHIP)
