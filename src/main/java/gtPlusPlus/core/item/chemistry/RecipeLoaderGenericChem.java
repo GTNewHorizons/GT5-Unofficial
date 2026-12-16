@@ -154,8 +154,8 @@ public class RecipeLoaderGenericChem {
             .itemInputs(
                 GregtechItemList.InfiniteMutationCatalyst.get(0),
                 ItemList.Glial_Cell.get(32),
-                ItemList.Gravistar.get(8),
-                Materials.InfinityCatalyst.getDust(2))
+                ItemList.Neuron_Cell_Cluster.get(32),
+                ItemList.Gravistar.get(8))
             .fluidInputs(
                 Materials.Tin.getPlasma(18_000),
                 Materials.Bismuth.getPlasma(18_000),

@@ -2,6 +2,7 @@
 package gregtech.common.gui.modularui.multiblock;
 
 import static gregtech.api.enums.Mods.GregTech;
+import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.modularui2.GTGuiTextures.AO_PROGRESS_COUNT;
 import static gregtech.api.modularui2.GTGuiTextures.AO_PROGRESS_INT;
 import static gregtech.api.modularui2.GTGuiTextures.AO_PROGRESS_NUTRIENTS;
@@ -11,6 +12,8 @@ import static gregtech.api.modularui2.GTGuiTextures.OVERLAY_BUTTON_ADDITION;
 import static gregtech.api.modularui2.GTGuiTextures.OVERLAY_BUTTON_CHECKMARK;
 import static gregtech.api.modularui2.GTGuiTextures.OVERLAY_BUTTON_EXPORT;
 import static gregtech.api.modularui2.GTGuiTextures.OVERLAY_BUTTON_INFO;
+
+import java.util.Arrays;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
@@ -46,6 +49,7 @@ import com.cleanroommc.modularui.widgets.slot.ItemSlot;
 import com.cleanroommc.modularui.widgets.slot.ModularSlot;
 import com.google.common.collect.ImmutableList;
 
+import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.modularui2.GTGuis;
 import gregtech.api.objects.ArtificialOrganism;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -519,6 +523,101 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
         ((Widget) inventoryRow).bottom(0);
         panel.child(inventoryRow);
         return panel;
+    }
+
+    @Override
+    protected Flow createButtonColumn(ModularPanel panel, PanelSyncManager syncManager) {
+        return super.createButtonColumn(panel, syncManager).child(createContributorsButton(syncManager, panel));
+    }
+
+    private IWidget createContributorsButton(PanelSyncManager syncManager, ModularPanel parent) {
+        IPanelHandler contributorsPanel = syncManager
+            .syncedPanel("aoContributorsPanel", true, (pSyncManager, syncHandler) -> getContributorsPopup(parent));
+        return new ButtonWidget<>().size(18, 18)
+            .overlay(GTGuiTextures.PICTURE_GT_LOGO_ORGANIC)
+            .onMousePressed(d -> {
+                if (!contributorsPanel.isPanelOpen()) {
+                    contributorsPanel.openPanel();
+                } else {
+                    contributorsPanel.closePanel();
+                }
+                return true;
+            })
+            .tooltip(
+                t -> t.addLine(
+                    EnumChatFormatting.AQUA + StatCollector.translateToLocal("GT5U.gui.text.contributors.panel.open")))
+            .tooltipShowUpTimer(TOOLTIP_DELAY);
+    }
+
+    private ModularPanel getContributorsPopup(ModularPanel parent) {
+        ModularPanel panel = new ModularPanel("aoContributorsPanel").relative(parent)
+            .size(getBasePanelWidth(), getBasePanelHeight() + 20);
+        panel.child(
+            IKey.lang("GT5U.gui.text.contributors.header")
+                .asWidget()
+                .style(EnumChatFormatting.DARK_RED)
+                .marginTop(8)
+                .topRel(0)
+                .horizontalCenter())
+            .child(ButtonWidget.panelCloseButton());
+
+        Flow contributorColumn = Flow.column()
+            .coverChildren()
+            .childPadding(5)
+            .crossAxisAlignment(Alignment.CrossAxis.START)
+            .marginLeft(14)
+            .marginTop(24);
+
+        contributorColumn.child(
+            createContributorSection(
+                "GT5U.gui.text.contributors.projectlead",
+                createContributorEntry("Four", 0xFF7A3E00)));
+        contributorColumn.child(
+            createContributorSection(
+                "GT5U.gui.text.contributors.programming",
+                createContributorEntry("Tungstate", 0xFF1F3F8F),
+                createContributorEntry("Shtre", 0xFF1F3F8F),
+                createContributorEntry("Chrom", 0xFF1F3F8F),
+                createContributorEntry("Frosty", 0xFF1F3F8F)));
+        contributorColumn.child(
+            createContributorSection(
+                "GT5U.gui.text.contributors.textures",
+                createContributorEntry("Junie", 0xFF6A1B6A),
+                createContributorEntry("BlueHero", 0xFF6A1B6A),
+                createContributorEntry("qiuu_qiuu", 0xFF6A1B6A),
+                createContributorEntry("observerJun", 0xFF6A1B6A)));
+        contributorColumn.child(
+            createContributorSection(
+                "GT5U.gui.text.contributors.structure",
+                createContributorEntry("Leon", 0xFF8B1A1A),
+                createContributorEntry("SHUYING", 0xFF8B1A1A)));
+        contributorColumn.child(
+            createContributorSection("GT5U.gui.text.contributors.idea", createContributorEntry("Abdiel", 0xFF00544F)));
+
+        panel.child(contributorColumn);
+        return panel;
+    }
+
+    private static Flow createContributorSection(String titleKey, Widget<?>... entries) {
+        return Flow.column()
+            .coverChildren()
+            .crossAxisAlignment(Alignment.CrossAxis.START)
+            .child(
+                IKey.lang(titleKey)
+                    .style(EnumChatFormatting.UNDERLINE)
+                    .color(0xFF3B3B3B)
+                    .alignment(Alignment.CenterLeft)
+                    .asWidget()
+                    .marginBottom(2))
+            .children(Arrays.asList(entries));
+    }
+
+    private static TextWidget<?> createContributorEntry(String name, int color) {
+        IKey key = IKey.str(name)
+            .alignment(Alignment.CenterLeft);
+        if (color != -1) key.color(color);
+        return key.asWidget()
+            .anchorLeft(0);
     }
 
     private void writeTraitID(PacketBuffer buf, ArtificialOrganism.Trait t) {

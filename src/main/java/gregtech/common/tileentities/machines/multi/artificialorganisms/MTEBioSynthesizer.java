@@ -107,8 +107,6 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     private DifferentiatedCellType differentiatedCellType;
     private int growthTicks;
     private int runningSeconds;
-    /** Xenoxene cultures grow on every other growth tick, exactly halving the growth speed. */
-    private boolean xenoxeneGrowthPhase;
 
     private enum DifferentiatedCellType {
 
@@ -322,15 +320,14 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             && stemCells + differentiatedCells < capacity
             && seconds < MAX_SIMULATION_SECONDS) {
             seconds++;
-            boolean xenoxene = nutrientType == 2;
-            if (!xenoxene || seconds % 2 == 1) {
+            {
                 int room = capacity - stemCells - differentiatedCells;
                 double growthRate = nutrientType == 0 ? GROWTH_RATE_STERILE : GROWTH_RATE_PSYCOFLUX;
                 int next = (int) Math.round(capacity * Math.pow((double) stemCells / capacity, 1 - growthRate));
                 if (next <= stemCells) next = stemCells + 1;
                 stemCells += Math.min(next - stemCells, room);
             }
-            if (!xenoxene && agents > 0 && stemCells + differentiatedCells < capacity) {
+            if (nutrientType != 2 && agents > 0 && stemCells + differentiatedCells < capacity) {
                 double fraction = Math
                     .min(MAX_DIFFERENTIATION_FRACTION, (double) agents / nutrientAmount * DIFFERENTIATION_RATE_SCALE);
                 int converted = Math.min((int) Math.round(stemCells * fraction), stemCells);
@@ -374,11 +371,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
 
         double growthRate;
         int nutrientType = getStoredNutrientType();
-        if (nutrientType == 3) {
-            xenoxeneGrowthPhase = !xenoxeneGrowthPhase;
-            if (!xenoxeneGrowthPhase) return;
-            growthRate = GROWTH_RATE_PSYCOFLUX;
-        } else if (nutrientType == 1) {
+        if (nutrientType == 1) {
             growthRate = GROWTH_RATE_STERILE;
         } else {
             growthRate = GROWTH_RATE_PSYCOFLUX;
@@ -715,7 +708,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             .addInfo(
                 coloredText("Xenoxene Medium", MISC_COLOR) + " grows "
                     + coloredText("Xenoxene Stemcells", NAME_COLOR)
-                    + " at half the Psycoflux growth speed (one growth tick every 2 seconds)")
+                    + " at the same speed as Psycoflux Regenerative Substrate")
             .addSeparator()
             .addInfo(
                 "Tier 2 annex and AO Receiver Hatch are required for " + coloredText("differentiation", MECHANIC_COLOR))
@@ -844,7 +837,6 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setLong("crystalAdaptTicks", crystalAdaptTicks);
-        aNBT.setBoolean("xenoxeneGrowthPhase", xenoxeneGrowthPhase);
         aNBT.setInteger("structureTier", structureTier);
         aNBT.setInteger("storedStemCells", storedStemCells);
         aNBT.setInteger("storedDifferentiatedCells", storedDifferentiatedCells);
@@ -863,7 +855,6 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         crystalAdaptTicks = aNBT.getLong("crystalAdaptTicks");
-        xenoxeneGrowthPhase = aNBT.getBoolean("xenoxeneGrowthPhase");
         structureTier = aNBT.getInteger("structureTier");
         storedStemCells = aNBT.getInteger("storedStemCells");
         storedDifferentiatedCells = aNBT.getInteger("storedDifferentiatedCells");
