@@ -12,9 +12,9 @@ import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.drawable.DynamicDrawable;
 import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.value.sync.BigIntSyncValue;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue;
-import com.cleanroommc.modularui.value.sync.LongSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
@@ -47,14 +47,14 @@ public class AntimatterGeneratorGui extends MTEMultiBlockBaseGui<AntimatterGener
         syncManager.syncValue(
             "wirelessMode",
             new BooleanSyncValue(multiblock::getWirelessMode, multiblock::setWirelessEnabled).allowC2S());
-        syncManager.syncValue("energyProduced", new LongSyncValue(multiblock::getEnergyProduced));
+        syncManager.syncValue("energyProduced", new BigIntSyncValue(multiblock::getEnergyProduced, value -> {}));
         syncManager.syncValue("efficiencyCur", new DoubleSyncValue(multiblock::getEfficiency));
         syncManager.syncValue("efficiencyAvg", new DoubleSyncValue(multiblock::getAvgEfficiency));
     }
 
     @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager syncManager, ModularPanel parent) {
-        LongSyncValue energyProducedSync = syncManager.findSyncHandler("energyProduced", LongSyncValue.class);
+        BigIntSyncValue energyProducedSync = syncManager.findSyncHandler("energyProduced", BigIntSyncValue.class);
         DoubleSyncValue curEfficiencySync = syncManager.findSyncHandler("efficiencyCur", DoubleSyncValue.class);
         DoubleSyncValue avgEfficiencySync = syncManager.findSyncHandler("efficiencyAvg", DoubleSyncValue.class);
         return super.createTerminalTextWidget(syncManager, parent)
@@ -63,7 +63,7 @@ public class AntimatterGeneratorGui extends MTEMultiBlockBaseGui<AntimatterGener
                     IKey.dynamic(
                         () -> StatCollector.translateToLocalFormatted(
                             "gui.AntimatterGenerator.0.s",
-                            standardFormat.format(energyProducedSync.getLongValue())))))
+                            standardFormat.format(energyProducedSync.getValue())))))
             .child(
                 new TextWidget<>(
                     IKey.dynamic(
