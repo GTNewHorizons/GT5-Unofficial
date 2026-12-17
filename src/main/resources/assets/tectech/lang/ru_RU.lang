@@ -20,6 +20,7 @@ tile.reactorSim.desc.1=Взрывается, но не так сильно...
 
 gt.spacetime_compression_field_generator.name=Генератор поля пространственно-временного сжатия
 gt.time_acceleration_field_generator.name=Генератор поля замедления времени
+gt.stabilisation_field_generator.name=Генератор поля стабилизации
 
 tile.Forge of the Gods Renderer.name=Forge of the Gods Renderer
 
@@ -272,11 +273,9 @@ gt.blockmachines.emout.desc=Вывод элементной материи в м
 
 #TODO change tier.05 to tier.04
 
-gt.blockmachines.hatch.certain.tier.05.name=Разрешитель неопределенности
 gt.blockmachines.hatch.certain.tier.07.name=Разрешитель неопределенности
 gt.blockmachines.hatch.certain.desc.0=Определенно лучше, не так ли?
 gt.blockmachines.hatch.certain.desc.1=Уравнение Шредингера в одном блоке
-gt.blockmachines.hatch.certain.desc.2=Устарело! Используйте разрешитель неопределенности X
 
 gt.blockmachines.hatch.datain.tier.07.name=Оптический входной разъём
 gt.blockmachines.hatch.datain.desc.0=Квантовый ввод данных в мультиблок
@@ -424,33 +423,18 @@ gt.blockmachines.multimachine.em.transformer.hint=1 - Энерговывод/в�
 
 gt.blockmachines.multimachine.tm.microwave.name=Совершенная микроволновая печь
 gt.blockmachines.multimachine.tm.microwave.cfgi.0=Настройки энергии
-gt.blockmachines.multimachine.tm.microwave.power=Энергия
-gt.blockmachines.multimachine.tm.microwave.timer=Время
 gt.blockmachines.multimachine.tm.microwave.cfgi.1=Настройки таймера
 gt.blockmachines.multimachine.tm.microwave.cfgo.0=Значение таймера
 gt.blockmachines.multimachine.tm.microwave.cfgo.1=Оставшееся время
+gt.blockmachines.multimachine.tm.microwave.timer=таймера: %s / %s
 
 gt.blockmachines.multimachine.tm.teslaCoil.name=Башня теслы
 gt.blockmachines.multimachine.tm.teslaCoil.cfgi.0=Настройки нижнего порога гистерезиса
 gt.blockmachines.multimachine.tm.teslaCoil.cfgi.1=Настройки верхнего порога гистерезиса
 gt.blockmachines.multimachine.tm.teslaCoil.cfgi.2=Настройки радиуса передачи Башни Теслы
-gt.blockmachines.multimachine.tm.teslaCoil.cfgi.3=Настройки радиуса работы Приемопередатчика Теслы
-gt.blockmachines.multimachine.tm.teslaCoil.cfgi.4=Настройки радиуса работы Тесла-МЕГАпокрытия
 gt.blockmachines.multimachine.tm.teslaCoil.cfgi.5=Настройка выходного вольтажа
 gt.blockmachines.multimachine.tm.teslaCoil.cfgi.6=Настройка текущего выхода
-gt.blockmachines.multimachine.tm.teslaCoil.cfgi.7=Настройки времени сканирования, минут
 gt.blockmachines.multimachine.tm.teslaCoil.cfgi.8=Настройки перегрузки
-gt.blockmachines.multimachine.tm.teslaCoil.cfgi.9=Пока не используется
-gt.blockmachines.multimachine.tm.teslaCoil.cfgo.0=Отображение радиуса передачи Башни Теслы
-gt.blockmachines.multimachine.tm.teslaCoil.cfgo.1=Отображение радиуса работы Приемопередатчика Теслы
-gt.blockmachines.multimachine.tm.teslaCoil.cfgo.2=Отображение радиуса работы Тесла-МЕГАпокрытия
-gt.blockmachines.multimachine.tm.teslaCoil.cfgo.3=Отображение выходного вольтажа
-gt.blockmachines.multimachine.tm.teslaCoil.cfgo.4=Отображение текущего выхода
-gt.blockmachines.multimachine.tm.teslaCoil.cfgo.5=Отображение энергоемкости
-gt.blockmachines.multimachine.tm.teslaCoil.cfgo.6=Отображение накопленной энергии
-gt.blockmachines.multimachine.tm.teslaCoil.cfgo.7=Отображение доли заполнения
-gt.blockmachines.multimachine.tm.teslaCoil.cfgo.8=Отображение времени сканирования
-gt.blockmachines.multimachine.tm.teslaCoil.cfgo.9=Отображение макс. выхода
 gt.blockmachines.multimachine.tm.teslaCoil.hysteresisLow=Нижний порог гистерезиса
 gt.blockmachines.multimachine.tm.teslaCoil.hysteresisHigh=Верхний порог гистерезиса
 gt.blockmachines.multimachine.tm.teslaCoil.transferRadius=Радиус передачи
@@ -465,8 +449,8 @@ gt.blockmachines.multimachine.em.computer.machinetype=Квантовый ком�
 gt.blockmachines.multimachine.em.computer.desc=Гораздо лучше простого калькулятора
 gt.blockmachines.multimachine.em.computer.cfgi.0=Коэффициент разгона
 gt.blockmachines.multimachine.em.computer.cfgi.1=Коэффициент избытка вольтажа
-gt.blockmachines.multimachine.em.computer.cfgo.0=Текущий макс. нагрев
-gt.blockmachines.multimachine.em.computer.cfgo.1=Произведено вычислений
+gt.blockmachines.multimachine.em.computer.cfgo.0=Текущий макс. нагрев: §e%s
+gt.blockmachines.multimachine.em.computer.cfgo.1=Произведено вычислений: §a%s/s
 
 gt.blockmachines.multimachine.em.databank.name=Банк данных
 
@@ -886,7 +870,6 @@ gt.blockmachines.multimachine.FOG.modules=Модули
 gt.blockmachines.multimachine.FOG.upgrades=Улучшения
 gt.blockmachines.multimachine.FOG.milestones=Milestones
 gt.blockmachines.multimachine.FOG.fuelinfotext=Once the structure of the Forge is built and the multiblock is formed, just simply turning it on is not sufficient to make it functional. The Forge must be supplied with a certain amount of Star Fuel (the item) to actually boot up. The amount of Star Fuel needed depends on the current fuel consumption factor, which can be set in the fuel configuration menu. By default the maximum is 5, but it can be increased later on with upgrades. Star Fuel scaling is as follows: factor*25*1.2^factor. Star Fuel can be supplied via an input bus, it gets consumed periodically and stored internally. Once there is enough Star Fuel stored in the multi, it turns on for real (allowing modules to connect) and converts the consumed Star Fuel into stored Stellar Fuel. From this point onwards, the Forge must be fueled via one of the liquid fuels (type can be selected in the fuel config menu). If there isn't enough of the selected fuel present in the input hatch, the stored fuel amount will decrease and if it reaches 0, the Forge enters the previous 'off' state where modules disconnect and it has to be supplied with Star Fuel again. The amount of internally stored Stellar Fuel (liquid) can be increased by turning on battery charging, this will cause the fuel usage to double, but half of it will be stored in the internal battery.
-gt.blockmachines.multimachine.FOG.moduleinfotext=There are 4 types of modules that can be used in the Forge, the Helioflare Power Forge, Helioflux Melting Core, Heliothermal Plasma Fabricator and Heliofusion Exoticizer. These modules are separate multiblocks that have to be built into the Godforge structure at their designated spots. Once built, these modules have to connect to the Godforge, which happens automatically if all requirements for the respective module are met. Alternatively, there is a button to refresh their status without waiting for the timer. Each of these modules has its specialized functionality & requirements and is affected differently by certain upgrades. The first unlocked module is the §BHelioflare Power Forge§6, which simply put is a blast furnace even more powerful than the mega version. Additionally, this module has a furnace mode, turning it into a hyper powerful multi smelter. This module is unlocked by default and has 1024 base parallel. The second unlock is the §BHelioflux Melting Core§6, which also processes blast furnace recipes, but with a twist, the outputs are ejected in their molten form instead of hot/regular ingots. If an output does not have a molten form, it will output its regular form. This module has to be unlocked by an upgrade to function and has 512 base parallel. The third module is the §BHeliothermal Plasma Fabricator§6, which possesses a unique recipemap featuring direct material to plasma conversion recipes. These recipes are grouped by two properties, fusion tier and steps required, limiting which recipes can be processed before their respective upgrades are unlocked. Unlike regular fusion, these recipes produce the plasma of the input material. This module has 384 base parallel. The fourth and last module is the §BHeliofusion Exoticizer§6, a module capable of producing quark gluon plasma and later on magmatter. This module has unique automation challenges for both materials, so it is recommended to have two of these, as they have to be locked to either one of the materials. The common rule for both modes' automation challenges is as follows: the module outputs materials at the start of a recipe cycle and waits for the correct inputs to arrive before starting the actual processing of the output material. If producing quark-gluon plasma, the module outputs up to 7 different fluids/dusts with amounts between 1-64 and 1-7 respectively, and their corresponding plasmas and amounts have to be returned in order for the recipe to process. For each L of fluid, a bucket of plasma and for each dust 9 ingots worth of plasma must be returned for the recipe to work. If magmatter mode is active, the automation challenge changes. Now the module outputs 1-50L of tachyon rich temporal fluid, 51-100L of spatially enlarged fluid and one dust of a high tier material. The challenge is to return both the tachyon rich and spatially enlarged fluids, plus as much plasma of the dust's material (in ingots) as the difference between the amounts of spatially enlarged and tachyon rich fluid. Once all of these have been returned in the correct amounts, the recipe will start to process and output magmatter. This module has 64 base parallel.
 gt.blockmachines.multimachine.FOG.upgradeinfotext=Upgrades are the heart and soul of the Godforge, they unlock most of its functionality and processing power. The upgrade tree can be accessed via its button on the main gui and each upgrade node can be clicked for more information on its effects and unlock requirements. In general, each upgrade can only be unlocked if the prior one is unlocked and there are enough available graviton shards. One exception to this is the first upgrade, as that one has no prior upgrade. Some upgrades can also have extra material costs, which are denoted next to the unlock button if applicable. If an upgrade has more than 1 connected prior upgrade, then there are two options, either the upgrade requires ALL connected prior upgrades or AT LEAST ONE (indicated by the connection's color, red means ALL, blue means AT LEAST ONE). Upgrades can be refunded by simply pressing the unlock button again, but this only works if ALL connected later upgrades are not active/unlocked. The block of upgrades following the unlock of the Heliofusion Exoticizer module are special, as they are what is considered §Bthe Split§6. As the name suggests, only one path out of the three may be chosen at first, and the others will be locked. Each path has specialized buffs that are primarily targeted towards a specific module, and thus affect other module types with reduced effect (unless stated otherwise). The amount of unlockable paths depends on the amount of rings the Godforge has, which in turn are limited by later upgrades.
 gt.blockmachines.multimachine.FOG.milestoneinfotext=Milestones are essential for upgrading the Godforge, as they are the source of graviton shards, the main currency needed for unlocking upgrades. In essence, milestones are just what their name suggests, thresholds that when reached, grant graviton shards. There are four types of milestones, Charge, Conversion, Catalyst and Composition, each referring to a stat of the Godforge. Each milestone has 7 tiers, each being harder to reach than the last, but also granting more graviton shards. The first tier grants 1 graviton shard, the second 2, the third 3 etc. The §BCharge§6 milestone scales off total power consumption of all modules combined, the first tier being unlocked at 1e15 EU consumed, and each subsequent milestone scaling by 9x. The §BConversion§6 milestone scales off total recipes processed across all modules (excluding the Helioflare Power Forge's furnace mode) and its first tier is unlocked at 10M processed recipes. Following tiers scale by 4x. The §BCatalyst§6 milestone is based on the Forge's fuel consumption, counted in Stellar Fuel units (the number entered in the fuel config menu). Reaching the first tier requires 10,000 fuel units to be consumed, and each tier above scales by 3x. Last but not least, the §BComposition§6 milestone works a bit differently, as it scales off the Forge's structure. Milestone levels are granted for each unique type of module present in the structure (Heliofusion Exoticizer modules on quark-gluon and magmatter mode count as unique) and for each additional ring built. Your research suggests that something strange might happen if all milestones reach their final tier... Make sure to check back!
 gt.blockmachines.multimachine.FOG.contributors=Авторы
@@ -1077,7 +1060,6 @@ GT5U.gui.text.recipe_result.scanning=§aScanning
 GT5U.gui.text.recipe_result.charging=§aЗарядка
 GT5U.gui.text.recipe_result.microwaving=§aMicrowaving
 GT5U.gui.text.recipe_result.no_routing=§7Can't route
-GT5U.gui.text.recipe_result.invalid_timer=§7Неверный таймер
 GT5U.gui.text.recipe_result.no_research_item=§7Нет предмета для исследования
 GT5U.gui.text.recipe_result.no_chargeable_item=§7Нет заряжаемого предмета
 GT5U.gui.text.recipe_result.no_computing=§7Не могу вычислить
@@ -1172,7 +1154,7 @@ tt.keyphrase.Hint_Details=Hint Details
 
 #debug boom
 tt.keyword.BOOM=БУУУУУМ!
-tt.keyword.Destination=ID Выходного разъёма
+tt.keyword.Id=ID
 tt.keyword.Weight=Вес
 tt.keyword.Source=Источник
 tt.keyword.Progress=Прогресс
@@ -1206,7 +1188,7 @@ tt.keyphrase.Energy_Hatches=Энерговводы
 tt.keyphrase.Probably_uses=Сейчас используется
 tt.keyphrase.Probably_makes=Сейчас генерирует
 tt.keyphrase.Tier_Rating=Тир вольтажа
-tt.keyphrase.Amp_Rating=Кол-во ампер §a%s A
+tt.keyphrase.Amp_Rating=Кол-во ампер §a%s§a A
 tt.keyphrase.Computation_Available=Доступно вычислений
 tt.keyphrase.Computation_Remaining=Вычислений осталось
 tt.keyphrase.AL_Recipe_Providing=Providing §6%s§7 Assembly Line Recipes
@@ -1623,12 +1605,6 @@ tt.IUPAC.ium=ium
 tt.IUPAC.Anti=Анти
 tt.keyword.Weird=*
 
-tt.tooltip.mark_general=: Interdimensional
-tt.tooltip.mark_em=: Elemental Matter
-tt.tooltip.theta_movement=: Theta Movement
-tt.tooltip.cosmic_mark=: Cosmic
-tt.tooltip.godforge_mark=: Проект Godforge
-
 tt.chat.debug.generator=Режим лазера: %s
 
 GT5U.gui.config.general.debug=Отладка
@@ -1681,7 +1657,7 @@ tt.spaceminer.calculator.asteroidChance=%s шанс для:
 tt.eoh.fancy_names.crude=Грубый
 tt.eoh.fancy_names.primitive=Примитивный
 tt.eoh.fancy_names.stable=Стабильный
-tt.eoh.fancy_names.Advanced=Продвинутый
+tt.eoh.fancy_names.advanced=Продвинутый
 tt.eoh.fancy_names.superb=Превосходный
 tt.eoh.fancy_names.exotic=Экзотический
 tt.eoh.fancy_names.perfect=Идеальный
@@ -1710,11 +1686,14 @@ tt.godforge.casings.8.Tooltip.0=Переносит и сохраняет огр�
 tt.godforge.casings.8.Tooltip.1=<<<Thermal<<<
 tt.godforge.casings.8.Tooltip.2=>>>Wave>>>
 
-tt.eoh.stability.tooltip=§b§lIncreases stability of spacetime field.
-tt.eoh.time_dilation.standard.tooltip=§b§lTime dilation in a box.
-tt.eoh.time_dilation.error.tooltip=§c§lError, report to GTNH team
+tt.eoh.stability.tooltip=§b§lУвеличивает устойчивость поля пространства-времени.
+tt.eoh.time_dilation.standard.tooltip=§b§lЗамедление времени в коробке.
+tt.eoh.time_dilation.error.tooltip=§c§lОшибка, сообщите команде GTNH
 tt.eoh.spacetime.standard.tooltip.0=Поддерживает внутренний пространственно-временной объем до %d km³.
 tt.eoh.spacetime.standard.tooltip.1=§b§lВозможность запуска рецептов вплоть до %d тира
+tt.eoh.spacetime.name=%s генератор поля пространственно-временного сжатия
+tt.eoh.stabilisation.name=%s генератор поля стабилизации
+tt.eoh.time_dilation.name=%s генератор поля замедления времени
 
 # Info data
 
@@ -1746,7 +1725,7 @@ tt.infodata.eoh.effective_astral_array_fabricators=Действующие аст
 tt.infodata.eoh.total_parallel=Всего параллелей: %s
 tt.infodata.eoh.eu_output=Вывод EU: %s EU
 tt.infodata.eoh.eu_input=Ввод EU: %s EU
-tt.infodata.eoh.avg_output=Средний вывод %s: %s Л, %s Л/с
+tt.infodata.eoh.avg_output=Средний вывод %s: %s, %s/с
 tt.infodata.eoh.estimated_eu=Расчётные EU/t: %s EU/t
 
 ## Quantum Computer
@@ -1772,3 +1751,6 @@ gt.blockmachines.multimachine.em.plasma_module.name=Гелиотермальны
 gt.blockmachines.multimachine.em.research.name=Исследовательская станция
 gt.blockmachines.multimachine.em.smelting_module.name=Гелиовспывшковая кузня
 gt.blockmachines.multimachine.tm.teslacoil.name=Башня Теслы
+
+# GUI tooltips
+tt.gui.tooltip.full_led_desc.value=Значение: §b%s

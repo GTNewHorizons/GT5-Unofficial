@@ -4,6 +4,7 @@ import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Textures.BlockIcons.*;
 import static java.lang.Math.round;
 import static net.minecraft.util.StatCollector.translateToLocal;
+import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -36,7 +37,6 @@ import tectech.mechanics.spark.RendererMessage;
 import tectech.mechanics.spark.ThaumSpark;
 import tectech.mechanics.tesla.ITeslaConnectable;
 import tectech.mechanics.tesla.ITeslaConnectableSimple;
-import tectech.util.CommonValues;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTETeslaCoil extends MTEBasicBatteryBuffer implements ITeslaConnectable {
@@ -75,9 +75,22 @@ public class MTETeslaCoil extends MTEBasicBatteryBuffer implements ITeslaConnect
     }
 
     @Override
+    public String getLocalName() {
+        String nameKey = switch (mInventory.length) {
+            case 1 -> "gt.blockmachines.machine.tt.tesla.small.name";
+            case 9 -> "gt.blockmachines.machine.tt.tesla.large.name";
+            case 16 -> "gt.blockmachines.machine.tt.tesla.huge.name";
+            default -> null;
+        };
+        String tierName = super.getLocalName();
+        return nameKey == null ? tierName : translateToLocalFormatted(nameKey, tierName);
+    }
+
+    @Override
     public String[] getDescription() {
-        String[] jargon = new String[] { CommonValues.THETA_MOVEMENT,
-            translateToLocal("gt.blockmachines.machine.tt.tesla.desc.0"), // Your Tesla I/O machine of choice
+        String[] jargon = new String[] { translateToLocal("gt.blockmachines.machine.tt.tesla.desc.0"), // Your Tesla I/O
+                                                                                                       // machine of
+                                                                                                       // choice
             EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.machine.tt.tesla.desc.1") // Lightning
                                                                                                    // stoves for the
                                                                                                    // rich
@@ -163,23 +176,32 @@ public class MTETeslaCoil extends MTEBasicBatteryBuffer implements ITeslaConnect
 
     @Override
     public String getAlternativeModeText() {
-        // Hysteresis based ePowerPass Config
-        long energyMax = getStoredEnergy()[1];
-        long energyStored = getStoredEnergy()[0];
-        float energyFrac = (float) energyStored / energyMax;
+        updateHysteresis(true);
+
+        // And after this cheeky-ness, toss the string XD
+        return powerPassToggle ? translateToLocal("tt.keyphrase.Sending_power")
+            : translateToLocal("tt.keyphrase.Receiving_power");
+    }
+
+    private void updateHysteresis(boolean toggleInDeadband) {
+        long[] stored = getStoredEnergy();
+        long energyMax = stored[1];
+        if (energyMax <= 0) {
+            if (toggleInDeadband) {
+                powerPassToggle = false;
+            }
+            return;
+        }
+        float energyFrac = (float) stored[0] / energyMax;
 
         // ePowerPass hist toggle
         if (energyFrac > histHigh) {
             powerPassToggle = true;
         } else if (energyFrac < histLow) {
             powerPassToggle = false;
-        } else {
+        } else if (toggleInDeadband) {
             powerPassToggle = !powerPassToggle;
         }
-
-        // And after this cheeky-ness, toss the string XD
-        return powerPassToggle ? translateToLocal("tt.keyphrase.Sending_power")
-            : translateToLocal("tt.keyphrase.Receiving_power");
     }
 
     @Override
@@ -240,8 +262,46 @@ public class MTETeslaCoil extends MTEBasicBatteryBuffer implements ITeslaConnect
     }
 
     @Override
+    public void saveNBTData(NBTTagCompound aNBT) {
+        super.saveNBTData(aNBT);
+        aNBT.setInteger("eTransferRadius", transferRadius);
+        aNBT.setBoolean("ePowerPass", powerPassToggle);
+        aNBT.setInteger("eHistLow", histSettingLow);
+        aNBT.setInteger("eHistHigh", histSettingHigh);
+        aNBT.setBoolean("eOverdrive", overdriveToggle);
+    }
+
+    @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
+        if (aNBT.hasKey("eTransferRadius")) {
+            transferRadius = Math
+                .max(transferRadiusMin, Math.min(transferRadiusMax, aNBT.getInteger("eTransferRadius")));
+        }
+        if (aNBT.hasKey("eHistLow") && aNBT.hasKey("eHistHigh")) {
+            int low = aNBT.getInteger("eHistLow");
+            int high = aNBT.getInteger("eHistHigh");
+            if (low >= histLowLimit && high <= histHighLimit && low < high) {
+                histSettingLow = low;
+                histSettingHigh = high;
+                histLow = (float) histSettingLow / histSteps;
+                histHigh = (float) histSettingHigh / histSteps;
+            }
+        }
+        if (aNBT.hasKey("eOverdrive")) {
+            overdriveToggle = aNBT.getBoolean("eOverdrive");
+        }
+        if (aNBT.hasKey("ePowerPass")) {
+            powerPassToggle = aNBT.getBoolean("ePowerPass");
+        } else if (getBaseMetaTileEntity() != null) {
+            // Migrate legacy saves without saved hysteresis state: treat transceivers above histLow as idle/sending
+            // so server restarts do not force every receiver to pull power simultaneously up to histHigh.
+            long[] stored = getStoredEnergy();
+            long energyMax = stored[1];
+            if (energyMax > 0 && (float) stored[0] / energyMax > histLow) {
+                powerPassToggle = true;
+            }
+        }
         TeslaUtil.teslaSimpleNodeSetAdd(this);
     }
 
@@ -253,33 +313,26 @@ public class MTETeslaCoil extends MTEBasicBatteryBuffer implements ITeslaConnect
         }
 
         // Hysteresis based ePowerPass Config
-        long energyMax = getStoredEnergy()[1];
-        long energyStored = getStoredEnergy()[0];
-        float energyFrac = (float) energyStored / energyMax;
-
-        // ePowerPass hist toggle
-        if (!powerPassToggle && energyFrac > histHigh) {
-            powerPassToggle = true;
-        } else if (powerPassToggle && energyFrac < histLow) {
-            powerPassToggle = false;
-        }
+        updateHysteresis(false);
 
         // Send Power
         TeslaUtil.powerTeslaNodeMap(this);
 
         // TODO Encapsulate the spark sender
         sparkCount--;
-        if (sparkCount == 0) {
+        if (sparkCount <= 0) {
             sparkCount = 20;
             if (!sparkList.isEmpty()) {
-                NetworkDispatcher.INSTANCE.sendToAllAround(
-                    new RendererMessage.RendererData(sparkList),
-                    new NetworkRegistry.TargetPoint(
-                        aBaseMetaTileEntity.getWorld().provider.dimensionId,
-                        aBaseMetaTileEntity.getXCoord(),
-                        aBaseMetaTileEntity.getYCoord(),
-                        aBaseMetaTileEntity.getZCoord(),
-                        256));
+                if (ConfigHandler.teslaTweaks.TESLA_VISUAL_EFFECT) {
+                    NetworkDispatcher.INSTANCE.sendToAllAround(
+                        new RendererMessage.RendererData(sparkList),
+                        new NetworkRegistry.TargetPoint(
+                            aBaseMetaTileEntity.getWorld().provider.dimensionId,
+                            aBaseMetaTileEntity.getXCoord(),
+                            aBaseMetaTileEntity.getYCoord(),
+                            aBaseMetaTileEntity.getZCoord(),
+                            256));
+                }
                 sparkList.clear();
             }
         }

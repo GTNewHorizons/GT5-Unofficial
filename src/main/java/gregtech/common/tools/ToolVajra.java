@@ -31,6 +31,7 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
+import appeng.api.parts.IPartItem;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Mods;
@@ -39,6 +40,7 @@ import gregtech.common.gui.modularui.item.VajraGui;
 import gregtech.crossmod.backhand.Backhand;
 import ic2.api.item.ElectricItem;
 import ic2.api.item.IElectricItem;
+import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.tiles.TileOwned;
 import xonin.backhand.api.core.BackhandUtils;
 
@@ -228,7 +230,8 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
         TileEntity tileEntity = world.getTileEntity(x, y, z);
         int metaData = world.getBlockMetadata(x, y, z);
 
-        if (target.blockHardness < 0) return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
+        if (target.getBlockHardness(world, x, y, z) < 0 && !isWardedGlassWithOwnerData(target, metaData, tileEntity))
+            return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
         if (!ElectricItem.manager.canUse(stack, baseCost))
             return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
         if (blockThaumcraftHarvest(tileEntity, player))
@@ -248,10 +251,11 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
         if (Mods.Backhand.isModLoaded() && world.isAirBlock(x, y, z)) {
             BackhandUtils.useOffhandItem(player, () -> {
                 ItemStack offhand = player.getHeldItem();
-                if (offhand != null && offhand.getItem() instanceof ItemBlock itemBlock) {
+                Item offhandItem = offhand == null ? null : offhand.getItem();
+                if (offhandItem instanceof ItemBlock || offhandItem instanceof IPartItem) {
                     int damage = offhand.getItemDamage();
                     int stackSize = offhand.stackSize;
-                    itemBlock.onItemUse(offhand, player, world, x, y, z, side, hitX, hitY, hitZ);
+                    offhandItem.onItemUse(offhand, player, world, x, y, z, side, hitX, hitY, hitZ);
                     if (player.capabilities.isCreativeMode) {
                         offhand.setItemDamage(damage);
                         offhand.stackSize = stackSize;
@@ -268,10 +272,17 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
         return true;
     }
 
+    private boolean isWardedGlassWithOwnerData(Block block, int metadata, TileEntity tileEntity) {
+        return Mods.Thaumcraft.isModLoaded() && block == ConfigBlocks.blockCosmeticOpaque
+            && metadata == 2
+            && tileEntity instanceof TileOwned;
+    }
+
     private boolean blockThaumcraftHarvest(TileEntity tileEntity, EntityPlayer player) {
         if (!Mods.Thaumcraft.isModLoaded()) return false;
         if (!(tileEntity instanceof TileOwned owned)) return false;
-        return !owned.owner.equals(player.getDisplayName());
+        return !player.getCommandSenderName()
+            .equals(owned.owner);
     }
 
     @Override

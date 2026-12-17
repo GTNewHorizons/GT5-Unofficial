@@ -17,6 +17,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.metaTileEntity.pipe.MTEBaseFactoryPipe;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class TestFactoryPipe extends MTEBaseFactoryPipe implements TestFactoryElement {
 
     public TestFactoryPipe(int aID, String aName) {
@@ -75,7 +76,7 @@ public class TestFactoryPipe extends MTEBaseFactoryPipe implements TestFactoryEl
     }
 
     @Override
-    protected void checkConnections() {
+    public void checkConnections() {
         mCheckConnections = false;
         mConnections = 0;
 
@@ -94,11 +95,6 @@ public class TestFactoryPipe extends MTEBaseFactoryPipe implements TestFactoryEl
                 }
             }
         }
-    }
-
-    @Override
-    protected boolean checkActive() {
-        return getBaseMetaTileEntity().getTimer() % 200 > 100;
     }
 
     private TestFactoryNetwork network;

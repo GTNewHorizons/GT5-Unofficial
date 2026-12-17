@@ -27,11 +27,9 @@ import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.metatileentity.implementations.MTEHatch;
-import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.common.items.behaviors.BehaviourDataOrb;
 import gregtech.common.tileentities.machines.IDualInputHatch;
-import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
 
 public class GTUtil {
 
@@ -184,7 +182,11 @@ public class GTUtil {
     }
 
     public static boolean saveMultiblockInputConfiguration(MTEMultiBlockBase controller, EntityPlayer player) {
-        NBTTagCompound newTag = new NBTTagCompound();
+        return saveMultiblockInputConfiguration(controller, player, new NBTTagCompound(), 0);
+    }
+
+    public static boolean saveMultiblockInputConfiguration(MTEMultiBlockBase controller, EntityPlayer player,
+        NBTTagCompound newTag, int count) {
         ItemStack dataOrb = player.getHeldItem();
         if (GTUtility.isStackInvalid(dataOrb) || !ItemList.Tool_DataOrb.isStackEqual(dataOrb, false, true)) {
             return false;
@@ -193,7 +195,6 @@ public class GTUtil {
             return false;
         }
         newTag.setString("type", "MultiblockConfiguration");
-        int count = 0;
         NBTTagList list = saveConfigurationToDataStick(player, controller.mInputBusses);
         if (list == null) return false;
         newTag.setTag("mInputBusses", list);
@@ -206,16 +207,9 @@ public class GTUtil {
         if (list == null) return false;
         newTag.setTag("mOutputBusses", list);
         count += list.tagCount();
-
-        ArrayList<MTEHatch> meOutputHatches = new ArrayList<>();
-        for (MTEHatchOutput outputHatch : controller.mOutputHatches) {
-            if (outputHatch instanceof MTEHatchOutputME hatch) {
-                meOutputHatches.add(hatch);
-            }
-        }
-        list = saveConfigurationToDataStick(player, meOutputHatches);
+        list = saveConfigurationToDataStick(player, controller.mOutputHatches);
         if (list == null) return false;
-        newTag.setTag("mMEOutputHatches", list);
+        newTag.setTag("mOutputHatches", list);
         count += list.tagCount();
 
         // For Crafting Input Proxy
@@ -229,8 +223,6 @@ public class GTUtil {
         if (list == null) return false;
         newTag.setTag("mDualInputHatches", list);
         count += list.tagCount();
-
-        // Output hatch config currently cannot be copied, so we omit this part for now
 
         dataOrb.setTagCompound(newTag);
         BehaviourDataOrb.setDataTitle(dataOrb, "Multiblock Hatch Configuration");
@@ -279,22 +271,14 @@ public class GTUtil {
                 player,
                 controller.mOutputBusses)) return false;
         }
-
-        // for ME output hatches (normal output hatches are not implemented)
-        ArrayList<MTEHatch> meOutputHatches = new ArrayList<>();
-        for (MTEHatchOutput outputHatch : controller.mOutputHatches) {
-            if (outputHatch instanceof MTEHatchOutputME hatch) {
-                meOutputHatches.add(hatch);
-            }
-        }
         if (checkCanLoadConfigurationFromDataStick(
-            tag.getTagList("mMEOutputHatches", Constants.NBT.TAG_COMPOUND),
+            tag.getTagList("mOutputHatches", Constants.NBT.TAG_COMPOUND),
             player,
-            meOutputHatches)) {
+            controller.mOutputHatches)) {
             if (!loadConfigurationFromDataStick(
-                tag.getTagList("mMEOutputHatches", Constants.NBT.TAG_COMPOUND),
+                tag.getTagList("mOutputHatches", Constants.NBT.TAG_COMPOUND),
                 player,
-                meOutputHatches)) return false;
+                controller.mOutputHatches)) return false;
         }
 
         // For Crafting Input Proxy
@@ -317,7 +301,7 @@ public class GTUtil {
         return true;
     }
 
-    private static NBTTagList saveConfigurationToDataStick(EntityPlayer player, List<? extends MTEHatch> hatches) {
+    public static NBTTagList saveConfigurationToDataStick(EntityPlayer player, List<? extends MTEHatch> hatches) {
         NBTTagList list = new NBTTagList();
         for (MTEHatch tHatch : validMTEList(hatches)) {
             if (!(tHatch instanceof IDataCopyable copyable)) {
@@ -329,6 +313,12 @@ public class GTUtil {
             list.appendTag(tag);
         }
         return list;
+    }
+
+    public static boolean loadCompatibleHatchConfiguration(NBTTagList list, EntityPlayer player,
+        List<? extends MTEHatch> hatches) {
+        return !checkCanLoadConfigurationFromDataStick(list, player, hatches)
+            || loadConfigurationFromDataStick(list, player, hatches);
     }
 
     private static boolean loadConfigurationFromDataStick(NBTTagList list, EntityPlayer player,

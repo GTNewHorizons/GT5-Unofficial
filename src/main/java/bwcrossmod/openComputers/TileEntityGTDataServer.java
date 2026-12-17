@@ -26,7 +26,6 @@ import net.minecraft.tileentity.TileEntity;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 
-import bartworks.API.ITileAddsInformation;
 import bartworks.API.ITileHasDifferentTextureSides;
 import bartworks.API.SideReference;
 import cpw.mods.fml.common.Optional;
@@ -42,7 +41,7 @@ import li.cil.oc.api.network.SimpleComponent;
 
 @Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = Mods.ModIDs.OPEN_COMPUTERS)
 public class TileEntityGTDataServer extends TileEntity
-    implements ISidedInventory, ITileAddsInformation, ITileHasDifferentTextureSides, SimpleComponent {
+    implements ISidedInventory, ITileHasDifferentTextureSides, SimpleComponent {
 
     private final BiMap<Long, GTNBTDataBase> OrbDataBase = HashBiMap.create();
 
@@ -120,11 +119,6 @@ public class TileEntityGTDataServer extends TileEntity
                 }
             }
         }
-    }
-
-    @Override
-    public String[] getInfoData() {
-        return GTValues.emptyStringArray;
     }
 
     @Override

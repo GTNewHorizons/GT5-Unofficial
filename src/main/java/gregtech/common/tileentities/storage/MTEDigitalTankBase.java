@@ -1,6 +1,6 @@
 package gregtech.common.tileentities.storage;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
@@ -19,7 +19,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -34,6 +37,8 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.google.common.io.ByteArrayDataInput;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.options.CompactOptions;
 
@@ -87,7 +92,10 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             aTier,
             3,
             new String[] {
-                translateToLocalFormatted("GT5U.machines.digitaltank.tooltip", formatNumber(commonSizeCompute(aTier))),
+                translateToLocalFormatted("GT5U.machines.digitaltank.tooltip", formatFluid(commonSizeCompute(aTier))),
+                translateToLocalFormatted(
+                    "GT5U.machines.digitaltank.autooutput.rate",
+                    formatFluid(autoOutputLimit(aTier))),
                 translateToLocal("GT5U.machines.digitaltank.tooltip1"), });
     }
 
@@ -226,16 +234,13 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
                     StatCollector.translateToLocalFormatted("gt.tileentity.tank_info", tContents.getLocalizedName()));
                 tooltip.add(
                     StatCollector
-                        .translateToLocalFormatted("gt.tileentity.tank_amount", formatNumber(tContents.amount)));
+                        .translateToLocalFormatted("gt.tileentity.tank_amount", formatFluid(tContents.amount)));
             } else if (ItemStackNBT.hasKey(stack, "lockedFluidName")) {
                 String fluidName = stack.stackTagCompound.getString("lockedFluidName");
                 Fluid fluid = FluidRegistry.getFluid(fluidName);
                 if (fluid == null) return;
                 // noinspection deprecation
-                tooltip.add(
-                    translateToLocalFormatted(
-                        "GT5U.item.tank.locked_to",
-                        EnumChatFormatting.YELLOW + fluid.getLocalizedName()));
+                tooltip.add(translateToLocalFormatted("GT5U.item.tank.locked_to", fluid.getLocalizedName()));
             }
         }
     }
@@ -377,10 +382,21 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             .equals(fluid);
     }
 
-    public void resetFluidLockOnShiftBreak() {
-        if (mLockFluid && getFluidAmount() == 0) {
+    /** Call before getDrops() to reset all toggle state to defaults; only resets when the tank is empty. */
+    public void resetOnShiftBreak() {
+        if (getFluidAmount() != 0) return;
+
+        mOutputFluid = false;
+        mAllowInputFromOutputSide = false;
+        mDisableFilter = true;
+        setVoidFluidPart(false);
+        // order matters: lockFluid and setLockedFluid return early while mVoidFluidFull is true
+        setVoidFluidFull(false);
+        if (mLockFluid || lockedFluid != null) {
             lockFluid(false);
         }
+        // drop a leftover zero-amount FluidStack so the item gets no mFluid tag
+        if (mFluid != null) setFillableStack(null);
     }
 
     public boolean isOutputFluid() {
@@ -582,7 +598,7 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
         if (mOutputFluid && getDrainableStack() != null && (aTick % 20 == 0)) {
             IFluidHandler tTank = aBaseMetaTileEntity.getITankContainerAtSide(aBaseMetaTileEntity.getFrontFacing());
             if (tTank != null) {
-                FluidStack tDrained = drain(20 * (1 << (3 + 2 * tierPump(mTier))), false);
+                FluidStack tDrained = drain(autoOutputLimit(mTier), false);
                 if (tDrained != null) {
                     int tFilledAmount = tTank.fill(aBaseMetaTileEntity.getBackFacing(), tDrained, false);
                     if (tFilledAmount > 0) {
@@ -610,6 +626,10 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
         lastRenderAmount = amount;
         lastRenderPacketTick = aTick;
         sendRenderDataToClient(this);
+    }
+
+    private static int autoOutputLimit(int tier) {
+        return 20 * (1 << (3 + 2 * tierPump(tier)));
     }
 
     @Override
@@ -711,5 +731,22 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
 
     public ModularPanel buildUI(PosGuiData data, PanelSyncManager syncManager, UISettings uiSettings) {
         return new MTEDigitalTankBaseGui<>(this).build(data, syncManager, uiSettings);
+    }
+
+    protected void addTankInfo(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("GT5U.infodata.digital_tank.stored_fluid"));
+        if (mFluid == null) {
+            info.add(new ChatComponentTranslation("GT5U.infodata.digital_tank.stored_fluid.empty"));
+        } else {
+            info.add(
+                new ChatComponentFluidName(mFluid).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)));
+        }
+        info.add(
+            new ChatComponentFluid(mFluid == null ? 0 : mFluid.amount)
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+                .appendText(" ")
+                .appendSibling(
+                    new ChatComponentFluid(getCapacity())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 }

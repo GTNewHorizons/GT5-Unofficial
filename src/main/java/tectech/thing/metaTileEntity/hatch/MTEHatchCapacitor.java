@@ -23,6 +23,7 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -31,12 +32,12 @@ import gregtech.common.gui.modularui.hatch.MTEHatchCapacitorGui;
 import tectech.Reference;
 import tectech.TecTech;
 import tectech.loader.ConfigHandler;
-import tectech.util.CommonValues;
 import tectech.util.TTUtility;
 
 /**
  * Created by Tec on 03.04.2017.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchCapacitor extends MTEHatch {
 
     private static IIconContainer TM_H;
@@ -50,7 +51,7 @@ public class MTEHatchCapacitor extends MTEHatch {
             aNameRegional,
             aTier,
             16,
-            new String[] { CommonValues.THETA_MOVEMENT, translateToLocal("gt.blockmachines.hatch.capacitor.desc.0"),
+            new String[] { translateToLocal("gt.blockmachines.hatch.capacitor.desc.0"),
                 EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.hatch.capacitor.desc.1") });
     }
 

@@ -23,7 +23,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidContainerRegistry;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -43,6 +42,7 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SubTag;
 import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTForestryCompat;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
@@ -53,6 +53,8 @@ import gregtech.api.util.GTScannerResult;
 import gregtech.api.util.GTUtility;
 import gregtech.common.config.Other;
 import gregtech.common.items.MetaGeneratedItem01;
+import gregtech.common.oredict.OreDictRegistrationHandler;
+import gregtech.common.oredict.OreDictUnificationOverrides;
 import gregtech.common.tileentities.machines.basic.MTEMassfabricator;
 import gregtech.common.tileentities.machines.basic.MTERockBreaker;
 import ic2.api.recipe.IRecipeInput;
@@ -61,10 +63,12 @@ import ic2.api.recipe.RecipeOutput;
 @SuppressWarnings("deprecation")
 public class GTPostLoad {
 
-    public static void activateOreDictHandler() {
+    public static void processOreDictRegistrations() {
         @SuppressWarnings("UnstableApiUsage") // Stable enough for this project
         Stopwatch stopwatch = Stopwatch.createStarted();
-        GTMod.proxy.activateOreDictHandler();
+
+        OreDictRegistrationHandler.processBufferedRegistrations();
+        OreDictUnificationOverrides.finalizeUnification();
 
         // noinspection UnstableApiUsage// Stable enough for this project
         GT_FML_LOGGER.info("Congratulations, you have been waiting long enough ({}). Have a Cake.", stopwatch.stop());
@@ -148,8 +152,8 @@ public class GTPostLoad {
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.written_book, 1, 32767))
-            .itemOutputs(ItemList.Tool_DataStick.getWithName(1L, "Scanned Book Data"))
-            .special(ItemList.Tool_DataStick.getWithName(1L, "Stick to save it to"))
+            .itemOutputs(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "scanned_book"))
+            .special(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "scan_destination"))
             .duration(6 * SECONDS + 8 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .ignoreCollision()
@@ -158,8 +162,8 @@ public class GTPostLoad {
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.filled_map, 1, 32767))
-            .itemOutputs(ItemList.Tool_DataStick.getWithName(1L, "Scanned Map Data"))
-            .special(ItemList.Tool_DataStick.getWithName(1L, "Stick to save it to"))
+            .itemOutputs(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "scanned_map"))
+            .special(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "scan_destination"))
             .duration(6 * SECONDS + 8 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .ignoreCollision()
@@ -177,9 +181,9 @@ public class GTPostLoad {
             .addTo(scannerFakeRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.Tool_DataStick.getWithName(1L, "Stick to overwrite"))
-            .itemOutputs(ItemList.Tool_DataStick.getWithName(1L, "Copy of the Stick"))
-            .special(ItemList.Tool_DataStick.getWithName(0L, "Stick to copy"))
+            .itemInputs(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "copy_destination"))
+            .itemOutputs(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "copy_result"))
+            .special(DataStickDisplay.setName(ItemList.Tool_DataStick.get(0L), "copy_source"))
             .duration(6 * SECONDS + 8 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .ignoreCollision()
@@ -187,8 +191,8 @@ public class GTPostLoad {
             .addTo(scannerFakeRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.Tool_DataStick.getWithName(1L, "Raw Prospection Data"))
-            .itemOutputs(ItemList.Tool_DataStick.getWithName(1L, "Analyzed Prospection Data"))
+            .itemInputs(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "prospection_raw"))
+            .itemOutputs(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "prospection_analyzed"))
             .duration(50 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .ignoreCollision()
@@ -202,8 +206,8 @@ public class GTPostLoad {
                         .requireNonNull(
                             GTModHandler.getModItem(GalacticraftCore.ID, "item.schematic", 1, Short.MAX_VALUE))
                         .setStackDisplayName("Any Schematic"))
-                .itemOutputs(ItemList.Tool_DataStick.getWithName(1L, "Scanned Schematic"))
-                .special(ItemList.Tool_DataStick.getWithName(1L, "Stick to save it to"))
+                .itemOutputs(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "scanned_schematic"))
+                .special(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "scan_destination"))
                 .duration(30 * MINUTES)
                 .eut(TierEU.RECIPE_HV)
                 .ignoreCollision()
@@ -217,8 +221,8 @@ public class GTPostLoad {
                             .requireNonNull(
                                 GTModHandler.getModItem(GalacticraftMars.ID, "item.schematic", 1, Short.MAX_VALUE))
                             .setStackDisplayName("Any Schematic"))
-                    .itemOutputs(ItemList.Tool_DataStick.getWithName(1L, "Scanned Schematic"))
-                    .special(ItemList.Tool_DataStick.getWithName(1L, "Stick to save it to"))
+                    .itemOutputs(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "scanned_schematic"))
+                    .special(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "scan_destination"))
                     .duration(30 * MINUTES)
                     .eut(TierEU.RECIPE_MV)
                     .ignoreCollision()
@@ -231,8 +235,8 @@ public class GTPostLoad {
                         .itemInputs(
                             GTModHandler.getModItem(GalaxySpace.ID, "item.SchematicTier" + i, 1)
                                 .setStackDisplayName("Any Schematic"))
-                        .itemOutputs(ItemList.Tool_DataStick.getWithName(1L, "Scanned Schematic"))
-                        .special(ItemList.Tool_DataStick.getWithName(1L, "Stick to save it to"))
+                        .itemOutputs(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "scanned_schematic"))
+                        .special(DataStickDisplay.setName(ItemList.Tool_DataStick.get(1L), "scan_destination"))
                         .duration(30 * MINUTES)
                         .eut(TierEU.RECIPE_HV)
                         .ignoreCollision()
@@ -321,15 +325,14 @@ public class GTPostLoad {
         massFabFakeRecipes.add(MTEMassfabricator.uuaRecipe);
 
         MTERockBreaker.addRockBreakerRecipe(
-            b -> b.recipeDescription(StatCollector.translateToLocal("gt.recipe.rockbreaker.fakeitem.top"))
+            b -> b.recipeDescription("gt.recipe.rockbreaker.fakeitem.top")
                 .sideBlocks(Blocks.water)
                 .topBlock(Blocks.lava)
                 .outputItem(new ItemStack(Blocks.stone, 1))
                 .duration(16 * TICKS));
 
         MTERockBreaker.addRockBreakerRecipe(
-            b -> b.recipeDescription(StatCollector.translateToLocal("gt.recipe.rockbreaker.fakeitem.side"))
-                .sideBlocks(Blocks.water, Blocks.lava)
+            b -> b.sideBlocks(Blocks.water, Blocks.lava)
                 .outputItem(new ItemStack(Blocks.cobblestone, 1))
                 .duration(16 * TICKS));
 
