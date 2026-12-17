@@ -7,17 +7,19 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
+import com.cleanroommc.modularui.utils.JsonBuilder;
+
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.TieredVariant;
 
-/**
- * Holds all the {@link GTGuiTheme}s registered.
- */
 public final class GTGuiThemes {
 
     public static void init() {
         TIERED_VARIANTS.put(TieredVariant.STANDARD, STANDARD);
     }
+
+    private static final int MODIFICATION_TABLE_TEXT = 0xFFA0B4CC;
+    private static final int MODIFICATION_TABLE_ACCENT = 0xFF6ED2FF;
 
     public static final GTGuiTheme STANDARD = GTGuiTheme.builder("gregtech:standard")
         .panel(GTTextureIds.BACKGROUND_STANDARD)
@@ -207,6 +209,34 @@ public final class GTGuiThemes {
         .themedTexture(GTWidgetThemes.PICTURE_LOGO.getFullName(), GTTextureIds.PICTURE_INTERGALACTIC_LOGO)
         .build();
 
+    public static final GTGuiTheme MODIFICATION_TABLE = GTGuiTheme.builder("gregtech:modification_table")
+        .parent(STANDARD)
+        .themedTexture(GTWidgetThemes.BACKGROUND_TERMINAL.getFullName(), GTTextureIds.BACKGROUND_TERMINAL_TECTECH)
+        .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN.getFullName(), () -> screenText(MODIFICATION_TABLE_TEXT))
+        .widgetTheme(
+            GTWidgetThemes.MODIFICATION_TABLE_SCREEN_TITLE.getFullName(),
+            () -> screenText(MODIFICATION_TABLE_ACCENT))
+        .widgetTheme(
+            GTWidgetThemes.MODIFICATION_TABLE_SCREEN_BUTTON.getFullName(),
+            () -> screenText(MODIFICATION_TABLE_TEXT).add("background", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE))
+                .add("background:hover", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE_HOVER)))
+        .widgetTheme(
+            GTWidgetThemes.MODIFICATION_TABLE_SCREEN_TOGGLE.getFullName(),
+            () -> screenText(MODIFICATION_TABLE_TEXT).add("background", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE))
+                .add("background:hover", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE_HOVER))
+                .add("selectedBackground", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE_SELECTED))
+                .add("selectedBackground:hover", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE_SELECTED))
+                .add("selectedColor", Dyes.dyeWhite.toInt())
+                .add("selectedTextColor", MODIFICATION_TABLE_ACCENT)
+                .add("selectedTextShadow", false))
+        .widgetTheme(
+            GTWidgetThemes.MODIFICATION_TABLE_SCREEN_SLOT.getFullName(),
+            () -> new JsonBuilder().add("color", Dyes.dyeWhite.toInt()))
+        .widgetTheme(
+            GTWidgetThemes.MODIFICATION_TABLE_SCREEN_TEXT_FIELD.getFullName(),
+            () -> screenText(0xFFFFFFFF).add("background", texture(GTTextureIds.TEXT_FIELD_MODIFICATION_TABLE)))
+        .build();
+
     public static final GTGuiTheme NANOCHIP = GTGuiTheme.builder("nanochip")
         .parent(STANDARD)
         .panel(GTTextureIds.BACKGROUND_NANOCHIP)
@@ -229,4 +259,15 @@ public final class GTGuiThemes {
         .parent(STANDARD)
         .themedTexture(GTWidgetThemes.PICTURE_LOGO.getFullName(), GTTextureIds.PICTURE_BW_LOGO_STANDARD)
         .build();
+
+    private static JsonBuilder screenText(int textColor) {
+        return new JsonBuilder().add("color", Dyes.dyeWhite.toInt())
+            .add("textColor", textColor)
+            .add("textShadow", false);
+    }
+
+    private static JsonBuilder texture(String textureId) {
+        return new JsonBuilder().add("type", "texture")
+            .add("id", textureId);
+    }
 }

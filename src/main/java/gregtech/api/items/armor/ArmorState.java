@@ -5,6 +5,7 @@ import static gregtech.api.util.GTUtility.addSeparatorIfNeeded;
 import static gregtech.common.items.armor.MechArmorBase.MECH_CORE_KEY;
 import static gregtech.common.items.armor.MechArmorBase.MECH_FRAME_KEY;
 import static net.minecraft.util.EnumChatFormatting.AQUA;
+import static net.minecraft.util.EnumChatFormatting.DARK_GRAY;
 import static net.minecraft.util.EnumChatFormatting.GRAY;
 import static net.minecraft.util.EnumChatFormatting.GREEN;
 
@@ -80,22 +81,9 @@ public class ArmorState {
                 tooltip.add("");
             }
 
+            addAugmentSlots(tooltip);
+
             boolean printedHeader = false;
-
-            for (IArmorBehavior behavior : sortBehaviors(behaviors.values())) {
-                if (!behavior.hasDisplayName()) continue;
-
-                if (!printedHeader) {
-                    printedHeader = true;
-                    tooltip.add(GRAY + StatCollector.translateToLocal("GT5U.armor.tooltip.installed_augments"));
-                }
-
-                tooltip.add(GRAY + "- " + behavior.getDisplayName());
-            }
-
-            addSeparatorIfNeeded(tooltip);
-
-            printedHeader = false;
 
             for (BehaviorName behavior : sortBehaviorNames(activeBehaviors)) {
                 if (!behavior.hasDisplayName()) continue;
@@ -130,6 +118,50 @@ public class ArmorState {
         }
 
         if (showAllInfo) addSeparatorIfNeeded(tooltip);
+    }
+
+    private void addAugmentSlots(List<String> tooltip) {
+        if (frame == null) return;
+
+        tooltip.add(GRAY + StatCollector.translateToLocal("gt.tooltip.armorState.augment_slots"));
+
+        for (AugmentCategory category : AugmentCategory.VALUES) {
+            int slots = getSlotCount(category);
+            if (slots <= 0) continue;
+
+            int used = 0;
+            for (int slot = 0; slot < slots; slot++) {
+                if (augments.get(ObjectIntPair.of(category, slot)) != null) used++;
+            }
+
+            tooltip.add(
+                GRAY + StatCollector.translateToLocalFormatted(
+                    "gt.tooltip.armorState.slot_usage",
+                    StatCollector.translateToLocal(
+                        "GT5U.armor.tooltip." + category.name()
+                            .toLowerCase()),
+                    formatNumber(used),
+                    formatNumber(slots)));
+
+            for (int slot = 0; slot < slots; slot++) {
+                Augments augment = augments.get(ObjectIntPair.of(category, slot));
+                tooltip.add(
+                    GRAY + "  - "
+                        + (augment != null ? augment.getLocalizedName()
+                            : DARK_GRAY + StatCollector.translateToLocal("gt.tooltip.armorState.empty_slot")));
+            }
+        }
+
+        addSeparatorIfNeeded(tooltip);
+    }
+
+    private int getSlotCount(AugmentCategory category) {
+        return switch (category) {
+            case Protection -> frame.getProtectionSlots();
+            case Movement -> frame.getMovementSlots();
+            case Utility -> frame.getUtilitySlots();
+            case Prismatic -> frame.getPrismaticSlots();
+        };
     }
 
     private List<BehaviorName> sortBehaviorNames(Collection<BehaviorName> behaviors) {
@@ -299,7 +331,8 @@ public class ArmorState {
         return state;
     }
 
-    private static final String[] KEPT_TAGS = { "display", "ench", "Lens", "LensIndex" };
+    private static final String[] KEPT_TAGS = { "display", "ench", "Lens", "LensIndex", "MechArmorHelmetStyle",
+        "MechArmorSleeveStyle", "MechArmorColors", "MechArmorHidden" };
 
     public static void save(ArmorContext context) {
         NBTTagCompound oldTag = context.getArmorStack()

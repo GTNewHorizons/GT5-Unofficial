@@ -1,35 +1,40 @@
 package gregtech.common.tileentities.machines.basic;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.StringJoiner;
 import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
+import java.util.function.IntConsumer;
 
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import com.cleanroommc.modularui.api.drawable.IDrawable;
+import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.factory.PosGuiData;
-import com.cleanroommc.modularui.network.NetworkUtils;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.utils.item.IItemHandler;
+import com.cleanroommc.modularui.utils.item.IItemHandlerModifiable;
 import com.cleanroommc.modularui.utils.item.LimitingItemStackHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
-import com.cleanroommc.modularui.widget.ParentWidget;
-import com.cleanroommc.modularui.widgets.layout.Flow;
-import com.cleanroommc.modularui.widgets.slot.ItemSlot;
 import com.cleanroommc.modularui.widgets.slot.ModularSlot;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.ItemList;
+import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
+import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -40,50 +45,63 @@ import gregtech.api.items.ItemAugmentFrame;
 import gregtech.api.items.armor.ArmorContext.ArmorContextImpl;
 import gregtech.api.items.armor.ArmorState;
 import gregtech.api.items.armor.AugmentBuilder.AugmentCategory;
+import gregtech.api.items.armor.MechArmorAugmentRegistries.ArmorType;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.Augments;
 import gregtech.api.items.armor.behaviors.BehaviorName;
 import gregtech.api.items.armor.behaviors.IArmorBehavior;
 import gregtech.api.metatileentity.MetaTileEntity;
-import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.modularui2.GTGuis;
+import gregtech.api.modularui2.GTGuiTheme;
+import gregtech.api.modularui2.GTGuiThemes;
+import gregtech.api.render.ISBRWorldContext;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.GTUtility;
+import gregtech.common.gui.modularui.singleblock.MTEModificationTableGui;
 import gregtech.common.items.armor.MechArmorBase;
+import gregtech.common.items.armor.MechArmorCosmetics;
+import gregtech.common.items.armor.MechArmorStyle;
+import gregtech.common.render.IMTERenderer;
+import gregtech.common.render.ModificationTableRenderer;
 import it.unimi.dsi.fastutil.objects.ObjectIntPair;
 
-public class MTEModificationTable extends MetaTileEntity {
+public class MTEModificationTable extends MetaTileEntity implements IMTERenderer {
 
     public static final int AUGMENT_CATEGORY_COUNT = AugmentCategory.VALUES.length;
     // Update this integer if you add a frame with more slots in a single category than the previous highest
     public static final int LARGEST_FRAME = 5;
-    private static final int AUGMENT_SLOTS_COUNT = LARGEST_FRAME * AUGMENT_CATEGORY_COUNT;
+    public static final int AUGMENT_SLOTS_COUNT = LARGEST_FRAME * AUGMENT_CATEGORY_COUNT;
+    public static final ArmorType[] PIECE_TYPES = ArmorType.values();
+    public static final int PIECES = PIECE_TYPES.length;
+    public static final int FRAME = 0;
+    public static final int CORE = 1;
 
+    private WornArmorHandler armorHandler = new WornArmorHandler(null);
+    private final LimitingItemStackHandler partsHandler = new LimitingItemStackHandler(2, 1);
+    private final LimitingItemStackHandler augmentsSlotHandler = new LimitingItemStackHandler(AUGMENT_SLOTS_COUNT, 1);
+
+    private final ItemStack[] cachedStacks = new ItemStack[PIECES];
+    private final ArmorState[] cachedStates = new ArmorState[PIECES];
+
+    private int selected = ArmorType.Chestplate.ordinal();
+    private boolean applyAll;
     private int installedAugments = 0;
+    private @Nullable IntConsumer installListener;
+    private EntityPlayer user;
+
+    public MTEModificationTable(int aID, String aName, String aNameRegional) {
+        super(aID, aName, aNameRegional, 3 + (LARGEST_FRAME * 4));
+    }
+
+    public MTEModificationTable(String aName) {
+        super(aName, 3 + (LARGEST_FRAME * 4));
+    }
 
     @Override
-    public void saveNBTData(NBTTagCompound aNBT) {
-        ItemStack armorStack = getArmorStack();
-        if (armorStack != null) {
-            aNBT.setTag("armor", armorStack.writeToNBT(new NBTTagCompound()));
-        }
-    }
+    public void saveNBTData(NBTTagCompound aNBT) {}
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
-        if (aNBT.hasKey("armor")) {
-            NBTBase armorNbt = aNBT.getTag("armor");
-            if (armorNbt instanceof NBTTagCompound armorTag) {
-                ItemStack loaded = ItemStack.loadItemStackFromNBT(armorTag);
-                armorSlotHandler.setStackInSlot(0, loaded);
-                mInventory[0] = loaded;
-            }
-        }
-    }
-
-    @Override
-    public void setItemNBT(NBTTagCompound aNBT) {
-        ItemStack armorStack = getArmorStack();
-        if (armorStack != null) {
-            aNBT.setTag("armor", armorStack.writeToNBT(new NBTTagCompound()));
+        if (aNBT.hasKey("armor") && mInventory[0] == null) {
+            mInventory[0] = ItemStack.loadItemStackFromNBT(aNBT.getCompoundTag("armor"));
         }
     }
 
@@ -101,27 +119,77 @@ public class MTEModificationTable extends MetaTileEntity {
 
     @Override
     public String[] getDescription() {
-        return new String[] { EnumChatFormatting.AQUA + "Modifies Modular Mechanisms",
-            "Can be used to alter Mechanical Armor", "Insert armor, then frame, then energy core, then augments",
-            "Remove all augments before removing frame or core" };
+        return new String[] {
+            EnumChatFormatting.AQUA + StatCollector.translateToLocal("gt.tooltip.modificationTable.0"),
+            StatCollector.translateToLocal("gt.tooltip.modificationTable.1"),
+            StatCollector.translateToLocal("gt.tooltip.modificationTable.2"),
+            StatCollector.translateToLocal("gt.tooltip.modificationTable.3") };
     }
 
     @Override
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
         int colorIndex, boolean active, boolean redstoneLevel) {
-        if (side == ForgeDirection.UP)
-            return new ITexture[] { TextureFactory.of(Textures.BlockIcons.MODIFICATIONTABLE_TOP) };
-        if (side == ForgeDirection.DOWN)
-            return new ITexture[] { TextureFactory.of(Textures.BlockIcons.MODIFICATIONTABLE_BOTTOM) };
-        return new ITexture[] { TextureFactory.of(Textures.BlockIcons.MODIFICATIONTABLE_SIDE) };
+        return switch (side) {
+            case DOWN -> new ITexture[] { TextureFactory.of(Textures.BlockIcons.MODIFICATION_TABLE_BOTTOM) };
+            case UP -> withGlow(
+                Textures.BlockIcons.MODIFICATION_TABLE_TOP,
+                Textures.BlockIcons.MODIFICATION_TABLE_TOP_GLOW);
+            default -> withGlow(
+                Textures.BlockIcons.MODIFICATION_TABLE_SIDE,
+                Textures.BlockIcons.MODIFICATION_TABLE_SIDE_GLOW);
+        };
     }
 
-    public MTEModificationTable(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional, 3 + (LARGEST_FRAME * 4));
+    private static ITexture[] withGlow(IIconContainer base, IIconContainer glow) {
+        return new ITexture[] { TextureFactory.of(base), TextureFactory.builder()
+            .addIcon(glow)
+            .glow()
+            .build() };
     }
 
-    public MTEModificationTable(String aName) {
-        super(aName, 3 + (LARGEST_FRAME * 4));
+    @Override
+    public boolean isFacingValid(ForgeDirection facing) {
+        return facing.offsetY == 0;
+    }
+
+    @Override
+    public int getLightOpacity() {
+        return 0;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean renderInWorld(ISBRWorldContext ctx) {
+        if (!ctx.canRenderInPass(pass -> pass == 0)) return true;
+        ModificationTableRenderer.renderWorld(
+            ctx.getBlockAccess(),
+            ctx.getX(),
+            ctx.getY(),
+            ctx.getZ(),
+            ctx.getBlock(),
+            ctx.getRenderBlocks(),
+            getBaseMetaTileEntity().getFrontFacing());
+        return true;
+    }
+
+    @Override
+    public void renderTESR(double x, double y, double z, float timeSinceLastTick) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        ModificationTableRenderer.render(
+            base.getWorld(),
+            base.getXCoord(),
+            base.getYCoord(),
+            base.getZCoord(),
+            x,
+            y,
+            z,
+            base.getFrontFacing(),
+            timeSinceLastTick);
+    }
+
+    @Override
+    public AxisAlignedBB getRenderBoundingBox(int x, int y, int z) {
+        return AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y + 2, z + 1);
     }
 
     @Override
@@ -134,7 +202,384 @@ public class MTEModificationTable extends MetaTileEntity {
         return new MTEModificationTable(mName);
     }
 
-    private void updateFrameSlot(ItemStack newItem) {
+    @Override
+    protected boolean useMui2() {
+        return true;
+    }
+
+    @Override
+    public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
+        if (aBaseMetaTileEntity.isServerSide() && isInUseByOther(aPlayer)) {
+            GTUtility.sendChatTrans(aPlayer, "gt.chat.modificationTable.in_use", user.getDisplayName());
+            return true;
+        }
+        openGui(aPlayer);
+        return true;
+    }
+
+    @Override
+    public void onBlockDestroyed() {
+        clearView();
+        super.onBlockDestroyed();
+    }
+
+    private boolean isInUseByOther(EntityPlayer player) {
+        return user != null && user != player
+            && !user.isDead
+            && user.worldObj == player.worldObj
+            && user.openContainer != user.inventoryContainer;
+    }
+
+    @Override
+    public GTGuiTheme getGuiTheme() {
+        return GTGuiThemes.MODIFICATION_TABLE;
+    }
+
+    @Override
+    public ModularPanel buildUI(PosGuiData data, PanelSyncManager syncManager, UISettings uiSettings) {
+        return new MTEModificationTableGui(this).build(data, syncManager, uiSettings);
+    }
+
+    public void openFor(EntityPlayer player, boolean client) {
+        applyAll = false;
+        armorHandler = new WornArmorHandler(player);
+        if (armorHandler.getStackInSlot(selected) == null && firstFilledPiece() >= 0) {
+            selected = firstFilledPiece();
+        }
+        if (client) return;
+        user = player;
+        displayInstalledAugments();
+    }
+
+    public void closeFor(EntityPlayer player) {
+        clearView();
+        installListener = null;
+        if (user == player) user = null;
+    }
+
+    public void setInstallListener(@Nullable IntConsumer installListener) {
+        this.installListener = installListener;
+    }
+
+    public void onArmorChanged(int piece, @Nullable ItemStack newItem, boolean init) {
+        if (newItem != null && !init && armorHandler.getStackInSlot(selected) == null) {
+            select(piece);
+        } else if (newItem == null && !init && piece == selected) {
+            int next = firstFilledPiece();
+            if (next >= 0) select(next);
+            else displayInstalledAugments();
+        } else if (piece == selected) {
+            displayInstalledAugments();
+        }
+    }
+
+    public WornArmorHandler getArmorHandler() {
+        return armorHandler;
+    }
+
+    public IItemHandlerModifiable getPartsHandler() {
+        return partsHandler;
+    }
+
+    public IItemHandlerModifiable getAugmentsHandler() {
+        return augmentsSlotHandler;
+    }
+
+    public int getSelected() {
+        return selected;
+    }
+
+    public int getInstalledAugments() {
+        return installedAugments;
+    }
+
+    public boolean isApplyAll() {
+        return applyAll;
+    }
+
+    public void setApplyAll(boolean applyAll) {
+        this.applyAll = applyAll;
+    }
+
+    public int getColor(MechArmorCosmetics.Channel channel) {
+        ItemStack armor = getArmorStack();
+        return armor == null ? MechArmorCosmetics.DEFAULT : MechArmorCosmetics.getColor(armor, channel);
+    }
+
+    public void setColor(MechArmorCosmetics.Channel channel, int color) {
+        for (int piece : colorTargets()) {
+            ItemStack armor = armorHandler.getStackInSlot(piece);
+            MechArmorCosmetics.setColor(armor, channel, color);
+            setPiece(piece, armor);
+        }
+    }
+
+    public MechArmorStyle.Helmet getHelmetStyle() {
+        return MechArmorStyle.getHelmet(getArmorStack());
+    }
+
+    public void setHelmetStyle(MechArmorStyle.Helmet style) {
+        ItemStack armor = getArmorStack();
+        if (armor == null || PIECE_TYPES[selected] != ArmorType.Helmet) return;
+        MechArmorStyle.setHelmet(armor, style);
+        setPiece(selected, armor);
+    }
+
+    public MechArmorStyle.Sleeves getSleevesStyle() {
+        return MechArmorStyle.getSleeves(getArmorStack());
+    }
+
+    public void setSleevesStyle(MechArmorStyle.Sleeves style) {
+        ItemStack armor = getArmorStack();
+        if (armor == null || PIECE_TYPES[selected] != ArmorType.Chestplate) return;
+        MechArmorStyle.setSleeves(armor, style);
+        setPiece(selected, armor);
+    }
+
+    private List<Integer> colorTargets() {
+        List<Integer> targets = new ArrayList<>();
+        for (int piece = 0; piece < PIECES; piece++) {
+            if (piece != selected && !applyAll) continue;
+            ArmorState state = cachedState(piece);
+            if (state != null && (piece == selected || state.frame != null)) targets.add(piece);
+        }
+        return targets;
+    }
+
+    public boolean hasAugmentSlot(AugmentCategory category, int column) {
+        ArmorState state = cachedState(selected);
+        if (state == null || state.frame == null || state.core == null) return false;
+        return categorySlotCount(state, category) >= column + 1;
+    }
+
+    public boolean isHiddenAt(int index) {
+        ItemStack stack = augmentsSlotHandler.getStackInSlot(index);
+        return stack != null && stack.getItem() instanceof ItemAugment augment
+            && MechArmorCosmetics.isHidden(getArmorStack(), augment.augment);
+    }
+
+    public void toggleHidden(AugmentCategory category, int column) {
+        ItemStack armor = getArmorStack();
+        ArmorState state = getArmorState();
+        if (armor == null || state == null) return;
+        Augments augment = state.augments.get(ObjectIntPair.of(category, column));
+        if (augment == null) return;
+        MechArmorCosmetics.setHidden(armor, augment, !MechArmorCosmetics.isHidden(armor, augment));
+        setPiece(selected, armor);
+    }
+
+    public void setAllHidden(boolean hidden) {
+        ItemStack armor = getArmorStack();
+        ArmorState state = getArmorState();
+        if (armor == null || state == null) return;
+        for (Augments augment : state.augments.values()) MechArmorCosmetics.setHidden(armor, augment, hidden);
+        setPiece(selected, armor);
+    }
+
+    public boolean hasFrame() {
+        ArmorState state = cachedState(selected);
+        return state != null && state.frame != null;
+    }
+
+    private int firstFilledPiece() {
+        for (int i = 0; i < PIECES; i++) {
+            if (armorHandler.getStackInSlot(i) != null) return i;
+        }
+        return -1;
+    }
+
+    public IKey lockedReason(AugmentCategory category) {
+        ArmorState state = cachedState(selected);
+        if (state == null) return text("error.no_armor");
+        if (state.frame == null) return text("error.no_frame");
+        if (state.core == null) return text("error.no_core");
+        return text("info.locked", MTEModificationTableGui.categoryName(category));
+    }
+
+    private static int categorySlotCount(ArmorState state, AugmentCategory category) {
+        return switch (category) {
+            case Protection -> state.frame.getProtectionSlots();
+            case Movement -> state.frame.getMovementSlots();
+            case Utility -> state.frame.getUtilitySlots();
+            case Prismatic -> state.frame.getPrismaticSlots();
+        };
+    }
+
+    public @Nullable IKey installProblem(ItemStack stack, AugmentCategory category) {
+        if (!(stack.getItem() instanceof ItemAugment augmentItem)) return text("error.not_augment");
+        Augments augment = augmentItem.augment;
+
+        if (category != AugmentCategory.Prismatic && augment.getCategory() != category) {
+            return text("error.category", MTEModificationTableGui.categoryName(augment.getCategory()));
+        }
+
+        ItemStack armorStack = getArmorStack();
+        if (armorStack == null || !(armorStack.getItem() instanceof MechArmorBase armorItem)) {
+            return text("error.no_armor");
+        }
+
+        if (!augment.getAllowedArmorTypes()
+            .contains(armorItem.getArmorType())) {
+            return IKey.lang("gt.gui.modificationTable.error.armor_type", () -> {
+                StringJoiner types = new StringJoiner(", ");
+                for (ArmorType type : augment.getAllowedArmorTypes()) {
+                    types.add(
+                        MTEModificationTableGui.pieceName(type)
+                            .get());
+                }
+                return new Object[] { types.toString() };
+            });
+        }
+
+        ArmorState state = cachedState(selected);
+        if (state == null) return text("error.no_armor");
+        if (state.frame == null) return text("error.no_frame");
+        if (state.core == null) return text("error.no_core");
+        if (state.core.getTier() < augment.getMinimumCore()
+            .getTier()) {
+            return IKey.lang(
+                "gt.gui.modificationTable.error.core_tier",
+                () -> new Object[] { augment.getMinimumCore()
+                    .getItem(1)
+                    .getDisplayName() });
+        }
+
+        List<Augments> installed = installedInSlots();
+        int count = 0;
+        for (Augments other : installed) if (other == augment) count++;
+        if (count + 1 > augment.getMaxStack()) return text("error.max", formatNumber(augment.getMaxStack()));
+
+        for (BehaviorName required : augment.getRequiredBehaviors()) {
+            if (!state.hasBehavior(required)) return text("error.requires", behaviorName(required));
+        }
+
+        Collection<BehaviorName> requiredOr = augment.getRequiredBehaviorsOr();
+        if (!requiredOr.isEmpty() && requiredOr.stream()
+            .noneMatch(state::hasBehavior)) {
+            return IKey.lang("gt.gui.modificationTable.error.requires_any", () -> {
+                StringJoiner names = new StringJoiner(", ");
+                for (BehaviorName name : requiredOr) {
+                    names.add(behaviorName(name).get());
+                }
+                return new Object[] { names.toString() };
+            });
+        }
+
+        for (BehaviorName incompatible : augment.getIncompatibleBehaviors()) {
+            if (state.hasBehavior(incompatible)) return text("error.incompatible", behaviorName(incompatible));
+        }
+
+        for (ItemList incompatible : augment.getIncompatibleAugments()) {
+            for (Augments other : installed) {
+                if (other.getListItem()
+                    .equals(incompatible)) {
+                    return IKey.lang(
+                        "gt.gui.modificationTable.error.incompatible",
+                        () -> new Object[] { incompatible.get(1)
+                            .getDisplayName() });
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private List<Augments> installedInSlots() {
+        List<Augments> installed = new ArrayList<>();
+        for (int i = 0; i < AUGMENT_SLOTS_COUNT; i++) {
+            ItemStack stack = augmentsSlotHandler.getStackInSlot(i);
+            if (stack != null && stack.getItem() instanceof ItemAugment augment) installed.add(augment.augment);
+        }
+        return installed;
+    }
+
+    private static IKey text(String key, Object... args) {
+        return IKey.lang("gt.gui.modificationTable." + key, args);
+    }
+
+    private static IKey behaviorName(BehaviorName name) {
+        return IKey.lang("GT5U.armor.behavior." + name.name());
+    }
+
+    public static boolean isPieceFor(ItemStack stack, int piece) {
+        return stack != null && stack.getItem() instanceof MechArmorBase armor
+            && armor.getArmorType()
+                .ordinal() == piece;
+    }
+
+    public void select(int piece) {
+        if (piece < 0 || piece >= PIECES || piece == selected) return;
+        selected = piece;
+        if (getBaseMetaTileEntity().isServerSide()) displayInstalledAugments();
+    }
+
+    private void setPiece(int piece, @Nullable ItemStack stack) {
+        armorHandler.setStackInSlot(piece, stack);
+    }
+
+    public void removeEverything(EntityPlayer player) {
+        if (getArmorState() == null) return;
+        removeAllAugments(player);
+        ItemStack core = partsHandler.getStackInSlot(CORE);
+        if (core != null) {
+            partsHandler.setStackInSlot(CORE, null);
+            updateCoreSlot(null);
+            GTUtility.addItemToPlayerInventory(player, core);
+        }
+        ItemStack frame = partsHandler.getStackInSlot(FRAME);
+        if (frame != null) {
+            partsHandler.setStackInSlot(FRAME, null);
+            updateFrameSlot(null);
+            GTUtility.addItemToPlayerInventory(player, frame);
+        }
+        playSound(SoundResource.GTCEU_OP_WRENCH, 1.0F);
+    }
+
+    public void removeAllAugments(EntityPlayer player) {
+        ArmorState state = getArmorState();
+        if (state == null || state.augments.isEmpty()) return;
+        for (int i = 0; i < AUGMENT_SLOTS_COUNT; i++) {
+            ItemStack augment = augmentsSlotHandler.getStackInSlot(i);
+            if (augment == null) continue;
+            augmentsSlotHandler.setStackInSlot(i, null);
+            GTUtility.addItemToPlayerInventory(player, augment);
+        }
+        state.augments.values()
+            .forEach(this::showAgain);
+        state.augments.clear();
+        installedAugments = 0;
+        setArmorState(state);
+        playSound(SoundResource.GTCEU_OP_WRENCH, 1.0F);
+    }
+
+    private void playSound(SoundResource sound, float pitch) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        GTUtility.sendSoundToPlayers(
+            base.getWorld(),
+            sound,
+            0.6F,
+            pitch,
+            base.getXCoord() + 0.5,
+            base.getYCoord() + 0.5,
+            base.getZCoord() + 0.5);
+    }
+
+    public @Nullable ArmorState cachedState(int piece) {
+        ItemStack stack = armorHandler.getStackInSlot(piece);
+        if (stack == null) return null;
+        if (stack != cachedStacks[piece]) {
+            cachedStacks[piece] = stack;
+            cachedStates[piece] = ArmorState.load(stack);
+        }
+        return cachedStates[piece];
+    }
+
+    public int augmentCount(int piece) {
+        ArmorState state = cachedState(piece);
+        return state == null ? 0 : state.augments.size();
+    }
+
+    public void updateFrameSlot(ItemStack newItem) {
         ArmorState state = getArmorState();
 
         if (state == null) return;
@@ -145,12 +590,17 @@ public class MTEModificationTable extends MetaTileEntity {
             }
         } else {
             state.frame = null;
+            ItemStack armor = getArmorStack();
+            if (armor != null) {
+                MechArmorCosmetics.clear(armor);
+                MechArmorStyle.clear(armor);
+            }
         }
 
         setArmorState(state);
     }
 
-    private void updateCoreSlot(ItemStack newItem) {
+    public void updateCoreSlot(ItemStack newItem) {
         ArmorState state = getArmorState();
 
         if (state == null) return;
@@ -181,17 +631,22 @@ public class MTEModificationTable extends MetaTileEntity {
         setArmorState(state);
     }
 
-    private void updateAugmentSlot(ItemStack newItem, AugmentCategory category, int column) {
+    public void updateAugmentSlot(ItemStack newItem, AugmentCategory category, int column) {
         ArmorState state = getArmorState();
 
         if (state == null) return;
 
         if (newItem != null) {
             if (newItem.getItem() instanceof ItemAugment itemAugment) {
-                state.augments.put(ObjectIntPair.of(category, column), itemAugment.augment);
+                Augments previous = state.augments.put(ObjectIntPair.of(category, column), itemAugment.augment);
+                if (previous != itemAugment.augment) {
+                    showAgain(previous);
+                    playSound(SoundResource.GTCEU_OP_CLICK, 1.3F);
+                    if (installListener != null) installListener.accept(category.ordinal() * LARGEST_FRAME + column);
+                }
             }
         } else {
-            state.augments.remove(ObjectIntPair.of(category, column));
+            showAgain(state.augments.remove(ObjectIntPair.of(category, column)));
         }
 
         installedAugments = state.augments.size();
@@ -199,109 +654,24 @@ public class MTEModificationTable extends MetaTileEntity {
         setArmorState(state);
     }
 
-    LimitingItemStackHandler armorSlotHandler = new LimitingItemStackHandler(3, 1);
-
-    LimitingItemStackHandler augmentsSlotHandler = new LimitingItemStackHandler(AUGMENT_SLOTS_COUNT, 1);
-
-    @Override
-    protected boolean useMui2() {
-        return true;
+    private void showAgain(@Nullable Augments augment) {
+        ItemStack armor = getArmorStack();
+        if (augment != null && armor != null) MechArmorCosmetics.setHidden(armor, augment, false);
     }
 
-    @Override
-    public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
-        openGui(aPlayer);
-        return true;
+    public @Nullable ItemStack getCoreStack() {
+        return partsHandler.getStackInSlot(CORE);
     }
 
-    @Override
-    public ModularPanel buildUI(PosGuiData data, PanelSyncManager syncManager, UISettings uiSettings) {
-        ModularPanel panel = GTGuis.mteTemplatePanelBuilder(this, data, syncManager, uiSettings)
-            .build();
-
-        syncManager.addCloseListener(player -> {
-            if (!NetworkUtils.isClient(player)) {
-                ItemStack armor = armorSlotHandler.getStackInSlot(0);
-                if (armor != null) {
-                    armorSlotHandler.setStackInSlot(0, null);
-                    mInventory[0] = null;
-                    if (!player.inventory.addItemStackToInventory(armor)) {
-                        player.dropPlayerItemWithRandomChoice(armor, false);
-                    }
-                    if (player instanceof EntityPlayerMP playerMP) {
-                        playerMP.sendContainerToPlayer(playerMP.inventoryContainer);
-                    }
-                }
-            }
-        });
-
-        syncManager.registerSlotGroup("armor", 1, 130);
-        syncManager.registerSlotGroup("augment" + AugmentCategory.Protection.name(), LARGEST_FRAME, 140);
-        syncManager.registerSlotGroup("augment" + AugmentCategory.Movement.name(), LARGEST_FRAME, 141);
-        syncManager.registerSlotGroup("augment" + AugmentCategory.Utility.name(), LARGEST_FRAME, 142);
-        syncManager.registerSlotGroup("augment" + AugmentCategory.Prismatic.name(), LARGEST_FRAME, 143);
-
-        ParentWidget<?> slots = new ParentWidget<>().alignX(0.3f)
-            .top(4)
-            .size(18, 18);
-
-        Flow armorConfigurationColumn = Flow.column()
-            .coverChildrenHeight()
-            .width(18)
-            .alignX(0.1f)
-            .top(4);
-
-        for (int i = 0; i < LARGEST_FRAME; i++) {
-            slots.child(buildAugmentSlot(AugmentCategory.Protection, i));
-            slots.child(buildAugmentSlot(AugmentCategory.Movement, i));
-            slots.child(buildAugmentSlot(AugmentCategory.Utility, i));
-            slots.child(buildAugmentSlot(AugmentCategory.Prismatic, i));
-        }
-
-        ItemSlot armorSlot = new ItemSlot().slot(
-            new ModularSlot(armorSlotHandler, 0).slotGroup("armor")
-                .filter((x) -> x.getItem() instanceof MechArmorBase)
-                .changeListener((newItem, onlyAmountChanged, client, init) -> displayInstalledAugments()))
-            .background(GTGuiTextures.SLOT_ITEM_STANDARD, GTGuiTextures.OVERLAY_SLOT_ARMOR);
-        ItemSlot frameSlot = new ItemSlot()
-            .slot(
-                new AccessModifiableModularSlot(armorSlotHandler, 1)
-                    .setCanTake(() -> installedAugments == 0 && getCoreStack() == null)
-                    .slotGroup("armor")
-                    .filter((x) -> x.getItem() instanceof ItemAugmentFrame)
-                    .changeListener((newItem, onlyAmountChanged, client, init) -> updateFrameSlot(newItem)))
-            .setEnabledIf((slot) -> getArmorStack() != null)
-            .background(GTGuiTextures.SLOT_ITEM_STANDARD, GTGuiTextures.OVERLAY_SLOT_ARMOR_FRAME);
-        ItemSlot coreSlot = new ItemSlot()
-            .slot(
-                new AccessModifiableModularSlot(armorSlotHandler, 2).setCanTake(() -> installedAugments == 0)
-                    .slotGroup("armor")
-                    .filter((x) -> x.getItem() instanceof ItemAugmentCore)
-                    .changeListener((newItem, onlyAmountChanged, client, init) -> updateCoreSlot(newItem)))
-            .setEnabledIf((slot) -> getArmorStack() != null && getFrameStack() != null)
-            .background(GTGuiTextures.SLOT_ITEM_STANDARD, GTGuiTextures.OVERLAY_SLOT_ARMOR_CORE);
-        armorConfigurationColumn.child(armorSlot)
-            .child(frameSlot)
-            .child(coreSlot);
-        panel.child(armorConfigurationColumn);
-        panel.child(slots);
-
-        return panel;
+    public @Nullable ItemStack getFrameStack() {
+        return partsHandler.getStackInSlot(FRAME);
     }
 
-    private @Nullable ItemStack getCoreStack() {
-        return armorSlotHandler.getStackInSlot(2);
+    public @Nullable ItemStack getArmorStack() {
+        return armorHandler.getStackInSlot(selected);
     }
 
-    private @Nullable ItemStack getFrameStack() {
-        return armorSlotHandler.getStackInSlot(1);
-    }
-
-    private @Nullable ItemStack getArmorStack() {
-        return armorSlotHandler.getStackInSlot(0);
-    }
-
-    private ArmorState getArmorState() {
+    public ArmorState getArmorState() {
         return getArmorStack() == null ? null : ArmorState.load(getArmorStack());
     }
 
@@ -314,149 +684,59 @@ public class MTEModificationTable extends MetaTileEntity {
 
         ArmorState.save(context);
 
-        armorSlotHandler.setStackInSlot(0, context.armorStack);
-        mInventory[0] = context.armorStack;
+        setPiece(selected, context.armorStack);
     }
 
-    private ItemSlot buildAugmentSlot(AugmentCategory category, int column) {
-        int row = category.ordinal();
-
-        IDrawable background = switch (category) {
-            case Protection -> GTGuiTextures.SLOT_ITEM_GOLD;
-            case Movement -> GTGuiTextures.SLOT_ITEM_GREEN;
-            case Utility -> GTGuiTextures.SLOT_ITEM_PURPLE;
-            case Prismatic -> GTGuiTextures.SLOT_ITEM_PRISMATIC;
-        };
-
-        return new ItemSlot()
-            .slot(
-                new AugmentSlot(augmentsSlotHandler, column + LARGEST_FRAME * row)
-                    .slotGroup("augment" + category.name())
-                    // TODO: fix shift + clicking augments inserting more than should be allowed
-                    .filter(isAugmentOfCategory(category).and(isValidForArmor()))
-                    .changeListener(
-                        (newItem, onlyAmountChanged, client, init) -> updateAugmentSlot(newItem, category, column)))
-            .setEnabledIf(slot -> {
-                ArmorState state = getArmorState();
-
-                if (state == null || state.frame == null) return false;
-
-                int categorySlotCount = switch (category) {
-                    case Protection -> state.frame.getProtectionSlots();
-                    case Movement -> state.frame.getMovementSlots();
-                    case Utility -> state.frame.getUtilitySlots();
-                    case Prismatic -> state.frame.getPrismaticSlots();
-                };
-
-                return categorySlotCount >= column + 1;
-            })
-            .background(background)
-            .posRel(column, row);
-    }
-
-    private static @NotNull Predicate<ItemStack> isAugmentOfCategory(AugmentCategory category) {
-        if (category == AugmentCategory.Prismatic) {
-            return x -> x.getItem() instanceof ItemAugment;
-        } else {
-            return (x) -> x.getItem() instanceof ItemAugment augment && augment.augment.getCategory() == category;
-        }
-    }
-
-    private @NotNull Predicate<ItemStack> isValidForArmor() {
-        return (x) -> {
-            ItemStack armorStack = getArmorStack();
-            if (armorStack == null || !(armorStack.getItem() instanceof MechArmorBase armorItem)
-                || !(x.getItem() instanceof ItemAugment augmentItem)) return false;
-
-            ArmorState state = ArmorState.load(armorStack);
-
-            Augments augment = augmentItem.augment;
-
-            int installed = (int) state.augments.values()
-                .stream()
-                .filter(x2 -> x2 == augment)
-                .count();
-
-            if (installed + 1 > augment.getMaxStack()) {
-                return false;
-            }
-
-            for (BehaviorName required : augment.getRequiredBehaviors()) {
-                if (!state.hasBehavior(required)) return false;
-            }
-
-            Collection<BehaviorName> requiredOr = augment.getRequiredBehaviorsOr();
-            if (!requiredOr.isEmpty() && requiredOr.stream()
-                .noneMatch(state::hasBehavior)) {
-                return false;
-            }
-
-            for (BehaviorName incompatible : augment.getIncompatibleBehaviors()) {
-                if (state.hasBehavior(incompatible)) return false;
-            }
-
-            for (ItemList incompatible : augment.getIncompatibleAugments()) {
-                for (Augments augmentListItem : state.augments.values()) {
-                    if (augmentListItem.getListItem()
-                        .equals(incompatible)) return false;
-                }
-            }
-
-            // Check armor slot is valid
-            if (!augment.getAllowedArmorTypes()
-                .contains(armorItem.getArmorType())) return false;
-
-            // Check installed core is high enough tier
-            return state.core != null && state.core.getTier() >= augment.getMinimumCore()
-                .getTier();
-        };
-    }
-
-    private void displayInstalledAugments() {
-        installedAugments = 0;
-        mInventory[0] = armorSlotHandler.getStackInSlot(0);
-        ArmorState state = getArmorState();
-
+    private void clearView() {
         for (int i = 0; i < AUGMENT_SLOTS_COUNT; i++) {
             augmentsSlotHandler.setStackInSlot(i, null);
         }
+        partsHandler.setStackInSlot(FRAME, null);
+        partsHandler.setStackInSlot(CORE, null);
+        installedAugments = 0;
+    }
 
-        armorSlotHandler.setStackInSlot(1, null);
-        armorSlotHandler.setStackInSlot(2, null);
+    private void displayInstalledAugments() {
+        clearView();
+        ArmorState state = getArmorState();
 
-        if (state != null) {
-            for (var e : state.augments.entrySet()) {
-                int row = e.getKey()
-                    .left()
-                    .ordinal();
-                int col = e.getKey()
-                    .rightInt();
-                Augments augment = e.getValue();
+        if (state == null) return;
 
-                augmentsSlotHandler.setStackInSlot(row * LARGEST_FRAME + col, augment.getItem(1));
-            }
+        for (var e : state.augments.entrySet()) {
+            int row = e.getKey()
+                .left()
+                .ordinal();
+            int col = e.getKey()
+                .rightInt();
+            Augments augment = e.getValue();
 
-            if (state.frame != null) {
-                armorSlotHandler.setStackInSlot(1, state.frame.getItem(1));
-            }
+            augmentsSlotHandler.setStackInSlot(row * LARGEST_FRAME + col, augment.getItem(1));
+        }
+        installedAugments = state.augments.size();
 
-            if (state.core != null) {
-                ItemStack core = state.core.getItem(1);
+        if (state.frame != null) {
+            partsHandler.setStackInSlot(FRAME, state.frame.getItem(1));
+        }
 
-                NBTTagCompound tag = new NBTTagCompound();
-                core.setTagCompound(tag);
+        if (state.core != null) {
+            ItemStack core = state.core.getItem(1);
 
-                tag.setDouble("charge", state.charge);
+            NBTTagCompound tag = new NBTTagCompound();
+            core.setTagCompound(tag);
 
-                armorSlotHandler.setStackInSlot(2, core);
-            }
+            tag.setDouble("charge", state.charge);
+
+            partsHandler.setStackInSlot(CORE, core);
         }
     }
 
-    private class AugmentSlot extends ModularSlot {
+    public static class AugmentSlot extends ModularSlot {
 
-        public AugmentSlot(IItemHandler itemHandler, int index) {
-            super(itemHandler, index);
+        private final MTEModificationTable machine;
+
+        public AugmentSlot(MTEModificationTable machine, int index) {
+            super(machine.augmentsSlotHandler, index);
+            this.machine = machine;
         }
 
         @Override
@@ -465,7 +745,7 @@ public class MTEModificationTable extends MetaTileEntity {
             if (myStack == null) return true;
             if (!(myStack.getItem() instanceof ItemAugmentAbstract myAugment)) return true;
 
-            ArmorState state = MTEModificationTable.this.getArmorState();
+            ArmorState state = machine.getArmorState();
 
             if (state != null) {
                 for (Augments augment : state.augments.values()) {
@@ -482,15 +762,15 @@ public class MTEModificationTable extends MetaTileEntity {
         }
     }
 
-    private static class AccessModifiableModularSlot extends ModularSlot {
+    public static class LockingSlot extends ModularSlot {
 
-        public AccessModifiableModularSlot(IItemHandler itemHandler, int index) {
+        public LockingSlot(IItemHandler itemHandler, int index) {
             super(itemHandler, index);
         }
 
         private BooleanSupplier canTake;
 
-        public AccessModifiableModularSlot setCanTake(BooleanSupplier canTake) {
+        public LockingSlot setCanTake(BooleanSupplier canTake) {
             this.canTake = canTake;
             return this;
         }
@@ -498,6 +778,92 @@ public class MTEModificationTable extends MetaTileEntity {
         @Override
         public boolean canTakeStack(EntityPlayer playerIn) {
             return canTake.getAsBoolean();
+        }
+    }
+
+    public static final class WornArmorHandler implements IItemHandlerModifiable {
+
+        private final @Nullable EntityPlayer player;
+
+        WornArmorHandler(@Nullable EntityPlayer player) {
+            this.player = player;
+        }
+
+        private int wornSlot(int piece) {
+            return PIECES - 1 - piece;
+        }
+
+        private @Nullable ItemStack worn(int piece) {
+            return player == null ? null : player.inventory.armorInventory[wornSlot(piece)];
+        }
+
+        public boolean canHold(int piece) {
+            return player != null && (worn(piece) == null || isPieceFor(worn(piece), piece));
+        }
+
+        @Override
+        public int getSlots() {
+            return PIECES;
+        }
+
+        @Override
+        public @Nullable ItemStack getStackInSlot(int slot) {
+            ItemStack stack = worn(slot);
+            return isPieceFor(stack, slot) ? stack : null;
+        }
+
+        @Override
+        public void setStackInSlot(int slot, @Nullable ItemStack stack) {
+            if (!canHold(slot) || stack != null && !isPieceFor(stack, slot)) return;
+            ItemStack previous = worn(slot);
+            player.inventory.armorInventory[wornSlot(slot)] = stack;
+            player.inventory.markDirty();
+            refreshBehaviors(previous, stack);
+        }
+
+        private void refreshBehaviors(@Nullable ItemStack previous, @Nullable ItemStack stack) {
+            if (player.worldObj.isRemote || previous == null || stack == null || !previous.isItemEqual(stack)) return;
+            if (!(previous.getItem() instanceof MechArmorBase armor)) return;
+            ArmorState before = ArmorState.load(previous);
+            ArmorState after = ArmorState.load(stack);
+            if (before != null && after != null
+                && before.behaviors.keySet()
+                    .equals(after.behaviors.keySet()))
+                return;
+            armor.onArmorUnequip(player.worldObj, player, previous);
+            armor.onArmorEquip(player.worldObj, player, stack);
+        }
+
+        @Override
+        public @Nullable ItemStack insertItem(int slot, @Nullable ItemStack stack, boolean simulate) {
+            if (stack == null || !isPieceFor(stack, slot) || !canHold(slot) || worn(slot) != null) return stack;
+            if (!simulate) {
+                ItemStack copy = stack.copy();
+                copy.stackSize = 1;
+                setStackInSlot(slot, copy);
+            }
+            if (stack.stackSize <= 1) return null;
+            ItemStack rest = stack.copy();
+            rest.stackSize--;
+            return rest;
+        }
+
+        @Override
+        public @Nullable ItemStack extractItem(int slot, int amount, boolean simulate) {
+            ItemStack stack = getStackInSlot(slot);
+            if (stack == null || amount <= 0) return null;
+            if (!simulate) setStackInSlot(slot, null);
+            return stack;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, @Nullable ItemStack stack) {
+            return isPieceFor(stack, slot) && canHold(slot);
         }
     }
 }

@@ -4,6 +4,7 @@ import static gregtech.api.enums.Mods.GregTech;
 import static gregtech.api.util.GTUtility.getOrCreateNbtCompound;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -43,6 +44,8 @@ import gregtech.api.items.armor.ArmorActionManager;
 import gregtech.api.items.armor.ArmorContext;
 import gregtech.api.items.armor.ArmorContext.ArmorContextImpl;
 import gregtech.api.items.armor.ArmorState;
+import gregtech.api.items.armor.ArmorStateCache;
+import gregtech.api.items.armor.MechArmorAugmentRegistries;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.ArmorType;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.Cores;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.Frames;
@@ -73,8 +76,19 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
 
     protected IIcon coreIcon;
     protected IIcon frameIcon;
+    protected IIcon coreQuantumIcon;
+    protected IIcon coreSingularityIcon;
+    protected IIcon coreShineIcon;
+    protected IIcon visorIcon;
 
     protected String type;
+
+    public static final String LAYER_1_TEXTURE = GregTech.getResourcePath("textures/models/mech_armor/layer1");
+    public static final String LAYER_2_TEXTURE = GregTech.getResourcePath("textures/models/mech_armor/layer2");
+    private static final String SKELETON_1_TEXTURE = GregTech
+        .getResourcePath("textures/items/mech_armor/mech_armor_skeleton1.png");
+    private static final String SKELETON_2_TEXTURE = GregTech
+        .getResourcePath("textures/items/mech_armor/mech_armor_skeleton2.png");
 
     @SideOnly(Side.CLIENT)
     private ModelMechArmor modelLegs;
@@ -241,6 +255,22 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
         return frameIcon;
     }
 
+    public IIcon getCoreQuantumIcon() {
+        return coreQuantumIcon;
+    }
+
+    public IIcon getCoreSingularityIcon() {
+        return coreSingularityIcon;
+    }
+
+    public IIcon getCoreShineIcon() {
+        return coreShineIcon;
+    }
+
+    public IIcon getVisorIcon() {
+        return visorIcon;
+    }
+
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons(final IIconRegister aIconRegister) {
@@ -248,6 +278,15 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
         itemIcon = aIconRegister.registerIcon(GregTech.getResourcePath("mech_armor/" + type, type + "_skeleton"));
         frameIcon = aIconRegister.registerIcon(GregTech.getResourcePath("mech_armor/" + type, type + "_frame"));
         coreIcon = aIconRegister.registerIcon(GregTech.getResourcePath("mech_armor/" + type, type + "_core"));
+        coreQuantumIcon = aIconRegister
+            .registerIcon(GregTech.getResourcePath("mech_armor/" + type, type + "_core_quantum"));
+        coreSingularityIcon = aIconRegister
+            .registerIcon(GregTech.getResourcePath("mech_armor/" + type, type + "_core_singularity"));
+        coreShineIcon = aIconRegister
+            .registerIcon(GregTech.getResourcePath("mech_armor/" + type, type + "_core_shine"));
+        if ("helmet".equals(type)) {
+            visorIcon = aIconRegister.registerIcon(GregTech.getResourcePath("mech_armor/" + type, type + "_visor"));
+        }
     }
 
     @SideOnly(Side.CLIENT)
@@ -268,53 +307,39 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
 
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, int slot, String type) {
-        if (getFrame(stack) == null) {
-            if (slot == 2) return GregTech.getResourcePath("textures/items/mech_armor/texture_layer_skeleton2.png");
-            return GregTech.getResourcePath("textures/items/mech_armor/texture_layer_skeleton1.png");
-        }
-
-        if (slot == 2) return GregTech.getResourcePath("textures/items/mech_armor/texture_layer_combined2.png");
-        return GregTech.getResourcePath("textures/items/mech_armor/texture_layer_combined1.png");
+        if (getFrame(stack) == null) return slot == 2 ? SKELETON_2_TEXTURE : SKELETON_1_TEXTURE;
+        return slot == 2 ? LAYER_2_TEXTURE : LAYER_1_TEXTURE;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public ModelBiped getArmorModel(EntityLivingBase entityLiving, ItemStack itemStack, int armorSlot) {
-        if (modelLegs == null) modelLegs = new ModelMechArmor(0.25F);
-        if (modelOther == null) modelOther = new ModelMechArmor(0.5F);
+        if (modelLegs == null) modelLegs = new ModelMechArmor(true);
+        if (modelOther == null) modelOther = new ModelMechArmor(false);
 
         ModelMechArmor model = (armorSlot == 2) ? modelLegs : modelOther;
 
-        if (getFrame(itemStack) != null) {
-            model.setColor(getFrame(itemStack).getColor());
-        } else {
-            model.setColor(new short[] { -1 });
-        }
-
         model.bipedHead.showModel = (armorType == 0);
-        model.bipedHeadwear.showModel = (armorType == 0);
         model.bipedBody.showModel = ((armorType == 1) || (armorType == 2));
         model.bipedLeftArm.showModel = (armorType == 1);
         model.bipedRightArm.showModel = (armorType == 1);
         model.bipedLeftLeg.showModel = (armorType == 2 || armorType == 3);
         model.bipedRightLeg.showModel = (armorType == 2 || armorType == 3);
 
-        ArmorState state = ArmorState.load(itemStack);
+        ArmorState state = ArmorStateCache.get(itemStack);
+        Frames frame = state.frame;
 
-        model.jettank1.showModel = (armorSlot == 1 && state.hasBehavior(BehaviorName.Jetpack));
-
-        model.core1.showModel = false;
-        model.core2.showModel = false;
-        model.core3.showModel = false;
-        model.core4.showModel = false;
-        if (state.core != null) {
-            switch (state.core.getTier()) {
-                case 1 -> model.core1.showModel = true;
-                case 2 -> model.core2.showModel = true;
-                case 3 -> model.core3.showModel = true;
-                case 4 -> model.core4.showModel = true;
-            }
-        }
+        model.setState(
+            frame != null ? frame.getColor() : new short[] { -1 },
+            state.core != null ? state.core.getTier() : 0,
+            MechArmorCosmetics.hasHidden(itemStack) ? state.augments.values()
+                .stream()
+                .filter(augment -> !MechArmorCosmetics.isHidden(itemStack, augment))
+                .collect(Collectors.toList()) : state.augments.values(),
+            state::isActive,
+            MechArmorStyle.getHelmet(itemStack),
+            MechArmorStyle.getSleeves(itemStack),
+            MechArmorCosmetics.getColors(itemStack));
 
         if (entityLiving != null) {
             model.isSneak = entityLiving.isSneaking();
@@ -333,20 +358,18 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
     }
 
     protected Cores getCore(ItemStack stack) {
-        ArmorState state = ArmorState.load(stack);
-
-        return state == null ? null : state.core;
+        NBTTagCompound tag = stack.getTagCompound();
+        return tag == null ? null : MechArmorAugmentRegistries.coresMap.get(tag.getString(MECH_CORE_KEY));
     }
 
     protected Frames getFrame(ItemStack stack) {
-        ArmorState state = ArmorState.load(stack);
-
-        return state == null ? null : state.frame;
+        NBTTagCompound tag = stack.getTagCompound();
+        return tag == null ? null : MechArmorAugmentRegistries.framesMap.get(tag.getString(MECH_FRAME_KEY));
     }
 
     @Override
     public boolean showDurabilityBar(ItemStack stack) {
-        ArmorState state = ArmorState.load(stack);
+        ArmorState state = ArmorStateCache.get(stack);
 
         if (state == null || state.core == null) return false;
         return !state.hasBehavior(BehaviorName.InfiniteEnergy);
