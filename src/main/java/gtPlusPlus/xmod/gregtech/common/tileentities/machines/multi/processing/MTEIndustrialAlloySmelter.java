@@ -24,8 +24,6 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -39,13 +37,14 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
@@ -142,7 +141,6 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -202,26 +200,22 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return (this.coilLevel * GTUtility.getTier(this.getMaxInputVoltage()));
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.COIL, this::getCoilLevel);
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).setDurationModifier(100.0 / (100 + 5 * coilLevel))
-                    .setHeatOC(true)
-                    .setRecipeHeat(0)
-                    // Scale coil heat so that every HEAT_PER_PERFECT_OVERCLOCK of it counts as one heat OC
-                    .setMachineHeat(
-                        (int) (getCoilLevel().getHeat() * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD
-                            / HEAT_PER_PERFECT_OVERCLOCK));
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
+        final int coilTier = coil.getTier() + 1;
+        // every HEAT_PER_PERFECT_OVERCLOCK of coil heat counts as one heat overclock
+        final long heat = coil.getHeat() * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD / HEAT_PER_PERFECT_OVERCLOCK;
+        return super.createCalculator(knobs).setDurationModifier(100.0 / (100 + 5 * coilTier))
+            .setHeatOC(true)
+            .setRecipeHeat(0)
+            .setMachineHeat((int) heat)
+            .setParallel(coilTier * GTUtility.getTier(knobs.maxInputVoltage()));
     }
 
     public HeatingCoilLevel getCoilLevel() {

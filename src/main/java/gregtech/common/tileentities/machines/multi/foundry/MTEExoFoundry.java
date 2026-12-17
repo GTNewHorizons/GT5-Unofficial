@@ -24,6 +24,7 @@ import static gregtech.api.util.GTUtility.getTier;
 import static tectech.thing.casing.TTCasingsContainer.GodforgeCasings;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -82,6 +83,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.modularui2.GTGuiTheme;
@@ -118,6 +122,25 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
         new CoolingFluid(Materials.SuperCoolant, 1, 100),
         new CoolingFluid(Materials.SpaceTime, 2, 50),
         new CoolingFluid(Materials.Eternity, 3, 25));
+    private static final int MODULE_SLOTS = 4;
+    private static final Knob<Integer> FOUNDRY_TIER = Knob.ofInt("gregtech:foundry_tier", 1, 3)
+        .inStructure(
+            GTStructureChannels.MAGNETIC_CHASSIS,
+            tier -> new ItemStack(GregTechAPI.sBlockCasingsFoundry, 1, tier));
+    private static final List<Knob<FoundryModule>> MODULES = IntStream.rangeClosed(1, MODULE_SLOTS)
+        .mapToObj(MTEExoFoundry::createModuleKnob)
+        .toList();
+    /** The value is {@code null} when the foundry doesn't have a Hypercooler. */
+    private static final Knob<CoolingFluid> COOLING_FLUID = Knob
+        .<CoolingFluid>ofValues(
+            "gregtech:foundry_cooling_fluid",
+            () -> Arrays.asList(null, COOLING_FLUIDS.get(0), COOLING_FLUIDS.get(1), COOLING_FLUIDS.get(2)),
+            fluid -> fluid == null ? "none"
+                : fluid.getStack()
+                    .getLocalizedName())
+        .inItem(
+            "gt.knob.place.input_hatch",
+            fluid -> fluid == null ? null : GTUtility.getFluidDisplayStack(fluid.getStack(), true));
 
     private final ArrayList<MTEHatchInput> coolantHatches = new ArrayList<>();
     private CoolingFluid currentCoolingFluid = null;
@@ -126,8 +149,6 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
     private static final int depthOffset = 0;
 
     public boolean terminalSwitch = false;
-
-    private int additionalOverclocks = 0;
 
     public final FoundryData foundryData = new FoundryData();
 
@@ -491,7 +512,6 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_primary_casing"), 1)
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.exo_foundry_module_costs"))
-            .addSubChannel(GTStructureChannels.MAGNETIC_CHASSIS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -649,15 +669,58 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
         return null;
     }
 
+    private static Knob<FoundryModule> createModuleKnob(int slot) {
+        return Knob
+            .<FoundryModule>ofValues(
+                "gregtech:foundry_module_" + slot,
+                () -> Arrays.asList(FoundryModule.values()),
+                module -> module.displayKey)
+            .inItem(
+                "gt.knob.place.foundry_module",
+                module -> module == FoundryModule.UNSET ? null : module.getItemIcon());
+    }
+
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(FOUNDRY_TIER, () -> foundryData.tier)
+            .add(COOLING_FLUID, () -> foundryData.hypercoolerPresent ? currentCoolingFluid : null);
+        for (int i = 0; i < MODULE_SLOTS; i++) {
+            final int slot = i;
+            knobs.add(MODULES.get(slot), () -> foundryData.modules[slot]);
+        }
+    }
+
+    @Override
+    protected void setupProcessingLogic(ProcessingLogic logic) {
         foundryData.checkSolidifierModules();
-        logic.setSpeedBonus(1F / foundryData.speedModifierAdj);
-        logic.setMaxParallelSupplier(this::getTrueParallel);
-        logic.setEuModifier(foundryData.euEffAdj);
-        logic.setAvailableVoltage(getMaxInputEu());
-        logic.setAvailableAmperage(1);
-        logic.setUnlimitedTierSkips();
+        checkModules(new ArrayList<>());
+        // speed and discount are random on each recipe check with three Heliocast Reinforcements
+        logic.clearCalculatorCache();
+        super.setupProcessingLogic(logic);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final FoundryData data = createFoundryData(knobs);
+        final CoolingFluid coolingFluid = knobs.get(COOLING_FLUID);
+        final int coolingOverclocks = data.hypercoolerPresent && coolingFluid != null ? coolingFluid.grantedOC : 0;
+        final int maxOverclocks = coolingOverclocks + data.extraOverclocks + getTier(knobs.voltage());
+        final int parallelPerTier = (int) Math.floor(data.parallelScaleAdj);
+
+        return createMaxInputCalculator(knobs).setDurationModifier(1F / data.speedModifierAdj)
+            .setEUtDiscount(data.euEffAdj)
+            .setDurationDecreasePerOC(data.ocFactorBase + data.ocFactorAdditive)
+            .setParallel(parallelPerTier * getTier(knobs.maxInputVoltage()))
+            .setRecipeRule((calculator, recipe) -> calculator.setMaxOverclocks(maxOverclocks - getTier(recipe.mEUt)));
+    }
+
+    private static FoundryData createFoundryData(KnobValues knobs) {
+        final FoundryData data = new FoundryData();
+        data.tier = knobs.get(FOUNDRY_TIER);
+        for (int i = 0; i < MODULE_SLOTS; i++) data.modules[i] = knobs.get(MODULES.get(i));
+        data.checkSolidifierModules();
+        return data;
     }
 
     @Nonnull
@@ -688,38 +751,35 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
     }
 
     @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final FoundryData data = createFoundryData(knobs);
+        final CoolingFluid coolingFluid = knobs.get(COOLING_FLUID);
+        final boolean canCool = coolingFluid != null
+            && (coolingFluid.material != Materials.Eternity || data.allowEternity);
+        if (data.hypercoolerPresent && !canCool) return CheckRecipeResultRegistry.NO_FUEL_FOUND;
+
+        final boolean needsModules = getTier(recipe.mEUt) >= MIN_TIER_WHERE_MODULES_NEEDED;
+        if (needsModules && !data.moduleOnlyRecipesEnabled) {
+            return CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt);
+        }
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
             @NotNull
             @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                additionalOverclocks = 0;
-
-                if (foundryData.hypercoolerPresent) {
-                    currentCoolingFluid = findCoolingFluid();
-                    if (currentCoolingFluid == null
-                        || (currentCoolingFluid.material == Materials.Eternity && !foundryData.allowEternity)) {
-                        return CheckRecipeResultRegistry.NO_FUEL_FOUND;
-                    }
-                    additionalOverclocks = currentCoolingFluid.grantedOC;
-                }
-
-                additionalOverclocks += foundryData.extraOverclocks;
-
-                if (GTUtility.getTier(recipe.mEUt) >= MIN_TIER_WHERE_MODULES_NEEDED
-                    && !foundryData.moduleOnlyRecipesEnabled) {
-                    return CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt);
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
+            protected GTRecipe adjustRecipeForInputs(@NotNull GTRecipe recipe) {
+                if (foundryData.hypercoolerPresent) currentCoolingFluid = findCoolingFluid();
+                return super.adjustRecipeForInputs(recipe);
             }
 
             @Override
-            protected @NotNull OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe)
-                    .setMaxOverclocks(additionalOverclocks + (getTier(getAverageInputVoltage()) - getTier(recipe.mEUt)))
-                    .setDurationDecreasePerOC(foundryData.ocFactorBase + foundryData.ocFactorAdditive);
-
+            protected @NotNull KnobValues readInputKnobs() {
+                return knobs.with(COOLING_FLUID, foundryData.hypercoolerPresent ? currentCoolingFluid : null);
             }
 
         };
@@ -775,13 +835,6 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
     @Override
     public boolean getDefaultHasMaintenanceChecks() {
         return false;
-    }
-
-    // GUI code
-    @Override
-    public int getMaxParallelRecipes() {
-        checkModules(new ArrayList<>());
-        return (int) (Math.floor(foundryData.parallelScaleAdj) * GTUtility.getTier(this.getMaxInputVoltage()));
     }
 
     @Override

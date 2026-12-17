@@ -15,11 +15,13 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.common.pollution.Pollution;
@@ -319,14 +321,24 @@ public class MTERTGenerator extends MTEBasicGenerator {
                 GTplusplus.logger.error(e);
             }
 
-            this.mTicksToBurnFor = getTotalEUGenerated(convertDaysToTicks(tFuel.mSpecialValue), voltage);
-            if (mTicksToBurnFor >= Integer.MAX_VALUE) {
-                mTicksToBurnFor = Integer.MAX_VALUE;
-            }
+            this.mTicksToBurnFor = computePelletEU(tFuel);
             this.mDaysRemaining = MathUtils.roundToClosestInt(mTicksToBurnFor / 20 / 60 / 3);
             return (int) (mTicksToBurnFor * getEfficiency() / 100L);
         }
         return 0;
+    }
+
+    private static long computePelletEU(GTRecipe pellet) {
+        final int burnTicks = convertDaysToTicks(pellet.mSpecialValue);
+        return Math.min(Integer.MAX_VALUE, getTotalEUGenerated(burnTicks, pellet.mEUt));
+    }
+
+    /** The fuel use is one pellet per run. The output voltage is the EU/t of the pellet's recipe. */
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        return new FuelCalculator().setFuelUse(pellet -> 1)
+            .setDuration(pellet -> (int) (computePelletEU(pellet) / pellet.mEUt))
+            .setOutput((pellet, fuelUse, pellets) -> pellet.mEUt);
     }
 
     @Override

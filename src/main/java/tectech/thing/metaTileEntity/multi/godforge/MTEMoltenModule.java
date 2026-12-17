@@ -20,6 +20,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -52,38 +53,33 @@ public class MTEMoltenModule extends MTEBaseModule {
     }
 
     @Override
+    protected OverclockCalculator createModuleCalculator() {
+        return super.createModuleCalculator().setHeatOC(true)
+            .setHeatDiscount(true)
+            .setHeatDiscountMultiplier(getHeatEnergyDiscount())
+            .setRecipeRule(
+                (calculator, recipe) -> calculator.setRecipeHeat(recipe.mSpecialValue)
+                    .setMachineHeat(Math.max(recipe.mSpecialValue, getHeatForOC())));
+    }
+
+    @NotNull
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        return validateHeatAndVoltage(knobs, recipe);
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new GorgeModuleProcessingLogic() {
 
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (recipe.mSpecialValue > getHeat()) {
-                    return CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
-                }
-
-                if (recipe.mEUt > getProcessingVoltage()) {
-                    return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
-                }
-
                 BigInteger powerForRecipe = predictDrainedEnergy(recipe);
                 if (getUserEU(userUUID).compareTo(powerForRecipe) < 0) {
                     return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
                 }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).setEUt(getSafeProcessingVoltage())
-                    .setRecipeHeat(recipe.mSpecialValue)
-                    .setHeatOC(true)
-                    .setHeatDiscount(true)
-                    .setMachineHeat(Math.max(recipe.mSpecialValue, getHeatForOC()))
-                    .setHeatDiscountMultiplier(getHeatEnergyDiscount())
-                    .setDurationDecreasePerOC(getOverclockTimeFactor());
-
             }
 
             @NotNull
@@ -104,17 +100,6 @@ public class MTEMoltenModule extends MTEBaseModule {
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(Long.MAX_VALUE);
-        logic.setAvailableAmperage(Integer.MAX_VALUE);
-        logic.setAmperageOC(false);
-        logic.setUnlimitedTierSkips();
-        logic.setMaxParallel(getActualParallel());
-        logic.setSpeedBonus(getSpeedBonus());
-        logic.setEuModifier(getEnergyDiscount());
     }
 
     @Override

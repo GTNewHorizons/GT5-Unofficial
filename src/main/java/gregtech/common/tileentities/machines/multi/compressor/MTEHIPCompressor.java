@@ -48,6 +48,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IHeatProducer;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -57,6 +60,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.misc.GTStructureChannels;
@@ -288,28 +292,35 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
                     + EnumChatFormatting.RESET));
     }
 
+    private static final Knob<Boolean> OVERHEATED = Knob.ofBoolean("gregtech:hip_overheated");
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(OVERHEATED, () -> overheated);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final boolean isOverheated = knobs.get(OVERHEATED);
+        final int parallelsPerTier = isOverheated ? OVERHEATED_PARALLELS_PER_TIER : PARALLELS_PER_TIER;
+        // nerf when heated
+        return super.createCalculator(knobs).setDurationModifier(isOverheated ? OVERHEATED_SPEED_BONUS : SPEED_BONUS)
+            .setEUtDiscount(isOverheated ? OVERHEATED_EU_MODIFIER : EU_MODIFIER)
+            .setParallel(parallelsPerTier * GTUtility.getTier(knobs.maxInputVoltage()));
+    }
+
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) == 2) {
+            return CheckRecipeResultRegistry.NO_RECIPE;
+        }
+        return super.validateRecipe(knobs, recipe);
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                setSpeedBonus(SPEED_BONUS);
-                setEuModifier(EU_MODIFIER);
-
-                // Nerf when heated
-                if (overheated) {
-                    setSpeedBonus(OVERHEATED_SPEED_BONUS);
-                    setEuModifier(OVERHEATED_EU_MODIFIER);
-                }
-
-                // If Black Hole required, no recipe
-                if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) == 2) {
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                }
-                return super.validateRecipe(recipe);
-            }
 
             @NotNull
             @Override
@@ -323,8 +334,7 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
                 }
                 return super.onRecipeStart(recipe);
             }
-        }.noRecipeCaching()
-            .setMaxParallelSupplier(this::getTrueParallel);
+        }.noRecipeCaching();
     }
 
     private int coolingTimer = 0;
@@ -363,12 +373,6 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
             hatch.updateRedstoneOutput(heat);
         }
 
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (overheated ? OVERHEATED_PARALLELS_PER_TIER : PARALLELS_PER_TIER)
-            * GTUtility.getTier(this.getMaxInputVoltage());
     }
 
     @Override

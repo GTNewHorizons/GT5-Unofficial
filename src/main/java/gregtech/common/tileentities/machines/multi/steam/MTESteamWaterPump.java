@@ -45,6 +45,7 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
@@ -289,6 +290,12 @@ public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump>
     @Override
     public int getTierRecipes() {
         return 0;
+    }
+
+    // the pump doesn't run recipes
+    @Override
+    protected int getMaxParallel(KnobValues knobs) {
+        return 1;
     }
 
     @Override

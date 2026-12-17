@@ -49,7 +49,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
@@ -58,6 +60,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -150,7 +153,6 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_reinforced_block"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_reinforced_block"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.EIC_PISTON)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         return tt;
@@ -208,14 +210,24 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
         return BartWorksRecipeMaps.electricImplosionCompressorRecipes;
     }
 
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
+    private static final Knob<Integer> PISTON_TIER = Knob
+        .ofInt("gregtech:piston_tier", 1, Mods.Avaritia.isModLoaded() ? 5 : 4)
+        .inStructure(GTStructureChannels.EIC_PISTON, MTEElectricImplosionCompressor::getPistonBlock);
+
+    private static ItemStack getPistonBlock(int tier) {
+        final Pair<Block, Integer> piston = getTierBlockList().get(tier - 1);
+        return new ItemStack(piston.getLeft(), 1, piston.getRight());
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return getMaxParallelRecipes(this.pistonTier);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(PISTON_TIER, () -> pistonTier);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return super.createCalculator(knobs).setParallel(getMaxParallelRecipes(knobs.get(PISTON_TIER)));
     }
 
     public static int getMaxParallelRecipes(int pistonTier) {

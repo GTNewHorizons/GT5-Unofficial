@@ -16,6 +16,7 @@ import static gregtech.api.util.GTStructureUtility.ofSheetMetal;
 
 import java.nio.DoubleBuffer;
 import java.nio.FloatBuffer;
+import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -54,7 +55,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.RecipeMap;
@@ -65,6 +68,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.common.render.IMTERenderer;
@@ -284,11 +288,25 @@ public class MTEIndustrialCuttingMachine extends MTEExtendedPowerMultiBlockBase<
         return -1;
     }
 
+    private static final Knob<SawbladeTiers> SAWBLADE = Knob
+        .ofValues("gregtech:sawblade", Arrays.asList(SawbladeTiers.values()), SawbladeTiers::name);
+
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setSpeedBonusSupplier(this::getSpeedBonus)
-            .setEuModifierSupplier(this::getEuModifier)
-            .setMaxParallelSupplier(this::getTrueParallel);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(SAWBLADE, () -> getSawbladeTier(getControllerSlot()));
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final SawbladeTiers sawblade = knobs.get(SAWBLADE);
+        final OverclockCalculator calculator = super.createCalculator(knobs);
+        if (sawblade == null) return calculator.setParallel(0);
+
+        final int parallel = sawblade.parallelPerVoltageTier * GTUtility.getTier(knobs.maxInputVoltage());
+        return calculator.setDurationModifier(sawblade.speedBoost)
+            .setEUtDiscount(sawblade.euModifier)
+            .setParallel(parallel);
     }
 
     @Override
@@ -305,13 +323,6 @@ public class MTEIndustrialCuttingMachine extends MTEExtendedPowerMultiBlockBase<
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        SawbladeTiers sawbladeTier = getSawbladeTier(getControllerSlot());
-        if (sawbladeTier == null) return 0;
-        return sawbladeTier.parallelPerVoltageTier * GTUtility.getTier(this.getMaxInputVoltage());
-    }
-
-    @Override
     public boolean isCorrectMachinePart(ItemStack aStack) {
         return isValidSawblade(aStack);
     }
@@ -319,18 +330,6 @@ public class MTEIndustrialCuttingMachine extends MTEExtendedPowerMultiBlockBase<
     @Override
     protected boolean canUseControllerSlotForRecipe() {
         return false;
-    }
-
-    private double getSpeedBonus() {
-        SawbladeTiers sawbladeTier = getSawbladeTier(getControllerSlot());
-        if (sawbladeTier == null) return 1.0D;
-        return sawbladeTier.speedBoost;
-    }
-
-    private double getEuModifier() {
-        SawbladeTiers sawbladeTier = getSawbladeTier(getControllerSlot());
-        if (sawbladeTier == null) return 1D;
-        return sawbladeTier.euModifier;
     }
 
     private static SawbladeTiers getSawbladeTier(ItemStack stack) {

@@ -45,6 +45,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -322,18 +325,39 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
             .getUnlocalizedName() + is.getItemDamage();
     }
 
+    private static final Knob<Integer> LASER_TIER = Knob.ofInt("gregtech:laser_source_tier", 0, VoltageIndex.MAX);
+    private static final Knob<Integer> LASER_AMPS = Knob.ofInt("gregtech:laser_source_amps", 0, 64);
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(LASER_TIER, () -> laserTier)
+            .add(LASER_AMPS, () -> laserAmps);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int laserTier = knobs.get(LASER_TIER);
+        return super.createCalculator(knobs).setDurationModifier(1.0D / SPEED_BONUS)
+            .setEUtDiscount(EU_MODIFIER)
+            .setParallel(knobs.get(LASER_AMPS))
+            .setRecipeRule(
+                (calculator, recipe) -> calculator.setMaxOverclocks(laserTier + 1 - GTUtility.getTier(recipe.mEUt)));
+    }
+
+    @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final int laserTier = knobs.get(LASER_TIER);
+        if (laserTier < VoltageIndex.UXV && recipe.mEUt > GTValues.V[laserTier + 1]) {
+            return SimpleCheckRecipeResult.ofFailure("laser_insufficient");
+        }
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                if (laserTier < VoltageIndex.UXV && recipe.mEUt > (GTValues.V[laserTier + 1])) {
-                    return SimpleCheckRecipeResult.ofFailure("laser_insufficient");
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
 
             @NotNull
             @Override
@@ -354,31 +378,17 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
                 return super.onRecipeStart(recipe);
             }
 
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe)
-                    .setMaxOverclocks((laserSource.mTier + 1) - GTUtility.getTier(recipe.mEUt));
-            }
-
             @Override
             public ProcessingLogic clear() {
                 if (renderer != null) renderer.setShouldRender(false);
                 return super.clear();
             }
-        }.setSpeedBonus(1.0D / SPEED_BONUS)
-            .setEuModifier(EU_MODIFIER)
-            .setMaxParallelSupplier(this::getTrueParallel);
+        };
     }
 
     @Override
     public boolean isRotationChangeAllowed() {
         return true;
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return laserAmps;
     }
 
     @Override

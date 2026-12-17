@@ -22,7 +22,10 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -31,6 +34,7 @@ import gregtech.api.util.TurbineStatCalculator;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeTurbineSteam extends MTELargeTurbineBase {
 
+    private static final float EU_PER_LITRE = 0.5f;
     private int excessWater;
     private boolean achievement = false;
 
@@ -107,13 +111,32 @@ public class MTELargeTurbineSteam extends MTELargeTurbineBase {
     }
 
     @Override
-    public int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
-        int tEU = 0;
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final TurbineStatCalculator turbine = knobs.get(Knobs.TURBINE_ROTOR)
+            .getStats();
+        final boolean isLoose = knobs.get(Knobs.LOOSE_FIT);
+        final float optimalFlow = isLoose ? turbine.getOptimalLooseSteamFlow() : turbine.getOptimalSteamFlow();
+        final float efficiency = isLoose ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency();
+        final int overflow = turbine.getOverflowEfficiency();
+
+        return new FuelCalculator().setFuelUse(fuel -> optimalFlow)
+            .setMaxFuelUse((fuel, fuelUse) -> GTUtility.safeInt((long) (fuelUse * (0.5f * overflow + 1))))
+            .setOutput((fuel, fuelUse, litres) -> {
+                final int optimal = GTUtility.safeInt((long) fuelUse);
+                if (litres == optimal) return GTUtility.safeInt((long) ((int) litres * efficiency * EU_PER_LITRE));
+                final int lossyFlow = (int) (litres * getOverflowEfficiency((int) litres, optimal, overflow));
+                return Math.max(1, GTUtility.safeInt((long) (lossyFlow * efficiency * EU_PER_LITRE)));
+            });
+    }
+
+    @Override
+    public int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine,
+        FuelCalculator fuelCalculator) {
         int totalFlow = 0;
         int flow = 0;
 
-        this.realOptFlow = looseFit ? turbine.getOptimalLooseSteamFlow() : turbine.getOptimalSteamFlow();
-        int remainingFlow = GTUtility.safeInt((long) (realOptFlow * (0.5f * turbine.getOverflowEfficiency() + 1)));
+        this.realOptFlow = fuelCalculator.getFuelUse();
+        int remainingFlow = (int) fuelCalculator.getMaxFuelUse();
 
         storedFluid = 0;
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
@@ -141,31 +164,10 @@ public class MTELargeTurbineSteam extends MTELargeTurbineBase {
 
         if (totalFlow <= 0) return 0;
 
-        tEU = totalFlow;
         int waterToOutput = condenseSteam(totalFlow);
         addOutputPartial(GTModHandler.getDistilledWater(waterToOutput));
 
-        if (totalFlow == GTUtility.safeInt((long) realOptFlow)) {
-            tEU = GTUtility.safeInt(
-                (long) (tEU * (looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency()) * 0.5f));
-        } else {
-            float efficiency = getOverflowEfficiency(
-                totalFlow,
-                GTUtility.safeInt((long) realOptFlow),
-                overflowMultiplier);
-            tEU *= efficiency;
-            tEU = Math.max(
-                1,
-                GTUtility.safeInt(
-                    (long) (tEU * (looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency())
-                        * 0.5f)));
-        }
-
-        if (tEU > getMaximumOutput()) {
-            tEU = GTUtility.safeInt(getMaximumOutput());
-        }
-
-        return tEU;
+        return (int) Math.min(fuelCalculator.computeEUt(totalFlow), GTUtility.safeInt(getMaximumOutput()));
     }
 
     @Override

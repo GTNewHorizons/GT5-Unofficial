@@ -43,7 +43,9 @@ import gregtech.api.casing.Casings;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -213,37 +215,39 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
                 .build() };
     }
 
+    private static final Knob<Integer> CASING_TIER = Knob.ofInt("kubatech:defc_casing_tier", -1, 12);
+
     @Override
-    public RecipeMap<?> getRecipeMap() {
-        return DEFCRecipes.fusionCraftingRecipes;
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(CASING_TIER, () -> mTierCasing);
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int casingTier = knobs.get(CASING_TIER);
+        return super.createCalculator(knobs).setHeatOC(true)
+            .setHeatDiscount(false)
+            .setRecipeRule((calculator, recipe) -> {
+                final int tierSurplus = casingTier - recipe.getMetadataOrDefault(DEFC_CASING_TIER, 1);
+                final int machineHeat = tierSurplus > 0 ? OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD * tierSurplus
+                    : 1;
+                return calculator.setMachineHeat(machineHeat)
+                    .setRecipeHeat(0);
+            });
+    }
 
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                int recipetier = recipe.getMetadataOrDefault(DEFC_CASING_TIER, 1);
+    @Override
+    @NotNull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final int recipeTier = recipe.getMetadataOrDefault(DEFC_CASING_TIER, 1);
+        return recipeTier <= knobs.get(CASING_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL
+            : CheckRecipeResultRegistry.insufficientMachineTier(recipeTier);
+    }
 
-                return recipetier <= mTierCasing ? CheckRecipeResultRegistry.SUCCESSFUL
-                    : CheckRecipeResultRegistry.insufficientMachineTier(recipetier);
-            }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                int recipetier = recipe.getMetadataOrDefault(DEFC_CASING_TIER, 1);
-                return super.createOverclockCalculator(recipe).setMachineHeat(
-                    mTierCasing > recipetier ? OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD * (mTierCasing - recipetier)
-                        : 1)
-                    .setRecipeHeat(0)
-                    .setHeatOC(true)
-                    .setHeatDiscount(false);
-            }
-
-        };
+    @Override
+    public RecipeMap<?> getRecipeMap() {
+        return DEFCRecipes.fusionCraftingRecipes;
     }
 
     @Override

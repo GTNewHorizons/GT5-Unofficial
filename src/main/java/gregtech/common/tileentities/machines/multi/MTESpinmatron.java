@@ -64,6 +64,10 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
@@ -113,7 +117,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
     public double mode = 1.0; // i think it has to be a double cuz slider. 0 = speed, 1 = normal, 2 = heavy
     public int RP = 0;
     public double speed = BASE_SPEED;
-    public double euMultiplier = 1.0D;
     private final int horizontalOffset = 8; // base offset for tier 1
     private final int verticalOffset = 8; // base offset for tier 2
     private final int depthOffset = 2;
@@ -561,14 +564,62 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
         turbineRotorHatchList.clear();
     }
 
+    private static final Knob<Integer> SPIN_MODE = Knob.ofInt("gregtech:spinmatron_mode", 0, 2);
+    private static final Knob<Boolean> TIER2_FLUID = Knob.ofBoolean("gregtech:spinmatron_tier2_fluid");
+    private static final Knob<Integer> ROTOR_LEVELS = Knob.ofInt("gregtech:spinmatron_rotor_levels", 0, 64);
+
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setMaxParallel(getTrueParallel());
-        logic.setUnlimitedTierSkips();
-        if (mExoticEnergyHatches.isEmpty() && !debugEnergyPresent) {
-            logic.setAvailableVoltage(GTUtility.roundUpVoltage(this.getMaxInputVoltage()));
-            logic.setAvailableAmperage(1L);
-        } else super.setProcessingLogicPower(logic);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(SPIN_MODE, () -> (int) mode)
+            .add(TIER2_FLUID, () -> tier2Fluid)
+            .add(ROTOR_LEVELS, this::getSumRotorLevels)
+            .add(Knobs.EXOTIC_ENERGY_HATCH, () -> !mExoticEnergyHatches.isEmpty() || debugEnergyPresent);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final boolean isHeavy = knobs.get(SPIN_MODE) == 2;
+        final double speed = knobs.get(SPIN_MODE) == 0 ? LIGHT_MODE_SPEED : BASE_SPEED;
+        final double euMultiplier = isHeavy ? HEAVY_MODE_EU_MULTIPLIER : 1;
+        final int voltageTier = GTUtility.getTier(knobs.voltage());
+
+        final OverclockCalculator calculator = knobs.get(Knobs.EXOTIC_ENERGY_HATCH) ? super.createCalculator(knobs)
+            : new OverclockCalculator().setEUt(GTUtility.roundUpVoltage(knobs.maxInputVoltage()))
+                .setAmperage(1)
+                .setAmperageOC(true);
+        // the machine overclocks one tier above the energy hatch
+        return calculator.setUnlimitedTierSkips()
+            .setDurationModifier(1.0D / speed)
+            .setEUtDiscount(BASE_EU_MODIFIER * euMultiplier)
+            .setParallel(getMaxParallel(knobs, isHeavy))
+            .setRecipeRule(
+                (recipeCalculator, recipe) -> recipeCalculator
+                    .setMaxOverclocks(isHeavy ? Integer.MAX_VALUE : voltageTier - GTUtility.getTier(recipe.mEUt) + 1));
+    }
+
+    private static int getMaxParallel(KnobValues knobs, boolean isHeavy) {
+        int parallels = PARALLELS_PER_ROTOR_LEVEL * knobs.get(ROTOR_LEVELS);
+        if (knobs.get(TIER2_FLUID)) {
+            parallels = (int) Math.floor(parallels * TIER2_FLUID_PARALLEL_MULTIPLIER);
+        }
+        if (isHeavy) {
+            parallels /= HEAVY_MODE_PARALLEL_DIVISOR;
+        }
+        return Math.max(1, parallels);
+    }
+
+    @NotNull
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final int spinMode = knobs.get(SPIN_MODE);
+        final int tierDifference = GTUtility.getTier(knobs.voltage()) - GTUtility.getTier(recipe.mEUt);
+        if (spinMode == 0 && tierDifference < LIGHT_MODE_TIER_OFFSET) return CheckRecipeResultRegistry.NO_RECIPE;
+        if (spinMode == 2 && !knobs.get(TIER2_FLUID)) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
+
+        final boolean needsHeavyMode = recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE);
+        return needsHeavyMode && spinMode != 2 ? CheckRecipeResultRegistry.NO_RECIPE
+            : CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     @Override
@@ -580,21 +631,8 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 final int recipeTier = GTUtility.getTier(recipe.mEUt);
                 amountToDrain = Math.max(1, recipeTier) * FLUID_PER_RECIPE_TIER;
-                euMultiplier = 1;
                 if (!checkFluid(5 * amountToDrain)) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
-                if (mode == 0.0 && GTUtility.getTier(getAverageInputVoltage()) - recipeTier < LIGHT_MODE_TIER_OFFSET)
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                if (mode == 2.0) {
-                    if (!tier2Fluid) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
-                    euMultiplier = HEAVY_MODE_EU_MULTIPLIER;
-                }
-
-                if (recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE) && mode != 2.0)
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-
                 getSpeed();
-                setSpeedBonus(1.0D / speed);
-                setEuModifier(BASE_EU_MODIFIER * euMultiplier);
                 return super.validateRecipe(recipe);
             }
 
@@ -602,14 +640,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
             protected @NotNull CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
                 setTurbineActive();
                 return super.onRecipeStart(recipe);
-            }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) { // implements Hatch+1 OC
-                int overclocks = (mode == 2.0) ? Integer.MAX_VALUE
-                    : GTUtility.getTier(getAverageInputVoltage()) - GTUtility.getTier(recipe.mEUt) + 1;
-                return super.createOverclockCalculator(recipe).setMaxOverclocks(overclocks);
             }
         };
     }
@@ -696,20 +726,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
                 setTurbineInactive();
             }
         }
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-
-        getRP(); // updates RP
-        int parallels = RP;
-        if (tier2Fluid) {
-            parallels = (int) Math.floor(parallels * TIER2_FLUID_PARALLEL_MULTIPLIER);
-        }
-        if (mode == 2.0) {
-            parallels /= HEAVY_MODE_PARALLEL_DIVISOR;
-        }
-        return parallels > 0 ? parallels : 1; // if its 1, something messed up lol, just a failsafe in case i mess up
     }
 
     @Override

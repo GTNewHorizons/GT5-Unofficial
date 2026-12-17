@@ -20,7 +20,6 @@ import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 import javax.annotation.Nonnull;
@@ -35,7 +34,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -55,6 +53,10 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -63,7 +65,7 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.ParallelHelper;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -156,19 +158,52 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
         .build();
 
     private int itemPipeTier = -1;
-    private int base_parallel = 8;
     private static final FluidStack[] valid_rubbers = { Materials.Rubber.getMolten(1L),
         Materials.RubberSilicone.getMolten(1L), Materials.StyreneButadieneRubber.getMolten(1L) };
     private static ItemStack SINGULARITY;
 
+    private static final int PARALLEL_PER_TIER = 8;
+    private static final Knob<Boolean> RUBBER_SINGULARITY = Knob.ofBoolean("gregtech:latex_rubber_singularity")
+        .inItem("gt.knob.place.controller", isPresent -> isPresent ? getSingularity() : null);
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.ITEM_PIPE_CASING, this::getItemPipeTier)
+            .add(RUBBER_SINGULARITY, this::hasSingularity);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int singularityMultiplier = knobs.get(RUBBER_SINGULARITY) ? SINGULARITY_PARALLELS_MULTIPLIER : 1;
+        final int voltageTier = GTUtility.getTier(knobs.maxInputVoltage());
+        return super.createCalculator(knobs).setDurationModifier(1.0D / 2.0D)
+            .setEUtDiscount(0.85D)
+            .setParallel(PARALLEL_PER_TIER * singularityMultiplier * voltageTier);
+    }
+
+    @Override
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        final GTRecipe adjusted = recipe.copy();
+        for (FluidStack input : adjusted.mFluidInputs) {
+            for (FluidStack rubber : valid_rubbers) {
+                if (!input.isFluidEqual(rubber)) continue;
+                input.amount = (int) Math.round(input.amount * computeRubberMultiplier(knobs));
+                return adjusted;
+            }
+        }
+        return adjusted;
+    }
+
+    private static double computeRubberMultiplier(KnobValues knobs) {
+        final double pipeDiscount = RUBBER_DISCOUNT_PER_TIER * knobs.get(Knobs.ITEM_PIPE_CASING);
+        final double singularityDiscount = knobs.get(RUBBER_SINGULARITY) ? SINGULARITY_RUBBER_DISCOUNT : 0;
+        return 1 - (pipeDiscount + singularityDiscount) / 100;
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
-
-            @Override
-            protected @NotNull ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
-                return super.createParallelHelper(Objects.requireNonNull(recipeAfterAdjustments(recipe)));
-            }
 
             @Nonnull
             protected Stream<GTRecipe> findRecipeMatches(@Nullable RecipeMap<?> map) {
@@ -185,19 +220,18 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
             }
 
             private FluidStack[] fluidsAfterAdjustments(FluidStack[] inputFluids) {
+                final double rubberMultiplier = computeRubberMultiplier(knobs);
                 FluidStack[] copy = new FluidStack[inputFluids.length];
 
                 for (int i = 0; i < inputFluids.length; i++) {
                     if (inputFluids[i] == null) continue;
                     copy[i] = inputFluids[i].copy();
-                    copy[i].amount = (int) (Math.ceil((copy[i].amount + 0.5D) / getRubberCostMult()) - 1D);
+                    copy[i].amount = (int) (Math.ceil((copy[i].amount + 0.5D) / rubberMultiplier) - 1D);
                 }
 
                 return copy;
             }
-        }.setSpeedBonus(1.0D / 2.0D)
-            .setMaxParallelSupplier(this::getTrueParallel)
-            .setEuModifier(0.85D);
+        };
     }
 
     @Nullable
@@ -215,44 +249,17 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
         return itemPipeTier;
     }
 
-    protected GTRecipe recipeAfterAdjustments(@Nonnull GTRecipe recipe) {
-        GTRecipe tRecipe = recipe.copy();
-        for (int i = 0; i < recipe.mFluidInputs.length; i++) {
-            for (FluidStack rubber : valid_rubbers) {
-                if (tRecipe.mFluidInputs[i].isFluidEqual(rubber)) {
-                    tRecipe.mFluidInputs[i].amount = (int) Math
-                        .round(tRecipe.mFluidInputs[i].amount * getRubberCostMult());
-                    return tRecipe;
-                }
-            }
-        }
-        return tRecipe;
-    }
-
-    private double getRubberCostMult() {
-        double discount = 0.0625 * itemPipeTier;
-        base_parallel = 8;
-        if (hasSingularity()) {
-            discount += 0.25;
-            base_parallel = 16;
-        }
-        return 1 - discount;
-    }
-
     private boolean hasSingularity() {
-        ItemStack controllerStack = this.getControllerSlot();
-        if (controllerStack == null) return false;
-        ItemStack result;
-        if (!UniversalSingularities.isModLoaded()) {
-            result = ItemList.Tool_DataStick.get(1);
-        } else {
-            if (SINGULARITY == null) {
-                SINGULARITY = getModItem(UniversalSingularities.ID, "universal.rubber.singularity", 1L, 5);
-            }
-            result = SINGULARITY;
+        final ItemStack controllerStack = getControllerSlot();
+        return controllerStack != null && controllerStack.isItemEqual(getSingularity());
+    }
+
+    private static ItemStack getSingularity() {
+        if (!UniversalSingularities.isModLoaded()) return ItemList.Tool_DataStick.get(1);
+        if (SINGULARITY == null) {
+            SINGULARITY = getModItem(UniversalSingularities.ID, "universal.rubber.singularity", 1L, 5);
         }
-        assert result != null;
-        return controllerStack.isItemEqual(result);
+        return SINGULARITY;
     }
 
     public MTELatex(final int aID, final String aName, final String aNameRegional) {
@@ -359,11 +366,6 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.latex_singularity"));
         }
         checkCasingMin(errors, mCasingAmount, 14);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (base_parallel * GTUtility.getTier(this.getMaxInputVoltage()));
     }
 
     @Override

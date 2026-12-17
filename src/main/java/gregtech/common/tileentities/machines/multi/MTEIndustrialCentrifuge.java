@@ -47,7 +47,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -60,6 +62,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtilityClient;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -217,33 +220,34 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
         return tt;
     }
 
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
+    // momentum grows while the centrifuge runs
+    private static final Knob<Integer> MOMENTUM = Knob.ofInt("gregtech:centrifuge_momentum", 0, (int) MOMENTUM_MAX);
 
-            @Override
-            protected @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                // ensures heavy mode recipes cannot run
-                if (recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE))
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                return super.validateRecipe(recipe);
-            }
-        }.setEuModifier(EU_EFFICIENCY)
-            .setSpeedBonusSupplier(this::getSpeedWithMomentum)
-            .setMaxParallelSupplier(this::getTrueParallel);
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(MOMENTUM, () -> momentum);
     }
 
-    private double getSpeedWithMomentum() {
-        return getSpeedWithMomentum(momentum);
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int momentum = knobs.get(MOMENTUM);
+        final int parallel = (int) (getParallelsPerTier(momentum) * GTUtility.getTier(knobs.maxInputVoltage()));
+        return super.createCalculator(knobs).setEUtDiscount(EU_EFFICIENCY)
+            .setDurationModifier(getSpeedWithMomentum(momentum))
+            .setParallel(parallel);
+    }
+
+    @Override
+    @NotNull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        // heavy mode recipes can't run
+        final boolean isHeavy = recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE);
+        return isHeavy ? CheckRecipeResultRegistry.NO_RECIPE : CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     private static double getSpeedWithMomentum(int momentum) {
         return 1.0D / (SPEED + EXTRA_SPEED * momentum / MOMENTUM_MAX);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (int) (getParallelsPerTier(momentum) * GTUtility.getTier(this.getMaxInputVoltage()));
     }
 
     public static double getParallelsPerTier(int momentum) {

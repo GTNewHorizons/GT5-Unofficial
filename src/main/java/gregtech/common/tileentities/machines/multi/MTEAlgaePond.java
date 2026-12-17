@@ -24,8 +24,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -47,6 +45,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -275,6 +276,29 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
         }
     }
 
+    private static final Knob<Integer> POND_TIER = Knob.ofInt("gregtech:algae_pond_tier", 0, 13);
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(POND_TIER, () -> tier);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final long recipeEUt = getRecipeEUt(knobs.get(POND_TIER));
+        return super.createCalculator(knobs).setNoOverclock(true)
+            .setRecipeRule((calculator, recipe) -> calculator.setRecipeEUt(recipeEUt));
+    }
+
+    @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final long recipeEUt = getRecipeEUt(knobs.get(POND_TIER));
+        return recipeEUt > knobs.voltage() * knobs.amperage() ? CheckRecipeResultRegistry.insufficientPower(recipeEUt)
+            : CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -285,22 +309,7 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
                 return GTStreamUtil.ofNullable(getRecipe(tier, inputItems));
             }
 
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                long recipeEUt = getRecipeEUt();
-                if (recipeEUt > availableVoltage * availableAmperage) {
-                    return CheckRecipeResultRegistry.insufficientPower(recipeEUt);
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
-
-            @Nonnull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(getRecipeEUt(), recipe.mDuration);
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
+        };
     }
 
     @Override
@@ -318,7 +327,7 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
         return SoundResource.GT_MACHINES_ALGAE_LOOP;
     }
 
-    private long getRecipeEUt() {
+    private static long getRecipeEUt(int tier) {
         if (tier < 0 || tier >= GTValues.V.length) {
             return 0;
         }

@@ -68,6 +68,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -91,7 +94,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
-import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.blocks.BlockCasings8;
@@ -113,9 +115,18 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     private static final int COOLANT_CONSUMED_PER_SEC = 10;
     private static final double NANITE_PARALLEL_EXPONENT = 0.75;
     private static final int MAX_PARALLEL = 256;
+    private static final Knob<Integer> NANITE_COUNT = Knob
+        .<Integer>ofInt("gregtech:pcb_factory_nanite_count", 0, Integer.MAX_VALUE - 1)
+        .inItem("gt.knob.place.nanite_bus", count -> null);
+    private static final Knob<Integer> STRUCTURE_TIER = Knob.ofInt("gregtech:pcb_factory_tier", 1, 3);
+    private static final Knob<Boolean> BIO_CHAMBER = Knob.ofBoolean("gregtech:pcb_factory_bio_chamber");
+    /** Tier 0 is a factory without a cooling tower. */
+    private static final Knob<Integer> COOLING_TOWER_TIER = Knob.ofInt("gregtech:pcb_factory_cooling_tower_tier", 0, 2);
+    private static final Knob<Integer> TRACE_SIZE = Knob.ofInt("gregtech:pcb_factory_trace_size", 50, 200);
     private float mRoughnessMultiplier = 1;
     private byte mTier = 1;
     private int mMaxParallel = 0;
+    private int naniteCount = 0;
     private int casingAmount;
 
     // for backwards compatibility (upgrades don't need a controller in this mode)
@@ -386,6 +397,80 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(STRUCTURE_TIER, () -> (int) mTier)
+            .add(NANITE_COUNT, () -> naniteCount)
+            .add(BIO_CHAMBER, () -> compatMode.isSet ? compatMode.bioUpgrade : mBioChamber != null)
+            .add(COOLING_TOWER_TIER, this::getCoolingTowerTier)
+            .add(TRACE_SIZE, () -> Math.round(100f / mRoughnessMultiplier));
+    }
+
+    private int getCoolingTowerTier() {
+        if (compatMode.isSet && compatMode.OCTier != 0) return compatMode.OCTier;
+        if (mCoolingTower == null) return 0;
+        return compatMode.isSet || mCoolingTower.isTier1 ? 1 : 2;
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int coolingTowerTier = knobs.get(COOLING_TOWER_TIER);
+        final boolean hasCoolingTower = coolingTowerTier > 0;
+        final int structures = countStructures(knobs.get(BIO_CHAMBER), hasCoolingTower);
+        final float roughness = 100f / knobs.get(TRACE_SIZE);
+
+        // `ParallelHelper` gets the discount as a float, and the overclock gets the discount as a double
+        return super.createCalculator(knobs).setEUtDiscount((float) Math.sqrt(structures))
+            .pinParallelBudget()
+            .setEUtDiscount(Math.sqrt(structures))
+            .setNoOverclock(!hasCoolingTower)
+            .setDurationDecreasePerOC(coolingTowerTier == 2 ? 4.0 : 2.0)
+            .setDurationModifier(roughness * roughness)
+            .setParallel(computeNaniteParallel(knobs.get(NANITE_COUNT)));
+    }
+
+    @Override
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        final float roughness = 100f / knobs.get(TRACE_SIZE);
+        final GTRecipe adjusted = recipe.copy();
+        adjusted.mOutputChances = new int[recipe.mOutputs.length];
+        for (int i = 0; i < recipe.mOutputs.length; i++) {
+            adjusted.mOutputChances[i] = (int) (recipe.getOutputChance(i) * (double) roughness);
+        }
+        return adjusted;
+    }
+
+    private static int countStructures(boolean hasBioChamber, boolean hasCoolingTower) {
+        int structures = 1;
+        if (hasBioChamber) structures++;
+        if (hasCoolingTower) structures++;
+        return structures;
+    }
+
+    private static int computeNaniteParallel(int naniteCount) {
+        final double parallel = Math.ceil(Math.pow(naniteCount, NANITE_PARALLEL_EXPONENT));
+        return (int) Math.min(Math.max(parallel, 1), MAX_PARALLEL);
+    }
+
+    // `powerPanelMaxParallel` doesn't apply to the parallel of the nanites
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
+
+    @Nonnull
+    @Override
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final PCBFactoryUpgrade requiredUpgrade = recipe.getMetadata(PCBFactoryUpgradeKey.INSTANCE);
+        if (requiredUpgrade == PCBFactoryUpgrade.BIO && !knobs.get(BIO_CHAMBER)) {
+            return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
+        }
+        final int requiredTier = recipe.getMetadataOrDefault(PCBFactoryTierKey.INSTANCE, 1);
+        return requiredTier <= knobs.get(STRUCTURE_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL
+            : CheckRecipeResultRegistry.insufficientMachineTier(requiredTier);
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -414,70 +499,35 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                         return SimpleCheckRecipeResult.ofFailure("nanites_missing");
                     }
                 }
-                maxParallel = (int) Math
-                    .min(Math.max(Math.ceil(Math.pow(numberOfNanites, NANITE_PARALLEL_EXPONENT)), 1), MAX_PARALLEL);
-                mMaxParallel = maxParallel;
+                naniteCount = numberOfNanites;
+                mMaxParallel = computeNaniteParallel(naniteCount);
 
                 PCBFactoryUpgrade requiredUpgrade = recipe.getMetadata(PCBFactoryUpgradeKey.INSTANCE);
-                if (!compatMode.isSet) {
-                    if (requiredUpgrade == PCBFactoryUpgrade.BIO && mBioChamber == null
-                        || requiredUpgrade == PCBFactoryUpgrade.BIO && !mBioChamber.isAllowedToWork())
-                        return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
-                } else {
-                    if (requiredUpgrade == PCBFactoryUpgrade.BIO && !compatMode.bioUpgrade) {
-                        return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
-                    }
+                if (requiredUpgrade == PCBFactoryUpgrade.BIO && !compatMode.isSet && !mBioChamber.isAllowedToWork()) {
+                    return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
                 }
-                int requiredPCBTier = recipe.getMetadataOrDefault(PCBFactoryTierKey.INSTANCE, 1);
-                if (requiredPCBTier > mTier) return CheckRecipeResultRegistry.insufficientMachineTier(requiredPCBTier);
-
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
             @Nonnull
             @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                int structures = 1;
-                if (mBioChamber != null) {
-                    structures++;
-                }
-                if (mCoolingTower != null) {
-                    structures++;
-                }
-                if (compatMode.isSet) {
-                    structures = 1;
-                    if (compatMode.OCTier != 0 || mCoolingTower != null) {
-                        structures++;
-                    }
-                    if (compatMode.bioUpgrade) structures++;
-                    return super.createOverclockCalculator(recipe).setNoOverclock(!isOC())
-                        .setEUtDiscount(Math.sqrt(structures))
-                        .setDurationModifier(getDurationMultiplierFromRoughness())
-                        .setDurationDecreasePerOC(compatMode.OCTier == 2 ? 4.0 : 2.0);
-                }
-                if (mCoolingTower != null) {
-                    return super.createOverclockCalculator(recipe).setNoOverclock(!isOC())
-                        .setEUtDiscount(Math.sqrt(structures))
-                        .setDurationModifier(getDurationMultiplierFromRoughness())
-                        .setDurationDecreasePerOC(!mCoolingTower.isTier1 ? 4.0 : 2.0);
-                }
-                return super.createOverclockCalculator(recipe).setNoOverclock(!isOC())
-                    .setEUtDiscount(Math.sqrt(structures))
-                    .setDurationModifier(getDurationMultiplierFromRoughness());
+            protected KnobValues readInputKnobs() {
+                return knobs.with(NANITE_COUNT, naniteCount);
             }
 
             @Nonnull
             @Override
-            protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
-                int structures = 1;
-                if (mBioChamber != null) {
-                    structures++;
-                }
-                if (mCoolingTower != null) {
-                    structures++;
-                }
-                return super.createParallelHelper(recipe).setEUtModifier((float) Math.sqrt(structures))
-                    .setChanceMultiplier(mRoughnessMultiplier);
+            protected OverclockCalculator createCalculator(@Nonnull GTRecipe recipe) {
+                final OverclockCalculator calculator = super.createCalculator(recipe).setNoOverclock(!isOC());
+                if (!compatMode.isSet) return calculator;
+
+                // a factory from an old world has upgrades without a structure, and the budget leaves these upgrades
+                // out
+                final int placedStructures = countStructures(mBioChamber != null, mCoolingTower != null);
+                final int structures = countStructures(compatMode.bioUpgrade, getCoolingTowerTier() > 0);
+                return calculator.setEUtDiscount((float) Math.sqrt(placedStructures))
+                    .pinParallelBudget()
+                    .setEUtDiscount(Math.sqrt(structures));
             }
         };
     }
@@ -489,10 +539,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         if (mCoolingTower == null) return false;
 
         return mCoolingTower.isAllowedToWork();
-    }
-
-    private double getDurationMultiplierFromRoughness() {
-        return mRoughnessMultiplier * mRoughnessMultiplier;
     }
 
     private int ticker = 0;

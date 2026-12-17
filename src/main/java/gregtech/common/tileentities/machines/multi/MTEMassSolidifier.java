@@ -48,6 +48,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -61,6 +64,7 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
@@ -266,6 +270,22 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
         checkHasOutputBus(errors);
     }
 
+    private static final Knob<Double> SPEEDUP = Knob
+        .ofValues("gregtech:mass_solidifier_speedup", List.of(1.0D, MAX_SPEEDUP), String::valueOf);
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(SPEEDUP, () -> speedup);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return super.createCalculator(knobs).setDurationModifier(1.0D / knobs.get(SPEEDUP))
+            .setEUtDiscount(EU_MODIFIER)
+            .setParallel(PARALLELS_PER_TIER * GTUtility.getTier(knobs.maxInputVoltage()));
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -293,9 +313,7 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
                 }
                 return false;
             }
-        }.setMaxParallelSupplier(this::getTrueParallel)
-            .setEuModifier(EU_MODIFIER)
-            .setSpeedBonusSupplier(this::getSpeedBonus);
+        };
     }
 
     @Nonnull
@@ -323,11 +341,6 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
         }
         processingLogic.clear();
         return lastResult;
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return PARALLELS_PER_TIER * GTUtility.getTier(this.getMaxInputVoltage());
     }
 
     public double getSpeedBonus() {

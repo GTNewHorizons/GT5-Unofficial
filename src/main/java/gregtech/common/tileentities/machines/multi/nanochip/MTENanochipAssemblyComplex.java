@@ -38,6 +38,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.MutablePair;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -215,17 +216,13 @@ public class MTENanochipAssemblyComplex extends MTEExtendedPowerMultiBlockBase<M
             true);
     }
 
-    private MTEHatch getEnergyHatch() {
+    @Nullable
+    public MTEHatch getEnergyHatch() {
         if (this.mExoticEnergyHatches.isEmpty()) {
             if (this.mEnergyHatches.isEmpty()) return null;
             return this.mEnergyHatches.get(0);
         }
         return this.mExoticEnergyHatches.get(0);
-    }
-
-    public long getEnergyHatchTier() {
-        MTEHatch energyHatch = this.getEnergyHatch();
-        return energyHatch != null ? energyHatch.getInputTier() : 0;
     }
 
     @Override
@@ -553,43 +550,11 @@ public class MTENanochipAssemblyComplex extends MTEExtendedPowerMultiBlockBase<M
             }
             currentBlock = new CircuitBatch();
             // Update calibration stats
-            setCurrentThreshold(CircuitCalibration.getCurrentCalibration(this));
+            currentThreshold = CircuitCalibration.getCurrentCalibration(this);
         }
 
         // Recursively call addToHistory to clear leftovers evenly
         if (leftover > 0) addToHistory(circuitType, leftover);
-    }
-
-    // values of calibration steps
-    public float globalEUMultiplier = 1;
-    // duration only gets applied if the CircuitCalibration Metadata key is present on the recipe and is active on the
-    // NAC
-    public float globalDurationMultiplier = 1;
-    public boolean primitiveT1Active = false;
-    public boolean primitiveT2Active = false;
-    public boolean primitiveT3Active = false;
-    public boolean crystalT3Active = false;
-    public boolean wetwareT3Active = false;
-    public boolean bioT3Active = false;
-    public boolean opticalT3Active = false;
-
-    public void setCurrentThreshold(CircuitCalibration.CalibrationThreshold currentThreshold) {
-        this.currentThreshold = currentThreshold;
-        this.resetCalibrationValues();
-        if (currentThreshold == null) return;
-        currentThreshold.function.accept(this);
-    }
-
-    public void resetCalibrationValues() {
-        globalEUMultiplier = 1;
-        globalDurationMultiplier = 1;
-        primitiveT1Active = false;
-        primitiveT2Active = false;
-        primitiveT3Active = false;
-        crystalT3Active = false;
-        wetwareT3Active = false;
-        bioT3Active = false;
-        opticalT3Active = false;
     }
 
     public String getCalibrationTitle() {
@@ -750,7 +715,7 @@ public class MTENanochipAssemblyComplex extends MTEExtendedPowerMultiBlockBase<M
                 circuitHistory.add(new CircuitBatch(batch.func_150302_c()));
             }
         }
-        setCurrentThreshold(CircuitCalibration.getCurrentCalibration(this));
+        currentThreshold = CircuitCalibration.getCurrentCalibration(this);
         if (aNBT.hasKey("currentBlock")) currentBlock = new CircuitBatch(aNBT.getIntArray("currentBlock"));
         if (aNBT.hasKey("matrixPortion")) matrixPowerPortion = aNBT.getInteger("matrixPortion");
         if (aNBT.hasKey("allModuleToggle")) allModuleToggle = aNBT.getBoolean("allModuleToggle");

@@ -14,8 +14,6 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import java.util.Arrays;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
@@ -34,7 +32,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -44,7 +44,6 @@ import gregtech.api.structure.IStructureProvider;
 import gregtech.api.structure.StructureWrapper;
 import gregtech.api.structure.StructureWrapperInstanceInfo;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
@@ -207,8 +206,6 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
                     .build())
             .beginStructureBlock(7, 5, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center"))
-            .addSubChannel(GTStructureChannels.ALCHEMICAL_CASING)
-            .addSubChannel(GTStructureChannels.ALCHEMICAL_CONSTRUCT)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -267,25 +264,26 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
             .clamp(structureInstanceInfo.getCasingTier(ICasingGroup.ofCasing(AlchemicalConstructTiered), 0), 0, 1);
     }
 
+    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:entropic_casing_tier", 0, 2)
+        .inStructure(GTStructureChannels.ALCHEMICAL_CASING, tier -> null);
+    private static final Knob<Integer> CONSTRUCT_TIER = Knob.ofInt("gregtech:entropic_construct_tier", 0, 1)
+        .inStructure(GTStructureChannels.ALCHEMICAL_CONSTRUCT, tier -> null);
+
     @Override
-    public int getMaxParallelRecipes() {
-        return getConstructTier() == 1 ? CONSTRUCT_PARALLELS : BASE_PARALLELS;
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(CASING_TIER, this::getCasingTier)
+            .add(CONSTRUCT_TIER, this::getConstructTier);
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @Nonnull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe)
-                    .setMachineHeat((getCasingTier() + 1) * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD)
-                    .setRecipeHeat(0)
-                    .setHeatOC(true)
-                    .setHeatDiscount(false);
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int heat = (knobs.get(CASING_TIER) + 1) * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD;
+        return super.createCalculator(knobs).setMachineHeat(heat)
+            .setRecipeHeat(0)
+            .setHeatOC(true)
+            .setHeatDiscount(false)
+            .setParallel(knobs.get(CONSTRUCT_TIER) == 1 ? CONSTRUCT_PARALLELS : BASE_PARALLELS);
     }
 
     @Override

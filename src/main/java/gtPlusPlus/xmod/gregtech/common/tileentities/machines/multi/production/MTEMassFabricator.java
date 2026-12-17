@@ -45,6 +45,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
@@ -57,6 +58,7 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -74,6 +76,8 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_RECYCLING);
     private static final List<MachineMode> MODES = List.of(MASS_FAB, SCRAP);
     private static final int SCRAP_PARALLELS = 64;
+    private static final int SCRAP_DURATION_TICKS = 40;
+    private static final int SCRAP_BASE_CHANCE = 1250;
     private static final int UU_PARALLELS_PER_TIER = 8;
     // Chance out of 10000, so 1000 is 10%
     private static final int SCRAP_CHANCE_PER_TIER = 1000;
@@ -208,6 +212,30 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
     }
 
     @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int uuParallel = UU_PARALLELS_PER_TIER * Math.max(1, GTUtility.getTier(knobs.maxInputVoltage()));
+        return super.createCalculator(knobs).setEUtDiscount(0.8D)
+            .enablePerfectOC()
+            .setParallel(knobs.mode() == SCRAP ? SCRAP_PARALLELS : uuParallel);
+    }
+
+    @Override
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (knobs.mode() != SCRAP || recipe.mOutputs.length == 0) return recipe;
+
+        final int chance = SCRAP_BASE_CHANCE + GTUtility.getTier(knobs.maxInputVoltage()) * SCRAP_CHANCE_PER_TIER;
+        final GTRecipe adjusted = recipe.copy();
+        final ItemStack scrap = adjusted.mOutputs[0];
+        adjusted.mOutputs = new ItemStack[] { scrap, scrap };
+        adjusted.mOutputChances = new int[] { Math.min(chance, 10000), Math.max(chance - 10000, 0) };
+
+        // the recipes of `recyclerRecipes` have the duration and the EU/t of the single-block recycler
+        adjusted.mDuration = SCRAP_DURATION_TICKS;
+        adjusted.mEUt = (int) TierEU.RECIPE_LV;
+        return adjusted;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -231,41 +259,27 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
                 if (inputItems == null) {
                     return Stream.empty();
                 }
-                int baseChance = 1250 + GTUtility.getTier(getMaxInputVoltage()) * SCRAP_CHANCE_PER_TIER;
                 for (ItemStack item : inputItems) {
                     if (item == null || item.stackSize == 0) continue;
                     ItemStack aPotentialOutput = GTModHandler.getRecyclerOutput(GTUtility.copyAmount(1, item), 0);
                     GTRecipe recipe = new GTRecipe(
                         new ItemStack[] { GTUtility.copyAmount(1, item) },
-                        aPotentialOutput == null ? null : new ItemStack[] { aPotentialOutput, aPotentialOutput },
-                        null,
-                        null,
-                        new int[] { baseChance, Math.max(baseChance - 10000, 0) },
+                        aPotentialOutput == null ? null : new ItemStack[] { aPotentialOutput },
                         null,
                         null,
                         null,
                         null,
-                        40,
+                        null,
+                        null,
+                        null,
+                        SCRAP_DURATION_TICKS,
                         (int) TierEU.RECIPE_LV,
                         0);
                     return Stream.of(recipe);
                 }
                 return Stream.empty();
             }
-        }.setEuModifier(0.8D)
-            .setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    protected void setupProcessingLogic(ProcessingLogic logic) {
-        super.setupProcessingLogic(logic);
-        logic.enablePerfectOverclock();
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return getCurrentMachineMode() == SCRAP ? SCRAP_PARALLELS
-            : UU_PARALLELS_PER_TIER * (Math.max(1, GTUtility.getTier(getMaxInputVoltage())));
+        };
     }
 
     @Override

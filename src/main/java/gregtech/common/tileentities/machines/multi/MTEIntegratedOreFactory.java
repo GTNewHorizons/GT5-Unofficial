@@ -63,7 +63,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.objects.XSTR;
@@ -75,6 +77,7 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import it.unimi.dsi.fastutil.ints.Int2LongMap;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
@@ -88,6 +91,8 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final long RECIPE_EUT = 30;
+    /** A placed machine has the ore count of the last run. */
+    private static final Knob<Integer> ORE_COUNT = Knob.ofInt("gregtech:ore_factory_ore_count", 1, Integer.MAX_VALUE);
     private static final int LUBRICANT_PER_ORE = 2;
     private static final int WATER_PER_ORE = 200;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -416,8 +421,19 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(ORE_COUNT, () -> maxParallel);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int parallelFromPower = GTUtility.safeInt(knobs.maxInputEu() / RECIPE_EUT);
+        final ProcessingMode mode = ProcessingMode.fromOrdinal(MODES.indexOf(knobs.mode()));
+        return super.createCalculator(knobs).setNoOverclock(true)
+            .setRecipeEUt(RECIPE_EUT)
+            .setDuration(getRecipeTickTime(mode))
+            .setParallel(Math.min(parallelFromPower, knobs.get(ORE_COUNT)));
     }
 
     @Override
@@ -625,12 +641,6 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
         }
 
         midProduct = midProductList.toArray(new ItemStack[0]);
-    }
-
-    // needed for MTEMultiBlockBase WAILA parallel tag to work
-    @Override
-    public int getMaxParallelRecipes() {
-        return maxParallel;
     }
 
     // Parallels are automatical

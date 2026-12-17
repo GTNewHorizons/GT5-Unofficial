@@ -35,15 +35,21 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.INEIPreviewModifier;
+import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
+import gregtech.api.logic.CalculatorCache;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.TurbineRotor;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.RenderOverlay;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtilityClient;
 import gregtech.api.util.TurbineStatCalculator;
@@ -51,7 +57,7 @@ import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.items.MetaGeneratedTool01;
 
 public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase<MTELargeTurbineBase>
-    implements ISurvivalConstructable, INEIPreviewModifier {
+    implements ISurvivalConstructable, INEIPreviewModifier, FuelGenerator {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final ClassValue<IStructureDefinition<MTELargeTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
@@ -95,7 +101,7 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
     protected int storedFluid = 0;
     protected int counter = 0;
     protected boolean looseFit = false;
-    protected int overflowMultiplier = 0;
+    private final CalculatorCache<FuelCalculator> fuelCalculators = new CalculatorCache<>();
     protected long maxPower = 0;
 
     protected final List<RenderOverlay.OverlayTicket> overlayTickets = new ArrayList<>();
@@ -218,7 +224,6 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
                 baseEff = useLegacyEfficiencyScaling() ? (int) turbine.getBaseEfficiency()
                     : (int) (100 * turbine.getBaseEfficiency());
                 optFlow = (int) turbine.getOptimalFlow();
-                overflowMultiplier = turbine.getOverflowEfficiency();
 
                 if (optFlow <= 0 || baseEff <= 0) {
                     stopMachine(ShutDownReasonRegistry.NONE);
@@ -229,7 +234,8 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
             }
         }
 
-        int newPower = fluidIntoPower(tFluids, turbine);
+        final FuelCalculator fuelCalculator = fuelCalculators.get(readKnobs(), this::createFuelCalculator);
+        int newPower = fluidIntoPower(tFluids, turbine, fuelCalculator);
         int difference = GTUtility.safeInt((long) newPower - this.lEUt);
         int maxChangeAllowed = Math.max(10, GTUtility.safeInt((long) Math.abs(difference) / 100));
 
@@ -250,7 +256,14 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
         }
     }
 
-    public abstract int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine);
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(Knobs.TURBINE_ROTOR, () -> TurbineRotor.of(getControllerSlot()))
+            .add(Knobs.LOOSE_FIT, () -> looseFit);
+    }
+
+    public abstract int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine,
+        FuelCalculator fuelCalculator);
 
     /**
      * Override to customize overflow efficiency calculation.

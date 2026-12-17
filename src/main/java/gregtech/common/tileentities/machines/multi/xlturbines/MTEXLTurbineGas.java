@@ -27,11 +27,14 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.recipe.maps.FuelBackend;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -215,18 +218,6 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
         return 4000;
     }
 
-    private int getFuelValue(FluidStack aLiquid) {
-        if (aLiquid == null) {
-            return 0;
-        }
-        GTRecipe tFuel = getRecipeMap().getBackend()
-            .findFuel(aLiquid);
-        if (tFuel != null) {
-            return tFuel.mSpecialValue;
-        }
-        return 0;
-    }
-
     @Override
     public RecipeMap<FuelBackend> getRecipeMap() {
         return RecipeMaps.gasTurbineFuels;
@@ -254,34 +245,52 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
     }
 
     @Override
-    long fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final TurbineStatCalculator turbine = knobs.get(Knobs.TURBINE_ROTOR)
+            .getStats();
+        final boolean isLoose = knobs.get(Knobs.LOOSE_FIT);
+        final float optimalEUt = turbine.getOptimalGasEUt();
+        final float optimalFlow = isLoose ? turbine.getOptimalLooseGasFlow() : turbine.getOptimalGasFlow();
+        final float efficiency = isLoose ? turbine.getLooseGasEfficiency() : turbine.getGasEfficiency();
+
+        // a rotor that is too weak for the fuel burns 1 L/t
+        return new FuelCalculator()
+            .setFuelUse(
+                fuel -> optimalEUt < fuel.mSpecialValue ? 1
+                    : GTUtility.safeInt((long) (getSpeedMultiplier() * (optimalFlow / fuel.mSpecialValue))))
+            .setMaxFuelUse(
+                (fuel, fuelUse) -> optimalEUt < fuel.mSpecialValue ? 1
+                    : GTUtility.safeInt((long) ((int) fuelUse * MAX_FLOW_RATIO)))
+            .setOutput((fuel, fuelUse, litres) -> {
+                if (optimalEUt < fuel.mSpecialValue) return GTUtility.safeInt((long) optimalEUt);
+                int fullOutput = GTUtility.safeInt(litres * fuel.mSpecialValue);
+                if (litres != fuelUse) fullOutput *= computeFlowEfficiency(litres, (float) fuelUse);
+                return GTUtility.safeInt((long) (fullOutput * efficiency));
+            });
+    }
+
+    @Override
+    long fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine, FuelCalculator fuelCalculator) {
         if (!aFluids.isEmpty()) {
-            int tEU = 0;
-            int actualOptimalFlow = 0;
             FluidStack firstFuelType = new FluidStack(aFluids.get(0), 0); // Identify a SINGLE type of fluid to process.
             // Doesn't matter which one. Ignore the rest!
-            int fuelValue = getFuelValue(firstFuelType);
-            if (fuelValue <= 0) {
-                return 0;
-            }
+            GTRecipe recipe = getRecipeMap().getBackend()
+                .findFuel(firstFuelType);
+            if (recipe == null || recipe.mSpecialValue <= 0) return 0;
+            final FuelCalculator fuel = fuelCalculator.forFuel(recipe);
+            this.realOptFlow = fuel.getFuelUse();
 
-            if (turbine.getOptimalGasEUt() < fuelValue) {
+            if (turbine.getOptimalGasEUt() < recipe.mSpecialValue) {
                 // turbine too weak and/or fuel too powerful
                 // at least consume 1L
-                this.realOptFlow = 1;
                 // wastes the extra fuel and generates aOptFlow directly
                 depleteInput(new FluidStack(firstFuelType, 1));
                 this.storedFluid += 1;
-                return GTUtility.safeInt((long) (turbine.getOptimalGasEUt()));
+                return fuel.computeEUt(1);
             }
 
-            actualOptimalFlow = GTUtility.safeInt(
-                (long) (getSpeedMultiplier()
-                    * ((isLooseMode() ? turbine.getOptimalLooseGasFlow() : turbine.getOptimalGasFlow()) / fuelValue)));
-            this.realOptFlow = actualOptimalFlow;
-
-            int remainingFlow = GTUtility.safeInt((long) (actualOptimalFlow * 1.25f)); // Allowed to use up to 125% of
-            // optimal flow.
+            // up to 125% of the optimal flow
+            int remainingFlow = (int) fuel.getMaxFuelUse();
             int flow = 0;
             int totalFlow = 0;
 
@@ -295,17 +304,7 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
                     totalFlow += flow; // track total input used
                 }
             }
-            if (totalFlow <= 0) return 0;
-            tEU = GTUtility.safeInt((long) totalFlow * fuelValue);
-
-            if (totalFlow != actualOptimalFlow) {
-                float efficiency = 1.0f - Math.abs((totalFlow - actualOptimalFlow) / (float) actualOptimalFlow);
-                tEU *= efficiency;
-            }
-            tEU = GTUtility
-                .safeInt((long) (tEU * (isLooseMode() ? turbine.getLooseGasEfficiency() : turbine.getGasEfficiency())));
-
-            return tEU;
+            return fuel.computeEUt(totalFlow);
         }
         return 0;
     }

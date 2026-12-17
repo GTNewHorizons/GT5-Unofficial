@@ -40,6 +40,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
@@ -280,16 +282,23 @@ public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclear
         return new MTENuclearReactor(this.mName);
     }
 
+    // the reactor doesn't have energy hatches
+    @Override
+    protected void declareKnobs(KnobList knobs) {}
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return new OverclockCalculator().setNoOverclock(true)
+            .setRecipeRule((calculator, recipe) -> {
+                final long outputEUt = recipe.getMetadataOrDefault(LFTR_OUTPUT_POWER, 0) * 4L;
+                return calculator.setRecipeEUt(outputEUt)
+                    .setEUt(outputEUt);
+            });
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return OverclockCalculator
-                    .ofNoOverclock(recipe.getMetadataOrDefault(LFTR_OUTPUT_POWER, 0) * 4L, recipe.mDuration);
-            }
 
             @NotNull
             @Override

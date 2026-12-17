@@ -42,8 +42,12 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -52,6 +56,7 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -61,10 +66,21 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<AntimatterGenerator>
-    implements ISurvivalConstructable {
+    implements ISurvivalConstructable, FuelGenerator {
 
     public static final long ANTIMATTER_FUEL_VALUE = 1_000_000_000_000L;
     public static final String MAIN_NAME = "antimatterGenerator";
+
+    private static final int CYCLE_TICKS = 100;
+    private static final List<AnnihilationCatalyst> CATALYSTS = List.of(
+        new AnnihilationCatalyst(Materials.Copper, 1.0F),
+        new AnnihilationCatalyst(Materials.SuperconductorUIVBase, 1.02F),
+        new AnnihilationCatalyst(Materials.SuperconductorUMVBase, 1.03F));
+    private static final Knob<AnnihilationCatalyst> CATALYST = Knob
+        .ofValues("goodgenerator:antimatter_catalyst", CATALYSTS, catalyst -> catalyst.material.getLocalizedName())
+        .inItem(
+            "gt.knob.place.input_hatch",
+            catalyst -> GTUtility.getFluidDisplayStack(catalyst.material.getMolten(1), false));
 
     private UUID owner_uuid;
     private boolean wirelessEnabled = false;
@@ -72,6 +88,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     private long euLastCycle = 0;
     private int avgEffCounter = 0;
 
+    private AnnihilationCatalyst lastCatalyst = CATALYSTS.get(0);
     private float annihilationEfficiency = 0f;
     private float avgEffCache;
     private final List<Float> avgEff = new ArrayList<>(10);
@@ -118,7 +135,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
 
     @Override
     public boolean shouldCheckRecipeThisTick(long tick) {
-        if (tick - lastCycleTick >= 100) {
+        if (tick - lastCycleTick >= CYCLE_TICKS) {
             lastCycleTick = tick;
             return true;
         }
@@ -128,6 +145,23 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     @Override
     public boolean supportsPowerPanel() {
         return false;
+    }
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(CATALYST, () -> lastCatalyst);
+    }
+
+    /** The numbers are for equal litres of antimatter and catalyst, the mix with the highest efficiency. */
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final AnnihilationCatalyst catalyst = knobs.get(CATALYST);
+
+        // a cycle annihilates all antimatter in the hatches, so any amount is a rated fuel use
+        return new FuelCalculator().setFuelUse(fuel -> 1)
+            .setMaxFuelUse((fuel, fuelUse) -> Integer.MAX_VALUE)
+            .setDuration(fuel -> CYCLE_TICKS)
+            .setOutput((fuel, fuelUse, litres) -> catalyst.computeCycleEU(litres, 1) / CYCLE_TICKS);
     }
 
     @Override
@@ -164,30 +198,27 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
 
     // (Antimatter^(EXP) * 1e12 )/(Math.min((Antimatter/Matter),(Matter/Antimatter)))
     public void createEU(long antimatter, FluidStack catalyst) {
-        Float modifier = null;
-
-        if (catalyst.isFluidEqual(Materials.Copper.getMolten(1L))) {
-            modifier = 1.0F;
-        } else if (catalyst.isFluidEqual(Materials.SuperconductorUIVBase.getMolten(1L))) {
-            modifier = 1.02F;
-        } else if (catalyst.isFluidEqual(Materials.SuperconductorUMVBase.getMolten(1L))) {
-            modifier = 1.03F;
+        AnnihilationCatalyst foundCatalyst = null;
+        for (AnnihilationCatalyst candidate : CATALYSTS) {
+            if (catalyst.isFluidEqual(candidate.material.getMolten(1L))) foundCatalyst = candidate;
         }
+
         long catalystCount = catalyst.amount;
         long generatedEU = 0;
 
-        if (modifier != null) {
+        if (foundCatalyst != null) {
+            lastCatalyst = foundCatalyst;
             float efficiency = Math
                 .min(((float) antimatter / (float) catalystCount), ((float) catalystCount / (float) antimatter));
             updateAnnihilationEfficiency(efficiency);
-            generatedEU = (long) ((Math.pow(antimatter, modifier) * ANTIMATTER_FUEL_VALUE) * efficiency);
+            generatedEU = foundCatalyst.computeCycleEU(antimatter, efficiency);
         } else { // Set stats and return if supplied antimatter with incorrect fluid.
             this.euLastCycle = 0;
             updateAnnihilationEfficiency(0f);
             return;
         }
 
-        if (wirelessEnabled && modifier >= 1.03F) {
+        if (wirelessEnabled && foundCatalyst.exponent >= 1.03F) {
             // Clamp the EU to the maximum of the hatches so wireless cannot bypass the limitations
             long euCapacity = 0;
             for (MTEHatch tHatch : getExoticDynamoHatches()) {
@@ -454,4 +485,11 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
         return false;
     }
 
+    private record AnnihilationCatalyst(Materials material, float exponent) {
+
+        long computeCycleEU(long antimatter, float efficiency) {
+            final double antimatterEU = Math.pow(antimatter, exponent) * ANTIMATTER_FUEL_VALUE;
+            return (long) (antimatterEU * efficiency);
+        }
+    }
 }

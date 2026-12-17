@@ -38,8 +38,12 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -48,6 +52,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -58,7 +63,7 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELargeRocketEngine>
-    implements ISurvivalConstructable, ICasingTextureProvider {
+    implements ISurvivalConstructable, ICasingTextureProvider, FuelGenerator {
 
     public static final String mLubricantName = "Carbon Dioxide";
     public static final String mCoolantName = "Liquid Hydrogen";
@@ -69,6 +74,10 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
     private static final int SOFT_CAP_1 = 49_000;
     private static final int SOFT_CAP_2 = 94_000;
     private static final int BOOST_MULTIPLIER = 3;
+    private static final int ENERGY_MULTIPLIER = 3;
+    private static final int BURN_TICKS = 20;
+    /** The most EU of one burn before the engine loses part of the fuel value. */
+    private static final int FULL_VALUE_ENERGY = 30_000 * BURN_TICKS;
     private static final int WARMUP_MIN_SECONDS = 60;
     private static final int WARMUP_MAX_SECONDS = 180;
     private static final int POLLUTION_PER_EUT = 1500;
@@ -322,19 +331,19 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
     public boolean consumeFuel(GTRecipe aFuel, int amount) {
         amount *= this.boostEu ? COOLANT_BOOST_PERCENT : 0.9;
         this.freeFuelTicks = 0;
-        int value = aFuel.mSpecialValue * 3;
+        int value = aFuel.mSpecialValue * ENERGY_MULTIPLIER;
         int energy = value * amount;
         if (amount < 5) return false;
         FluidStack tLiquid = new FluidStack(aFuel.mFluidInputs[0], (this.boostEu ? amount * BOOST_MULTIPLIER : amount));
         if (!this.depleteInput(tLiquid)) {
             return false;
         }
-        this.freeFuelTicks = 20;
-        setEUProduction(energy);
+        this.freeFuelTicks = BURN_TICKS;
+        this.euProduction = computeEUProduction(energy, boostEu);
         return true;
     }
 
-    public void setEUProduction(int energy) {
+    private static int computeEUProduction(int energy, boolean isBoosted) {
         energy /= 20;
         double energyEfficiency = energy;
         if (energy > 30000) {
@@ -346,8 +355,30 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
                 energyEfficiency *= (43.0886938 / tDivideEnergy);
             energyEfficiency *= energy;
         }
-        this.euProduction = (int) (energyEfficiency);
-        if (this.boostEu) this.euProduction *= BOOST_MULTIPLIER;
+        return (int) energyEfficiency * (isBoosted ? BOOST_MULTIPLIER : 1);
+    }
+
+    @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(Knobs.ENGINE_BOOST, () -> boostEu);
+    }
+
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final int boostMultiplier = knobs.get(Knobs.ENGINE_BOOST) ? BOOST_MULTIPLIER : 1;
+
+        // the engine burns a share of the hatch, so the rated fuel use is the fuel for `FULL_VALUE_ENERGY`
+        return new FuelCalculator()
+            .setFuelUse(fuel -> boostMultiplier * (FULL_VALUE_ENERGY / (ENERGY_MULTIPLIER * fuel.mSpecialValue)))
+            .setMaxFuelUse(
+                (fuel, fuelUse) -> (long) boostMultiplier
+                    * (Integer.MAX_VALUE / (ENERGY_MULTIPLIER * fuel.mSpecialValue)))
+            .setDuration(fuel -> BURN_TICKS + 1)
+            .setOutput((fuel, fuelUse, litres) -> {
+                final int energy = (int) (ENERGY_MULTIPLIER * fuel.mSpecialValue * (litres / boostMultiplier));
+                final int maxEfficiency = computeEUProduction(energy, knobs.get(Knobs.ENGINE_BOOST));
+                return (GTValues.V[5] << 1) * maxEfficiency / 10000;
+            });
     }
 
     public boolean consumeLOH() {

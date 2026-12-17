@@ -15,6 +15,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
@@ -37,7 +39,10 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -49,12 +54,16 @@ import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.objects.overclockdescriber.SteamOverclockDescriber;
 import gregtech.api.recipe.RecipeMap;
+import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTWaila;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.IGTHatchAdder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.base.MTESteamMultiBlockBaseGui;
@@ -169,18 +178,33 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
         return isHighPressure() ? TieredVariant.STEEL : TieredVariant.BRONZE;
     }
 
+    protected static final Knob<Integer> MACHINE_TIER = Knob.ofInt("gregtech:steam_machine_tier", 1, 2);
+
+    // steam multis don't have energy hatches
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(Knobs.STEAM_TIER, this::getTieredVariant);
     }
 
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(V[getTierRecipes()]);
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final int parallel = getMaxParallel(knobs);
         // We need to trick the GT_ParallelHelper we have enough amps for all recipe parallels.
-        logic.setAvailableAmperage(getMaxParallelRecipes());
-        logic.setAmperageOC(false);
-        logic.setMaxTierSkips(0);
+        return new OverclockCalculator().setEUt(V[getTierRecipes()])
+            .setAmperage(parallel)
+            .setParallel(parallel)
+            .setAmperageOC(false)
+            .setMaxTierSkips(0);
+    }
+
+    protected abstract int getMaxParallel(KnobValues knobs);
+
+    @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final boolean hasPower = V[getTierRecipes()] >= recipe.mEUt;
+        return hasPower ? CheckRecipeResultRegistry.SUCCESSFUL
+            : CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
     }
 
     public ArrayList<FluidStack> getAllSteamStacks() {
@@ -240,13 +264,17 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
     @Override
     public boolean onRunningTick(ItemStack aStack) {
         if (lEUt < 0) {
-            long aSteamVal = ((-lEUt * 10000) / Math.max(1000, mEfficiency));
+            long aSteamVal = computeSteamUse(-lEUt);
             if (!tryConsumeSteam((int) aSteamVal)) {
                 stopMachine(ShutDownReasonRegistry.POWER_LOSS);
                 return false;
             }
         }
         return true;
+    }
+
+    public long computeSteamUse(long euPerTick) {
+        return (euPerTick * 10000) / Math.max(1000, mEfficiency);
     }
 
     public <E> boolean addToMachineListInternal(ArrayList<E> aList, final E aTileEntity, final int aBaseCasingIndex) {

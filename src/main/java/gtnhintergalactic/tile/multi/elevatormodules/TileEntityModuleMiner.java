@@ -50,6 +50,7 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.gui.modularui.multiblock.TileEntityModuleMinerGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -517,11 +518,13 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
         }
 
         // Check how many parallels we can actually do, return if none
-        ParallelHelper helper = new ParallelHelper().setMaxParallel(maxParallels)
+        final OverclockCalculator calculator = new OverclockCalculator().setEUt(GTValues.V[tTier])
+            .setParallel(maxParallels)
+            .forRecipe(tRecipe);
+        ParallelHelper helper = new ParallelHelper().setCalculator(calculator)
             .setRecipe(tRecipe)
             .setFluidInputs(fluidInputs)
             .setItemInputs(inputs)
-            .setAvailableEUt(GTValues.V[tTier])
             .setMachine(this, false, false)
             .setConsumption(true)
             .build();

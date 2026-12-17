@@ -53,7 +53,10 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.RecipeMaps;
@@ -61,6 +64,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -523,18 +527,30 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
         return -1;
     }
 
+    private static final Knob<Integer> TOWER_HEIGHT = Knobs.HEIGHT.range(2, 6)
+        .inStructureSize(GTStructureChannels.STRUCTURE_HEIGHT, height -> height - 1);
+
     @Override
-    public int getMaxParallelRecipes() {
-        if (getCurrentMachineMode() == DISTILLERY) {
-            // 512 - 1024 parallels min to max height
-            return Configuration.Multiblocks.megaMachinesMax * (1 + this.height / 2);
-        }
-        return Configuration.Multiblocks.megaMachinesMax;
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(TOWER_HEIGHT, () -> height);
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final OverclockCalculator calculator = createMaxInputCalculator(knobs);
+        final int megaMachinesMax = Configuration.Multiblocks.megaMachinesMax;
+        if (knobs.mode() == DISTILLERY) {
+            // make it compete with dangote somewhat. it will still be less eu efficient. numbers can be tweaked
+            return calculator.setDurationModifier(1.0D / DISTILLERY_SPEED)
+                .setEUtDiscount(DISTILLERY_EU_EFFICIENCY)
+                .setParallel(megaMachinesMax * (1 + knobs.get(TOWER_HEIGHT) / 2));
+        }
+
+        // same here, still worse than dangote but with laser
+        return calculator.setDurationModifier(1.0D / TOWER_SPEED)
+            .setEUtDiscount(TOWER_EU_EFFICIENCY)
+            .setParallel(megaMachinesMax);
     }
 
     private static final double DISTILLERY_SPEED = 2.0D;
@@ -542,22 +558,6 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
 
     private static final double TOWER_SPEED = 1.5D;
     private static final double TOWER_EU_EFFICIENCY = 0.9D;
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(this.getMaxInputEu());
-        logic.setAvailableAmperage(1);
-        logic.setUnlimitedTierSkips();
-        if (getCurrentMachineMode() == DISTILLERY) {
-            // make it compete with dangote somewhat. it will still be less eu efficient. numbers can be tweaked
-            logic.setSpeedBonus(1.0D / DISTILLERY_SPEED);
-            logic.setEuModifier(DISTILLERY_EU_EFFICIENCY);
-        } else {
-            // same here, still worse than dangote but with laser
-            logic.setSpeedBonus(1.0D / TOWER_SPEED);
-            logic.setEuModifier(TOWER_EU_EFFICIENCY);
-        }
-    }
 
     @Override
     public boolean supportsVoidProtection() {
@@ -624,7 +624,6 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
             .addCasing("14", Casings.BronzePipeCasing.getLocalizedName(), false)
             .addCasing("6", Casings.SteelPipeCasing.getLocalizedName(), false)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
             .toolTipFinisher();
         // spotless:on
         return tt;

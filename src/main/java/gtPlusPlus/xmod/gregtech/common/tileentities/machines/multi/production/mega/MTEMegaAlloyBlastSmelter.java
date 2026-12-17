@@ -18,6 +18,8 @@ import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -48,6 +50,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
@@ -173,38 +178,41 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        super.declareKnobs(knobs);
+        knobs.add(Knobs.COIL, () -> coilLevel)
+            .add(Knobs.GLASS, () -> glassTier);
+    }
+
+    @Override
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
+        // `ParallelHelper` splits the EU/t of the energy hatches without the discount of the recipe
+        return createMaxInputCalculator(knobs).pinParallelBudget()
+            .setDurationModifier(getSpeedBonus(coil))
+            .setParallel(MAX_PARALLELS)
+            .setRecipeRule((calculator, recipe) -> calculator.setEUtDiscount(getEnergyDiscount(coil, recipe)));
+    }
+
+    @Override
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        final int recipeTier = GTUtility.getTier(recipe.mEUt);
+        return knobs.get(Knobs.GLASS) < recipeTier ? CheckRecipeResultRegistry.insufficientMachineTier(recipeTier)
+            : CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (glassTier < GTUtility.getTier(recipe.mEUt)) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(GTUtility.getTier(recipe.mEUt));
-                }
+                energyDiscount = getEnergyDiscount(coilLevel, recipe);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                calculateEnergyDiscount(coilLevel, recipe);
-                return super.createOverclockCalculator(recipe).setDurationModifier(speedBonus)
-                    .setEUtDiscount(energyDiscount);
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return MAX_PARALLELS;
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(getMaxInputEu());
-        logic.setAvailableAmperage(1);
-        logic.setUnlimitedTierSkips();
+        };
     }
 
     @Override
@@ -237,27 +245,21 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
             }
         }
         if (errors.isEmpty()) {
-            calculateSpeedBonus(coilLevel);
+            speedBonus = getSpeedBonus(coilLevel);
         }
     }
 
-    private void calculateSpeedBonus(HeatingCoilLevel lvl) {
+    private static double getSpeedBonus(HeatingCoilLevel lvl) {
         int bonusTier = lvl != null ? lvl.getTier() - 3 : 0;
-        if (bonusTier <= 0) {
-            speedBonus = 1;
-            return;
-        }
-        speedBonus = 1 - SPEED_BONUS_PER_COIL_TIER * bonusTier;
+        if (bonusTier <= 0) return 1;
+        return 1 - SPEED_BONUS_PER_COIL_TIER * bonusTier;
     }
 
-    private void calculateEnergyDiscount(HeatingCoilLevel lvl, GTRecipe recipe) {
+    private static double getEnergyDiscount(HeatingCoilLevel lvl, GTRecipe recipe) {
         int recipeTier = GTUtility.getTier(recipe.mEUt);
         int tierDifference = lvl != null ? lvl.getTier() + 1 - recipeTier : 0;
-        if (tierDifference < 0) {
-            energyDiscount = 1;
-            return;
-        }
-        energyDiscount = GTUtility.powInt(1 - ENERGY_DISCOUNT_PER_COIL_TIER, tierDifference);
+        if (tierDifference < 0) return 1;
+        return GTUtility.powInt(1 - ENERGY_DISCOUNT_PER_COIL_TIER, tierDifference);
     }
 
     @Override
@@ -302,8 +304,6 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing"), 1)
             .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         return tt;
     }

@@ -16,7 +16,8 @@ import net.minecraftforge.fluids.FluidStack;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.tileentity.IRecipeLockable;
-import gregtech.api.interfaces.tileentity.IVoidable;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.objects.GTDualInputPattern;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -34,28 +35,19 @@ import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
 public class ProcessingLogic {
 
     // Traits
-    protected IVoidable machine;
+    protected MTEMultiBlockBase machine;
+    protected KnobValues knobs;
+    protected int parallelLimit = Integer.MAX_VALUE;
+    protected final CalculatorCache<OverclockCalculator> calculatorCache = new CalculatorCache<>();
     protected IRecipeLockable recipeLockableMachine;
     protected boolean isRecipeLocked;
     protected ItemStack[] inputItems;
     protected FluidStack[] inputFluids;
     protected ItemStack specialSlotItem;
-    protected int maxParallel = 1;
-    protected Supplier<Integer> maxParallelSupplier;
-    protected Supplier<Double> euModSupplier;
-    protected Supplier<Double> speedBoostSupplier;
     protected int batchSize = 1;
     protected Supplier<RecipeMap<?>> recipeMapSupplier;
-    protected double euModifier = 1.0;
-    protected double speedBoost = 1.0;
-    protected long availableVoltage;
-    protected long availableAmperage;
-    protected int maxTierSkips = 1;
     protected boolean protectItems;
     protected boolean protectFluids;
-    protected double overClockTimeReduction = 2.0;
-    protected double overClockPowerIncrease = 4.0;
-    protected boolean amperageOC = true;
     protected boolean recipeCaching = true;
 
     // Calculated results
@@ -88,10 +80,24 @@ public class ProcessingLogic {
     // region Setters
 
     /**
-     * Sets machine used for void protection logic.
+     * Sets the machine whose calculator, recipe checks and void protection this logic uses, and the knob values of the
+     * next recipe check.
      */
-    public ProcessingLogic setMachine(IVoidable machine) {
+    public ProcessingLogic setKnobs(MTEMultiBlockBase machine, KnobValues knobs) {
         this.machine = machine;
+        this.knobs = knobs;
+        return this;
+    }
+
+    /** Sets the cap on the calculator's parallel, such as the power panel setting. */
+    public ProcessingLogic setParallelLimit(int parallelLimit) {
+        this.parallelLimit = parallelLimit;
+        return this;
+    }
+
+    /** Drops the cached calculator. A rebuilt structure can change values that the calculator reads from config. */
+    public ProcessingLogic clearCalculatorCache() {
+        calculatorCache.clear();
         return this;
     }
 
@@ -180,22 +186,6 @@ public class ProcessingLogic {
     }
 
     /**
-     * Sets max amount of parallel.
-     */
-    public ProcessingLogic setMaxParallel(int maxParallel) {
-        this.maxParallel = maxParallel;
-        return this;
-    }
-
-    /**
-     * Sets method to get max amount of parallel.
-     */
-    public ProcessingLogic setMaxParallelSupplier(Supplier<Integer> supplier) {
-        this.maxParallelSupplier = supplier;
-        return this;
-    }
-
-    /**
      * Sets batch size for batch mode.
      */
     public ProcessingLogic setBatchSize(int size) {
@@ -212,83 +202,9 @@ public class ProcessingLogic {
         return this;
     }
 
-    public ProcessingLogic setEuModifier(double modifier) {
-        this.euModifier = modifier;
-        return this;
-    }
-
-    public ProcessingLogic setEuModifierSupplier(Supplier<Double> supplier) {
-        this.euModSupplier = supplier;
-        return this;
-    }
-
-    public ProcessingLogic setSpeedBonus(double speedModifier) {
-        this.speedBoost = speedModifier;
-        return this;
-    }
-
-    public ProcessingLogic setSpeedBonusSupplier(Supplier<Double> supplier) {
-        this.speedBoostSupplier = supplier;
-        return this;
-    }
-
-    /**
-     * Sets voltage of the machine. It doesn't need to be actual voltage (excluding amperage) of the machine; For
-     * example, most of the multiblock machines set maximum possible input power (including amperage) as voltage and 1
-     * as amperage. That way recipemap search will be executed with overclocked voltage.
-     */
-    public ProcessingLogic setAvailableVoltage(long voltage) {
-        this.availableVoltage = voltage;
-        return this;
-    }
-
-    /**
-     * Sets amperage of the machine. This amperage doesn't involve in EU/t when searching recipemap. Useful for
-     * preventing tier skip but still considering amperage for parallel.
-     */
-    public ProcessingLogic setAvailableAmperage(long amperage) {
-        this.availableAmperage = amperage;
-        return this;
-    }
-
-    /**
-     * Sets the max amount of tier skips, which is how many voltage tiers above the input voltage a recipe is valid. For
-     * unlimited tier skips, use {@link #setUnlimitedTierSkips()}
-     */
-    public ProcessingLogic setMaxTierSkips(int tierSkips) {
-        this.maxTierSkips = tierSkips;
-        return this;
-    }
-
-    public ProcessingLogic setUnlimitedTierSkips() {
-        this.maxTierSkips = Integer.MAX_VALUE;
-        return this;
-    }
-
     public ProcessingLogic setVoidProtection(boolean protectItems, boolean protectFluids) {
         this.protectItems = protectItems;
         this.protectFluids = protectFluids;
-        return this;
-    }
-
-    public ProcessingLogic setOverclock(double timeReduction, double powerIncrease) {
-        this.overClockTimeReduction = timeReduction;
-        this.overClockPowerIncrease = powerIncrease;
-        return this;
-    }
-
-    /**
-     * Sets overclock ratio to 4/4.
-     */
-    public ProcessingLogic enablePerfectOverclock() {
-        return this.setOverclock(4.0, 4.0);
-    }
-
-    /**
-     * Sets whether the multi should use amperage to OC or not.
-     */
-    public ProcessingLogic setAmperageOC(boolean amperageOC) {
-        this.amperageOC = amperageOC;
         return this;
     }
 
@@ -385,18 +301,6 @@ public class ProcessingLogic {
     public CheckRecipeResult process() {
         RecipeMap<?> recipeMap = getCurrentRecipeMap();
 
-        if (maxParallelSupplier != null) {
-            maxParallel = maxParallelSupplier.get();
-        }
-
-        if (euModSupplier != null) {
-            euModifier = euModSupplier.get();
-        }
-
-        if (speedBoostSupplier != null) {
-            speedBoost = speedBoostSupplier.get();
-        }
-
         if (inputItems == null) {
             inputItems = GTValues.emptyItemStackArray;
         }
@@ -458,22 +362,68 @@ public class ProcessingLogic {
      */
     @Nonnull
     private CalculationResult validateAndCalculateRecipe(@Nonnull GTRecipe recipe) {
-        CheckRecipeResult result = validateRecipe(recipe);
+        final GTRecipe adjusted = adjustRecipeForInputs(recipe);
+        final CheckRecipeResult machineResult = machine.validateRecipe(readInputKnobs(), adjusted);
+        if (!machineResult.wasSuccessful()) {
+            return CalculationResult.ofFailure(machineResult);
+        }
+
+        final CheckRecipeResult result = validateRecipe(adjusted);
         if (!result.wasSuccessful()) {
             return CalculationResult.ofFailure(result);
         }
 
-        ParallelHelper helper = createParallelHelper(recipe);
-        OverclockCalculator calculator = createOverclockCalculator(recipe);
-        helper.setCalculator(calculator);
-        helper.build();
+        final ParallelHelper helper = createParallelHelper(adjusted);
+        final OverclockCalculator calculator = createCalculator(adjusted);
+        // an adjusted recipe in the lock or in `lastRecipe` would be adjusted again in the next recipe check
+        helper.setRecipeToLock(recipe)
+            .setCalculator(calculator)
+            .build();
 
         if (!helper.getResult()
             .wasSuccessful()) {
             return CalculationResult.ofFailure(helper.getResult());
         }
 
-        return CalculationResult.ofSuccess(applyRecipe(recipe, helper, calculator, result));
+        lastRecipe = recipe.mCanBeBuffered ? recipe : null;
+        return CalculationResult.ofSuccess(applyRecipe(adjusted, helper, calculator, result));
+    }
+
+    /**
+     * Override when a knob value of the recipe depends on the inputs, and return the same knob value from
+     * {@link #readInputKnobs}.
+     */
+    @Nonnull
+    protected GTRecipe adjustRecipeForInputs(@Nonnull GTRecipe recipe) {
+        return machine.adjustRecipe(knobs, recipe);
+    }
+
+    /**
+     * Checks a found recipe against the inputs and the state of this recipe check, such as the stocked catalyst. A
+     * check that reads only the machine goes in {@link MTEMultiBlockBase#validateRecipe}.
+     */
+    @Nonnull
+    protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    /**
+     * Copies the cached calculator of the machine for {@code recipe}, and caps the parallel at {@link #parallelLimit}.
+     */
+    @Nonnull
+    protected OverclockCalculator createCalculator(@Nonnull GTRecipe recipe) {
+        final OverclockCalculator calculator = calculatorCache.get(readInputKnobs(), machine::createCalculator)
+            .forRecipe(recipe);
+        return calculator.setParallel(Math.min(calculator.getParallel(), parallelLimit));
+    }
+
+    /**
+     * Returns {@link #knobs} with the values that {@link #validateRecipe} read from the inputs, such as the catalyst
+     * count. Each pattern of a dual input hatch has separate inputs, so these values can differ from {@link #knobs}.
+     */
+    @Nonnull
+    protected KnobValues readInputKnobs() {
+        return knobs;
     }
 
     /**
@@ -483,11 +433,6 @@ public class ProcessingLogic {
     @Nonnull
     protected CheckRecipeResult applyRecipe(@Nonnull GTRecipe recipe, @Nonnull ParallelHelper helper,
         @Nonnull OverclockCalculator calculator, @Nonnull CheckRecipeResult result) {
-        if (recipe.mCanBeBuffered) {
-            lastRecipe = recipe;
-        } else {
-            lastRecipe = null;
-        }
         calculatedParallels = helper.getCurrentParallel();
 
         if (calculator.getConsumption() == Long.MAX_VALUE) {
@@ -527,7 +472,7 @@ public class ProcessingLogic {
     /**
      * Finds a list of matched recipes. At this point no additional check to the matched recipe has been done.
      * <p>
-     * Override {@link #validateRecipe} to have custom check.
+     * Override {@link MTEMultiBlockBase#validateRecipe} to have custom check.
      * <p>
      * Override this method if it doesn't work with normal recipemaps.
      */
@@ -546,14 +491,6 @@ public class ProcessingLogic {
     }
 
     /**
-     * Override to do additional check for found recipe if needed.
-     */
-    @Nonnull
-    protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-        return CheckRecipeResultRegistry.SUCCESSFUL;
-    }
-
-    /**
      * Override to tweak parallel logic if needed.
      */
     @Nonnull
@@ -561,31 +498,11 @@ public class ProcessingLogic {
         return new ParallelHelper().setRecipe(recipe)
             .setItemInputs(inputItems)
             .setFluidInputs(inputFluids)
-            .setAvailableEUt(availableVoltage * availableAmperage)
             .setMachine(machine, protectItems, protectFluids)
             .setRecipeLocked(recipeLockableMachine, isRecipeLocked)
-            .setMaxParallel(maxParallel)
-            .setEUtModifier(euModifier)
             .enableBatchMode(batchSize)
             .setConsumption(true)
             .setOutputCalculation(true);
-    }
-
-    /**
-     * Override to tweak overclock logic if needed.
-     */
-    @Nonnull
-    protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-        return new OverclockCalculator().setRecipeEUt(recipe.mEUt)
-            .setAmperage(availableAmperage)
-            .setEUt(availableVoltage)
-            .setMaxTierSkips(maxTierSkips)
-            .setDuration(recipe.mDuration)
-            .setDurationModifier(speedBoost)
-            .setEUtDiscount(euModifier)
-            .setAmperageOC(amperageOC)
-            .setDurationDecreasePerOC(overClockTimeReduction)
-            .setEUtIncreasePerOC(overClockPowerIncrease);
     }
 
     /**
@@ -629,19 +546,6 @@ public class ProcessingLogic {
 
     public int getCurrentParallels() {
         return calculatedParallels;
-    }
-
-    /** Returns the recipe power limit for pattern matching from the configured voltage, amperage and tier skips. */
-    public long getPatternMaxRecipeEUt() {
-        if (availableVoltage == 0 && availableAmperage == 0) return Long.MAX_VALUE;
-        final long budget = availableAmperage > 0 && availableVoltage > Long.MAX_VALUE / availableAmperage
-            ? Long.MAX_VALUE
-            : availableVoltage * availableAmperage;
-        return Math.min(budget, getMaxAllowedRecipeEUt());
-    }
-
-    public long getMaxAllowedRecipeEUt() {
-        return OverclockCalculator.getMaxAllowedRecipeEUt(availableVoltage, maxTierSkips);
     }
 
     // endregion

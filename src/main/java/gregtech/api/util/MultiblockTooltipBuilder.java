@@ -5,6 +5,7 @@ import static gregtech.api.util.tooltip.TooltipHelper.percentageFormat;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -26,6 +27,8 @@ import com.gtnewhorizon.structurelib.StructureLibAPI;
 
 import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureSource;
 import gregtech.api.structure.IStructureChannels;
 import gregtech.api.util.tooltip.MarkdownTooltipLoader;
 import gregtech.api.util.tooltip.TooltipHelper;
@@ -114,6 +117,7 @@ public class MultiblockTooltipBuilder {
     private SetMultimap<Integer, String> hBlocks;
 
     private int tierNoteIndex = -1;
+    private int knobChannelIndex;
 
     private boolean deprecated;
 
@@ -1616,18 +1620,6 @@ public class MultiblockTooltipBuilder {
     }
 
     /**
-     * Use this method to add non-standard structural info:<br>
-     * (indent)Subchannel [channel] determines [channel.tooltip]
-     *
-     * @param channel Name of subchannel
-     * @return Instance this method was called on.
-     */
-    public MultiblockTooltipBuilder addSubChannelUsage(IStructureChannels channel) {
-        sLines.add(translateToLocalFormatted("GT5U.MBTT.subchannel", channel.get(), channel.getDefaultTooltip()));
-        return this;
-    }
-
-    /**
      * Use this method to add non-standard structural hint. This info will appear before the standard structural hint.
      *
      * @param info The line to be added. This should be an entry into minecraft's localization system.
@@ -1700,6 +1692,7 @@ public class MultiblockTooltipBuilder {
                 + TT_todisplay);
 
         hLines.add(TT_structurehint);
+        knobChannelIndex = sLines.size();
         this.addStructureInfoSeparator(EnumChatFormatting.GRAY, 30, true);
         sLines.add(TT_projector);
         // create the final arrays
@@ -1719,6 +1712,36 @@ public class MultiblockTooltipBuilder {
         hLines = null;
         hBlocks = null;
         return this;
+    }
+
+    /**
+     * Adds the subchannel and the channel values of each knob in the structure. Call after {@link #toolTipFinisher()}.
+     */
+    public MultiblockTooltipBuilder addKnobChannels(List<Knob<?>> knobs) {
+        final List<String> channelLines = new ArrayList<>();
+        for (Knob<?> knob : knobs) {
+            if (knob.source() instanceof StructureSource<?>) channelLines.add(formatKnobChannel(knob));
+        }
+
+        final List<String> lines = new ArrayList<>(Arrays.asList(sArray));
+        lines.addAll(knobChannelIndex, channelLines);
+        sArray = lines.toArray(new String[0]);
+        return this;
+    }
+
+    private static <T> String formatKnobChannel(Knob<T> knob) {
+        final StructureSource<? super T> source = (StructureSource<? super T>) knob.source();
+        final List<T> values = knob.values();
+        final IStructureChannels channel = source.channel();
+
+        return translateToLocalFormatted(
+            "GT5U.MBTT.subchannel_range",
+            channel.get(),
+            channel.getDefaultTooltip(),
+            source.channelValue()
+                .applyAsInt(values.get(0)),
+            source.channelValue()
+                .applyAsInt(values.get(values.size() - 1)));
     }
 
     public String[] getInformation() {

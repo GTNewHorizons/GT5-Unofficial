@@ -22,23 +22,29 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.CalculatorCache;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 
 public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends MTEEnhancedMultiBlockBase<T>
-    implements ISurvivalConstructable, ICasingTextureProvider {
+    implements ISurvivalConstructable, ICasingTextureProvider, FuelGenerator {
 
     private final int steamPerTick;
     private final int oxygenPerTick;
     private final int euPerTick;
+    private final CalculatorCache<FuelCalculator> fuelCalculators = new CalculatorCache<>();
 
     protected int glassTier = -1;
     protected int casingCount = 0;
@@ -75,10 +81,22 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
 
     public abstract FluidStack getSteamOutput(long stackSize);
 
+    // the generator doesn't have energy hatches
+    @Override
+    protected void declareKnobs(KnobList knobs) {}
+
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        return new FuelCalculator()
+            .setFuelUse(fuel -> (int) (euPerTick / (fuel.mSpecialValue * getFuelEffiencyMultiplier(fuel))))
+            .setOutput((fuel, fuelUse, litres) -> euPerTick);
+    }
+
     @Nonnull
     @Override
     public CheckRecipeResult checkProcessing() {
         final ArrayList<FluidStack> storedFluids = super.getStoredFluids();
+        final FuelCalculator fuelCalculator = fuelCalculators.get(readKnobs(), this::createFuelCalculator);
         Collection<GTRecipe> validFuels = RecipeMaps.gasTurbineFuels.getAllRecipes();
 
         for (FluidStack hatchFluid : storedFluids) {
@@ -87,7 +105,8 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
                 if ((liquid = GTUtility.getFluidForFilledItem(fuel.getRepresentativeInput(0), true)) != null
                     && hatchFluid.isFluidEqual(liquid)) {
 
-                    liquid.amount = (int) ((this.euPerTick) / (fuel.mSpecialValue * getFuelEffiencyMultiplier(fuel)));
+                    liquid.amount = (int) fuelCalculator.forFuel(fuel)
+                        .getFuelUse();
 
                     if (this.depleteInput(liquid)) {
 

@@ -15,6 +15,9 @@ import static tectech.thing.metaTileEntity.multi.base.TTMultiblockBase.HatchElem
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -42,9 +45,14 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.CalculatorCache;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -52,6 +60,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
@@ -63,12 +72,21 @@ import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeNaquadahReactor extends TTMultiblockBase
-    implements ISurvivalConstructable, ICasingTextureProvider {
+    implements ISurvivalConstructable, ICasingTextureProvider, FuelGenerator {
 
     private static final int COOLANT_AMT_HIGH = 1000;
     private static final int COOLANT_AMT_LOW = 20;
     private static final int EXCITED_AMT_HIGH = 180;
     private static final int EXCITED_AMT_LOW = 20;
+    private static final int EFFICIENCY_WITHOUT_COOLANT = 100;
+
+    /** A null value is a reactor without the liquid. */
+    private static final Knob<Pair<FluidStack, Integer>> COOLANT = createLiquidKnob(
+        "goodgenerator:reactor_coolant",
+        MTELargeNaquadahReactor::getCoolant);
+    private static final Knob<Pair<FluidStack, Integer>> EXCITED_LIQUID = createLiquidKnob(
+        "goodgenerator:reactor_excited_liquid",
+        MTELargeNaquadahReactor::getExcitedLiquid);
 
     private static final int OFFSET_X = 3;
     private static final int OFFSET_Y = 10;
@@ -80,6 +98,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     protected FluidStack lockedFluid = null;
     protected int times = 1;
     protected int basicOutput;
+    private final CalculatorCache<FuelCalculator> fuelCalculators = new CalculatorCache<>();
 
     private static List<Pair<FluidStack, Integer>> excitedLiquid;
 
@@ -106,6 +125,26 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                 Pair.of(GTModHandler.getIC2Coolant(COOLANT_AMT_HIGH), CoolantEfficiency[3]));
         }
         return coolant;
+    }
+
+    private static Knob<Pair<FluidStack, Integer>> createLiquidKnob(String id,
+        Supplier<List<Pair<FluidStack, Integer>>> liquids) {
+        return Knob
+            .<Pair<FluidStack, Integer>>ofValues(
+                id,
+                () -> addNone(liquids.get()),
+                liquid -> liquid == null ? "none"
+                    : liquid.getKey()
+                        .getLocalizedName())
+            .inItem(
+                "gt.knob.place.input_hatch",
+                liquid -> liquid == null ? null : GTUtility.getFluidDisplayStack(liquid.getKey(), true));
+    }
+
+    private static List<Pair<FluidStack, Integer>> addNone(List<Pair<FluidStack, Integer>> liquids) {
+        final List<Pair<FluidStack, Integer>> values = new ArrayList<>(liquids);
+        values.add(0, null);
+        return values;
     }
 
     private static final IStructureDefinition<MTELargeNaquadahReactor> STRUCTURE_DEFINITION = StructureDefinition
@@ -189,6 +228,32 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     }
 
     @Override
+    protected void declareKnobs(KnobList knobs) {
+        knobs.add(COOLANT, () -> findLiquid(getCoolant(), readStoredFluids()))
+            .add(EXCITED_LIQUID, () -> getExcited(readStoredFluids(), false));
+    }
+
+    @Override
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final Pair<FluidStack, Integer> coolant = knobs.get(COOLANT);
+        final Pair<FluidStack, Integer> excitedLiquid = knobs.get(EXCITED_LIQUID);
+        final int efficiency = coolant == null ? EFFICIENCY_WITHOUT_COOLANT : coolant.getValue();
+        final int multiplier = excitedLiquid == null ? 1 : excitedLiquid.getValue();
+
+        return new FuelCalculator().setFuelUse(fuel -> multiplier)
+            .setDuration(fuel -> fuel.mDuration)
+            .setOutput((fuel, fuelUse, litres) -> computeOutput(fuel.mSpecialValue, efficiency, litres));
+    }
+
+    private static long computeOutput(int basicOutput, int efficiency, long multiplier) {
+        return (long) basicOutput * efficiency * multiplier / 100;
+    }
+
+    private FluidStack[] readStoredFluids() {
+        return getStoredFluids().toArray(new FluidStack[0]);
+    }
+
+    @Override
     public @NotNull CheckRecipeResult checkProcessing_EM() {
         ArrayList<FluidStack> tFluids = getStoredFluids();
         for (int i = 0; i < tFluids.size() - 1; i++) {
@@ -208,8 +273,11 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
             .fluids(tFluids.toArray(new FluidStack[0]))
             .find();
         if (tRecipe != null) {
-            Pair<FluidStack, Integer> excitedInfo = getExcited(tFluids.toArray(new FluidStack[0]), false);
-            int pall = excitedInfo == null ? 1 : excitedInfo.getValue();
+            final KnobValues knobs = readKnobs();
+            final FuelCalculator fuel = fuelCalculators.get(knobs, this::createFuelCalculator)
+                .forFuel(tRecipe);
+            Pair<FluidStack, Integer> excitedInfo = knobs.get(EXCITED_LIQUID);
+            int pall = (int) fuel.getFuelUse();
             if (consumeFuel(
                 CrackRecipeAdder.copyFluidWithAmount(tRecipe.mFluidInputs[0], pall),
                 tFluids.toArray(new FluidStack[0]))) {
@@ -218,7 +286,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                 basicOutput = tRecipe.mSpecialValue;
                 times = pall;
                 lockedFluid = excitedInfo == null ? null : excitedInfo.getKey();
-                mMaxProgresstime = tRecipe.mDuration;
+                mMaxProgresstime = fuel.getDuration();
                 return CheckRecipeResultRegistry.GENERATING;
             }
         }
@@ -246,7 +314,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                 if (consumeFuel(lockedFluid, input)) time = times;
                 this.mEUt = basicOutput * eff * time / 100;
                 this.trueEff = eff;
-                this.trueOutput = (long) basicOutput * (long) eff * (long) time / 100;
+                this.trueOutput = computeOutput(basicOutput, eff, time);
                 endRecipeProcessing();
             }
             addAutoEnergy(trueOutput);
@@ -278,35 +346,28 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     }
 
     public Pair<FluidStack, Integer> getExcited(FluidStack[] input, boolean isConsume) {
-        for (Pair<FluidStack, Integer> fluidPair : getExcitedLiquid()) {
-            FluidStack tFluid = fluidPair.getKey();
-            for (FluidStack inFluid : input) {
-                if (inFluid != null && inFluid.isFluidEqual(tFluid) && inFluid.amount >= tFluid.amount) {
-                    if (isConsume) inFluid.amount -= tFluid.amount;
-                    return fluidPair;
-                }
+        final Pair<FluidStack, Integer> excited = findLiquid(getExcitedLiquid(), input);
+        if (isConsume && excited != null) consumeFuel(excited.getKey(), input);
+        return excited;
+    }
+
+    private int consumeCoolant(FluidStack[] input) {
+        final Pair<FluidStack, Integer> found = findLiquid(getCoolant(), input);
+        if (found == null) return EFFICIENCY_WITHOUT_COOLANT;
+        consumeFuel(found.getKey(), input);
+        return found.getValue();
+    }
+
+    /** Returns the first pair of {@code liquids} that the hatches have enough litres of. */
+    @Nullable
+    private static Pair<FluidStack, Integer> findLiquid(List<Pair<FluidStack, Integer>> liquids, FluidStack[] input) {
+        for (Pair<FluidStack, Integer> liquid : liquids) {
+            final FluidStack required = liquid.getKey();
+            for (FluidStack stored : input) {
+                if (stored != null && stored.isFluidEqual(required) && stored.amount >= required.amount) return liquid;
             }
         }
         return null;
-    }
-
-    /**
-     * Finds valid coolant from given inputs and consumes if found.
-     *
-     * @param input Fluid inputs.
-     * @return Efficiency of the coolant. 100 if not found.
-     */
-    private int consumeCoolant(FluidStack[] input) {
-        for (Pair<FluidStack, Integer> fluidPair : getCoolant()) {
-            FluidStack tFluid = fluidPair.getKey();
-            for (FluidStack inFluid : input) {
-                if (inFluid != null && inFluid.isFluidEqual(tFluid) && inFluid.amount >= tFluid.amount) {
-                    inFluid.amount -= tFluid.amount;
-                    return fluidPair.getValue();
-                }
-            }
-        }
-        return 100;
     }
 
     public void addAutoEnergy(long outputPower) {
