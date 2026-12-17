@@ -315,8 +315,8 @@ public class OverclockCalculator {
      */
     @Nonnull
     public OverclockCalculator pinParallelBudget() {
-        this.parallelBudgetEUt = getAvailableEUt();
-        this.parallelBudgetDiscount = getEUtDiscount();
+        this.parallelBudgetEUt = machineVoltage * machineAmperage;
+        this.parallelBudgetDiscount = eutModifier;
         return this;
     }
 

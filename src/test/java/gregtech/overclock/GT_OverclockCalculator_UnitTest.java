@@ -5,6 +5,7 @@ import static gregtech.api.enums.GTValues.VP;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Random;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -794,5 +795,34 @@ class GT_OverclockCalculator_UnitTest {
         assertEquals(1, calculator.getDuration(), messageDuration);
         assertEquals(190_556_406L, calculator.getConsumption(), messageEUt);
         assertTrue(calculator.getConsumption() <= V[9] * 1024 / slices);
+    }
+
+    static Stream<Arguments> listParallelBudgets() {
+        final Stream<Arguments> boundaries = Stream
+            .of(Arguments.of(0L, 0L, 0D), Arguments.of(1L, 1L, 1D), Arguments.of(Long.MAX_VALUE, 1L, 1D));
+        final Random random = new Random(1);
+        final Stream<Arguments> generated = Stream
+            .generate(() -> Arguments.of(V[random.nextInt(15)], 1L + random.nextInt(4096), random.nextDouble() * 2))
+            .limit(50);
+        return Stream.concat(boundaries, generated);
+    }
+
+    @ParameterizedTest
+    @MethodSource("listParallelBudgets")
+    void parallelBudgetHasTheValuesOfTheLastPin(long voltage, long amperage, double discount) {
+        final OverclockCalculator calculator = new OverclockCalculator().setEUt(V[3])
+            .setAmperage(2)
+            .setEUtDiscount(0.5)
+            .pinParallelBudget()
+            .copy()
+            .setEUt(voltage)
+            .setAmperage(amperage)
+            .setEUtDiscount(discount)
+            .pinParallelBudget()
+            .setEUt(V[4])
+            .setAmperage(3)
+            .setEUtDiscount(0.25);
+        assertEquals(voltage * amperage, calculator.getAvailableEUt());
+        assertEquals(discount, calculator.getEUtDiscount());
     }
 }
