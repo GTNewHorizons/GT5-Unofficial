@@ -1,7 +1,7 @@
 package gregtech.common.tileentities.storage;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluidCompact;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_QTANK;
@@ -191,8 +191,8 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
 
     public String getClientDisplayAmountText() {
         if (displayAmountText == null) {
-            displayAmountText = formatNumberCompact(displayFluidAmount, DISPLAY_COUNT_FORMAT) + " / "
-                + formatNumberCompact(getRealCapacity(), DISPLAY_COUNT_FORMAT);
+            displayAmountText = formatFluidCompact(displayFluidAmount, DISPLAY_COUNT_FORMAT) + " / "
+                + formatFluidCompact(getRealCapacity(), DISPLAY_COUNT_FORMAT);
         }
         return displayAmountText;
     }
@@ -207,9 +207,8 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
 
         displayFluidStack = fluid == null ? null : fluid.copy();
         displayFluidAmount = amount;
-        int capacity = getRealCapacity();
         displayFillLevel = getDisplayFillLevel(amount);
-        displayAmountText = formatNumberCompact(amount) + " / " + formatNumberCompact(capacity);
+        displayAmountText = null;
     }
 
     public int getDisplayFillLevel(int amount) {
