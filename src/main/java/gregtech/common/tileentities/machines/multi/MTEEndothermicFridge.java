@@ -2,7 +2,6 @@ package gregtech.common.tileentities.machines.multi;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -33,7 +32,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -45,6 +47,9 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -176,23 +181,19 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.vacuum_freezer"))
             .addStaticParallelInfo(Configuration.Multiblocks.megaMachinesMax)
-            .addSeparator()
             .addMarkdown(
                 new ResourceLocation("gregtech", "endothermic-fridge"),
                 ImmutableMap.<String, Object>builder()
-                    .put("max_speed", formatNumber(MAX_SPEED_BONUS))
+                    .put("max_speed", MAX_SPEED_BONUS)
                     .put("warmup_minutes", WARMUP_SECONDS / 60)
                     .put("cryo_speedup", CRYO_SPEEDUP)
                     .put("subspace_tier", SUBSPACE_COOLING_TIER)
-                    .put("booster_drain", formatNumber(BOOSTER_DRAIN))
-                    .put("min_cryo", formatNumber(CRYOTHEUM_DRAIN_BASE))
-                    .put("max_cryo", formatNumber(CRYOTHEUM_DRAIN_BASE * MAX_SPEED_BONUS))
-                    .put("fluid_unit", getFluidUnit())
+                    .put("booster_drain", BOOSTER_DRAIN)
+                    .put("min_cryo", CRYOTHEUM_DRAIN_BASE)
+                    .put("max_cryo", CRYOTHEUM_DRAIN_BASE * MAX_SPEED_BONUS)
                     .build())
-            .addSupportAny()
             .addUnlimitedTierSkips()
-            .addSeparator()
-            .addInfo(EnumChatFormatting.ITALIC + "" + EnumChatFormatting.AQUA + StatCollector.translateToLocal("gt.mbtt.flavor.endothermic_fridge"))
+            .addSupportAny()
             .beginStructureBlock(23, 16, 23, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
             .addCasing("750-773", Casings.FridgeCasing.getLocalizedName(), false)
@@ -217,7 +218,6 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
             .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addStructureAuthors("Pix3lated")
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -447,27 +447,32 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
-        info.add(StatCollector.translateToLocalFormatted("BW.infoData.mega_vacuum_freezer.tier", this.machineTier));
+    public void getExtraInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("BW.infoData.mega_vacuum_freezer.tier", this.machineTier));
         if (this.machineTier == 2) {
             info.add(
                 this.currentBoosterFluid != null
-                    ? StatCollector.translateToLocalFormatted(
+                    ? new ChatComponentTranslation(
                         "BW.infoData.mega_vacuum_freezer.subspace_cooling.active",
-                        this.currentBoosterFluid.getStack()
-                            .getLocalizedName())
-                    : StatCollector.translateToLocal("BW.infoData.mega_vacuum_freezer.subspace_cooling.inactive"));
+                        new ChatComponentFluidName(this.currentBoosterFluid.getStack())
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))
+                    : new ChatComponentTranslation("BW.infoData.mega_vacuum_freezer.subspace_cooling.inactive"));
         }
         info.add(
-            StatCollector.translateToLocal(
+            new ChatComponentTranslation(
                 this.isCryoEnabled ? "GT5U.gui.text.button.cryotheum.enabled"
                     : "GT5U.gui.text.button.cryotheum.disabled"));
-        info.add(StatCollector.translateToLocalFormatted("GT5U.waila.mvf.speedboost", formatNumber(this.speedBoost)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.waila.mvf.speedboost",
+                new ChatComponentNumber(this.speedBoost)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         if (this.isCryoEnabled) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                new ChatComponentTranslation(
                     "GT5U.waila.mvf.cryotheum",
-                    formatFluid((int) Math.floor(CRYOTHEUM_DRAIN_BASE * this.speedBoost))));
+                    new ChatComponentFluid((int) Math.floor(CRYOTHEUM_DRAIN_BASE * this.speedBoost))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_AQUA))));
         }
     }
 
@@ -513,7 +518,7 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
     @SideOnly(Side.CLIENT)
     @Override
     protected SoundResource getActivitySoundLoop() {
-        return SoundResource.GT_MACHINES_MULTI_MEGA_VACUUM_FREEZER_LOOP;
+        return SoundResource.GT_MACHINES_ENDOTHERMIC_FRIDGE_LOOP;
     }
 
     // data class

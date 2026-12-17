@@ -1,5 +1,6 @@
 package gregtech.api.metatileentity.implementations;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.V;
@@ -30,6 +31,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 
@@ -39,7 +41,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
@@ -50,6 +55,7 @@ import net.minecraftforge.fluids.IFluidHandler;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizons.modularui.api.drawable.IDrawable;
 import com.gtnewhorizons.modularui.api.math.Pos2d;
 import com.gtnewhorizons.modularui.api.math.Size;
@@ -64,6 +70,7 @@ import com.gtnewhorizons.modularui.common.widget.FluidSlotWidget;
 import com.gtnewhorizons.modularui.common.widget.ProgressBar;
 import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 
+import appeng.api.crafting.IPatternTargetKey;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
@@ -80,7 +87,6 @@ import gregtech.api.interfaces.INonConsumedItemDisplay;
 import gregtech.api.interfaces.IPhysicalCircuitDisplay;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.modularui.IAddGregtechLogo;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.interfaces.tileentity.RecipeMapWorkable;
@@ -103,6 +109,7 @@ import gregtech.client.GTSoundLoop;
 import gregtech.common.config.Client;
 import gregtech.common.gui.modularui.UIHelper;
 import gregtech.common.items.ItemIntegratedCircuit;
+import gregtech.crossmod.ae2.PatternTargetKey;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import mcp.mobius.waila.overlay.tooltiprenderers.TTRenderBar;
@@ -804,12 +811,10 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
     }
 
     protected boolean isOutputEmpty() {
-        boolean rIsEmpty = true;
-        for (ItemStack tOutputSlotContent : getAllOutputs()) if (tOutputSlotContent != null) {
-            rIsEmpty = false;
-            break;
+        for (int i = 0; i < mOutputItems.length; i++) {
+            if (getOutputAt(i) != null) return false;
         }
-        return rIsEmpty;
+        return true;
     }
 
     @Override
@@ -927,22 +932,27 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.progress",
-                EnumChatFormatting.GREEN + formatNumber((mProgresstime / 20)) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(mMaxProgresstime / 20) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber((mProgresstime / 20))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.energy",
-                EnumChatFormatting.GREEN + formatNumber(getBaseMetaTileEntity().getStoredEU())
-                    + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(getBaseMetaTileEntity().getEUCapacity())
-                    + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(getBaseMetaTileEntity().getStoredEU())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(getBaseMetaTileEntity().getEUCapacity())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.currently_uses",
-                EnumChatFormatting.RED + formatNumber(mEUt) + EnumChatFormatting.RESET,
-                EnumChatFormatting.RED + formatNumber(mEUt == 0 ? 0 : mAmperage) + EnumChatFormatting.RESET) };
+                new ChatComponentNumber(mEUt).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentNumber(mEUt == 0 ? 0 : mAmperage)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
     }
 
     @Override
@@ -1044,6 +1054,26 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         return null;
     }
 
+    private static final Predicate<GTRecipe> PATTERN_RECIPE_FILTER = recipe -> recipe
+        .getMetadataOrDefault(COMPRESSION_TIER, 0) <= 0;
+
+    @Override
+    public IPatternTargetKey getTargetKey() {
+        final RecipeMap<?> map = getRecipeMap();
+        if (map == null) return null;
+        final List<ItemStack> items = new ArrayList<>(getNonConsumedInputDisplayItems());
+        for (int i = getInputSlot(); i < getInputSlot() + mInputSlotCount; i++) {
+            final ItemStack stack = getStackInSlot(i);
+            if (i != getCircuitSlot() && GTUtility.isAnyIntegratedCircuit(stack)) items.add(stack);
+        }
+        return PatternTargetKey.of(
+            map,
+            V[mTier],
+            Arrays.asList(appendSelectedCircuit(items.toArray(new ItemStack[0]))),
+            getSpecialSlot(),
+            PATTERN_RECIPE_FILTER);
+    }
+
     /**
      * Override this to check the Recipes yourself, super calls to this could be useful if you just want to add a
      * special case
@@ -1114,7 +1144,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
             getBaseMetaTileEntity().setOnFire();
             return DID_NOT_FIND_RECIPE;
         }
-        if (tRecipe.getMetadataOrDefault(COMPRESSION_TIER, 0) > 0) return FOUND_RECIPE_BUT_DID_NOT_MEET_REQUIREMENTS;
+        if (!PATTERN_RECIPE_FILTER.test(tRecipe)) return FOUND_RECIPE_BUT_DID_NOT_MEET_REQUIREMENTS;
         if (GTMod.proxy.mLowGravProcessing && (tRecipe.mSpecialValue == -100 || tRecipe.mSpecialValue == -300)
             && !isValidForLowGravity(tRecipe, getBaseMetaTileEntity().getWorld().provider.dimensionId))
             return FOUND_RECIPE_BUT_DID_NOT_MEET_REQUIREMENTS;
@@ -1295,7 +1325,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
                         currenttip.add(
                             translateToLocalFormatted(
                                 "GT5U.waila.machine.use_steam",
-                                formatNumber(Math.abs(euT) * 40L)));
+                                formatFluid(Math.abs(euT) * 40L)));
                     }
                 }
             }
@@ -1372,8 +1402,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         NBTTagCompound tag) {
         for (int i = 0; i < itemStacks.length; i++) {
             if (tag.hasKey(nameTag + i)) {
-                ItemStack inputStack = ItemStack.loadItemStackFromNBT(tag.getCompoundTag(nameTag + i));
-
+                ItemStack inputStack = GTUtility.loadItem(tag.getCompoundTag(nameTag + i));
                 if (inputStack == null) {
                     continue;
                 }
@@ -1387,12 +1416,11 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         }
     }
 
-    private void getWailaNBTTagWithItems(ItemStack[] itemStacks, String nameTag, NBTTagCompound tag) {
+    protected void getWailaNBTTagWithItems(ItemStack[] itemStacks, String nameTag, NBTTagCompound tag) {
         for (int i = 0; i < itemStacks.length; i++) {
             ItemStack itemStack = itemStacks[i];
             if (itemStack != null) {
-                NBTTagCompound itemTag = new NBTTagCompound();
-                itemStack.writeToNBT(itemTag);
+                NBTTagCompound itemTag = GTUtility.saveItem(itemStack);
                 tag.setTag(nameTag + i, itemTag);
             }
         }

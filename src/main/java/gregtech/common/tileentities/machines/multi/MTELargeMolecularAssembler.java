@@ -48,6 +48,8 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.mojang.authlib.GameProfile;
 
 import appeng.api.AEApi;
+import appeng.api.crafting.CraftingMachineTarget;
+import appeng.api.crafting.IPatternTargetKey;
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.crafting.ICraftingPatternDetails;
@@ -74,6 +76,7 @@ import appeng.util.Platform;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Textures;
@@ -107,7 +110,6 @@ public class MTELargeMolecularAssembler extends MTEExtendedPowerMultiBlockBase<M
     private static final int DURATION_BASE_SECONDS = 1;
     private static final String DATA_ORB_JOBS_KEY = "MX-CraftingJobs";
     private static final String DATA_ORB_JOBS_JOB_KEY = "Job";
-    private static final String MACHINE_TYPE = "Molecular Assembler, LMA";
     private static final int EU_PER_TICK_BASIC = 16;
     private static final int EU_PER_TICK_CRAFTING = 64;
     private static final int CASING_INDEX = 48;
@@ -305,8 +307,7 @@ public class MTELargeMolecularAssembler extends MTEExtendedPowerMultiBlockBase<M
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        // spotless:off
-        tt.addMachineType(MACHINE_TYPE)
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.molecular_assembler"))
             .addMarkdown(
                 new ResourceLocation("gregtech", "large-molecular-assembler"),
                 ImmutableMap.<String, Object>builder()
@@ -318,17 +319,20 @@ public class MTELargeMolecularAssembler extends MTEExtendedPowerMultiBlockBase<M
                     .put("duration_oc2", DURATION_BASE_SECONDS / 4.0)
                     .build())
             .beginStructureBlock(5, 5, 5, true)
-            .addController("Front bottom center")
-            .addCasing("54", "Vibrant Quartz Glass", false)
-            .addCasing(MIN_CASING_COUNT + "-40", "Robust Tungstensteel Machine Casing", false)
-            .addEnergyHatch("1+", "Any casing", 1)
-            .addMaintenanceHatch("1", "Any casing", 1)
-            .addMiscHatch("1+", "Input Bus or Crafting Pattern Provider", "Any casing", 1)
-            .addAir("Interior of the structure")
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
+            .addCasing("54", StatCollector.translateToLocal("tile.appliedenergistics2.BlockQuartzLamp.name"), false)
+            .addCasing(MIN_CASING_COUNT + "-40", Casings.RobustTungstenSteelMachineCasing.getLocalizedName(), false)
+            .addEnergyHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
+            .addMiscHatch(
+                "1+",
+                StatCollector.translateToLocal("gt.mbtt.structure.input_bus_or_pattern_provider"),
+                StatCollector.translateToLocal("gt.mbtt.structure.any_casing"),
+                1)
+            .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addStructureFooter("Place a data orb inside the controller and connect it to an AE2 network")
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.large_molecular_assembler_data_orb"))
             .toolTipFinisher();
-        // spotless:on
         return tt;
     }
 
@@ -870,5 +874,15 @@ public class MTELargeMolecularAssembler extends MTEExtendedPowerMultiBlockBase<M
     @Override
     public boolean isCraftingPatternProvider() {
         return true;
+    }
+
+    @Override
+    public List<IPatternTargetKey> getPatternTargetKeys() {
+        return Collections.singletonList(getTargetKey());
+    }
+
+    @Override
+    public IPatternTargetKey getTargetKey() {
+        return mMachine ? CraftingMachineTarget.INSTANCE : IPatternTargetKey.NOT_READY;
     }
 }

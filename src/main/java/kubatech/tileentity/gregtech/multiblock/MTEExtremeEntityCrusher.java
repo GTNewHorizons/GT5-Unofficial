@@ -44,7 +44,6 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -62,8 +61,12 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.EnumDifficulty;
@@ -81,6 +84,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -105,7 +109,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 import crazypants.enderio.EnderIO;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.GTAuthors;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
@@ -113,7 +116,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -383,7 +385,7 @@ public class MTEExtremeEntityCrusher extends KubaTechGTMultiBlockBase<MTEExtreme
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.BOROGLASS)
-            .toolTipFinisher(GTAuthors.AuthorKuba);
+            .toolTipFinisher();
         // spotless:on
         return tt;
     }
@@ -516,7 +518,9 @@ public class MTEExtremeEntityCrusher extends KubaTechGTMultiBlockBase<MTEExtreme
         float aX, float aY, float aZ, ItemStack aTool) {
         if (wrenchingSide == getBaseMetaTileEntity().getFrontFacing()) {
             mAnimationEnabled = !mAnimationEnabled;
-            GTUtility.sendChatToPlayer(aPlayer, "Animations are " + (mAnimationEnabled ? "enabled" : "disabled"));
+            GTUtility.sendChatTrans(
+                aPlayer,
+                mAnimationEnabled ? "GT5U.machines.animations.enabled" : "GT5U.machines.animations.disabled");
             return true;
         } else return super.onSolderingToolRightClick(side, wrenchingSide, aPlayer, aX, aY, aZ, aTool);
     }
@@ -695,57 +699,59 @@ public class MTEExtremeEntityCrusher extends KubaTechGTMultiBlockBase<MTEExtreme
             }
 
             if (EECPlayer == null) EECPlayer = new EECFakePlayer(this);
-
             EECPlayer.currentWeapon = tWeaponToUse;
-            this.mOutputItems = recipe.generateOutputs(
-                rand,
-                this,
-                tAttackDamage,
-                Math.min(tLootingLevel, MAX_LOOTING_LEVEL),
-                mIsProducingInfernalDrops,
-                voidAllDamagedAndEnchantedItems);
-            EECPlayer.currentWeapon = null;
 
-            if (batchMode) {
-                List<ItemStack> aggregated = new ArrayList<>();
+            List<ItemStack> aggregated = new ArrayList<>();
+            long totalProgressTime = 0;
+            long totalLiquidXP = 0;
+            long totalEU = 0;
+            final long maxInputEU = getMaxInputEu();
 
-                for (int i = 0; i < tBatchMultiplier; i++) {
-                    ItemStack[] iteration = recipe.generateOutputs(
-                        rand,
-                        this,
-                        tAttackDamage,
-                        Math.min(tLootingLevel, MAX_LOOTING_LEVEL),
-                        mIsProducingInfernalDrops,
-                        voidAllDamagedAndEnchantedItems);
+            // Simulate each kill individually so batch mode matches single runs.
+            // Factors in infernal mob time and EU, floors each kill at MIN_RECIPE_TIME,
+            // and overclocks drops, XP, and EU/t proportionally across the batch.
+            for (int i = 0; i < tBatchMultiplier; i++) {
+                ItemStack[] iteration = recipe.generateOutputs(
+                    rand,
+                    this,
+                    tAttackDamage,
+                    Math.min(tLootingLevel, MAX_LOOTING_LEVEL),
+                    mIsProducingInfernalDrops,
+                    voidAllDamagedAndEnchantedItems);
 
-                    for (ItemStack incoming : iteration) {
-                        if (incoming == null || incoming.stackSize <= 0) continue;
+                MobOverclockResult oc = calculateMobOverclock(this.mMaxProgresstime, this.lEUt, maxInputEU);
+                totalProgressTime += oc.duration;
+                totalLiquidXP += (long) LIQUID_XP_PER_OP * oc.multiplier;
+                totalEU += oc.eut * (long) oc.duration;
 
-                        boolean merged = false;
-                        for (ItemStack existing : aggregated) {
-                            if (existing.getItem() == incoming.getItem()
-                                && existing.getItemDamage() == incoming.getItemDamage()
-                                && ItemStack.areItemStackTagsEqual(existing, incoming)) {
-                                existing.stackSize += incoming.stackSize;
-                                merged = true;
-                                break;
-                            }
-                        }
+                for (ItemStack incoming : iteration) {
+                    if (incoming == null || incoming.stackSize <= 0) continue;
+                    incoming.stackSize *= oc.multiplier;
 
-                        if (!merged) {
-                            aggregated.add(incoming.copy());
+                    boolean merged = false;
+                    for (ItemStack existing : aggregated) {
+                        if (existing.getItem() == incoming.getItem()
+                            && existing.getItemDamage() == incoming.getItemDamage()
+                            && ItemStack.areItemStackTagsEqual(existing, incoming)) {
+                            existing.stackSize += incoming.stackSize;
+                            merged = true;
+                            break;
                         }
                     }
+
+                    if (!merged) {
+                        aggregated.add(incoming.copy());
+                    }
                 }
-
-                this.mOutputItems = aggregated.toArray(new ItemStack[0]);
             }
+            EECPlayer.currentWeapon = null;
 
+            this.mOutputItems = aggregated.toArray(new ItemStack[0]);
             this.mOutputFluids = new FluidStack[] {
-                FluidRegistry.getFluidStack("xpjuice", LIQUID_XP_PER_OP * tBatchMultiplier) };
-            this.mMaxProgresstime *= tBatchMultiplier;
+                FluidRegistry.getFluidStack("xpjuice", (int) Math.min(Integer.MAX_VALUE, totalLiquidXP)) };
 
-            this.calculatePerfectOverclock(this.lEUt, this.mMaxProgresstime);
+            this.mMaxProgresstime = (int) totalProgressTime;
+            this.lEUt = totalProgressTime > 0 ? ((totalEU + totalProgressTime - 1) / totalProgressTime) : recipe.mEUt;
         }
         if (this.lEUt > 0) this.lEUt = -this.lEUt;
         this.mEfficiency = (10000 - (getIdealStatus() - getRepairStatus()) * 1000);
@@ -759,6 +765,37 @@ public class MTEExtremeEntityCrusher extends KubaTechGTMultiBlockBase<MTEExtreme
 
         this.updateSlots();
         return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    private static class MobOverclockResult {
+
+        final int duration;
+        final int multiplier;
+        final long eut;
+
+        MobOverclockResult(int duration, int multiplier, long eut) {
+            this.duration = duration;
+            this.multiplier = multiplier;
+            this.eut = eut;
+        }
+    }
+
+    private static MobOverclockResult calculateMobOverclock(int duration, long recipeEUt, long maxInputEU) {
+        int tiers = (int) GTUtility.log4(maxInputEU / recipeEUt);
+        int durationTiers = 0;
+        if (tiers > 0) {
+            durationTiers = GTUtility.log4ceil(duration / MIN_RECIPE_TIME);
+            if (durationTiers < 0) durationTiers = 0;
+            if (durationTiers > tiers) durationTiers = tiers;
+            duration >>= (durationTiers << 1);
+        }
+        if (duration < MIN_RECIPE_TIME) duration = MIN_RECIPE_TIME;
+
+        int extraTiers = Math.max(0, tiers - durationTiers);
+        int multiplier = extraTiers > 0 ? (1 << (extraTiers << 1)) : 1;
+        long ocEUt = tiers > 0 ? (recipeEUt << (tiers << 1)) : recipeEUt;
+
+        return new MobOverclockResult(duration, multiplier, ocEUt);
     }
 
     private ItemStack cycleWeaponsUntilNoBreakage(final MobHandlerLoader.MobEECRecipe aRecipe,
@@ -1013,58 +1050,78 @@ public class MTEExtremeEntityCrusher extends KubaTechGTMultiBlockBase<MTEExtreme
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         String mobName = getCurrentMob();
         info.add(
-            mobName != null ? IGregTechDeviceInformation.encode("kubatech.infodata.eec.current_mob", mobName)
-                : "kubatech.infodata.eec.current_mob.none");
+            mobName != null
+                ? new ChatComponentTranslation(
+                    "kubatech.infodata.eec.current_mob",
+                    getMobNameComponent(mobName).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)))
+                : new ChatComponentTranslation("kubatech.infodata.eec.current_mob.none"));
         info.add(
-            mAnimationEnabled ? "kubatech.infodata.eec.animations.enabled"
-                : "kubatech.infodata.eec.animations.disabled");
+            mAnimationEnabled ? new ChatComponentTranslation("kubatech.infodata.eec.animations.enabled")
+                : new ChatComponentTranslation("kubatech.infodata.eec.animations.disabled"));
         info.add(
-            mIsProducingInfernalDrops ? "kubatech.infodata.eec.produce_infernal_drops.allowed"
-                : "kubatech.infodata.eec.produce_infernal_drops.not_allowed");
+            mIsProducingInfernalDrops
+                ? new ChatComponentTranslation("kubatech.infodata.eec.produce_infernal_drops.allowed")
+                : new ChatComponentTranslation("kubatech.infodata.eec.produce_infernal_drops.not_allowed"));
         info.add(
-            voidAllDamagedAndEnchantedItems ? "kubatech.infodata.eec.void_damaged.yes"
-                : "kubatech.infodata.eec.void_damaged.no");
+            voidAllDamagedAndEnchantedItems ? new ChatComponentTranslation("kubatech.infodata.eec.void_damaged.yes")
+                : new ChatComponentTranslation("kubatech.infodata.eec.void_damaged.no"));
         info.add(
-            isInRitualMode ? "kubatech.infodata.eec.in_ritual_mode.yes" : "kubatech.infodata.eec.in_ritual_mode.no");
+            isInRitualMode ? new ChatComponentTranslation("kubatech.infodata.eec.in_ritual_mode.yes")
+                : new ChatComponentTranslation("kubatech.infodata.eec.in_ritual_mode.no"));
         if (isInRitualMode) info.add(
-            mIsRitualValid ? "kubatech.infodata.eec.connected_to_ritual.yes"
-                : "kubatech.infodata.eec.connected_to_ritual.no");
+            mIsRitualValid ? new ChatComponentTranslation("kubatech.infodata.eec.connected_to_ritual.yes")
+                : new ChatComponentTranslation("kubatech.infodata.eec.connected_to_ritual.no"));
         else {
             info.add(
-                mCycleWeapons ? "kubatech.infodata.eec.cycle_weapons.yes" : "kubatech.infodata.eec.cycle_weapons.no");
+                mCycleWeapons ? new ChatComponentTranslation("kubatech.infodata.eec.cycle_weapons.yes")
+                    : new ChatComponentTranslation("kubatech.infodata.eec.cycle_weapons.no"));
 
             info.add(
-                mPreserveWeapon ? "kubatech.infodata.eec.weapon_preservation.yes"
-                    : "kubatech.infodata.eec.weapon_preservation.no");
+                mPreserveWeapon ? new ChatComponentTranslation("kubatech.infodata.eec.weapon_preservation.yes")
+                    : new ChatComponentTranslation("kubatech.infodata.eec.weapon_preservation.no"));
 
             info.add(
-                weaponCache.isValid ? "kubatech.infodata.eec.inserted_weapon.yes"
-                    : "kubatech.infodata.eec.inserted_weapon.no");
+                weaponCache.isValid ? new ChatComponentTranslation("kubatech.infodata.eec.inserted_weapon.yes")
+                    : new ChatComponentTranslation("kubatech.infodata.eec.inserted_weapon.no"));
 
             double tAttackDamage = DIAMOND_SPIKES_DAMAGE;
 
             if (weaponCache.isValid) {
                 tAttackDamage += weaponCache.attackDamage;
                 info.add(
-                    IGregTechDeviceInformation.encode("kubatech.infodata.eec.weapon.damage", weaponCache.attackDamage));
+                    new ChatComponentTranslation(
+                        "kubatech.infodata.eec.weapon.damage",
+                        new ChatComponentNumber(weaponCache.attackDamage)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
                 info.add(
-                    IGregTechDeviceInformation
-                        .encode("kubatech.infodata.eec.weapon.looting_level", weaponCache.looting));
+                    new ChatComponentTranslation(
+                        "kubatech.infodata.eec.weapon.looting_level",
+                        new ChatComponentNumber(weaponCache.looting)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             }
 
-            info.add(IGregTechDeviceInformation.encode("kubatech.infodata.eec.total_damage", tAttackDamage));
+            info.add(
+                new ChatComponentTranslation(
+                    "kubatech.infodata.eec.total_damage",
+                    new ChatComponentNumber(tAttackDamage)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
-        return info.toArray(new String[0]);
     }
 
     @SideOnly(Side.CLIENT)
     @Override
     protected SoundResource getActivitySoundLoop() {
         return SoundResource.GT_MACHINES_EXTREME_ENTITY_CRUSHER_LOOP;
+    }
+
+    /** The mob's name for the reader's client to translate, or its raw ID when it has no name key, like WAILA. */
+    private static IChatComponent getMobNameComponent(String mob) {
+        String mobKey = "entity." + mob + ".name";
+        return StatCollector.canTranslate(mobKey) ? new ChatComponentTranslation(mobKey) : new ChatComponentText(mob);
     }
 
     private String getCurrentMob() {

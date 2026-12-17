@@ -126,10 +126,16 @@ kubatech.chat.eec.ritual_mode_error=Can't connect to ritual!
 kubatech.chat.eec.infernal_drops_enabled=Mobs can spawn infernal
 kubatech.chat.eec.infernal_drops_disabled=Mobs will be prevented from spawning infernal
 
+kubatech.chat.mia.primary_mode.input=Changed primary mode to: Input mode
+kubatech.chat.mia.primary_mode.output=Changed primary mode to: Output mode
+kubatech.chat.mia.primary_mode.operating=Changed primary mode to: Operating mode
+kubatech.chat.mia.secondary_mode.normal=Changed secondary mode to: Normal mode
+kubatech.chat.mia.secondary_mode.swarmer=Changed secondary mode to: Swarmer mode
+kubatech.chat.mia.not_empty=§cCan't swap between Swarmer/Normal mode while Bees are present!
+
 # info data
 ## general
 kubatech.infodata.running_mode=Running in mode:
-kubatech.infodata.running_mode.fmt=Running in mode: §a%s§r
 
 ## Extreme Entity Crusher
 kubatech.infodata.eec.current_mob=Current Mob: §e%s
@@ -155,10 +161,8 @@ kubatech.infodata.eec.weapon.looting_level=Weapon looting level: §e%s
 kubatech.infodata.eec.total_damage=Total attack damage: §e%s
 
 ## Extreme Industrial Greenhouse
-kubatech.infodata.eig.running_mode.setup_mode.input=Running in mode: §aSetup mode (input)§r
-kubatech.infodata.eig.running_mode.setup_mode.output=Running in mode: §aSetup mode (output)§r
-kubatech.infodata.eig.uses.water=Uses %sL/operation of water
-kubatech.infodata.eig.uses.weedex=Uses %sL/second of Weed-EX 9000
+kubatech.infodata.eig.uses.water=Uses %s/operation of water
+kubatech.infodata.eig.uses.weedex=Uses %s/second of Weed-EX 9000
 kubatech.infodata.eig.max_slots=Max slots: §a%s§r
 kubatech.infodata.eig.used_slots=Used slots: %s
 kubatech.infodata.bucket.humidity=Humidity:
@@ -180,14 +184,14 @@ kubatech.infodata.mia.gui_locked_while_running=Cannot modify bee inventory via G
 
 #HTGR
 kubatech.infodata.htgr.stored_fuel=§fStored Fuel:
-kubatech.infodata.htgr.stored_fuel_entry=§f- §b%s §fx §6%s (%s, %s, %s)
+kubatech.infodata.htgr.stored_fuel_entry=§f- §b%s §fx §6%s§6 (%s§6, %s§6, %s§6)
 kubatech.infodata.htgr.burned_fuel=§fBurned Fuel:
 kubatech.infodata.htgr.burned_fuel_entry=§f- §b%s §fx §6%s%% to output
-kubatech.infodata.htgr.helium_supply=§fHelium Supply: §6%sL
-kubatech.infodata.htgr.coolant_per_tick=§fCoolant per tick: §6%sL
-kubatech.infodata.htgr.water_per_tick=§fWater per tick: §6%sL
-kubatech.infodata.htgr.fuel_supply=§fFill level %s out of %s
-kubatech.infodata.htgr.fuel_properties=§fProperties: %s, %s, %s
+kubatech.infodata.htgr.helium_supply=§fHelium Supply: §6%s
+kubatech.infodata.htgr.coolant_per_tick=§fCoolant per tick: §6%s
+kubatech.infodata.htgr.water_per_tick=§fWater per tick: §6%s
+kubatech.infodata.htgr.fuel_supply=§fFill level %s§f out of %s
+kubatech.infodata.htgr.fuel_properties=§fProperties: %s§f, %s§f, %s
 
 kubatech.MBTT.CoolantInputHatch=Input Hatch (Coolant)
 kubatech.MBTT.HeliumInputHatch=Input Hatch (Helium)
@@ -244,10 +248,10 @@ item.arc_furnace_electrode.tip.durability=Durability: %s/%s
 item.arc_furnace_electrode.tip.speed=Speed: %s
 item.arc_furnace_electrode.tip.parallel_limit=Parallels: %s
 item.arc_furnace_electrode.tip.parallel_limit_none=None
-item.arc_furnace_electrode.tip.oc=OC: %s%s
-item.arc_furnace_electrode.tip.eu_modifier=EU Modifier: %s
+item.arc_furnace_electrode.tip.overclock=Overclock: %s/%s
+item.arc_furnace_electrode.tip.eu_usage=EU Usage: %s
 item.arc_furnace_electrode.tip.startup_penalty=Startup Penalty: %s
-item.arc_furnace_electrode.tip.startup_amperage=Startup Amperage: %s A
+item.arc_furnace_electrode.tip.startup_amperage=Startup Amperage: %sA
 
 item.arc_furnace_electrode.tip.special_effect.GraphiteElectrode=§6§lBread and Butter§r§6: No startup penalty
 item.arc_furnace_electrode.tip.special_effect.GrapheneElectrode=§6§lBread and Butter§r§6: No startup penalty
@@ -370,6 +374,9 @@ kubatech.multiblock.ExtremeIndustrialGreenhouse.fertilized_dirt=Fertilized Dirt 
 kubatech.multiblock.ExtremeIndustrialGreenhouse.purple_lamp=Purple Lamp (ProjectRed Illumination, regular or inverted)
 kubatech.multiblock.ExtremeIndustrialGreenhouse.footer=The dirt is tilled and the water is spawned for free once formed
 
+kubatech.infodata.eig.running_mode.operational=Running in mode: §aOperating§r
+kubatech.infodata.eig.running_mode.setup_mode.input=Running in mode: §eInput§r
+kubatech.infodata.eig.running_mode.setup_mode.output=Running in mode: §eOutput§r
 
 kubatech.multiblock.MegaIndustrialApiary.machine_type=Mega Apiary, Mapiary
 kubatech.multiblock.MegaIndustrialApiary.dirt_or_grass=Dirt or Grass
@@ -391,15 +398,3 @@ gt.blockmachines.htgr.name=High Temperature Gas-cooled Reactor
 gt.blockmachines.industrialarcfurnace.controller.tier.single.name=Industrial Arc Furnace
 gt.blockmachines.multimachine.defusioncrafter.name=Draconic Evolution Fusion Crafter
 gt.blockmachines.multimachine.extremegreenhouse.name=Extreme Industrial Greenhouse
-
-# HTGR fuel items
-item.HTGR.fuel.Plutonium=Plutonium
-item.HTGR.fuel.Thorium=Thorium
-item.HTGR.fuel.Uranium=Uranium
-item.HTGRBISOPebbleCompound.name=BISO pebble compound (%s)
-item.HTGRBurnedOutTRISOBall.name=Burned out TRISO Ball (%s)
-item.HTGRBurnedOutTRISOPebble.name=Burned out TRISO Pebble (%s)
-item.HTGRHTGRFuelMixture.name=HTGR fuel mixture (%s)
-item.HTGRTRISOBall.name=TRISO ball (%s)
-item.HTGRTRISOPebble.name=TRISO pebble (%s)
-item.HTGRTRISOPebbleCompound.name=TRISO pebble compound (%s)

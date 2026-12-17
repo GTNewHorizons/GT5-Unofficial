@@ -24,6 +24,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.hatch.MTEHatchVoidBusGui;
@@ -69,7 +70,7 @@ public class MTEHatchVoidBus extends MTEHatchOutputBus {
 
     @Override
     protected void setDataStickName(ItemStack dataStick) {
-        dataStick.setStackDisplayName("Void Bus Configuration");
+        DataStickDisplay.setName(dataStick, "void_bus");
     }
 
     @Override
@@ -123,20 +124,6 @@ public class MTEHatchVoidBus extends MTEHatchOutputBus {
     public boolean allowPullStack(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
         ItemStack aStack) {
         return false;
-    }
-
-    // TODO remove this in 2.10
-    @Override
-    public void loadNBTData(NBTTagCompound aNBT) {
-        super.loadNBTData(aNBT);
-        NBTTagList lockedItemList = aNBT.getTagList(LOCKED_ITEMS_NBT_KEY, Constants.NBT.TAG_COMPOUND);
-        for (int i = 0; i < lockedItemList.tagCount(); i++) {
-            NBTTagCompound itemTag = lockedItemList.getCompoundTagAt(i);
-            int slot = itemTag.getByte("Slot");
-            if (slot < mInventory.length) {
-                mInventory[slot] = ItemStack.loadItemStackFromNBT(itemTag);
-            }
-        }
     }
 
     @Override
