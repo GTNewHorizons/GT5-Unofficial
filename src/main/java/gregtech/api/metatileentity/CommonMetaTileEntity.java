@@ -38,6 +38,7 @@ import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.gui.modularui.GTUIInfos;
 import gregtech.api.implementation.items.GTItemSink;
+import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.modularui.IAddUIWidgets;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -56,6 +57,8 @@ import gregtech.common.covers.Cover;
  * ({@link MetaPipeEntity}).
  */
 public abstract class CommonMetaTileEntity implements IMetaTileEntity {
+
+    private volatile ITexture[][] inventoryTextureCache;
 
     /**
      * Inventory of this block.
@@ -180,7 +183,13 @@ public abstract class CommonMetaTileEntity implements IMetaTileEntity {
     public void onDisableWorking() {}
 
     @Override
-    public void inValidate() {}
+    public void inValidate() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base != null && base.isClientSide()) {
+            base.setActive(false);
+            this.onClientSoundStateChanged();
+        }
+    }
 
     @Override
     public void onRemoval() {}
@@ -265,12 +274,6 @@ public abstract class CommonMetaTileEntity implements IMetaTileEntity {
     }
 
     @Override
-    public ArrayList<String> getSpecialDebugInfo(IGregTechTileEntity baseMetaTileEntity, EntityPlayer player,
-        int logLevel, ArrayList<String> list) {
-        return list;
-    }
-
-    @Override
     public ArrayList<ItemStack> getDroppedItem() {
         return null;
     }
@@ -289,6 +292,10 @@ public abstract class CommonMetaTileEntity implements IMetaTileEntity {
     @Override
     public int fill(FluidStack resource, boolean doFill) {
         return 0;
+    }
+
+    public long fillLong(FluidStack resource, boolean doFill) {
+        return fill(resource, doFill);
     }
 
     /**
@@ -435,9 +442,9 @@ public abstract class CommonMetaTileEntity implements IMetaTileEntity {
 
     @Override
     public int[] getAccessibleSlotsFromSide(int ordinalSide) {
-        final TIntList tList = new TIntArrayList();
         final IGregTechTileEntity tTileEntity = getBaseMetaTileEntity();
         if (tTileEntity == null || tTileEntity.isDead()) return GTValues.emptyIntArray;
+        final TIntList tList = new TIntArrayList(getSizeInventory());
         final Cover tileCover = tTileEntity.getCoverAtSide(ForgeDirection.getOrientation(ordinalSide));
         final boolean tSkip = tileCover.letsItemsIn(-2) || tileCover.letsItemsOut(-2);
         for (int i = 0; i < getSizeInventory(); i++) {
@@ -483,7 +490,7 @@ public abstract class CommonMetaTileEntity implements IMetaTileEntity {
 
     @Override
     public FluidStack drain(ForgeDirection side, FluidStack fluidStack, boolean doDrain) {
-        return drain(side, fluidStack, fluidStack == null ? 0 : fluidStack.amount, doDrain);
+        return drain(side, fluidStack, fluidStack == null ? 0 : GTUtility.getFluidAmount(fluidStack), doDrain);
     }
 
     /**
@@ -495,6 +502,10 @@ public abstract class CommonMetaTileEntity implements IMetaTileEntity {
             return drain(amount, doDrain);
         }
         return null;
+    }
+
+    public FluidStack drain(ForgeDirection side, FluidStack fluidStack, long amount, boolean doDrain) {
+        return drain(side, fluidStack, GTUtility.longToInt(amount), doDrain);
     }
 
     @Override
@@ -557,6 +568,26 @@ public abstract class CommonMetaTileEntity implements IMetaTileEntity {
     @SideOnly(Side.CLIENT)
     public boolean renderInInventory(ISBRInventoryContext ctx) {
         return false;
+    }
+
+    @SideOnly(Side.CLIENT)
+    protected final ITexture[][] getOrCreateInventoryTextures() {
+        ITexture[][] textures = inventoryTextureCache;
+        if (textures == null) {
+            final IGregTechTileEntity base = getBaseMetaTileEntity();
+            textures = new ITexture[][] { getTexture(base, ForgeDirection.DOWN, ForgeDirection.WEST, -1, true, false),
+                getTexture(base, ForgeDirection.UP, ForgeDirection.WEST, -1, true, false),
+                getTexture(base, ForgeDirection.NORTH, ForgeDirection.WEST, -1, true, false),
+                getTexture(base, ForgeDirection.SOUTH, ForgeDirection.WEST, -1, true, false),
+                getTexture(base, ForgeDirection.WEST, ForgeDirection.WEST, -1, true, false),
+                getTexture(base, ForgeDirection.EAST, ForgeDirection.WEST, -1, true, false) };
+            inventoryTextureCache = textures;
+        }
+        return textures;
+    }
+
+    public final void clearInventoryTextureCache() {
+        inventoryTextureCache = null;
     }
 
     @Override

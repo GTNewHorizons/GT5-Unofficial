@@ -101,7 +101,7 @@ public class BECMetaMaterialRecipes implements Runnable {
             ItemList.MetaMaterial_Waveguide3 };
         ItemList[] coils = { ItemList.UIV_Coil, ItemList.UMV_Coil, ItemList.UXV_Coil };
         int[] chromaticAmts = { 4, 6, 8 };
-        int[] hypogenAmts = { 0, 2, 4 };
+        int[] transcendentMetalAmts = { 0, 2, 4 };
         long[] euts = { TierEU.RECIPE_UIV, TierEU.RECIPE_UMV, TierEU.RECIPE_UXV };
 
         for (int t = 0; t < 3; t++) {
@@ -116,8 +116,9 @@ public class BECMetaMaterialRecipes implements Runnable {
                 becCondensates = new CondensateType[] { CondensateType.ChromaticGlass };
                 becAmounts = new int[] { chromaticAmts[t] };
             } else {
-                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Hypogen };
-                becAmounts = new int[] { chromaticAmts[t], hypogenAmts[t] };
+                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass,
+                    CondensateType.TranscendentMetal };
+                becAmounts = new int[] { chromaticAmts[t], transcendentMetalAmts[t] };
             }
             addBec(outputs[t].get(1), inputs, nanites, becCondensates, becAmounts, baseDuration, euts[t]);
         }
@@ -131,7 +132,7 @@ public class BECMetaMaterialRecipes implements Runnable {
             GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUMV, 1),
             ItemList.Thermal_Superconductor.get(1) };
         int[] chromaticAmts = { 4, 8, 16 };
-        int[] spacetimeAmts = { 0, 2, 4 };
+        int[] transcendentMetalAmts = { 0, 2, 4 };
         long[] euts = { TierEU.RECIPE_UIV, TierEU.RECIPE_UMV, TierEU.RECIPE_UXV };
 
         for (int t = 0; t < 3; t++) {
@@ -146,8 +147,9 @@ public class BECMetaMaterialRecipes implements Runnable {
                 becCondensates = new CondensateType[] { CondensateType.ChromaticGlass };
                 becAmounts = new int[] { chromaticAmts[t] };
             } else {
-                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.SpaceTime };
-                becAmounts = new int[] { chromaticAmts[t], spacetimeAmts[t] };
+                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass,
+                    CondensateType.TranscendentMetal };
+                becAmounts = new int[] { chromaticAmts[t], transcendentMetalAmts[t] };
             }
             addBec(outputs[t].get(1), inputs, nanites, becCondensates, becAmounts, baseDuration, euts[t]);
         }
@@ -165,13 +167,30 @@ public class BECMetaMaterialRecipes implements Runnable {
             ItemStack[] inputs = { GTModHandler.getModItem(Railcraft.ID, "machine.eta", baseAmounts[t + 1], 8),
                 GTOreDictUnificator.get(OrePrefixes.ring, other3Tier[t], 2), foilPart(black3Tier[t], 4),
                 GTOreDictUnificator.get(OrePrefixes.gearGtSmall, gray3Tier[t], 1),
-                GTOreDictUnificator.get(OrePrefixes.screw, white3Tier[t], 8) };
+                GTOreDictUnificator.get(OrePrefixes.round, white3Tier[t], 9) };
             NaniteTier[] nanites = { nanite(4 + 2 * t), nanite(1 + 2 * t), nanite(1 + 2 * t), nanite(3 + 2 * t),
                 nanite(1 + 2 * t) };
 
             CondensateType[] becCondensates = { CondensateType.ChromaticGlass,
                 CondensateType.DimensionallyShiftedSuperfluid };
             int[] becAmounts = { chromaticAmts[t], dimShiftedAmts[t] };
+            addBec(outputs[t].get(1), inputs, nanites, becCondensates, becAmounts, baseDuration, euts[t]);
+        }
+    }
+
+    private void reg4Tier(ItemList[] outputs, ItemStack[] inputs, long[] euts, int t) {
+        NaniteTier[] nanites = { nanite(4 + t), nanite(1 + t), nanite(2 + t), nanite(1 + t) };
+        final CondensateType[] becCondensates;
+        final int[] becAmounts;
+        if (t == 0) {
+            becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Infinity,
+                CondensateType.TranscendentMetal };
+            becAmounts = new int[] { chromatic4TierAmts[t], infinity4TierAmts[t], 2 };
+            addBec(outputs[t].get(1), inputs, nanites, becCondensates, becAmounts, baseDuration, euts[t]);
+        } else {
+            becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Infinity,
+                CondensateType.BoundlessCosmicSolder };
+            becAmounts = new int[] { chromatic4TierAmts[t], infinity4TierAmts[t], solder4TierAmts[t] };
             addBec(outputs[t].get(1), inputs, nanites, becCondensates, becAmounts, baseDuration, euts[t]);
         }
     }
@@ -186,19 +205,7 @@ public class BECMetaMaterialRecipes implements Runnable {
             ItemStack[] inputs = { ItemList.Gravitational_Lens.get(1), ringPart(black4Tier[t], 2),
                 GTOreDictUnificator.get(OrePrefixes.ring, gray4Tier[t], 1),
                 GTOreDictUnificator.get(OrePrefixes.screw, white4Tier[t], 2) };
-            NaniteTier[] nanites = { nanite(4 + t), nanite(1 + t), nanite(2 + t), nanite(1 + t) };
-            final CondensateType[] becCondensates;
-            final int[] becAmounts;
-            if (t == 0) {
-                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Infinity,
-                    CondensateType.TranscendentMetal };
-                becAmounts = new int[] { chromatic4TierAmts[t], infinity4TierAmts[t], 1 };
-            } else {
-                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Infinity,
-                    CondensateType.BoundlessCosmicSolder };
-                becAmounts = new int[] { chromatic4TierAmts[t], infinity4TierAmts[t], solder4TierAmts[t] };
-            }
-            addBec(outputs[t].get(1), inputs, nanites, becCondensates, becAmounts, baseDuration, euts[t]);
+            reg4Tier(outputs, inputs, euts, t);
         }
     }
 
@@ -213,19 +220,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         for (int t = 0; t < 4; t++) {
             ItemStack[] inputs = { emitters[t].get(2), rodPart(black4Tier[t], 2), foilPart(gray4Tier[t], 1),
                 GTOreDictUnificator.get(OrePrefixes.plate, white4Tier[t], 1) };
-            NaniteTier[] nanites = { nanite(4 + t), nanite(1 + t), nanite(2 + t), nanite(1 + t) };
-            final CondensateType[] becCondensates;
-            final int[] becAmounts;
-            if (t == 0) {
-                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Infinity,
-                    CondensateType.TranscendentMetal };
-                becAmounts = new int[] { chromatic4TierAmts[t], infinity4TierAmts[t], 1 };
-            } else {
-                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Infinity,
-                    CondensateType.BoundlessCosmicSolder };
-                becAmounts = new int[] { chromatic4TierAmts[t], infinity4TierAmts[t], solder4TierAmts[t] };
-            }
-            addBec(outputs[t].get(1), inputs, nanites, becCondensates, becAmounts, baseDuration, euts[t]);
+            reg4Tier(outputs, inputs, euts, t);
         }
     }
 
@@ -240,19 +235,7 @@ public class BECMetaMaterialRecipes implements Runnable {
             ItemStack[] inputs = { sensors[t].get(2), platePart(black4Tier[t], 2),
                 GTOreDictUnificator.get(OrePrefixes.itemCasing, gray4Tier[t], 1),
                 GTOreDictUnificator.get(OrePrefixes.bolt, white4Tier[t], 16) };
-            NaniteTier[] nanites = { nanite(4 + t), nanite(1 + t), nanite(2 + t), nanite(1 + t) };
-            final CondensateType[] becCondensates;
-            final int[] becAmounts;
-            if (t == 0) {
-                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Infinity,
-                    CondensateType.TranscendentMetal };
-                becAmounts = new int[] { chromatic4TierAmts[t], infinity4TierAmts[t], 1 };
-            } else {
-                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Infinity,
-                    CondensateType.BoundlessCosmicSolder };
-                becAmounts = new int[] { chromatic4TierAmts[t], infinity4TierAmts[t], solder4TierAmts[t] };
-            }
-            addBec(outputs[t].get(1), inputs, nanites, becCondensates, becAmounts, baseDuration, euts[t]);
+            reg4Tier(outputs, inputs, euts, t);
         }
     }
 
@@ -268,19 +251,7 @@ public class BECMetaMaterialRecipes implements Runnable {
             ItemStack[] inputs = { fieldGens[t].get(1), longRodPart(black4Tier[t], 2),
                 GTOreDictUnificator.get(OrePrefixes.ring, gray4Tier[t], 1),
                 GTOreDictUnificator.get(OrePrefixes.plateDouble, white4Tier[t], 2) };
-            NaniteTier[] nanites = { nanite(4 + t), nanite(1 + t), nanite(2 + t), nanite(1 + t) };
-            final CondensateType[] becCondensates;
-            final int[] becAmounts;
-            if (t == 0) {
-                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Infinity,
-                    CondensateType.TranscendentMetal };
-                becAmounts = new int[] { chromatic4TierAmts[t], infinity4TierAmts[t], 1 };
-            } else {
-                becCondensates = new CondensateType[] { CondensateType.ChromaticGlass, CondensateType.Infinity,
-                    CondensateType.BoundlessCosmicSolder };
-                becAmounts = new int[] { chromatic4TierAmts[t], infinity4TierAmts[t], solder4TierAmts[t] };
-            }
-            addBec(outputs[t].get(1), inputs, nanites, becCondensates, becAmounts, baseDuration, euts[t]);
+            reg4Tier(outputs, inputs, euts, t);
         }
     }
 

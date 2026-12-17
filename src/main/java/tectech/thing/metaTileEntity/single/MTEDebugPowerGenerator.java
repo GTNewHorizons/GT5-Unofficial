@@ -18,6 +18,7 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -26,6 +27,7 @@ import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
+import io.netty.buffer.ByteBuf;
 import tectech.mechanics.pipe.IConnectsToEnergyTunnel;
 import tectech.thing.gui.MTEDebugPowerGeneratorGui;
 import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyTunnel;
@@ -36,6 +38,7 @@ import tectech.util.CommonValues;
 /**
  * Created by Tec on 23.03.2017.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements IConnectsToEnergyTunnel {
 
     public static ITexture GENNY;
@@ -53,7 +56,7 @@ public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements ICo
             aNameRegional,
             aTier,
             0,
-            new String[] { CommonValues.TEC_MARK_GENERAL, translateToLocal("gt.blockmachines.debug.tt.genny.desc.0"),
+            new String[] { translateToLocal("gt.blockmachines.debug.tt.genny.desc.0"),
                 EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.debug.tt.genny.desc.3"),
                 EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.genny.desc.1"),
                 EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.genny.desc.2") });
@@ -71,7 +74,7 @@ public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements ICo
     @Override
     public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
         ItemStack aTool) {
-        LASER = !LASER;
+        toggleLaser();
         GTUtility.sendChatTrans(
             aPlayer,
             "tt.chat.debug.generator",
@@ -82,7 +85,7 @@ public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements ICo
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister aBlockIconRegister) {
         super.registerIcons(aBlockIconRegister);
-        GENNY = TextureFactory.of(Textures.BlockIcons.custom("iconsets/GENNY"));
+        GENNY = TextureFactory.of(Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/GENNY"));
     }
 
     @Override
@@ -133,6 +136,14 @@ public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements ICo
         isUsingTiers = aNBT.getBoolean("eUsingTiers");
         isProducing = aNBT.getBoolean("eProducing");
         LASER = aNBT.getBoolean("eLaser");
+    }
+
+    @Override
+    public void onFirstTick(IGregTechTileEntity base) {
+        super.onFirstTick(base);
+        if (base.isServerSide()) {
+            updateNeighbours(base);
+        }
     }
 
     @Override
@@ -275,7 +286,30 @@ public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements ICo
 
     public void setLASER(boolean LASER) {
         this.LASER = LASER;
-        getBaseMetaTileEntity().issueTextureUpdate();
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null) return;
+        if (base.isServerSide()) {
+            updateNeighbours(base);
+            base.issueTileUpdate();
+        } else {
+            base.issueTextureUpdate();
+        }
+    }
+
+    @Override
+    public void writeToStream(ByteBuf buf) {
+        super.writeToStream(buf);
+        buf.writeBoolean(LASER);
+    }
+
+    @Override
+    public void readFromStream(ByteBuf buf) {
+        super.readFromStream(buf);
+        LASER = buf.readBoolean();
+    }
+
+    public void toggleLaser() {
+        setLASER(!isLASER());
     }
 
     public boolean isProducing() {
@@ -294,6 +328,17 @@ public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements ICo
     @Override
     public boolean canConnect(ForgeDirection side) {
         return LASER && side != getBaseMetaTileEntity().getFrontFacing();
+    }
+
+    public void updateNeighbours(IGregTechTileEntity base) {
+        for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
+            IGregTechTileEntity igte = base.getIGregTechTileEntityAtSide(side);
+            if (igte == null) continue;
+            IMetaTileEntity imte = igte.getMetaTileEntity();
+            if (imte instanceof MTEPipeLaser laser) {
+                laser.updateNetwork(true);
+            }
+        }
     }
 
     private void moveAround(IGregTechTileEntity aBaseMetaTileEntity) {

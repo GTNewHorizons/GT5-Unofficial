@@ -5,6 +5,7 @@ import static gregtech.api.enums.Mods.COFHCore;
 
 import java.text.NumberFormat;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -12,8 +13,11 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 
 import cofh.api.energy.IEnergyContainerItem;
 import gregtech.GTMod;
@@ -33,6 +37,8 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import ic2.api.item.ElectricItem;
 import ic2.api.item.IElectricItemManager;
 
+@IMetaTileEntity.SkipGenerateDescription
+@IMetaTileEntity.SkipGenerateName
 public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirelessCharger {
 
     private enum ChargeMode {
@@ -74,6 +80,13 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
     public MTEWirelessCharger(final String name, final int tier, final String[] description,
         final ITexture[][][] textures, final int slotCount) {
         super(name, tier, slotCount, description, textures);
+    }
+
+    @Override
+    public String getLocalName() {
+        if (!hasOwnLocalName()) return super.getLocalName();
+        return StatCollector
+            .translateToLocalFormatted("gt.blockmachines.wificharger.name", GTUtility.getRomanNumeral(mTier));
     }
 
     @Override
@@ -300,8 +313,8 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { this.getLocalName() };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentItemName(this.getStackForm(1)));
     }
 
     @Override

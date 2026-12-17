@@ -19,13 +19,11 @@ import cpw.mods.fml.common.gameevent.PlayerEvent.ItemCraftedEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.ItemSmeltedEvent;
 import gregtech.GTMod;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
 import gtPlusPlus.core.lib.GTPPCore;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.core.util.minecraft.ItemUtils;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
-import gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedGregtechTools;
 
 public class AchievementHandler {
 
@@ -38,27 +36,8 @@ public class AchievementHandler {
 
     public AchievementHandler() {
         // register first
-        this.registerAchievement(
-            aBaseAchievementName,
-            0,
-            0,
-            MetaGeneratedGregtechTools.getInstance()
-                .getToolWithStats(
-                    MetaGeneratedGregtechTools.ANGLE_GRINDER,
-                    1,
-                    Materials.Osmium,
-                    Materials.Osmium,
-                    null),
-            "",
-            true);
+        this.registerAchievement(aBaseAchievementName, 0, 0, GregtechItemList.Casing_Multi_Use.get(1), "", true);
 
-        this.registerAchievement(
-            "hatch.dynamo.buffered",
-            2,
-            -2,
-            GregtechItemList.Hatch_Buffer_Dynamo_IV.get(1),
-            aBaseAchievementName,
-            false);
         // First multi anyone really needs
         this.registerAchievement(
             "multi.abs",
@@ -127,7 +106,6 @@ public class AchievementHandler {
 
         // Multis (-4/-2/0)
         this.registerAchievement("multi.pss", -16, -7, GregtechItemList.PowerSubStation.get(1), "multi.abs", false);
-        this.registerAchievement("multi.cyclo", -15, -7, GregtechItemList.COMET_Cyclotron.get(1), "multi.abs", false);
         this.registerAchievement("multi.sifter", -14, -7, ItemList.LargeSifter.get(1), "dust.eglin", false);
         this.registerAchievement("multi.cokeoven", -13, -7, ItemList.IndustrialCokeOven.get(1), "multi.abs", false);
         this.registerAchievement("multi.boiler.thermal", -12, -7, ItemList.ThermalBoiler.get(1), "multi.abs", false);
@@ -139,13 +117,6 @@ public class AchievementHandler {
             2,
             -10,
             GregtechItemList.Casing_Coil_BlastSmelter.get(1),
-            aBaseAchievementName,
-            false);
-        this.registerAchievement(
-            "casing.cyclotron.coil",
-            3,
-            -10,
-            GregtechItemList.Casing_Cyclotron_Coil.get(1),
             aBaseAchievementName,
             false);
         this.registerAchievement(
@@ -169,9 +140,9 @@ public class AchievementHandler {
             11,
             8,
             GregtechItemList.Neptunium238Dust.get(1),
-            "multi.cyclo",
+            "multi.abs",
             false);
-        this.registerAchievement("decay.radium226", 12, 8, GregtechItemList.Radium226Dust.get(1), "multi.cyclo", false);
+        this.registerAchievement("decay.radium226", 12, 8, GregtechItemList.Radium226Dust.get(1), "multi.abs", false);
 
         AchievementPage.registerAchievementPage(
             new AchievementPage(
@@ -343,10 +314,6 @@ public class AchievementHandler {
                 else if (aUnlocalName.startsWith(aStartsWith + "transformer.ha.tier.")) {
                     this.issueAchievement(aPlayer, "hiampxform");
                 }
-                // Buffered Dynamos
-                else if (aUnlocalName.startsWith(aStartsWith + "hatch.dynamo.buffer.tier.")) {
-                    this.issueAchievement(aPlayer, "hatch.dynamo.buffered");
-                }
                 // Control Core Hatch
                 else if (aUnlocalName.startsWith(aStartsWith + "hatch.control.adv")) {
                     this.issueAchievement(aPlayer, "hatch.control");
@@ -363,10 +330,6 @@ public class AchievementHandler {
                 // PSS
                 else if (aUnlocalName.equals(aStartsWith + "substation.01.input.single")) {
                     this.issueAchievement(aPlayer, "multi.pss");
-                }
-                // Cyclotron
-                else if (aUnlocalName.startsWith(aStartsWith + "cyclotron.tier.single")) {
-                    this.issueAchievement(aPlayer, "multi.cyclo");
                 }
                 // Sifter
                 else if (aUnlocalName.equals(aStartsWith + "industrialsifter.controller.tier.single")) {
@@ -392,8 +355,6 @@ public class AchievementHandler {
              */
             else if (aUnlocalName.equals("gtplusplus.blockcasings.14")) {
                 this.issueAchievement(aPlayer, "casing.abs");
-            } else if (aUnlocalName.equals("gtplusplus.blockcasings.2.9")) {
-                this.issueAchievement(aPlayer, "casing.cyclotron.coil");
             } else if (aUnlocalName.equals("gtplusplus.blockcasings.3.2")) {
                 this.issueAchievement(aPlayer, "casing.multiuse");
             } else if (aUnlocalName.equals("gtplusplus.blockcasings.3.15")) {

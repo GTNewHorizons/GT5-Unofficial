@@ -5,7 +5,7 @@ kubatech.defusioncrafter=Draconic Evolution термоядерный крафт�
 
 #NEI
 kubatech.defusioncrafter.tier=Тир корпуса: %s
-kubatech.mobhandler.eec_chance=§5Шанс добычи в EEC: %.2f%%
+kubatech.mobhandler.eec_chance=§5Шанс добычи в EEC: %s%%
 kubatech.mobhandler.eec_disabled=§5Не падает в EEC
 
 #Commands
@@ -57,16 +57,16 @@ kubatech.infodata.eec.connected_to_ritual.yes=Связан с ритуалом: 
 kubatech.infodata.eec.connected_to_ritual.no=Связан с ритуалом: §aНет
 kubatech.infodata.eec.inserted_weapon.yes=Вставленное оружие: §eДа
 kubatech.infodata.eec.inserted_weapon.no=Вставленное оружие: §eНет
-kubatech.infodata.eec.weapon.damage=Урон от атаки оружием: §e%f
-kubatech.infodata.eec.weapon.looting_level=Уровень добычи оружия: §e%d
-kubatech.infodata.eec.total_damage=Общий урон от атаки: §e%f
+kubatech.infodata.eec.weapon.damage=Урон от атаки оружием: §e%s
+kubatech.infodata.eec.weapon.looting_level=Уровень добычи оружия: §e%s
+kubatech.infodata.eec.total_damage=Общий урон от атаки: §e%s
 
 ## Exreme Industrial Greenhouse
 kubatech.infodata.eig.running_mode.setup_mode.input=Работает в режиме: §aРежим настройки (загрузка)§r
 kubatech.infodata.eig.running_mode.setup_mode.output=Работает в режиме: §aРежим настройки (выгрузка)§r
-kubatech.infodata.eig.uses.water=Использует %dЛ воды за операцию
-kubatech.infodata.eig.uses.weedex=Использует %dЛ/секунду Анти-сорняка 9000
-kubatech.infodata.eig.max_slots=Макс. слотов: §a%d§r
+kubatech.infodata.eig.uses.water=Использует %s воды за операцию
+kubatech.infodata.eig.uses.weedex=Использует %s/секунду Анти-сорняка 9000
+kubatech.infodata.eig.max_slots=Макс. слотов: §a%s§r
 kubatech.infodata.eig.used_slots=Используется слотов: %s
 kubatech.infodata.bucket.humidity=Влажность:
 kubatech.infodata.bucket.humidity.on=Вкл.
@@ -83,14 +83,14 @@ kubatech.infodata.mia.running_mode.bee_storage=Хранилище пчел (%s/%
 
 #HTGR
 kubatech.infodata.htgr.stored_fuel=§fХранимое топливо:
-kubatech.infodata.htgr.stored_fuel_entry=§f- §b%s §fx §6%s (%s, %s, %s)
+kubatech.infodata.htgr.stored_fuel_entry=§f- §b%s §fx §6%s§6 (%s§6, %s§6, %s§6)
 kubatech.infodata.htgr.burned_fuel=§fСожжённое топливо:
 kubatech.infodata.htgr.burned_fuel_entry=§f- §b%s §fx §6%s%% на выходе
-kubatech.infodata.htgr.helium_supply=§fЗапас гелия: §6%sЛ
-kubatech.infodata.htgr.coolant_per_tick=§fХладагент за тик: §6%sЛ
-kubatech.infodata.htgr.water_per_tick=§fВода за тик: §6%sЛ
-kubatech.infodata.htgr.fuel_supply=§fЗаполнение %s из %s
-kubatech.infodata.htgr.fuel_properties=§fСвойства: %s, %s, %s
+kubatech.infodata.htgr.helium_supply=§fЗапас гелия: §6%s
+kubatech.infodata.htgr.coolant_per_tick=§fХладагент за тик: §6%s
+kubatech.infodata.htgr.water_per_tick=§fВода за тик: §6%s
+kubatech.infodata.htgr.fuel_supply=§fЗаполнение %s§f из %s
+kubatech.infodata.htgr.fuel_properties=§fСвойства: %s§f, %s§f, %s
 
 #Waila
 kubatech.waila.eec.mob_type=Вид существа: %s
@@ -197,7 +197,7 @@ KT.research.ultimatetea=Вы нашли способ преобразовать 
 kubatech.tooltip.tea=Чай
 kubatech.tooltip.tea_acceptor.0=Принимает предметы "Чай" и добавляет их в вашу сеть
 kubatech.tooltip.tea_acceptor.1=Может принимать до 10 стаков за тик
-kubatech.tooltip.tea_storage.0=Расширяет хранилище чая на %s
+kubatech.tooltip.tea_storage.0=Расширяет хранилище чая на §c%s
 kubatech.tooltip.tea_ingredient.0=Это ингредиент чая
 
 kubatech.tooltip.structure.flowers=Цветы
@@ -236,3 +236,9 @@ kubatech.multiblock.MegaIndustrialApiary.wood_slab=Деревянная плит
 kubatech.multiblock.MegaIndustrialApiary.flower=Цветок (зависит от пчелы)
 kubatech.multiblock.MegaIndustrialApiary.any_casing_luv=Любой блок корпуса (LuV+)
 kubatech.multiblock.MegaIndustrialApiary.footer=Используйте обычную или дистиллированную воду, размещается вручную
+
+# Multiblocks
+gt.blockmachines.htgr.name=Высокотемпературный газоохлаждаемый реактор
+gt.blockmachines.industrialarcfurnace.controller.tier.single.name=Промышленная дуговая печь
+gt.blockmachines.multimachine.defusioncrafter.name=Draconic Evolution термоядерный крафтер
+gt.blockmachines.multimachine.extremegreenhouse.name=Экстремальная промышленная теплица

@@ -1,11 +1,9 @@
 package gregtech.api.metatileentity;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
 
-import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -27,9 +25,11 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -41,6 +41,7 @@ import net.minecraftforge.fluids.FluidTankInfo;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignment;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentProvider;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
@@ -70,6 +71,7 @@ import gregtech.api.interfaces.tileentity.IEnergyConnected;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.metatileentity.implementations.MTEBasicMachine;
+import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
@@ -83,6 +85,7 @@ import gregtech.common.render.IMTERenderer;
 import gregtech.mixin.interfaces.accessors.EntityItemAccessor;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTESteamMultiBlockBase;
 import ic2.api.Direction;
+import io.netty.buffer.ByteBuf;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -96,6 +99,8 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
 
     private final boolean[] mActiveEUInputs = new boolean[] { false, false, false, false, false, false };
     private final boolean[] mActiveEUOutputs = new boolean[] { false, false, false, false, false, false };
+    // Inputs in bits 0-5, outputs in bits 6-11; -1 until first computed.
+    private int activeEUFaceMask = -1;
     public long mLastSoundTick = 0;
     public boolean mWasShutdown = false;
     public @Nonnull ShutDownReason lastShutDownReason = ShutDownReasonRegistry.NONE;
@@ -335,7 +340,6 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
                 if (mTickTimer > 10) {
                     maybeSendTextureData();
                     handleUpdateDataChangeServer();
-                    handleSidedRedstoneChangeServer();
 
                     if (mLightValue != oldLightValue) {
                         updateLightValue();
@@ -439,10 +443,20 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         if (!mMetaTileEntity.isEnetOutput() && !mMetaTileEntity.isEnetInput()) {
             return;
         }
+        int mask = 0;
         for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
             int ordinalSide = side.ordinal();
-            mActiveEUInputs[ordinalSide] = isEnergyInputSide(side);
-            mActiveEUOutputs[ordinalSide] = isEnergyOutputSide(side);
+            final boolean input = isEnergyInputSide(side);
+            final boolean output = isEnergyOutputSide(side);
+            mActiveEUInputs[ordinalSide] = input;
+            mActiveEUOutputs[ordinalSide] = output;
+            if (input) mask |= side.flag;
+            if (output) mask |= side.flag << 6;
+        }
+        // Role changes (transformer mode, covers) don't touch cable connections, so the graph must be told.
+        if (mask != activeEUFaceMask) {
+            if (activeEUFaceMask != -1) requestCableUpdate();
+            activeEUFaceMask = mask;
         }
     }
 
@@ -602,8 +616,9 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
      * Handles cable power node updates
      */
     private void handleCableUpdates() {
+        if (mTickTimer == 1) invalidatePowerNodeMaps();
         if (mTickTimer > 20 && cableUpdateDelay == 0) {
-            generatePowerNodes();
+            generatePowerNodes(false);
         }
         cableUpdateDelay--;
     }
@@ -680,53 +695,21 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     }
 
     @Override
-    public final byte[] getInitialDataForClient() {
-        return ByteBuffer.allocate(2 + 24 + 4)
-            .putShort(mID)
-            .putInt(getCoverAtSide(ForgeDirection.DOWN).getCoverID())
-            .putInt(getCoverAtSide(ForgeDirection.UP).getCoverID())
-            .putInt(getCoverAtSide(ForgeDirection.NORTH).getCoverID())
-            .putInt(getCoverAtSide(ForgeDirection.SOUTH).getCoverID())
-            .putInt(getCoverAtSide(ForgeDirection.WEST).getCoverID())
-            .putInt(getCoverAtSide(ForgeDirection.EAST).getCoverID())
-            .put(getTextureData())
-            .put(getUpdateData())
-            .put(getSidedRedstoneMask())
-            .put(getColorRaw())
-            .array();
+    public final void tileWriteToStream(ByteBuf buffer) {
+        super.tileWriteToStream(buffer);
+        buffer.writeByte(getTextureData());
+        buffer.writeByte(getUpdateData());
+        buffer.writeByte(getSidedRedstoneMask());
+        buffer.writeByte(getColorRaw());
     }
 
     @Override
-    public final void receiveInitialDataOnClient(byte[] data) {
-        ByteBuffer buffer = ByteBuffer.wrap(data);
-        receiveMetaTileEntityData(
-            buffer.getShort(),
-            buffer.getInt(),
-            buffer.getInt(),
-            buffer.getInt(),
-            buffer.getInt(),
-            buffer.getInt(),
-            buffer.getInt(),
-            buffer.get(),
-            buffer.get(),
-            buffer.get(),
-            buffer.get());
-    }
-
-    public final void receiveMetaTileEntityData(short aID, int aCover0, int aCover1, int aCover2, int aCover3,
-        int aCover4, int aCover5, byte aTextureData, byte aUpdateData, byte aRedstoneData, byte aColorData) {
-        issueTextureUpdate();
-        if (mID != aID && aID > 0) {
-            mID = aID;
-            createNewMetatileEntity(mID);
-        }
-
-        CoverRegistry.cover(this, aCover0, aCover1, aCover2, aCover3, aCover4, aCover5);
-
-        receiveClientEvent(GregTechTileClientEvents.CHANGE_COMMON_DATA, aTextureData);
-        receiveClientEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, aUpdateData & 0x7F);
-        receiveClientEvent(GregTechTileClientEvents.CHANGE_COLOR, aColorData);
-        receiveClientEvent(GregTechTileClientEvents.CHANGE_REDSTONE_OUTPUT, aRedstoneData);
+    public final void tileReadFromStream(ByteBuf buffer) {
+        super.tileReadFromStream(buffer);
+        receiveClientEvent(GregTechTileClientEvents.CHANGE_COMMON_DATA, buffer.readByte());
+        receiveClientEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, buffer.readByte() & 0x7F);
+        receiveClientEvent(GregTechTileClientEvents.CHANGE_REDSTONE_OUTPUT, buffer.readByte());
+        receiveClientEvent(GregTechTileClientEvents.CHANGE_COLOR, buffer.readByte());
     }
 
     @Override
@@ -790,45 +773,47 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     }
 
     @Override
-    public ArrayList<String> getDebugInfo(EntityPlayer aPlayer, int aLogLevel) {
-        final ArrayList<String> tList = new ArrayList<>();
-        if (aLogLevel > 2) {
-            tList.add(
-                StatCollector.translateToLocalFormatted(
-                    "GT5U.scanner.debug.meta_id",
-                    mID,
-                    canAccessData() ? StatCollector.translateToLocal("GT5U.multiblock.scanner.valid")
-                        : StatCollector.translateToLocal("GT5U.multiblock.scanner.invalid"))
-                    + (mMetaTileEntity == null
-                        ? EnumChatFormatting.RED + " MetaTileEntity == null!" + EnumChatFormatting.RESET
-                        : ""));
+    public void addDebugInfoComp(EntityPlayer player, int logLevel, ArrayList<IChatComponent> components) {
+        if (logLevel > 2) {
+            components.add(
+                new ChatComponentTranslation(
+                    "GT5U.scanner.debug.meta_id.v2",
+                    new ChatComponentText(String.valueOf(mID))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)),
+                    new ChatComponentTranslation(
+                        canAccessData() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid"),
+                    mMetaTileEntity == null
+                        ? new ChatComponentTranslation("GT5U.multiblock.scanner.is_meta_tile_entity")
+                        : new ChatComponentText("")));
         }
-        if (aLogLevel > 1 && mMetaTileEntity != null) {
-            addProfilingInformation(tList);
-            tList.add(
-                StatCollector.translateToLocal(
-                    mMetaTileEntity.isAccessAllowed(aPlayer) ? "GT5U.scanner.debug.accessible"
+        if (logLevel > 1 && mMetaTileEntity != null) {
+            addProfilingInformation(components);
+            components.add(
+                new ChatComponentTranslation(
+                    mMetaTileEntity.isAccessAllowed(player) ? "GT5U.scanner.debug.accessible"
                         : "GT5U.scanner.debug.not_accessible"));
-            tList.add(
-                StatCollector.translateToLocalFormatted(
+            components.add(
+                new ChatComponentTranslation(
                     "GT5U.scanner.debug.sound_requests",
-                    formatNumber(mMetaTileEntity.mSoundRequests),
-                    formatNumber(mTickTimer - mLastCheckTick)));
+                    new ChatComponentNumber(mMetaTileEntity.mSoundRequests)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                    new ChatComponentNumber(mTickTimer - mLastCheckTick)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
             mLastCheckTick = mTickTimer;
             mMetaTileEntity.mSoundRequests = 0;
         }
-        if (aLogLevel > 0) {
-            tList.add(
-                StatCollector.translateToLocal(
+        if (logLevel > 0) {
+            components.add(
+                new ChatComponentTranslation(
                     mActive ? "GT5U.scanner.debug.machine_active" : "GT5U.scanner.debug.machine_inactive"));
-            tList.add(
-                StatCollector.translateToLocal(
+            components.add(
+                new ChatComponentTranslation(
                     isAllowedToWork() ? "GT5U.scanner.debug.machine_allowed_to_work"
                         : "GT5U.scanner.debug.machine_not_allowed_to_work"));
-            if (!mHasEnoughEnergy) tList.add(StatCollector.translateToLocal("GT5U.scanner.debug.needs_power"));
+            if (!mHasEnoughEnergy) components.add(new ChatComponentTranslation("GT5U.scanner.debug.needs_power"));
         }
-        if (joinedIc2Enet) tList.add(StatCollector.translateToLocal("GT5U.scanner.debug.ic2_enet"));
-        return mMetaTileEntity.getSpecialDebugInfo(this, aPlayer, aLogLevel, tList);
+        if (joinedIc2Enet) components.add(new ChatComponentTranslation("GT5U.scanner.debug.ic2_enet"));
+        if (mMetaTileEntity != null) mMetaTileEntity.addSpecialDebugInfoComp(this, player, logLevel, components);
     }
 
     @Override
@@ -837,12 +822,14 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     }
 
     @Override
-    public String[] getInfoData() {
-        return canAccessData() ? getMetaTileEntity().getInfoData() : GTValues.emptyStringArray;
+    public void getInfoData(List<IChatComponent> info) {
+        if (canAccessData()) {
+            getMetaTileEntity().getInfoData(info);
+        }
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
+    public void getExtraInfoData(List<IChatComponent> info) {
         if (canAccessData()) {
             getMetaTileEntity().getExtraInfoData(info);
         }
@@ -871,7 +858,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
             mMetaTileEntity.onFacingChange();
 
             doEnetUpdate();
-            cableUpdateDelay = 10;
+            requestCableUpdate();
 
             if (mMetaTileEntity.shouldTriggerBlockUpdate()) {
                 // If we're triggering a block update this will call onMachineBlockUpdate()
@@ -944,6 +931,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     public void invalidate() {
         tileEntityInvalid = false;
         leaveEnet();
+        invalidatePowerNodeMaps(true);
         if (canAccessData()) {
             invalidateAE();
             mMetaTileEntity.onRemoval();
@@ -954,6 +942,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
 
     @Override
     public void onUnload() {
+        invalidatePowerNodeMaps(true);
         if (canAccessData()) {
             onCoverUnload();
             mMetaTileEntity.onUnload();
@@ -1151,6 +1140,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     }
 
     public void generatePowerNodes() {
+        generatePowerNodes(true);
+    }
+
+    private void generatePowerNodes(boolean forceRefresh) {
         if (isServerSide() && (isEnetInput() || isEnetOutput())) {
             final int time = MinecraftServer.getServer()
                 .getTickCounter();
@@ -1159,10 +1152,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
                     final IGregTechTileEntity TE = getIGregTechTileEntityAtSide(side);
                     if (TE instanceof BaseMetaPipeEntity pipe
                         && (pipe.getConnections() & side.getOpposite().flag) != 0) {
-                        final Node node = pipe.getNode();
+                        final Node node = pipe.getNodeMap();
                         if (node == null) {
                             new GenerateNodeMapPower(pipe);
-                        } else if (node.mCreationTime != time) {
+                        } else if ((!node.isNodeMapValid() || forceRefresh) && node.mCreationTime != time) {
                             GenerateNodeMap.clearNodeMap(node, -1);
                             new GenerateNodeMapPower(pipe);
                         }
@@ -1174,6 +1167,31 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
 
     public void setCableUpdateDelay(int delay) {
         cableUpdateDelay = delay;
+    }
+
+    private void requestCableUpdate() {
+        invalidatePowerNodeMaps();
+        setCableUpdateDelay(10);
+    }
+
+    private void invalidatePowerNodeMaps() {
+        invalidatePowerNodeMaps(false);
+    }
+
+    private void invalidatePowerNodeMaps(boolean scheduleRebuild) {
+        if (worldObj == null || worldObj.isRemote) return;
+        for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
+            if (!worldObj.blockExists(getOffsetX(side, 1), getOffsetY(side, 1), getOffsetZ(side, 1))) continue;
+            final IGregTechTileEntity tileEntity = getIGregTechTileEntityAtSide(side);
+            if (tileEntity instanceof BaseMetaPipeEntity pipe && pipe.getMetaTileEntity() instanceof MTECable
+                && (pipe.getConnections() & side.getOpposite().flag) != 0) {
+                final Node node = pipe.getNodeMap();
+                if (node != null) node.invalidateNodeMap();
+                if (scheduleRebuild) {
+                    GregTechAPI.causeCableUpdate(worldObj, pipe.xCoord, pipe.yCoord, pipe.zCoord);
+                }
+            }
+        }
     }
 
     @Override
@@ -1448,6 +1466,46 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         final ForgeDirection wrenchingSide = GTUtility.determineWrenchingSide(side, aX, aY, aZ);
         final ForgeDirection effectiveSide = !hasCoverAtSide(side) ? wrenchingSide : side;
         Cover effectiveSideCover = getCoverAtSide(effectiveSide);
+        final ItemStack tCurrentItem = aPlayer.inventory.getCurrentItem();
+        final boolean hasPermission = !privateAccess() || (isServerSide() && aPlayer.getUniqueID()
+            .equals(getOwnerUuid()));
+
+        if (tCurrentItem != null && hasPermission) {
+            if (!hasCoverAtSide(effectiveSide)) {
+                if (aPlayer.isSneaking() && CoverRegistry.isCover(tCurrentItem)) {
+                    if (CoverRegistry.getCoverPlacer(tCurrentItem)
+                        .isCoverPlaceable(effectiveSide, tCurrentItem, this)
+                        && mMetaTileEntity.allowCoverOnSide(effectiveSide, tCurrentItem)) {
+
+                        CoverRegistry.getCoverPlacer(tCurrentItem)
+                            .placeCover(aPlayer, tCurrentItem, this, effectiveSide);
+
+                        if (!aPlayer.capabilities.isCreativeMode) tCurrentItem.stackSize--;
+                        if (isServerSide()) {
+                            sendSoundToPlayers(SoundResource.GTCEU_OP_WRENCH, 1.0F, 1);
+                            issueTileUpdate();
+                        } else {
+                            issueTextureUpdate();
+                        }
+                    }
+                    return true;
+                }
+            } else {
+                if (aPlayer.isSneaking() && GTUtility.isStackInList(tCurrentItem, GregTechAPI.sCrowbarList)) {
+                    if (isServerSide()) {
+                        if (GTModHandler.damageOrDechargeItem(tCurrentItem, 1, 1000, aPlayer)) {
+                            sendSoundToPlayers(SoundResource.RANDOM_BREAK, 1.0F, -1);
+                            dropCover(effectiveSide, side);
+                        }
+                    } else {
+                        detachCover(effectiveSide);
+                        issueTextureUpdate();
+                    }
+                    return true;
+                }
+            }
+        }
+
         if (isClientSide()) {
             final ItemStack tCurrentItemClient = aPlayer.inventory.getCurrentItem();
             // The server handles these tools the same regardless of sneaking, so mirror that here too.
@@ -1464,9 +1522,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         }
 
         if (isServerSide()) {
-            if (!privateAccess() || aPlayer.getDisplayName()
-                .equalsIgnoreCase(getOwnerName())) {
-                final ItemStack tCurrentItem = aPlayer.inventory.getCurrentItem();
+            if (hasPermission) {
                 if (tCurrentItem != null) {
                     final boolean isHardHammer = GTUtility.isStackInList(tCurrentItem, GregTechAPI.sHardHammerList);
                     final boolean isJackhammer = GTUtility.isStackInList(tCurrentItem, GregTechAPI.sJackhammerList);
@@ -1481,12 +1537,12 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
                             && ((MTEBasicMachine) mMetaTileEntity).setMainFacing(wrenchingSide)) {
                             GTModHandler.damageOrDechargeItem(tCurrentItem, 1, 1000, aPlayer);
                             sendSoundToPlayers(SoundResource.GTCEU_OP_WRENCH, 1.0F, 1);
-                            cableUpdateDelay = 10;
+                            requestCableUpdate();
                         } else if (mMetaTileEntity
                             .onWrenchRightClick(side, wrenchingSide, aPlayer, aX, aY, aZ, tCurrentItem)) {
                                 GTModHandler.damageOrDechargeItem(tCurrentItem, 1, 1000, aPlayer);
                                 sendSoundToPlayers(SoundResource.GTCEU_OP_WRENCH, 1.0F, 1);
-                                cableUpdateDelay = 10;
+                                requestCableUpdate();
                             }
 
                         if (tCurrentItem.stackSize == 0) ForgeEventFactory.onPlayerDestroyItem(aPlayer, tCurrentItem);
@@ -1583,7 +1639,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
                         }
                         if (tCurrentItem.stackSize == 0) ForgeEventFactory.onPlayerDestroyItem(aPlayer, tCurrentItem);
                         doEnetUpdate();
-                        cableUpdateDelay = 10;
+                        requestCableUpdate();
                         return true;
                     }
 
@@ -1596,52 +1652,28 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
                                 ForgeEventFactory.onPlayerDestroyItem(aPlayer, tCurrentItem);
                         }
                         doEnetUpdate();
-                        cableUpdateDelay = 10;
+                        requestCableUpdate();
                         return true;
                     }
 
-                    if (!hasCoverAtSide(effectiveSide)) {
-                        if (aPlayer.isSneaking() && CoverRegistry.isCover(tCurrentItem)) {
-                            if (CoverRegistry.getCoverPlacer(tCurrentItem)
-                                .isCoverPlaceable(effectiveSide, tCurrentItem, this)
-                                && mMetaTileEntity.allowCoverOnSide(effectiveSide, tCurrentItem)) {
+                    if (isHardHammer || isJackhammer) {
+                        // Configuration of delicate electronics calls for a tool with precision and subtlety.
+                        if (GTModHandler.damageOrDechargeItem(tCurrentItem, 1, 1000, aPlayer)) {
+                            if (effectiveSideCover.isValid()) {
+                                if (effectiveSideCover.allowsTickRateAddition()) {
+                                    effectiveSideCover.onCoverJackhammer(aPlayer);
+                                    sendSoundToPlayers(SoundResource.IC2_TOOLS_DRILL_DRILL_SOFT, 1.0F, 1);
 
-                                CoverRegistry.getCoverPlacer(tCurrentItem)
-                                    .placeCover(aPlayer, tCurrentItem, this, effectiveSide);
-
-                                if (!aPlayer.capabilities.isCreativeMode) tCurrentItem.stackSize--;
-                                sendSoundToPlayers(SoundResource.GTCEU_OP_WRENCH, 1.0F, 1);
-                                issueTileUpdate();
-                            }
-                            return true;
-                        }
-                    } else {
-                        if (aPlayer.isSneaking() && GTUtility.isStackInList(tCurrentItem, GregTechAPI.sCrowbarList)) {
-                            if (GTModHandler.damageOrDechargeItem(tCurrentItem, 1, 1000, aPlayer)) {
-                                sendSoundToPlayers(SoundResource.RANDOM_BREAK, 1.0F, -1);
-                                dropCover(effectiveSide, side);
+                                } else {
+                                    GTUtility.sendChatTrans(aPlayer, "gt.cover.info.chat.tick_rate_not_allowed");
+                                }
                                 if (tCurrentItem.stackSize == 0)
                                     ForgeEventFactory.onPlayerDestroyItem(aPlayer, tCurrentItem);
-                            }
-                            return true;
-                        } else if (isHardHammer || isJackhammer) {
-                            // Configuration of delicate electronics calls for a tool with precision and subtlety.
-                            if (GTModHandler.damageOrDechargeItem(tCurrentItem, 1, 1000, aPlayer)) {
-                                if (effectiveSideCover.isValid()) {
-                                    if (effectiveSideCover.allowsTickRateAddition()) {
-                                        effectiveSideCover.onCoverJackhammer(aPlayer);
-                                        sendSoundToPlayers(SoundResource.IC2_TOOLS_DRILL_DRILL_SOFT, 1.0F, 1);
-
-                                    } else {
-                                        GTUtility.sendChatTrans(aPlayer, "gt.cover.info.chat.tick_rate_not_allowed");
-                                    }
-                                    if (tCurrentItem.stackSize == 0)
-                                        ForgeEventFactory.onPlayerDestroyItem(aPlayer, tCurrentItem);
-                                    return true;
-                                }
+                                return true;
                             }
                         }
                     }
+
                     // End item != null
                 } else if (aPlayer.isSneaking()) { // Sneak click, no tool -> open cover config if possible.
                     return effectiveSideCover.isValid() && effectiveSideCover.onCoverShiftRightClick(aPlayer);
@@ -1800,8 +1832,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
      */
     @Override
     public boolean canInsertItem(int slotIndex, ItemStack stack, int ordinalSide) {
+        final Cover cover = getCoverAtSide(ForgeDirection.getOrientation(ordinalSide));
         return canAccessData() && (mRunningThroughTick || !mInputDisabled)
-            && getCoverAtSide(ForgeDirection.getOrientation(ordinalSide)).letsItemsIn(slotIndex)
+            && cover.letsItemsIn(slotIndex)
+            && cover.allowsItemInsert(stack)
             && mMetaTileEntity.canInsertItem(slotIndex, stack, ordinalSide);
     }
 
@@ -1811,8 +1845,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     @Override
     public boolean canExtractItem(int slotIndex, ItemStack stack, int ordinalSide) {
         final ForgeDirection side = ForgeDirection.getOrientation(ordinalSide);
+        final Cover cover = getCoverAtSide(side);
         return canAccessData() && (mRunningThroughTick || !mOutputDisabled)
-            && getCoverAtSide(side).letsItemsOut(slotIndex)
+            && cover.letsItemsOut(slotIndex)
+            && cover.allowsItemExtract(stack)
             && mMetaTileEntity.canExtractItem(slotIndex, stack, ordinalSide);
     }
 
@@ -2414,7 +2450,9 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
 
     @Override
     public double getMaxRenderDistanceSquared() {
-        return getMetaTileEntity() instanceof IMTERenderer mteRenderer ? mteRenderer.getMaxRenderDistanceSquared()
-            : super.getMaxRenderDistanceSquared();
+        final IMetaTileEntity metaTileEntity = getMetaTileEntity();
+        if (metaTileEntity instanceof IMTERenderer mteRenderer) return mteRenderer.getMaxRenderDistanceSquared();
+        if (metaTileEntity != null) return 0;
+        return super.getMaxRenderDistanceSquared();
     }
 }

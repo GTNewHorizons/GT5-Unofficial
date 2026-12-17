@@ -10,6 +10,8 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.strongCheckOrAddUser;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,7 +21,11 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -27,6 +33,8 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -38,9 +46,9 @@ import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.HatchElement;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -57,19 +65,23 @@ import gregtech.common.gui.modularui.multiblock.AntimatterGeneratorGui;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<AntimatterGenerator>
     implements ISurvivalConstructable {
 
+    public static final BigDecimal ANTIMATTER_FUEL_VALUE = BigDecimal.valueOf(1_000_000_000_000L);
     public static final String MAIN_NAME = "antimatterGenerator";
-    protected IStructureDefinition<AntimatterGenerator> multiDefinition = null;
-    protected int times = 1;
+
     private UUID owner_uuid;
     private boolean wirelessEnabled = false;
     private long lastCycleTick = 0;
+    private BigInteger euLastCycle = BigInteger.ZERO;
+    private BigInteger hatchCount = BigInteger.ZERO;
+    private BigInteger euCapacity = BigInteger.ZERO;
+    private int avgEffCounter = 0;
 
-    private long euLastCycle = 0;
     private float annihilationEfficiency = 0f;
-    public static final long ANTIMATTER_FUEL_VALUE = 1_000_000_000_000L;
+    private float avgEffCache;
     private final List<Float> avgEff = new ArrayList<>(10);
 
     private static final ClassValue<IStructureDefinition<AntimatterGenerator>> STRUCTURE_DEFINITION = new ClassValue<>() {
@@ -89,7 +101,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
                     'H',
                     lazy(
                         x -> HatchElementBuilder.<AntimatterGenerator>builder()
-                            .anyOf(HatchElement.ExoticDynamo)
+                            .anyOf(HatchElement.LaserSource)
                             .casingIndex(x.textureIndex(2))
                             .hint(2)
                             .buildAndChain(Loaders.gravityStabilizationCasing, 0)))
@@ -150,9 +162,8 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
         }
         // Set stats if one fluid supplied.
         if ((containedAntimatter == 0 && catalystFluid != null) || (containedAntimatter > 0 && catalystFluid == null)) {
-            this.annihilationEfficiency = 0;
-            this.euLastCycle = 0;
-            setAvgEff(0f);
+            this.euLastCycle = BigInteger.ZERO;
+            updateAnnihilationEfficiency(0f);
         }
 
         recipesDone++;
@@ -171,40 +182,32 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
             modifier = 1.03F;
         }
         long catalystCount = catalyst.amount;
-        long generatedEU = 0;
+        BigInteger generatedEU;
 
         if (modifier != null) {
             float efficiency = Math
                 .min(((float) antimatter / (float) catalystCount), ((float) catalystCount / (float) antimatter));
-            this.annihilationEfficiency = efficiency;
-            setAvgEff(efficiency);
-            generatedEU = (long) ((Math.pow(antimatter, modifier) * ANTIMATTER_FUEL_VALUE) * efficiency);
+            updateAnnihilationEfficiency(efficiency);
+            generatedEU = ANTIMATTER_FUEL_VALUE.multiply(BigDecimal.valueOf(Math.pow(antimatter, modifier)))
+                .multiply(BigDecimal.valueOf(efficiency))
+                .toBigInteger();
         } else { // Set stats and return if supplied antimatter with incorrect fluid.
-            this.annihilationEfficiency = 0;
-            this.euLastCycle = 0;
-            setAvgEff(0f);
+            this.euLastCycle = BigInteger.ZERO;
+            updateAnnihilationEfficiency(0f);
             return;
         }
 
+        // Clamp the EU to the total capacity of the laser source hatches
+        generatedEU = generatedEU.min(euCapacity);
+        this.euLastCycle = generatedEU;
+
         if (wirelessEnabled && modifier >= 1.03F) {
-            // Clamp the EU to the maximum of the hatches so wireless cannot bypass the limitations
-            long euCapacity = 0;
-            for (MTEHatch tHatch : getExoticDynamoHatches()) {
-                euCapacity += tHatch.maxEUStore();
-            }
-
-            // Prevent -Generation when long overflow
-            if (generatedEU < 0) generatedEU = Long.MAX_VALUE;
-            if (euCapacity < 0) euCapacity = Long.MAX_VALUE;
-
-            generatedEU = Math.min(generatedEU, euCapacity);
-            this.euLastCycle = generatedEU;
             addEUToGlobalEnergyMap(owner_uuid, generatedEU);
         } else {
-            this.euLastCycle = generatedEU;
-            float invHatchCount = 1.0F / (float) mExoticDynamoHatches.size();
+            long euPerHatch = generatedEU.divide(hatchCount)
+                .longValue();
             for (MTEHatch tHatch : getExoticDynamoHatches()) {
-                tHatch.setEUVar(tHatch.getEUVar() + (long) (generatedEU * invHatchCount));
+                tHatch.setEUVar(tHatch.getEUVar() + euPerHatch);
             }
         }
     }
@@ -213,9 +216,21 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         if (!checkPiece(MAIN_NAME, 17, 41, 0, errors)) return;
         if (mExoticDynamoHatches.isEmpty()) {
-            errors.add(StructureErrors.hatchCount(ErrorType.TOO_FEW, HatchElement.ExoticDynamo, 0, 1));
+            errors.add(StructureErrors.hatchCount(ErrorType.TOO_FEW, HatchElement.LaserSource, 0, 1));
         }
         checkHasInputHatch(errors);
+        hatchCount = BigInteger.valueOf(mExoticDynamoHatches.size());
+        euCapacity = BigInteger.ZERO;
+        for (MTEHatch tHatch : getExoticDynamoHatches()) {
+            euCapacity = euCapacity.add(BigInteger.valueOf(tHatch.maxEUStore()));
+        }
+    }
+
+    @Override
+    public void clearHatches() {
+        super.clearHatches();
+        hatchCount = BigInteger.ZERO;
+        euCapacity = BigInteger.ZERO;
     }
 
     @Override
@@ -253,8 +268,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
         wirelessEnabled = !wirelessEnabled;
         GTUtility.sendChatTrans(
             aPlayer,
-            wirelessEnabled ? "gg.chat.antimatter_generator.wireless_mode.enable"
-                : "gg.chat.antimatter_generator.wireless_mode.disable");
+            wirelessEnabled ? "GT5U.chat.wireless_mode.enabled" : "GT5U.chat.wireless_mode.disabled");
         if (wirelessEnabled) {
             GTUtility.sendChatTrans(aPlayer, "gg.chat.antimatter_generator.wireless_mode.enable.hint");
         }
@@ -280,131 +294,25 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Antimatter Generator, SLAM")
-            .addInfo("Annihilating Antimatter like it's 2205!")
-            .addSeparator()
-            .addInfo(
-                "Generates energy by reacting " + EnumChatFormatting.AQUA
-                    + "Semi-Stable Antimatter"
-                    + EnumChatFormatting.GRAY
-                    + " with "
-                    + EnumChatFormatting.GOLD
-                    + "Matter")
-            .addInfo(
-                "Annihilation uses an equal amount of " + EnumChatFormatting.AQUA
-                    + "Antimatter"
-                    + EnumChatFormatting.GRAY
-                    + " and "
-                    + EnumChatFormatting.GOLD
-                    + "Matter")
-            .addInfo(
-                "Consumes " + EnumChatFormatting.GOLD
-                    + "all inputs"
-                    + EnumChatFormatting.GRAY
-                    + " every processing cycle")
-            .addInfo(EnumChatFormatting.RED + "Voids any invalid fluid!")
-            .addInfo("A cycle lasts 5 seconds")
-            .addInfo(
-                "An imbalance between " + EnumChatFormatting.AQUA
-                    + "Antimatter"
-                    + EnumChatFormatting.GRAY
-                    + " and "
-                    + EnumChatFormatting.GOLD
-                    + "Matter"
-                    + EnumChatFormatting.RED
-                    + " decreases efficiency!"
-                    + EnumChatFormatting.GRAY)
-            .addInfo(
-                "Efficiency formula: Min(" + EnumChatFormatting.AQUA
-                    + "Antimatter"
-                    + EnumChatFormatting.GRAY
-                    + "/"
-                    + EnumChatFormatting.GOLD
-                    + "Matter"
-                    + EnumChatFormatting.GRAY
-                    + ", "
-                    + EnumChatFormatting.GOLD
-                    + "Matter"
-                    + EnumChatFormatting.GRAY
-                    + "/"
-                    + EnumChatFormatting.AQUA
-                    + "Antimatter"
-                    + EnumChatFormatting.GRAY
-                    + ")")
-            .addInfo("Any excess EU generated will be " + EnumChatFormatting.RED + "voided!" + EnumChatFormatting.GRAY)
-            .addInfo(
-                "Cannot produce more than " + EnumChatFormatting.GREEN
-                    + GTUtility.scientificFormat(Long.MAX_VALUE)
-                    + EnumChatFormatting.GRAY
-                    + " EU per cycle")
-            .addSeparator()
-            .addInfo(
-                "Energy production formula: " + EnumChatFormatting.GREEN
-                    + EnumChatFormatting.BOLD
-                    + EnumChatFormatting.UNDERLINE
-                    + "A"
-                    + EnumChatFormatting.RESET
-                    + EnumChatFormatting.GRAY
-                    + " * ("
-                    + EnumChatFormatting.AQUA
-                    + "Antimatter"
-                    + EnumChatFormatting.GRAY
-                    + " ^ "
-                    + EnumChatFormatting.GOLD
-                    + EnumChatFormatting.BOLD
-                    + EnumChatFormatting.UNDERLINE
-                    + "E"
-                    + EnumChatFormatting.RESET
-                    + EnumChatFormatting.GRAY
-                    + ") EU/Cycle")
-            .addInfo(
-                "" + EnumChatFormatting.GREEN
-                    + EnumChatFormatting.BOLD
-                    + EnumChatFormatting.UNDERLINE
-                    + "A"
-                    + EnumChatFormatting.RESET
-                    + EnumChatFormatting.GREEN
-                    + "ntimatter energy"
-                    + EnumChatFormatting.GRAY
-                    + " base value: "
-                    + EnumChatFormatting.GREEN
-                    + GTUtility.scientificFormat(ANTIMATTER_FUEL_VALUE)
-                    + EnumChatFormatting.GRAY
-                    + " EU/L")
-            .addInfo(
-                "" + EnumChatFormatting.GOLD
-                    + EnumChatFormatting.BOLD
-                    + EnumChatFormatting.UNDERLINE
-                    + "E"
-                    + EnumChatFormatting.RESET
-                    + EnumChatFormatting.GOLD
-                    + "nergy production boost"
-                    + EnumChatFormatting.RESET
-                    + EnumChatFormatting.GRAY
-                    + ":")
-            .addInfo("1. Molten Copper: " + EnumChatFormatting.GOLD + "1.00")
-            .addInfo("2. Molten Superconductor Base UIV: " + EnumChatFormatting.GOLD + "1.02")
-            .addInfo("3. Molten Superconductor Base UMV: " + EnumChatFormatting.GOLD + "1.03")
-            .addSeparator()
-            .addInfo("Switch the power destination to your wireless network with a screwdriver")
-            .addInfo("Wireless mode requires Superconductor Base UMV to work")
-            .addInfo("Wireless mode is still limited by hatch capacity")
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.antimatter_generator"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "antimatter-generator"),
+                ImmutableMap.of(
+                    "fuel_value", GTUtility.scientificFormat(ANTIMATTER_FUEL_VALUE.toBigInteger())))
             .beginStructureBlock(35, 43, 35, true)
-            .addController("Front center, 2nd layer")
-            .addCasing("4127-4128", "Magnetic Flux Casing", false)
-            .addCasing("2481-2544", "Gravity Stabilization Casing", false)
-            .addCasing("1008", "Any Transcendentally Reinforced Borosilicate Glass Block", false)
-            .addCasing("600", "Antimatter Annihilation Matrix", false)
-            .addCasing("292", "Naquadria Frame Box", false)
-            .addCasing("209", "Advanced Filter Casing", false)
-            .addCasing("32", "Protomatter Activation Coil", false)
-            .addMiscHatch(
-                "1-64",
-                StatCollector.translateToLocal("GT5U.tooltip.structure.laser_source_hatch"),
-                "Any bottom leg casing",
-                2)
-            .addInputHatch("1-2", "Either center side casing", 1)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
+            .addCasing("4127-4128", new ItemStack(Loaders.magneticFluxCasing, 1).getDisplayName(), false)
+            .addCasing("2481-2544", new ItemStack(Loaders.gravityStabilizationCasing, 1).getDisplayName(), false)
+            .addCasing("1008", StatCollector.translateToLocalFormatted("GT5U.MBTT.HatchInfo", new ItemStack(ItemRegistry.bw_realglas, 1, 8).getDisplayName()), false)
+            .addCasing("600", new ItemStack(Loaders.antimatterAnnihilationMatrix, 1).getDisplayName(), false)
+            .addCasing("292", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Naquadria), false)
+            .addCasing("209", new ItemStack(GregTechAPI.sBlockCasings9, 1, 1).getDisplayName(), false)
+            .addCasing("32", new ItemStack(Loaders.protomatterActivationCoil, 1).getDisplayName(), false)
+            .addMiscHatch("1-64", StatCollector.translateToLocal("GT5U.tooltip.structure.laser_source_hatch"), StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_leg_casing"), 2)
+            .addInputHatch("1-2", StatCollector.translateToLocal("gt.mbtt.structure.either_center_side_casing"), 1)
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
@@ -413,22 +321,26 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
-        info.add("gg.infodata.antimatter_generator.header");
+    public void getExtraInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("gg.infodata.antimatter_generator.header"));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_generator.eu_produced", formatNumber(this.euLastCycle)));
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_generator.eu_produced",
+                new ChatComponentNumber(this.euLastCycle)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         info.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "gg.infodata.antimatter_generator.efficiency",
-                formatNumber(Math.ceil(this.annihilationEfficiency * 100))));
+                new ChatComponentNumber(Math.ceil(this.annihilationEfficiency * 100))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
         info.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "gg.infodata.antimatter_generator.efficiency.avg",
-                formatNumber(Math.ceil(this.avgEffCache * 100))));
+                new ChatComponentNumber(Math.ceil(this.avgEffCache * 100))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
     }
 
-    public long getEnergyProduced() {
+    public BigInteger getEnergyProduced() {
         return this.euLastCycle;
     }
 
@@ -436,15 +348,16 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
         return this.annihilationEfficiency;
     }
 
-    private int n = 0;
-
-    private void setAvgEff(float a) {
-        if (n == 10) n = 0;
+    /// Adds a new efficiency value to the average efficiency calculation and replaces the oldest value in the list
+    /// once the list is full
+    private void updateAnnihilationEfficiency(float newEfficiency) {
+        this.annihilationEfficiency = newEfficiency;
+        if (avgEffCounter == 10) avgEffCounter = 0;
         if (this.avgEff.size() < 10) {
-            this.avgEff.add(a);
+            this.avgEff.add(newEfficiency);
         } else {
-            this.avgEff.set(n, a);
-            n++;
+            this.avgEff.set(avgEffCounter, newEfficiency);
+            avgEffCounter++;
         }
 
         float b = 0;
@@ -458,8 +371,6 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
         return this.avgEffCache;
     }
 
-    protected float avgEffCache;
-
     @Override
     public IStructureDefinition<AntimatterGenerator> getStructureDefinition() {
         return STRUCTURE_DEFINITION.get(getClass());
@@ -469,8 +380,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
         IWailaDataAccessor accessor, IWailaConfigHandler config) {
         list.add(
-            StatCollector
-                .translateToLocalFormatted("gui.AntimatterGenerator.0.s", formatNumber(tag.getLong("curProducedEU"))));
+            StatCollector.translateToLocalFormatted("gui.AntimatterGenerator.0.s", tag.getString("curProducedEU")));
         list.add(
             StatCollector.translateToLocalFormatted(
                 "gui.AntimatterGenerator.1.s",
@@ -484,7 +394,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setLong("curProducedEU", euLastCycle);
+        tag.setString("curProducedEU", formatNumber(euLastCycle));
         tag.setFloat("curEff", annihilationEfficiency);
         tag.setFloat("avgEff", avgEffCache);
     }

@@ -9,6 +9,7 @@ import net.minecraft.util.StatCollector;
 public enum BehaviorName {
 
     NightVision(EnumRarity.common),
+    Haste(EnumRarity.uncommon),
     CreativeFlight(EnumRarity.epic),
     InertiaCanceling(EnumRarity.rare),
     OmniMovement(EnumRarity.rare),
@@ -32,7 +33,11 @@ public enum BehaviorName {
     MilkInfusion(EnumRarity.uncommon),
     HoloInventory(EnumRarity.uncommon),
     Terrasteel(EnumRarity.uncommon),
-    Levitation(EnumRarity.epic)
+    Soulbound(EnumRarity.common),
+    Levitation(EnumRarity.epic),
+    Cloak(EnumRarity.uncommon),
+    Magnet(EnumRarity.uncommon)
+
     //
     ;
 

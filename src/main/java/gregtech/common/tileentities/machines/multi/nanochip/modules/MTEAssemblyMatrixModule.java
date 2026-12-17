@@ -8,7 +8,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_MATR
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTStructureUtility.ofSheetMetal;
 import static net.minecraft.util.StatCollector.translateToLocal;
-import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,13 +17,17 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import goodgenerator.loader.Loaders;
@@ -46,17 +49,20 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.tooltip.TooltipTier;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyModuleBase;
+import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitCalibration;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitComponent;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleStructureDefinition;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleTypes;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAssemblyMatrixModule> {
 
     protected static final int ASSEMBLY_OFFSET_X = 3;
     protected static final int ASSEMBLY_OFFSET_Y = 4;
     protected static final int ASSEMBLY_OFFSET_Z = 0;
+    private static final double EU_DISCOUNT_PER_TIER = 0.95;
 
     @Override
     public int structureOffsetX() {
@@ -84,14 +90,15 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
         // CoAL casing
         .addElement(
             'B',
-            ofBlocksTiered(
-                (block, meta) -> block == Loaders.componentAssemblylineCasing ? meta + 1 : null,
-                IntStream.range(0, 14)
-                    .mapToObj(i -> Pair.of(Loaders.componentAssemblylineCasing, i))
-                    .collect(Collectors.toList()),
-                -1,
-                MTEAssemblyMatrixModule::setCasingTier,
-                MTEAssemblyMatrixModule::getCasingTier))
+            GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING.use(
+                ofBlocksTiered(
+                    (block, meta) -> block == Loaders.componentAssemblylineCasing ? meta + 1 : null,
+                    IntStream.range(0, 14)
+                        .mapToObj(i -> Pair.of(Loaders.componentAssemblylineCasing, i))
+                        .collect(Collectors.toList()),
+                    -1,
+                    MTEAssemblyMatrixModule::setCasingTier,
+                    MTEAssemblyMatrixModule::getCasingTier)))
         // Nanochip Mesh Interface Casing
         .addElement('C', Casings.NanochipMeshInterfaceCasing.asElement())
         // Nanochip Reinforcement Casing
@@ -163,28 +170,54 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
         for (ItemStack stack : outputItems) {
             CircuitComponent circuitComponent = CircuitComponent.tryGetFromFakeStack(stack);
             if (circuitComponent != null && baseMulti != null) {
-                baseMulti.addToHistory(circuitComponent.circuitType, stack.stackSize);
+                baseMulti.addToHistory(
+                    circuitComponent.circuitType,
+                    (int) Math.max(1, stack.stackSize * circuitComponent.weight));
             }
         }
         return super.addItemOutputs(outputItems);
     }
 
     @Override
+    public GTRecipe transformRecipe(GTRecipe recipe) {
+        GTRecipe transformedRecipe = super.transformRecipe(recipe);
+        ItemStack output = transformedRecipe.mOutputs[0];
+        CircuitComponent cc = CircuitComponent.tryGetFromFakeStack(output);
+        if (cc == null || cc.circuitType != CircuitCalibration.PRIMITIVE || !baseMulti.primitiveT1Active) {
+            return transformedRecipe;
+
+        }
+        // 10% chance to set recipe duration to 10 ticks flat
+        if (random.nextFloat() <= 0.1) {
+            transformedRecipe.setDuration(10);
+        }
+
+        if (cc == CircuitComponent.PrimedUnattunedCircuitry) return transformedRecipe;
+
+        // 5% chance to double circuit output T2 calibration
+        // 10% chance instead at T3
+        if (baseMulti.primitiveT2Active) {
+            double chance = 0.05;
+            if (baseMulti.primitiveT3Active) {
+                chance += 0.05;
+            }
+            if (random.nextFloat() <= chance) {
+                transformedRecipe.setOutputs(output, output.copy());
+            }
+        }
+
+        return transformedRecipe;
+    }
+
+    @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
-            .addInfo(TOOLTIP_MODULE_DESCRIPTION)
-            .addInfo(
-                translateToLocalFormatted("GT5U.tooltip.nac.module.assembly_matrix.action", TOOLTIP_CCs, TOOLTIP_CCs))
-            .addSeparator()
-            .addInfo(
-                translateToLocalFormatted(
-                    "GT5U.tooltip.nac.module.assembly_matrix.body.1",
-                    TooltipTier.COMPONENT_ASSEMBLY_LINE_CASING.getValue()))
-            .addInfo(translateToLocal("GT5U.tooltip.nac.module.assembly_matrix.body.2"))
-            .addSeparator()
-            .addInfo(tooltipFlavorText(translateToLocal("GT5U.tooltip.nac.module.assembly_matrix.flavor.1")))
-            .addInfo(tooltipFlavorText(translateToLocal("GT5U.tooltip.nac.module.assembly_matrix.flavor.2")))
-            .addInfo(tooltipFlavorText(translateToLocal("GT5U.tooltip.nac.module.assembly_matrix.flavor.3")))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "nanochip-assembly-matrix"),
+                ImmutableMap.of(
+                    "casing", TooltipTier.COMPONENT_ASSEMBLY_LINE_CASING.getValue(),
+                    "discount", Math.round((1 - EU_DISCOUNT_PER_TIER) * 100)))
             .beginStructureBlock(7, 7, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))
             // Nanochip Reinforcement Casing
@@ -194,27 +227,20 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
             // Component Assembly Line Casing
             .addCasing("20", translateToLocal("componentAssemblyLineCasing.name"), true)
             // Naquadah Alloy Frame Box
-            .addCasing("12", "Naquadah Alloy Frame Box", false)
+            .addCasing("12", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.NaquadahAlloy), false)
             // Nanochip Mesh Interface Casing
             .addCasing("8", translateToLocal("gt.blockcasings12.1.name"), false)
             // Naquadah Alloy Sheetmetal
-            .addCasing("3", OrePrefixes.sheetmetal.getDefaultLocalNameForItem(Materials.NaquadahAlloy), false)
+            .addCasing("3", OrePrefixes.sheetmetal.getLocalizedNameForItem(Materials.NaquadahAlloy), false)
             .addInputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCI_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCO_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
+            .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
             .addSubChannel(GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING)
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override
@@ -236,8 +262,21 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
     }
 
     @Override
-    public int getPriority() {
-        return -1;
+    protected float getEUDiscountModifier(@NotNull GTRecipe recipe) {
+        // assumes machine tier is always >= recipe tier as that is done in validateRecipe
+        int recipeTier = recipe.getMetadataOrDefault(NanochipAssemblyMatrixTierKey.INSTANCE, 1);
+        int machineTier = getCasingTier();
+        return (float) Math.pow(EU_DISCOUNT_PER_TIER, machineTier - recipeTier);
+    }
+
+    @Override
+    protected boolean supportsXOROutput() {
+        return true;
+    }
+
+    @Override
+    public boolean getDefaultInputSeparationMode() {
+        return false;
     }
 
     @Override
@@ -257,14 +296,13 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
     }
 
     @Override
-    public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = translateToLocalFormatted(
-            "scanner.info.CASS.tier",
-            (machineTier >= 0 ? GTValues.VN[machineTier] : translateToLocal("scanner.info.CASS.tier.none")));
-        return ret;
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        info.add(
+            new ChatComponentTranslation(
+                "scanner.info.CASS.tier",
+                machineTier >= 0 ? GTValues.VN[machineTier]
+                    : new ChatComponentTranslation("scanner.info.CASS.tier.none")));
     }
 
     @Override

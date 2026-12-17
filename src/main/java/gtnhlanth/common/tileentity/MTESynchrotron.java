@@ -1,11 +1,8 @@
 package gtnhlanth.common.tileentity;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static gregtech.api.enums.GTValues.VN;
-import static gregtech.api.enums.HatchElement.BeamlineInput;
-import static gregtech.api.enums.HatchElement.BeamlineOutput;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.ExoticEnergy;
 import static gregtech.api.enums.HatchElement.InputHatch;
@@ -18,6 +15,8 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_G
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTUtility.max;
+import static gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase.BeamHatchElement.BeamlineInput;
+import static gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase.BeamHatchElement.BeamlineOutput;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +27,11 @@ import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -40,6 +43,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -54,9 +58,7 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -67,9 +69,11 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.ExoticEnergyInputHelper;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.SimpleShutDownReason;
 import gregtech.common.misc.GTStructureChannels;
+import gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase;
 import gtnhlanth.common.beamline.BeamInformation;
 import gtnhlanth.common.beamline.BeamLinePacket;
 import gtnhlanth.common.beamline.Particle;
@@ -81,7 +85,7 @@ import gtnhlanth.common.tileentity.recipe.beamline.BeamlineRecipeLoader;
 import gtnhlanth.util.Util;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTESynchrotron extends MTEExtendedPowerMultiBlockBase<MTESynchrotron>
+public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final IStructureDefinition<MTESynchrotron> STRUCTURE_DEFINITION;
@@ -493,10 +497,12 @@ public class MTESynchrotron extends MTEExtendedPowerMultiBlockBase<MTESynchrotro
 
     public MTESynchrotron(String aName) {
         super(aName);
+        this.hasMaintenanceChecks = true;
     }
 
     public MTESynchrotron(int id, String name, String nameRegional) {
         super(id, name, nameRegional);
+        this.hasMaintenanceChecks = true;
     }
 
     @Override
@@ -510,7 +516,7 @@ public class MTESynchrotron extends MTEExtendedPowerMultiBlockBase<MTESynchrotro
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gtnhlanth.tt.synch.machinetype"))
-            .addMarkdown(new ResourceLocation("gregtech", "synchrotron"), tooltipVars)
+            .addMarkdown(new ResourceLocation("gregtech", "beam/synchrotron"), tooltipVars)
             .addSupportAny()
             .beginStructureBlock(36, 7, 34, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
@@ -565,7 +571,7 @@ public class MTESynchrotron extends MTEExtendedPowerMultiBlockBase<MTESynchrotro
                     return false; // If exotics are already being used, disallow non-exotics
 
                 hatchNormal.updateTexture(aBaseCasingIndex);
-                hatchNormal.updateCraftingIcon(this.getMachineCraftingIcon());
+                hatchNormal.updateCraftingIcon(this.getMachineCraftingIcon(), getBaseMetaTileEntity());
                 return mEnergyHatches.add(hatchNormal);
             } else if (aMetaTileEntity instanceof MTEHatch hatchExotic
                 && ExoticEnergyInputHelper.isExoticEnergyInput(aMetaTileEntity)) {
@@ -575,7 +581,7 @@ public class MTESynchrotron extends MTEExtendedPowerMultiBlockBase<MTESynchrotro
                                                          // exotics
 
                     hatchExotic.updateTexture(aBaseCasingIndex);
-                    hatchExotic.updateCraftingIcon(this.getMachineCraftingIcon());
+                    hatchExotic.updateCraftingIcon(this.getMachineCraftingIcon(), getBaseMetaTileEntity());
                     return mExoticEnergyHatches.add(hatchExotic);
                 } else return false; // Not an energy hatch
         } else return false; // Not a hatch of any kind
@@ -669,10 +675,10 @@ public class MTESynchrotron extends MTEExtendedPowerMultiBlockBase<MTESynchrotro
     }
 
     private void outputPacketAfterRecipe() {
-        if (!this.mBeamlineOutputHatches.isEmpty()) {
+        if (!this.mOutputBeamline.isEmpty()) {
             BeamLinePacket packet = new BeamLinePacket(
                 new BeamInformation(this.outputEnergy, this.outputRate, this.outputParticleID, this.outputFocus));
-            for (MTEHatchOutputBeamline o : this.mBeamlineOutputHatches) {
+            for (MTEHatchOutputBeamline o : this.mOutputBeamline) {
                 o.dataPacket = packet;
             }
         }
@@ -690,7 +696,7 @@ public class MTESynchrotron extends MTEExtendedPowerMultiBlockBase<MTESynchrotro
     }
 
     private BeamInformation getInputInformation() {
-        for (MTEHatchInputBeamline in : this.mBeamlineInputHatches) {
+        for (MTEHatchInputBeamline in : this.mInputBeamline) {
             if (in.dataPacket == null) return new BeamInformation(0, 0, 0, 0);
             return in.dataPacket.getContent();
         }
@@ -715,7 +721,7 @@ public class MTESynchrotron extends MTEExtendedPowerMultiBlockBase<MTESynchrotro
     }
 
     private static float getMachineFocus(int temperature) {
-        return (float) Math.max(Math.min(Math.pow(1.5, -1.0 / 40.0 * (temperature - 480)), 90), 10);
+        return (float) Math.clamp(Math.pow(1.5, -1.0 / 40.0 * (temperature - 480)), 10, 90);
     }
 
     private static float getOutputRatio(float voltageFactor, int antennaTier) {
@@ -799,7 +805,7 @@ public class MTESynchrotron extends MTEExtendedPowerMultiBlockBase<MTESynchrotro
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         long storedEnergy = 0;
         long maxEnergy = 0;
         for (MTEHatch tHatch : getExoticAndNormalEnergyHatchList()) {
@@ -814,41 +820,104 @@ public class MTESynchrotron extends MTEExtendedPowerMultiBlockBase<MTESynchrotro
             information = new BeamInformation(0, 0, 0, 0);
         }
 
-        return new String[] {
-            // from super()
-            /* 1 */ IGregTechDeviceInformation.encode(
+        // from super()
+        /* 1 */
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.Progress.fmt.s",
-                formatNumber(mProgresstime / 20),
-                formatNumber(mMaxProgresstime / 20)),
-            /* 2 */ IGregTechDeviceInformation
-                .encode("GT5U.multiblock.energy.fmt", formatNumber(storedEnergy), formatNumber(maxEnergy)),
-            /* 3 */ IGregTechDeviceInformation
-                .encode("GT5U.multiblock.usage.fmt", formatNumber(getActualEnergyUsage())),
-            /* 4 */ IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        /* 2 */
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.energy.fmt",
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        /* 3 */
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.usage.fmt",
+                new ChatComponentNumber(getActualEnergyUsage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        /* 4 */
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.mei.fmt.xA",
-                formatNumber(getAverageInputVoltage()),
-                getMaxInputAmps(),
-                VN[GTUtility.getTier(getAverageInputVoltage())]),
-            /* 5 */ IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(getAverageInputVoltage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(getMaxInputAmps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentText(VN[GTUtility.getTier(getAverageInputVoltage())])
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        /* 5 */
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.problems.efficiency.fmt",
-                getIdealStatus() - getRepairStatus(),
-                mEfficiency / 100.0F + " %"),
-            /* 6 Pollution not included */
-            /* 7 */ IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)),
-            // Beamline-specific
-            "beamline.info.hdr", IGregTechDeviceInformation.encode("beamline.focus.fmt", machineFocus),
-            IGregTechDeviceInformation.encode("beamline.temperature.fmt", machineTemp),
-            IGregTechDeviceInformation.encode("beamline.coolusage.fmt", 32), "beamline.in_pre.hdr",
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentNumber(mEfficiency / 100.0F).appendText(" %")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        /* 6 Pollution not included */
+        /* 7 */
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        // Beamline-specific
+        info.add(new ChatComponentTranslation("beamline.info.hdr"));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.focus.fmt",
+                new ChatComponentNumber(machineFocus).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.temperature.fmt",
+                new ChatComponentNumber(machineTemp)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.coolusage.fmt",
+                ChatComponentFluidUnit.amount(32_000, EnumChatFormatting.AQUA)));
+        info.add(new ChatComponentTranslation("beamline.in_pre.hdr"));
+        info.add(
             Particle.getParticleFromId(information.getParticleId())
-                .encodeInfoData(),
-            IGregTechDeviceInformation.encode("beamline.energy.keV.fmt", information.getEnergy()),
-            IGregTechDeviceInformation.encode("beamline.focus.fmt", information.getFocus()),
-            IGregTechDeviceInformation.encode("beamline.amount.fmt", information.getRate()), "beamline.out_pre.hdr",
+                .getInfoComponent());
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.energy.keV.fmt",
+                new ChatComponentNumber(information.getEnergy())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.focus.fmt",
+                new ChatComponentNumber(information.getFocus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.amount.fmt",
+                new ChatComponentNumber(information.getRate())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
+        info.add(new ChatComponentTranslation("beamline.out_pre.hdr"));
+        info.add(
             Particle.getParticleFromId(this.outputParticleID)
-                .encodeInfoData(),
-            IGregTechDeviceInformation.encode("beamline.energy.eV.fmt", this.outputEnergy * 1000),
-            IGregTechDeviceInformation.encode("beamline.focus.fmt", this.outputFocus),
-            IGregTechDeviceInformation.encode("beamline.amount.fmt", this.outputRate) };
+                .getInfoComponent());
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.energy.eV.fmt",
+                new ChatComponentNumber(this.outputEnergy * 1000)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.focus.fmt",
+                new ChatComponentNumber(this.outputFocus)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "beamline.amount.fmt",
+                new ChatComponentNumber(this.outputRate)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
     }
 
     @Override

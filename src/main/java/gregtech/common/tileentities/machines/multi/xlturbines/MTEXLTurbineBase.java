@@ -22,6 +22,11 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -51,6 +56,8 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.TurbineStatCalculator;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
+import gregtech.api.util.scanner.ChatComponentNumberForm;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEXLTurbineGui;
@@ -72,6 +79,8 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     private static final int OFFSET_Z = 0;
     protected static int casingAmount;
     private static final int TURBINE_SLOTS = 12;
+    /** Liters of regular steam that one liter of dense steam replaces. */
+    protected static final int DENSE_STEAM_RATIO = 1000;
     private static final String TURBINE_HOLDER_NBT = "turbineHolder";
     private static final ClassValue<IStructureDefinition<MTEXLTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
@@ -131,7 +140,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                             "F       F", " FFFDFFF " },
                         { " FFFDFFF ", "F       F", "F       F", "F       F", "D   E   D", "F       F", "F       F",
                             "F       F", " FFFDFFF " },
-                        { "  FFDFF  ", " FC  CCF ", "FCC  CCCF", "F CC C  F", "D   C   D", "F  C CC F", "FCCC  CCF",
+                        { "  FFDFF  ", " FC   CF ", "FCC  CCCF", "F CC C  F", "D   C   D", "F  C CC F", "FCCC  CCF",
                             " FC   CF ", "  FFDFF  " },
                         { "  FFDFF  ", " F     F ", "F       F", "F       F", "D   E   D", "F       F", "F       F",
                             " F     F ", "  FFDFF  " },
@@ -170,6 +179,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     protected int storedFluid = 0;
     protected int counter = 0;
     private int turbineRefillGraceTicks = 0;
+    protected boolean isUsingDenseSteam;
     protected boolean looseFit = false;
     protected float[] flowMultipliers = new float[] { 1, 1, 1 };
 
@@ -586,6 +596,23 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
         return this.getMaxParallelRecipes() == TURBINE_SLOTS ? 10000 : 0;
     }
 
+    @Override
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        double flow = isUsingDenseSteam ? realOptFlow / 1000 : realOptFlow;
+        info.add(
+            new ChatComponentTranslation(
+                this instanceof MTEXLTurbinePlasma ? "GT5U.infodata.turbine.flow.s" : "GT5U.infodata.turbine.flow.t",
+                new ChatComponentText("")
+                    .appendSibling(
+                        new ChatComponentNumberForm(flow, ChatComponentNumberForm.Form.DEFAULT, 3)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)))
+                    .appendSibling(new ChatComponentText(" "))
+                    .appendSibling(new ChatComponentFluidUnit()),
+                new ChatComponentTranslation(looseFit ? "GT5U.turbine.loose" : "GT5U.turbine.tight")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+    }
+
     public boolean isLooseMode() {
         return looseFit;
     }
@@ -647,9 +674,6 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                 startRecipeProcessing();
                 tryRefillTurbineHolder();
                 endRecipeProcessing();
-            }
-            if (this.maxProgresstime() <= 0 && aBaseMetaTileEntity.isAllowedToWork()) {
-                stopMachine(ShutDownReasonRegistry.NONE);
             }
         }
     }

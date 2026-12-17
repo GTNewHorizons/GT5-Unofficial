@@ -25,9 +25,9 @@ import com.gtnewhorizons.modularui.common.widget.DrawableWidget;
 
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.PositionedStack;
+import codechicken.nei.recipe.StackInfo;
 import codechicken.nei.recipe.TemplateRecipeHandler;
 import gregtech.api.gui.modularui.GTUITextures;
-import gregtech.api.util.GTUtility;
 import gtnhintergalactic.gui.IG_UITextures;
 import gtnhintergalactic.recipe.SpacePumpingRecipes;
 
@@ -176,17 +176,10 @@ public class SpacePumpModuleRecipeHandler extends TemplateRecipeHandler {
      */
     @Override
     public void loadCraftingRecipes(ItemStack result) {
-        Fluid fluid = null;
-        FluidStack containerFluid = GTUtility.getFluidForFilledItem(result, true);
-        if (containerFluid != null) {
-            fluid = containerFluid.getFluid();
-        }
-        if (fluid == null) {
-            FluidStack displayFluid = GTUtility.getFluidFromDisplayStack(result);
-            if (displayFluid != null) {
-                fluid = displayFluid.getFluid();
-            }
-        }
+        FluidStack fluidStack = StackInfo.getFluid(result);
+        if (fluidStack == null) return;
+
+        Fluid fluid = fluidStack.getFluid();
         if (fluid == null) return;
 
         for (Map.Entry<Pair<Integer, Integer>, FluidStack> entry : SpacePumpingRecipes.RECIPES.entrySet()) {
@@ -213,19 +206,15 @@ public class SpacePumpModuleRecipeHandler extends TemplateRecipeHandler {
     public void drawExtras(int recipeIndex) {
         CachedPumpRecipe recipe = (CachedPumpRecipe) this.arecipes.get(recipeIndex);
         GuiDraw.drawStringC(
-            I18n.format("ig.nei.elevatorpump.planettype") + ":",
+            I18n.format("ig.nei.elevatorpump.planet_label"),
             CATEGORY_TITLE_X,
             PLANET_TYPE_Y,
             TEXT_COLOR,
             false);
+        GuiDraw
+            .drawStringC(I18n.format("ig.nei.elevatorpump.gas_label"), CATEGORY_TITLE_X, GAS_TYPE_Y, TEXT_COLOR, false);
         GuiDraw.drawStringC(
-            I18n.format("ig.nei.elevatorpump.gastype") + ":",
-            CATEGORY_TITLE_X,
-            GAS_TYPE_Y,
-            TEXT_COLOR,
-            false);
-        GuiDraw.drawStringC(
-            I18n.format("ig.nei.elevatorpump.amount") + ":",
+            I18n.format("ig.nei.elevatorpump.amount_label"),
             CATEGORY_TITLE_X,
             OUT_AMOUNT_Y,
             TEXT_COLOR,
@@ -293,7 +282,7 @@ public class SpacePumpModuleRecipeHandler extends TemplateRecipeHandler {
          * @param outputAmount Output amount of the operation
          */
         private CachedPumpRecipe(int planetType, int gasType, Fluid output, int outputAmount) {
-            targetFluidDisplay = new PositionedStack(GTUtility.getFluidDisplayStack(output), getGuiWidth() - 19, 0);
+            targetFluidDisplay = new PositionedStack(new FluidStack(output, 0), getGuiWidth() - 19, 0);
             this.planetType = planetType;
             this.gasType = gasType;
             amount = outputAmount;

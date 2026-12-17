@@ -314,18 +314,20 @@ public class ItemHealingDevice extends Item implements IElectricItem, IElectricI
         if (!getShowMessages(baubleStack)) return;
 
         if (hp > 0 || hunger > 0 || saturation > 0)
-            GTUtility.sendChatToPlayer((EntityPlayer) arg1, "Your NanoBooster Whirs! Leaving you feeling stronger.");
+            GTUtility.sendChatTrans((EntityPlayer) arg1, "GT5U.chat.nano_booster.activated");
 
-        if (hp > 0) GTUtility.sendChatToPlayer((EntityPlayer) arg1, "Healed " + formatNumber(hp) + " hp.");
+        if (hp > 0) GTUtility.sendChatTrans((EntityPlayer) arg1, "GT5U.chat.nano_booster.health", formatNumber(hp));
 
-        if (hunger > 0) GTUtility.sendChatToPlayer((EntityPlayer) arg1, "Healed " + formatNumber(hunger) + " hunger.");
+        if (hunger > 0)
+            GTUtility.sendChatTrans((EntityPlayer) arg1, "GT5U.chat.nano_booster.hunger", formatNumber(hunger));
 
         if (saturation > 0)
-            GTUtility.sendChatToPlayer((EntityPlayer) arg1, "Satured Hunger by " + formatNumber(saturation) + ".");
+            GTUtility.sendChatTrans((EntityPlayer) arg1, "GT5U.chat.nano_booster.saturation", formatNumber(saturation));
 
-        if (hp > 0 || hunger > 0 || saturation > 0) GTUtility.sendChatToPlayer(
+        if (hp > 0 || hunger > 0 || saturation > 0) GTUtility.sendChatTrans(
             (EntityPlayer) arg1,
-            "You check it's remaining uses, it has " + formatNumber(secondsLeft(baubleStack)) + " seconds left.");
+            "GT5U.chat.nano_booster.remaining",
+            formatNumber(secondsLeft(baubleStack)));
 
     }
 
@@ -341,30 +343,15 @@ public class ItemHealingDevice extends Item implements IElectricItem, IElectricI
     }
 
     @Override
-    public boolean onItemUse(ItemStack p_77648_1_, EntityPlayer p_77648_2_, World p_77648_3_, int p_77648_4_,
-        int p_77648_5_, int p_77648_6_, int p_77648_7_, float p_77648_8_, float p_77648_9_, float p_77648_10_) {
-        // TODO Auto-generated method stub
-        return super.onItemUse(
-            p_77648_1_,
-            p_77648_2_,
-            p_77648_3_,
-            p_77648_4_,
-            p_77648_5_,
-            p_77648_6_,
-            p_77648_7_,
-            p_77648_8_,
-            p_77648_9_,
-            p_77648_10_);
-    }
-
-    @Override
     public ItemStack onItemRightClick(ItemStack aStack, World aWorld, EntityPlayer aPlayer) {
         ItemStack superStack = super.onItemRightClick(aStack, aWorld, aPlayer);
         if (!aWorld.isRemote && aPlayer.isSneaking()) {
             boolean oldState = getShowMessages(superStack);
             boolean newState = !oldState;
             ItemHealingDevice.setShowMessages(superStack, newState);
-            GTUtility.sendChatToPlayer(aPlayer, (!oldState ? "Showing info messages" : "Hiding info messages"));
+            GTUtility.sendChatTrans(
+                aPlayer,
+                oldState ? "GT5U.chat.nano_booster.hide_info" : "GT5U.chat.nano_booster.show_info");
         }
         return superStack;
     }

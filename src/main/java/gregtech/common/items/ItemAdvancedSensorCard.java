@@ -21,7 +21,11 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -35,6 +39,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Mods;
+import gregtech.api.util.scanner.SyncedChatText;
 import gregtech.common.misc.GlobalMetricsCoverDatabase;
 import gregtech.common.misc.GlobalMetricsCoverDatabase.State;
 import shedar.mods.ic2.nuclearcontrol.api.CardState;
@@ -54,11 +59,10 @@ public class ItemAdvancedSensorCard extends Item implements IPanelDataSource {
     private static final String SELF_DESTRUCTED_OUTPUT = EnumChatFormatting.OBFUSCATED + "critical error"
         + EnumChatFormatting.RESET;
 
-    private static final ImmutableList<String> DECONSTRUCTED_OUTPUT = ImmutableList.of(
-        StatCollector.translateToLocal("gt.item.adv_sensor_card.error.deconstructed.1"),
-        StatCollector.translateToLocal("gt.item.adv_sensor_card.error.deconstructed.2"));
+    private static final ImmutableList<String> DECONSTRUCTED_OUTPUT = ImmutableList
+        .of("gt.item.adv_sensor_card.error.deconstructed.1", "gt.item.adv_sensor_card.error.deconstructed.2");
 
-    private static final String NO_DATA_FOUND = StatCollector.translateToLocal("gt.item.adv_sensor_card.error.no_data");
+    private static final String NO_DATA_FOUND = "gt.item.adv_sensor_card.error.no_data";
 
     private static final String MACHINE_NAME_KEY = "client_machine_name";
     private static final String OUTPUT_ENTRY_KEY = "client_entry_%d";
@@ -152,34 +156,33 @@ public class ItemAdvancedSensorCard extends Item implements IPanelDataSource {
             getMachineName(card.getItemStack())
                 .ifPresent(name -> card.setString(MACHINE_NAME_KEY, machineState == State.SELF_DESTRUCTED ? "" : name));
 
-            final ImmutableList.Builder<String> builder = ImmutableList.builder();
+            final ImmutableList.Builder<IChatComponent> builder = ImmutableList.builder();
             switch (machineState) {
-                case SELF_DESTRUCTED -> builder.add(SELF_DESTRUCTED_OUTPUT);
-                case HOST_DECONSTRUCTED -> builder.addAll(DECONSTRUCTED_OUTPUT);
+                case SELF_DESTRUCTED -> builder.add(new ChatComponentText(SELF_DESTRUCTED_OUTPUT));
+                case HOST_DECONSTRUCTED -> DECONSTRUCTED_OUTPUT
+                    .forEach(key -> builder.add(new ChatComponentTranslation(key)));
                 case OPERATIONAL -> {
                     data.getCoordinates()
                         .ifPresent(
                             coordinates -> builder.add(
-                                StatCollector.translateToLocalFormatted(
+                                new ChatComponentTranslation(
                                     "gt.item.adv_sensor_card.dimension",
-                                    coordinates.getDimension()),
-                                StatCollector.translateToLocalFormatted(
+                                    new ChatComponentText(coordinates.getDimension())
+                                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))),
+                                new ChatComponentTranslation(
                                     "gt.item.adv_sensor_card.coords",
-                                    coordinates.getLocalizedCoordinates())));
+                                    coordinates.getCoordinatesComponent())));
 
                     data.getPayload()
                         .ifPresent(builder::addAll);
                 }
-                default -> builder.add(NO_DATA_FOUND);
+                default -> builder.add(new ChatComponentTranslation(NO_DATA_FOUND));
             }
 
-            final List<String> payload = builder.build();
+            final List<IChatComponent> payload = builder.build();
             card.setInt(OUTPUT_ENTRY_LENGTH_KEY, payload.size());
             for (int i = 0; i < payload.size(); i++) {
-                final String payloadItem = payload.get(i);
-                if (!payloadItem.isEmpty()) {
-                    card.setString(String.format(OUTPUT_ENTRY_KEY, i), payloadItem);
-                }
+                card.setString(String.format(OUTPUT_ENTRY_KEY, i), SyncedChatText.encode(payload.get(i)));
             }
         });
 
@@ -196,7 +199,8 @@ public class ItemAdvancedSensorCard extends Item implements IPanelDataSource {
         payloadSize = card.getInt(OUTPUT_ENTRY_LENGTH_KEY);
 
         if (!machineName.isEmpty() && (displaySettings & 1) != 0) {
-            returned.add(panelString(machineName, true));
+            // update() stores the name in the server language; rebuild it here so it follows the reader's language.
+            returned.add(panelString(getMachineName(card.getItemStack()).orElse(machineName), true));
             payloadSize += 1;
             bitmaskOffset = 1;
         } else {
@@ -207,7 +211,8 @@ public class ItemAdvancedSensorCard extends Item implements IPanelDataSource {
         IntStream.range(0, card.getInt(OUTPUT_ENTRY_LENGTH_KEY))
             .forEach(i -> {
                 if ((displaySettings & 1 << (i + bitmaskOffset)) != 0) {
-                    returned.add(panelString(card.getString(String.format(OUTPUT_ENTRY_KEY, i))));
+                    returned
+                        .add(panelString(SyncedChatText.format(card.getString(String.format(OUTPUT_ENTRY_KEY, i)))));
                 }
             });
 
