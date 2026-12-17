@@ -239,7 +239,7 @@ public class AirIntakeRecipes implements Runnable {
             .itemInputs(
                 ItemList.Casing_AirFilter_Turbine_T1.get(1),
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.StainlessSteel, 2),
-                GTOreDictUnificator.get(OrePrefixes.ring, Materials.Polyethylene, 4))
+                GTOreDictUnificator.get(OrePrefixes.screw, Materials.Polyethylene, 4))
             .itemOutputs(ItemList.IntakePlantCasing.get(1L))
             .fluidInputs(Materials.PolyvinylChloride.getMolten(2 * INGOTS))
             .duration(5 * SECONDS)

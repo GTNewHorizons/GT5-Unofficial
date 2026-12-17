@@ -9,10 +9,10 @@ import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.HatchElement.MultiAmpEnergy;
 import static gregtech.api.enums.HatchElement.OutputHatch;
-import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_AUTOCLAVE;
-import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_AUTOCLAVE_ACTIVE;
-import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_AUTOCLAVE_ACTIVE_GLOW;
-import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MULTI_AUTOCLAVE_GLOW;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_INTAKE_PLANT;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_INTAKE_PLANT_ACTIVE;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_INTAKE_PLANT_ACTIVE_GLOW;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_INTAKE_PLANT_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
@@ -125,10 +125,10 @@ public class MTEIntakePlant extends MTEExtendedPowerMultiBlockBase<MTEIntakePlan
             side,
             aFacing,
             aActive,
-            OVERLAY_FRONT_MULTI_AUTOCLAVE,
-            OVERLAY_FRONT_MULTI_AUTOCLAVE_GLOW,
-            OVERLAY_FRONT_MULTI_AUTOCLAVE_ACTIVE,
-            OVERLAY_FRONT_MULTI_AUTOCLAVE_ACTIVE_GLOW);
+            OVERLAY_FRONT_INTAKE_PLANT,
+            OVERLAY_FRONT_INTAKE_PLANT_GLOW,
+            OVERLAY_FRONT_INTAKE_PLANT_ACTIVE,
+            OVERLAY_FRONT_INTAKE_PLANT_ACTIVE_GLOW);
     }
 
     @Override
