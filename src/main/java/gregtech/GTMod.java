@@ -33,6 +33,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.falsepattern.chunk.api.DataRegistry;
 import com.google.common.base.Stopwatch;
+import com.gtnewhorizon.gtnhlib.chat.ChatComponentCustomRegistry;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
 import bwcrossmod.galacticgreg.VoidMinerLoader;
@@ -84,6 +85,9 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeRegistrator;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.scanner.ChatComponentCheckRecipeResult;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
+import gregtech.api.util.scanner.ChatComponentNumberForm;
 import gregtech.common.GTCapesLoader;
 import gregtech.common.GTClient;
 import gregtech.common.GTDummyWorld;
@@ -333,6 +337,9 @@ public class GTMod {
         GTPreLoad.adjustScrap();
 
         AE2Compat.onPreInit();
+        ChatComponentCustomRegistry.register(ChatComponentNumberForm::new);
+        ChatComponentCustomRegistry.register(ChatComponentCheckRecipeResult::new);
+        ChatComponentCustomRegistry.register(ChatComponentFluidUnit::new);
 
         GTPreLoad.runMineTweakerCompat();
 
