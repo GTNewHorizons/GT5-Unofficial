@@ -53,7 +53,6 @@ public final class DigitalStorageRenderer {
     private static final double CHEST_ITEM_MAX_RENDER_DISTANCE = 20;
     private static final double CHEST_ITEM_HEIGHT = 0.25D;
     private static final float CHEST_ITEM_SCALE = 1.5F;
-    private static final int CHEST_ITEM_ROTATION_TICKS = 100;
 
     private static final double FLUID_SIDE_MIN = 1 / 16.0 + RENDER_EPSILON;
     private static final double FLUID_SIDE_MAX = 15 / 16.0 - RENDER_EPSILON;
@@ -501,8 +500,6 @@ public final class DigitalStorageRenderer {
         if (canRender(x, y, z, itemRenderDistance)) {
             EntityItem entityItem = mte.getClientDisplayEntity();
             if (entityItem != null) {
-                float tick = base.getWorld()
-                    .getTotalWorldTime() % CHEST_ITEM_ROTATION_TICKS + timeSinceLastTick;
                 float lastBrightnessX = OpenGlHelper.lastBrightnessX;
                 float lastBrightnessY = OpenGlHelper.lastBrightnessY;
                 GL11.glPushAttrib(
@@ -515,7 +512,12 @@ public final class DigitalStorageRenderer {
                 try {
                     GlStateManager.translate(x, y, z);
                     GlStateManager.translate(0.5D, CHEST_ITEM_HEIGHT, 0.5D);
-                    GlStateManager.rotate(tick * 360.0F / CHEST_ITEM_ROTATION_TICKS, 0, 1, 0);
+                    int rotationTicks = Client.render.digitalChestRotationTicks;
+                    if (rotationTicks > 0) {
+                        float tick = base.getWorld()
+                            .getTotalWorldTime() % rotationTicks + timeSinceLastTick;
+                        GlStateManager.rotate(tick * 360.0F / rotationTicks, 0, 1, 0);
+                    }
                     GlStateManager.scale(CHEST_ITEM_SCALE, CHEST_ITEM_SCALE, CHEST_ITEM_SCALE);
                     RenderManager.instance.renderEntityWithPosYaw(entityItem, 0, 0, 0, 0, 0);
                 } finally {
