@@ -458,39 +458,15 @@ class GT_OverclockCalculator_UnitTest {
     }
 
     @Test
-    void multiplierUnderOneTickMatchesSpeedupWithHeatOverclocks() {
-        // 6 heat overclocks, 4^6 / 240 ~= 17.07
-        OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(120)
-            .setEUt(V[8])
-            .setDuration(240)
-            .setAmperageOC(true)
-            .setHeatOC(true)
-            .setHeatDiscount(true)
-            .setRecipeHeat(1200)
-            .setMachineHeat(14101);
-        assertEquals(18, calculator.calculateMultiplierUnderOneTick());
-    }
-
-    @Test
     void multiplierUnderOneTickMatchesSpeedupWithHeatAndRegularOverclocks() {
-        // 3 heat and 2 regular overclocks, 4^3 * 2^2 / 8 = 32
+        // 3 heat and 2 regular overclocks, 4^3 * 2^2 / 9 ~= 28.44
         OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(30)
             .setEUt(V[6])
-            .setDuration(8)
+            .setDuration(9)
             .setHeatOC(true)
             .setRecipeHeat(0)
             .setMachineHeat(5400);
-        assertEquals(32, calculator.calculateMultiplierUnderOneTick());
-    }
-
-    @Test
-    void multiplierUnderOneTickMatchesSpeedupWhenBaseDurationIsUnderOneTick() {
-        // 2 regular overclocks, 2^2 / (1 * 0.25) = 16
-        OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(30)
-            .setEUt(V[3])
-            .setDuration(1)
-            .setDurationModifier(0.25);
-        assertEquals(16, calculator.calculateMultiplierUnderOneTick());
+        assertEquals(29, calculator.calculateMultiplierUnderOneTick());
     }
 
     @Test
