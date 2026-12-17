@@ -41,6 +41,8 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.loaders.postload.PCBFactoryMaterialLoader;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
+import kekztech.common.TileEntities;
+import kekztech.util.Util;
 
 public class MTERecipeLoader implements Runnable {
 
@@ -95,6 +97,7 @@ public class MTERecipeLoader implements Runnable {
         registerUnpackager();
         registerWiremill();
         registerDrawerFramer();
+        registerSofc();
     }
 
     private static void registerAlloySmelter() {
@@ -1661,6 +1664,16 @@ public class MTERecipeLoader implements Runnable {
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_LuV)
             .addTo(assemblerRecipes);
+
+        // Deprecates SOFC controller -> New Controller
+        // TODO: Remove after 2.10
+        GTModHandler.addShapelessCraftingRecipe(
+            ItemList.Sofc_Mk1.get(1),
+            new Object[] { TileEntities.sofc1Legacy.getStackForm(1) });
+
+        GTModHandler.addShapelessCraftingRecipe(
+            ItemList.Sofc_Mk2.get(1),
+            new Object[] { TileEntities.sofc2Legacy.getStackForm(1) });
     }
 
     private static void registerSifter() {
@@ -4200,6 +4213,24 @@ public class MTERecipeLoader implements Runnable {
             new Object[] { " F ", "VMC", " X ", 'M', ItemList.Hull_UHV, 'V', ItemList.Robot_Arm_UHV, 'C',
                 OreDictNames.craftingChest, 'F', OreDictNames.craftingFilter, 'X',
                 OrePrefixes.circuit.get(Materials.LV) });
+    }
+
+    private static void registerSofc() {
+        // SOFC Controller mk1
+        final Object[] mk1_recipe = { "CCC", "PHP", "FBL", 'C', OrePrefixes.circuit.get(Materials.HV), 'P',
+            ItemList.Electric_Pump_HV.get(1L), 'H', ItemList.Hull_HV.get(1L), 'F',
+            GTOreDictUnificator.get(OrePrefixes.pipeSmall, Materials.StainlessSteel, 1), 'B',
+            GTOreDictUnificator.get(OrePrefixes.cableGt02, Materials.Gold, 1), 'L',
+            GTOreDictUnificator.get(OrePrefixes.pipeLarge, Materials.StainlessSteel, 1) };
+        GTModHandler.addCraftingRecipe(ItemList.Sofc_Mk1.get(1), mk1_recipe);
+
+        // SOFC Controller mk2
+        final Object[] mk2_recipe = { "CCC", "PHP", "FBL", 'C', OrePrefixes.circuit.get(Materials.LuV), 'P',
+            ItemList.Electric_Pump_IV.get(1L), 'H', ItemList.Hull_IV.get(1L), 'F',
+            GTOreDictUnificator.get(OrePrefixes.pipeSmall, Materials.ZPM, 1), 'B',
+            Util.getStackofAmountFromOreDict("wireGt04SuperconductorEV", 1), 'L',
+            GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.ZPM, 1) };
+        GTModHandler.addCraftingRecipe(ItemList.Sofc_Mk2.get(1), mk2_recipe);
     }
 
     @Override

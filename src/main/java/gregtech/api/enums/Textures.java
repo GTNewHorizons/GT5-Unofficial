@@ -131,6 +131,7 @@ public class Textures {
 
             OVERLAY_SCHEST = createOptional("OVERLAY_SCHEST"),
             OVERLAY_SCHEST_GLOW = createOptional("OVERLAY_SCHEST_GLOW"),
+            OVERLAY_SCREEN_GLASS = createOptional("OVERLAY_SCREEN_GLASS"),
             OVERLAY_STANK = createOptional("OVERLAY_STANK"),
             OVERLAY_STANK_GLOW = createOptional("OVERLAY_STANK_GLOW"),
 
@@ -1609,7 +1610,6 @@ public class Textures {
             SUB_STATION_EXTERNAL_CASING = create("SUB_STATION_EXTERNAL_CASING"),
             SPARGE_TOWER_EXTERIOR_CASING = create("SPARGE_TOWER_EXTERIOR_CASING"),
             STURDY_PRINTER_CASING = create("STURDY_PRINTER_CASING"),
-            CYCLOTRON_COIL = create("CYCLOTRON_COIL"),
             MINING_EXPLOSIVES_SIDE = create("MINING_EXPLOSIVES_SIDE"),
             MINING_EXPLOSIVES_TOP = create("MINING_EXPLOSIVES_TOP"),
 

@@ -26,6 +26,7 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.common.blocks.BlockFrameBox;
+import gtPlusPlus.core.block.ModBlocks;
 
 public class PosteaTransformers implements Runnable {
 
@@ -45,6 +46,7 @@ public class PosteaTransformers implements Runnable {
         registerBartworksLabPartTransformer();
         registerExtruderShapeTransformers();
         registerBartworksMaterialBlockTransformers();
+        registerSolarReflectorTransformers();
     }
 
     private static NBTTagCompound passthrough(NBTTagCompound tag) {
@@ -107,6 +109,22 @@ public class PosteaTransformers implements Runnable {
         ItemStackReplacementManager.addSimpleReplacement("IC2:itemCellEmpty", 6, Materials.Biomass.getCells(1));
         ItemStackReplacementManager.addSimpleReplacement("IC2:itemCellEmpty", 7, Materials.Biogas.getCells(1));
         ItemStackReplacementManager.addSimpleReplacement("IC2:itemCellEmpty", 12, Materials.DistilledWater.getCells(1));
+
+        // IC2 Industrial Credit
+        ItemStackReplacementManager
+            .addSimpleReplacement("IC2:itemCoin", 0, ItemList.Credit_Greg_Cupronickel.get(1), true);
+
+        // GregTech variants of the Industrial Credit
+        ItemStackReplacementManager
+            .addSimpleReplacement("gregtech:gt.metaitem.01", 32011, ItemList.Credit_Greg_Copper.get(1), true);
+        ItemStackReplacementManager
+            .addSimpleReplacement("gregtech:gt.metaitem.01", 32013, ItemList.Credit_Greg_Silver.get(1), true);
+        ItemStackReplacementManager
+            .addSimpleReplacement("gregtech:gt.metaitem.01", 32014, ItemList.Credit_Greg_Gold.get(1), true);
+        ItemStackReplacementManager
+            .addSimpleReplacement("gregtech:gt.metaitem.01", 32015, ItemList.Credit_Greg_Platinum.get(1), true);
+        ItemStackReplacementManager
+            .addSimpleReplacement("gregtech:gt.metaitem.01", 32016, ItemList.Credit_Greg_Osmium.get(1), true);
     }
 
     private void registerIC2BlocksTransformer() {
@@ -420,5 +438,33 @@ public class PosteaTransformers implements Runnable {
             .addSimpleReplacement("gregtech:gt.metaitem.01", 32376, ItemList.Shape_Extruder_Turbine_Blade.get(1));
         ItemStackReplacementManager
             .addSimpleReplacement("gregtech:gt.metaitem.01", 32377, ItemList.Shape_Extruder_Drill.get(1));
+    }
+
+    private void registerSolarReflectorTransformers() {
+
+        // Convert old Solar Reflectors from TileEntities to simple casings
+        TileEntityReplacementManager.tileEntityTransformer("BaseMetaTileEntity", (tag, world, chunk) -> {
+
+            int id = tag.getInteger("mID");
+            // Check that it is a Solar Reflector
+            if (id != 864) {
+                return null;
+            }
+            return new BlockInfo(ModBlocks.blockSpecialMultiCasings2, 8);
+        });
+
+        // Same thing but for items
+        ItemStackReplacementManager.addTransformationHandler("gregtech:gt.blockmachines", (originalId, tag) -> {
+
+            int id = tag.getInteger("Damage");
+            // Check that it is a Solar Reflector
+            if (id != 864) {
+                return false;
+            }
+            int newItemId = Item.getIdFromItem(Item.getItemFromBlock(ModBlocks.blockSpecialMultiCasings2));
+            tag.setInteger("id", newItemId);
+            tag.setInteger("Damage", 8);
+            return true;
+        });
     }
 }
