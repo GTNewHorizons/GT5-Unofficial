@@ -44,6 +44,8 @@ public class OverclockCalculator {
     protected int maxRegularOverclocks = Integer.MAX_VALUE;
     /** How many overclocks have been performed */
     protected int overclocks = 0;
+    /** {@link #overclocks} includes the heat overclocks. */
+    protected int heatOverclocks = 0;
     /** Should we actually try to calculate overclocking */
     protected boolean noOverclock;
     /** The parallel the machine actually used. */
@@ -56,7 +58,7 @@ public class OverclockCalculator {
     protected int machineHeat = 0;
     protected boolean isRecipeHeatSet;
     /** How much the duration should be divided by for each HEAT_OVERCLOCK_THRESHOLD above recipe heat */
-    protected final double durationDecreasePerHeatOC = 4;
+    protected double durationDecreasePerHeatOC = 4;
     /** Whether to enable overclocking with heat like the EBF every HEAT_OVERCLOCK_THRESHOLD heat difference */
     protected boolean heatOC;
     /** Whether to enable heat discounts every HEAT_DISCOUNT_THRESHOLD heat difference */
@@ -257,6 +259,19 @@ public class OverclockCalculator {
     }
 
     /**
+     * Sets the amount that the duration would be divided by per heat overclock.
+     *
+     * @throws IllegalArgumentException if {@code durationDecreasePerHeatOC} is 0 or less
+     */
+    @Nonnull
+    public OverclockCalculator setDurationDecreasePerHeatOC(double durationDecreasePerHeatOC) {
+        if (durationDecreasePerHeatOC <= 0)
+            throw new IllegalArgumentException("Duration decrease per heat overclock must be above 0");
+        this.durationDecreasePerHeatOC = durationDecreasePerHeatOC;
+        return this;
+    }
+
+    /**
      * Sets the maximum number of overclocks that can be performed, regardless of how much power is available. Negative
      * values are rounded up to 0.
      */
@@ -359,6 +374,7 @@ public class OverclockCalculator {
         copy.recipeHeat = recipeHeat;
         copy.machineHeat = machineHeat;
         copy.isRecipeHeatSet = isRecipeHeatSet;
+        copy.durationDecreasePerHeatOC = durationDecreasePerHeatOC;
         copy.heatOC = heatOC;
         copy.heatDiscount = heatDiscount;
         copy.heatDiscountExponent = heatDiscountExponent;
@@ -394,6 +410,87 @@ public class OverclockCalculator {
         return parallelBudgetEUt != null ? parallelBudgetEUt : machineVoltage * machineAmperage;
     }
 
+    // `getEUtDiscount()` returns the multiplier of the parallel budget after `pinParallelBudget()`
+    public double getEUtModifier() {
+        return eutModifier;
+    }
+
+    public long getRecipeEUt() {
+        return recipeEUt;
+    }
+
+    public int getRecipeDuration() {
+        return duration;
+    }
+
+    public long getEUt() {
+        return machineVoltage;
+    }
+
+    public long getAmperage() {
+        return machineAmperage;
+    }
+
+    public double getDurationModifier() {
+        return durationModifier;
+    }
+
+    public double getEUtIncreasePerOC() {
+        return eutIncreasePerOC;
+    }
+
+    public double getDurationDecreasePerOC() {
+        return durationDecreasePerOC;
+    }
+
+    public double getDurationDecreasePerHeatOC() {
+        return durationDecreasePerHeatOC;
+    }
+
+    public int getMaxOverclocks() {
+        return maxOverclocks;
+    }
+
+    public int getMaxRegularOverclocks() {
+        return maxRegularOverclocks;
+    }
+
+    public int getMaxTierSkips() {
+        return maxTierSkip;
+    }
+
+    public boolean isNoOverclock() {
+        return noOverclock;
+    }
+
+    public boolean isAmperageOC() {
+        return amperageOC;
+    }
+
+    public boolean isLaserOC() {
+        return laserOC;
+    }
+
+    public boolean isHeatOC() {
+        return heatOC;
+    }
+
+    public boolean isHeatDiscount() {
+        return heatDiscount;
+    }
+
+    public int getRecipeHeat() {
+        return recipeHeat;
+    }
+
+    public int getMachineHeat() {
+        return machineHeat;
+    }
+
+    public double getHeatDiscountMultiplier() {
+        return heatDiscountExponent;
+    }
+
     /** @return The consumption after overclock has been calculated */
     public long getConsumption() {
         if (!calculated) {
@@ -416,6 +513,14 @@ public class OverclockCalculator {
             throw new IllegalStateException("Tried to get performed overclocks before calculating");
         }
         return overclocks;
+    }
+
+    /** @throws IllegalStateException if {@link #calculate} didn't run */
+    public int getPerformedHeatOverclocks() {
+        if (!calculated) {
+            throw new IllegalStateException("Tried to get performed heat overclocks before calculating");
+        }
+        return heatOverclocks;
     }
 
     public static long getMaxAllowedRecipeEUt(long machineVoltage, int maxTierSkip) {
@@ -530,7 +635,7 @@ public class OverclockCalculator {
         overclocks = Math.max(overclocks, 0);
 
         // Split overclocks into heat-based and regular overclocks.
-        int heatOverclocks = Math.min(heatOC ? getHeatSurplus() / HEAT_OVERCLOCK_THRESHOLD : 0, overclocks);
+        heatOverclocks = Math.min(heatOC ? getHeatSurplus() / HEAT_OVERCLOCK_THRESHOLD : 0, overclocks);
         int regularOverclocks = overclocks - heatOverclocks;
 
         // Adjust power consumption and processing time based on overclocks.
