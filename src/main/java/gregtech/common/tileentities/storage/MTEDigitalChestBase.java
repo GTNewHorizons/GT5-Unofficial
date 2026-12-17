@@ -319,9 +319,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     @Override
     public void writeToStream(ByteBuf buffer) {
         super.writeToStream(buffer);
-        ItemStack stack = getRenderItem();
-        buffer.writeInt(getRenderItemCount(stack));
-        ByteBufUtils.writeItemStack(buffer, stack);
+        encodeRenderData(buffer);
     }
 
     @Override
@@ -336,22 +334,14 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     public void encodeRenderData(ByteBuf buffer) {
         ItemStack stack = getRenderItem();
         buffer.writeInt(getRenderItemCount(stack));
-        buffer.writeBoolean(stack != null);
-        if (stack != null) {
-            ByteBufUtils.writeTag(buffer, stack.writeToNBT(new NBTTagCompound()));
-        }
+        ByteBufUtils.writeItemStack(buffer, stack);
     }
 
     @Override
     public void decodeRenderData(ByteArrayDataInput buffer) {
         int count = buffer.readInt();
-        if (buffer.readBoolean()) {
-            updateClientDisplay(
-                ItemStack.loadItemStackFromNBT(GTByteBuffer.readCompoundTagFromGreggyByteBuf(buffer)),
-                count);
-        } else {
-            updateClientDisplay(null, 0);
-        }
+        ItemStack stack = GTByteBuffer.readItemStackFromGreggyByteBuf(buffer);
+        updateClientDisplay(stack, stack == null ? 0 : count);
     }
 
     private ItemStack getRenderItem() {
