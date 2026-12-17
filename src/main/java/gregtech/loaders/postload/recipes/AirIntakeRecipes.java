@@ -2,7 +2,6 @@ package gregtech.loaders.postload.recipes;
 
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.OpenBlocks;
-import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.recipe.RecipeMaps.airIntakePlantRecipes;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
@@ -134,6 +133,33 @@ public class AirIntakeRecipes implements Runnable {
     // Intake Plant and Filter Recipes
     public void registerItemRecipes() {
 
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTOreDictUnificator.get(OrePrefixes.stick, Materials.StainlessSteel, 4),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Electrum, 16),
+                ItemList.FluidRegulator_HV.get(1))
+            .circuit(5)
+            .itemOutputs(ItemList.IntakePlant_Filter_Base.get(1L))
+            .fluidInputs(Materials.Silver.getMolten(4 * INGOTS))
+            .duration(5 * SECONDS)
+            .eut(TierEU.RECIPE_HV)
+            .addTo(assemblerRecipes);
+
+        GTModHandler.addCraftingRecipe(
+            ItemList.IntakePlant_Filter_Freezing.get(1),
+            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { "MMM", "FCF", "III", 'M', GTOreDictUnificator.get(OrePrefixes.cell, Materials.LiquidAir, 1L),
+                'F', ItemList.Machine_Multi_VacuumFreezer.get(1), 'C', ItemList.IntakePlant_Filter_Base.get(1), 'I',
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Aluminium, 1L) });
+
+        GTModHandler.addCraftingRecipe(
+            ItemList.IntakePlant_Filter_Noble.get(1),
+            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { "MMM", "FCF", "III", 'M',
+                GTOreDictUnificator.get(OrePrefixes.cell, Materials.NobleGases, 1L), 'F',
+                ItemList.IndustrialCentrifuge.get(1), 'C', ItemList.IntakePlant_Filter_Base.get(1), 'I',
+                OrePrefixes.circuit.get(Materials.IV) });
+
         GTModHandler.addCraftingRecipe(
             ItemList.IntakePlant.get(1),
             GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
@@ -154,9 +180,10 @@ public class AirIntakeRecipes implements Runnable {
             .eut(TierEU.RECIPE_HV)
             .addTo(assemblerRecipes);
 
-        if(Mods.OpenBlocks.isModLoaded() && Mods.NewHorizonsCoreMod.isModLoaded()) {
+        if (Mods.OpenBlocks.isModLoaded() && Mods.NewHorizonsCoreMod.isModLoaded()) {
             GTValues.RA.stdBuilder()
-                .itemInputs(ItemList.Casing_AirFilter_Vent_T1.get(1),
+                .itemInputs(
+                    ItemList.Casing_AirFilter_Vent_T1.get(1),
                     getModItem(OpenBlocks.ID, "fan", 1),
                     getModItem(NewHorizonsCoreMod.ID, "StainlessSteelBars", 4))
                 .circuit(3)
