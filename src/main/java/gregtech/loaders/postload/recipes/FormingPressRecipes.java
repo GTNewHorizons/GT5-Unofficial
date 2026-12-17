@@ -168,24 +168,6 @@ public class FormingPressRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Iron, 1L),
-                ItemList.Shape_Mold_Credit.get(0L))
-            .itemOutputs(ItemList.Credit_Iron.get(4L))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(formingPressRecipes);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.CastIron, 1L),
-                ItemList.Shape_Mold_Credit.get(0L))
-            .itemOutputs(ItemList.Credit_Iron.get(4L))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(formingPressRecipes);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Brick, 1L),
                 ItemList.Shape_Mold_Ingot.get(0L))
             .itemOutputs(new ItemStack(Items.brick, 1, 0))

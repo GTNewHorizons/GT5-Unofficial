@@ -14,11 +14,16 @@ public enum IDMetaItem01 {
     Coin_Gold_Ancient(8),
     Coin_Doge(9),
     Coin_Chocolate(10),
-    Credit_Copper(11),
-    Credit_Silver(13),
-    Credit_Gold(14),
-    Credit_Platinum(15),
-    Credit_Osmium(16),
+
+    // GT Industrial Credits (removed)
+    // merged into the "Greg_" credits during 2.10.0 development cycle (#9146)
+    // Note: These IDs are being remapped in PosteaTransformers.java
+    // Credit_Copper(11),
+    // Credit_Silver(13),
+    // Credit_Gold(14),
+    // Credit_Platinum(15),
+    // Credit_Osmium(16),
+
     Electric_Motor_UIV(17),
     Electric_Motor_UMV(18),
     Electric_Motor_UXV(19),
@@ -421,7 +426,7 @@ public enum IDMetaItem01 {
     QuantumEye(724),
     QuantumStar(725),
     Gravistar(726),
-    // Muffler upgrade was 727
+    // UNUSED(727),
     Upgrade_Lock(728),
     Component_Filter(729),
     Cover_Controller(730),
@@ -434,7 +439,7 @@ public enum IDMetaItem01 {
     Energy_Cluster(737),
     Cover_Screen(740),
     Cover_RedstoneTransmitter(741),
-    Cover_RedstoneTransmitterInternal(742),
+    // UNUSED(742),
     Cover_Crafting(744),
     Cover_Drain(745),
     Cover_RedstoneReceiver(746),

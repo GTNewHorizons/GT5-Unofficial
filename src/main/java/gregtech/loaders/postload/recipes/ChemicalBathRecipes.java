@@ -505,7 +505,7 @@ public class ChemicalBathRecipes implements Runnable {
             .itemInputs(GTOreDictUnificator.get(prefix, Materials.Creon, multiplier))
             .itemOutputs(GTOreDictUnificator.get(prefix, Materials.HotProtoHalkonite, multiplier))
             .fluidInputs(Materials.MoltenProtoHalkoniteBase.getFluid((long) partFraction * multiplier / 2L))
-            .duration((int) (multiplier * (2 * SECONDS * partFraction / (float) INGOTS)))
+            .duration((int) (multiplier * (1 * SECONDS * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UIV)
             .addTo(chemicalBathRecipes);
 
@@ -513,7 +513,7 @@ public class ChemicalBathRecipes implements Runnable {
             .itemInputs(GTOreDictUnificator.get(prefix, Materials.Mellion, multiplier))
             .itemOutputs(GTOreDictUnificator.get(prefix, Materials.HotProtoHalkonite, multiplier))
             .fluidInputs(Materials.MoltenProtoHalkoniteBase.getFluid((long) partFraction * multiplier / 2L))
-            .duration((int) (multiplier * (2 * SECONDS * partFraction / (float) INGOTS)))
+            .duration((int) (multiplier * (1 * SECONDS * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UIV)
             .addTo(chemicalBathRecipes);
     }

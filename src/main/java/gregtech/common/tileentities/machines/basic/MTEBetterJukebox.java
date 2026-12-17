@@ -5,9 +5,11 @@ import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE_OUT;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_SIDE_JUKEBOX;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_JUKEBOX;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 
@@ -15,7 +17,9 @@ import net.minecraft.item.ItemRecord;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.Constants;
@@ -31,6 +35,7 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.gtnhlib.api.MusicRecordMetadataProvider;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import appeng.api.implementations.tiles.ISoundP2PHandler;
 import appeng.me.GridAccessException;
@@ -470,24 +475,34 @@ public class MTEBetterJukebox extends MTEBasicMachine implements ISoundP2PHandle
     public static final String NBTKEY_DISC_PROGRESS_MS = "discProgressMs";
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            StatCollector.translateToLocalFormatted(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.juke_box.uuid",
-                (jukeboxUuid == UNSET_UUID) ? StatCollector.translateToLocal("GT5U.infodata.juke_box.uuid.unset")
-                    : jukeboxUuid),
-            StatCollector.translateToLocalFormatted("GT5U.infodata.juke_box.loop_mode", loopMode),
-            StatCollector.translateToLocalFormatted("GT5U.infodata.juke_box.shuffle_mode", shuffleMode),
-            StatCollector.translateToLocalFormatted("GT5U.infodata.juke_box.played", discProgressMs),
-            StatCollector.translateToLocalFormatted("GT5U.infodata.juke_box.current", discDurationMs),
-            StatCollector.translateToLocalFormatted(
+                (jukeboxUuid == UNSET_UUID) ? new ChatComponentTranslation("GT5U.infodata.juke_box.uuid.unset")
+                    : jukeboxUuid));
+        info.add(new ChatComponentTranslation("GT5U.infodata.juke_box.loop_mode", trueFalse(loopMode)));
+        info.add(new ChatComponentTranslation("GT5U.infodata.juke_box.shuffle_mode", trueFalse(shuffleMode)));
+        info.add(
+            new ChatComponentTranslation("GT5U.infodata.juke_box.played", new ChatComponentNumber(discProgressMs)));
+        info.add(
+            new ChatComponentTranslation("GT5U.infodata.juke_box.current", new ChatComponentNumber(discDurationMs)));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.juke_box.playback_range",
-                BalanceMath.volumeToAttenuationDistance(playbackVolume)),
-            StatCollector.translateToLocalFormatted(
+                new ChatComponentNumber(BalanceMath.volumeToAttenuationDistance(playbackVolume))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.juke_box.p2p_range",
-                BalanceMath.volumeToAttenuationDistance(playbackVolume)),
-            StatCollector.translateToLocalFormatted("GT5U.infodata.juke_box.raw_playback_strength", playbackVolume),
-            StatCollector.translateToLocalFormatted("GT5U.infodata.juke_box.raw_p2p_strength", p2pVolume) };
+                new ChatComponentNumber(BalanceMath.volumeToAttenuationDistance(playbackVolume))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.juke_box.raw_playback_strength",
+                new ChatComponentNumber(playbackVolume)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.juke_box.raw_p2p_strength",
+                new ChatComponentNumber(p2pVolume)));
     }
 
     @Override
