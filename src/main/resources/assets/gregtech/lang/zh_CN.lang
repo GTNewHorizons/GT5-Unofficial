@@ -53,6 +53,14 @@ GT5U.MBTT.CondensateHatch=凝聚态仓
 GT5U.MBTT.NaniteTierDetectorHatch=纳米蜂群等级检测仓
 
 GT5U.MBTT.subchannel=子信道 §6%s§r 将被用于 %s
+GT5U.MBTT.masterchannel=投影器堆叠数量决定 §b%s
+channels.gregtech.master.size=整体尺寸
+channels.gregtech.height=决定重复结构段的高度。有效范围因多方块结构而异。
+channels.gregtech.length=决定重复结构段的长度。有效范围因多方块结构而异。
+channels.gregtech.width=决定重复结构段的宽度。有效范围因多方块结构而异。
+channels.gregtech.subchannel.structure_height=结构高度
+channels.gregtech.subchannel.structure_length=结构长度
+channels.gregtech.subchannel.structure_width=结构宽度
 
 gt.mbtt.structure.middle_center_4th_layer=正中心，第4层
 gt.mbtt.structure.specific_casings_on_each_curve=指定机械方块处（%s+）
