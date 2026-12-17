@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -29,6 +31,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import bartworks.common.loaders.RadioHatchMaterialLoader;
@@ -40,6 +43,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.logic.CalculatorCache;
+import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.EnergyHatch;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
@@ -56,6 +60,7 @@ import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.recipe.Sievert;
 import gregtech.api.util.recipe.SolarFactoryRecipeData;
 import gregtech.common.tileentities.machines.multi.MTEFusionComputer3;
@@ -343,6 +348,39 @@ class GTKnobTest {
                     1);
             }
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "false, 1", "false, 2", "true, 0", "true, 1", "true, 2" })
+    void pcbFactoryUpgradesWithoutStructuresLeaveTheParallelBudgetUnchanged(boolean hasBioUpgrade, byte coolingTier)
+        throws ReflectiveOperationException {
+        final MTEPCBFactory factory = (MTEPCBFactory) findMachine(MTEPCBFactory.class).newMetaEntity(null);
+        final Object compatMode = readField(MTEPCBFactory.class, "compatMode", factory);
+        writeField(compatMode, "isSet", true);
+        writeField(compatMode, "bioUpgrade", hasBioUpgrade);
+        writeField(compatMode, "OCTier", coolingTier);
+
+        final ProcessingLogic logic = (ProcessingLogic) readField(MTEMultiBlockBase.class, "processingLogic", factory);
+        logic.setKnobs(factory, factory.readKnobs());
+        final Method createCalculator = ProcessingLogic.class.getDeclaredMethod("createCalculator", GTRecipe.class);
+        createCalculator.setAccessible(true);
+        for (GTRecipe recipe : RecipeMaps.pcbFactoryRecipes.getAllRecipes()) {
+            final OverclockCalculator calculator = (OverclockCalculator) createCalculator.invoke(logic, recipe);
+            assertEquals(1, calculator.getEUtDiscount());
+        }
+    }
+
+    private static Object readField(Class<?> owner, String name, Object instance) throws ReflectiveOperationException {
+        final Field field = owner.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(instance);
+    }
+
+    private static void writeField(Object instance, String name, Object value) throws ReflectiveOperationException {
+        final Field field = instance.getClass()
+            .getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(instance, value);
     }
 
     @Test
