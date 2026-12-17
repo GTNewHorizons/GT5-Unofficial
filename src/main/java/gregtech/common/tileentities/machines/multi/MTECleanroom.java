@@ -1,5 +1,7 @@
 package gregtech.common.tileentities.machines.multi;
 
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.debugCleanroom;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -32,7 +34,12 @@ import org.jetbrains.annotations.NotNull;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.gtnhlib.capability.Capabilities;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
-import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
+import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
+import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.IStructureElement;
+import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
@@ -64,10 +71,11 @@ import gregtech.api.util.OverclockCalculator;
 import gregtech.common.config.MachineStats;
 import gregtech.common.gui.modularui.multiblock.MTECleanRoomGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTECleanroom extends MTETooltipMultiBlockBase
-    implements IConstructable, ICleanroom, ICasingTextureProvider {
+    implements ISurvivalConstructable, ICleanroom, ICasingTextureProvider {
 
     public static final int STARTUP_EU = 40;
     public static final int IDLE_EU = 4;
@@ -108,12 +116,25 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
     private final Set<ICleanroomReceiver> cleanroomReceivers = new HashSet<>();
     private int mHeight = -1;
 
+    // Definition just to include channels, no shapes
+    private static final IStructureDefinition<MTECleanroom> STRUCTURE_DEFINITION = StructureDefinition
+        .<MTECleanroom>builder()
+        .addChannel(GTStructureChannels.STRUCTURE_WIDTH.get(), 3, MAX_WIDTH)
+        .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 3, MAX_WIDTH)
+        .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 4, MAX_HEIGHT)
+        .build();
+
     public MTECleanroom(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
     }
 
     public MTECleanroom(String aName) {
         super(aName);
+    }
+
+    @Override
+    public IStructureDefinition<MTECleanroom> getStructureDefinition() {
+        return STRUCTURE_DEFINITION;
     }
 
     @Override
@@ -173,7 +194,9 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_config"))
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_wireless"))
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.size"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
+            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
+            .addSubChannel(GTStructureChannels.STRUCTURE_WIDTH)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -708,25 +731,117 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
         return TextureFactory.of(BLOCK_PLASCRETE);
     }
 
+    // Lazy because CASING_BLOCK / FILTER_BLOCK are only assigned in onConfigLoad().
+    private static final IStructureElement<MTECleanroom> CASING_ELEMENT = lazy(t -> ofBlock(CASING_BLOCK, CASING_META));
+    private static final IStructureElement<MTECleanroom> FILTER_ELEMENT = lazy(t -> ofBlock(FILTER_BLOCK, FILTER_META));
+
+    /**
+     * Offsets from the controller to each wall for the given hologram channel values.
+     * Width runs along X, length along Z, height is total height (floor + ceiling included).
+     * For even sizes the controller sits on the lower of the two middle blocks, which the
+     * structure check accepts (|min + max| <= 1).
+     */
+    private record BuildBounds(int xMin, int xMax, int zMin, int zMax, int yMin) {
+
+        static BuildBounds of(ItemStack holoStack) {
+            int width = GTStructureChannels.STRUCTURE_WIDTH.getValueLimited(holoStack, 3, MAX_WIDTH);
+            int length = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(holoStack, 3, MAX_WIDTH);
+            int height = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(holoStack, 4, MAX_HEIGHT);
+            return new BuildBounds(
+                -(width / 2),
+                width - 1 - width / 2,
+                -(length / 2),
+                length - 1 - length / 2,
+                -(height - 1));
+        }
+    }
+
+    /**
+     * Returns the element that belongs at the given offset, or null if nothing should be there
+     * (controller or interior air).
+     */
+    private static IStructureElement<MTECleanroom> getElementAt(BuildBounds b, int dx, int dy, int dz) {
+        if (dx == 0 && dy == 0 && dz == 0) return null; // controller
+
+        boolean edgeXZ = dx == b.xMin() || dx == b.xMax() || dz == b.zMin() || dz == b.zMax();
+
+        if (dy == b.yMin()) return CASING_ELEMENT; // floor
+        if (dy == 0) return edgeXZ ? CASING_ELEMENT : FILTER_ELEMENT; // ceiling
+        return edgeXZ ? CASING_ELEMENT : null; // walls, else interior space
+    }
+
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int i = Math.min(stackSize.stackSize, 7);
+        BuildBounds b = BuildBounds.of(stackSize);
         IGregTechTileEntity baseEntity = this.getBaseMetaTileEntity();
         World world = baseEntity.getWorld();
         int x = baseEntity.getXCoord();
         int y = baseEntity.getYCoord();
         int z = baseEntity.getZCoord();
-        int yoff = Math.max(i * 2, 3);
-        for (int X = x - i; X <= x + i; X++) for (int Y = y; Y >= y - yoff; Y--) for (int Z = z - i; Z <= z + i; Z++) {
-            if (X == x && Y == y && Z == z) continue;
-            if (X == x - i || X == x + i || Z == z - i || Z == z + i || Y == y - yoff) {
-                if (hintsOnly) StructureLibAPI.hintParticle(world, X, Y, Z, CASING_BLOCK, CASING_META);
-                else world.setBlock(X, Y, Z, CASING_BLOCK, CASING_META, 2);
-            } else if (Y == y) {
-                if (hintsOnly) StructureLibAPI.hintParticle(world, X, Y, Z, FILTER_BLOCK, FILTER_META);
-                else world.setBlock(X, Y, Z, FILTER_BLOCK, FILTER_META, 2);
+
+        for (int dy = 0; dy >= b.yMin(); dy--) {
+            for (int dx = b.xMin(); dx <= b.xMax(); dx++) {
+                for (int dz = b.zMin(); dz <= b.zMax(); dz++) {
+                    IStructureElement<MTECleanroom> element = getElementAt(b, dx, dy, dz);
+                    if (element == null) continue;
+
+                    boolean filter = element == FILTER_ELEMENT;
+                    Block block = filter ? FILTER_BLOCK : CASING_BLOCK;
+                    int meta = filter ? FILTER_META : CASING_META;
+
+                    if (hintsOnly) {
+                        StructureLibAPI.hintParticle(world, x + dx, y + dy, z + dz, block, meta);
+                    } else {
+                        world.setBlock(x + dx, y + dy, z + dz, block, meta, 2);
+                    }
+                }
             }
         }
+    }
+
+    @Override
+    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+        BuildBounds b = BuildBounds.of(stackSize);
+        IGregTechTileEntity baseEntity = this.getBaseMetaTileEntity();
+        World world = baseEntity.getWorld();
+        int x = baseEntity.getXCoord();
+        int y = baseEntity.getYCoord();
+        int z = baseEntity.getZCoord();
+
+        int placed = 0;
+        boolean anyMissing = false;
+
+        // Build from the floor upward so partially built structures look sensible.
+        for (int dy = b.yMin(); dy <= 0; dy++) {
+            for (int dx = b.xMin(); dx <= b.xMax(); dx++) {
+                for (int dz = b.zMin(); dz <= b.zMax(); dz++) {
+                    IStructureElement<MTECleanroom> element = getElementAt(b, dx, dy, dz);
+                    if (element == null) continue;
+
+                    int wx = x + dx, wy = y + dy, wz = z + dz;
+
+                    // Already correct, nothing to do.
+                    if (element.check(this, world, wx, wy, wz)) continue;
+
+                    anyMissing = true;
+                    if (placed >= elementBudget) return placed;
+
+                    boolean filter = element == FILTER_ELEMENT;
+                    Block block = filter ? FILTER_BLOCK : CASING_BLOCK;
+                    int meta = filter ? FILTER_META : CASING_META;
+                    IStructureElement.PlaceResult result = StructureUtility
+                        .survivalPlaceBlock(block, meta, world, wx, wy, wz, env.getSource(), env.getActor());
+                    switch (result) {
+                        case ACCEPT_STOP -> {
+                            return placed + 1;
+                        }
+                        case ACCEPT -> placed++;
+                        default -> {} // all others
+                    }
+                }
+            }
+        }
+        return anyMissing ? placed : -1;
     }
 
     @Override

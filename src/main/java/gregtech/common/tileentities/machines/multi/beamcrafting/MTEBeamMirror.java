@@ -123,6 +123,7 @@ public class MTEBeamMirror extends MTEBeamMultiBase<MTEBeamMirror> implements IS
         .addElement('C', buildBeamlineInputHatch(MTEBeamMirror.class, ShieldedAccCasingTextureID, 1))
         .addElement('D', buildBeamlineOutputHatch(MTEBeamMirror.class, ShieldedAccCasingTextureID, 2))
         .addElement('E', Casings.GrateMachineCasing.asElement())
+        .addChannel(GTStructureChannels.ANGLE.get(), 1, 2)
         .build();
 
     public MTEBeamMirror(final int aID, final String aName, final String aNameRegional) {
@@ -204,7 +205,7 @@ public class MTEBeamMirror extends MTEBeamMultiBase<MTEBeamMirror> implements IS
             .addCasing("9", grateCasing, false)
             .addCasing("8", anyGlass, false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(GTStructureChannels.ANGLE)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         // spotless:on
@@ -213,7 +214,7 @@ public class MTEBeamMirror extends MTEBeamMultiBase<MTEBeamMirror> implements IS
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        if (stackSize.stackSize >= 2) {
+        if (GTStructureChannels.ANGLE.getValueLimited(stackSize, 1, 2) >= 2) {
             buildPiece(STRUCTURE_PIECE_TIER2, stackSize, hintsOnly, 1, 5, 0);
         } else {
             buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 4, 0);
@@ -224,7 +225,7 @@ public class MTEBeamMirror extends MTEBeamMultiBase<MTEBeamMirror> implements IS
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
 
-        if (stackSize.stackSize >= 2) {
+        if (GTStructureChannels.ANGLE.getValueLimited(stackSize, 1, 2) >= 2) {
             return survivalBuildPiece(STRUCTURE_PIECE_TIER2, stackSize, 1, 5, 0, elementBudget, env, false, true);
         }
         return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 4, 0, elementBudget, env, false, true);

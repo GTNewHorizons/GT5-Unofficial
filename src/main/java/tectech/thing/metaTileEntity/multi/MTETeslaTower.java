@@ -76,6 +76,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.gui.modularui.multiblock.MTETeslaTowerGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.misc.GTStructureChannels;
 import tectech.loader.ConfigHandler;
 import tectech.loader.NetworkDispatcher;
 import tectech.mechanics.spark.RendererMessage;
@@ -168,16 +169,17 @@ public class MTETeslaTower extends TTMultiblockBase
         .addElement('C', ofBlock(TTCasingsContainer.sBlockCasingsBA0, 8))
         .addElement(
             'D',
-            ofBlocksTiered(
-                (block, meta) -> block != TTCasingsContainer.sBlockCasingsBA0 ? null
-                    : meta <= 5 ? Integer.valueOf(meta) : meta == 9 ? 6 : null,
-                IntStream.range(0, 7)
-                    .map(tier -> tier == 6 ? 9 : tier)
-                    .mapToObj(meta -> Pair.of(TTCasingsContainer.sBlockCasingsBA0, meta))
-                    .collect(Collectors.toList()),
-                -1,
-                (t, v) -> t.mTier = v,
-                t -> t.mTier))
+            GTStructureChannels.PRIMARY_TESLA_WINDINGS.use(
+                ofBlocksTiered(
+                    (block, meta) -> block != TTCasingsContainer.sBlockCasingsBA0 ? null
+                        : meta <= 5 ? Integer.valueOf(meta) : meta == 9 ? 6 : null,
+                    IntStream.range(0, 7)
+                        .map(tier -> tier == 6 ? 9 : tier)
+                        .mapToObj(meta -> Pair.of(TTCasingsContainer.sBlockCasingsBA0, meta))
+                        .collect(Collectors.toList()),
+                    -1,
+                    (t, v) -> t.mTier = v,
+                    t -> t.mTier)))
         .addElement(
             'E',
             buildHatchAdder(MTETeslaTower.class)
@@ -386,6 +388,7 @@ public class MTETeslaTower extends TTMultiblockBase
             .addEnergyHatch("1+", translateToLocal("tt.keyword.Structure.AnyTeslaBaseCasingOuter"), 1)
             .addMaintenanceHatch("1", translateToLocal("tt.keyword.Structure.AnyTeslaBaseCasingOuter"), 1)
             .addInputHatch("0+", translateToLocal("tt.keyword.Structure.AnyTeslaBaseCasingOuter"), 1)
+            .addSubChannel(GTStructureChannels.PRIMARY_TESLA_WINDINGS)
             .toolTipFinisher();
         // spotless:on
         return tt;

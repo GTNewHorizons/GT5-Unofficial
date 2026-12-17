@@ -227,6 +227,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
                     te -> te.topState != TopState.Top,
                     onElementPass(te -> te.topState = TopState.NotTop, CellElement.INSTANCE))))
         .addElement('C', GTStructureChannels.LSC_CAPACITOR.use(CellElement.INSTANCE))
+        .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 1, 47)
         .build();
 
     private static final BigInteger MAX_LONG = BigInteger.valueOf(Long.MAX_VALUE);

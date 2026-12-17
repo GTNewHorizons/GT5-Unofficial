@@ -297,6 +297,7 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
                 .buildAndChain(chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier)))
         .addElement('g', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
         .addElement('f', ofChain(TFFTStorageFieldElement.INSTANCE))
+        .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 1, MAX_LAYER_AMOUNT - 2)
         .build();
 
     public final GTFluidTank[] STORE = new GTFluidTank[MAX_DISTINCT_FLUIDS];
