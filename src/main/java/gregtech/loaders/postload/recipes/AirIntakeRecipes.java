@@ -1,15 +1,26 @@
 package gregtech.loaders.postload.recipes;
 
+import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
+import static gregtech.api.enums.Mods.OpenBlocks;
+import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.recipe.RecipeMaps.airIntakePlantRecipes;
+import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
+import static gregtech.api.util.GTModHandler.getModItem;
+import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import bartworks.system.material.WerkstoffLoader;
 import galacticgreg.api.enums.DimensionDef;
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.metadata.AirIntakeFilterRecipeKey;
 import gregtech.api.recipe.metadata.DimensionRecipeKey;
+import gregtech.api.util.GTModHandler;
+import gregtech.api.util.GTOreDictUnificator;
 import gregtech.common.tileentities.machines.multi.intake.IntakeFilterType;
 
 public class AirIntakeRecipes implements Runnable {
@@ -20,6 +31,7 @@ public class AirIntakeRecipes implements Runnable {
     @Override
     public void run() {
 
+        registerItemRecipes();
         // base intake recipes
         GTValues.RA.stdBuilder()
             .circuit(0)
@@ -117,5 +129,42 @@ public class AirIntakeRecipes implements Runnable {
             .duration(BASE_RECIPE_TIME * 10)
             .eut(TierEU.RECIPE_UV)
             .addTo(airIntakePlantRecipes);
+    }
+
+    // Intake Plant and Filter Recipes
+    public void registerItemRecipes() {
+
+        GTModHandler.addCraftingRecipe(
+            ItemList.IntakePlant.get(1),
+            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { "SPS", "CMC", "DPD", 'S',
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.PolyvinylChloride, 1L), 'P',
+                ItemList.FluidRegulator_HV.get(1L), 'C', OrePrefixes.circuit.get(Materials.EV), 'M',
+                ItemList.Hatch_Input_HV.get(1), 'D', ItemList.IntakePlantFilterCasing.get(1) });
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Casing_AirFilter_Turbine_T1.get(1),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.StainlessSteel, 2),
+                GTOreDictUnificator.get(OrePrefixes.rotor, Materials.Polyethylene, 1))
+            .circuit(3)
+            .itemOutputs(ItemList.IntakePlantCasing.get(1L))
+            .fluidInputs(Materials.PolyvinylChloride.getMolten(2 * INGOTS))
+            .duration(5 * SECONDS)
+            .eut(TierEU.RECIPE_HV)
+            .addTo(assemblerRecipes);
+
+        if(Mods.OpenBlocks.isModLoaded() && Mods.NewHorizonsCoreMod.isModLoaded()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(ItemList.Casing_AirFilter_Vent_T1.get(1),
+                    getModItem(OpenBlocks.ID, "fan", 1),
+                    getModItem(NewHorizonsCoreMod.ID, "StainlessSteelBars", 4))
+                .circuit(3)
+                .itemOutputs(ItemList.IntakePlantFilterCasing.get(1L))
+                .fluidInputs(Materials.PolyvinylChloride.getMolten(4 * INGOTS))
+                .duration(10 * SECONDS)
+                .eut(TierEU.RECIPE_HV)
+                .addTo(assemblerRecipes);
+        }
     }
 }
