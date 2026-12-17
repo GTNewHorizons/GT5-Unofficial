@@ -52,7 +52,7 @@ public class MTEVacuumFreezer extends MTEExtendedPowerMultiBlockBase<MTEVacuumFr
 
     private static final EffectProfile EFFECT_PROFILE = EffectProfile.builder()
         .include(EffectProfiles.MAINTENANCE)
-        .stat(PollutionTypes.HEAT, MachineStats.ENERGY, Response.points(-5_000, 0.9, 0, 1, 10_000, 2))
+        .stat(PollutionTypes.HEAT, MachineStats.SPEED, Response.points(-5_000, 1.1, 0, 1, 10_000, 0.5))
         .build();
 
     private static IStructureDefinition<MTEVacuumFreezer> STRUCTURE_DEFINITION = null;
