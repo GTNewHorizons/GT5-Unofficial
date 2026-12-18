@@ -611,9 +611,9 @@ public class RecipesMachinesCustom {
         GTModHandler.addCraftingRecipe(
             GregtechItemList.PowerSubStation.get(1),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "ABA", "CDC", "EAE", 'A', MaterialsAlloy.INCOLOY_MA956.getPlate(1), 'B',
-                "circuitMaster", 'C', GregtechItemList.Casing_Power_SubStation, 'D',
-                GregtechItemList.Casing_Vanadium_Redox, 'E', MaterialsAlloy.INCOLOY_020.getPlate(1) });
+            new Object[] { "ABA", "CDC", "EAE", 'A', MaterialsAlloy.INCOLOY_MA956.getPlate(1), 'B', "circuitMaster",
+                'C', GregtechItemList.Casing_Power_SubStation, 'D', GregtechItemList.Casing_Vanadium_Redox, 'E',
+                MaterialsAlloy.INCOLOY_020.getPlate(1) });
 
         // Vanadium Redox Power Cell (EV)
         GTValues.RA.stdBuilder()
