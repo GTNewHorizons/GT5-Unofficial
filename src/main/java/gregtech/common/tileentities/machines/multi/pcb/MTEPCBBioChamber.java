@@ -5,6 +5,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_PURIFICATION_PLANT_GLOW;
+import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
@@ -26,11 +27,13 @@ import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
+import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
 import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -38,7 +41,7 @@ import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEPCBBioChamber extends MTEPCBUpgradeBase<MTEPCBBioChamber>
-    implements ISurvivalConstructable, INEIPreviewModifier, ICasingTextureProvider {
+    implements ISurvivalConstructable, INEIPreviewModifier, ICasingTextureProvider, MTEHatchAOInput.BioHatchHolder {
 
     private static final String STRUCTURE_PIECE_BIO_CHAMBER = "bioUpgrade";
     private static final String[][] structure = new String[][] {
@@ -65,8 +68,31 @@ public class MTEPCBBioChamber extends MTEPCBUpgradeBase<MTEPCBBioChamber>
         // any glass
         .addElement('G', chainAllGlasses())
         // Clean stainless steel casing
-        .addElement('S', ofBlock(GregTechAPI.sBlockCasings4, 1))
+        .addElement(
+            'S',
+            buildHatchAdder(MTEPCBBioChamber.class).adder(MTEHatchAOInput::addBioHatch)
+                .hatchClasses(MTEHatchAOInput.class)
+                .shouldReject(chamber -> chamber.bioHatch != null)
+                .casingIndex(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings4, 1))
+                .hint(2)
+                .buildAndChain(ofBlock(GregTechAPI.sBlockCasings4, 1)))
         .build();
+
+    private MTEHatchAOInput bioHatch;
+
+    public ArtificialOrganism getAO() {
+        return bioHatch == null ? null : bioHatch.getAO();
+    }
+
+    @Override
+    public MTEHatchAOInput getBioHatch() {
+        return bioHatch;
+    }
+
+    @Override
+    public void setBioHatch(MTEHatchAOInput hatch) {
+        bioHatch = hatch;
+    }
 
     public MTEPCBBioChamber(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -108,6 +134,7 @@ public class MTEPCBBioChamber extends MTEPCBUpgradeBase<MTEPCBBioChamber>
             .addCasing("72", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
             .addCasing("67", Casings.CleanStainlessSteelMachineCasing.getLocalizedName(), false)
             .addCasing("40", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.DamascusSteel), false)
+            .addMiscHatch("0-1", "AO Receiver Hatch", StatCollector.translateToLocal("gt.blockcasings4.1.name"), 2)
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.no_maintenance_or_power"))
             .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DataStick.PCB"))
@@ -144,6 +171,7 @@ public class MTEPCBBioChamber extends MTEPCBUpgradeBase<MTEPCBBioChamber>
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+        bioHatch = null;
         // Check self
         checkPiece(STRUCTURE_PIECE_BIO_CHAMBER, 2, 6, 0, errors);
     }

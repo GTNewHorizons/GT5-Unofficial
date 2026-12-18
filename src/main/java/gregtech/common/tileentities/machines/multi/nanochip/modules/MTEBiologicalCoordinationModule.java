@@ -4,7 +4,9 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_BIOLOGICAL_CO
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_BIOLOGICAL_COORDINATION_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_BIOLOGICAL_COORDINATION_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_BIOLOGICAL_COORDINATION_GLOW;
+import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
+import static gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyComplex.CASING_INDEX_WHITE;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
@@ -15,32 +17,45 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
+import org.jetbrains.annotations.NotNull;
+
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.factory.artificialorganisms.MTEHatchAOInput;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.extensions.ArrayExt;
+import gregtech.api.util.shutdown.SimpleShutDownReason;
 import gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyModuleBase;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleStructureDefinition;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleTypes;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBase<MTEBiologicalCoordinationModule> {
+public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBase<MTEBiologicalCoordinationModule>
+    implements MTEHatchAOInput.BioHatchHolder {
 
     protected static final int BIO_OFFSET_X = 3;
     protected static final int BIO_OFFSET_Y = 5;
     protected static final int BIO_OFFSET_Z = 0;
     private static final int WETWARE_CATALYST_DIVISOR = 2;
+    private static final int AO_PER_SECOND = 200;
+    private static final int AO_PER_TICK = AO_PER_SECOND / 20;
+
+    private MTEHatchAOInput bioHatch;
     protected static final String[][] BIO_STRING = new String[][] {
         { "       ", " AAAAA ", "  C C  ", "  C C  ", "  C C  ", "   ~   " },
         { "  CCC  ", "AABBBAA", " ABDBA ", " ABDBA ", " ABDBA ", "       " },
@@ -53,7 +68,14 @@ public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBa
         .<MTEBiologicalCoordinationModule>builder()
         .addShape(STRUCTURE_PIECE_MAIN, BIO_STRING)
         // Nanochip Mesh Interface Casing
-        .addElement('A', Casings.NanochipMeshInterfaceCasing.asElement())
+        .addElement(
+            'A',
+            buildHatchAdder(MTEBiologicalCoordinationModule.class).adder(MTEHatchAOInput::addBioHatch)
+                .hatchClasses(MTEHatchAOInput.class)
+                .shouldReject(module -> module.bioHatch != null)
+                .casingIndex(CASING_INDEX_WHITE)
+                .hint(4)
+                .buildAndChain(Casings.NanochipMeshInterfaceCasing.asElement()))
         // Nanochip Reinforcement Casing
         .addElement('B', Casings.NanochipReinforcementCasing.asElement())
         // Tritanium Frame Box
@@ -82,9 +104,45 @@ public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBa
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+        bioHatch = null;
         super.checkMachine(aBaseMetaTileEntity, aStack, errors);
         if (!errors.isEmpty()) return;
         checkHasInputHatch(errors);
+    }
+
+    private ArtificialOrganism getAO() {
+        return bioHatch == null ? null : bioHatch.getAO();
+    }
+
+    @Override
+    public MTEHatchAOInput getBioHatch() {
+        return bioHatch;
+    }
+
+    @Override
+    public void setBioHatch(MTEHatchAOInput hatch) {
+        bioHatch = hatch;
+    }
+
+    @Override
+    public CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
+        ArtificialOrganism organism = getAO();
+        if (organism == null) return SimpleCheckRecipeResult.ofFailure("missing_ao");
+        if (!organism.immortal && organism.getCount() <= 0) return SimpleCheckRecipeResult.ofFailure("insufficient_ao");
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
+    public boolean onRunningTick(ItemStack aStack) {
+        if (!super.onRunningTick(aStack)) return false;
+        if (mMaxProgresstime > 0) {
+            ArtificialOrganism organism = getAO();
+            if (organism == null || organism.consumeAOs(AO_PER_TICK) < 0) {
+                stopMachine(SimpleShutDownReason.ofCritical("insufficient_ao"));
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -138,6 +196,7 @@ public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBa
             // Nanochip Complex Glass
             .addCasing("20", translateToLocal("gt.blockglass1.8.name"), false)
             .addInputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("1", "AO Receiver Hatch", translateToLocal("gt.blockcasings12.1.name"), 4)
             .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")
@@ -155,7 +214,7 @@ public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBa
             fakeFluids.add(Materials.GrowthMediumSterilized.getFluid(Integer.MAX_VALUE));
         }
         if (baseMulti.bioT3Active) {
-            fakeFluids.add(Materials.BioMediumSterilized.getFluid(Integer.MAX_VALUE));
+            fakeFluids.add(Materials.PsycofluxSubstrate.getFluid(Integer.MAX_VALUE));
         }
         FluidStack[] inputFluids = fakeFluids.toArray(new FluidStack[] {});
         this.fluidInputs = inputFluids;

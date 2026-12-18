@@ -424,6 +424,18 @@ public class ChemicalBathRecipes implements Runnable {
             .eut(TierEU.RECIPE_ULV)
             .addTo(chemicalBathRecipes);
 
+        // Fibroblast Cell Cluster
+        FluidStack activatedProtease = FluidRegistry.getFluidStack("activatedprotease", 50);
+        if (activatedProtease != null) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(new ItemStack(Items.leather, 1))
+                .fluidInputs(activatedProtease)
+                .itemOutputs(ItemList.Fibroblast_Cell_Cluster.get(1))
+                .duration(60 * SECONDS)
+                .eut(TierEU.RECIPE_UV)
+                .addTo(chemicalBathRecipes);
+        }
+
         // Borosilicate Dirtying
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(ItemRegistry.bw_glasses[1], 1, 1))

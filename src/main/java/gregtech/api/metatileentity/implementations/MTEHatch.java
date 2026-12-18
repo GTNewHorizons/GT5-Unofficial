@@ -43,7 +43,8 @@ public abstract class MTEHatch extends MTEBasicTank implements ICasingTexturePro
     public enum ConnectionType {
         CABLE,
         WIRELESS,
-        LASER
+        LASER,
+        BIO
     }
 
     private int texturePage = 0;

@@ -55,6 +55,10 @@ public class FluidLoader {
     // OilProcessing chain
     public static Fluid fulvicAcid, heatedfulvicAcid, Kerogen;
 
+    // BioLab module reagents
+    public static Fluid ProtectedMononucleotides, Mononucleotides, DNALigase, RestrictionEndonuclease, DNAExonuclease,
+        BenzenesulfonicAcid, Hexachloroacetone;
+
     public static void run(FMLInitializationEvent event) {
         ff = new Fluid("BWfakeFluid");
         GregTechAPI.sGTBlockIconload.add(
@@ -63,15 +67,20 @@ public class FluidLoader {
         fulvicAcid = createAndRegisterFluid("Fulvic Acid", new Color(20, 20, 20));
         heatedfulvicAcid = createAndRegisterFluid("Heated Fulvic Acid", new Color(40, 20, 20), 720);
         Kerogen = createAndRegisterFluid("Kerogen", new Color(85, 85, 85));
-        BioLabFluidMaterials = new Fluid[] { createAndRegisterFluid("FluorecentdDNA", new Color(125, 50, 170)),
-            createAndRegisterFluid("EnzymesSollution", new Color(240, 200, 125)),
-            createAndRegisterFluid("Penicillin", new Color(255, 255, 255)),
+        BioLabFluidMaterials = new Fluid[] { createAndRegisterFluid("Penicillin", new Color(255, 255, 255)),
             createAndRegisterFluid("Polymerase", new Color(110, 180, 110)) };
+
+        ProtectedMononucleotides = createAndRegisterFluid("ProtectedMononucleotides", new Color(210, 180, 90));
+        Mononucleotides = createAndRegisterFluid("Mononucleotides", new Color(120, 200, 220));
+        DNALigase = createAndRegisterFluid("DNALigase", new Color(120, 220, 150));
+        RestrictionEndonuclease = createAndRegisterFluid("RestrictionEndonuclease", new Color(220, 120, 160));
+        DNAExonuclease = createAndRegisterFluid("DNAExonuclease", new Color(180, 140, 220));
+        BenzenesulfonicAcid = createAndRegisterFluid("BenzenesulfonicAcid", new Color(230, 230, 240));
+        Hexachloroacetone = createAndRegisterFluid("Hexachloroacetone", new Color(200, 205, 210));
 
         BioLabFluidCells = new ItemStack[BioLabFluidMaterials.length];
 
-        MetaGeneratedItem98.FluidCell[] fluidCells = { MetaGeneratedItem98.FluidCell.FLUORESCENT_DNA,
-            MetaGeneratedItem98.FluidCell.ENZYME_SOLUTION, MetaGeneratedItem98.FluidCell.PENICILLIN,
+        MetaGeneratedItem98.FluidCell[] fluidCells = { MetaGeneratedItem98.FluidCell.PENICILLIN,
             MetaGeneratedItem98.FluidCell.POLYMERASE };
         for (int i = 0; i < fluidCells.length; i++) {
             BioLabFluidCells[i] = fluidCells[i].get();
