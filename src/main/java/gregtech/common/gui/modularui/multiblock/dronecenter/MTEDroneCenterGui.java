@@ -1,4 +1,4 @@
-package gregtech.common.gui.modularui.multiblock.dronecentre;
+package gregtech.common.gui.modularui.multiblock.dronecenter;
 
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -18,17 +18,17 @@ import gregtech.GTMod;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.common.data.drone.CameraViewportManager;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.gui.modularui.multiblock.dronecentre.panel.CameraObservePanel;
-import gregtech.common.gui.modularui.multiblock.dronecentre.panel.DroneConnectionListPanel;
-import gregtech.common.gui.modularui.multiblock.dronecentre.panel.ProductionPanel;
-import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
+import gregtech.common.gui.modularui.multiblock.dronecenter.panel.CameraObservePanel;
+import gregtech.common.gui.modularui.multiblock.dronecenter.panel.DroneConnectionListPanel;
+import gregtech.common.gui.modularui.multiblock.dronecenter.panel.ProductionPanel;
+import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
 
-public class MTEDroneCentreGui extends MTEMultiBlockBaseGui<MTEDroneCentre> {
+public class MTEDroneCenterGui extends MTEMultiBlockBaseGui<MTEDroneCenter> {
 
     private EntityPlayer player;
 
-    public MTEDroneCentreGui(MTEDroneCentre mteDroneCentre) {
-        super(mteDroneCentre);
+    public MTEDroneCenterGui(MTEDroneCenter mteDroneCenter) {
+        super(mteDroneCenter);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class MTEDroneCentreGui extends MTEMultiBlockBaseGui<MTEDroneCentre> {
     protected void registerSyncValues(PanelSyncManager syncManager) {
         super.registerSyncValues(syncManager);
         syncManager.syncValue("setkey", new StringSyncValue(multiblock::getKey, multiblock::setKey).allowC2S());
-        DroneCentreGuiUtil.syncDroneValues(syncManager, multiblock);
+        DroneCenterGuiUtil.syncDroneValues(syncManager, multiblock);
     }
 
     @Override
@@ -72,7 +72,7 @@ public class MTEDroneCentreGui extends MTEMultiBlockBaseGui<MTEDroneCentre> {
         IPanelHandler keyPanel = syncManager.syncedPanel(
             "keyPanel",
             true,
-            (p_syncManager, syncHandler) -> DroneCentreGuiUtil.createConnectionKeyPanel(syncManager, parent));
+            (p_syncManager, syncHandler) -> DroneCenterGuiUtil.createConnectionKeyPanel(syncManager, parent));
         return new ButtonWidget<>().size(18, 18)
             .marginTop(4)
             .marginLeft(4)

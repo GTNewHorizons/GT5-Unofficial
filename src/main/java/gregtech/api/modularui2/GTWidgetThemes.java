@@ -210,7 +210,7 @@ public final class GTWidgetThemes {
         .parser(noInheritanceParser(WidgetTheme.class))
         .register();
 
-    // Drone Centre camera screen
+    // Drone Center camera screen
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_DRONE_CAMERA = themeApi
         .widgetThemeKeyBuilder("backgroundDroneCamera", WidgetTheme.class)
         .defaultTheme(

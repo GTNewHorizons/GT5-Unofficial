@@ -167,7 +167,7 @@ public class MTEBECGenerator extends MTEBECMultiblockBase<MTEBECGenerator> {
     @SideOnly(Side.CLIENT)
     @Override
     protected ISoundPosition getSoundPosition() {
-        return new LinearSound(this, 0, 0, 2, 0, 0, 25, 32).setCentre(2, 1, 10);
+        return new LinearSound(this, 0, 0, 2, 0, 0, 25, 32).setCenter(2, 1, 10);
     }
 
     @Override

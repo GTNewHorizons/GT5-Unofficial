@@ -14,21 +14,21 @@ import com.gtnewhorizons.modularui.common.internal.network.NetworkUtils;
 import gregtech.GTMod;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.common.data.drone.CameraViewportManager;
-import gregtech.common.gui.modularui.multiblock.dronecentre.DroneCentreGuiUtil;
-import gregtech.common.gui.modularui.multiblock.dronecentre.panel.CameraObservePanel;
-import gregtech.common.gui.modularui.multiblock.dronecentre.panel.DroneConnectionListPanel;
-import gregtech.common.gui.modularui.multiblock.dronecentre.panel.ProductionPanel;
-import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
+import gregtech.common.gui.modularui.multiblock.dronecenter.DroneCenterGuiUtil;
+import gregtech.common.gui.modularui.multiblock.dronecenter.panel.CameraObservePanel;
+import gregtech.common.gui.modularui.multiblock.dronecenter.panel.DroneConnectionListPanel;
+import gregtech.common.gui.modularui.multiblock.dronecenter.panel.ProductionPanel;
+import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
 
 public class DroneRemoteInterfaceGUI {
 
-    private final MTEDroneCentre multiblock;
+    private final MTEDroneCenter multiblock;
     private final EntityPlayer player;
     PanelSyncManager pSyncManager;
 
-    public DroneRemoteInterfaceGUI(PanelSyncManager syncManager, MTEDroneCentre multiblock, EntityPlayer player) {
+    public DroneRemoteInterfaceGUI(PanelSyncManager syncManager, MTEDroneCenter multiblock, EntityPlayer player) {
         if (NetworkUtils.isClient()) {
-            this.multiblock = new MTEDroneCentre("fakeCentre");
+            this.multiblock = new MTEDroneCenter("fakeCentre");
         } else {
             this.multiblock = multiblock;
         }
@@ -38,7 +38,7 @@ public class DroneRemoteInterfaceGUI {
     }
 
     protected void registerSyncValues(PanelSyncManager syncManager) {
-        DroneCentreGuiUtil.syncDroneValues(syncManager, multiblock);
+        DroneCenterGuiUtil.syncDroneValues(syncManager, multiblock);
     }
 
     private IWidget createOnButton() {

@@ -171,7 +171,7 @@ dependencies {
     // runtimeOnlyNonPublishable('com.github.GTNewHorizons:MatterManipulator:0.2.4-GTNH')
 
     // for tracing with spark
-    // runtimeOnlyNonPublishable(rfg.deobf("curse.maven:spark-361579:4271867"))
+    // runtimeOnlyNonPublishable("com.github.GTNewHorizons:spark:1.0.5:dev")
 }
 
 afterEvaluate {
