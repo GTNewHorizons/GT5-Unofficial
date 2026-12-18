@@ -5,6 +5,7 @@ import gregtech.api.enums.Mods;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.common.blocks.BlockCasings5;
+import gregtech.common.blocks.GTBlockOre;
 import mcp.mobius.waila.api.IWailaDataProvider;
 import mcp.mobius.waila.api.IWailaRegistrar;
 
@@ -25,6 +26,7 @@ public class Waila {
         final IWailaDataProvider blockProvider = new GregtechBlockWailaDataProvider();
 
         register.registerStackProvider(blockProvider, BlockCasings5.class);
+        register.registerStackProvider(blockProvider, GTBlockOre.class);
     }
 
     public static void init() {
