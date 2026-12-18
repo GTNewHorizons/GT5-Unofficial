@@ -5,6 +5,7 @@ import static gregtech.api.enums.Mods.SuperSolarPanels;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 
 import bartworks.common.loaders.ItemRegistry;
@@ -42,16 +43,21 @@ public class SpaceProjectRegistration implements Runnable {
      * Register the asteroid outpost
      */
     private void registerAsteroidOutpost() {
+        // These are not loaded in DevEnv and items from them are replaced with cobblestone and dirt
+        boolean solarLoaded = SuperSolarPanels.isModLoaded();
+        boolean ocLoaded = OpenComputers.isModLoaded();
+
         ISpaceProject.ISP_Upgrade reinforcedStructure = new SPUpgrade().setUpgradeName("ReinforcedStructure")
             .setUpgradeUnlocalizedName("ig.sp.upgrade.reinforcedstructure")
             .setUpgradeTotalStages(40)
             .setUpgradeVoltage(TierEU.RECIPE_UHV)
             .setUpgradeBuildTime(500 * 20)
             .setUpgradeItemsCost(
-                getModItem(SuperSolarPanels.ID, "AdminSolarPanel", 1L, 0),
+                solarLoaded ? getModItem(SuperSolarPanels.ID, "AdminSolarPanel", 1L, 0)
+                    : new ItemStack(Blocks.cobblestone),
                 // Neutronium Borosilicate Glass
                 new ItemStack(ItemRegistry.bw_realglas, 24, 5),
-                getModItem(OpenComputers.ID, "item", 8, 103),
+                ocLoaded ? getModItem(OpenComputers.ID, "item", 8, 103) : new ItemStack(Blocks.dirt),
                 CustomItemList.Machine_Multi_Computer.get(1),
                 ItemList.Sensor_UHV.get(1),
                 ItemList.Emitter_UHV.get(1))
@@ -63,8 +69,9 @@ public class SpaceProjectRegistration implements Runnable {
             .setUpgradeBuildTime(750 * 20)
             .setUpgradeRequirements(new SPRequirements().setUpgrades(reinforcedStructure))
             .setUpgradeItemsCost(
-                getModItem(SuperSolarPanels.ID, "PhotonicSolarPanel", 1L, 0),
-                getModItem(OpenComputers.ID, "item", 32, 103),
+                solarLoaded ? getModItem(SuperSolarPanels.ID, "PhotonicSolarPanel", 1L, 0)
+                    : new ItemStack(Blocks.cobblestone),
+                ocLoaded ? getModItem(OpenComputers.ID, "item", 32, 103) : new ItemStack(Blocks.dirt),
                 // Cosmic Neutronium Borosilicate Glass
                 new ItemStack(ItemRegistry.bw_realglas, 32, 14),
                 CustomItemList.Machine_Multi_Computer.get(16),

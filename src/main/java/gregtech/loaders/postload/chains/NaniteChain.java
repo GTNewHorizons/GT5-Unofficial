@@ -13,6 +13,7 @@ import static gregtech.api.util.GTRecipeConstants.NANO_FORGE_TIER;
 import static gregtech.api.util.GTRecipeConstants.RESEARCH_ITEM;
 import static gregtech.api.util.GTRecipeConstants.SCANNING;
 
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 
 import bartworks.system.material.WerkstoffLoader;
@@ -30,9 +31,14 @@ public class NaniteChain {
 
     public static void run() {
 
-        ItemStack aUVTierLens = getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0);
-        ItemStack aUHVTierLens = getModItem(NewHorizonsCoreMod.ID, "ChromaticLens", 0);
-        ItemStack aUEVTierLens = getModItem(NewHorizonsCoreMod.ID, "RadoxPolymerLens", 0);
+        // Replace lens with cobblestone if NH core mod isn't loaded
+        boolean nhCoreLoaded = NewHorizonsCoreMod.isModLoaded();
+        ItemStack aUVTierLens = nhCoreLoaded ? getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0)
+            : new ItemStack(Blocks.cobblestone);
+        ItemStack aUHVTierLens = nhCoreLoaded ? getModItem(NewHorizonsCoreMod.ID, "ChromaticLens", 0)
+            : new ItemStack(Blocks.cobblestone);
+        ItemStack aUEVTierLens = nhCoreLoaded ? getModItem(NewHorizonsCoreMod.ID, "RadoxPolymerLens", 0)
+            : new ItemStack(Blocks.cobblestone);
         ItemStack aUIVTierLens = ItemList.EnergisedTesseract.get(0);
         ItemStack aUMVTierLens = GTOreDictUnificator.get(OrePrefixes.lens, Materials.Dilithium, 0, false);
 

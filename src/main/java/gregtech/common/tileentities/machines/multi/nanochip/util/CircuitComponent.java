@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 
+import bartworks.system.material.WerkstoffLoader;
 import goodgenerator.items.GGMaterial;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
@@ -38,7 +39,8 @@ public enum CircuitComponent {
     WireLumiium(
         2,
         "gt.circuitcomponent.wirelumiium",
-        () -> GGMaterial.lumiium.get(OrePrefixes.wireFine, 1)),
+        () -> WerkstoffLoader.getCorrespondingItemStackUnsafe(
+            OrePrefixes.wireFine, GGMaterial.lumiium, 1)),
     WireProtoHalkonite(
         3,
         "gt.circuitcomponent.wireprotohalkonite",

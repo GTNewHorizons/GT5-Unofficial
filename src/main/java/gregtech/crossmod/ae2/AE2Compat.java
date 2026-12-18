@@ -21,6 +21,7 @@ import appeng.api.features.IBlockingModeIgnoreItemRegistry;
 import appeng.api.features.IInterfaceTerminalRegistry;
 import appeng.api.storage.IExternalStorageRegistry;
 import bartworks.system.material.WerkstoffLoader;
+import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.covers.CoverPlacer;
 import gregtech.api.covers.CoverRegistry;
 import gregtech.api.enums.ItemList;
@@ -128,25 +129,22 @@ public final class AE2Compat {
             registry.register(getModItem(BloodMagic.ID, "transcendentBloodOrb"));
         }
 
-        if (BloodArsenal.isModLoaded()) {
-            registry.register(getModItem(BloodArsenal.ID, "transparent_orb"));
-        }
+        if (BloodArsenal.isModLoaded()) registry.register(getModItem(BloodArsenal.ID, "transparent_orb"));
 
-        if (ForbiddenMagic.isModLoaded()) {
-            registry.register(getModItem(ForbiddenMagic.ID, "EldritchOrb"));
-        }
+        if (ForbiddenMagic.isModLoaded()) registry.register(getModItem(ForbiddenMagic.ID, "EldritchOrb"));
 
+        // The orb can be missing if BloodMagic isn't present (DevEnv) or if the integration is disabled in the config
+        // Because of all that, it's easier to just check if the item exists
         if (Avaritia.isModLoaded()) {
-            registry.register(getModItem(Avaritia.ID, "Orb_Armok"));
+            ItemStack orb = GameRegistry.findItemStack(Avaritia.ID, "Orb_Armok", 1);
+            if (orb != null) {
+                registry.register(orb);
+            }
         }
 
-        if (TwilightForest.isModLoaded()) {
-            registry.register(getModItem(TwilightForest.ID, "item.trophy", 1, WILDCARD));
-        }
+        if (TwilightForest.isModLoaded()) registry.register(getModItem(TwilightForest.ID, "item.trophy", 1, WILDCARD));
 
-        if (ExtraUtilities.isModLoaded()) {
-            registry.register(getModItem(ExtraUtilities.ID, "divisionSigil"));
-        }
+        if (ExtraUtilities.isModLoaded()) registry.register(getModItem(ExtraUtilities.ID, "divisionSigil"));
 
     }
 }

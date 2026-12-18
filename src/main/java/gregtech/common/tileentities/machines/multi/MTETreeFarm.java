@@ -63,7 +63,6 @@ import forestry.api.arboriculture.TreeManager;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
-import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
@@ -829,6 +828,16 @@ public class MTETreeFarm extends MTEExtendedPowerMultiBlockBase<MTETreeFarm>
     private static final ItemStack[][] altToolsForNEI;
     static {
         MetaGeneratedTool toolInstance = MetaGeneratedTool01.INSTANCE;
+
+        // Set up Mode.SAPLING tools here so grafter can be excluded when Forestry isn't loaded
+        List<ItemStack> saplingTools = new ArrayList<>();
+        saplingTools.add(toolInstance.getToolWithStats(IDMetaTool01.BRANCHCUTTER.ID, 1, null, null, null));
+        saplingTools.add(toolInstance.getToolWithStats(IDMetaTool01.POCKET_BRANCHCUTTER.ID, 1, null, null, null));
+        if (Forestry.isModLoaded()) {
+            ItemStack grafter = GTModHandler.getModItem(Forestry.ID, "grafter", 1, 0);
+            if (GTUtility.isStackValid(grafter)) saplingTools.add(grafter);
+        }
+
         altToolsForNEI = new ItemStack[][] {
             // Mode.LOG
             { toolInstance.getToolWithStats(SAW.ID, 1, null, null, null),
@@ -840,9 +849,7 @@ public class MTETreeFarm extends MTEExtendedPowerMultiBlockBase<MTETreeFarm>
                 toolInstance.getToolWithStats(IDMetaTool01.BUZZSAW_HV.ID, 1, null, null, null),
                 toolInstance.getToolWithStats(CHAINSAW_HV.ID, 1, null, null, null), },
             // Mode.SAPLING
-            { toolInstance.getToolWithStats(IDMetaTool01.BRANCHCUTTER.ID, 1, null, null, null),
-                toolInstance.getToolWithStats(IDMetaTool01.POCKET_BRANCHCUTTER.ID, 1, null, null, null),
-                GTModHandler.getModItem(Mods.Forestry.ID, "grafter", 1, 0), },
+            saplingTools.toArray(new ItemStack[0]),
             // Mode.LEAVES
             { new ItemStack(Items.shears),
                 toolInstance.getToolWithStats(IDMetaTool01.WIRECUTTER.ID, 1, null, null, null),

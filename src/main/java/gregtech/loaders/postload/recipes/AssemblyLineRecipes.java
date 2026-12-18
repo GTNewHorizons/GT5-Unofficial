@@ -1084,7 +1084,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .addTo(AssemblyLine);
 
             // Drone T4
-            GTValues.RA.stdBuilder()
+            if (EternalSingularity.isModLoaded()) GTValues.RA.stdBuilder()
                 .metadata(RESEARCH_ITEM, ItemList.DroneRemoteInterface.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES + 30 * SECONDS, TierEU.RECIPE_UEV))
                 .itemInputs(
