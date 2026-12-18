@@ -12,12 +12,15 @@ import com.gtnewhorizon.gtnhlib.teams.TeamManager;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import gregtech.GTLoggers;
+import gregtech.api.interfaces.metatileentity.IWirelessHatch;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEWirelessEnergy;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
 public class WirelessNetworkManager {
 
-    private final List<MTEWirelessEnergy> hatches = new ArrayList<>();
+    private final Long2ObjectMap<List<IWirelessHatch>> hatchesByInterval = new Long2ObjectOpenHashMap<>();
     private long tick = 0;
 
     public WirelessNetworkManager() {}
@@ -123,8 +126,18 @@ public class WirelessNetworkManager {
             });
     }
 
-    public void addHatch(MTEWirelessEnergy e) {
-        hatches.add(e);
+    public void addHatch(IWirelessHatch hatch) {
+        final long interval = hatch.getTicksBetweenEnergyAddition();
+        if (interval < 1) {
+            throw new AssertionError(
+                hatch.getClass()
+                    .getName() + ".getTicksBetweenEnergyAddition() returned "
+                    + interval
+                    + ", expected greater than zero");
+        }
+
+        hatchesByInterval.computeIfAbsent(interval, _ -> new ArrayList<>())
+            .add(hatch);
     }
 
     // endregion
@@ -145,17 +158,19 @@ public class WirelessNetworkManager {
         // This is set up in a way to be as optimized as possible.
         // If a user has a relatively plentiful energy network, it should make no difference to them.
         // Minimizing the number of operations on BigInteger is essential.
-        // Every ticks_between_energy_addition adds eu_transferred_per_operation to internal EU storage from the
-        // network.
-        if (tick % TICKS_BETWEEN_ENERGY_ADDITION != 0L) return;
-        Iterator<MTEWirelessEnergy> it = hatches.iterator();
-        while (it.hasNext()) {
-            MTEWirelessEnergy hatch = it.next();
-            if (!hatch.isValid()) {
-                it.remove();
-                continue;
+        for (Long2ObjectMap.Entry<List<IWirelessHatch>> intervalHatches : Long2ObjectMaps
+            .fastIterable(hatchesByInterval)) {
+            if (tick % intervalHatches.getLongKey() != 0L) continue;
+            Iterator<IWirelessHatch> it = intervalHatches.getValue()
+                .iterator();
+            while (it.hasNext()) {
+                IWirelessHatch hatch = it.next();
+                if (!hatch.isValid()) {
+                    it.remove();
+                    continue;
+                }
+                hatch.transferEnergy();
             }
-            hatch.tryFetchingEnergy();
         }
     }
 
