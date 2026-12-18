@@ -265,6 +265,7 @@ public class AutoclaveRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(GardenOfGrind)
+            .recipeID("autoclave/asbestos")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Olivine, 15))
             .itemOutputs(
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Asbestos, 18),
