@@ -92,7 +92,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.ChatStyle;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
@@ -136,7 +135,6 @@ import com.google.auto.value.AutoValue;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
@@ -576,45 +574,6 @@ public class GTUtility {
      */
     public static void sendChatComp(EntityPlayer player, @Nonnull IChatComponent component) {
         player.addChatComponentMessage(component);
-    }
-
-    /**
-     * Applies a style to a chat component.
-     * <br>
-     * If you want to apply a single style to a component, such as color, bold, or italic, this function can save you
-     * some boilerplate code. However, if you need to apply multiple styles, please use
-     * {@link IChatComponent#setChatStyle} directly.
-     * <br>
-     * We didn't add overloads that accept String arguments because that could easily be misused.
-     *
-     * @param comp  the chat component to be styled
-     * @param style the style to be applied
-     * @return the styled chat component
-     */
-    public static IChatComponent styledComp(IChatComponent comp, EnumChatFormatting style) {
-        // Even when bold or italic is passed as an argument, setColor still works correctly. The trade-off is that only
-        // one style can be applied at a time.
-        return comp.setChatStyle(new ChatStyle().setColor(style));
-    }
-
-    /**
-     * Same as {@link #styledComp(IChatComponent, EnumChatFormatting)}, but accepts a Number instead of a
-     * {@link IChatComponent}.
-     * <br>
-     * We often want to highlight numeric values used as variables in chat messages with colors. This helper can save
-     * you a lot of boilerplate code. However, if you need to apply multiple styles, please use setChatStyle directly.
-     *
-     * @param number the number to be converted to a chat component and styled
-     * @param style  the style to be applied
-     * @return the styled chat component
-     */
-    public static IChatComponent styledComp(Number number, EnumChatFormatting style) {
-        // The reason we set the component's style directly instead of adding formatting codes like §b before the
-        // placeholder in the lang file is that:
-        // In ChatComponentTranslation, if an argument used to replace a placeholder does not have an explicitly set
-        // style, it inherits the style of its parent component. Therefore, setting a color in the lang file before a
-        // placeholder will have no effect.
-        return styledComp(new ChatComponentNumber(number), style);
     }
 
     public static void sendMessageInRadius(World world, double x, double y, double z, double range,
@@ -3049,10 +3008,13 @@ public class GTUtility {
             ArrayList<String> tOilsTransformed = new ArrayList<>(aOils.size());
             for (String aStr : aOils) {
                 String[] aStats = aStr.split(",");
-                tOilsTransformed.add(aStats[0] + ": " + aStats[1] + "L " + aStats[2]);
+                tOilsTransformed.add(aStats[0] + ": " + aStats[1] + " " + aStats[2]);
             }
 
             tNBT.setString("prospection_oils", joinListToString(tOilsTransformed));
+            // The book text is built here on the server, so it can not follow the reader's fluid unit setting. The
+            // header just says per operation. Data written before has no flag and keeps the old unit in the lines.
+            tNBT.setBoolean("prospection_oils_per_op", true);
 
             String tOilsPosStr = getProspectionOilPosStr(aX, aZ);
 
@@ -3152,7 +3114,8 @@ public class GTUtility {
 
                 if (tOres != null) fillBookWithList(tNBTList, "Ores Found %s\n\n", "\n", 7, tOres);
 
-                if (tOils != null) fillBookWithList(tNBTList, "Oils%s\n\n", "\n", 9, tOils);
+                String tOilsHeader = tNBT.getBoolean("prospection_oils_per_op") ? "Oils (per Op)%s\n\n" : "Oils%s\n\n";
+                if (tOils != null) fillBookWithList(tNBTList, tOilsHeader, "\n", 9, tOils);
 
                 tNBTList.appendTag(new NBTTagString(getProspectionGridPage()));
                 tNBTList.appendTag(new NBTTagString(getProspectionOilLocationPage(tOilsPosStr)));
