@@ -1016,7 +1016,7 @@ public class RecipesMachinesMulti {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GregtechItemList.Casing_Refinery_Structural.get(4),
-                GregtechItemList.LFTRControlCircuit.get(1),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 1),
                 GTOreDictUnificator.get(OrePrefixes.cableGt08, Materials.Platinum, 16),
                 ItemList.Sensor_IV.get(4),
                 ItemList.Emitter_IV.get(4),
