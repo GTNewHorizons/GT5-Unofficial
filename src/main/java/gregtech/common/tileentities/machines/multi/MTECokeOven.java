@@ -2,7 +2,6 @@ package gregtech.common.tileentities.machines.multi;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
-import static gregtech.api.enums.GTAuthors.AuthorJulia;
 import static gregtech.api.enums.Textures.BlockIcons.COKE_OVEN_OVERLAY_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.COKE_OVEN_OVERLAY_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.COKE_OVEN_OVERLAY_INACTIVE;
@@ -16,11 +15,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import net.minecraft.block.Block;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidContainerRegistry;
@@ -28,6 +27,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -38,6 +38,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.HarvestTool;
 import gregtech.api.enums.ParticleFX;
 import gregtech.api.enums.SoundResource;
@@ -62,12 +63,15 @@ import gregtech.api.util.WorldSpawnedEventBuilder;
 import gregtech.common.gui.modularui.multiblock.MTECokeOvenGui;
 import gregtech.common.pollution.Pollution;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     public final static int INPUT_SLOT = 0;
     public final static int OUTPUT_SLOT = 1;
     public final static int FLUID_CAPACITY = 64_000;
+
+    private static final int INCOMPLETE_STRUCTURE_ERROR = 64;
 
     private FluidStack fluid;
     private final ArrayList<MTEHatchCokeOven> hatches = new ArrayList<>();
@@ -82,18 +86,24 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return new MultiblockTooltipBuilder().addMachineType("Coke Oven")
-            .addInfo("Turns coal into coke and produces creosote oil")
+        final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.coke_oven"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "coke-oven"),
+                ImmutableMap.<String, Object>builder().build())
             .addPollutionAmount(GTMod.proxy.mPollutionCokeOvenPerSecond)
             .beginStructureBlock(3, 3, 3, true)
-            .addController("Front center")
-            .addCasing("0-26", "Coke Oven Bricks", false)
-            .addMiscHatch("0+", StatCollector.translateToLocal("GT5U.MBTT.CokeOvenHatch"), "Any coke oven brick", 1)
-            .addAir("Interior of the structure")
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center"))
+            .addCasing("0-25", Casings.CokeOvenBricks.getLocalizedName(), false)
+            .addMiscHatch("0+", StatCollector.translateToLocal("GT5U.MBTT.CokeOvenHatch"), StatCollector.translateToLocal("gt.mbtt.structure.any_coke_oven_brick"), 1)
+            .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addStructureFooter("GregTech multiblocks may wallshare each of their sides")
-            .addStructureFooter("to save on blocks, casings, glass, buses/hatches, etc.")
-            .toolTipFinisher(AuthorJulia);
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.wallshare_1"))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.wallshare_2"))
+            .toolTipFinisher();
+        // spotless:on
+        return tt;
     }
 
     // spotless:off
@@ -110,8 +120,8 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
         .addShape(STRUCTURE_PIECE_MAIN, transpose(shape))
         .addElement(
             'C',
-            buildHatchAdder(MTECokeOven.class).atLeast(new HatchElement())
-                .casingIndex(1)
+            buildHatchAdder(MTECokeOven.class).atLeast(CokeHatchElement.CokeHatch)
+                .casingIndex(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings12, 0))
                 .hint(1)
                 .buildAndChain(ofBlock(GregTechAPI.sBlockCasings12, 0)))
         .build();
@@ -144,21 +154,32 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
 
     @Override
     public FluidStack drain(ForgeDirection side, int maxDrain, boolean doDrain) {
-        if (side != ForgeDirection.UNKNOWN) return null;
+        if (side != ForgeDirection.UNKNOWN || maxDrain <= 0) return null;
         if (fluid == null || fluid.amount <= 0) return null;
         final int toDrain = Math.min(fluid.amount, maxDrain);
-        if (doDrain) fluid.amount -= toDrain;
-        return GTUtility.copyAmount(toDrain, fluid);
+        FluidStack drained = GTUtility.copyAmount(toDrain, fluid);
+        if (doDrain) {
+            fluid.amount -= toDrain;
+            if (fluid.amount == 0) fluid = null;
+            markDirty();
+        }
+        return drained;
     }
 
     @Override
-    protected GTGuiTheme getGuiTheme() {
+    public GTGuiTheme getGuiTheme() {
         return GTGuiThemes.COKE_OVEN;
     }
 
     @Override
     protected @NotNull MTECokeOvenGui getGui() {
         return new MTECokeOvenGui(this);
+    }
+
+    @Override
+    public void clearHatches() {
+        super.clearHatches();
+        hatches.clear();
     }
 
     @Override
@@ -189,7 +210,6 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
     @Override
     public boolean allowPutStack(IGregTechTileEntity baseMetaTileEntity, int index, ForgeDirection side,
         ItemStack stack) {
-        // Only allow putting stacks through hatches which set the direction to `UNKNOWN`
         if (side != ForgeDirection.UNKNOWN) return false;
         return super.allowPutStack(baseMetaTileEntity, index, side, stack);
     }
@@ -223,12 +243,6 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
         return IAlignmentLimits.UPRIGHT;
     }
 
-    /**
-     * Draws random flames and smoke particles in front of Primitive Blast Furnace when active
-     * Copied from {@link MTEBrickedBlastFurnace}.
-     *
-     * @param baseMetaTileEntity The entity that will handle the {@link Block#randomDisplayTick}
-     */
     @SideOnly(Side.CLIENT)
     @Override
     public void onRandomDisplayTick(IGregTechTileEntity baseMetaTileEntity) {
@@ -248,31 +262,31 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
                 final double x = oX + horizontal;
                 final double y = oY + vertical;
                 final double z = oZ - offset;
-                createParticles(baseMetaTileEntity, x, y, z);
+                spawnFlameAndSmokeParticles(baseMetaTileEntity, x, y, z);
             }
             case SOUTH -> {
                 final double x = oX + horizontal;
                 final double y = oY + vertical;
                 final double z = oZ + offset;
-                createParticles(baseMetaTileEntity, x, y, z);
+                spawnFlameAndSmokeParticles(baseMetaTileEntity, x, y, z);
             }
             case WEST -> {
                 final double x = oX - offset;
                 final double y = oY + vertical;
                 final double z = oZ + horizontal;
-                createParticles(baseMetaTileEntity, x, y, z);
+                spawnFlameAndSmokeParticles(baseMetaTileEntity, x, y, z);
             }
             case EAST -> {
                 final double x = oX + offset;
                 final double y = oY + vertical;
                 final double z = oZ + horizontal;
-                createParticles(baseMetaTileEntity, x, y, z);
+                spawnFlameAndSmokeParticles(baseMetaTileEntity, x, y, z);
             }
             default -> throw new IllegalStateException("Unexpected facing: " + frontFacing);
         }
     }
 
-    private void createParticles(IGregTechTileEntity baseMetaTileEntity, double x, double y, double z) {
+    private void spawnFlameAndSmokeParticles(IGregTechTileEntity baseMetaTileEntity, double x, double y, double z) {
         WorldSpawnedEventBuilder.ParticleEventBuilder particleEventBuilder = new WorldSpawnedEventBuilder.ParticleEventBuilder()
             .setMotion(0, 0, 0)
             .setPosition(x, y, z)
@@ -302,23 +316,22 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
 
     @Override
     public void onPostTick(IGregTechTileEntity baseMetaTileEntity, long tick) {
-        if (baseMetaTileEntity.isClientSide()) onPostTickClient(baseMetaTileEntity, tick);
         if (baseMetaTileEntity.isServerSide()) onPostTickServer(baseMetaTileEntity, tick);
     }
 
-    private void onPostTickClient(IGregTechTileEntity baseMetaTileEntity, long tick) {
+    @Override
+    public void onClientSoundStateChanged() {
         doActivitySound(SoundResource.GTCEU_LOOP_FURNACE);
     }
 
     private void onPostTickServer(IGregTechTileEntity baseMetaTileEntity, long tick) {
+        mTotalRunTime++;
         checkRecipeProgress(baseMetaTileEntity);
 
-        // Polling updates.
         if (tick % 20 == 0) {
             mMachine = checkStructure(true, baseMetaTileEntity);
 
-            // Sets "Incomplete Structure" text in WAILA
-            setErrorDisplayID(mMachine ? 0 : 64);
+            setErrorDisplayID(mMachine ? 0 : INCOMPLETE_STRUCTURE_ERROR);
 
             if (baseMetaTileEntity.isActive()) {
                 Pollution.addPollution(baseMetaTileEntity, GTMod.proxy.mPollutionCokeOvenPerSecond);
@@ -328,49 +341,90 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
         baseMetaTileEntity.setActive(mMaxProgresstime > 0 && mMachine);
     }
 
+    @Override
+    public ArrayList<ItemStack> getStoredInputs() {
+        ArrayList<ItemStack> inputs = new ArrayList<>();
+        if (mInventory[INPUT_SLOT] != null) inputs.add(mInventory[INPUT_SLOT]);
+        for (MTEHatchCokeOven hatch : hatches) {
+            if (!hatch.isInput()) continue;
+            for (int slot = 0; slot < hatch.getSizeInventory(); slot++) {
+                ItemStack stack = hatch.getStackInSlot(slot);
+                if (stack != null) inputs.add(stack);
+            }
+        }
+        return inputs;
+    }
+
+    private void flushHatchOutputs() {
+        for (MTEHatchCokeOven hatch : hatches) {
+            int items = hatch.storeItemOutput(mInventory[OUTPUT_SLOT]);
+            if (items > 0) decrStackSize(OUTPUT_SLOT, items);
+            int fluidAmount = hatch.storeFluidOutput(fluid);
+            if (fluidAmount > 0) drain(ForgeDirection.UNKNOWN, fluidAmount, true);
+        }
+    }
+
+    // Shared hatch space cannot be reserved for a running recipe.
+    private boolean canFitOutputsInController(ItemStack itemOutput, FluidStack fluidOutput) {
+        ItemStack stored = mInventory[OUTPUT_SLOT];
+        if (itemOutput != null) {
+            if (itemOutput.stackSize > Math.min(getInventoryStackLimit(), itemOutput.getMaxStackSize())) return false;
+            if (stored != null
+                && (!GTUtility.areStacksEqual(stored, itemOutput) || (long) stored.stackSize + itemOutput.stackSize
+                    > Math.min(getInventoryStackLimit(), stored.getMaxStackSize())))
+                return false;
+        }
+        return fluidOutput == null
+            || (fluidOutput.amount <= FLUID_CAPACITY && (fluid == null || (GTUtility.areFluidsEqual(fluid, fluidOutput)
+                && (long) fluid.amount + fluidOutput.amount <= FLUID_CAPACITY)));
+    }
+
     private void checkRecipeProgress(IGregTechTileEntity baseMetaTileEntity) {
         if (!mMachine) return;
+        flushHatchOutputs();
 
-        if (mMaxProgresstime > 0 && ++mProgresstime >= mMaxProgresstime) {
-            addOutput();
-            addOutputFluid();
-            mOutputItems = null;
-            mOutputFluids = null;
-            mProgresstime = 0;
-            mMaxProgresstime = 0;
+        if (mMaxProgresstime > 0) {
+            if (mProgresstime < mMaxProgresstime) mProgresstime++;
+            if (mProgresstime >= mMaxProgresstime) {
+                ItemStack pendingItemOutput = mOutputItems == null || mOutputItems.length == 0 ? null : mOutputItems[0];
+                FluidStack pendingFluidOutput = mOutputFluids == null || mOutputFluids.length == 0 ? null
+                    : mOutputFluids[0];
+                if (!canFitOutputsInController(pendingItemOutput, pendingFluidOutput)) return;
+                addOutput();
+                addOutputFluid();
+                mOutputItems = null;
+                mOutputFluids = null;
+                mProgresstime = 0;
+                mMaxProgresstime = 0;
+                recipesDone++;
+                mLastWorkingTick = mTotalRunTime;
+                markDirty();
+                flushHatchOutputs();
+            }
         }
 
         if (mMaxProgresstime == 0 && baseMetaTileEntity.isAllowedToWork()) {
-            final ItemStack input = mInventory[INPUT_SLOT];
-            final ItemStack output = mInventory[OUTPUT_SLOT];
-
+            final ItemStack[] inputs = getStoredInputs().toArray(new ItemStack[0]);
             final GTRecipe recipe = getRecipeMap().findRecipeQuery()
-                .items(input)
+                .items(inputs)
+                .filter(candidate -> canFitOutputsInController(candidate.getOutput(0), candidate.getFluidOutput(0)))
                 .find();
-
             if (recipe == null) return;
+            if (!recipe.isRecipeInputEqual(true, null, inputs)) return;
 
-            // Check if there is enough space for the output.
-            final ItemStack recipeOutput = recipe.getOutput(0);
-            if (output != null && recipeOutput != null) {
-                if (output.stackSize + recipeOutput.stackSize > output.getMaxStackSize()) return;
-                if (!GTUtility.areStacksEqual(output, recipeOutput)) return;
+            if (mInventory[INPUT_SLOT] != null && mInventory[INPUT_SLOT].stackSize <= 0) mInventory[INPUT_SLOT] = null;
+            for (MTEHatchCokeOven hatch : hatches) {
+                if (!hatch.isInput()) continue;
+                for (int slot = 0; slot < hatch.getSizeInventory(); slot++) {
+                    ItemStack stack = hatch.getStackInSlot(slot);
+                    if (stack != null && stack.stackSize <= 0) hatch.setInventorySlotContents(slot, null);
+                }
+                hatch.markDirty();
             }
-
-            // Check if there is enough space for the fluid.
-            final FluidStack recipeFluid = recipe.getFluidOutput(0);
-            if (fluid != null && recipeFluid != null) {
-                if (fluid.amount + recipeFluid.amount > FLUID_CAPACITY) return;
-                if (!GTUtility.areFluidsEqual(fluid, recipeFluid)) return;
-            }
-
-            // Check if input quantity matches. If it is reduced to zero, remove the item stack.
-            if (!recipe.isRecipeInputEqual(true, null, input)) return;
-            if (input != null && input.stackSize == 0) mInventory[INPUT_SLOT] = null;
-
             mMaxProgresstime = recipe.mDuration;
             mOutputItems = recipe.mOutputs;
             mOutputFluids = recipe.mFluidOutputs;
+            markDirty();
         }
     }
 
@@ -416,11 +470,18 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
 
     public void setFluid(FluidStack fluid) {
         this.fluid = fluid;
+        markDirty();
     }
 
-    private static class HatchElement implements IHatchElement<MTECokeOven> {
+    private enum CokeHatchElement implements IHatchElement<MTECokeOven> {
 
-        public HatchElement() {}
+        CokeHatch("GT5U.MBTT.CokeOvenHatch");
+
+        private final String name;
+
+        CokeHatchElement(String name) {
+            this.name = name;
+        }
 
         @Override
         public List<? extends Class<? extends IMetaTileEntity>> mteClasses() {
@@ -433,13 +494,18 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
         }
 
         @Override
-        public String name() {
-            return "Coke Oven Hatch";
+        public long count(MTECokeOven cokeOven) {
+            return cokeOven.hatches.size();
         }
 
         @Override
-        public long count(MTECokeOven cokeOven) {
-            return cokeOven.hatches.size();
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
         }
     }
 
@@ -488,10 +554,11 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
         if (tileEntity == null) return false;
         IMetaTileEntity metaTileEntity = tileEntity.getMetaTileEntity();
         if (metaTileEntity == null) return false;
-        if (metaTileEntity instanceof MTEHatchCokeOven hatch) {
-            hatch.addController(this);
+        if (metaTileEntity instanceof MTEHatchCokeOven hatch && !hatches.contains(hatch)) {
+            hatch.updateTexture(baseCasingIndex);
             return hatches.add(hatch);
         }
         return false;
     }
+
 }

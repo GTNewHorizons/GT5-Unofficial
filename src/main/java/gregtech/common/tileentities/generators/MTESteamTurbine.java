@@ -1,5 +1,7 @@
 package gregtech.common.tileentities.generators;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAYS_ENERGY_OUT;
 import static gregtech.api.enums.Textures.BlockIcons.STEAM_TURBINE_BACK;
 import static gregtech.api.enums.Textures.BlockIcons.STEAM_TURBINE_BACK_ACTIVE;
@@ -33,6 +35,7 @@ import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -63,12 +66,14 @@ public class MTESteamTurbine extends MTEBasicGenerator {
 
     @Override
     public String[] getDescription() {
-        return GTUtility.translateMultiline(
+        return GTSplit.splitLocalizedFormatted(
             "gt.blockmachines.basicgenerator.steamturbine.tooltip",
-            String.valueOf(600 / getEfficiency()),
-            String.valueOf(
+            formatNumber(600 / getEfficiency()),
+            formatFluid(
                 (int) (4000 * (8 * GTUtility.powInt(4, mTier) + GTUtility.powInt(2, Math.max(mTier - 1, 0)))
-                    / (600 / getEfficiency()))));
+                    / (600 / getEfficiency()))),
+            formatFluid(2),
+            formatNumber(1));
     }
 
     @Override

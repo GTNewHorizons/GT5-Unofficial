@@ -7,26 +7,32 @@ import java.util.Map;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
+
+import com.gtnewhorizon.gtnhlib.api.IBlockClimbableFromSide;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Dyes;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.StringUtils;
+import gregtech.common.config.Gregtech;
 import gtPlusPlus.core.item.base.itemblock.ItemBlockGtBlock;
 import gtPlusPlus.core.material.Material;
 
-public class BlockBaseModular extends BasicBlock {
+public class BlockBaseModular extends BasicBlock implements IBlockClimbableFromSide {
 
     protected Material material;
 
@@ -38,6 +44,11 @@ public class BlockBaseModular extends BasicBlock {
     private IIcon blockIcon;
 
     private static final HashMap<String, Block> BLOCK_CACHE = new HashMap<>();
+
+    @Override
+    public boolean hasTileEntity(int metadata) {
+        return false;
+    }
 
     public static Block getMaterialBlock(Material aMaterial, BlockTypes aType) {
         return BLOCK_CACHE.get(aMaterial.getUnlocalizedName() + "." + aType.name());
@@ -97,6 +108,12 @@ public class BlockBaseModular extends BasicBlock {
     public void onBlockAdded(World world, int x, int y, int z) {
         if (blockType == BlockTypes.FRAME) GregTechAPI.causeMachineUpdate(world, x, y, z);
         super.onBlockAdded(world, x, y, z);
+    }
+
+    @Override
+    public boolean isClimbableSide(IBlockAccess world, int x, int y, int z, ForgeDirection side,
+        EntityPlayer entityPlayer) {
+        return blockType == BlockTypes.FRAME && Gregtech.general.climbableFrameBox;
     }
 
     public static String unifyMaterialName(String rawMaterName) {
@@ -186,7 +203,8 @@ public class BlockBaseModular extends BasicBlock {
         int tier = this.material.tier;
         String aType = (this.blockType == BlockTypes.FRAME) ? "frameGt" : (tier <= 4 ? "block1" : "block5");
 
-        this.blockIcon = Textures.BlockIcons.textureSetWithRegister(metType, "/" + aType, iIcon)
+        this.blockIcon = Textures.BlockIcons
+            .textureSetWithRegister(Mods.GregTech.resourceDomain, metType, "/" + aType, iIcon)
             .getIcon();
     }
 

@@ -16,7 +16,6 @@ mbdesc.addOutputBus.OutputBus=Выходной люк/и
 mbdesc.addOutputHatch.OutputHatch=Выходной шлюз/ы
 mbdesc.signAndFinalize.Hold=Удерживайте
 mbdesc.signAndFinalize.todisplay=чтобы отобразить рекомендации по структуре
-mbdesc.signAndFinalize.createdby=Создано
 
 # -------- Fuel Cell: Structure Blocks
 tile.kekztech_gdcceramicelectrolyteunit_block.name=Керамический электролитный блок GDC
@@ -137,8 +136,8 @@ kekztech.infodata.lapotronic_super_capacitor.total_capacity=Общая ёмко�
 kekztech.infodata.lapotronic_super_capacitor.passive_loss=Пассивная потеря: %s EU/t
 kekztech.infodata.lapotronic_super_capacitor.eu_in=Ввод EU: %s EU/t
 kekztech.infodata.lapotronic_super_capacitor.eu_out=Вывод EU: %s EU/t
-kekztech.infodata.lapotronic_super_capacitor.avg_eu_in.sec=Средний ввод EU: %s (последние %d секунд)
-kekztech.infodata.lapotronic_super_capacitor.avg_eu_out.sec=Средний вывод EU: %s (последние %d секунд)
+kekztech.infodata.lapotronic_super_capacitor.avg_eu_in.sec=Средний ввод EU: %s (последние %s секунд)
+kekztech.infodata.lapotronic_super_capacitor.avg_eu_out.sec=Средний вывод EU: %s (последние %s секунд)
 kekztech.infodata.lapotronic_super_capacitor.avg_eu_in.min5=Средний ввод EU: %s (последние 5 минут)
 kekztech.infodata.lapotronic_super_capacitor.avg_eu_out.min5=Средний вывод EU: %s (последние 5 минут)
 kekztech.infodata.lapotronic_super_capacitor.avg_eu_in.hour1=Средний ввод EU: %s (последний 1 час)
@@ -149,14 +148,35 @@ kekztech.infodata.lapotronic_super_capacitor.time_to.empty=Время до оп�
 kekztech.infodata.lapotronic_super_capacitor.wireless_mode=Беспроводной режим: %s
 kekztech.infodata.lapotronic_super_capacitor.wireless_mode.enabled=Беспроводной режим: §aвключён§r
 kekztech.infodata.lapotronic_super_capacitor.wireless_mode.disabled=Беспроводной режим: §cотключён§r
-kekztech.infodata.lapotronic_super_capacitor.capacitors=%s Обнаружено конденсаторов: %d
+kekztech.infodata.lapotronic_super_capacitor.capacitors=%s Обнаружено конденсаторов: %s
 kekztech.infodata.lapotronic_super_capacitor.wireless_eu=Всего в беспроводной EU сети: %s EU
 kekztech.infodata.tank.tfft.stored_fluids=§eХранимые жидкости:§r
 kekztech.infodata.tank.tfft.stored_fluids.null=NULL
-kekztech.infodata.tank.tfft.used=Использованная ёмкость: %sЛ
-kekztech.infodata.tank.tfft.total=Общая ёмкость: %sЛ
-kekztech.infodata.tank.tfft.per_fluid_capacity=По объему жидкости: %sЛ
-kekztech.infodata.tank.tfft.running_cost=Расход при работе: %dEU/t
-kekztech.infodata.tank.tfft.auto_voiding=Авто-уничтожение: %b
+kekztech.infodata.tank.tfft.used=Использованная ёмкость: %s
+kekztech.infodata.tank.tfft.total=Общая ёмкость: %s
+kekztech.infodata.tank.tfft.per_fluid_capacity=По объему жидкости: %s
+kekztech.infodata.tank.tfft.running_cost=Расход при работе: %sEU/t
+kekztech.infodata.tank.tfft.auto_voiding=Авто-уничтожение: %s
 
-kekztech.structure.glass_incompatible=§cНесовместимая конфигурация стекла 
+kekztech.structure.glass_incompatible=§cНесовместимая конфигурация стекла
+
+kekztech.multiblock.LapotronicSuperCapacitor.machine_type=Хранилище энергии, LSC
+kekztech.multiblock.LapotronicSuperCapacitor.casing=Лазуротроновый корпус суперконденсатора
+kekztech.multiblock.LapotronicSuperCapacitor.capacitor=Лазуротроновый конденсатор
+kekztech.multiblock.LapotronicSuperCapacitor.structure_footer=Не менее 50% конденсаторов должны быть непустыми
+
+kekztech.multiblock.SOFuelCell.machine_type=Газовая турбина, SOFC
+kekztech.multiblock.SOFuelCellMK1.electrolyte_unit=Керамический электролитный блок YSZ
+kekztech.multiblock.SOFuelCellMK2.electrolyte_unit=Керамический электролитный блок GDC
+
+kekztech.multiblock.TankTFFT.machine_type=Жидкостный резервуар
+kekztech.multiblock.TankTFFT.multi_io_hatch=T.F.F.T Мульти I/O шлюз
+kekztech.multiblock.TankTFFT.any_casing_glass_adjacent=Любой блок корпуса/стекла, соприкасающийся с блоком хранения жидкости
+kekztech.multiblock.TankTFFT.field_storage_block=Блок хранения жидкостей
+kekztech.multiblock.TankTFFT.footer1=Воздушные зазоры не допускаются
+kekztech.multiblock.TankTFFT.footer2=Разместите жидкостную шину хранения на Мульти I/O шлюзе, чтобы работать со всеми жидкостями одновременно 
+
+# Multiblocks
+gt.blockmachines.multimachine.fuelcellmk1.name=Твердооксидная топливная ячейка Mk-I
+gt.blockmachines.multimachine.fuelcellmk2.name=Твердооксидная топливная ячейка Mk-II
+gt.blockmachines.multimachine.supercapacitor.name=Лазуротроновый суперконденсатор

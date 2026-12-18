@@ -1,5 +1,6 @@
 package gregtech.api.enums;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.NI;
 import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
 
@@ -18,7 +19,6 @@ import com.google.common.collect.ImmutableList;
 import gregtech.GTMod;
 import gregtech.api.interfaces.IItemContainer;
 import gregtech.api.util.GTLanguageManager;
-import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
@@ -82,15 +82,11 @@ public enum ItemList implements IItemContainer {
     IC2_Resin,
     IC2_Plantball,
     IC2_PlantballCompressed,
+    IC2_BioChaff,
     IC2_Energium_Dust,
     IC2_Compressed_Coal_Ball,
     IC2_Compressed_Coal_Chunk,
     IC2_Fuel_Rod_Empty,
-    IC2_Uranium_238,
-    IC2_Uranium_235,
-    IC2_Uranium_235_Small,
-    IC2_Plutonium,
-    IC2_Plutonium_Small,
     IC2_Uranium_Fuel,
     IC2_MOX_Fuel,
     IC2_Food_Can_Empty,
@@ -152,7 +148,6 @@ public enum ItemList implements IItemContainer {
     Shape_Extruder_Rod,
     Shape_Extruder_Bolt,
     Shape_Extruder_Ingot,
-    Shape_Extruder_Wire, // DEPRECATED, remove in next major version
     Shape_Extruder_Casing,
     Shape_Extruder_Pipe_Tiny,
     Shape_Extruder_Pipe_Small,
@@ -172,19 +167,16 @@ public enum ItemList implements IItemContainer {
     Shape_Extruder_Rotor,
     Shape_Extruder_Turbine_Blade,
     Shape_Extruder_Small_Gear,
-    Shape_Extruder_ToolHeadDrill,
+    Shape_Extruder_Drill,
+    Shape_Extruder_Boat,
+    Shape_Extruder_Pellet,
+    Shape_Extruder_Shaft,
 
     // IC2 Replacements
     PadBouncy,
     PadSticky,
     FenceIron,
 
-    Credit_Copper,
-    Credit_Iron,
-    Credit_Silver,
-    Credit_Gold,
-    Credit_Platinum,
-    Credit_Osmium,
     Credit_Greg_Copper,
     Credit_Greg_Cupronickel,
     Credit_Greg_Silver,
@@ -232,7 +224,7 @@ public enum ItemList implements IItemContainer {
     Bottle_Vodka,
     Bottle_Leninade,
     Bottle_Mineral_Water,
-    Bottle_Salty_Water,
+    Bottle_Salt_Water,
     Bottle_Reed_Water,
     Bottle_Rum,
     Bottle_Pirate_Brew,
@@ -642,12 +634,14 @@ public enum ItemList implements IItemContainer {
     Tool_Hoe_Steel,
 
     Spray_Empty,
+    // region unused
     Spray_Bug,
     Spray_Ice,
     Spray_Hardener,
     Spray_CFoam,
     Spray_Pepper,
     Spray_Hydration,
+    // endregion unused
 
     Color_00,
     Color_01,
@@ -704,6 +698,7 @@ public enum ItemList implements IItemContainer {
 
     Spray_Color_Remover_Empty,
 
+    // region unused
     Armor_Cheat,
     Armor_Cloaking,
     Armor_Lamp,
@@ -717,6 +712,7 @@ public enum ItemList implements IItemContainer {
     Component_Turbine_Magnalium,
     Component_Turbine_TungstenSteel,
     Component_Turbine_Carbon,
+    // endregion unused
     Component_LavaFilter,
     Component_Sawblade_Diamond,
     T1Sawblade,
@@ -795,7 +791,12 @@ public enum ItemList implements IItemContainer {
     Casing_LuV,
     Casing_ZPM,
     Casing_UV,
-    Casing_MAX,
+    Casing_UHV,
+    Casing_UEV,
+    Casing_UIV,
+    Casing_UMV,
+    Casing_UXV,
+    Casing_MAXV,
     Casing_BronzePlatedBricks,
     Casing_HeatProof,
     Casing_Dim_Trans,
@@ -821,6 +822,12 @@ public enum ItemList implements IItemContainer {
     Casing_Pipe_TungstenSteel,
     Casing_Pipe_Polytetrafluoroethylene,
     Casing_Pipe_Polybenzimidazole,
+    Casing_Pipe_NiobiumTitanium,
+    Casing_Pipe_MysteriousCrystal,
+    Casing_Pipe_Neutronium,
+    Casing_Pipe_Infinity,
+    Casing_Pipe_TranscendentMetal,
+    Casing_Pipe_SpaceTime,
 
     Casing_Stripes_A,
     Casing_Stripes_B,
@@ -867,7 +874,12 @@ public enum ItemList implements IItemContainer {
     Hull_LuV,
     Hull_ZPM,
     Hull_UV,
-    Hull_MAX,
+    Hull_UHV,
+    Hull_UEV,
+    Hull_UIV,
+    Hull_UMV,
+    Hull_UXV,
+    Hull_MAXV,
 
     CompressedFireclay,
     Firebrick,
@@ -1154,10 +1166,6 @@ public enum ItemList implements IItemContainer {
     Locker_UV,
     Locker_MAX,
 
-    Machine_Multi_LargeBoiler_Bronze,
-    Machine_Multi_LargeBoiler_Steel,
-    Machine_Multi_LargeBoiler_Titanium,
-    Machine_Multi_LargeBoiler_TungstenSteel,
     Machine_Multi_BlastFurnace,
     Machine_Multi_PlasmaForge,
     Machine_Multi_ImplosionCompressor,
@@ -1220,12 +1228,6 @@ public enum ItemList implements IItemContainer {
     Machine_HV_ArcFurnace,
     Machine_EV_ArcFurnace,
     Machine_IV_ArcFurnace,
-
-    Machine_LV_PlasmaArcFurnace,
-    Machine_MV_PlasmaArcFurnace,
-    Machine_HV_PlasmaArcFurnace,
-    Machine_EV_PlasmaArcFurnace,
-    Machine_IV_PlasmaArcFurnace,
 
     Machine_LV_Oven,
     Machine_MV_Oven,
@@ -1350,12 +1352,6 @@ public enum ItemList implements IItemContainer {
     Machine_EV_ChemicalReactor,
     Machine_IV_ChemicalReactor,
 
-    Machine_LV_FluidCanner,
-    Machine_MV_FluidCanner,
-    Machine_HV_FluidCanner,
-    Machine_EV_FluidCanner,
-    Machine_IV_FluidCanner,
-
     Machine_LV_Bundler,
     Machine_MV_Bundler,
     Machine_HV_Bundler,
@@ -1479,7 +1475,6 @@ public enum ItemList implements IItemContainer {
 
     Machine_Multi_Canner,
 
-    Machine_Fluid_Shaper, // DEPRECATED. Remove after 2.9
     Machine_Mass_Solidifier,
     Casing_Fluid_Solidifier,
     Radiator_Fluid_Solidifier,
@@ -1519,6 +1514,7 @@ public enum ItemList implements IItemContainer {
     Black_Hole_Opener,
     Black_Hole_Closer,
     Black_Hole_Stabilizer,
+    Supermassive_Black_Hole_Opener,
 
     Machine_Multi_IndustrialBrewery,
 
@@ -1541,7 +1537,7 @@ public enum ItemList implements IItemContainer {
     Hatch_VacuumConveyor_Output,
     VacuumConveyorPipe,
     NanoChipModule_AssemblyMatrix,
-    NanoChipModule_SMDProcessor,
+    NanoChipModule_PartProcessor,
     NanoChipModule_BoardProcessor,
     NanoChipModule_EtchingArray,
     NanoChipModule_CuttingChamber,
@@ -1629,7 +1625,6 @@ public enum ItemList implements IItemContainer {
 
     Distillation_Tower,
     Energy_LapotronicOrb2,
-    Ore_Processor,
     ZPM6,
     ZPM5,
     ZPM4,
@@ -1661,6 +1656,7 @@ public enum ItemList implements IItemContainer {
     Super_Chest_IV,
 
     Debug_Fluid_Tank,
+    Debug_Chest,
 
     Long_Distance_Pipeline_Fluid,
     Long_Distance_Pipeline_Item,
@@ -1673,9 +1669,7 @@ public enum ItemList implements IItemContainer {
 
     NULL,
     Cover_AdvancedRedstoneTransmitter,
-    Cover_AdvancedRedstoneTransmitterInternal,
     Cover_AdvancedRedstoneReceiver,
-    Cover_AdvancedRedstoneReceiverInternal,
 
     Cover_WirelessFluidDetector,
     Cover_WirelessItemDetector,
@@ -1683,15 +1677,9 @@ public enum ItemList implements IItemContainer {
     Cover_WirelessActivityDetector,
 
     Cover_RedstoneTransmitter,
-    Cover_RedstoneTransmitterInternal,
     Cover_RedstoneReceiver,
     Cover_WirelessController,
     Cover_AdvancedWirelessController,
-
-    LargeSteamTurbine,
-    LargeGasTurbine,
-    LargeHPSteamTurbine,
-    LargePlasmaTurbine,
 
     Ingot_Heavy1,
     Ingot_Heavy2,
@@ -1758,7 +1746,7 @@ public enum ItemList implements IItemContainer {
     Casing_Beryllium_Integrated_Reactor,
     Casing_Refined_Graphite,
 
-    SuperconductivePlasmaEnergyConduit,
+    CoherencePreservingPlasmaConduit,
     ElectromagneticallyIsolatedCasing,
     FineStructureConstantManipulator,
     ConflictInducementCasing,
@@ -1807,14 +1795,12 @@ public enum ItemList implements IItemContainer {
     OilDrill3,
 
     OilDrill4,
-    OilDrillInfinite,
     ConcreteBackfiller1,
     ConcreteBackfiller2,
     OreDrill1,
     OreDrill2,
     OreDrill3,
     OreDrill4,
-    PyrolyseOven,
     OilCracker,
     SolarFactory,
     NanoForge,
@@ -1841,14 +1827,14 @@ public enum ItemList implements IItemContainer {
 
     Block_Powderbarrel,
     GelledToluene,
+    Dynamite,
 
     FluidFilter,
     ItemFilter_Export,
     ItemFilter_Import,
+    ItemFilterCover,
     CuringOven,
     Machine_Multi_Assemblyline,
-    Machine_Multi_DieselEngine,
-    Machine_Multi_ExtremeDieselEngine,
     QuantumEye,
     QuantumStar,
     Gravistar,
@@ -2190,7 +2176,6 @@ public enum ItemList implements IItemContainer {
     Machine_Multi_TranscendentPlasmaMixer,
     Cover_Metrics_Transmitter,
     NC_AdvancedSensorCard,
-    Machine_Multi_DroneCentre,
     TierdDrone0,
     TierdDrone1,
     TierdDrone2,
@@ -2240,6 +2225,7 @@ public enum ItemList implements IItemContainer {
     Quark_Creation_Catalyst_Bottom,
     Quark_Creation_Catalyst_Top,
     Quark_Creation_Catalyst_Unaligned,
+    UnknownParticle,
     GlassOmniPurposeInfinityFused,
     GlassQuarkContainment,
     BlockQuarkPipe,
@@ -2251,9 +2237,14 @@ public enum ItemList implements IItemContainer {
     CasingIchorium,
     CasingMixer,
     FormingCore,
+    TensionResistantMachineCasing,
+    ExtruderMachineCasing,
     CasingHearth,
     CasingFridge,
     CasingNaquadahReinforcedDistillation,
+    CasingPlasmaCollider,
+    CasingQuadcellDriving,
+    GlassPlasmaCollider,
     AlgaeCasing,
     NaquadahReactorCasing,
     EntropicProcessor,
@@ -2321,16 +2312,6 @@ public enum ItemList implements IItemContainer {
     Battery_Buffer_4by4_UMV,
     Battery_Buffer_4by4_UXV,
     Battery_Buffer_4by4_MAXV,
-    Hull_UEV,
-    Hull_UIV,
-    Hull_UMV,
-    Hull_UXV,
-    Hull_MAXV,
-    Casing_UEV,
-    Casing_UIV,
-    Casing_UMV,
-    Casing_UXV,
-    Casing_MAXV,
     //
     Transformer_UEV_UHV,
     Transformer_UIV_UEV,
@@ -2536,13 +2517,6 @@ public enum ItemList implements IItemContainer {
     FermenterUEV,
     FermenterUIV,
     FermenterUMV,
-    FluidCannerLuV,
-    FluidCannerZPM,
-    FluidCannerUV,
-    FluidCannerUHV,
-    FluidCannerUEV,
-    FluidCannerUIV,
-    FluidCannerUMV,
     FluidExtractorLuV,
     FluidExtractorZPM,
     FluidExtractorUV,
@@ -2627,13 +2601,6 @@ public enum ItemList implements IItemContainer {
     OreWashingPlantUEV,
     OreWashingPlantUIV,
     OreWashingPlantUMV,
-    PlasmaArcFurnaceLuV,
-    PlasmaArcFurnaceZPM,
-    PlasmaArcFurnaceUV,
-    PlasmaArcFurnaceUHV,
-    PlasmaArcFurnaceUEV,
-    PlasmaArcFurnaceUIV,
-    PlasmaArcFurnaceUMV,
     PolarizerLuV,
     PolarizerZPM,
     PolarizerUV,
@@ -2715,6 +2682,7 @@ public enum ItemList implements IItemContainer {
     Casing_Pyrolyse,
     NameRemover,
     Hatch_Nanite,
+    Hatch_Nanite_Singularity,
     Hatch_Catalyst_Bulk,
     Machine_Multi_AirFilterT1,
     Machine_Multi_AirFilterT2,
@@ -2730,6 +2698,7 @@ public enum ItemList implements IItemContainer {
     Alumina_Support_Ring,
     Alumina_Support_Ring_Raw,
     Prismarine_Precipitate,
+    Dim_Prismarine,
     Prismatic_Crystal,
     Radiation_Proof_Prismatic_Naquadah_Composite_Sheet,
     Naquarite_Universal_Insulator_Foil,
@@ -2793,6 +2762,7 @@ public enum ItemList implements IItemContainer {
     DroneCase,
     Femtocontroller,
     FuelPellet,
+    SolarSail,
 
     PrecisionFieldSyncCasing,
     MagneticAnchorCasing,
@@ -2801,7 +2771,6 @@ public enum ItemList implements IItemContainer {
     NaniteFramework,
     NaniteShieldingGlass,
 
-    PlanetaryGasSiphonController,
     PlanetaryGasSiphonCasing,
 
     MagLevHarness,
@@ -2860,17 +2829,22 @@ public enum ItemList implements IItemContainer {
     Armor_Frame_Infinity,
 
     Augment_NightVision,
+    Augment_Haste,
+    Augment_Magnet,
     Augment_CreativeFlight,
     Augment_Jetpack,
-    Augment_Jetpack_PerfectHover,
+    Augment_VectoredJetpack,
     Augment_FireImmunity,
     Augment_StepAssist,
     Augment_GogglesOfRevealing,
     Augment_InertiaCanceling,
+    Augment_EldritchStriders,
     Augment_OmniMovement,
+    Augment_ArchmageStriders,
     Augment_Hazmat,
     Augment_Apiarist,
     Augment_SwimSpeed,
+    Augment_ApprenticeStriders,
     Augment_KnockbackResistance,
     Augment_SpeedBoost,
     Augment_JumpBoost,
@@ -2880,8 +2854,9 @@ public enum ItemList implements IItemContainer {
     Augment_WaterBreathing,
     Augment_MilkInfusion,
     Augment_HoloInventory,
-    Augment_Travelers,
     Augment_Terrasteel,
+    Augment_Soulbound,
+    Augment_Cloak,
 
     CompressedOutputBusLuV,
     CompressedOutputBusZPM,
@@ -3124,7 +3099,18 @@ public enum ItemList implements IItemContainer {
     FirewallProjectionNanochipCasing,
     ComplexNanochipGlass,
     Gravitational_Lens,
-    Planck_Manifold,
+
+    CalabiYauManifold,
+    RawManifoldBud,
+    BlossomingManifoldBud,
+
+    PulsatingWDMStrands,
+    UnboundWDMStrands,
+    MacrocosmicStrands,
+    IsolatedBDMStrands,
+
+    LostQuantumCircuitRack,
+    RealizedQuantumCircuitRack,
 
     CultureNullBioCulture,
     CultureSaccharomycesCerevisiae,
@@ -3217,6 +3203,118 @@ public enum ItemList implements IItemContainer {
     MetaMaterial_FieldManipulator3,
     MetaMaterial_FieldManipulator4,
 
+    Ice_Cream_Machine,
+    Ice_Cream_Random,
+    Ice_Cream_Acid,
+    Ice_Cream_Banana,
+    Ice_Cream_BananaSplit,
+    Ice_Cream_Benzene,
+    Ice_Cream_BlueberryBlastStargate,
+    Ice_Cream_Blueberry,
+    Ice_Cream_Boucream,
+    Ice_Cream_BowlOfHarmony,
+    Ice_Cream_Brownie,
+    Ice_Cream_ButterPecan,
+    Ice_Cream_Butterscotch,
+    Ice_Cream_Caramel,
+    Ice_Cream_CherryParfait,
+    Ice_Cream_ChocoVanilla,
+    Ice_Cream_ChocolateChip,
+    Ice_Cream_Chocolate,
+    Ice_Cream_Sandwich_Chocolate,
+    Ice_Cream_Popsicle_Chocolate,
+    Ice_Cream_ChocolateWalnutFudge,
+    Ice_Cream_Coffee,
+    Ice_Cream_CookieDough,
+    Ice_Cream_CookiesAndCream,
+    Ice_Cream_CottonCandy,
+    Ice_Cream_Popsicle_Double,
+    Ice_Cream_ElectronicBlast,
+    Ice_Cream_Engineers,
+    Ice_Cream_FrenchVanilla,
+    Ice_Cream_Popsicle_Fruit,
+    Ice_Cream_GrapeMatterManipulator,
+    Ice_Cream_HotFudge,
+    Ice_Cream_Sandwich,
+    Ice_Cream_JustCone,
+    Ice_Cream_Lemonade,
+    Ice_Cream_MHDCSM,
+    Ice_Cream_Mango,
+    Ice_Cream_Meat,
+    Ice_Cream_MintChip,
+    Ice_Cream_Neapolitan,
+    Ice_Cream_NoFlavor,
+    Ice_Cream_Peach,
+    Ice_Cream_PeanutButter,
+    Ice_Cream_Pistachio,
+    Ice_Cream_Radioactive,
+    Ice_Cream_Sorbet_RainbowStellar,
+    Ice_Cream_Sorbet_Raspberry,
+    Ice_Cream_SaltedCaramel,
+    Ice_Cream_Spaghetti,
+    Ice_Cream_Sprinkles,
+    Ice_Cream_Strawberry,
+    Ice_Cream_ToffeeButter,
+    Ice_Cream_Unicorn,
+    Ice_Cream_Vanilla,
+    Ice_Cream_Concrete,
+    Ice_Cream_Rubber,
+    Ice_Cream_Diesel,
+    Ice_Cream_Snowcone,
+    Ice_Cream_IceSlush,
+    Ice_Cream_Sorbet_Pineapple,
+    Ice_Cream_Orange,
+    Ice_Cream_Jelly,
+    Ice_Cream_MatchaSnake,
+    Ice_Cream_Popsicle_Freeze,
+    Ice_Cream_HoneyBeeBowl,
+    Ice_Cream_IlluminatiCone,
+    Ice_Cream_ConfettiQuestbook,
+    Ice_Cream_PitOfDoomAndDespair,
+    Ice_Cream_MasterOfDreams,
+    Ice_Cream_Explosive,
+    Ice_Cream_NotFound404,
+    Ice_Cream_AntimatterAffogato,
+    Ice_Cream_Cheese,
+    Ice_Cream_Chestmonster,
+    Ice_Cream_CircuitBoardCrunch,
+    Ice_Cream_CompileError,
+    Ice_Cream_CrudeOil,
+    Ice_Cream_Popsicle_Diamond,
+    Ice_Cream_GraveDirtAndGummis,
+    Ice_Cream_RubberDucky,
+    Ice_Cream_DuctTape,
+    Ice_Cream_Exotic,
+    Ice_Cream_Popsicle_Grapquada,
+    Ice_Cream_Grind,
+    Ice_Cream_Foolish,
+    Ice_Cream_LawnbaseSpecial,
+    Ice_Cream_LunarLander,
+    Ice_Cream_NaquadahNutSwirl,
+    Ice_Cream_NaquadriaPlasmaParfait,
+    Ice_Cream_NetherStarNutCrunch,
+    Ice_Cream_NutsAndBolts,
+    Ice_Cream_OverclockedEspresso,
+    Ice_Cream_PeachPlasmaParfait,
+    Ice_Cream_Pipegetti,
+    Ice_Cream_Potato,
+    Ice_Cream_Sorbet_Redstone,
+    Ice_Cream_RocketFuelFloat,
+    Ice_Cream_Popsicle_StrawberryYogurt,
+    Ice_Cream_ThaumaturgesDelight,
+    Ice_Cream_ThaumiumTruffle,
+    Ice_Cream_TotallyInnocentRing,
+    Ice_Cream_Transcendent,
+    Ice_Cream_VoidKitty,
+    Ice_Cream_VoidMinersVanilla,
+    Ice_Cream_Warped,
+    Ice_Cream_WitchyWildberry,
+    // Reserved for Ice creams, don't you dare (to 700)
+    Ice_Cream_Trophy,
+    QuadcellPlasmaCollider,
+
+    Sofc_Mk1,
+    Sofc_Mk2,
     // semicolon after the comment to reduce merge conflicts
     ;
 
@@ -3235,10 +3333,10 @@ public enum ItemList implements IItemContainer {
             WetTransformer_IV_EV, WetTransformer_LuV_IV, WetTransformer_ZPM_LuV, WetTransformer_UV_ZPM,
             WetTransformer_UHV_UV, WetTransformer_UEV_UHV, WetTransformer_UIV_UEV, WetTransformer_UMV_UIV,
             WetTransformer_UXV_UMV, WetTransformer_MAX_UXV },
-        MACHINE_HULLS = { Hull_ULV, Hull_LV, Hull_MV, Hull_HV, Hull_EV, Hull_IV, Hull_LuV, Hull_ZPM, Hull_UV, Hull_MAX,
+        MACHINE_HULLS = { Hull_ULV, Hull_LV, Hull_MV, Hull_HV, Hull_EV, Hull_IV, Hull_LuV, Hull_ZPM, Hull_UV, Hull_UHV,
             Hull_UEV, Hull_UIV, Hull_UMV, Hull_UXV, Hull_MAXV },
         MACHINE_CASINGS = { Casing_ULV, Casing_LV, Casing_MV, Casing_HV, Casing_EV, Casing_IV, Casing_LuV, Casing_ZPM,
-            Casing_UV, Casing_MAX, Casing_UEV, Casing_UIV, Casing_UMV, Casing_UXV, Casing_MAXV },
+            Casing_UV, Casing_UHV, Casing_UEV, Casing_UIV, Casing_UMV, Casing_UXV, Casing_MAXV },
         HATCHES_DYNAMO = { Hatch_Dynamo_ULV, Hatch_Dynamo_LV, Hatch_Dynamo_MV, Hatch_Dynamo_HV, Hatch_Dynamo_EV,
             Hatch_Dynamo_IV, Hatch_Dynamo_LuV, Hatch_Dynamo_ZPM, Hatch_Dynamo_UV, Hatch_Dynamo_UHV, Hatch_Dynamo_UEV,
             Hatch_Dynamo_UIV, Hatch_Dynamo_UMV, Hatch_Dynamo_UXV },
@@ -3344,7 +3442,7 @@ public enum ItemList implements IItemContainer {
     @Override
     public boolean isStackEqual(Object aStack, boolean aWildcard, boolean aIgnoreNBT) {
         if (mDeprecated && !mWarned) {
-            new Exception(this + " is now deprecated").printStackTrace(GTLog.err);
+            GT_FML_LOGGER.error(new Exception(this + " is now deprecated"));
             // warn only once
             mWarned = true;
         }
@@ -3356,8 +3454,8 @@ public enum ItemList implements IItemContainer {
     public ItemStack get(long aAmount, Object... aReplacements) {
         sanityCheck();
         if (GTUtility.isStackInvalid(mStack)) {
-            GTLog.out.println("Object in the ItemList is null at:");
-            new NullPointerException().printStackTrace(GTLog.out);
+            GT_FML_LOGGER.debug("Object in the ItemList is null at:");
+            GT_FML_LOGGER.debug(new NullPointerException());
             return GTUtility.copyAmount(aAmount, aReplacements);
         }
         return GTUtility.copyAmount(aAmount, GTOreDictUnificator.get(mStack));
@@ -3400,7 +3498,7 @@ public enum ItemList implements IItemContainer {
                 tWord.substring(1)
                     .toLowerCase(Locale.US));
         }
-        if (tCamelCasedDisplayNameBuilder.length() == 0) {
+        if (tCamelCasedDisplayNameBuilder.isEmpty()) {
             // CamelCased DisplayName is empty, so use hash of aDisplayName
             tCamelCasedDisplayNameBuilder.append(((Long) (long) aDisplayName.hashCode()));
         }
@@ -3461,7 +3559,7 @@ public enum ItemList implements IItemContainer {
         if (mHasNotBeenSet)
             throw new IllegalAccessError("The Enum '" + name() + "' has not been set to an Item at this time!");
         if (mDeprecated && !mWarned) {
-            new Exception(this + " is now deprecated").printStackTrace(GTLog.err);
+            GT_FML_LOGGER.error(new Exception(this + " is now deprecated"));
             // warn only once
             mWarned = true;
         }

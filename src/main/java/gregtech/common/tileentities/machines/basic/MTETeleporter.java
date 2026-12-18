@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.basic;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TELEPORTER;
@@ -34,7 +33,10 @@ import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -44,14 +46,15 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicTank;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTItemTransfer;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.common.config.MachineStats;
 import gregtech.common.gui.modularui.singleblock.MTETeleporterGui;
@@ -76,7 +79,7 @@ public class MTETeleporter extends MTEBasicTank {
     }
 
     public String[] getDescription() {
-        return GTUtility.translateMultiline("gt.blockmachines.basicmachine.teleporter.tooltip");
+        return GTSplit.splitLocalized("gt.blockmachines.basicmachine.teleporter.tooltip");
     }
 
     public MTETeleporter(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {
@@ -206,24 +209,34 @@ public class MTETeleporter extends MTEBasicTank {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { "GT5U.infodata.coordinates",
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("GT5U.infodata.coordinates"));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.coordinates.x",
-                EnumChatFormatting.GREEN + formatNumber(this.mTargetX) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(this.mTargetX)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.coordinates.y",
-                EnumChatFormatting.GREEN + formatNumber(this.mTargetY) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(this.mTargetY)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.coordinates.z",
-                EnumChatFormatting.GREEN + formatNumber(this.mTargetZ) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(this.mTargetZ)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.dimension",
-                EnumChatFormatting.GREEN + "" + this.mTargetD + EnumChatFormatting.RESET),
-            GTUtility.isRealDimension(this.mTargetD) ? "GT5U.infodata.dimension.valid.yes"
-                : "GT5U.infodata.dimension.valid.no",
-            DimensionManager.isDimensionRegistered(this.mTargetD) ? "GT5U.infodata.dimension.registered.yes"
-                : "GT5U.infodata.dimension.registered.no" };
+                EnumChatFormatting.GREEN + "" + this.mTargetD + EnumChatFormatting.RESET));
+        info.add(
+            GTUtility.isRealDimension(this.mTargetD) ? new ChatComponentTranslation("GT5U.infodata.dimension.valid.yes")
+                : new ChatComponentTranslation("GT5U.infodata.dimension.valid.no"));
+        info.add(
+            DimensionManager.isDimensionRegistered(this.mTargetD)
+                ? new ChatComponentTranslation("GT5U.infodata.dimension.registered.yes")
+                : new ChatComponentTranslation("GT5U.infodata.dimension.registered.no"));
     }
 
     @Override

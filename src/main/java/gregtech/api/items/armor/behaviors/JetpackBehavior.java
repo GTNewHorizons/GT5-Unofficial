@@ -14,11 +14,13 @@ import gregtech.api.items.armor.JetpackStats;
 
 public class JetpackBehavior implements IArmorBehavior {
 
-    public static final JetpackBehavior INSTANCE = new JetpackBehavior(JetpackStats.ADVANCED);
+    public static final JetpackBehavior JETPACK = new JetpackBehavior(JetpackStats.JETPACK);
+    public static final JetpackBehavior VECTORED_JETPACK = new JetpackBehavior(JetpackStats.VECTORED_JETPACK);
+
     private final JetpackStats jetpackStats;
 
-    protected JetpackBehavior(JetpackStats stats) {
-        jetpackStats = stats;
+    protected JetpackBehavior(JetpackStats jetpackStats) {
+        this.jetpackStats = jetpackStats;
     }
 
     @Override
@@ -61,7 +63,8 @@ public class JetpackBehavior implements IArmorBehavior {
         boolean descend = ArmorActionManager.getKeybind("VANILLA_SNEAK")
             .isKeyDown(player);
         boolean isHovering = context.isBehaviorActive(BehaviorName.JetpackHover);
-        boolean isGuiOpen = context.getPlayer().worldObj.isRemote && ClientGuiHelper.isGuiOpen();
+        boolean isGuiOpen = context.getPlayer().worldObj.isRemote
+            && (net.minecraft.client.Minecraft.getMinecraft().currentScreen != null);
 
         if ((ascend && !isGuiOpen) || isHovering && !player.onGround) {
             if (!player.isInWater() && context.drainEnergy(20)) {
@@ -77,10 +80,7 @@ public class JetpackBehavior implements IArmorBehavior {
                 } else if (descend && !isGuiOpen) {
                     player.motionY = Math.min(player.motionY + currentAccel, -jetpackStats.getVerticalHoverSpeed());
                 } else {
-                    player.motionY = Math.min(
-                        player.motionY + currentAccel,
-                        context.hasBehavior(BehaviorName.JetpackPerfectHover) ? 0
-                            : -jetpackStats.getVerticalHoverSlowSpeed());
+                    player.motionY = Math.min(player.motionY + currentAccel, -jetpackStats.getVerticalHoverSlowSpeed());
                 }
                 float speedSideways = (float) (player.isSneaking() ? jetpackStats.getSidewaysSpeed() * 0.5f
                     : jetpackStats.getSidewaysSpeed());
@@ -88,15 +88,24 @@ public class JetpackBehavior implements IArmorBehavior {
                     ? speedSideways * jetpackStats.getSprintSpeedModifier()
                     : speedSideways);
 
+                float speedMulti = Math.max(context.getArmorState().speedBoostMulti, 1.0F);
+
+                float forceMultiplier = 1.0F + (6.0F * (speedMulti - 1.0F) / speedMulti);
+
+                float finalMulti = (float) Math.sqrt(forceMultiplier);
+
+                float currentForward = speedForward * finalMulti;
+                float currentSideways = speedSideways * finalMulti;
+
                 if (!isGuiOpen) {
                     if (ArmorActionManager.getKeybind("VANILLA_FORWARD")
-                        .isKeyDown(player)) player.moveFlying(0, speedForward, speedForward);
+                        .isKeyDown(player)) player.moveFlying(0, currentForward, currentForward);
                     if (ArmorActionManager.getKeybind("VANILLA_BACKWARD")
-                        .isKeyDown(player)) player.moveFlying(0, -speedSideways, speedSideways * 0.8f);
+                        .isKeyDown(player)) player.moveFlying(0, -currentSideways, currentSideways * 0.8f);
                     if (ArmorActionManager.getKeybind("VANILLA_LEFT")
-                        .isKeyDown(player)) player.moveFlying(speedSideways, 0, speedSideways);
+                        .isKeyDown(player)) player.moveFlying(currentSideways, 0, currentSideways);
                     if (ArmorActionManager.getKeybind("VANILLA_RIGHT")
-                        .isKeyDown(player)) player.moveFlying(-speedSideways, 0, speedSideways);
+                        .isKeyDown(player)) player.moveFlying(-currentSideways, 0, currentSideways);
                 }
 
                 if (!player.getEntityWorld().isRemote) {
@@ -105,13 +114,5 @@ public class JetpackBehavior implements IArmorBehavior {
                 // spawnParticle(player.getEntityWorld(), player, jetpackStats.getParticle());
             }
         }
-    }
-}
-
-class ClientGuiHelper {
-
-    @cpw.mods.fml.relauncher.SideOnly(cpw.mods.fml.relauncher.Side.CLIENT)
-    static boolean isGuiOpen() {
-        return net.minecraft.client.Minecraft.getMinecraft().currentScreen != null;
     }
 }

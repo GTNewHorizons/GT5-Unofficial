@@ -1,16 +1,23 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing.advanced;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import java.util.List;
 
 import net.minecraft.block.Block;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.TAE;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -20,11 +27,11 @@ import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.AdvancedFusionOverclockDescriber;
-import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.tileentities.machines.multi.MTEFusionComputer;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEAdvFusionMk5 extends MTEFusionComputer {
 
     public MTEAdvFusionMk5(int aID, String aName, String aNameRegional) {
@@ -38,26 +45,6 @@ public class MTEAdvFusionMk5 extends MTEFusionComputer {
     @Override
     protected OverclockDescriber createOverclockDescriber() {
         return new AdvancedFusionOverclockDescriber((byte) tier(), capableStartupCanonical());
-    }
-
-    @Override
-    protected MultiblockTooltipBuilder createTooltip() {
-        MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Fusion Reactor")
-            .addInfo("HARNESSING THE POWER OF A NEUTRON STAR")
-            .addInfo("§b524,288§7 EU/t and §b1.28B§7 EU capacity per Energy Hatch")
-            .addInfo("If the recipe has a startup cost greater than the")
-            .addInfo("number of energy hatches * cap, you can't do it")
-            .addInfo("Performs 4/4 overclocks")
-            .beginStructureBlock(15, 15, 3, false)
-            .addController("Middle center, 2nd layer")
-            .addCasing("79-123", "Fusion Machine Casing Mk-IV", false)
-            .addCasing("32", "Advanced Fusion Coil II", false)
-            .addEnergyHatch("1-16", "Specific middle casings on each curve (UEV+)", 2)
-            .addInputHatch("1+", "Specific top or bottom casings on each side", 1)
-            .addOutputHatch("1+", "Specific middle casings on each side", 3)
-            .toolTipFinisher();
-        return tt;
     }
 
     @Override
@@ -162,7 +149,7 @@ public class MTEAdvFusionMk5 extends MTEFusionComputer {
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         String tier = "V";
         float plasmaOut = 0;
         int powerRequired = 0;
@@ -173,11 +160,22 @@ public class MTEAdvFusionMk5 extends MTEFusionComputer {
             }
         }
 
-        return new String[] { IGregTechDeviceInformation.encode("gtpp.infodata.adv_fusion.name", tier),
-            IGregTechDeviceInformation.encode("gtpp.infodata.adv_fusion.eu_required", powerRequired),
-            IGregTechDeviceInformation.encode("gtpp.infodata.adv_fusion.stored_eu", mEUStore, maxEUStore()),
-            IGregTechDeviceInformation.encode("gtpp.infodata.adv_fusion.plasma_output", plasmaOut),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+        info.add(new ChatComponentTranslation("gtpp.infodata.adv_fusion.name", tier));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.adv_fusion.eu_required",
+                new ChatComponentNumber(powerRequired)));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.adv_fusion.stored_eu",
+                new ChatComponentNumber(mEUStore),
+                new ChatComponentNumber(maxEUStore())));
+        info.add(
+            new ChatComponentTranslation("gtpp.infodata.adv_fusion.plasma_output", new ChatComponentFluid(plasmaOut)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
 }

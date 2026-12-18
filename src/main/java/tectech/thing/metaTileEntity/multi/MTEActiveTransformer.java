@@ -7,6 +7,7 @@ import static gregtech.api.GregTechAPI.sBlockCasings1;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 
 import java.util.HashMap;
 import java.util.List;
@@ -15,11 +16,15 @@ import java.util.Map;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -29,7 +34,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
@@ -50,6 +54,7 @@ import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTe
 /**
  * Created by danie_000 on 17.12.2016.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEActiveTransformer extends TTMultiblockBase implements ISurvivalConstructable, ICasingTextureProvider {
 
     // Gives a one-chance grace period for deforming the multi. This is to allow you to hotswap hatches without
@@ -156,30 +161,36 @@ public class MTEActiveTransformer extends TTMultiblockBase implements ISurvivalC
         transferBuffer += eu;
         transferSamples++;
 
-        // Only update the samples once every second
+        // Only update the samples once every second, using the average EU/t over the whole period rather than the
+        // value of a single tick. Power transfer is often periodic (e.g. with hatches of different tiers), so sampling
+        // one tick would alias to a constant 0 or a constant spike.
         if (transferSamples >= TRANSFER_UPDATE_PERIOD) {
-            transferSamples %= TRANSFER_UPDATE_PERIOD;
+            transferSamples = 0;
 
-            transferredLast5Secs = (transferredLast5Secs * (1d - INV_5SECS)) + (eu * INV_5SECS);
-            transferredLast30Secs = (transferredLast30Secs * (1d - INV_30SECS)) + (eu * INV_30SECS);
-            transferredLast1Min = (transferredLast1Min * (1d - INV_60SECS)) + (eu * INV_60SECS);
+            double avgEUt = transferBuffer / TRANSFER_UPDATE_PERIOD;
+            transferBuffer = 0d;
+
+            transferredLast5Secs = (transferredLast5Secs * (1d - INV_5SECS)) + (avgEUt * INV_5SECS);
+            transferredLast30Secs = (transferredLast30Secs * (1d - INV_30SECS)) + (avgEUt * INV_30SECS);
+            transferredLast1Min = (transferredLast1Min * (1d - INV_60SECS)) + (avgEUt * INV_60SECS);
         }
     }
 
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.transformer.machinetype"))
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.transformer.desc.1"))
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.transformer.desc.2"))
+            .addMarkdown(new ResourceLocation("gregtech", "active-transformer"))
             .addSupportAny()
             .beginStructureBlock(3, 3, 3, false)
-            .addController("Front center, 2nd layer")
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
             .addCasing("5-24", StatCollector.translateToLocal("gt.blockcasingsTT.0.name"), false)
             .addCasing("1", StatCollector.translateToLocal("tt.keyword.Structure.SuperconductingCoilBlock"), false)
-            .addEnergyHatch("1+", "Any casing", 1)
-            .addDynamoHatch("0+", "Any casing", 1)
+            .addEnergyHatch("1+", anyCasingText(), 1)
+            .addDynamoHatch("0+", anyCasingText(), 1)
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
@@ -344,12 +355,20 @@ public class MTEActiveTransformer extends TTMultiblockBase implements ISurvivalC
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
+    public void getExtraInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("tt.infodata.active_transformer.min_hatch_tier", calculateHatchTier()));
         info.add(
-            IGregTechDeviceInformation.encode("tt.infodata.active_transformer.min_hatch_tier", calculateHatchTier()));
-        info.add(IGregTechDeviceInformation.encode("tt.infodata.active_transformer.last_5s", transferredLast5Secs));
-        info.add(IGregTechDeviceInformation.encode("tt.infodata.active_transformer.last_30s", transferredLast30Secs));
-        info.add(IGregTechDeviceInformation.encode("tt.infodata.active_transformer.last_1min", transferredLast1Min));
+            new ChatComponentTranslation(
+                "tt.infodata.active_transformer.last_5s",
+                new ChatComponentNumber(transferredLast5Secs)));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.infodata.active_transformer.last_30s",
+                new ChatComponentNumber(transferredLast30Secs)));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.infodata.active_transformer.last_1min",
+                new ChatComponentNumber(transferredLast1Min)));
     }
 
     @Override

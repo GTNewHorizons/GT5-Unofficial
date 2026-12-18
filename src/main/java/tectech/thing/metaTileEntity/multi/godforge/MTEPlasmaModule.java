@@ -1,22 +1,30 @@
 package tectech.thing.metaTileEntity.multi.godforge;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.casing.Casings.BoundlessGravitationallySeveredStructureCasing;
+import static gregtech.api.casing.Casings.CelestialMatterGuidanceCasing;
+import static gregtech.api.casing.Casings.HarmonicPhononTransmissionConduit;
+import static gregtech.api.casing.Casings.SingularityReinforcedStellarShieldingCasing;
+import static gregtech.api.casing.Casings.StellarEnergySiphonCasing;
 import static gregtech.api.util.GTRecipeConstants.FOG_PLASMA_MULTISTEP;
 import static gregtech.api.util.GTRecipeConstants.FOG_PLASMA_TIER;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.getUserEU;
-import static net.minecraft.util.EnumChatFormatting.GREEN;
 import static net.minecraft.util.EnumChatFormatting.RED;
 import static net.minecraft.util.EnumChatFormatting.RESET;
-import static net.minecraft.util.EnumChatFormatting.YELLOW;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
+import java.util.List;
 
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
 import org.jetbrains.annotations.NotNull;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -29,11 +37,13 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
+import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.godforge.MTEPlasmaModuleGui;
 import tectech.loader.ConfigHandler;
 import tectech.recipe.TecTechRecipeMaps;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEPlasmaModule extends MTEBaseModule {
 
     private long EUt = 0;
@@ -53,18 +63,16 @@ public class MTEPlasmaModule extends MTEBaseModule {
         return new MTEPlasmaModule(mName);
     }
 
-    long wirelessEUt = 0;
-
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
+        return new GorgeModuleProcessingLogic() {
 
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                wirelessEUt = (long) recipe.mEUt * getActualParallel();
-                if (getUserEU(userUUID).compareTo(BigInteger.valueOf(wirelessEUt * recipe.mDuration)) < 0) {
-                    return CheckRecipeResultRegistry.insufficientPower(wirelessEUt * recipe.mDuration);
+                BigInteger powerForRecipe = predictDrainedEnergy(recipe);
+                if (getUserEU(userUUID).compareTo(powerForRecipe) < 0) {
+                    return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
                 }
                 if (recipe.getMetadataOrDefault(FOG_PLASMA_TIER, 0) > getPlasmaTier()
                     || (recipe.getMetadataOrDefault(FOG_PLASMA_MULTISTEP, false) && !isMultiStepPlasmaCapable)) {
@@ -76,11 +84,11 @@ public class MTEPlasmaModule extends MTEBaseModule {
             @NotNull
             @Override
             protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
-                wirelessEUt = (long) recipe.mEUt * maxParallel;
                 BigInteger powerForRecipe = BigInteger.valueOf(calculatedEut)
                     .multiply(BigInteger.valueOf(duration));
                 if (!addEUToGlobalEnergyMap(userUUID, powerForRecipe.negate())) {
-                    return CheckRecipeResultRegistry.insufficientPower(wirelessEUt * recipe.mDuration);
+                    stopMachine(ShutDownReasonRegistry.POWER_LOSS);
+                    return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
                 }
                 addToPowerTally(powerForRecipe);
                 addToRecipeTally(calculatedParallels);
@@ -141,63 +149,65 @@ public class MTEPlasmaModule extends MTEBaseModule {
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> str) {
         str.add(
-            StatCollector.translateToLocalFormatted(
+            new ChatComponentTranslation(
                 "GT5U.infodata.progress",
-                GREEN + formatNumber(mProgresstime / 20) + RESET,
-                YELLOW + formatNumber(mMaxProgresstime / 20) + RESET));
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            StatCollector.translateToLocalFormatted(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.currently_using",
-                RED + (getBaseMetaTileEntity().isActive() ? formatNumber(EUt) : "0") + RESET));
+                new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? EUt : 0)
+                    .setChatStyle(new ChatStyle().setColor(RED))));
         str.add(
-            YELLOW + StatCollector.translateToLocalFormatted(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.max_parallel",
-                RESET + formatNumber(getActualParallel())));
+                new ChatComponentNumber(getActualParallel()).setChatStyle(new ChatStyle().setColor(RESET)))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            YELLOW + StatCollector.translateToLocalFormatted(
+            new ChatComponentTranslation(
                 "GT5U.infodata.parallel.current",
-                RESET + (getBaseMetaTileEntity().isActive() ? formatNumber(currentParallel) : "0")));
+                new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? currentParallel : 0)
+                    .setChatStyle(new ChatStyle().setColor(RESET)))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            YELLOW + StatCollector.translateToLocalFormatted(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.multiplier.recipe_time",
-                RESET + formatNumber(getSpeedBonus())));
+                new ChatComponentNumber(getSpeedBonus()).setChatStyle(new ChatStyle().setColor(RESET)))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            YELLOW + StatCollector.translateToLocalFormatted(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.multiplier.energy",
-                RESET + formatNumber(getEnergyDiscount())));
+                new ChatComponentNumber(getEnergyDiscount()).setChatStyle(new ChatStyle().setColor(RESET)))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         str.add(
-            YELLOW + StatCollector.translateToLocalFormatted(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.divisor.recipe_time.non_perfect_oc",
-                RESET + formatNumber(getOverclockTimeFactor())));
-        return str.toArray(new String[0]);
+                new ChatComponentNumber(getOverclockTimeFactor()).setChatStyle(new ChatStyle().setColor(RESET)))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
     }
 
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Plasma Fabricator")
-            .addInfo("This is a module of the Godforge")
-            .addInfo("Must be part of a Godforge to function")
-            .addInfo("Used for extreme temperature matter ionization")
-            .addSeparator(EnumChatFormatting.AQUA, 74)
-            .addInfo("The third module of the Godforge, this module infuses materials with extreme amounts")
-            .addInfo("of heat, ionizing and turning them into plasma directly. Not all plasmas can be produced")
-            .addInfo("right away, some of them require certain upgrades to be unlocked")
-            .addInfo("This module is specialized towards energy and overclock efficiency")
-            .beginStructureBlock(13, 7, 7, false)
-            .addController("Front center, 4th layer")
-            .addCasing("0-20", "Singularity Reinforced Stellar Shielding Casing", false)
-            .addCasing("20", "Boundless Gravitationally Severed Structure Casing", false)
-            .addCasing("5", "Celestial Matter Guidance Casing", false)
-            .addCasing("5", "Harmonic Phonon Transmission Conduit", false)
-            .addCasing("1", "Stellar Energy Siphon Casing", false)
-            .addInputBus("0+", "Any front shielding casing", 1)
-            .addInputHatch("0+", "Any front shielding casing", 1)
-            .addOutputHatch("0+", "Any front shielding casing", 1)
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.plasma_fabricator"))
+            .addMarkdown(new ResourceLocation("gregtech", "godforge-plasma-module"))
+            .beginStructureBlock(7, 7, 13, false)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
+            .addCasing("0-20", SingularityReinforcedStellarShieldingCasing.getLocalizedName(), false)
+            .addCasing("20", BoundlessGravitationallySeveredStructureCasing.getLocalizedName(), false)
+            .addCasing("5", CelestialMatterGuidanceCasing.getLocalizedName(), false)
+            .addCasing("5", HarmonicPhononTransmissionConduit.getLocalizedName(), false)
+            .addCasing("1", StellarEnergySiphonCasing.getLocalizedName(), false)
+            .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_front_shielding_casing"), 1)
+            .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_front_shielding_casing"), 1)
+            .addOutputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_front_shielding_casing"), 1)
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 

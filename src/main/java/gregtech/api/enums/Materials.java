@@ -233,6 +233,7 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     public static Materials Chrysocolla;
     public static Materials Citrine;
     public static Materials CobaltHexahydrate;
+    public static Materials CollisionResidue;
     public static Materials ConstructionFoam;
     public static Materials Coral;
     public static Materials CrudeOil;
@@ -294,7 +295,8 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     public static Materials ObsidianFlux;
     public static Materials Oilsands;
     public static Materials Onyx;
-    public static Materials Orichalcum;
+    public static Materials OrikalkicReagent;
+    public static Materials Orikalkum;
     public static Materials Osmonium;
     public static Materials Painite;
     public static Materials Peanutwood;
@@ -351,6 +353,7 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     // region Not possible to determine exact Components
     public static Materials Antimatter;
     public static Materials Biomass;
+    public static Materials Biogas;
     public static Materials CharcoalByproducts;
     public static Materials Cheese;
     public static Materials Chili;
@@ -521,6 +524,7 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     public static Materials SodiumSulfide;
     public static Materials Titaniumtetrachloride;
     public static Materials Water, Steam; // Steam.getGas(..) reads better than Water.getGas(..)
+    public static Materials DistilledWater;
     public static Materials Zincite;
     // endregion
 
@@ -1243,6 +1247,8 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     private Fluid[] hydroCrackedFluids = new Fluid[3];
     private Fluid[] steamCrackedFluids = new Fluid[3];
     private boolean hasGlowingOre = false;
+    private String aliasKey = "";
+    private boolean hasAlias = false;
 
     protected Materials(
         // spotless:off
@@ -1290,7 +1296,8 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
         Map<Supplier<Materials>, Supplier<Materials>> pendingArcSmeltingIntoWithGas,
         Supplier<Materials> pendingDirectSmelting,
         LinkedHashSet<SubTag> subTags,
-        boolean hasGlowingOre
+        boolean hasGlowingOre,
+        String aliasKey
         // spotless:on
     ) {
 
@@ -1317,7 +1324,7 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
             mChemicalFormula = materialList.stream()
                 .map(MaterialStack::toString)
                 .collect(Collectors.joining())
-                .replaceAll("_", "-");
+                .replace("_", "-");
         }
 
         // Set texture and colors
@@ -1429,6 +1436,11 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
             mAspects.addAll(aspects);
         }
         this.hasGlowingOre = hasGlowingOre;
+
+        if (!aliasKey.isEmpty()) {
+            this.aliasKey = aliasKey;
+            this.hasAlias = true;
+        }
     }
 
     private static void setOreByproducts() {
@@ -1819,14 +1831,6 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
         return mName;
     }
 
-    /**
-     * @deprecated Always returns false, apparently.
-     */
-    @Deprecated
-    public boolean isRadioactive() {
-        return false;
-    }
-
     public long getProtons() {
         if (mElement != null) return mElement.getProtons();
         if (mMaterialList.isEmpty()) return Element.Tc.getProtons();
@@ -1945,10 +1949,14 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
      */
     public boolean contains(ItemStack... aStacks) {
         if (aStacks == null || aStacks.length == 0) return false;
-        return mMaterialItems.stream()
-            .anyMatch(
-                tStack -> Arrays.stream(aStacks)
-                    .anyMatch(aStack -> GTUtility.areStacksEqual(aStack, tStack, !tStack.hasTagCompound())));
+        for (int i = 0, size = mMaterialItems.size(); i < size; i++) {
+            ItemStack materialItem = mMaterialItems.get(i);
+            boolean ignoreNBT = !materialItem.hasTagCompound();
+            for (int j = 0; j < aStacks.length; j++) {
+                if (GTUtility.areStacksEqual(aStacks[j], materialItem, ignoreNBT)) return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -2039,27 +2047,27 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
 
     public FluidStack getSolid(long aAmount) {
         if (mSolid == null) return null;
-        return new FluidStack(mSolid, (int) aAmount);
+        return GTUtility.createFluidStack(mSolid, aAmount);
     }
 
     public FluidStack getFluid(long aAmount) {
         if (mFluid == null) return null;
-        return new FluidStack(mFluid, (int) aAmount);
+        return GTUtility.createFluidStack(mFluid, aAmount);
     }
 
     public FluidStack getGas(long aAmount) {
         if (mGas == null) return null;
-        return new FluidStack(mGas, (int) aAmount);
+        return GTUtility.createFluidStack(mGas, aAmount);
     }
 
     public FluidStack getPlasma(long aAmount) {
         if (mPlasma == null) return null;
-        return new FluidStack(mPlasma, (int) aAmount);
+        return GTUtility.createFluidStack(mPlasma, aAmount);
     }
 
     public FluidStack getMolten(long aAmount) {
         if (mStandardMoltenFluid == null) return null;
-        return new FluidStack(mStandardMoltenFluid, (int) aAmount);
+        return GTUtility.createFluidStack(mStandardMoltenFluid, aAmount);
     }
 
     @Override
@@ -2230,21 +2238,21 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
         if (hydroCrackedFluids[0] == null) {
             return null;
         }
-        return new FluidStack(hydroCrackedFluids[0], amount);
+        return GTUtility.createFluidStack(hydroCrackedFluids[0], amount);
     }
 
     public FluidStack getModeratelyHydroCracked(int amount) {
         if (hydroCrackedFluids[0] == null) {
             return null;
         }
-        return new FluidStack(hydroCrackedFluids[1], amount);
+        return GTUtility.createFluidStack(hydroCrackedFluids[1], amount);
     }
 
     public FluidStack getSeverelyHydroCracked(int amount) {
         if (hydroCrackedFluids[0] == null) {
             return null;
         }
-        return new FluidStack(hydroCrackedFluids[2], amount);
+        return GTUtility.createFluidStack(hydroCrackedFluids[2], amount);
     }
 
     public Materials setSteamCrackedFluids(Fluid[] steamCrackedFluids) {
@@ -2256,21 +2264,21 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
         if (hydroCrackedFluids[0] == null) {
             return null;
         }
-        return new FluidStack(steamCrackedFluids[0], amount);
+        return GTUtility.createFluidStack(steamCrackedFluids[0], amount);
     }
 
     public FluidStack getModeratelySteamCracked(int amount) {
         if (hydroCrackedFluids[0] == null) {
             return null;
         }
-        return new FluidStack(steamCrackedFluids[1], amount);
+        return GTUtility.createFluidStack(steamCrackedFluids[1], amount);
     }
 
     public FluidStack getSeverelySteamCracked(int amount) {
         if (hydroCrackedFluids[0] == null) {
             return null;
         }
-        return new FluidStack(steamCrackedFluids[2], amount);
+        return GTUtility.createFluidStack(steamCrackedFluids[2], amount);
     }
 
     /**
@@ -2329,5 +2337,13 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
 
     public boolean hasGlowingOre() {
         return hasGlowingOre;
+    }
+
+    public boolean hasAlias() {
+        return this.hasAlias;
+    }
+
+    public String getAliasKey() {
+        return this.aliasKey;
     }
 }

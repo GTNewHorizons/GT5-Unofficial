@@ -5,6 +5,7 @@ import static gregtech.api.enums.Mods.COFHCore;
 
 import java.text.NumberFormat;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -12,7 +13,11 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 
 import cofh.api.energy.IEnergyContainerItem;
 import gregtech.GTMod;
@@ -32,6 +37,8 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import ic2.api.item.ElectricItem;
 import ic2.api.item.IElectricItemManager;
 
+@IMetaTileEntity.SkipGenerateDescription
+@IMetaTileEntity.SkipGenerateName
 public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirelessCharger {
 
     private enum ChargeMode {
@@ -76,21 +83,31 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
     }
 
     @Override
+    public String getLocalName() {
+        if (!hasOwnLocalName()) return super.getLocalName();
+        return StatCollector
+            .translateToLocalFormatted("gt.blockmachines.wificharger.name", GTUtility.getRomanNumeral(mTier));
+    }
+
+    @Override
     public String[] getDescription() {
-        return new String[] { GTUtility.translate("gtpp.tooltip.wireless_charger.0"),
-            GTUtility.translate("gtpp.tooltip.wireless_charger.1"),
-            GTUtility.translate("gtpp.tooltip.wireless_charger.2", this.getLongRange(false)),
-            GTUtility.translate("gtpp.tooltip.wireless_charger.3", this.getLocalRange(false)),
-            GTUtility.translate("gtpp.tooltip.wireless_charger.4", this.getLongRange(true), this.getLocalRange(true)),
+        return new String[] { StatCollector.translateToLocal("gtpp.tooltip.wireless_charger.0"),
+            StatCollector.translateToLocal("gtpp.tooltip.wireless_charger.1"),
+            StatCollector.translateToLocalFormatted("gtpp.tooltip.wireless_charger.2", this.getLongRange(false)),
+            StatCollector.translateToLocalFormatted("gtpp.tooltip.wireless_charger.3", this.getLocalRange(false)),
+            StatCollector.translateToLocalFormatted(
+                "gtpp.tooltip.wireless_charger.4",
+                this.getLongRange(true),
+                this.getLocalRange(true)),
             GTPPCore.GT_Tooltip.get() };
     }
 
     private static String translateChat(String key) {
-        return GTUtility.translate("gtpp.chat.wireless_charger." + key);
+        return StatCollector.translateToLocal("gtpp.chat.wireless_charger." + key);
     }
 
     private static String translateChat(String key, Object... args) {
-        return GTUtility.translate("gtpp.chat.wireless_charger." + key, args);
+        return StatCollector.translateToLocalFormatted("gtpp.chat.wireless_charger." + key, args);
     }
 
     @Override
@@ -296,8 +313,8 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { this.getLocalName() };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentItemName(this.getStackForm(1)));
     }
 
     @Override
@@ -614,7 +631,7 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
                         continue;
                     }
 
-                    final int charged = Math.max(0, (int)manager.charge(stack, chargeableEU, Integer.MAX_VALUE, true, false));
+                    final int charged = Math.max(0, (int)manager.charge(stack, chargeableEU, this.mTier, true, false));
                     chargedEU += charged;
                 }
             }

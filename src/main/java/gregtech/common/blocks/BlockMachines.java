@@ -1,6 +1,6 @@
 package gregtech.common.blocks;
 
-import static gregtech.GTMod.GT_FML_LOGGER;
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
 
 import java.util.ArrayList;
@@ -12,6 +12,7 @@ import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.item.EntityItem;
@@ -23,8 +24,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -55,11 +59,14 @@ import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.BaseTileEntity;
 import gregtech.api.metatileentity.CoverableTileEntity;
+import gregtech.api.metatileentity.MetaPipeEntity;
+import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.util.GTLog;
 import gregtech.api.util.GTUtility;
 import gregtech.common.covers.Cover;
 import gregtech.common.render.GTRendererBlock;
 import gregtech.common.render.IIconTexture;
+import gregtech.common.tileentities.storage.MTEDigitalTankBase;
 import gregtech.common.tileentities.storage.MTEQuantumChest;
 import gtPlusPlus.xmod.gregtech.common.tileentities.redstone.MTERedstoneLamp;
 
@@ -155,7 +162,8 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
 
     @Override
     public int getFireSpreadSpeed(IBlockAccess aWorld, int aX, int aY, int aZ, ForgeDirection face) {
-        return GregTechAPI.sMachineFlammable && (aWorld.getBlockMetadata(aX, aY, aZ) == 0) ? 100 : 0;
+        return !isHatchAt(aWorld, aX, aY, aZ) && GregTechAPI.sMachineFlammable
+            && aWorld.getBlockMetadata(aX, aY, aZ) == 0 ? 100 : 0;
     }
 
     @Override
@@ -165,12 +173,20 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
 
     @Override
     public boolean isFireSource(World aWorld, int aX, int aY, int aZ, ForgeDirection side) {
-        return GregTechAPI.sMachineFlammable && (aWorld.getBlockMetadata(aX, aY, aZ) == 0);
+        return !isHatchAt(aWorld, aX, aY, aZ) && GregTechAPI.sMachineFlammable
+            && aWorld.getBlockMetadata(aX, aY, aZ) == 0;
     }
 
     @Override
     public boolean isFlammable(IBlockAccess aWorld, int aX, int aY, int aZ, ForgeDirection face) {
-        return GregTechAPI.sMachineFlammable && (aWorld.getBlockMetadata(aX, aY, aZ) == 0);
+        return !isHatchAt(aWorld, aX, aY, aZ) && GregTechAPI.sMachineFlammable
+            && aWorld.getBlockMetadata(aX, aY, aZ) == 0;
+    }
+
+    private static boolean isHatchAt(IBlockAccess aWorld, int aX, int aY, int aZ) {
+        if (!(aWorld instanceof World world)) return false;
+        TileEntity te = world.getTileEntity(aX, aY, aZ);
+        return te instanceof BaseMetaTileEntity bmte && bmte.getMetaTileEntity() instanceof MTEHatch;
     }
 
     @Override
@@ -315,6 +331,32 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
         return super.getSelectedBoundingBoxFromPool(aWorld, aX, aY, aZ);
     }
 
+    @Override
+    public MovingObjectPosition collisionRayTrace(World aWorld, int aX, int aY, int aZ, Vec3 startVec, Vec3 endVec) {
+        final TileEntity tTileEntity = aWorld.getTileEntity(aX, aY, aZ);
+        if (tTileEntity instanceof IGregTechTileEntity gtTE && gtTE.canAccessData()
+            && gtTE.getMetaTileEntity() instanceof MetaPipeEntity pipe) {
+            final List<AxisAlignedBB> boxes = pipe.getRayTraceBoxes(aX, aY, aZ);
+            if (boxes != null) {
+                // Raytrace each part of the pipe on its own, so clicks can pass between them. This can't go through
+                // super.collisionRayTrace, since that resets the block bounds via setBlockBoundsBasedOnState.
+                MovingObjectPosition closestHit = null;
+                double closestDistance = Double.MAX_VALUE;
+                for (AxisAlignedBB box : boxes) {
+                    final MovingObjectPosition hit = box.calculateIntercept(startVec, endVec);
+                    if (hit == null) continue;
+                    final double distance = hit.hitVec.squareDistanceTo(startVec);
+                    if (distance < closestDistance) {
+                        closestDistance = distance;
+                        closestHit = new MovingObjectPosition(aX, aY, aZ, hit.sideHit, hit.hitVec);
+                    }
+                }
+                return closestHit;
+            }
+        }
+        return super.collisionRayTrace(aWorld, aX, aY, aZ, startVec, endVec);
+    }
+
     @Override // THIS
     public void setBlockBoundsBasedOnState(IBlockAccess blockAccess, int aX, int aY, int aZ) {
         final TileEntity tTileEntity = blockAccess.getTileEntity(aX, aY, aZ);
@@ -352,10 +394,10 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
     @Override
     public void registerBlockIcons(IIconRegister aIconRegister) {
         if (!GregTechAPI.sPostloadFinished) return;
-        GTLog.out.println("GTMod: Setting up Icon Register for Blocks");
+        GT_FML_LOGGER.debug("GTMod: Setting up Icon Register for Blocks");
         GregTechAPI.setBlockIconRegister(aIconRegister);
 
-        GTLog.out.println("GTMod: Registering MetaTileEntity specific Textures");
+        GT_FML_LOGGER.debug("GTMod: Registering MetaTileEntity specific Textures");
         try {
             for (int i = 1; i < GregTechAPI.METATILEENTITIES.length; i++) {
                 if (GregTechAPI.METATILEENTITIES[i] != null) {
@@ -363,18 +405,18 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace(GTLog.err);
+            GT_FML_LOGGER.error(e);
         }
-        GTLog.out.println("GTMod: Starting Block Icon Load Phase");
+        GT_FML_LOGGER.debug("GTMod: Starting Block Icon Load Phase");
         GT_FML_LOGGER.info("GTMod: Starting Block Icon Load Phase");
         try {
             for (Runnable tRunnable : GregTechAPI.sGTBlockIconload) {
                 tRunnable.run();
             }
         } catch (Exception e) {
-            e.printStackTrace(GTLog.err);
+            GT_FML_LOGGER.error(e);
         }
-        GTLog.out.println("GTMod: Finished Block Icon Load Phase");
+        GT_FML_LOGGER.debug("GTMod: Finished Block Icon Load Phase");
         GT_FML_LOGGER.info("GTMod: Finished Block Icon Load Phase");
     }
 
@@ -518,7 +560,7 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
 
     @Override
     public boolean removedByPlayer(World aWorld, EntityPlayer aPlayer, int aX, int aY, int aZ, boolean aWillHarvest) {
-        if (aPlayer != null && aPlayer.isSneaking()) {
+        if (aPlayer != null && aPlayer.isSneaking() && !EnchantmentHelper.getSilkTouchModifier(aPlayer)) {
             final TileEntity tTileEntity = aWorld.getTileEntity(aX, aY, aZ);
             if (tTileEntity instanceof CoverableTileEntity coverableTE) {
                 for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
@@ -526,10 +568,16 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
                         coverableTE.dropCover(side, side);
                     }
                 }
+                coverableTE.setStrongRedstone((byte) 0);
             }
 
             if (tTileEntity instanceof BaseMetaTileEntity baseTE) {
                 baseTE.setColorization((byte) -1);
+            }
+
+            if (tTileEntity instanceof IGregTechTileEntity gtTE
+                && gtTE.getMetaTileEntity() instanceof MTEDigitalTankBase tankMTE) {
+                tankMTE.resetOnShiftBreak();
             }
         }
         // This delays deletion of the block until after getDrops
@@ -686,12 +734,12 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
     }
 
     @Override
-    public ArrayList<String> getDebugInfo(EntityPlayer aPlayer, int aX, int aY, int aZ, int aLogLevel) {
-        final TileEntity tTileEntity = aPlayer.worldObj.getTileEntity(aX, aY, aZ);
+    public void addDebugInfoComp(EntityPlayer player, int x, int y, int z, int logLevel,
+        ArrayList<IChatComponent> components) {
+        final TileEntity tTileEntity = player.worldObj.getTileEntity(x, y, z);
         if (tTileEntity instanceof IDebugableTileEntity) {
-            return ((IDebugableTileEntity) tTileEntity).getDebugInfo(aPlayer, aLogLevel);
+            ((IDebugableTileEntity) tTileEntity).addDebugInfoComp(player, logLevel, components);
         }
-        return new ArrayList<>();
     }
 
     @Override

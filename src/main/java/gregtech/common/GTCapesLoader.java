@@ -1,5 +1,7 @@
 package gregtech.common;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
+
 import java.net.URL;
 import java.util.Collection;
 import java.util.Collections;
@@ -29,7 +31,6 @@ import cpw.mods.fml.common.network.FMLNetworkEvent.ServerDisconnectionFromClient
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
 import gregtech.api.net.cape.GTPacketBroadcastCapes;
-import gregtech.api.util.GTLog;
 
 @EventBusSubscriber
 @ParametersAreNonnullByDefault
@@ -38,17 +39,18 @@ public class GTCapesLoader implements Runnable {
     private static final Multimap<UUID, String> AVAILABLE_CAPES_UUID = HashMultimap.create();
     private static final Multimap<String, String> AVAILABLE_CAPES_NAME = HashMultimap.create();
     private static final Map<UUID, String> SELECTED_CAPES = new HashMap<>();
+    private static final String[] DEV_CAPES = { "capedev", "cape_dev_code", "cape_dev_world" };
 
     @Override
     public void run() {
-        GTLog.out.println("GTMod: Downloading Cape List");
+        GT_FML_LOGGER.debug("GTMod: Downloading Cape List");
         downloadGTNHUUIDCapes();
         downloadGregoriusCapes();
         if (Mods.GalacticraftCore.isModLoaded()) {
             downloadGalacticraftCapes();
         }
         if (Mods.GalaxySpace.isModLoaded()) {
-            downloadGalaxySpaceCapes();
+            addGalaxySpaceCapes();
         }
         addHarcodedCapes();
     }
@@ -65,6 +67,30 @@ public class GTCapesLoader implements Runnable {
         if (event.handler instanceof NetHandlerPlayServer handlerPlayServer) {
             SELECTED_CAPES.remove(handlerPlayServer.playerEntity.getUniqueID());
         }
+    }
+
+    public static String shortName(String cape) {
+        if ("capedev".equalsIgnoreCase(cape)) {
+            return "dev_legacy";
+        }
+        String name = cape.regionMatches(true, 0, "cape_", 0, 5) ? cape.substring(5)
+            : cape.regionMatches(true, 0, "cape", 0, 4) ? cape.substring(4) : cape;
+        return name.toLowerCase(Locale.ROOT);
+    }
+
+    @Nullable
+    public static String resolve(@Nullable EntityPlayer player, String input) {
+        for (String cape : getAvailableCapes(player)) {
+            if (cape.equalsIgnoreCase(input) || shortName(cape).equalsIgnoreCase(input)) {
+                return cape;
+            }
+        }
+        return null;
+    }
+
+    public static String getSelectedCape(EntityPlayer player) {
+        String cape = SELECTED_CAPES.get(player.getUniqueID());
+        return cape == null ? "cape_mc" : cape;
     }
 
     public static void setSelectedCape(EntityPlayer player, String cape) {
@@ -88,6 +114,12 @@ public class GTCapesLoader implements Runnable {
             AVAILABLE_CAPES_NAME.get(
                 player.getCommandSenderName()
                     .toLowerCase(Locale.ROOT)));
+        for (String dev : DEV_CAPES) {
+            if (capes.contains(dev)) {
+                Collections.addAll(capes, DEV_CAPES);
+                break;
+            }
+        }
         return capes;
     }
 
@@ -109,7 +141,7 @@ public class GTCapesLoader implements Runnable {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace(GTLog.err);
+            GT_FML_LOGGER.error("Could not download cape list from {}", url, e);
         }
     }
 
@@ -120,7 +152,7 @@ public class GTCapesLoader implements Runnable {
                 putName(scanner.nextLine());
             }
         } catch (Exception e) {
-            e.printStackTrace(GTLog.err);
+            GT_FML_LOGGER.error("Could not download cape list from {}", url, e);
         }
     }
 
@@ -133,29 +165,27 @@ public class GTCapesLoader implements Runnable {
                 if (parts.length == 2) {
                     putName(parts[0], parts[1] + "GC");
                 } else {
-                    GTLog.err.println("Invalid cape mapping: " + line);
+                    GT_FML_LOGGER.error("Invalid cape mapping: {}", line);
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace(GTLog.err);
+            GT_FML_LOGGER.error("Could not download cape list from {}", url, e);
         }
     }
 
-    private static void downloadGalaxySpaceCapes() {
-        String url = "https://demigods.at.ua/capes.txt";
-        try (final Scanner scanner = new Scanner(new URL(url).openStream())) {
-            while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                String[] parts = line.split(":");
-                if (parts.length == 2) {
-                    putName(parts[0], parts[1] + "GS");
-                } else {
-                    GTLog.err.println("Invalid cape mapping: " + line);
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace(GTLog.err);
-        }
+    private static void addGalaxySpaceCapes() {
+        // From https://demigods.at.ua/capes.txt. Hardcoded because it was failing a lot since weeks now
+        putName("BlesseNtumble", "capeDevGS");
+        putName("BlesseNumble", "capeGrayCGS");
+        putName("MEGADesantnic", "capeBlueGS");
+        putName("izlow", "capeCyanGS");
+        putName("AlexSocol", "capeGrayCGS");
+        putName("Bagomot", "capeDarkGreenGS");
+        putName("juh9870", "capeRedGS");
+        putName("FriendlyDevil", "capeLightBlueGS");
+        putName("KETZALCOATL", "capeLightBlueGS");
+        putName("Dixil", "capeBlueGS");
+        putName("Pashok123321", "capeBlueGS");
     }
 
     private static void addHarcodedCapes() {

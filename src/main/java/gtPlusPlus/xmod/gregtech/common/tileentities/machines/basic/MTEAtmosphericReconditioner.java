@@ -3,29 +3,31 @@ package gtPlusPlus.xmod.gregtech.common.tileentities.machines.basic;
 import static gregtech.api.enums.GTValues.V;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.util.ForgeDirection;
-
-import org.apache.commons.lang3.ArrayUtils;
 
 import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -34,17 +36,20 @@ import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.BasicUIProperties;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.hatch.MTEAtmosphericReconditionerGui;
 import gregtech.common.items.IDMetaTool01;
 import gregtech.common.items.MetaGeneratedTool01;
 import gregtech.common.pollution.Pollution;
+import gtPlusPlus.GTplusplus;
 import gtPlusPlus.core.item.general.ItemAirFilter;
 import gtPlusPlus.core.item.general.ItemBasicScrubberTurbine;
 import gtPlusPlus.core.util.math.MathUtils;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEAtmosphericReconditioner extends MTEBasicMachine {
 
     protected int mPollutionReduction = 0;
@@ -64,7 +69,7 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
             aNameRegional,
             aTier,
             2,
-            "Making sure you don't live in Gwalior - Uses 2A",
+            (String) null,
             2,
             1,
             TextureFactory.of(
@@ -134,21 +139,10 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
 
     @Override
     public String[] getDescription() {
-
-        boolean highTier = this.mTier >= 7;
-
-        String[] A = ArrayUtils.addAll(
-            this.mDescriptionArray,
-            highTier ? "Will attempt to remove 1/4 pollution from 8 surrounding chunks" : "",
-            highTier ? "If these chunks are not loaded, they will be ignored" : "",
-            "Requires a turbine rotor and an Air Filter [T1/T2] to run.",
-            "The turbine rotor must be manually inserted/replaced",
-            "Can be configured with a soldering iron to change modes",
-            "Low Efficiency: Removes half pollution, Turbine takes 50% dmg",
-            "High Efficiency: Removes full pollution, Turbine takes 100% dmg",
-            "Turbine Rotor will not break in LE mode",
-            "Insert an equal tier Conveyor Module to enable automation");
-        return TooltipHelper.pollutionDisabledTooltip(A);
+        final String[] description = mTier >= 7
+            ? GTSplit.splitLocalized("gt.blockmachines.pollutioncleaner.chunks.desc")
+            : GTSplit.splitLocalized("gt.blockmachines.pollutioncleaner.desc");
+        return TooltipHelper.pollutionDisabledTooltip(description);
     }
 
     @Override
@@ -459,7 +453,7 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
                 return false;
             }
         } catch (Exception t) {
-            t.printStackTrace();
+            GTplusplus.logger.error(t);
         }
         return false;
     }
@@ -650,8 +644,8 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> aTooltipSuper = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> aTooltipSuper) {
+        super.getInfoData(aTooltipSuper);
         int mAirSides = getFreeSpaces();
         int reduction = 0;
 
@@ -664,23 +658,19 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
             reduction = MathUtils.safeInt(((long) reduction / 100) * this.mOptimalAirFlow);
 
             aTooltipSuper.add(
-                IGregTechDeviceInformation
-                    .encode("gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed", reduction));
+                new ChatComponentTranslation(
+                    "gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed",
+                    new ChatComponentNumber(reduction)));
         } catch (Exception t) {
             aTooltipSuper.add(
-                IGregTechDeviceInformation
-                    .encode("gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed", mPollutionReduction));
+                new ChatComponentTranslation(
+                    "gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed",
+                    new ChatComponentNumber(mPollutionReduction)));
         }
-        aTooltipSuper
-            .add(IGregTechDeviceInformation.encode("gtpp.infodata.atmospheric_reconditioner.air_sides", mAirSides));
-
-        String[] mBuiltOutput = new String[aTooltipSuper.size()];
-        int aIndex = 0;
-        for (String i : aTooltipSuper) {
-            mBuiltOutput[aIndex++] = i;
-        }
-
-        return mBuiltOutput;
+        aTooltipSuper.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.atmospheric_reconditioner.air_sides",
+                new ChatComponentNumber(mAirSides)));
     }
 
     @Override
@@ -762,7 +752,7 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
         GTUtility.sendChatTrans(
             entityPlayer,
             "gtpp.chat.atmospheric_reconditioner.efficiency",
-            GTUtility.translate(
+            StatCollector.translateToLocal(
                 mSaveRotor ? "gtpp.chat.atmospheric_reconditioner.efficiency.low"
                     : "gtpp.chat.atmospheric_reconditioner.efficiency.high"));
         return true;

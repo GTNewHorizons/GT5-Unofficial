@@ -4,7 +4,6 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
-import static gregtech.api.enums.GTAuthors.AuthorColen;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.ExoticEnergy;
 import static gregtech.api.enums.HatchElement.InputBus;
@@ -32,7 +31,12 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -42,14 +46,21 @@ import net.minecraftforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
+import com.gtnewhorizon.gtnhlib.util.CoordinatePacker;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
+import gregtech.api.enums.CoilLeaseType;
 import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
@@ -59,7 +70,6 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
@@ -69,21 +79,26 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
+import gregtech.common.data.GTCoilTracker;
 import gregtech.common.gui.modularui.multiblock.MTEPlasmaForgeGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForge>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
@@ -555,7 +570,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
                     MTEPlasmaForge::onCasingFound,
                     ofBlock(GregTechAPI.sBlockCasings1, DIM_INJECTION_CASING))))
         .addElement('N', ofBlock(GregTechAPI.sBlockCasings1, DIM_TRANS_CASING))
-        .addElement('s', ofBlock(GregTechAPI.sBlockCasings1, DIM_BRIDGE_CASING))
+        .addElement('s', activeBridge(ofBlock(GregTechAPI.sBlockCasings1, DIM_BRIDGE_CASING)))
         .build();
 
     public MTEPlasmaForge(int aID, String aName, String aNameRegional) {
@@ -573,61 +588,31 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Plasma Forge, DTPF")
-            .addInfo("Transcending Dimensional Boundaries.")
-            .addInfo(
-                "Takes " + EnumChatFormatting.RED
-                    + formatNumber(max_efficiency_time_in_ticks / (3600 * 20))
-                    + EnumChatFormatting.GRAY
-                    + " hours of continuous run time to fully breach dimensional")
-            .addInfo(
-                "boundaries and achieve maximum efficiency, reducing fuel consumption by up to "
-                    + EnumChatFormatting.RED
-                    + formatNumber(100 * maximum_discount)
-                    + "%")
-            .addInfo(
-                "When no recipe is running, fuel discount decays x" + EnumChatFormatting.RED
-                    + formatNumber(efficiency_decay_rate)
-                    + EnumChatFormatting.GRAY
-                    + " as fast as it builds up, draining")
-            .addInfo("the total amount of stored runtime")
-            .addSeparator()
-            .addInfo("Multidimensional spaces can be perfectly aligned and synchronized in this state, ")
-            .addInfo(
-                "allowing " + EnumChatFormatting.GOLD
-                    + "Dimensional Convergence "
-                    + EnumChatFormatting.GRAY
-                    + "to occur. To reach the required stability threshold,")
-            .addInfo(
-                "a " + EnumChatFormatting.AQUA
-                    + "Transdimensional Alignment Matrix "
-                    + EnumChatFormatting.GRAY
-                    + "must be placed in the controller")
-            .addInfo(
-                "When " + EnumChatFormatting.GOLD
-                    + "Convergence "
-                    + EnumChatFormatting.GRAY
-                    + "is active, it allows the forge to perform "
-                    + EnumChatFormatting.RED
-                    + "Perfect Overclocks"
-                    + EnumChatFormatting.GRAY
-                    + ",")
-            .addInfo("but the extra power cost is instead added in form of increased catalyst amounts")
+        final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.plasma_forge"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "plasma-forge"),
+                ImmutableMap.<String, Object>builder()
+                    .put("hours", formatNumber(max_efficiency_time_in_ticks / (3600 * 20)))
+                    .put("max_discount", formatNumber(100 * maximum_discount))
+                    .put("decay_rate", formatNumber(efficiency_decay_rate))
+                    .build())
             .addUnlimitedTierSkips()
             .addSupportAny()
-            .beginStructureBlock(33, 33, 24, false)
-            .addController("Middle of the structure, 3rd layer")
-            .addCasing("2121", "Dimensionally Transcendent Casing", false)
-            .addCasing("2112", "Heating Coil", true)
-            .addCasing("1250-1270", "Dimensional Injection Casing", false)
-            .addCasing("120", "Dimensional Bridge", false)
-            .addEnergyHatch("1-2", "Any injection casing", 1)
-            .addInputAny("1+", "Any injection casing", 1)
-            .addOutputAny("1+", "Any injection casing", 1)
+            .beginStructureBlock(33, 24, 33, false)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.middle_3rd_layer"))
+            .addCasing("2121", Casings.DimensionallyTranscendentCasing.getLocalizedName(), false)
+            .addCasing("2112", StatCollector.translateToLocal("GT5U.MBTT.Tiers.Coil"), true)
+            .addCasing("1250-1270", Casings.DimensionalInjectionCasing.getLocalizedName(), false)
+            .addCasing("120", Casings.DimensionalBridge.getLocalizedName(), false)
+            .addEnergyHatch("1-2", StatCollector.translateToLocal("gt.mbtt.structure.any_injection_casing"), 1)
+            .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_injection_casing"), 1)
+            .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_injection_casing"), 1)
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.HEATING_COIL)
-            .toolTipFinisher(AuthorColen);
+            .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
@@ -641,18 +626,34 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
         int colorIndex, boolean aActive, boolean redstoneLevel) {
         IIconContainer glow = OVERLAY_FUSION1_GLOW;
-        if (convergence && discount == maximum_discount) {
+        ITexture casing = casingTexturePages[0][DIM_BRIDGE_CASING];
+        if (isConvergenceActive()) {
             glow = OVERLAY_RAINBOWSCREEN_GLOW;
+            if (aActive) casing = TextureFactory.of(Textures.BlockIcons.MACHINE_DIM_BRIDGE_CONVERGENCE);
         }
-        return Textures.BlockIcons.createTextureWithCasing(
-            this,
-            side,
-            aFacing,
-            aActive,
-            OVERLAY_DTPF_OFF,
-            OVERLAY_DTPF_OFF_GLOW,
-            OVERLAY_DTPF_ON,
-            glow);
+
+        if (side == aFacing) {
+            if (aActive) return new ITexture[] { this.getCasingTexture(), TextureFactory.builder()
+                .addIcon(OVERLAY_DTPF_ON)
+                .extFacing()
+                .build(),
+                TextureFactory.builder()
+                    .addIcon(glow)
+                    .extFacing()
+                    .glow()
+                    .build() };
+            return new ITexture[] { this.getCasingTexture(), TextureFactory.builder()
+                .addIcon(OVERLAY_DTPF_OFF)
+                .extFacing()
+                .build(),
+                TextureFactory.builder()
+                    .addIcon(OVERLAY_DTPF_OFF_GLOW)
+                    .extFacing()
+                    .glow()
+                    .build() };
+        }
+        return new ITexture[] { casing };
+
     }
 
     @Override
@@ -695,11 +696,11 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
                 // Allow recipes to start without having 100% of the catalyst required, aka discount > 0%
                 FluidStack[] queryFluids = new FluidStack[inputFluids.length];
                 for (int i = 0; i < inputFluids.length; i++) {
-                    queryFluids[i] = new FluidStack(inputFluids[i].getFluid(), inputFluids[i].amount);
+                    queryFluids[i] = inputFluids[i].copy();
                     for (FluidStack fuel : valid_fuels) {
                         if (queryFluids[i].isFluidEqual(fuel)) {
-                            queryFluids[i].amount = (int) Math
-                                .min(Math.round(queryFluids[i].amount / discount), Integer.MAX_VALUE);
+                            long fuelAmount = Math.round(GTUtility.getFluidAmount(queryFluids[i]) / discount);
+                            GTUtility.setFluidAmount(queryFluids[i], fuelAmount);
                             break;
                         }
                     }
@@ -719,7 +720,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
                 overclockCalculator = super.createOverclockCalculator(recipeAfterAdjustments(recipe, inputFluids))
                     .setRecipeHeat(recipe.mSpecialValue)
                     .setMachineHeat(mHeatingCapacity);
-                if (convergence && discount == maximum_discount && enoughCatalyst) {
+                if (isConvergenceActive() && enoughCatalyst) {
                     overclockCalculator = overclockCalculator.enablePerfectOC();
                 }
                 return overclockCalculator;
@@ -747,26 +748,26 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
             for (FluidStack fuel : valid_fuels) {
                 if (tRecipe.mFluidInputs[i].isFluidEqual(fuel)) {
                     recalculateDiscount();
-                    if (convergence && discount == maximum_discount) {
+                    if (isConvergenceActive()) {
                         calculateCatalystIncrease(tRecipe, inputFluids, i);
                         getBaseMetaTileEntity()
                             .sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
                     }
-                    tRecipe.mFluidInputs[i].amount = (int) Math.round(tRecipe.mFluidInputs[i].amount * discount);
+                    long discountAmount = Math.round(GTUtility.getFluidAmount(tRecipe.mFluidInputs[i]) * discount);
+                    GTUtility.setFluidAmount(tRecipe.mFluidInputs[i], discountAmount);
                     return tRecipe;
                 }
             }
         }
         // Convergence adjusts the recipe even if it has no catalyst input
-        if (convergence && discount == maximum_discount) {
+        if (isConvergenceActive()) {
             // Append 0 of the chosen catalyst to input fluids for calculations.
             FluidStack[] fluidInputsWithCatalyst = new FluidStack[tRecipe.mFluidInputs.length + 1];
             for (int i = 0; i < tRecipe.mFluidInputs.length; i++) {
                 fluidInputsWithCatalyst[i] = tRecipe.mFluidInputs[i].copy();
             }
-            fluidInputsWithCatalyst[tRecipe.mFluidInputs.length] = new FluidStack(
-                valid_fuels[catalystTypeForRecipesWithoutCatalyst - 1],
-                0);
+            fluidInputsWithCatalyst[tRecipe.mFluidInputs.length] = GTUtility
+                .createFluidStack(valid_fuels[catalystTypeForRecipesWithoutCatalyst - 1], 0);
             tRecipe.mFluidInputs = fluidInputsWithCatalyst;
 
             // Append 0 residue to output fluids for calculations.
@@ -780,7 +781,8 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
 
             calculateCatalystIncrease(tRecipe, inputFluids, tRecipe.mFluidInputs.length - 1);
             // We know that we have max discount here, so divide by 2.
-            tRecipe.mFluidInputs[tRecipe.mFluidInputs.length - 1].amount /= 2;
+            long halvedAmount = GTUtility.getFluidAmount(tRecipe.mFluidInputs[tRecipe.mFluidInputs.length - 1]) / 2;
+            GTUtility.setFluidAmount(tRecipe.mFluidInputs[tRecipe.mFluidInputs.length - 1], halvedAmount);
             getBaseMetaTileEntity().sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
         }
         return tRecipe;
@@ -831,6 +833,11 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     public void clearHatches() {
         super.clearHatches();
         mExoticEnergyHatches.clear();
+        bridges.clear();
+    }
+
+    boolean isConvergenceActive() {
+        return this.convergence && this.discount == maximum_discount;
     }
 
     @Override
@@ -838,43 +845,48 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
         if (aLiquid == null) return false;
         FluidStack tLiquid = aLiquid.copy();
         addOutputPartial(tLiquid);
-        return tLiquid.amount == 0;
+        return GTUtility.getFluidAmount(tLiquid) == 0;
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
-        info.add(IGregTechDeviceInformation.encode("GT5U.EBF.heat.s", formatNumber(this.mHeatingCapacity)));
+    public void getExtraInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.EBF.heat.s",
+                new ChatComponentNumber(this.mHeatingCapacity)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
 
         // Calculate discount to make sure it is shown properly even when machine is off but decaying
         recalculateDiscount();
 
         info.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.plasma_forge.ticks_run_fuel_discount",
-                EnumChatFormatting.GREEN + formatNumber(running_time) + EnumChatFormatting.RESET,
-                EnumChatFormatting.RED + formatNumber(100 * (1 - discount)) + EnumChatFormatting.RESET + "%",
-                extraCatalystNeeded));
+                new ChatComponentNumber(running_time).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentText("")
+                    .appendSibling(
+                        new ChatComponentNumber(100 * (1 - discount))
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)))
+                    .appendText("%"),
+                new ChatComponentFluid(extraCatalystNeeded)));
 
-        String convergenceStatus;
+        final IChatComponent convergenceStatus;
         if (convergence) {
-            String progressStr;
-            if (discount == maximum_discount) {
-                progressStr = IGregTechDeviceInformation.decode("GT5U.infodata.plasma_forge.convergence.achieved");
-            } else {
-                progressStr = IGregTechDeviceInformation.decode(
-                    IGregTechDeviceInformation.encode(
-                        "GT5U.infodata.plasma_forge.convergence.progress",
-                        formatNumber((max_efficiency_time_in_ticks - running_time) / (20 * 60))));
-            }
-            convergenceStatus = EnumChatFormatting.GREEN
-                + IGregTechDeviceInformation.decode("GT5U.infodata.plasma_forge.convergence.active")
-                + EnumChatFormatting.RESET
-                + progressStr;
+            final IChatComponent progress = discount == maximum_discount
+                ? new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence.achieved")
+                : new ChatComponentTranslation(
+                    "GT5U.infodata.plasma_forge.convergence.progress",
+                    new ChatComponentNumber((max_efficiency_time_in_ticks - running_time) / (20 * 60)));
+            convergenceStatus = new ChatComponentText("")
+                .appendSibling(
+                    new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence.active")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))
+                .appendSibling(progress);
         } else {
-            convergenceStatus = EnumChatFormatting.RED
-                + IGregTechDeviceInformation.decode("GT5U.infodata.plasma_forge.convergence.inactive");
+            convergenceStatus = new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence.inactive")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
         }
-        info.add(IGregTechDeviceInformation.encode("GT5U.infodata.plasma_forge.convergence", convergenceStatus));
+        info.add(new ChatComponentTranslation("GT5U.infodata.plasma_forge.convergence", convergenceStatus));
     }
 
     private void recalculateDiscount() {
@@ -887,7 +899,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
 
     private int catalystTypeForRecipesWithoutCatalyst = 1;
 
-    private int extraCatalystNeeded = 0;
+    private long extraCatalystNeeded = 0;
 
     private void calculateCatalystIncrease(GTRecipe recipe, FluidStack[] inputFluids, int fuelIndex) {
         FluidStack validFuelStack = recipe.mFluidInputs[fuelIndex];
@@ -898,21 +910,21 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
         double recipeDuration = recipe.mDuration / GTUtility.powInt(4, numberOfOverclocks);
         // Power difference between regular and perfect OCs for this recipe duration
         long extraPowerNeeded = (long) (((1L << numberOfOverclocks) - 1) * machineConsumption * recipeDuration);
-        extraCatalystNeeded = (int) (extraPowerNeeded / FUEL_ENERGY_VALUES.get(validFuel)
-            .getLeft());
+        extraCatalystNeeded = extraPowerNeeded / FUEL_ENERGY_VALUES.get(validFuel)
+            .getLeft();
 
         // Check if we have enough catalyst,
         // if we don't leave the recipe unchanged.
         // if we do then enable perfect overclocks and update the recipe.
         enoughCatalyst = true;
-        int needed = (validFuelStack.amount + extraCatalystNeeded) / 2;
+        long needed = (GTUtility.getFluidAmount(validFuelStack) + extraCatalystNeeded) / 2;
         for (FluidStack stack : inputFluids) {
             if (needed <= 0) {
                 break;
             }
 
             if (stack.isFluidEqual(validFuelStack)) {
-                needed -= stack.amount;
+                needed -= GTUtility.getFluidAmount(stack);
             }
         }
         if (needed > 0) {
@@ -920,13 +932,14 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
             return;
         }
 
-        recipe.mFluidInputs[fuelIndex].amount += extraCatalystNeeded;
+        GTUtility.incFluidAmount(recipe.mFluidInputs[fuelIndex], extraCatalystNeeded);
 
         // Increase present catalyst and residue by calculated amount
         for (FluidStack outputFluid : recipe.mFluidOutputs) {
             if (outputFluid.isFluidEqual(Materials.DTR.getFluid(1))) {
-                outputFluid.amount += (int) (extraCatalystNeeded * FUEL_ENERGY_VALUES.get(validFuel)
+                long increaseAmount = (long) (extraCatalystNeeded * FUEL_ENERGY_VALUES.get(validFuel)
                     .getRight());
+                GTUtility.incFluidAmount(outputFluid, increaseAmount);
             }
         }
     }
@@ -944,10 +957,19 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
                 if (convergence && (controllerStack == null
                     || !controllerStack.isItemEqual(ItemList.Transdimensional_Alignment_Matrix.get(1)))) {
                     convergence = false;
+                    deactivateBridgeLease();
                     getBaseMetaTileEntity()
                         .sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
                 }
             }
+        }
+    }
+
+    @Override
+    protected void tryActivateCoilLease() {
+        super.tryActivateCoilLease();
+        if (isConvergenceActive() && !bridges.isEmpty() && bridgeLease == null) {
+            bridgeLease = GTCoilTracker.activate(this, CoilLeaseType.BRIDGE, bridges);
         }
     }
 
@@ -1004,6 +1026,9 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
 
     public void setConvergenceStatus(boolean value) {
         this.convergence = value;
+        if (!convergence) {
+            this.deactivateBridgeLease();
+        }
     }
 
     public int getCatalystTypeForRecipesWithoutCatalyst() {
@@ -1061,25 +1086,49 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     }
 
     @Override
-    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        super.getWailaNBTData(player, tile, tag, world, x, y, z);
         tag.setDouble("discount", discount);
     }
 
     @Override
-    public void getWailaBody(ItemStack itemStack, List<String> currentTip, IWailaDataAccessor accessor,
-        IWailaConfigHandler config) {
-        super.getWailaBody(itemStack, currentTip, accessor, config);
-        final NBTTagCompound tag = accessor.getNBTData();
+    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
+        IWailaDataAccessor accessor, IWailaConfigHandler config) {
         if (tag.hasKey("discount")) {
-            currentTip.add(
+            list.add(
                 StatCollector.translateToLocalFormatted(
                     "GT5U.infodata.plasma_forge.fuel_discount",
-                    EnumChatFormatting.GOLD + formatNumber(100 * (1 - tag.getDouble("discount")))
-                        + EnumChatFormatting.RESET
-                        + "%"));
+                    formatNumber(100 * (1 - tag.getDouble("discount")))));
 
+        }
+    }
+
+    public LongArrayList bridges = new LongArrayList();
+    private GTCoilTracker.MultiCoilLease bridgeLease = null;
+
+    public static IStructureElement<MTEPlasmaForge> activeBridge(IStructureElement<MTEPlasmaForge> element) {
+        return new GTStructureUtility.ProxyStructureElement<>(element) {
+
+            @Override
+            public boolean check(MTEPlasmaForge t, World world, int x, int y, int z) {
+                if (!element.check(t, world, x, y, z)) return false;
+                t.bridges.add(CoordinatePacker.pack(x, y, z));
+
+                return true;
+            }
+        };
+    }
+
+    @Override
+    protected void deactivateCoilLease() {
+        super.deactivateCoilLease();
+        deactivateBridgeLease();
+    }
+
+    public void deactivateBridgeLease() {
+        if (bridgeLease != null) {
+            GTCoilTracker.deactivate(bridgeLease, CoilLeaseType.BRIDGE);
+            bridgeLease = null;
         }
     }
 }

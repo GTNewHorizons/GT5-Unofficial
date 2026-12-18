@@ -51,8 +51,8 @@ public class LanthanidesRecipeMaps {
         .minInputs(0, 0)
         .maxIO(1, 2, 1, 0)
         .amperage(1)
+        .neiHandlerInfo(builder -> builder.setHeight(178))
         .frontend(SourceChamberFrontend::new)
-        .progressBar(GTUITextures.PROGRESSBAR_ASSEMBLY_LINE_1)
         .neiSpecialInfoFormatter((recipeInfo) -> {
 
             SourceChamberMetadata metadata = recipeInfo.recipe.getMetadata(SOURCE_CHAMBER_METADATA);
@@ -62,17 +62,14 @@ public class LanthanidesRecipeMaps {
 
             return Arrays.asList(
 
-                // StatCollector.translateToLocal("beamline.particle") + ": " + particle.getLocalisedName(),
-                StatCollector.translateToLocal("beamline.focus") + ": " + formatNumber(metadata.focus),
-                StatCollector.translateToLocal("beamline.rate") + ": " + formatNumber(metadata.rate),
-                " ",
-                StatCollector.translateToLocal("beamline.materialenergy") + ": "
-                    + formatNumber(metadata.maxEnergy)
-                    + " keV",
-                StatCollector.translateToLocal("beamline.particleenergy") + ": "
-                    + formatNumber(particle.maxSourceEnergy())
-                    + " keV",
-                StatCollector.translateToLocal("beamline.energyratio") + ": " + formatNumber(metadata.energyRatio)
+                StatCollector.translateToLocalFormatted("beamline.nei.focus", formatNumber(metadata.focus)),
+                StatCollector.translateToLocalFormatted("beamline.nei.rate", formatNumber(metadata.rate)),
+                StatCollector
+                    .translateToLocalFormatted("beamline.nei.material_energy", formatNumber(metadata.maxEnergy)),
+                StatCollector.translateToLocalFormatted(
+                    "beamline.nei.particle_energy",
+                    formatNumber(particle.maxSourceEnergy())),
+                StatCollector.translateToLocalFormatted("beamline.nei.energy_ratio", formatNumber(metadata.energyRatio))
 
         );
         })
@@ -88,7 +85,7 @@ public class LanthanidesRecipeMaps {
 
     public static final RecipeMap<RecipeMapBackend> targetChamberRecipes = RecipeMapBuilder.of("gtnhlanth.recipe.tc")
         .minInputs(0, 0)
-        .maxIO(3, 4, 0, 0)
+        .maxIO(3, 1, 0, 0)
         .frontend(TargetChamberFrontend::new)
         .neiSpecialInfoFormatter(((recipeInfo) -> {
 
@@ -97,29 +94,25 @@ public class LanthanidesRecipeMaps {
 
             return Arrays.asList(
 
-                // StatCollector.translateToLocal("beamline.particle") + ": " + particle.getLocalisedName(),
-                StatCollector.translateToLocal("beamline.energy") + ": "
-                    + formatNumber(metadata.minEnergy * 1000)
-                    + "-"
-                    + formatNumber(metadata.maxEnergy * 1000)
-                    + " eV", // Note the eV unit
-                StatCollector.translateToLocal("beamline.focus") + ": >=" + formatNumber(metadata.minFocus),
-                StatCollector.translateToLocal("beamline.amount") + ": " + formatNumber(metadata.amount)
+                StatCollector.translateToLocalFormatted(
+                    "beamline.nei.energy_range",
+                    formatNumber(metadata.minEnergy * 1000),
+                    formatNumber(metadata.maxEnergy * 1000)),
+                StatCollector.translateToLocalFormatted("beamline.nei.minimum_focus", formatNumber(metadata.minFocus)),
+                StatCollector.translateToLocalFormatted("beamline.nei.amount", formatNumber(metadata.amount))
 
         );
         }))
         .neiItemInputsGetter(recipe -> {
             TargetChamberMetadata metadata = recipe.getMetadata(TARGET_CHAMBER_METADATA);
             if (metadata == null) return GTValues.emptyItemStackArray;
-            ItemStack particleStack = new ItemStack(LanthItemList.PARTICLE_ITEM, 1, metadata.particleID);
+            ItemStack particleStack = new ItemStack(LanthItemList.PARTICLE_ITEM, 0, metadata.particleID);
             List<ItemStack> ret = new ArrayList<>();
             ret.add(particleStack);
             ret.addAll(Arrays.asList(recipe.mInputs));
             return ret.toArray(new ItemStack[0]);
         })
         .neiHandlerInfo(builder -> builder.setHeight(140))
-        .progressBar(GTUITextures.PROGRESSBAR_ASSEMBLY_LINE_1)
-        .progressBarPos(108, 22)
-        .neiTransferRect(100, 22, 28, 18)
+
         .build();
 }

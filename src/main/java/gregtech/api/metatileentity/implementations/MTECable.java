@@ -2,6 +2,7 @@ package gregtech.api.metatileentity.implementations;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Mods.GalacticraftCore;
+import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -14,12 +15,18 @@ import java.util.Set;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import cofh.api.energy.IEnergyReceiver;
 import gregtech.GTMod;
@@ -29,11 +36,14 @@ import gregtech.api.enums.HarvestTool;
 import gregtech.api.enums.MaterialIconRegistry;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
+import gregtech.api.graphs.GenerateNodeMap;
+import gregtech.api.graphs.GenerateNodeMapPower;
 import gregtech.api.graphs.Node;
 import gregtech.api.graphs.NodeList;
 import gregtech.api.graphs.PowerNode;
 import gregtech.api.graphs.PowerNodes;
 import gregtech.api.graphs.consumers.ConsumerNode;
+import gregtech.api.graphs.paths.CableReadout;
 import gregtech.api.graphs.paths.PowerNodePath;
 import gregtech.api.interfaces.IOreMaterial;
 import gregtech.api.interfaces.ITexture;
@@ -41,7 +51,6 @@ import gregtech.api.interfaces.metatileentity.IConnectable;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntityCable;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.ILocalizedMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
@@ -54,6 +63,7 @@ import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.blocks.ItemMachines;
+import gregtech.common.config.Client;
 import gregtech.common.covers.Cover;
 import gregtech.common.covers.CoverSolarPanel;
 import ic2.api.energy.EnergyNet;
@@ -73,8 +83,15 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
     public final long mCableLossPerMeter, mAmperage, mVoltage;
     public final boolean mInsulated, mCanShock;
     private String prefixKey;
+    private boolean needsReloadUpdate;
+    private boolean energySource;
 
     public int mTransferredAmperage = 0;
+
+    private static final String WAILA_THROUGHPUT_EUT = "cableThroughputEUt";
+    private static final String WAILA_THROUGHPUT_AMPS = "cableThroughputAmps";
+    private static final String WAILA_THROUGHPUT_AVG_EUT = "cableThroughputAvgEUt";
+    private static final String WAILA_THROUGHPUT_AVG_AMPS = "cableThroughputAvgAmps";
 
     public MTECable(int aID, String aName, String aPrefixKey, float aThickNess, Materials aMaterial,
         long aCableLossPerMeter, long aAmperage, long aVoltage, boolean aInsulated, boolean aCanShock) {
@@ -226,33 +243,111 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
     }
 
     @Override
-    public long transferElectricity(ForgeDirection side, long voltage, long amperage,
-        HashSet<TileEntity> alreadyPassedSet) {
-        if (!getBaseMetaTileEntity().isServerSide() || !isConnectedAtSide(side) && side != ForgeDirection.UNKNOWN)
-            return 0;
-        final BaseMetaPipeEntity tBase = (BaseMetaPipeEntity) getBaseMetaTileEntity();
-        if (!(tBase.getNode() instanceof PowerNode tNode)) return 0;
-        int tPlace = 0;
-        final Node[] tToPower = new Node[tNode.mConsumers.size()];
-        if (tNode.mHadVoltage) {
-            for (ConsumerNode consumer : tNode.mConsumers) {
-                if (consumer.needsEnergy()) tToPower[tPlace++] = consumer;
-            }
-        } else {
-            tNode.mHadVoltage = true;
-            for (ConsumerNode consumer : tNode.mConsumers) {
-                tToPower[tPlace++] = consumer;
-            }
+    public int connect(ForgeDirection side) {
+        final int result = super.connect(side);
+        if (result > 0 && getBaseMetaTileEntity() instanceof BaseMetaPipeEntity base && base.isServerSide()) {
+            base.updateConnections();
         }
-        return PowerNodes.powerNode(tNode, null, new NodeList(tToPower), (int) voltage, (int) amperage);
+        return result;
     }
 
     @Override
-    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        super.onPostTick(aBaseMetaTileEntity, aTick);
-        if (aTick % 20 == 0 && aBaseMetaTileEntity.isServerSide() && (!GTMod.proxy.gt6Cable || mCheckConnections)) {
-            checkConnections();
+    public void disconnect(ForgeDirection side) {
+        super.disconnect(side);
+        if (getBaseMetaTileEntity() instanceof BaseMetaPipeEntity base && base.isServerSide()) {
+            base.updateConnections();
         }
+    }
+
+    @Override
+    public long transferElectricity(ForgeDirection side, long voltage, long amperage,
+        HashSet<TileEntity> alreadyPassedSet) {
+        if (amperage <= 0 || !getBaseMetaTileEntity().isServerSide()
+            || (!isConnectedAtSide(side) && side != ForgeDirection.UNKNOWN)) return 0;
+        energySource = true;
+        final BaseMetaPipeEntity tBase = (BaseMetaPipeEntity) getBaseMetaTileEntity();
+        if (tBase.getNodeMap() != null && tBase.getNodeMap()
+            .isNodeMapRefreshDue()) {
+            GenerateNodeMap.clearNodeMap(tBase.getNodeMap(), -1);
+        }
+        if (tBase.getNode() == null) new GenerateNodeMapPower(tBase);
+        if (!(tBase.getNode() instanceof PowerNode tNode)) return 0;
+        NodeList consumers = getConsumers(tNode);
+        if (consumers == null) return 0;
+        long usedAmperage = PowerNodes.powerNode(tNode, null, consumers, (int) voltage, (int) amperage);
+        if (!consumers.isStale() || tNode.mInvalid) return usedAmperage;
+
+        GenerateNodeMap.clearNodeMap(tNode, -1);
+        new GenerateNodeMapPower(tBase);
+        if (usedAmperage >= amperage || !(tBase.getNode() instanceof PowerNode rebuiltNode)) return usedAmperage;
+        consumers = getConsumers(rebuiltNode);
+        return consumers == null ? usedAmperage
+            : usedAmperage
+                + PowerNodes.powerNode(rebuiltNode, null, consumers, (int) voltage, (int) (amperage - usedAmperage));
+    }
+
+    /**
+     * True only for unmodified built-in cable implementations; addon subclasses may rely on normal ticks or on
+     * transferElectricity's passed set.
+     */
+    public boolean isBuiltinCable() {
+        return getClass() == MTECable.class;
+    }
+
+    public boolean isEnergySource() {
+        return energySource;
+    }
+
+    private static NodeList getConsumers(PowerNode node) {
+        int tPlace = 0;
+        Node[] tToPower = null;
+        if (node.mHadVoltage) {
+            for (ConsumerNode consumer : node.mConsumers) {
+                if (consumer.needsEnergy()) {
+                    if (tToPower == null) tToPower = new Node[node.mConsumers.size()];
+                    tToPower[tPlace++] = consumer;
+                }
+            }
+            if (tToPower == null) return null;
+        } else {
+            tToPower = new Node[node.mConsumers.size()];
+            node.mHadVoltage = true;
+            for (ConsumerNode consumer : node.mConsumers) {
+                tToPower[tPlace++] = consumer;
+            }
+        }
+        return new NodeList(tToPower);
+    }
+
+    @Override
+    public boolean needsClientTick() {
+        return false;
+    }
+
+    @Override
+    public void onFirstTick(IGregTechTileEntity base) {
+        super.onFirstTick(base);
+        if (((BaseMetaPipeEntity) base).canUpdate()) {
+            GregTechAPI.causeCableUpdate(base.getWorld(), base.getXCoord(), base.getYCoord(), base.getZCoord());
+        }
+    }
+
+    @Override
+    public void onUnload() {
+        super.onUnload();
+        needsReloadUpdate = true;
+    }
+
+    @Override
+    public void onPostTick(IGregTechTileEntity base, long tick) {
+        super.onPostTick(base, tick);
+        // Only addon subclasses use normal tile ticks; built-in cables use the manager.
+        if (!base.isServerSide()) return;
+        if (needsReloadUpdate) {
+            needsReloadUpdate = false;
+            GregTechAPI.causeCableUpdate(base.getWorld(), base.getXCoord(), base.getYCoord(), base.getZCoord());
+        }
+        if (tick % 20 == 0 && (mCheckConnections || !getGT6StyleConnection())) checkConnections();
     }
 
     @Override
@@ -733,37 +828,43 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         final BaseMetaPipeEntity base = (BaseMetaPipeEntity) getBaseMetaTileEntity();
         final PowerNodePath path = (PowerNodePath) base.getNodePath();
 
-        if (path == null) return new String[] { "GT5U.infodata.cable.failed" };
+        if (path == null) {
+            info.add(new ChatComponentTranslation("GT5U.infodata.cable.failed"));
+            return;
+        }
 
         path.reloadLocks();
 
-        final long currAmp = path.getAmperage();
-        final long currVoltage = path.getVoltage();
+        final CableReadout readout = path.getReadout();
 
-        final double avgAmp = path.getAvgAmperage();
-        final double avgVoltage = path.getAvgVoltage();
-
-        final long maxVoltageOut = (mVoltage - mCableLossPerMeter) * mAmperage;
-
-        return new String[] {
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.cable.amperage",
-                EnumChatFormatting.GREEN + formatNumber(currAmp) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(mAmperage) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.cable.voltage_out",
-                EnumChatFormatting.GREEN + formatNumber(currVoltage) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(maxVoltageOut) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.cable.avg_amperage",
-                EnumChatFormatting.YELLOW + formatNumber(avgAmp) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.cable.avg_output",
-                EnumChatFormatting.YELLOW + formatNumber(avgVoltage) + EnumChatFormatting.RESET) };
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.cable.voltage",
+                new ChatComponentNumber(readout.voltage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(readout.maxVoltage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.cable.throughput",
+                new ChatComponentNumber(readout.eut()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(readout.maxEut())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(readout.amps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(readout.maxAmps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.cable.avg",
+                new ChatComponentNumber(readout.avgEut())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(readout.avgAmps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
     @Override
@@ -796,14 +897,11 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
         final BaseMetaPipeEntity pipe = (BaseMetaPipeEntity) getBaseMetaTileEntity();
         if (pipe.getNode() != null) {
             for (final ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
-                if (isConnectedAtSide(side)) {
-                    final Cover cover = pipe.getCoverAtSide(side);
-                    if (!cover.isValid()) continue;
-                    if (!letsIn(cover) || !letsOut(cover)) {
-                        pipe.addToLock(pipe, side);
-                    } else {
-                        pipe.removeFromLock(pipe, side);
-                    }
+                final Cover cover = pipe.getCoverAtSide(side);
+                if (isConnectedAtSide(side) && cover.isValid() && (!letsIn(cover) || !letsOut(cover))) {
+                    pipe.addToLock(pipe, side);
+                } else {
+                    pipe.removeFromLock(pipe, side);
                 }
             }
         } else {
@@ -837,6 +935,40 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
                 TooltipHelper.voltageText(mVoltage),
                 TooltipHelper.ampText(mAmperage),
                 TooltipHelper.cableLossText(mCableLossPerMeter)));
+
+        if (!Client.waila.showCableThroughput) return;
+
+        final NBTTagCompound tag = accessor.getNBTData();
+        if (tag == null || !tag.hasKey(WAILA_THROUGHPUT_EUT)) return;
+
+        currenttip.add(
+            translateToLocalFormatted(
+                "GT5U.waila.cable.throughput",
+                formatNumber(tag.getLong(WAILA_THROUGHPUT_EUT)),
+                formatNumber(tag.getLong(WAILA_THROUGHPUT_AMPS))));
+        currenttip.add(
+            translateToLocalFormatted(
+                "GT5U.waila.cable.avg",
+                formatNumber(tag.getDouble(WAILA_THROUGHPUT_AVG_EUT)),
+                formatNumber(tag.getDouble(WAILA_THROUGHPUT_AVG_AMPS))));
+    }
+
+    @Override
+    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+        int z) {
+        super.getWailaNBTData(player, tile, tag, world, x, y, z);
+
+        final BaseMetaPipeEntity base = (BaseMetaPipeEntity) getBaseMetaTileEntity();
+        if (base == null || !(base.getNodePath() instanceof PowerNodePath path)) return;
+
+        // deliberately not calling path.reloadLocks() here: it mutates the shared lock state and walks every cable of
+        // the segment, and Waila polls this several times a second for every player looking at a cable
+        final CableReadout readout = path.getReadout();
+
+        tag.setLong(WAILA_THROUGHPUT_EUT, readout.eut());
+        tag.setLong(WAILA_THROUGHPUT_AMPS, readout.amps());
+        tag.setDouble(WAILA_THROUGHPUT_AVG_EUT, readout.avgEut());
+        tag.setDouble(WAILA_THROUGHPUT_AVG_AMPS, readout.avgAmps());
     }
 
     @Override

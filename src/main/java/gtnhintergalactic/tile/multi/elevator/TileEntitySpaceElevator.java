@@ -2,6 +2,8 @@ package gtnhintergalactic.tile.multi.elevator;
 
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static net.minecraft.util.EnumChatFormatting.ITALIC;
+import static net.minecraftforge.common.util.Constants.NBT.TAG_BYTE;
+import static net.minecraftforge.common.util.Constants.NBT.TAG_COMPOUND;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -13,12 +15,18 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
@@ -44,11 +52,12 @@ import com.gtnewhorizons.modularui.common.widget.TextWidget;
 
 import cpw.mods.fml.common.Optional;
 import gregtech.api.GregTechAPI;
-import gregtech.api.enums.GTAuthors;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
+import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.ITexture;
@@ -60,13 +69,15 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTStructureUtility;
-import gregtech.api.util.GTUtility;
+import gregtech.api.util.GTUtil;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.misc.spaceprojects.SpaceProjectManager;
+import gtnhintergalactic.GTNHIntergalactic;
 import gtnhintergalactic.client.TooltipUtil;
 import gtnhintergalactic.config.IGConfig;
 import gtnhintergalactic.gui.IG_UITextures;
@@ -85,7 +96,14 @@ import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTe
  *
  * @author minecraft7771
  */
-public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurvivalConstructable, INEIPreviewModifier {
+@IMetaTileEntity.SkipGenerateDescription
+public class TileEntitySpaceElevator extends TTMultiblockBase
+    implements ISurvivalConstructable, INEIPreviewModifier, IDataCopyable {
+
+    private static final String COPY_PASTE_IDENTIFIER = "space_elevator";
+    private static final String EXTENSION_ENABLED_KEY = "isExtensionEnabled";
+    private static final String DATA_INPUT_HATCHES_KEY = "eInputData";
+    private static final String MAINTENANCE_HATCHES_KEY = "mMaintenanceHatches";
     // region Structure and textures variables
 
     /** List of project modules in this elevator */
@@ -282,7 +300,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
 
         // Hatches are allowed in the module base slots, but the elevator ignores these for its base operation,
         // so we need a custom adder to not add them to our hatch lists
-        IgnoredHatch(TileEntitySpaceElevator::ignoreAndAcceptHatch, MTEHatch.class) {
+        IgnoredHatch("GT5U.MBTT.IgnoredHatch", TileEntitySpaceElevator::ignoreAndAcceptHatch, MTEHatch.class) {
 
             @Override
             public long count(TileEntitySpaceElevator tileEntity) {
@@ -290,14 +308,17 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
             }
         };
 
+        private final String name;
+
         private final List<Class<? extends IMetaTileEntity>> mteClasses;
         private final IGTHatchAdder<TileEntitySpaceElevator> adder;
 
         @SafeVarargs
-        ElevatorHatchElement(IGTHatchAdder<TileEntitySpaceElevator> adder,
+        ElevatorHatchElement(String name, IGTHatchAdder<TileEntitySpaceElevator> adder,
             Class<? extends IMetaTileEntity>... mteClasses) {
             this.mteClasses = Collections.unmodifiableList(Arrays.asList(mteClasses));
             this.adder = adder;
+            this.name = name;
         }
 
         @Override
@@ -308,6 +329,16 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
         @Override
         public IGTHatchAdder<? super TileEntitySpaceElevator> adder() {
             return adder;
+        }
+
+        @Override
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
         }
     }
 
@@ -364,7 +395,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         motorTier = aNBT.getInteger("motorTier");
-        isExtensionEnabled = aNBT.getBoolean("isExtensionEnabled");
+        isExtensionEnabled = aNBT.getBoolean(EXTENSION_ENABLED_KEY);
         super.loadNBTData(aNBT);
     }
 
@@ -376,8 +407,105 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         aNBT.setInteger("motorTier", motorTier);
-        aNBT.setBoolean("isExtensionEnabled", isExtensionEnabled);
+        aNBT.setBoolean(EXTENSION_ENABLED_KEY, isExtensionEnabled);
         super.saveNBTData(aNBT);
+    }
+
+    @Override
+    public String getCopiedDataIdentifier(EntityPlayer player) {
+        return COPY_PASTE_IDENTIFIER;
+    }
+
+    @Override
+    public NBTTagCompound getCopiedData(EntityPlayer player) {
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setString("type", COPY_PASTE_IDENTIFIER);
+        tag.setBoolean(EXTENSION_ENABLED_KEY, isExtensionEnabled);
+        return tag;
+    }
+
+    @Override
+    public boolean pasteCopiedData(EntityPlayer player, @Nullable NBTTagCompound nbt) {
+        if (!hasElevatorConfiguration(nbt)) return false;
+
+        boolean extensionEnabled = nbt.getBoolean(EXTENSION_ENABLED_KEY);
+        if (isExtensionEnabled != extensionEnabled) {
+            isExtensionEnabled = extensionEnabled;
+            onMachineBlockUpdate();
+        }
+        return true;
+    }
+
+    private static boolean hasElevatorConfiguration(@Nullable NBTTagCompound tag) {
+        return tag != null && COPY_PASTE_IDENTIFIER.equals(tag.getString("type"))
+            && tag.hasKey(EXTENSION_ENABLED_KEY, TAG_BYTE);
+    }
+
+    @Override
+    public void onLeftclick(IGregTechTileEntity baseTile, EntityPlayer player) {
+        ItemStack heldItem = player.getHeldItem();
+        if (ItemList.Tool_DataStick.isStackEqual(heldItem, false, true)) {
+            if (baseTile.isServerSide()) {
+                DataStickDisplay.write(heldItem, getCopiedData(player), "machine_config", getStackForm(1));
+                player.addChatMessage(new ChatComponentTranslation("GT5U.gui.text.data_stick.saved"));
+            }
+        } else if (ItemList.Tool_DataOrb.isStackEqual(heldItem, false, true)) {
+            if (baseTile.isServerSide() && saveElevatorConfigurationToOrb(player)) {
+                player.addChatMessage(new ChatComponentTranslation("GT5U.MULTI_MACHINE_CONFIG.SAVE"));
+            }
+        } else {
+            super.onLeftclick(baseTile, player);
+        }
+    }
+
+    @Override
+    public boolean onRightclick(IGregTechTileEntity baseTile, EntityPlayer player) {
+        ItemStack heldItem = player.getHeldItem();
+        if (ItemList.Tool_DataStick.isStackEqual(heldItem, false, true)
+            && hasElevatorConfiguration(heldItem.getTagCompound())) {
+            if (baseTile.isServerSide() && pasteCopiedData(player, heldItem.getTagCompound())) {
+                player.addChatMessage(new ChatComponentTranslation("GT5U.gui.text.data_stick.loaded"));
+            }
+            return true;
+        }
+        if (GTUtil.hasMultiblockInputConfiguration(heldItem) && heldItem.getTagCompound()
+            .hasKey(COPY_PASTE_IDENTIFIER)) {
+            if (baseTile.isServerSide()) {
+                boolean loaded = loadElevatorConfigurationFromOrb(player, heldItem.getTagCompound());
+                player.addChatMessage(
+                    new ChatComponentTranslation(
+                        loaded ? "GT5U.MULTI_MACHINE_CONFIG.LOAD" : "GT5U.MULTI_MACHINE_CONFIG.LOAD.FAIL"));
+            }
+            return true;
+        }
+        return super.onRightclick(baseTile, player);
+    }
+
+    private boolean saveElevatorConfigurationToOrb(EntityPlayer player) {
+        NBTTagList dataInput = GTUtil.saveConfigurationToDataStick(player, eInputData);
+        NBTTagList maintenance = GTUtil.saveConfigurationToDataStick(player, mMaintenanceHatches);
+        if (dataInput == null || maintenance == null) return false;
+
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setTag(COPY_PASTE_IDENTIFIER, getCopiedData(player));
+        tag.setTag(DATA_INPUT_HATCHES_KEY, dataInput);
+        tag.setTag(MAINTENANCE_HATCHES_KEY, maintenance);
+        return GTUtil
+            .saveMultiblockInputConfiguration(this, player, tag, 1 + dataInput.tagCount() + maintenance.tagCount());
+    }
+
+    private boolean loadElevatorConfigurationFromOrb(EntityPlayer player, NBTTagCompound tag) {
+        NBTTagCompound elevatorData = tag.getCompoundTag(COPY_PASTE_IDENTIFIER);
+        return hasElevatorConfiguration(elevatorData) && GTUtil.loadMultiblockInputConfiguration(this, player)
+            && GTUtil.loadCompatibleHatchConfiguration(
+                tag.getTagList(DATA_INPUT_HATCHES_KEY, TAG_COMPOUND),
+                player,
+                eInputData)
+            && GTUtil.loadCompatibleHatchConfiguration(
+                tag.getTagList(MAINTENANCE_HATCHES_KEY, TAG_COMPOUND),
+                player,
+                mMaintenanceHatches)
+            && pasteCopiedData(player, elevatorData);
     }
 
     /**
@@ -661,19 +789,27 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
 
                 // Charge project modules
                 if (aTick % MODULE_CHARGE_INTERVAL == 0) {
-                    if (!mProjectModuleHatches.isEmpty()) {
-                        long tEnergy = getEUVar() / mProjectModuleHatches.size() * MODULE_CHARGE_INTERVAL;
-                        for (TileEntityModuleBase projectModule : mProjectModuleHatches) {
-                            if (projectModule.getNeededMotorTier() <= motorTier) {
-                                projectModule.connect(this);
-                                long tAvailableEnergy = getEUVar();
-                                if (tAvailableEnergy > 0) {
-                                    setEUVar(
-                                        Math.max(
-                                            0,
-                                            tAvailableEnergy
-                                                - projectModule.increaseStoredEU(Math.min(tEnergy, tAvailableEnergy))));
-                                }
+                    List<TileEntityModuleBase> chargeableModules = new ArrayList<>();
+                    for (TileEntityModuleBase projectModule : mProjectModuleHatches) {
+                        if (projectModule.getNeededMotorTier() > motorTier) {
+                            continue;
+                        }
+                        // Unformed modules still need to be connected so they can run their own structure check
+                        projectModule.connect(this);
+                        if (projectModule.mMachine) {
+                            chargeableModules.add(projectModule);
+                        }
+                    }
+                    if (!chargeableModules.isEmpty()) {
+                        long tEnergy = getEUVar() / chargeableModules.size() * MODULE_CHARGE_INTERVAL;
+                        for (TileEntityModuleBase projectModule : chargeableModules) {
+                            long tAvailableEnergy = getEUVar();
+                            if (tAvailableEnergy > 0) {
+                                setEUVar(
+                                    Math.max(
+                                        0,
+                                        tAvailableEnergy
+                                            - projectModule.increaseStoredEU(Math.min(tEnergy, tAvailableEnergy))));
                             }
                         }
                     }
@@ -730,44 +866,36 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.multimachine.ig.elevator.name"));
-        if (TooltipUtil.elevatorLoreText != null) tt.addInfo(ITALIC + addFormattedString(TooltipUtil.elevatorLoreText));
-        tt.addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.ig.elevator.desc2"))
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.ig.elevator.desc3"))
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.ig.elevator.desc4"))
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.ig.elevator.desc5"))
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.ig.elevator.desc6"))
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.ig.elevator.desc7"))
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.ig.elevator.desc8"))
+        if (TooltipUtil.elevatorLoreText != null) tt.addInfo(ITALIC + TooltipUtil.elevatorLoreText);
+        // spotless:off
+        tt.addMarkdown(new ResourceLocation("gregtech", "space/elevator"))
             .addSupportAny()
-            .beginVariableStructureBlock(35, 47, 35, 47, 48, 48, false)
-            .addController("Front center of central column, 4th layer")
+            .beginVariableStructureBlock(35, 47, 48, 48, 35, 47, false)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_of_central_column_4th_layer"))
             .addCasing("620", StatCollector.translateToLocal("gt.blockcasings.ig.1.name"), false)
             .addCasing("88", StatCollector.translateToLocal("ig.elevator.structure.Motor"), true)
             .addCasing("56", StatCollector.translateToLocal("ig.elevator.structure.FrameNeutronium"), false)
             .addCasing("1", StatCollector.translateToLocal("gt.blockcasings.ig.cable.name"), false)
-            .addMiscHatch(
-                "0+",
-                StatCollector.translateToLocal("ig.elevator.structure.DataInputHatch"),
-                "Any bottom center casing",
-                1)
-            .addEnergyHatch("1+", "Any bottom center casing", 1)
-            .addInputHatch("0+", "Any bottom center casing", 1)
+            .addMiscHatch("0+", StatCollector.translateToLocal("ig.elevator.structure.DataInputHatch"), StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_center_casing"), 1)
+            .addEnergyHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_center_casing"), 1)
+            .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_center_casing"), 1)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Structure.Base"))
             .addCasing("800", StatCollector.translateToLocal("tile.DysonSwarmFloor.name"), false)
             .addCasing("593-783", StatCollector.translateToLocal("gt.blockcasings.ig.0.name"), false)
             .addCasing("360", StatCollector.translateToLocal("gt.blockcasings.ig.2.name"), false)
-            .addMiscHatch("0-12", "Space Elevator Module", "Surrounding central column", 2)
+            .addMiscHatch("0-12", StatCollector.translateToLocal("gt.blockmachines.module.name"), StatCollector.translateToLocal("gt.mbtt.structure.surrounding_central_column"), 2)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Extended"))
             .addCasing("1232", StatCollector.translateToLocal("tile.DysonSwarmFloor.name"), false)
             .addCasing("593-903", StatCollector.translateToLocal("gt.blockcasings.ig.0.name"), false)
             .addCasing("548", StatCollector.translateToLocal("gt.blockcasings.ig.2.name"), false)
-            .addMiscHatch("0-24", "Space Elevator Module", "Surrounding central column", 2)
+            .addMiscHatch("0-24", StatCollector.translateToLocal("gt.blockmachines.module.name"), StatCollector.translateToLocal("gt.mbtt.structure.surrounding_central_column"), 2)
             .addStructureInfo("")
-            .addStructureFooter("Switch to extended in the controller")
+            .addStructureFooter(StatCollector.translateToLocal("ig.elevator.structure.SwitchToExtended"))
             .addSubChannel(GTStructureChannels.SE_MOTOR)
-            .toolTipFinisher(GTAuthors.Authorminecraft7771);
+            .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
@@ -801,10 +929,12 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
      * @return String, that contains the provided information data
      */
     @Override
-    public String[] getInfoData() {
-        return new String[] { "ig.infodata.hdr.operational_data",
-            getRepairStatus() == getIdealStatus() ? "ig.infodata.maintenance.ok" : "ig.infodata.maintenance.problems",
-            "---------------------------------------------" };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("ig.infodata.hdr.operational_data"));
+        info.add(
+            getRepairStatus() == getIdealStatus() ? new ChatComponentTranslation("ig.infodata.maintenance.ok")
+                : new ChatComponentTranslation("ig.infodata.maintenance.problems"));
+        info.add(new ChatComponentText("---------------------------------------------"));
     }
 
     /**
@@ -849,7 +979,8 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
 
         screenElements
             .widget(
-                new TextWidget(GTUtility.trans("138", "Incomplete Structure.")).setDefaultColor(COLOR_TEXT_WHITE.get())
+                new TextWidget(StatCollector.translateToLocal("GT5U.gui.multimachine.incomplete_structure"))
+                    .setDefaultColor(COLOR_TEXT_WHITE.get())
                     .setEnabled(widget -> !mMachine))
             .widget(new FakeSyncWidget.BooleanSyncer(() -> mMachine, val -> mMachine = val));
 
@@ -965,7 +1096,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase implements ISurviv
                                 ElevatorUtil.getPlanetaryTravelTier(motorTier),
                                 GuiCelestialSelection.MapMode.TELEPORTATION);
                         } catch (final Exception e) {
-                            e.printStackTrace();
+                            GTNHIntergalactic.LOG.error(e);
                         }
                     }
                 }

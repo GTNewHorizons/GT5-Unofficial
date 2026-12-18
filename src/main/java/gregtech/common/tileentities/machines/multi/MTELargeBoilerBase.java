@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.machines.multi;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.GTValues.STEAM_PER_WATER;
@@ -25,7 +26,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -34,6 +38,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -48,6 +53,7 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.Textures.BlockIcons;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -62,10 +68,12 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.common.gui.modularui.multiblock.MTELargeBoilerGui;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<MTELargeBoilerBase>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
@@ -74,6 +82,15 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
     private static final int OFFSET_X = 2;
     private static final int OFFSET_Y = 4;
     private static final int OFFSET_Z = 0;
+
+    private static final int THROTTLE_STEAM_NORMAL = 25;
+    private static final int THROTTLE_STEAM_SUPERHEATED = 75;
+    private static final int MIN_STEAM_OUTPUT = 25;
+    private static final int SECONDS_PER_HEAT_UNIT = 500;
+    private static final long STEAM_MULTIPLIER = 40L;
+    private static final long STEAM_DIVISOR_SUPERHEATED = 3L;
+    private static final long MULTI_FUEL_BOOST_DIVISOR = 4L;
+    private static final long THROTTLE_DISPLAY_AMOUNT = 1000L;
 
     protected Casings casing;
     protected Casings pipeCasing;
@@ -85,7 +102,8 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
 
     private boolean firstRun = true;
     private int efficiencyChangePerTick = 0;
-    private int integratedCircuitConfig = 0;
+    private int integratedCircuitConfigFluid = 0;
+    private int integratedCircuitConfigSolid = 0;
     private int excessWater = 0;
     private int excessFuel = 0;
     private int excessProjectedEU = 0;
@@ -164,13 +182,14 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
                     .atLeast(InputHatch, InputBus, OutputHatch, Maintenance, Muffler)
                     .casingIndex(casing.getTextureId())
                     .hint(1)
+                    .allowOnly(ForgeDirection.NORTH)
                     .buildAndChain(
                         onElementPass(
                             MTELargeBoilerBase::onCasingAdded,
                             ofBlock(casing.getBlock(), casing.getBlockMeta()))))
             .addElement(
                 'F',
-                buildHatchAdder(MTELargeBoilerBase.class)
+                buildHatchAdder(MTELargeBoilerBase.class).allowOnly(ForgeDirection.SOUTH)
                     .atLeast(InputHatch, InputBus, OutputHatch, Maintenance, Muffler)
                     .casingIndex(fireboxCasing.getTextureId())
                     .hint(1)
@@ -212,45 +231,46 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Boiler");
+        // spotless:off
         if (isSuperheated()) {
-            tt.addInfo(
-                StatCollector.translateToLocalFormatted(
-                    "GT5U.machines.large_boiler.info.tooltip.1.sh",
-                    formatNumber((getEUt() * 40) * ((runtimeBoost(20) / (20f)) / 3)),
-                    formatNumber((getEUt() * 40L) / 3)))
-                .addInfo(StatCollector.translateToLocal("GT5U.machines.large_boiler.info.tooltip.2.sh"));
+            tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.boiler"))
+                .addMarkdown(
+                    new ResourceLocation("gregtech", "large-boiler-superheated"),
+                    ImmutableMap.<String, Object>builder()
+                        .put("steam_1_coal", getEUt() * STEAM_MULTIPLIER * (runtimeBoost(20) / 20f) / STEAM_DIVISOR_SUPERHEATED)
+                        .put("steam_per_sec", getEUt() * STEAM_MULTIPLIER / STEAM_DIVISOR_SUPERHEATED)
+                        .put("heat_seconds", (double) SECONDS_PER_HEAT_UNIT / getEfficiencyIncrease())
+                        .put("throttle_amount", THROTTLE_DISPLAY_AMOUNT)
+                        .put("multi_fuel_boost", (double) 100 / MULTI_FUEL_BOOST_DIVISOR)
+                        .build());
         } else {
-            tt.addInfo(
-                StatCollector.translateToLocalFormatted(
-                    "GT5U.machines.large_boiler.info.tooltip.1.normal",
-                    formatNumber((getEUt() * 40) * (runtimeBoost(20) / 20f)),
-                    formatNumber(getEUt() * 40L)))
-                .addInfo(StatCollector.translateToLocal("GT5U.machines.large_boiler.info.tooltip.2.normal"));
+            tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.boiler"))
+                .addMarkdown(
+                    new ResourceLocation("gregtech", "large-boiler"),
+                    ImmutableMap.<String, Object>builder()
+                        .put("steam_1_coal", getEUt() * STEAM_MULTIPLIER * (runtimeBoost(20) / 20f))
+                        .put("steam_per_sec", getEUt() * STEAM_MULTIPLIER)
+                        .put("heat_seconds", (double) SECONDS_PER_HEAT_UNIT / getEfficiencyIncrease())
+                        .put("throttle_amount", THROTTLE_DISPLAY_AMOUNT)
+                        .put("multi_fuel_boost", (double) 100 / MULTI_FUEL_BOOST_DIVISOR)
+                        .build());
         }
-        tt.addInfo(StatCollector.translateToLocal("GT5U.machines.large_boiler.info.tooltip.3"))
-            .addInfo(StatCollector.translateToLocal("GT5U.machines.large_boiler.info.tooltip.4"))
-            .addInfo(StatCollector.translateToLocal("GT5U.machines.large_boiler.info.tooltip.5"))
-            .addInfo(
-                StatCollector.translateToLocalFormatted(
-                    "GT5U.machines.large_boiler.info.tooltip.6",
-                    formatNumber(500.0 / getEfficiencyIncrease())))
-            .addPollutionAmount(getPollutionPerSecond(null))
-            .beginStructureBlock(3, 5, 6, false)
-            .addController("Front center, 2nd layer")
-            .addCasing("20-28", getCasingMaterial() + " " + getCasingBlockType(), false)
-            .addCasing("5-15", getCasingMaterial() + " Firebox Casing", false)
-            .addCasing("4", getCasingMaterial() + " Pipe Casing", false)
-            .addMaintenanceHatch("1", "Any machine or firebox casing", 1)
-            .addMufflerHatch("1", "Any machine or firebox casing", 1)
-            .addInputBus("0+", "Any machine or firebox casing", 1)
-            .addInputHatch("1+", "Any machine or firebox casing", 1)
-            .addOutputHatch("1+", "Any machine or firebox casing", 1)
+        tt.addPollutionAmount(getPollutionPerSecond(null))
+            .beginStructureBlock(5, 6, 3, false)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
+            .addCasing("20-28", casing.getLocalizedName(), false)
+            .addCasing("5-15", fireboxCasing.getLocalizedName(), false)
+            .addCasing("4", pipeCasing.getLocalizedName(), false)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_or_firebox_casing"), 1)
+            .addMufflerHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_or_firebox_casing"), 1)
+            .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_or_firebox_casing"), 1)
+            .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_or_firebox_casing"), 1)
+            .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_or_firebox_casing"), 1)
             .addStructureInfo("")
-            .addStructureFooter("Use solid fuel, liquid fuel, or both")
-            .addStructureFooter("Use regular or distilled water")
-            .addStructureAuthors(EnumChatFormatting.GOLD + "PCGMatt")
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.large_boiler_fuel"))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.large_boiler_water"))
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
@@ -294,20 +314,25 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
         return false;
     }
 
-    @Override
-    @NotNull
-    public CheckRecipeResult checkProcessing() {
+    protected void setupCircuit(boolean isFluid) {
         // Do we have an integrated circuit with a valid configuration?
         if (Circuit_Integrated.isStackEqual(mInventory[1], true, true)) {
             int circuit_config = mInventory[1].getItemDamage();
             if (circuit_config >= 1 && circuit_config <= 25) {
                 // If so, overwrite the current config
-                this.integratedCircuitConfig = circuit_config;
+                if (isFluid) this.integratedCircuitConfigFluid = circuit_config;
+                else this.integratedCircuitConfigSolid = circuit_config;
             }
         } else {
             // If not, set the config to zero
-            this.integratedCircuitConfig = 0;
+            if (isFluid) this.integratedCircuitConfigFluid = 0;
+            else this.integratedCircuitConfigSolid = 0;
         }
+    }
+
+    @Override
+    @NotNull
+    public CheckRecipeResult checkProcessing() {
 
         if (fluidBurnTime == 0) {
             for (FluidStack fluidInput : this.getStoredFluids()) {
@@ -336,6 +361,7 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
                         this.excessFuel += (int) (fuelValue % 80);
                         burnTime += this.excessFuel / 80;
                         this.excessFuel %= 80;
+                        burnTime = LargeBoilerFuelBackend.getBurntimeRatioTicks(burnTime, 20);
                         setupBoilerRecipe(burnTime, getEfficiencyIncrease(), false);
                         tInput.stackSize -= 1;
                         updateSlots();
@@ -362,9 +388,12 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
         else burnDecrease = 2;
         fluidBurnTime = Math.max(fluidBurnTime - burnDecrease, 0);
         solidBurnTime = Math.max(solidBurnTime - burnDecrease, 0);
+        if (fluidBurnTime == 0) integratedCircuitConfigFluid = 0;
+        if (solidBurnTime == 0) integratedCircuitConfigSolid = 0;
     }
 
     private void setupBoilerRecipe(int rawBurnTime, int changePerTick, boolean isFluid) {
+        setupCircuit(isFluid);
         rawBurnTime = runtimeBoost(rawBurnTime);
         int safeBurnTime = Math.max(1, rawBurnTime);
         this.mMaxProgresstime = 1;
@@ -478,6 +507,8 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
         aNBT.setInteger("fluidBurnTime", fluidBurnTime);
         aNBT.setInteger("maxSolidBurnTime", maxSolidBurnTime);
         aNBT.setInteger("maxFluidBurnTime", maxFluidBurnTime);
+        aNBT.setInteger("integratedCircuitConfigSolid", integratedCircuitConfigSolid);
+        aNBT.setInteger("integratedCircuitConfigFluid", integratedCircuitConfigFluid);
     }
 
     @Override
@@ -495,6 +526,8 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
         fluidBurnTime = aNBT.getInteger("fluidBurnTime");
         maxSolidBurnTime = aNBT.getInteger("maxSolidBurnTime");
         maxFluidBurnTime = aNBT.getInteger("maxFluidBurnTime");
+        integratedCircuitConfigSolid = aNBT.getInteger("integratedCircuitConfigSolid");
+        integratedCircuitConfigFluid = aNBT.getInteger("integratedCircuitConfigFluid");
     }
 
     @Override
@@ -535,9 +568,14 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
         checkHasOutputHatch(errors);
     }
 
+    private int getCircuit() {
+        return Math.max(integratedCircuitConfigFluid, integratedCircuitConfigSolid);
+    }
+
     private int adjustEUtForConfig(int rawEUt) {
-        int adjustedSteamOutput = rawEUt - (isSuperheated() ? 75 : 25) * integratedCircuitConfig;
-        return Math.max(adjustedSteamOutput, 25);
+        int adjustedSteamOutput = rawEUt
+            - (isSuperheated() ? THROTTLE_STEAM_SUPERHEATED : THROTTLE_STEAM_NORMAL) * getCircuit();
+        return Math.max(adjustedSteamOutput, MIN_STEAM_OUTPUT);
     }
 
     private int getCorrectedMaxEfficiency(ItemStack itemStack) {
@@ -545,7 +583,9 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
     }
 
     private int adjustBurnTimeForConfig(int rawBurnTime) {
-        int adjustedEUt = Math.max(25, getEUt() - (isSuperheated() ? 75 : 25) * integratedCircuitConfig);
+        int adjustedEUt = Math.max(
+            MIN_STEAM_OUTPUT,
+            getEUt() - (isSuperheated() ? THROTTLE_STEAM_SUPERHEATED : THROTTLE_STEAM_NORMAL) * getCircuit());
         int adjustedBurnTime = (int) (rawBurnTime * (long) getEUt() / adjustedEUt);
         this.excessProjectedEU += getEUt() * rawBurnTime - adjustedEUt * adjustedBurnTime;
         adjustedBurnTime += this.excessProjectedEU / adjustedEUt;
@@ -570,58 +610,49 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>();
-        for (String line : super.getInfoData()) {
-            info.add(line);
-        }
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         double steamPerTick = getCurrentSteamOutputPerTick();
         if (steamPerTick > 0D) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                new ChatComponentTranslation(
                     "GT5U.large_boiler.scanner.steam_output",
-                    formatNumber(steamPerTick),
-                    "L"));
+                    ChatComponentFluidUnit.amount(steamPerTick, EnumChatFormatting.YELLOW)));
         }
         double waterPerTick = getCurrentWaterConsumptionPerTick();
         if (waterPerTick > 0D) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                new ChatComponentTranslation(
                     "GT5U.large_boiler.scanner.water_consumption",
-                    formatNumber(waterPerTick),
-                    "L"));
+                    ChatComponentFluidUnit.amount(waterPerTick, EnumChatFormatting.YELLOW)));
         }
-        return info.toArray(new String[0]);
     }
 
     @Override
-    public void getWailaBody(ItemStack itemStack, List<String> currentTip, IWailaDataAccessor accessor,
-        IWailaConfigHandler config) {
-        super.getWailaBody(itemStack, currentTip, accessor, config);
-        NBTTagCompound tag = accessor.getNBTData();
+    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
+        IWailaDataAccessor accessor, IWailaConfigHandler config) {
         double steamPerTick = tag.getDouble("largeBoilerSteamPerTick");
         if (steamPerTick > 0D) {
-            currentTip.add(
+            list.add(
                 StatCollector.translateToLocalFormatted(
                     isSuperheated() ? "GT5U.waila.large_boiler.superheated_steam_output"
                         : "GT5U.waila.large_boiler.steam_output",
                     formatNumber(steamPerTick),
-                    "L"));
+                    getFluidUnit()));
         }
         double waterPerTick = tag.getDouble("largeBoilerWaterPerTick");
         if (waterPerTick > 0D) {
-            currentTip.add(
+            list.add(
                 StatCollector.translateToLocalFormatted(
                     "GT5U.waila.large_boiler.water_consumption",
                     formatNumber(waterPerTick),
-                    "L"));
+                    getFluidUnit()));
         }
     }
 
     @Override
-    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        super.getWailaNBTData(player, tile, tag, world, x, y, z);
         tag.setDouble("largeBoilerSteamPerTick", getCurrentSteamOutputPerTick());
         tag.setDouble("largeBoilerEnergyPerTick", getCurrentEnergyOutputPerTick());
         tag.setDouble("largeBoilerWaterPerTick", getCurrentWaterConsumptionPerTick());
@@ -685,8 +716,6 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        return Math.max(
-            0,
-            (int) (pollutionPerSecond * (1 - GTMod.proxy.mPollutionReleasedByThrottle * integratedCircuitConfig)));
+        return Math.max(0, (int) (pollutionPerSecond * (1 - GTMod.proxy.mPollutionReleasedByThrottle * getCircuit())));
     }
 }

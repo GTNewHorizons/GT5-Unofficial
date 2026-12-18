@@ -1,7 +1,8 @@
 package gregtech.api.util;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static gregtech.GTMod.GT_FML_LOGGER;
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.COMPASS_DIRECTIONS;
 import static gregtech.api.enums.GTValues.D1;
 import static gregtech.api.enums.GTValues.E;
@@ -105,6 +106,7 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.BlockSnapshot;
+import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.common.util.Constants.NBT;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -116,6 +118,7 @@ import net.minecraftforge.fluids.FluidContainerRegistry;
 import net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidContainerItem;
 import net.minecraftforge.fluids.IFluidHandler;
 import net.minecraftforge.oredict.OreDictionary;
@@ -131,7 +134,6 @@ import org.joml.Vector3i;
 import com.google.auto.value.AutoValue;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -148,6 +150,7 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.ModAPIManager;
 import cpw.mods.fml.common.registry.GameRegistry;
 import fox.spiteful.avaritia.items.ItemMatterCluster;
+import gregtech.GTLoggers;
 import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.api.damagesources.GTDamageSources;
@@ -260,7 +263,7 @@ public class GTUtility {
                 .getDeclaredField(aField);
             rField.setAccessible(true);
         } catch (Exception e) {
-            if (D1) e.printStackTrace(GTLog.err);
+            if (D1) GT_FML_LOGGER.error(e);
         }
         return rField;
     }
@@ -271,7 +274,7 @@ public class GTUtility {
             field.setAccessible(true);
             return field;
         } catch (Exception e) {
-            if (D1) e.printStackTrace(GTLog.err);
+            if (D1) GT_FML_LOGGER.error(e);
         }
         return null;
     }
@@ -286,7 +289,7 @@ public class GTUtility {
             if (aPrivate) tField.setAccessible(true);
             return tField;
         } catch (Exception e) {
-            if (aLogErrors) e.printStackTrace(GTLog.err);
+            if (aLogErrors) GT_FML_LOGGER.error(e);
         }
         return null;
     }
@@ -301,7 +304,7 @@ public class GTUtility {
             if (aPrivate) tField.setAccessible(true);
             return tField.get(aObject instanceof Class || aObject instanceof String ? null : aObject);
         } catch (Exception e) {
-            if (aLogErrors) e.printStackTrace(GTLog.err);
+            if (aLogErrors) GT_FML_LOGGER.error(e);
         }
         return null;
     }
@@ -342,7 +345,7 @@ public class GTUtility {
             if (aPrivate) tMethod.setAccessible(true);
             return tMethod.invoke(aObject, aParameters);
         } catch (Exception e) {
-            if (aLogErrors) e.printStackTrace(GTLog.err);
+            if (aLogErrors) GT_FML_LOGGER.error(e);
         }
         return null;
     }
@@ -355,17 +358,17 @@ public class GTUtility {
                     try {
                         return tConstructor.newInstance(aParameters);
                     } catch (Exception e) {
-                        if (D1) e.printStackTrace(GTLog.err);
+                        if (D1) GT_FML_LOGGER.error(e);
                     }
                 }
             } catch (Exception e) {
-                if (aLogErrors) e.printStackTrace(GTLog.err);
+                if (aLogErrors) GT_FML_LOGGER.error(e);
             }
         } else {
             try {
                 return aClass.getConstructors()[aConstructorIndex].newInstance(aParameters);
             } catch (Exception e) {
-                if (aLogErrors) e.printStackTrace(GTLog.err);
+                if (aLogErrors) GT_FML_LOGGER.error(e);
             }
         }
         return aReplacementObject;
@@ -466,6 +469,14 @@ public class GTUtility {
         return ceilDiv(voltage, GTValues.V[tier]);
     }
 
+    public static double getExactAmperageForTier(long voltage, byte tier) {
+        if (GTValues.V[tier] <= 0) {
+            return 0.0D;
+        }
+
+        return (double) voltage / (double) GTValues.V[tier];
+    }
+
     /**
      * Rounds up partial voltage that exceeds tiered voltage, e.g. 4,096 -> 8,192(IV)
      */
@@ -474,6 +485,16 @@ public class GTUtility {
             return voltage;
         }
         return V[GTUtility.getTier(voltage)];
+    }
+
+    private static final String[] ROMAN_NUMERALS = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" };
+
+    /**
+     * Roman numeral of a number from 1 to 10, used by machine families numbered that way. Anything outside that range
+     * is returned as digits.
+     */
+    public static String getRomanNumeral(int number) {
+        return number >= 1 && number <= ROMAN_NUMERALS.length ? ROMAN_NUMERALS[number - 1] : String.valueOf(number);
     }
 
     public static String getColoredTierNameFromVoltage(long voltage) {
@@ -502,7 +523,9 @@ public class GTUtility {
         byte tier = getTier(voltage);
         tier = tier < 1 ? 1 : tier;
         String color = GTValues.TIER_COLORS[tier];
-        return "(" + color + GTValues.VN[tier] + EnumChatFormatting.RESET + ")";
+        return translateToLocalFormatted(
+            "GT5U.gui.text.tier_name_with_parentheses",
+            color + GTValues.VN[tier] + EnumChatFormatting.RESET);
     }
 
     public static String getForgeDirectionNameKey(ForgeDirection side) {
@@ -653,6 +676,12 @@ public class GTUtility {
             }
         }
 
+        // A format code at the very end has nothing left to format, so a pop that lands there only emits noise.
+        // Drop it, otherwise consumers that match whole lines (tooltip separators, for one) never see a clean line.
+        while (out.length() >= 2 && out.charAt(out.length() - 2) == FORMAT_ESCAPE) {
+            out.setLength(out.length() - 2);
+        }
+
         return out.toString();
     }
 
@@ -664,8 +693,39 @@ public class GTUtility {
         }
     }
 
+    /**
+     * Isolates any formatting within the given text, returning to the original formatting once the text is rendered.
+     *
+     * @param message The text to format.
+     * @return The formatted string
+     */
     public static String wrapStack(String message) {
         return FORMAT_PUSH_STACK + message + FORMAT_POP_STACK;
+    }
+
+    /**
+     * Applies a formatting to the given text and isolates any changes to the message itself, returning to the original
+     * formatting once the text is rendered.
+     *
+     * @param formatting The formatting codes to apply to the text.
+     * @param text       The text to format.
+     * @return The formatted string
+     */
+    public static String wrapFormatting(String formatting, String text) {
+        return GTUtility.FORMAT_PUSH_STACK + formatting + text + GTUtility.FORMAT_POP_STACK;
+    }
+
+    /**
+     * Applies a formatting to the given text and isolates any changes to the message itself, returning to the original
+     * formatting once the text is rendered.
+     *
+     * @param formatting The formatting codes to apply to the text.
+     * @param text       The text to format.
+     * @return The formatted string
+     */
+    public static String wrapFormatting(EnumChatFormatting formatting, String text) {
+        // duplicated code to reduce stack pressure
+        return GTUtility.FORMAT_PUSH_STACK + formatting + text + GTUtility.FORMAT_POP_STACK;
     }
 
     public static final String[] COVER_DIRECTION_NAMES = new String[] { "GT5U.interface.coverTabs.down",
@@ -1016,6 +1076,11 @@ public class GTUtility {
     /**
      * Move up to maxAmount amount of fluid from source to dest, with optional filtering via allowMove. note that this
      * filter cannot bypass filtering done by IFluidHandlers themselves.
+     * <p>
+     * Only one fluid type is moved per call. If the fluid the source offers first cannot be moved (dest refuses it or
+     * the filter rejects it), the other fluids reported by the source's tank info are tried in order. Multi-tank
+     * handlers are free to keep offering the same tank from an unspecified drain, so without this fallback a full or
+     * unwilling dest would stall the transfer even though the source holds fluids dest would accept.
      *
      * @param source    tank to drain from. method become noop if this is null
      * @param dest      tank to fill to. method become noop if this is null
@@ -1033,7 +1098,36 @@ public class GTUtility {
         liquid.amount = dest.fill(fillSide, liquid, false);
         if (liquid.amount > 0 && (allowMove == null || allowMove.test(liquid))) {
             dest.fill(fillSide, source.drain(drainSide, liquid.amount, true), true);
+            return;
         }
+
+        FluidTankInfo[] tanks = source.getTankInfo(drainSide);
+        if (tanks == null || tanks.length < 2) return;
+        for (int i = 0; i < tanks.length; i++) {
+            if (!isFluidCandidate(tanks[i]) || tanks[i].fluid.isFluidEqual(liquid) || isFluidInEarlierTank(tanks, i))
+                continue;
+            FluidStack request = tanks[i].fluid.copy();
+            request.amount = maxAmount;
+            FluidStack candidate = source.drain(drainSide, request, false);
+            if (candidate == null || candidate.amount <= 0) continue;
+            candidate = candidate.copy();
+            candidate.amount = dest.fill(fillSide, candidate, false);
+            if (candidate.amount > 0 && (allowMove == null || allowMove.test(candidate))) {
+                dest.fill(fillSide, source.drain(drainSide, candidate, true), true);
+                return;
+            }
+        }
+    }
+
+    private static boolean isFluidCandidate(FluidTankInfo tank) {
+        return tank != null && tank.fluid != null && tank.fluid.amount > 0;
+    }
+
+    private static boolean isFluidInEarlierTank(FluidTankInfo[] tanks, int index) {
+        for (int j = 0; j < index; j++) {
+            if (isFluidCandidate(tanks[j]) && tanks[j].fluid.isFluidEqual(tanks[index].fluid)) return true;
+        }
+        return false;
     }
 
     public static boolean listContainsItem(Collection<ItemStack> aList, ItemStack aStack, boolean aTIfListEmpty,
@@ -1215,11 +1309,11 @@ public class GTUtility {
             tmp = aFluid.getFluid()
                 .getID();
         } catch (Exception e) {
-            e.printStackTrace();
+            GT_FML_LOGGER.error(e);
         }
         ItemStack rStack = ItemList.Display_Fluid.getWithDamage(1, tmp);
         NBTTagCompound tNBT = new NBTTagCompound();
-        tNBT.setLong("mFluidDisplayAmount", aUseStackSize ? aFluid.amount : 0);
+        tNBT.setLong("mFluidDisplayAmount", aUseStackSize ? getFluidAmount(aFluid) : 0);
         tNBT.setLong(
             "mFluidDisplayHeat",
             aFluid.getFluid()
@@ -1237,15 +1331,13 @@ public class GTUtility {
     }
 
     public static FluidStack getFluidFromDisplayStack(ItemStack aDisplayStack) {
-        if (!isStackValid(aDisplayStack) || aDisplayStack.getItem() != ItemList.Display_Fluid.getItem()
-            || !aDisplayStack.hasTagCompound()) return null;
-        Fluid tFluid = FluidRegistry.getFluid(
+        if (!isStackValid(aDisplayStack) || aDisplayStack.getItem() != ItemList.Display_Fluid.getItem()) return null;
+        final NBTTagCompound tNBT = aDisplayStack.getTagCompound();
+        final Fluid tFluid = FluidRegistry.getFluid(
             ItemList.Display_Fluid.getItem()
                 .getDamage(aDisplayStack));
-        return new FluidStack(
-            tFluid,
-            (int) aDisplayStack.getTagCompound()
-                .getLong("mFluidDisplayAmount"));
+
+        return createFluidStack(tFluid, tNBT != null ? tNBT.getLong("mFluidDisplayAmount") : 0);
     }
 
     public static FluidStack getFluidForFilledItem(ItemStack stack, boolean checkIFluidContainerItems) {
@@ -1342,14 +1434,14 @@ public class GTUtility {
 
         for (FluidStack stack : stacks) {
             if (stack == null || stack.getFluid() == null) continue;
-            histogram.addTo(FluidId.create(stack), stack.amount);
+            histogram.addTo(FluidId.create(stack), getFluidAmount(stack));
         }
 
         return histogram;
     }
 
     public static Iterable<NBTTagCompound> getCompoundTagList(NBTTagCompound tag, String name) {
-        return tag.getTagList(name, NBT.TAG_COMPOUND).tagList;
+        return (List<NBTTagCompound>) (List<?>) tag.getTagList(name, NBT.TAG_COMPOUND).tagList;
     }
 
     public static synchronized boolean removeIC2BottleRecipe(ItemStack aContainer, ItemStack aInput,
@@ -1431,7 +1523,7 @@ public class GTUtility {
         ItemData tOreName = GTOreDictUnificator.getAssociation(aInput);
         for (Object o : aOutput) {
             if (o == null) {
-                GT_FML_LOGGER.info("EmptyIC2Output!" + aInput.getUnlocalizedName());
+                GT_FML_LOGGER.info("EmptyIC2Output!{}", aInput.getUnlocalizedName());
                 return false;
             }
         }
@@ -1471,19 +1563,19 @@ public class GTUtility {
         sBookCount++;
         rStack = new ItemStack(Items.written_book, 1);
         NBTTagCompound tNBT = new NBTTagCompound();
-        tNBT.setString("title", StatCollector.canTranslate(aTitle) ? GTUtility.translate(aTitle) : aTitle);
+        tNBT.setString("title", StatCollector.canTranslate(aTitle) ? translateToLocal(aTitle) : aTitle);
         tNBT.setString("author", aAuthor);
         NBTTagList tNBTList = new NBTTagList();
         for (byte i = 0; i < aPages.length; i++) {
             String pageKeyOrText = aPages[i] == null ? "" : aPages[i];
-            String pageText = StatCollector.canTranslate(pageKeyOrText) ? GTUtility.translate(pageKeyOrText)
+            String pageText = StatCollector.canTranslate(pageKeyOrText) ? translateToLocal(pageKeyOrText)
                 : pageKeyOrText;
             aPages[i] = pageText.replace("\\n", "\n");
             if (i < 48) {
                 if (aPages[i].length() < 256) tNBTList.appendTag(new NBTTagString(aPages[i]));
-                else GTLog.err.println("WARNING: String for written Book too long! -> " + aPages[i]);
+                else GT_FML_LOGGER.error("WARNING: String for written Book too long! -> {}", aPages[i]);
             } else {
-                GTLog.err.println("WARNING: Too much Pages for written Book! -> " + aTitle);
+                GT_FML_LOGGER.error("WARNING: Too much Pages for written Book! -> {}", aTitle);
                 break;
             }
         }
@@ -1491,13 +1583,11 @@ public class GTUtility {
             new NBTTagString(StatCollector.translateToLocalFormatted("gt.book.credits", aAuthor, sBookCount)));
         tNBT.setTag("pages", tNBTList);
         rStack.setTagCompound(tNBT);
-        GTLog.out.println(
-            "GTMod: Added Book to Book List  -  Mapping: '" + aMapping
-                + "'  -  Name: '"
-                + aTitle
-                + "'  -  Author: '"
-                + aAuthor
-                + "'");
+        GT_FML_LOGGER.debug(
+            "GTMod: Added Book to Book List  -  Mapping: '{}'  -  Name: '{}'  -  Author: '{}'",
+            aMapping,
+            aTitle,
+            aAuthor);
         GregTechAPI.sBookList.put(aMapping, rStack);
         return copyOrNull(rStack);
     }
@@ -1967,11 +2057,12 @@ public class GTUtility {
     private static boolean applyHeatDamage(EntityLivingBase aEntity, float aDamage, DamageSource source) {
         if (aDamage > 0 && aEntity != null
             && !aEntity.isImmuneToFire()
+            && !aEntity.isPotionActive(Potion.fireResistance)
             && !HazardProtection.isWearingFullHeatHazmat(aEntity)) {
             try {
                 return aEntity.attackEntityFrom(source, aDamage);
             } catch (Exception t) {
-                GTMod.GT_FML_LOGGER.error("Error damaging entity", t);
+                GTLoggers.GT_FML_LOGGER.error("Error damaging entity", t);
             }
         }
         return false;
@@ -2106,10 +2197,14 @@ public class GTUtility {
     }
 
     public static FluidStack copyAmount(int aAmount, FluidStack aStack) {
+        return copyAmount((long) aAmount, aStack);
+    }
+
+    public static FluidStack copyAmount(long aAmount, FluidStack aStack) {
         if (aStack == null) return null;
-        FluidStack rStack = aStack.copy();
-        rStack.amount = aAmount;
-        return rStack;
+
+        return GTUtility.createFluidStack(aStack, aAmount)
+            .copy();
     }
 
     /**
@@ -2235,14 +2330,14 @@ public class GTUtility {
         return t;
     }
 
-    public static NBTTagList saveItemList(List<ItemStack> stacks) {
+    public static NBTTagList saveItemList(Collection<ItemStack> stacks) {
         NBTTagList list = new NBTTagList();
 
         if (stacks != null) {
             for (ItemStack stack : stacks) {
                 if (isStackInvalid(stack)) continue;
 
-                list.appendTag(stack.writeToNBT(new NBTTagCompound()));
+                list.appendTag(GTUtility.saveItem(stack));
             }
         }
 
@@ -2253,8 +2348,8 @@ public class GTUtility {
     public static ArrayList<ItemStack> loadItemList(NBTTagList list) {
         ArrayList<ItemStack> stacks = new ArrayList<>();
 
-        for (NBTTagCompound tag : (List<NBTTagCompound>) list.tagList) {
-            ItemStack stack = ItemStack.loadItemStackFromNBT(tag);
+        for (NBTTagCompound tag : (List<NBTTagCompound>) (List<?>) list.tagList) {
+            ItemStack stack = GTUtility.loadItem(tag);
 
             if (isStackInvalid(stack)) continue;
 
@@ -2269,6 +2364,9 @@ public class GTUtility {
      */
     public static FluidStack loadFluid(NBTTagCompound aNBT) {
         if (aNBT == null) return null;
+        if (aNBT.hasKey("amountLong")) {
+            return LongFluidStack.loadFluidStackFromNBT(aNBT);
+        }
         return FluidStack.loadFluidStackFromNBT(aNBT);
     }
 
@@ -2611,70 +2709,6 @@ public class GTUtility {
         }
     }
 
-    /**
-     * Translates a localization key to a localized string.
-     *
-     * @param key the localization key to translate
-     * @return the translated string
-     */
-    public static String translate(String key) {
-        return StatCollector.translateToLocal(key);
-    }
-
-    /**
-     * Translates a localization key to a localized string.
-     * If parameters are provided, they are substituted into the translated string via
-     * {@link StatCollector#translateToLocalFormatted(String, Object...)}.
-     *
-     * @param key        the localization key to translate
-     * @param parameters optional substitution arguments for the translated string
-     * @return the translated string
-     */
-    public static String translate(String key, Object... parameters) {
-        return parameters == null || parameters.length == 0 ? StatCollector.translateToLocal(key)
-            : StatCollector.translateToLocalFormatted(key, parameters);
-    }
-
-    /**
-     * Translates a localization key and splits the result into multiple lines.
-     * Lines are split on the literal {@code \n} sequence (backslash + n),
-     * as used in Minecraft lang files.
-     *
-     * @param key        the localization key to translate
-     * @param parameters optional substitution arguments for the translated string
-     * @return an array of lines from the translated string
-     * @see #translate(String, Object...)
-     */
-    public static String[] translateMultiline(String key, Object... parameters) {
-        return Iterables.toArray(NEWLINE_SPLITTER.split(translate(key, parameters)), String.class);
-    }
-
-    /**
-     * Translates a localization key, splits the result into multiple lines,
-     * and adds each line directly into the provided collection.
-     * Lines are split on the literal {@code \n} sequence (backslash + n),
-     * as used in Minecraft lang files.
-     *
-     * <p>
-     * This overload avoids allocating an intermediate array and is preferred
-     * when the caller already holds a {@link Collection}, such as the tooltip
-     * list in {@code addInformation}.
-     *
-     * <p>
-     * Note: the literal text {@code \n} cannot appear in tooltip lines,
-     * as it is used as the line separator.
-     *
-     * @param tooltip the collection to add translated lines into
-     * @param key     the localization key to translate
-     * @param args    optional substitution arguments for the translated string
-     * @see #translateMultiline(String, Object...)
-     */
-    public static void translateMultiline(Collection<String> tooltip, String key, Object... args) {
-        for (String line : NEWLINE_SPLITTER.split(translate(key, args))) {
-            tooltip.add(line);
-        }
-    }
-
     /*
      * Check if stack has enough items of given type and subtract from stack, if there's no creative or 111 stack.
      */
@@ -2710,7 +2744,7 @@ public class GTUtility {
 
     public static String joinListToString(List<String> list) {
         StringBuilder result = new StringBuilder(32);
-        for (String s : list) result.append(result.length() == 0 ? s : '|' + s);
+        for (String s : list) result.append(result.isEmpty() ? s : '|' + s);
         return result.toString();
     }
 
@@ -2802,8 +2836,8 @@ public class GTUtility {
     public static Map<Fluid, Long> convertFluidListToMap(Collection<FluidStack> fluidStacks) {
         Map<Fluid, Long> result = new Reference2LongOpenHashMap<>();
         for (FluidStack fluidStack : fluidStacks) {
-            if (fluidStack != null && fluidStack.amount > 0) {
-                result.merge(fluidStack.getFluid(), (long) fluidStack.amount, Long::sum);
+            if (fluidStack != null && getFluidAmount(fluidStack) > 0) {
+                result.merge(fluidStack.getFluid(), getFluidAmount(fluidStack), GTUtility::addSafe);
             }
         }
         return result;
@@ -2974,10 +3008,13 @@ public class GTUtility {
             ArrayList<String> tOilsTransformed = new ArrayList<>(aOils.size());
             for (String aStr : aOils) {
                 String[] aStats = aStr.split(",");
-                tOilsTransformed.add(aStats[0] + ": " + aStats[1] + "L " + aStats[2]);
+                tOilsTransformed.add(aStats[0] + ": " + aStats[1] + " " + aStats[2]);
             }
 
             tNBT.setString("prospection_oils", joinListToString(tOilsTransformed));
+            // The book text is built here on the server, so it can not follow the reader's fluid unit setting. The
+            // header just says per operation. Data written before has no flag and keeps the old unit in the lines.
+            tNBT.setBoolean("prospection_oils_per_op", true);
 
             String tOilsPosStr = getProspectionOilPosStr(aX, aZ);
 
@@ -3077,7 +3114,8 @@ public class GTUtility {
 
                 if (tOres != null) fillBookWithList(tNBTList, "Ores Found %s\n\n", "\n", 7, tOres);
 
-                if (tOils != null) fillBookWithList(tNBTList, "Oils%s\n\n", "\n", 9, tOils);
+                String tOilsHeader = tNBT.getBoolean("prospection_oils_per_op") ? "Oils (per Op)%s\n\n" : "Oils%s\n\n";
+                if (tOils != null) fillBookWithList(tNBTList, tOilsHeader, "\n", 9, tOils);
 
                 tNBTList.appendTag(new NBTTagString(getProspectionGridPage()));
                 tNBTList.appendTag(new NBTTagString(getProspectionOilLocationPage(tOilsPosStr)));
@@ -3141,17 +3179,17 @@ public class GTUtility {
             do {
                 tPageText = new StringBuilder();
                 for (int i = tPage * aItemsPerPage; i < (tPage + 1) * aItemsPerPage && i < list.length; i += 1)
-                    tPageText.append((tPageText.length() == 0) ? "" : aListDelimiter)
+                    tPageText.append((tPageText.isEmpty()) ? "" : aListDelimiter)
                         .append(list[i]);
 
-                if (tPageText.length() != 0) {
+                if (!tPageText.isEmpty()) {
                     String tPageCounter = tTotalPages > 1 ? String.format(aPageFormatter, tPage + 1, tTotalPages) : "";
                     NBTTagString tPageTag = new NBTTagString(String.format(aPageHeader, tPageCounter) + tPageText);
                     aBook.appendTag(tPageTag);
                 }
 
                 ++tPage;
-            } while (tPageText.length() != 0);
+            } while (!tPageText.isEmpty());
         }
 
         /**
@@ -3247,27 +3285,32 @@ public class GTUtility {
         List<ItemStack> inputs = new ArrayList<>();
 
         for (Object o : aRecipe) {
-            if (o instanceof ItemStack) {
-                ItemStack toAdd = ((ItemStack) o).copy();
-                inputs.add(toAdd);
-            } else if (o instanceof String) {
-                ItemStack stack = GTOreDictUnificator.get(o, 1);
-                if (stack == null) {
-                    Optional<ItemStack> oStack = OreDictionary.getOres((String) o)
-                        .stream()
-                        .findAny();
-                    if (oStack.isPresent()) {
-                        ItemStack copy = oStack.get()
-                            .copy();
+            switch (o) {
+                case ItemStack itemStack -> {
+                    ItemStack toAdd = itemStack.copy();
+                    inputs.add(toAdd);
+                }
+                case String s -> {
+                    ItemStack stack = GTOreDictUnificator.get(o, 1);
+                    if (stack == null) {
+                        Optional<ItemStack> oStack = OreDictionary.getOres(s)
+                            .stream()
+                            .findAny();
+                        if (oStack.isPresent()) {
+                            ItemStack copy = oStack.get()
+                                .copy();
+                            inputs.add(copy);
+                        }
+                    } else {
+                        ItemStack copy = stack.copy();
                         inputs.add(copy);
                     }
-                } else {
-                    ItemStack copy = stack.copy();
-                    inputs.add(copy);
                 }
-            } else if (o instanceof Item) inputs.add(new ItemStack((Item) o));
-            else if (o instanceof Block) inputs.add(new ItemStack((Block) o));
-            else throw new IllegalStateException("A Recipe contains an invalid input! Output: " + output);
+                case Item item -> inputs.add(new ItemStack(item));
+                case Block block -> inputs.add(new ItemStack(block));
+                case null, default ->
+                    throw new IllegalStateException("A Recipe contains an invalid input! Output: " + output);
+            }
         }
 
         inputs.removeIf(x -> x.getItem() instanceof MetaGeneratedTool);
@@ -3315,32 +3358,37 @@ public class GTUtility {
 
         for (Map.Entry<Object, Integer> o : recipeAsMap.entrySet()) {
             final int amount = o.getValue();
-            if (o.getKey() instanceof ItemStack) {
-                ItemStack toAdd = ((ItemStack) o.getKey()).copy();
-                toAdd.stackSize = amount;
-                inputs.add(toAdd);
-            } else if (o.getKey() instanceof String dictName) {
-                // Do not register tools dictName in inputs
-                if (ToolDictNames.contains(dictName)) continue;
-                ItemStack stack = GTOreDictUnificator.get(dictName, null, amount, false, true);
-                if (stack == null) {
-                    Optional<ItemStack> oStack = OreDictionary.getOres(dictName)
-                        .stream()
-                        .findAny();
-                    if (oStack.isPresent()) {
-                        ItemStack copy = oStack.get()
-                            .copy();
+            switch (o.getKey()) {
+                case ItemStack itemStack -> {
+                    ItemStack toAdd = itemStack.copy();
+                    toAdd.stackSize = amount;
+                    inputs.add(toAdd);
+                }
+                case String dictName -> {
+                    // Do not register tools dictName in inputs
+                    if (ToolDictNames.contains(dictName)) continue;
+                    ItemStack stack = GTOreDictUnificator.get(dictName, null, amount, false, true);
+                    if (stack == null) {
+                        Optional<ItemStack> oStack = OreDictionary.getOres(dictName)
+                            .stream()
+                            .findAny();
+                        if (oStack.isPresent()) {
+                            ItemStack copy = oStack.get()
+                                .copy();
+                            copy.stackSize = amount;
+                            inputs.add(copy);
+                        }
+                    } else {
+                        ItemStack copy = stack.copy();
                         copy.stackSize = amount;
                         inputs.add(copy);
                     }
-                } else {
-                    ItemStack copy = stack.copy();
-                    copy.stackSize = amount;
-                    inputs.add(copy);
                 }
-            } else if (o.getKey() instanceof Item) inputs.add(new ItemStack((Item) o.getKey(), amount));
-            else if (o.getKey() instanceof Block) inputs.add(new ItemStack((Block) o.getKey(), amount));
-            else throw new IllegalStateException("A Recipe contains an invalid input! Output: " + output);
+                case Item item -> inputs.add(new ItemStack(item, amount));
+                case Block block -> inputs.add(new ItemStack(block, amount));
+                case null, default ->
+                    throw new IllegalStateException("A Recipe contains an invalid input! Output: " + output);
+            }
         }
 
         // Remove tools from inputs in case a recipe has one as a direct Item or ItemStack reference
@@ -3672,6 +3720,32 @@ public class GTUtility {
         }
 
         return result;
+    }
+
+    /// Multiplies two integers, clamping to the min/max for an int if the result overflows.
+    public static int mulSafe(int a, int b) {
+        try {
+            return Math.multiplyExact(a, b);
+        } catch (ArithmeticException ignored) {
+            if (a > 0 == b > 0) {
+                return Integer.MAX_VALUE;
+            } else {
+                return Integer.MIN_VALUE;
+            }
+        }
+    }
+
+    /// Multiplies two longs, clamping to the min/max for a long if the result overflows.
+    public static long mulSafe(long a, long b) {
+        try {
+            return Math.multiplyExact(a, b);
+        } catch (ArithmeticException ignored) {
+            if (a > 0 == b > 0) {
+                return Long.MAX_VALUE;
+            } else {
+                return Long.MIN_VALUE;
+            }
+        }
     }
 
     /**
@@ -4049,15 +4123,16 @@ public class GTUtility {
             return new AutoValue_GTUtility_FluidId(
                 FluidRegistry.getFluid(tag.getString("FluidName")),
                 tag.hasKey("Tag", NBT.TAG_COMPOUND) ? tag.getCompoundTag("Tag") : null,
-                tag.hasKey("Amount", NBT.TAG_INT) ? tag.getInteger("Amount") : null);
+                tag.hasKey("Amount", NBT.TAG_LONG) ? tag.getLong("Amount")
+                    : tag.hasKey("Amount", NBT.TAG_INT) ? (long) tag.getInteger("Amount") : null);
         }
 
         public NBTTagCompound writeToNBT() {
             NBTTagCompound tag = new NBTTagCompound();
             tag.setString("FluidName", fluid().getName());
             if (nbt() != null) tag.setTag("Tag", nbt());
-            Integer amount = amount();
-            if (amount != null) tag.setInteger("Amount", amount);
+            Long amount = amount();
+            if (amount != null) tag.setLong("Amount", amount);
             return tag;
         }
 
@@ -4066,14 +4141,14 @@ public class GTUtility {
         }
 
         public static FluidId createWithAmount(FluidStack fluidStack) {
-            return createWithCopy(fluidStack.getFluid(), fluidStack.amount, fluidStack.tag);
+            return createWithCopy(fluidStack.getFluid(), getFluidAmount(fluidStack), fluidStack.tag);
         }
 
         public static FluidId create(Fluid fluid) {
             return createNoCopy(fluid, null, null);
         }
 
-        public static FluidId createWithCopy(Fluid fluid, Integer amount, @Nullable NBTTagCompound nbt) {
+        public static FluidId createWithCopy(Fluid fluid, Long amount, @Nullable NBTTagCompound nbt) {
             if (nbt != null) {
                 nbt = (NBTTagCompound) nbt.copy();
             }
@@ -4083,7 +4158,7 @@ public class GTUtility {
         /**
          * This method does not copy the NBT tag.
          */
-        public static FluidId createNoCopy(Fluid fluid, Integer amount, @Nullable NBTTagCompound nbt) {
+        public static FluidId createNoCopy(Fluid fluid, Long amount, @Nullable NBTTagCompound nbt) {
             return new AutoValue_GTUtility_FluidId(fluid, nbt, amount);
         }
 
@@ -4093,18 +4168,23 @@ public class GTUtility {
         protected abstract NBTTagCompound nbt();
 
         @Nullable
-        protected abstract Integer amount();
+        protected abstract Long amount();
 
         @Nonnull
         public FluidStack getFluidStack() {
             NBTTagCompound nbt = nbt();
-            return new FluidStack(fluid(), 1, nbt != null ? (NBTTagCompound) nbt.copy() : null);
+            return GTUtility.createFluidStack(fluid(), 1, nbt != null ? (NBTTagCompound) nbt.copy() : null);
+        }
+
+        @Nonnull
+        public FluidStack getFluidStack(long amount) {
+            NBTTagCompound nbt = nbt();
+            return GTUtility.createFluidStack(fluid(), amount, nbt != null ? (NBTTagCompound) nbt.copy() : null);
         }
 
         @Nonnull
         public FluidStack getFluidStack(int amount) {
-            NBTTagCompound nbt = nbt();
-            return new FluidStack(fluid(), amount, nbt != null ? (NBTTagCompound) nbt.copy() : null);
+            return getFluidStack((long) amount);
         }
 
         public boolean matches(FluidStack stack) {
@@ -4164,6 +4244,25 @@ public class GTUtility {
         }
     }
 
+    /**
+     * Formats a tick value into a localized string with using seconds or ticks, works with plurals too
+     *
+     * @param ticks The number of ticks
+     * @return A localized string
+     */
+    public static String formatTime(int ticks) {
+        if (ticks < 20) {
+            return translateToLocalFormatted(
+                ticks == 1 ? "GT5U.gui.text.tick" : "GT5U.gui.text.tick.plural",
+                formatNumber(ticks));
+        } else {
+            double seconds = ticks / 20.0;
+            return translateToLocalFormatted(
+                seconds == 1 ? "GT5U.gui.text.second" : "GT5U.gui.text.second.plural",
+                formatNumber(seconds));
+        }
+    }
+
     public static String truncateText(String text, int limit) {
         if (limit < 0) limit = 1;
         if (text == null) {
@@ -4194,6 +4293,8 @@ public class GTUtility {
         final String perHourText = translateToLocal("GT5U.gui.text.per_hour") + " ";
         final String perDayText = translateToLocal("GT5U.gui.text.per_day") + " ";
 
+        final Function<Number, String> formatAmount = value -> isLiquid ? formatFluid(value) : formatNumber(value);
+
         final Function<Double, Double> roundNumber = (number) -> {
             if (Math.abs(number) < 10) {
                 return Math.round(number * 100) / 100.0;
@@ -4213,16 +4314,11 @@ public class GTUtility {
             }
         } else {
             ret.append(EnumChatFormatting.RESET);
-            ret.append(
-                amountText + EnumChatFormatting.GOLD
-                    + formatNumber(amount)
-                    + (isLiquid ? "L" : "")
-                    + EnumChatFormatting.RESET);
+            ret.append(amountText + EnumChatFormatting.GOLD + formatAmount.apply(amount) + EnumChatFormatting.RESET);
             ret.append("\n");
             ret.append(
                 perTickText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perTick))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perTick))
                     + (perSecond > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perTick)) : "")
@@ -4230,8 +4326,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perSecondText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perSecond))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perSecond))
                     + (perSecond > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perSecond)) : "")
@@ -4239,8 +4334,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perMinuteText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perMinute))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perMinute))
                     + (perMinute > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perMinute)) : "")
@@ -4248,8 +4342,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perHourText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perHour))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perHour))
                     + (perHour > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perHour)) : "")
@@ -4257,8 +4350,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perDayText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perDay))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perDay))
                     + (perDay > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perDay)) : "")
@@ -4285,11 +4377,9 @@ public class GTUtility {
         Flip flip = extendedFacing.getFlip();
 
         float faceAngleDeg = switch (direction) {
-            case DOWN -> 90f;
-            case UP -> -90f;
+            case DOWN, WEST -> 90f;
+            case UP, EAST -> -90f;
             case SOUTH -> 180f;
-            case WEST -> 90f;
-            case EAST -> -90f;
             default -> 0f; // NORTH
         };
 
@@ -4371,6 +4461,18 @@ public class GTUtility {
         return isWater(block) && !isFlowingWater(block, world, x, y, z);
     }
 
+    public static ItemStack[] splitItemStack(ItemStack item, long quantity) {
+        int size = (int) ((quantity + Integer.MAX_VALUE - 1) / Integer.MAX_VALUE);
+        ItemStack[] result = new ItemStack[size];
+        for (int i = 0; i < size; i++) {
+            int a = (int) Math.min(quantity, Integer.MAX_VALUE);
+            ItemStack tmp = copyAmountUnsafe(a, item);
+            result[i] = tmp;
+            quantity -= a;
+        }
+        return result;
+    }
+
     public static FluidStack[] splitFluidStack(FluidStack fluid, long amount) {
         int size = (int) ((amount + Integer.MAX_VALUE - 1) / Integer.MAX_VALUE);
         FluidStack[] result = new FluidStack[size];
@@ -4382,5 +4484,110 @@ public class GTUtility {
             amount -= a;
         }
         return result;
+    }
+
+    public static String getStackCustomName(ItemStack stack) {
+        if (stack == null) return null;
+        if (stack.stackTagCompound == null) return null;
+        NBTTagCompound subTag = stack.stackTagCompound.getCompoundTag("display");
+        if (subTag == null) return null;
+        if (!subTag.hasKey("Name", Constants.NBT.TAG_STRING)) return null;
+        return subTag.getString("Name");
+    }
+
+    public static List<ItemStack> mergeAndSortItemStacks(List<ItemStack> inputItems) {
+        List<ItemStack> result = new ArrayList<>();
+        Map<ItemId, Integer> itemCounts = new HashMap<>();
+
+        for (ItemStack item : inputItems) {
+            if (item == null) {
+                continue;
+            }
+
+            ItemId id = ItemId.create(item);
+
+            int currentCount = itemCounts.getOrDefault(id, 0);
+            itemCounts.put(id, currentCount + item.stackSize);
+        }
+
+        for (Map.Entry<ItemId, Integer> entry : itemCounts.entrySet()) {
+            ItemId id = entry.getKey();
+            int totalCount = entry.getValue();
+            int maxStack = id.getItemStack()
+                .getMaxStackSize();
+
+            while (totalCount > maxStack) {
+                ItemStack stack = id.getItemStack(maxStack);
+                result.add(stack);
+                totalCount -= maxStack;
+            }
+
+            if (totalCount > 0) {
+                ItemStack stack = id.getItemStack(totalCount);
+                result.add(stack);
+            }
+        }
+
+        result.sort((a, b) -> Integer.compare(b.stackSize, a.stackSize));
+
+        return result;
+    }
+
+    /* LongFluidStack Utility Functions */
+
+    public static long getFluidAmount(FluidStack fluidStack) {
+        if (fluidStack instanceof LongFluidStack stack) {
+            return stack.getAmountLong();
+        } else {
+            return fluidStack.amount;
+        }
+    }
+
+    public static void setFluidAmount(FluidStack fluidStack, long amount) {
+        if (fluidStack instanceof LongFluidStack stack) {
+            stack.setAmountLong(amount);
+        } else {
+            fluidStack.amount = longToInt(amount);
+        }
+    }
+
+    public static void decFluidAmount(FluidStack fluidStack, long decAmount) {
+        long amount = getFluidAmount(fluidStack);
+        setFluidAmount(fluidStack, amount - decAmount);
+    }
+
+    public static void incFluidAmount(FluidStack fluidStack, long incAmount) {
+        long amount = getFluidAmount(fluidStack);
+        setFluidAmount(fluidStack, addSafe(amount, incAmount));
+    }
+
+    public static FluidStack createFluidStack(FluidStack stack) {
+        return createFluidStack(stack.getFluid(), getFluidAmount(stack), stack.tag);
+    }
+
+    public static FluidStack createFluidStack(FluidStack stack, long amount) {
+        return createFluidStack(stack.getFluid(), amount, stack.tag);
+    }
+
+    public static FluidStack createFluidStack(Fluid fluid, long amount) {
+        return createFluidStack(fluid, amount, null);
+    }
+
+    public static FluidStack createFluidStack(Fluid fluid, long amount, NBTTagCompound nbt) {
+        return new LongFluidStack(fluid, amount, nbt);
+    }
+
+    public static FluidStack createFluidStackWithAmountComparison(FluidStack stack) {
+        return createFluidStackWithAmountComparison(stack.getFluid(), getFluidAmount(stack), stack.tag);
+    }
+
+    public static FluidStack createFluidStackWithAmountComparison(Fluid fluid, long amount, NBTTagCompound nbt) {
+        return new LongFluidStack(fluid, amount, nbt) {
+
+            @Override
+            public boolean isFluidEqual(FluidStack other) {
+                return super.isFluidEqual(other) && getAmountLong() == GTUtility.getFluidAmount(other);
+            }
+        };
     }
 }

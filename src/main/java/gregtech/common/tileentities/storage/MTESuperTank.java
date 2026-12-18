@@ -1,13 +1,19 @@
 package gregtech.common.tileentities.storage;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import java.util.List;
 
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.StatCollector;
 
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.util.GTUtility;
 
+@IMetaTileEntity.SkipGenerateDescription
+@IMetaTileEntity.SkipGenerateName
 public class MTESuperTank extends MTEDigitalTankBase {
 
     public MTESuperTank(int aID, String aName, String aNameRegional, int aTier) {
@@ -19,33 +25,20 @@ public class MTESuperTank extends MTEDigitalTankBase {
     }
 
     @Override
+    public String getLocalName() {
+        if (!hasOwnLocalName()) return super.getLocalName();
+        return StatCollector
+            .translateToLocalFormatted("gt.blockmachines.super.tank.name", GTUtility.getRomanNumeral(mTier));
+    }
+
+    @Override
     public MetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
         return new MTESuperTank(mName, mTier, mDescriptionArray, mTextures);
     }
 
     @Override
-    public String[] getInfoData() {
-
-        if (mFluid == null) {
-            return new String[] { "GT5U.infodata.super_tank.name", "GT5U.infodata.digital_tank.stored_fluid",
-                "GT5U.infodata.digital_tank.stored_fluid.empty",
-                EnumChatFormatting.GREEN + "0 L"
-                    + EnumChatFormatting.RESET
-                    + " "
-                    + EnumChatFormatting.YELLOW
-                    + formatNumber(getCapacity())
-                    + " L"
-                    + EnumChatFormatting.RESET };
-        }
-        return new String[] { "GT5U.infodata.super_tank.name", "GT5U.infodata.digital_tank.stored_fluid",
-            EnumChatFormatting.GOLD + mFluid.getLocalizedName() + EnumChatFormatting.RESET,
-            EnumChatFormatting.GREEN + formatNumber(mFluid.amount)
-                + " L"
-                + EnumChatFormatting.RESET
-                + " "
-                + EnumChatFormatting.YELLOW
-                + formatNumber(getCapacity())
-                + " L"
-                + EnumChatFormatting.RESET };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("GT5U.infodata.super_tank.name"));
+        addTankInfo(info);
     }
 }
