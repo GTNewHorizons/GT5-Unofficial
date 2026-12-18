@@ -4036,7 +4036,7 @@ public class AssemblerRecipes implements Runnable {
                     GTOreDictUnificator.get(OrePrefixes.screw, Materials.Diamond, 2),
                     new ItemStack(Items.diamond_sword, 1))
                 .circuit(1)
-                .itemOutputs(getModItem(ExtraUtilities.ID, "spike_base_diamond", 2L, 0))
+                .itemOutputs(getModItem(UtilitiesInExcess.ID, "diamond_spike", 2L, 0))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
                 .addTo(assemblerRecipes);
@@ -4048,7 +4048,7 @@ public class AssemblerRecipes implements Runnable {
                     GTOreDictUnificator.get(OrePrefixes.screw, Materials.Gold, 2),
                     new ItemStack(Items.golden_sword, 1))
                 .circuit(1)
-                .itemOutputs(getModItem(ExtraUtilities.ID, "spike_base_gold", 2L, 0))
+                .itemOutputs(getModItem(UtilitiesInExcess.ID, "gold_spike", 2L, 0))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
                 .addTo(assemblerRecipes);
@@ -4060,7 +4060,7 @@ public class AssemblerRecipes implements Runnable {
                     GTOreDictUnificator.get(OrePrefixes.screw, Materials.Iron, 2),
                     new ItemStack(Items.iron_sword, 1))
                 .circuit(1)
-                .itemOutputs(getModItem(ExtraUtilities.ID, "spike_base", 2L, 0))
+                .itemOutputs(getModItem(UtilitiesInExcess.ID, "iron_spike", 2L, 0))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
                 .addTo(assemblerRecipes);
@@ -4072,7 +4072,7 @@ public class AssemblerRecipes implements Runnable {
                     GTOreDictUnificator.get(OrePrefixes.screw, Materials.Wood, 2),
                     new ItemStack(Items.wooden_sword, 1))
                 .circuit(1)
-                .itemOutputs(getModItem(ExtraUtilities.ID, "spike_base_wood", 2L, 0))
+                .itemOutputs(getModItem(UtilitiesInExcess.ID, "wood_spike", 2L, 0))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
                 .addTo(assemblerRecipes);
