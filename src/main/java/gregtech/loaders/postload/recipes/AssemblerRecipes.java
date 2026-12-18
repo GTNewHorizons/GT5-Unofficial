@@ -2793,6 +2793,7 @@ public class AssemblerRecipes implements Runnable {
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.Osmiridium, 6),
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Osmiridium, 1))
+            .circuit(1)
             .itemOutputs(ItemList.Casing_MiningOsmiridium.get(1))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV / 2)
@@ -2802,6 +2803,7 @@ public class AssemblerRecipes implements Runnable {
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.Neutronium, 6),
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Neutronium, 1))
+            .circuit(1)
             .itemOutputs(ItemList.Casing_MiningNeutronium.get(1))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV / 2)

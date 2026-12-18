@@ -567,8 +567,6 @@ public class GTProxy implements IFuelHandler {
         ItemList.IC2_ForgeHammer.set(GTModHandler.getIC2Item("ForgeHammer", 1L));
         ItemList.IC2_WireCutter.set(GTModHandler.getIC2Item("cutter", 1L));
 
-        ItemList.Credit_Iron.set(GTModHandler.getIC2Item("coin", 1L));
-
         ItemList.Circuit_Basic.set(GTModHandler.getIC2Item("electronicCircuit", 1L));
         ItemList.Circuit_Advanced.set(GTModHandler.getIC2Item("advancedCircuit", 1L));
 

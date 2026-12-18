@@ -259,6 +259,19 @@ public class Client {
         @Config.Name("Item Charge Bar")
         public boolean renderItemChargeBar;
 
+        @Config.Comment("if true, renders stored item counts on digital chests.")
+        @Config.DefaultBoolean(true)
+        public boolean renderDigitalChestText;
+
+        @Config.Comment("Ticks per full rotation of the item in a digital chest. Higher values slow it down. Set to 0 to stop rotation.")
+        @Config.DefaultInt(126)
+        @Config.RangeInt(min = 0)
+        public int digitalChestRotationTicks;
+
+        @Config.Comment("if true, renders stored fluid amounts on digital tanks.")
+        @Config.DefaultBoolean(false)
+        public boolean renderDigitalTankText;
+
         @Config.Comment("enables BaseMetaTileEntity block updates handled by BlockUpdateHandler.")
         @Config.DefaultBoolean(false)
         @Config.Name("Use BlockUpdateHandler")

@@ -5,6 +5,7 @@ import static gregtech.api.enums.Mods.COFHCore;
 
 import java.text.NumberFormat;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -12,8 +13,11 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 
 import cofh.api.energy.IEnergyContainerItem;
 import gregtech.GTMod;
@@ -309,8 +313,8 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { this.getLocalName() };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentItemName(this.getStackForm(1)));
     }
 
     @Override
