@@ -62,6 +62,7 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.objects.ItemData;
+import gregtech.api.recipe.maps.AirIntakeFrontend;
 import gregtech.api.recipe.maps.AlgaePondFrontend;
 import gregtech.api.recipe.maps.AssemblerBackend;
 import gregtech.api.recipe.maps.AssemblyLineFrontend;
@@ -2149,6 +2150,12 @@ public final class RecipeMaps {
                 StatCollector.translateToLocal("gt.nei.solar_tower.2"),
                 StatCollector.translateToLocal("gt.nei.solar_tower.3")))
         .frontend(FluidOnlyFrontend::new)
+        .build();
+    public static final RecipeMap<RecipeMapBackend> airIntakeFakeRecipes = RecipeMapBuilder.of("gt.recipe.airintake")
+        .maxIO(0, 0, 0, 1)
+        .minInputs(0, 0)
+        .frontend(AirIntakeFrontend::new)
+        .neiHandlerInfo(builder -> builder.setHeight(125))
         .build();
     public static final RecipeMap<RecipeMapBackend> fishPondRecipes = RecipeMapBuilder.of("gt.recipe.fishpond")
         .maxIO(1, 25, 0, 0)
