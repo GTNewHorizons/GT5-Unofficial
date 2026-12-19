@@ -62,6 +62,7 @@ import gregtech.api.items.armor.behaviors.FallProtectionBehavior;
 import gregtech.api.items.armor.behaviors.FireImmunityBehavior;
 import gregtech.api.items.armor.behaviors.ForceFieldBehavior;
 import gregtech.api.items.armor.behaviors.GogglesOfRevealingBehavior;
+import gregtech.api.items.armor.behaviors.HasteBehavior;
 import gregtech.api.items.armor.behaviors.HazmatBehavior;
 import gregtech.api.items.armor.behaviors.HoloInventoryBehavior;
 import gregtech.api.items.armor.behaviors.IArmorBehavior;
@@ -568,6 +569,14 @@ public class MechArmorAugmentRegistries {
             .setMinimumCoreTier(1)
             .setCategory(AugmentCategory.Utility)
         ),
+        Haste(ItemList.Augment_Haste, new AugmentBuilder()
+            .setId("Haste")
+            .setItemId("augmenthaste")
+            .fitsInto(ArmorType.Chestplate)
+            .providesBehaviors(HasteBehavior.INSTANCE)
+            .setMinimumCoreTier(1)
+            .setCategory(AugmentCategory.Utility)
+        ),
         GogglesOfRevealing(ItemList.Augment_GogglesOfRevealing, new AugmentBuilder()
             .setId("GogglesOfRevealing")
             .setItemId("augmentgogglesofrevealing")
@@ -863,6 +872,14 @@ public class MechArmorAugmentRegistries {
 
         public IIcon getTexture(ArmorType armorType) {
             return this.builder.getTexture(armorType);
+        }
+
+        public AugmentIconSlot getIconSlot(ArmorType armorType) {
+            return this.builder.getIconSlot(armorType);
+        }
+
+        public int getIconPriority(ArmorType armorType) {
+            return this.builder.getIconPriority(armorType);
         }
 
         public AugmentCategory getCategory() {

@@ -29,6 +29,7 @@ import bartworks.common.blocks.BWBlocksGlass2;
 import bartworks.common.blocks.BWMachineBlockContainer;
 import bartworks.common.blocks.BWTileEntityContainer;
 import bartworks.common.items.BWItemBlocks;
+import bartworks.common.items.ItemBlockHeatedWaterPump;
 import bartworks.common.items.ItemCircuitProgrammer;
 import bartworks.common.items.ItemRockCutter;
 import bartworks.common.items.ItemSimpleWindMeter;
@@ -60,7 +61,6 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 import ic2.api.item.IKineticRotor;
-import kubatech.tileentity.gregtech.multiblock.MTEHighTempGasCooledReactor;
 
 public class ItemRegistry {
 
@@ -220,7 +220,7 @@ public class ItemRegistry {
         GameRegistry.registerTileEntity(TileEntityRotorBlock.class, "BWRotorBlockTE");
         GameRegistry.registerBlock(ItemRegistry.ROTORBLOCK, BWItemBlocks.class, "BWRotorBlock");
         GameRegistry.registerTileEntity(TileEntityHeatedWaterPump.class, "BWHeatedWaterPumpTE");
-        GameRegistry.registerBlock(ItemRegistry.PUMPBLOCK, BWItemBlocks.class, "BWHeatedWaterPumpBlock");
+        GameRegistry.registerBlock(ItemRegistry.PUMPBLOCK, ItemBlockHeatedWaterPump.class, "BWHeatedWaterPumpBlock");
         GameRegistry.registerItem(ItemRegistry.PUMPPARTS, "BWPumpParts");
         GameRegistry.registerItem(ItemRegistry.WINDMETER, "BW_SimpleWindMeter");
 
@@ -238,18 +238,9 @@ public class ItemRegistry {
             "Creative Debug Scanner",
             14);
 
-        // EIC depend on neutronium block to pass on structure updates
-        int bitmask = GregTechAPI.sMachineIDs.getOrDefault(GregTechAPI.sBlockMetal5, 0) | 1 << 2;
-        GregTechAPI.registerMachineBlock(GregTechAPI.sBlockMetal5, bitmask);
-
-        // Also spacetime, transcendent metal, and universium
-        bitmask = GregTechAPI.sMachineIDs.getOrDefault(GregTechAPI.sBlockMetal9, 0) | 1 << 3 | 1 << 4 | 1 << 8;
-        GregTechAPI.registerMachineBlock(GregTechAPI.sBlockMetal9, bitmask);
-
         if (Mods.Avaritia.isModLoaded()) {
-            // Also infinity
-            bitmask = GregTechAPI.sMachineIDs.getOrDefault(LudicrousBlocks.resource_block, 0) | 1 << 1;
-            GregTechAPI.registerMachineBlock(LudicrousBlocks.resource_block, bitmask);
+            // Cosmic Neutronium (Spinmatron) and Infinity (EIC / Spinmatron)
+            GregTechAPI.registerMachineBlockMetas(LudicrousBlocks.resource_block, 0, 1);
         }
 
         ItemRegistry.THTR = new MTEThoriumHighTempReactor(
@@ -257,7 +248,6 @@ public class ItemRegistry {
             "THTR",
             "Thorium High Temperature Reactor").getStackForm(1L);
         MTEThoriumHighTempReactor.THTRMaterials.registeraTHR_Materials();
-        MTEHighTempGasCooledReactor.HTGRMaterials.registeraTHR_Materials();
 
         // ID 12728 + 15 + 49 IS TAKEN !!! (12792)
 

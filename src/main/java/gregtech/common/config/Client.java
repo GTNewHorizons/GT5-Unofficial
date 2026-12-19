@@ -219,6 +219,11 @@ public class Client {
         @Config.Name("Controller Glow")
         public boolean renderGlowTextures;
 
+        @Config.Comment("if true, animated capes play their animation. If false, they show a still frame.")
+        @Config.DefaultBoolean(true)
+        @Config.Name("Animated Capes")
+        public boolean renderAnimatedCapes;
+
         @Config.Comment("if true, render flipped machine with flipped textures.")
         @Config.DefaultBoolean(true)
         @Config.Name("Flipped Machine Textures")
@@ -248,6 +253,19 @@ public class Client {
         @Config.DefaultBoolean(true)
         @Config.Name("Item Charge Bar")
         public boolean renderItemChargeBar;
+
+        @Config.Comment("if true, renders stored item counts on digital chests.")
+        @Config.DefaultBoolean(true)
+        public boolean renderDigitalChestText;
+
+        @Config.Comment("Ticks per full rotation of the item in a digital chest. Higher values slow it down. Set to 0 to stop rotation.")
+        @Config.DefaultInt(126)
+        @Config.RangeInt(min = 0)
+        public int digitalChestRotationTicks;
+
+        @Config.Comment("if true, renders stored fluid amounts on digital tanks.")
+        @Config.DefaultBoolean(false)
+        public boolean renderDigitalTankText;
 
         @Config.Comment("enables BaseMetaTileEntity block updates handled by BlockUpdateHandler.")
         @Config.DefaultBoolean(false)
