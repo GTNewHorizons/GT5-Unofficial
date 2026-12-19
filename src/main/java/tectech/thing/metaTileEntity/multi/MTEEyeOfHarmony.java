@@ -1631,9 +1631,21 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         if (astralArrayAmount > 0) NBT.setLong(ASTRAL_ARRAY_AMOUNT_NBT_TAG, astralArrayAmount);
     }
 
-    /// Keyed by `fluid.<name>`, the translation key GT fluids had before MaterialLib, so older saves still load.
     private static String storedFluidTag(Fluid fluid) {
         return "stored.fluid." + fluid.getName();
+    }
+
+    private static long loadStoredFluid(NBTTagCompound nbt, Fluid fluid) {
+        String tag = storedFluidTag(fluid);
+        return nbt.hasKey(tag) ? nbt.getLong(tag) : nbt.getLong(legacyStoredFluidTag(fluid));
+    }
+
+    /// The NBT tag holding `fluid`'s stored amount under its legacy name.
+    ///
+    /// @deprecated Migration support -- remove for 2.11
+    @Deprecated
+    private static String legacyStoredFluidTag(Fluid fluid) {
+        return "stored.fluid." + FluidShapes.legacyFluidName(fluid);
     }
 
     @Override
@@ -1709,7 +1721,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
     public void loadNBTData(final NBTTagCompound aNBT) {
 
         // Load the quantity of fluid stored inside the controller.
-        validFluidMap.forEach((key, value) -> validFluidMap.put(key, aNBT.getLong(storedFluidTag(key))));
+        validFluidMap.forEach((key, value) -> validFluidMap.put(key, loadStoredFluid(aNBT, key)));
 
         // Load other stuff from NBT.
         recipeRunning = aNBT.getBoolean(RECIPE_RUNNING_NBT_TAG);
