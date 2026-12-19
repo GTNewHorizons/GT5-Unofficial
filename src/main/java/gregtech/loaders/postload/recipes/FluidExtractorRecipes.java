@@ -550,7 +550,7 @@ public class FluidExtractorRecipes implements Runnable {
             // xenon
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(combs, 1, 134))
-                .fluidOutputs(getFluidStack("xenon", 250))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidLiquid, 250))
                 .duration(2 * SECONDS + 10 * TICKS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(fluidExtractionRecipes);
@@ -558,7 +558,7 @@ public class FluidExtractorRecipes implements Runnable {
             // neon
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(combs, 1, 135))
-                .fluidOutputs(getFluidStack("neon", 250))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 250))
                 .duration(15 * TICKS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(fluidExtractionRecipes);
@@ -566,7 +566,7 @@ public class FluidExtractorRecipes implements Runnable {
             // krpton
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(combs, 1, 136))
-                .fluidOutputs(getFluidStack("krypton", 250))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidLiquid, 250))
                 .duration(1 * SECONDS + 5 * TICKS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(fluidExtractionRecipes);

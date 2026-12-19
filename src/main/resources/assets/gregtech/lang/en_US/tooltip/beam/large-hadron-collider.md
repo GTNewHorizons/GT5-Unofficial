@@ -22,8 +22,8 @@ A particle appears in the outputs once the {color_electron_volt:Collision Energy
 {color_mode:Booster Fluids}
 {color_name:Booster Fluids} raise the {dark_red:scaling exponent} for {gold:Beam Rates} above {color_formula:{var:nerf_cutoff}}
 {color_name:No fluid}: {dark_red:{var:nerf_power}}
-{color_name:{fluid:quarkgluonplasma}}: {dark_red:{var:nerf_power_qgp}}
-{color_name:{fluid:molten.magmatter}}: {dark_red:{var:nerf_power_magmatter}}
+{color_name:{fluid:fluidliquid.quarkgluonplasma}}: {dark_red:{var:nerf_power_qgp}}
+{color_name:{fluid:fluidmolten.magmatter}}: {dark_red:{var:nerf_power_magmatter}}
 With a booster, the {color_electron_volt:Beam Energy} is set to {color_electron_volt:{var:max_energy} {TeV}} at once, and {gold:Beam Rate {L}} of fluid is consumed every cycle
 If the supplied {color_name:Booster Fluid} changes, the beam must be re-accelerated from scratch
 {hr}

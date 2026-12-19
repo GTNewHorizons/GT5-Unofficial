@@ -6345,7 +6345,7 @@ public class ChemicalRecipes implements Runnable {
             .circuit(1)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.DiaminodiphenylmethanMixture, FluidShapes.fluidLiquid, 1_000),
-                new FluidStack(FluidRegistry.getFluid("phosgene"), 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Phosgene, FluidShapes.fluidLiquid, 2_000))
             .fluidOutputs(
                 MaterialLibAPI
                     .getFluidStack(Materials.DiphenylmethaneDiisocyanateMixture, FluidShapes.fluidLiquid, 1_000))
@@ -6420,7 +6420,7 @@ public class ChemicalRecipes implements Runnable {
             .circuit(2)
             .fluidInputs(
                 new FluidStack(FluidRegistry.getFluid("aniline"), 1_000),
-                new FluidStack(FluidRegistry.getFluid("molten.aceticanhydride"), 100),
+                MaterialLibAPI.getFluidStack(Materials.AceticAnhydride, FluidShapes.fluidLiquid, 100),
                 MaterialLibAPI.getFluidStack(Materials.NitrationMixture, FluidShapes.fluidLiquid, 2_000))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.IVNitroaniline, FluidShapes.fluidLiquid, 1_000),
@@ -6433,7 +6433,7 @@ public class ChemicalRecipes implements Runnable {
             .circuit(9)
             .fluidInputs(
                 new FluidStack(FluidRegistry.getFluid("aniline"), 9_000),
-                new FluidStack(FluidRegistry.getFluid("molten.aceticanhydride"), 900),
+                MaterialLibAPI.getFluidStack(Materials.AceticAnhydride, FluidShapes.fluidLiquid, 900),
                 MaterialLibAPI.getFluidStack(Materials.NitrationMixture, FluidShapes.fluidLiquid, 18_000))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.IVNitroaniline, FluidShapes.fluidLiquid, 9_000),
@@ -6462,7 +6462,7 @@ public class ChemicalRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Copper, Shapes.dust, 1))
             .circuit(1)
-            .fluidInputs(new FluidStack(FluidRegistry.getFluid("1,4-butanediol"), 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials._14Butanediol, FluidShapes.fluidLiquid, 1_000))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.GammaButyrolactone, FluidShapes.fluidLiquid, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 4_000))
@@ -6473,7 +6473,7 @@ public class ChemicalRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Copper, Shapes.dust, 9))
             .circuit(9)
-            .fluidInputs(new FluidStack(FluidRegistry.getFluid("1,4-butanediol"), 9_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials._14Butanediol, FluidShapes.fluidLiquid, 9_000))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.GammaButyrolactone, FluidShapes.fluidLiquid, 9_000),
                 MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 36_000))
@@ -6521,7 +6521,7 @@ public class ChemicalRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.RaneyNickelActivated, Shapes.dust, 1))
             .circuit(1)
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 4_000))
-            .fluidOutputs(new FluidStack(FluidRegistry.getFluid("1,4-butanediol"), 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials._14Butanediol, FluidShapes.fluidLiquid, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(multiblockChemicalReactorRecipes);

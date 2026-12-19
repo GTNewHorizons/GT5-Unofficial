@@ -56,7 +56,8 @@ public class SpacePumpingRecipes {
         RECIPES
             .put(Pair.of(4, 6), MaterialLibAPI.getFluidStack(Materials.OilMedium, FluidShapes.fluidLiquid, 1_400_000));
         RECIPES.put(Pair.of(4, 7), MaterialLibAPI.getFluidStack(Materials.OilLight, FluidShapes.fluidLiquid, 780_000));
-        RECIPES.put(Pair.of(4, 8), FluidRegistry.getFluidStack("carbondioxide", 1_680_000));
+        RECIPES
+            .put(Pair.of(4, 8), MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 1_680_000));
 
         // T5
         RECIPES.put(

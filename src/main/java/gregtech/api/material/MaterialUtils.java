@@ -157,6 +157,16 @@ public class MaterialUtils {
         return resolveSlotFluid(material, FluidState.MOLTEN, FluidNames::molten);
     }
 
+    /// A stack of `amount` of the fluid a plasma of `material` cools into, or null if it has none. Prefers the liquid,
+    /// then the gas, then the molten form.
+    public static @Nullable FluidStack depletedPlasma(@Nullable Material material, long amount) {
+        FluidStack cooled = fluid(material, amount);
+        if (cooled == null) cooled = gas(material, amount);
+        if (cooled != null) return cooled;
+        Fluid molten = moltenOf(material);
+        return molten == null ? null : new FluidStack(molten, (int) amount);
+    }
+
     /// Whether a material has a corresponding registered fluid -- [GTMaterialProperties#HAS_CORRESPONDING_FLUID],
     /// `false` when absent.
     public static boolean hasCorrespondingFluid(@Nullable Material material) {

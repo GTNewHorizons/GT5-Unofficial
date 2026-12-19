@@ -10,7 +10,10 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+
 import gregtech.api.enums.ItemList;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.material.MaterialUtils;
 import gtPlusPlus.core.util.minecraft.FluidUtils;
@@ -461,11 +464,7 @@ public class GTPPFluids {
             true,
             true);
 
-        HighQualitySulfurDioxide = FluidUtils.generateFluidNoPrefix(
-            "SulfurDioxide",
-            "High Quality Sulfur Dioxide",
-            263,
-            new short[] { 150, 200, 50, 0 });
+        HighQualitySulfurDioxide = MaterialLibAPI.getFluid(Materials.SulfurDioxide, FluidShapes.fluidGas);
 
         RaisinJuice = FluidUtils.generateFluidNonMolten(
             "RaisinJuice",

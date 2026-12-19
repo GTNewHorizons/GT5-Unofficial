@@ -8,9 +8,6 @@ import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
 
-import net.minecraftforge.fluids.FluidRegistry;
-import net.minecraftforge.fluids.FluidStack;
-
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
 
@@ -251,7 +248,7 @@ public class VacuumFreezerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.ingotHot, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.ingot, 1))
             .fluidInputs(
-                new FluidStack(FluidRegistry.getFluid("molten.titansteel"), 1 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.Titansteel, FluidShapes.fluidMolten, 1 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, 1_000))
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_UIV)

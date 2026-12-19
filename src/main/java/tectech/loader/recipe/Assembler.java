@@ -10,8 +10,6 @@ import static gregtech.api.util.GTRecipeBuilder.TICKS;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.FluidRegistry;
-import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
@@ -1114,7 +1112,7 @@ public class Assembler implements Runnable {
                 MaterialLibAPI.getStack(Materials.NiobiumTitanium, TEBlockShapes.wireGt16, 4),
                 new ItemStack(bw_realglas, 2, 3))
             .itemOutputs(CustomItemList.Machine_BuckConverter_LuV.get(1))
-            .fluidInputs(new FluidStack(FluidRegistry.getFluid("molten.rhodium-plated palladium"), 288))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RhodiumPlatedPalladium, FluidShapes.fluidMolten, 288))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_LuV)
             .addTo(assemblerRecipes);

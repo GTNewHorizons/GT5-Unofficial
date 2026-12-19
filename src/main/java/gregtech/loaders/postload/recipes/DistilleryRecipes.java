@@ -714,7 +714,7 @@ public class DistilleryRecipes implements Runnable {
             64);
 
         addUniversalDistillationRecipe(
-            getFluidStack("potion.vinegar", 40),
+            MaterialLibAPI.getFluidStack(Materials.Vinegar, FluidShapes.fluidLiquid, 40),
             new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 5),
                 GTUtility.getWater(35) },
             GTValues.NI,

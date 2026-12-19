@@ -22,8 +22,8 @@
 {color_mode:Усиливающие жидкости}
 {color_name:Усиливающие жидкости} повышают {dark_red:показатель масштабирования} при {gold:интенсивности пучка} выше {color_formula:{var:nerf_cutoff}}
 {color_name:Без жидкости}: {dark_red:{var:nerf_power}}
-{color_name:{fluid:quarkgluonplasma}}: {dark_red:{var:nerf_power_qgp}}
-{color_name:{fluid:molten.magmatter}}: {dark_red:{var:nerf_power_magmatter}}
+{color_name:{fluid:fluidliquid.quarkgluonplasma}}: {dark_red:{var:nerf_power_qgp}}
+{color_name:{fluid:fluidmolten.magmatter}}: {dark_red:{var:nerf_power_magmatter}}
 С усилителем {color_electron_volt:энергия пучка} сразу становится {color_electron_volt:{var:max_energy} {TeV}}, а каждый цикл расходуется {gold:интенсивность пучка {L}} жидкости
 Если сменить {color_name:усиливающую жидкость}, пучок придётся разгонять заново
 {hr}

@@ -17,16 +17,16 @@
 Может быть снабжен стабилизирующими жидкостями для улучшения генерации антиматерии
 Каждая стабилизация может одновременно использовать только одну из жидкостей
 {green:{bold:{underline:М}}}{green:агнитная стабилизация} (Использует {dark_aqua:Антиматерию}^0.5 Л жидкости за цикл)
-1. {fluid:molten.tengampurified} = {green:0.1}
-2. {fluid:temporalfluid} = {green:0.2}
-3. {fluid:molten.magmatter} = {green:0.3}
+1. {fluid:fluidmolten.tengampurified} = {green:0.1}
+2. {fluid:fluidliquid.temporalfluid} = {green:0.2}
+3. {fluid:fluidmolten.magmatter} = {green:0.3}
 {dark_purple:{bold:{underline:Г}}}{dark_purple:равитационная стабилизация} (Использует {dark_aqua:Антиматерию}^0.5 Л жидкости за цикл)
-1. {fluid:molten.spacetime} = {dark_purple:0.05}
-2. {fluid:spatialfluid} = {dark_purple:0.10}
-3. {fluid:molten.eternity} = {dark_purple:0.15}
+1. {fluid:fluidmolten.spacetime} = {dark_purple:0.05}
+2. {fluid:fluidliquid.spatialfluid} = {dark_purple:0.10}
+3. {fluid:fluidmolten.eternity} = {dark_purple:0.15}
 {gold:{bold:{underline:С}}}{gold:табилизация сдерживания} (Использует {dark_aqua:Антиматерию}^(2/7) Л жидкости за цикл)
-1. {fluid:molten.shirabon} = {gold:0.05}
-2. {fluid:molten.magnetohydrodynamicallyconstrainedstarmatter} = {gold:0.10}
+1. {fluid:fluidmolten.shirabon} = {gold:0.05}
+2. {fluid:fluidmolten.magnetohydrodynamicallyconstrainedstarmatter} = {gold:0.10}
 {aqua:{bold:{underline:А}}}{aqua:ктивационная стабилизация} (Использует {dark_aqua:Антиматерию}^(1/3) Л жидкости за цикл)
-1. {fluid:naquadah based liquid fuel mkv (depleted)} = {aqua:0.05}
-2. {fluid:naquadah based liquid fuel mkvi (depleted)} = {aqua:0.10}
+1. {fluid:fluidliquid.naquadahbasedliquidfuelmkv(depleted)} = {aqua:0.05}
+2. {fluid:fluidliquid.naquadahbasedliquidfuelmkvi(depleted)} = {aqua:0.10}

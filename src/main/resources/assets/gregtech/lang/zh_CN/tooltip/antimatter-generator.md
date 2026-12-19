@@ -12,10 +12,10 @@
 能量产出公式：{green:{bold:{underline:A}}} * ({aqua:反物质} ^ {gold:{bold:{underline:E}}}) EU/周期
 {green:反物质基础发电量}({green:{bold:{underline:A}}})：{green:{var:fuel_value}} EU/L
 {gold:能量产出增益}({gold:{bold:{underline:E}}})：
-1. {fluid:molten.copper}：{gold:1.00}
-2. {fluid:molten.superconductoruivbase}：{gold:1.02}
-3. {fluid:molten.superconductorumvbase}：{gold:1.03}
+1. {fluid:fluidmolten.copper}：{gold:1.00}
+2. {fluid:fluidmolten.superconductoruivbase}：{gold:1.02}
+3. {fluid:fluidmolten.superconductorumvbase}：{gold:1.03}
 {gray:{hr}}
 使用螺丝刀将输出模式切换至无线网络
-无线模式需要{fluid:molten.superconductorumvbase}
+无线模式需要{fluid:fluidmolten.superconductorumvbase}
 无线模式下仍受动力仓容量限制

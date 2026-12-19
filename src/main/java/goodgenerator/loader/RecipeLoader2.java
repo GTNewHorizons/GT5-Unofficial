@@ -54,6 +54,7 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
@@ -930,8 +931,8 @@ public class RecipeLoader2 {
             8000);
 
         MyRecipeAdder.instance.addExtremeHeatExchangerRecipe(
-            FluidRegistry.getFluidStack("molten.solarsalthot", 3_200),
-            FluidRegistry.getFluidStack("molten.solarsaltcold", 3_200),
+            MaterialLibAPI.getFluidStack(Materials.SolarSaltHot, FluidShapes.fluidLiquid, 3_200),
+            MaterialLibAPI.getFluidStack(Materials.SolarSaltCold, FluidShapes.fluidLiquid, 3_200),
             GTModHandler.getDistilledWater(20_000),
             FluidRegistry.getFluidStack("ic2superheatedsteam", 3_200_000),
             FluidRegistry.getFluidStack("supercriticalsteam", 3_200_000),
@@ -1353,8 +1354,8 @@ public class RecipeLoader2 {
                 GregtechItemList.Energy_Core_HV.get(1))
             .itemOutputs(ItemRefer.Compact_Fusion_Coil_T3.get(1))
             .fluidInputs(
-                FluidRegistry.getFluidStack("molten.energycrystal", 8 * INGOTS),
-                FluidRegistry.getFluidStack("molten.laurenium", 1 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.EnergyCrystal, FluidShapes.fluidMolten, 8 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.Laurenium, FluidShapes.fluidMolten, 1 * INGOTS))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .metadata(PRECISE_ASSEMBLER_CASING_TIER, 3)
@@ -1577,26 +1578,21 @@ public class RecipeLoader2 {
                 tPlasma.amount = 100;
             }
 
-            String tPlasmaName = FluidRegistry.getFluidName(tPlasma);
-
-            if (tPlasmaName.split("\\.", 2).length == 2) {
-                String tOutName = tPlasmaName.split("\\.", 2)[1];
-                FluidStack output = FluidRegistry.getFluidStack(tOutName, tPlasma.amount);
-                if (output == null) output = FluidRegistry.getFluidStack("molten." + tOutName, tPlasma.amount);
-                if (output != null) {
-                    long waterAmount = (long) (tUnit * EHEEfficiencyMultiplier * tPlasma.amount / 160);
-                    long criticalSteamAmount = (long) (tUnit * EHEEfficiencyMultiplier * tPlasma.amount / 1000);
-                    MyRecipeAdder.instance.addExtremeHeatExchangerRecipe(
-                        tPlasma,
-                        output,
-                        GTModHandler.getDistilledWater(waterAmount),
-                        FluidRegistry.getFluidStack("ic2superheatedsteam", 0), // Plasma always outputs SC steam.
-                        MaterialLibAPI.getFluidStack(
-                            Materials.DenseSupercriticalSteam,
-                            FluidShapes.fluidGas,
-                            (int) criticalSteamAmount),
-                        1);
-                }
+            FluidStack output = MaterialUtils
+                .depletedPlasma(MaterialUtils.materialOfFluid(tPlasma.getFluid()), tPlasma.amount);
+            if (output != null) {
+                long waterAmount = (long) (tUnit * EHEEfficiencyMultiplier * tPlasma.amount / 160);
+                long criticalSteamAmount = (long) (tUnit * EHEEfficiencyMultiplier * tPlasma.amount / 1000);
+                MyRecipeAdder.instance.addExtremeHeatExchangerRecipe(
+                    tPlasma,
+                    output,
+                    GTModHandler.getDistilledWater(waterAmount),
+                    FluidRegistry.getFluidStack("ic2superheatedsteam", 0), // Plasma always outputs SC steam.
+                    MaterialLibAPI.getFluidStack(
+                        Materials.DenseSupercriticalSteam,
+                        FluidShapes.fluidGas,
+                        (int) criticalSteamAmount),
+                    1);
             }
         }
     }

@@ -4,7 +4,6 @@ import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.STACKS;
 
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
@@ -112,7 +111,7 @@ public class ResearchableAssemblyLine implements Runnable {
                 MaterialLibAPI.getStack(Materials.SuperconductorUMV, TEBlockShapes.wireGt16, 64) },
             new FluidStack[] {
                 MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 4 * STACKS),
-                new FluidStack(FluidRegistry.getFluid("molten.astraltitanium"), 4 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.AstralTitanium, FluidShapes.fluidMolten, 4 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 4 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, 256_000) },
             new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 10),

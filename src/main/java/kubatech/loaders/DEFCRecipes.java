@@ -19,8 +19,6 @@ import java.util.Arrays;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.FluidRegistry;
-import net.minecraftforge.fluids.FluidStack;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
@@ -61,7 +59,7 @@ public class DEFCRecipes {
                 MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidPlasma, INGOTS))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Ash, Shapes.dust, 8))
-            .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 288))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dragonblood, FluidShapes.fluidMolten, 288))
             .eut(TierEU.RECIPE_UHV)
             .duration(2100 * SECONDS)
             .addTo(mixerRecipes);
@@ -283,7 +281,7 @@ public class DEFCRecipes {
                 MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64))
             .circuit(1)
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidPlasma, INGOTS))
-            .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 288))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dragonblood, FluidShapes.fluidMolten, 288))
             .eut(TierEU.RECIPE_UHV)
             .duration(210 * SECONDS)
             .metadata(DEFC_CASING_TIER, 2)
@@ -295,7 +293,7 @@ public class DEFCRecipes {
                 MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64),
                 GTPPCombType.DRAGONBLOOD.getStackForType(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidPlasma, 216))
-            .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 432))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dragonblood, FluidShapes.fluidMolten, 432))
             .eut(TierEU.RECIPE_UHV)
             .duration(140 * SECONDS)
             .metadata(DEFC_CASING_TIER, 2)
@@ -308,7 +306,7 @@ public class DEFCRecipes {
                 MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64))
             .circuit(1)
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Orikalkum, FluidShapes.fluidPlasma, INGOTS))
-            .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 288))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dragonblood, FluidShapes.fluidMolten, 288))
             .eut(TierEU.RECIPE_UHV)
             .duration(150 * SECONDS)
             .metadata(DEFC_CASING_TIER, 2)
@@ -320,7 +318,7 @@ public class DEFCRecipes {
                 MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64),
                 GTPPCombType.DRAGONBLOOD.getStackForType(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Orikalkum, FluidShapes.fluidPlasma, 216))
-            .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 432))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dragonblood, FluidShapes.fluidMolten, 432))
             .eut(TierEU.RECIPE_UHV)
             .duration(100 * SECONDS)
             .metadata(DEFC_CASING_TIER, 2)
@@ -334,7 +332,7 @@ public class DEFCRecipes {
                     MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64))
                 .circuit(1)
                 .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidPlasma, 72))
-                .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 432))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dragonblood, FluidShapes.fluidMolten, 432))
                 .eut(TierEU.RECIPE_UHV)
                 .duration(180 * SECONDS)
                 .metadata(DEFC_CASING_TIER, 2)
@@ -346,7 +344,7 @@ public class DEFCRecipes {
                     MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64),
                     GTPPCombType.DRAGONBLOOD.getStackForType(1))
                 .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidPlasma, 108))
-                .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 648))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dragonblood, FluidShapes.fluidMolten, 648))
                 .eut(TierEU.RECIPE_UHV)
                 .duration(120 * SECONDS)
                 .metadata(DEFC_CASING_TIER, 2)
@@ -359,7 +357,7 @@ public class DEFCRecipes {
                     MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64))
                 .circuit(1)
                 .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Orikalkum, FluidShapes.fluidPlasma, 72))
-                .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 432))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dragonblood, FluidShapes.fluidMolten, 432))
                 .eut(TierEU.RECIPE_UHV)
                 .duration(125 * SECONDS)
                 .metadata(DEFC_CASING_TIER, 2)
@@ -371,7 +369,7 @@ public class DEFCRecipes {
                     MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64),
                     GTPPCombType.DRAGONBLOOD.getStackForType(1))
                 .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Orikalkum, FluidShapes.fluidPlasma, 108))
-                .fluidOutputs(new FluidStack(FluidRegistry.getFluid("molten.dragonblood"), 648))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dragonblood, FluidShapes.fluidMolten, 648))
                 .eut(TierEU.RECIPE_UHV)
                 .duration(85 * SECONDS)
                 .metadata(DEFC_CASING_TIER, 2)
