@@ -42,11 +42,13 @@ public final class Radiation extends Potion {
 
     @Override
     public boolean isReady(int duration, int amplifier) {
-        return Potion.poison.isReady(duration, amplifier);
+        // Carried fuel refreshes the duration every tick, so check the entity's age in performEffect
+        return true;
     }
 
     @Override
     public void performEffect(EntityLivingBase entity, int amplifier) {
+        if (entity.worldObj.isRemote || !Potion.poison.isReady(entity.ticksExisted, amplifier)) return;
         // Each complete group of 100 amplifier levels adds 1 HP
         entity.attackEntityFrom(DAMAGE, 0.5f + amplifier / 100);
     }

@@ -81,10 +81,9 @@ public class ItemBreederCell extends GTGenericItem implements IReactorComponent 
 
     @Override
     public void onUpdate(ItemStack stack, World world, Entity entity, int slotIndex, boolean isCurrentItem) {
-        if ((entity instanceof EntityLivingBase entityLiving)) {
-            if (!HazardProtection.isWearingFullRadioHazmat(entityLiving)) {
-                Radiation.INSTANCE.applyTo(entityLiving, 20, 1);
-            }
+        if (stack.getItemDamage() > 0 && entity instanceof EntityLivingBase entityLiving
+            && !HazardProtection.isWearingFullRadioHazmat(entityLiving)) {
+            Radiation.INSTANCE.applyTo(entityLiving, 20, 1);
         }
     }
 
