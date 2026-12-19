@@ -4154,6 +4154,7 @@ public class Materials {
             .generateShape(Shapes.electrode)
             .build();
         Materials.ActivatedNetherite = MaterialLibAPI.newMaterial("gregtech", "ActivatedNetherite", TextureSet.of("gregtech", "METALLIC"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/activatednetherite"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF9C575A)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -11965,6 +11966,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "CHCl₃")
             .build();
         Materials.BisphenolA = MaterialLibAPI.newMaterial("gregtech", "BisphenolA", TextureSet.of("gregtech", "FLUID"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/bisphenola"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFD4AA00)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -12060,6 +12062,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "CO")
             .build();
         Materials.CharcoalByproducts = MaterialLibAPI.newMaterial("gregtech", "CharcoalByproducts", TextureSet.of("gregtech", "FLUID"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/charcoalbyproducts"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF784421)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
@@ -12493,6 +12496,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, "dyeOrange")
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 1300)
+            .addFluidOverride(FluidShapes.fluidGt, "minecraft", "lava")
             .build();
         Materials.Steam = MaterialLibAPI.newMaterial("gregtech", "Steam", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -12522,6 +12526,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 34000)
             .setProperty(GTMaterialProperties.FORMULA, "H₂O")
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 300)
+            .addFluidOverride(FluidShapes.fluidGt, "minecraft", "water")
             .build();
         Materials.Ice = MaterialLibAPI.newMaterial("gregtech", "Ice", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFC8C8FF)
@@ -12552,6 +12557,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 703)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, "dyePink")
+            .addFluidOverride(FluidShapes.fluidGt, "IC2", "ic2uumatter")
             .build();
         Materials.Biomass = MaterialLibAPI.newMaterial("gregtech", "Biomass", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF4E912D)
@@ -12593,6 +12599,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 707)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, "dyeBlack")
+            .addFluidOverride(FluidShapes.fluidGt, "GalacticraftCore", "oil")
             .build();
         Materials.Diesel = MaterialLibAPI.newMaterial("gregtech", "Fuel", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFF00)
@@ -12604,6 +12611,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 708)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, "dyeYellow")
+            .addFluidOverride(FluidShapes.fluidGt, "GalacticraftCore", "fuel")
             .build();
         Materials.NitroFuel = MaterialLibAPI.newMaterial("gregtech", "NitroFuel", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC8FF00)
@@ -12668,6 +12676,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack("AQUA", 3)))
             .setProperty(GTMaterialProperties.FORMULA, "H₂O")
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 300)
+            .addFluidOverride(FluidShapes.fluidGt, "IC2", "ic2distilledwater")
             .build();
         Materials.Coolant = MaterialLibAPI.newMaterial("gregtech", "Coolant", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0D9FB0)
@@ -12675,6 +12684,7 @@ public class Materials {
             .addToFamily(Families.liquids)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Coolant")
             .setLocalizationKey("Material.coolant")
+            .addFluidOverride(FluidShapes.fluidGt, "IC2", "ic2coolant")
             .build();
         Materials.HotCoolant = MaterialLibAPI.newMaterial("gregtech", "HotCoolant", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE0502B)
@@ -12683,6 +12693,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Hot Coolant")
             .setLocalizationKey("Material.hotcoolant")
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 1200)
+            .addFluidOverride(FluidShapes.fluidGt, "IC2", "ic2hotcoolant")
             .build();
         Materials.Biogas = MaterialLibAPI.newMaterial("gregtech", "Biogas", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF988D4D)
@@ -12695,6 +12706,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 245)
             .setProperty(GTMaterialProperties.DYE, "dyeYellow")
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 300)
+            .addFluidOverride(FluidShapes.fluidGt, "IC2", "ic2biogas")
             .build();
         Materials.PahoehoeLava = MaterialLibAPI.newMaterial("gregtech", "PahoehoeLava", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF8C3B12)
@@ -12705,6 +12717,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FUEL_POWER, 24)
             .setProperty(GTMaterialProperties.FUEL_TYPE, 2)
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 1200)
+            .addFluidOverride(FluidShapes.fluidGt, "IC2", "ic2pahoehoelava")
             .build();
         Materials.SuperheatedSteam = MaterialLibAPI.newMaterial("gregtech", "SuperheatedSteam", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE8E8E8)
@@ -12713,6 +12726,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superheated Steam")
             .setLocalizationKey("Material.superheatedsteam")
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 600)
+            .addFluidOverride(FluidShapes.fluidGt, "IC2", "ic2superheatedsteam")
             .build();
         Materials.SeedOil = MaterialLibAPI.newMaterial("gregtech", "SeedOil", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC4FF00)
@@ -13002,6 +13016,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyeWhite")
             .build();
         Materials.Gas = MaterialLibAPI.newMaterial("gregtech", "Gas", TextureSet.of("gregtech", "FLUID"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/gas"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
@@ -13061,6 +13076,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyeBlack")
             .build();
         Materials.Naphtha = MaterialLibAPI.newMaterial("gregtech", "Naphtha", TextureSet.of("gregtech", "FLUID"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/naphtha"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFF00)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -13085,6 +13101,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyeYellow")
             .build();
         Materials.LightFuel = MaterialLibAPI.newMaterial("gregtech", "LightFuel", TextureSet.of("gregtech", "FLUID"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/lightfuel"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFF00)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -13113,6 +13130,7 @@ public class Materials {
     private static void initPart13() {
         // spotless:off
         Materials.HeavyFuel = MaterialLibAPI.newMaterial("gregtech", "HeavyFuel", TextureSet.of("gregtech", "FLUID"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/heavyfuel"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFF00)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -14999,6 +15017,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.EXPLOSIVE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, "dyeGray")
+            .addFluidOverride(FluidShapes.fluidGt, "IC2", "ic2constructionfoam")
             .build();
         Materials.Chalcopyrite = MaterialLibAPI.newMaterial("gregtech", "Chalcopyrite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA07828)
@@ -15433,6 +15452,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyeWhite")
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack("SANO", 2)))
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 290)
+            .addFluidOverride(FluidShapes.fluidGt, "adventurebackpack", "milk")
             .build();
         Materials.Chocolate = MaterialLibAPI.newMaterial("gregtech", "Chocolate", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFBE5F00)

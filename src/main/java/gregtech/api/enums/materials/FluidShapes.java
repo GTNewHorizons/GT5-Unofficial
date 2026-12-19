@@ -5,7 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
@@ -29,9 +28,10 @@ import gregtech.api.material.GTMaterialProperties;
 /// Fluid [Shape] declarations: [#fluidGt] for a material's liquid or gas, plasma and molten, plus the six cracked
 /// fluids.
 ///
-/// Fluids take MaterialLib's default names. A material whose legacy fluid name is also registered by another mod
-/// ([#SHARED_NAMES]) keeps that mod's fluid and name. A fluid listed in [MaterialFluidNames] draws the texture declared
-/// there. Other fluids draw the shape's default texture.
+/// Fluids take MaterialLib's default names, except where a material declares a fluid override to serve another mod's
+/// fluid. Fluid art comes from the material's override or texture sets, as
+/// for any MaterialLib shape. The `NONE` texture set, which every GregTech material falls back to, holds the default
+/// art.
 ///
 /// A [#fluidGt] fluid is a gas when its material is [GTMaterialProperties#GASEOUS]. Temperatures come from the
 /// material's [GTMaterialProperties] (`FLUID_TEMPERATURE` and its siblings).
@@ -57,30 +57,12 @@ public class FluidShapes {
     private static final Map<Shape, Function<Material, List<FluidRef>>> LEGACY_REFS = new LinkedHashMap<>();
     private static final Map<String, String> LEGACY_NAMES = new HashMap<>();
 
-    /// Legacy fluid names also registered by another mod, such as Forge, IC2, or Galacticraft.
-    private static final Set<String> SHARED_NAMES = Set.of(
-        "water",
-        "lava",
-        "milk",
-        "fuel",
-        "oil",
-        "ic2biogas",
-        "ic2constructionfoam",
-        "ic2coolant",
-        "ic2distilledwater",
-        "ic2hotcoolant",
-        "ic2pahoehoelava",
-        "ic2superheatedsteam",
-        "ic2uumatter");
-
     public static void init() {
         fluidGt = fluidShape(
             "fluidGt",
             "gt.oreprefix.material",
-            FluidShapes::liquidOrGasSlot,
             FluidShapes::liquidAndGasSlots,
             temperature(GTMaterialProperties.FLUID_TEMPERATURE),
-            LIQUID_TEXTURE,
             (material, fluid, kelvin) -> {
                 if (material.getProperty(GTMaterialProperties.GASEOUS)) gasAttrs(material, fluid, kelvin);
                 else liquidAttrs(material, fluid, kelvin);
@@ -88,73 +70,52 @@ public class FluidShapes {
         fluidPlasma = fluidShape(
             "fluidPlasma",
             "gt.oreprefix.material_plasma",
-            legacySlot(FluidNames::plasma),
             single(legacySlot(FluidNames::plasma)),
             temperature(GTMaterialProperties.PLASMA_TEMPERATURE),
-            PLASMA_TEXTURE,
             FluidShapes::plasmaAttrs);
         fluidMolten = fluidShape(
             "fluidMolten",
             "gt.oreprefix.molten_material",
-            legacySlot(FluidNames::molten),
             single(legacySlot(FluidNames::molten)),
             FluidShapes::moltenTemperature,
-            MOLTEN_TEXTURE,
             FluidShapes::moltenAttrs);
 
         fluidHydroCracked1 = fluidShape(
             "fluidHydroCracked1",
             "gt.oreprefix.lightly_hydro-cracked_material",
-            crackedSlot("lightlyhydrocracked"),
             single(crackedSlot("lightlyhydrocracked")),
             temperature(GTMaterialProperties.CRACKED_TEMPERATURE),
-            LIQUID_TEXTURE,
             FluidShapes::gasAttrs);
         fluidHydroCracked2 = fluidShape(
             "fluidHydroCracked2",
             "gt.oreprefix.moderately_hydro-cracked_material",
-            crackedSlot("moderatelyhydrocracked"),
             single(crackedSlot("moderatelyhydrocracked")),
             temperature(GTMaterialProperties.CRACKED_TEMPERATURE),
-            LIQUID_TEXTURE,
             FluidShapes::gasAttrs);
         fluidHydroCracked3 = fluidShape(
             "fluidHydroCracked3",
             "gt.oreprefix.severely_hydro-cracked_material",
-            crackedSlot("severelyhydrocracked"),
             single(crackedSlot("severelyhydrocracked")),
             temperature(GTMaterialProperties.CRACKED_TEMPERATURE),
-            LIQUID_TEXTURE,
             FluidShapes::gasAttrs);
         fluidSteamCracked1 = fluidShape(
             "fluidSteamCracked1",
             "gt.oreprefix.lightly_steam-cracked_material",
-            crackedSlot("lightlysteamcracked"),
             single(crackedSlot("lightlysteamcracked")),
             temperature(GTMaterialProperties.CRACKED_TEMPERATURE),
-            LIQUID_TEXTURE,
             FluidShapes::gasAttrs);
         fluidSteamCracked2 = fluidShape(
             "fluidSteamCracked2",
             "gt.oreprefix.moderately_steam-cracked_material",
-            crackedSlot("moderatelysteamcracked"),
             single(crackedSlot("moderatelysteamcracked")),
             temperature(GTMaterialProperties.CRACKED_TEMPERATURE),
-            LIQUID_TEXTURE,
             FluidShapes::gasAttrs);
         fluidSteamCracked3 = fluidShape(
             "fluidSteamCracked3",
             "gt.oreprefix.severely_steam-cracked_material",
-            crackedSlot("severelysteamcracked"),
             single(crackedSlot("severelysteamcracked")),
             temperature(GTMaterialProperties.CRACKED_TEMPERATURE),
-            LIQUID_TEXTURE,
             FluidShapes::gasAttrs);
-    }
-
-    private static FluidRef liquidOrGasSlot(Material material) {
-        FluidNames names = MaterialFluidNames.of(material.getName());
-        return names == null ? null : names.fluid() != null ? names.fluid() : names.gas();
     }
 
     private static List<FluidRef> liquidAndGasSlots(Material material) {
@@ -182,40 +143,26 @@ public class FluidShapes {
         };
     }
 
-    /// A cracked fluid is named `prefix.<lowercase material name>` and drawn with its material's liquid or gas
-    /// texture.
+    /// A cracked fluid's legacy name is `prefix.<lowercase material name>`.
     private static Function<Material, FluidRef> crackedSlot(String prefix) {
-        return material -> {
-            FluidRef parent = liquidOrGasSlot(material);
-            return new FluidRef(
-                prefix + "."
-                    + material.getName()
-                        .toLowerCase(Locale.ENGLISH),
-                parent != null ? parent.texture() : LIQUID_TEXTURE);
-        };
+        return material -> new FluidRef(
+            prefix + "."
+                + material.getName()
+                    .toLowerCase(Locale.ENGLISH),
+            null);
     }
 
-    private static Shape fluidShape(String name, String displayFormatKey, Function<Material, FluidRef> ref,
-        Function<Material, List<FluidRef>> legacyRefs, ToIntFunction<Material> temperature, String defaultTexture,
-        FluidAttributes attrs) {
+    private static Shape fluidShape(String name, String displayFormatKey, Function<Material, List<FluidRef>> legacyRefs,
+        ToIntFunction<Material> temperature, FluidAttributes attrs) {
         Shape declared = MaterialLibAPI.newFluidShape("gregtech", name)
             .localizationFormatKey(displayFormatKey)
             .property(StandardProperties.NAME_FORMATTER, OrePrefixes::shapeDisplayName)
-            .fluidName((shape, material) -> {
-                FluidRef fluidRef = ref.apply(material);
-                return fluidRef != null && SHARED_NAMES.contains(fluidRef.name()) ? fluidRef.name()
-                    : FluidNamer.DEFAULT.name(shape, material);
-            })
             .configureFluid((material, fluid) -> {
                 int kelvin = temperature.applyAsInt(material);
                 fluid.setTemperature(kelvin);
                 attrs.apply(material, fluid, kelvin);
                 Integer luminosity = material.getProperty(GTMaterialProperties.FLUID_LUMINOSITY);
                 if (luminosity != null) fluid.setLuminosity(luminosity);
-            })
-            .iconPath((shape, material) -> {
-                FluidRef fluidRef = ref.apply(material);
-                return fluidRef != null ? fluidRef.texture() : defaultTexture;
             })
             .build();
         LEGACY_REFS.put(declared, legacyRefs);
