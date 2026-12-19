@@ -11,9 +11,9 @@ import com.ruling_0.materiallib.api.Shape;
 ///
 /// Two oredict prefixes span several shapes, since a MaterialLib container has one volume and binds one fluid
 /// shape:
-/// - `cellPlasma` holds 144 mB for most metal plasmas. Materials whose plasma cell holds 1000 mB declare
-/// [#cellPlasmaLight] instead.
-/// - `cell` covers [#cell] for liquids, [#cellGas] for gases and [#cellSolid] for materials with no fluid.
+/// - `cellPlasma` covers [#cellPlasma] (144 mB) for materials with a molten fluid and [#cellPlasmaLight] (1000 mB) for
+/// the others.
+/// - `cell` covers [#cell] for liquids, [#cellGas] for gases, and [#cellSolid] for materials with no fluid.
 ///
 /// [gregtech.api.material.MaterialParts] resolves each prefix to its group of shapes.
 public class CellShapes {
