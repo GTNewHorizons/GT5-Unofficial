@@ -136,7 +136,7 @@ public class Materials {
     public static Material PrismarineSolution;
     public static Material PrismarineContaminatedHydrogenPeroxide;
     public static Material PrismarineRichNitrobenzeneSolution;
-    public static Material PrismarineContaminatedNitrobenzeSolution;
+    public static Material PrismarineContaminatedNitrobenzeneSolution;
     public static Material Universium;
     public static Material SuperCoolant;
     public static Material Eternity;
@@ -3912,7 +3912,7 @@ public class Materials {
 
     private static void initPart3() {
         // spotless:off
-        Materials.NetherAir = MaterialLibAPI.newMaterial("gregtech", "netherair", TextureSet.of("gregtech", "FLUID"))
+        Materials.NetherAir = MaterialLibAPI.newMaterial("gregtech", "NetherAir", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFEEA39A)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -3922,7 +3922,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
-        Materials.NetherSemiFluid = MaterialLibAPI.newMaterial("gregtech", "nethersemifluid", TextureSet.of("gregtech", "FLUID"))
+        Materials.NetherSemiFluid = MaterialLibAPI.newMaterial("gregtech", "NetherSemiFluid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFDAC172)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -3932,7 +3932,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
-        Materials.NefariousGas = MaterialLibAPI.newMaterial("gregtech", "nefariousgas", TextureSet.of("gregtech", "FLUID"))
+        Materials.NefariousGas = MaterialLibAPI.newMaterial("gregtech", "NefariousGas", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF300A05)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -3959,7 +3959,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, "dyeLime")
             .build();
-        Materials.NefariousOil = MaterialLibAPI.newMaterial("gregtech", "nefariousoil", TextureSet.of("gregtech", "FLUID"))
+        Materials.NefariousOil = MaterialLibAPI.newMaterial("gregtech", "NefariousOil", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF391616)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -3971,7 +3971,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
-        Materials.PoorNetherWaste = MaterialLibAPI.newMaterial("gregtech", "poornetherwaste", TextureSet.of("gregtech", "FLUID"))
+        Materials.PoorNetherWaste = MaterialLibAPI.newMaterial("gregtech", "PoorNetherWaste", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFA0827E)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -3981,7 +3981,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
-        Materials.RichNetherWaste = MaterialLibAPI.newMaterial("gregtech", "richnetherwaste", TextureSet.of("gregtech", "FLUID"))
+        Materials.RichNetherWaste = MaterialLibAPI.newMaterial("gregtech", "RichNetherWaste", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFF9827E)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4153,7 +4153,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(Shapes.electrode)
             .build();
-        Materials.ActivatedNetherite = MaterialLibAPI.newMaterial("gregtech", "activatednetherite", TextureSet.of("gregtech", "METALLIC"))
+        Materials.ActivatedNetherite = MaterialLibAPI.newMaterial("gregtech", "ActivatedNetherite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF9C575A)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4186,7 +4186,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.PrismarineSolution = MaterialLibAPI.newMaterial("gregtech", "prismarinesolution", TextureSet.of("gregtech", "METALLIC"))
+        Materials.PrismarineSolution = MaterialLibAPI.newMaterial("gregtech", "PrismarineSolution", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF559A8A)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4196,7 +4196,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
-        Materials.PrismarineContaminatedHydrogenPeroxide = MaterialLibAPI.newMaterial("gregtech", "prismarinecontaminatedhydrogenperoxide", TextureSet.of("gregtech", "METALLIC"))
+        Materials.PrismarineContaminatedHydrogenPeroxide = MaterialLibAPI.newMaterial("gregtech", "PrismarineContaminatedHydrogenPeroxide", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF445F59)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4206,7 +4206,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
-        Materials.PrismarineRichNitrobenzeneSolution = MaterialLibAPI.newMaterial("gregtech", "prismarinerichnitrobenzenesolution", TextureSet.of("gregtech", "METALLIC"))
+        Materials.PrismarineRichNitrobenzeneSolution = MaterialLibAPI.newMaterial("gregtech", "PrismarineRichNitrobenzeneSolution", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF5D763F)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4216,7 +4216,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
-        Materials.PrismarineContaminatedNitrobenzeSolution = MaterialLibAPI.newMaterial("gregtech", "prismarinecontaminatednitrobenzenesolution", TextureSet.of("gregtech", "METALLIC"))
+        Materials.PrismarineContaminatedNitrobenzeneSolution = MaterialLibAPI.newMaterial("gregtech", "PrismarineContaminatedNitrobenzeneSolution", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF2F331E)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4485,7 +4485,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack("VACUOS", 150)))
             .build();
-        Materials.DimensionallyShiftedSuperfluid = MaterialLibAPI.newMaterial("gregtech", "dimensionallyshiftedsuperfluid", TextureSet.of("gregtech", "CUSTOM/dimensionallyshiftedsuperfluid"))
+        Materials.DimensionallyShiftedSuperfluid = MaterialLibAPI.newMaterial("gregtech", "DimensionallyShiftedSuperfluid", TextureSet.of("gregtech", "CUSTOM/dimensionallyshiftedsuperfluid"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4497,7 +4497,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
-        Materials.MoltenProtoHalkoniteBase = MaterialLibAPI.newMaterial("gregtech", "protohalkonitebase", TextureSet.of("gregtech", "CUSTOM/protohalkonitebase"))
+        Materials.MoltenProtoHalkoniteBase = MaterialLibAPI.newMaterial("gregtech", "MoltenProtoHalkoniteBase", TextureSet.of("gregtech", "CUSTOM/protohalkonitebase"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4512,7 +4512,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
             .setProperty(GTMaterialProperties.FORMULA, "(TsЖ)₂(W₈Nq*₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃SpPu)₂Tt₂((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + "If*")
             .build();
-        Materials.HotProtoHalkonite = MaterialLibAPI.newMaterial("gregtech", "hotprotohalkonite", TextureSet.of("gregtech", "CUSTOM/hotprotohalkonite"))
+        Materials.HotProtoHalkonite = MaterialLibAPI.newMaterial("gregtech", "HotProtoHalkonite", TextureSet.of("gregtech", "CUSTOM/hotprotohalkonite"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -4540,7 +4540,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "(TsЖ)₂(W₈Nq*₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃SpPu)₂Tt₂((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + "If*")
             .generateShape(TEBlockShapes.frameGt)
             .build();
-        Materials.ProtoHalkonite = MaterialLibAPI.newMaterial("gregtech", "protohalkonite", TextureSet.of("gregtech", "CUSTOM/protohalkonite"))
+        Materials.ProtoHalkonite = MaterialLibAPI.newMaterial("gregtech", "ProtoHalkonite", TextureSet.of("gregtech", "CUSTOM/protohalkonite"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -4569,7 +4569,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "(TsЖ)₂(W₈Nq*₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃SpPu)₂Tt₂((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + "If*")
             .generateShape(TEBlockShapes.frameGt)
             .build();
-        Materials.MoltenExoHalkoniteBase = MaterialLibAPI.newMaterial("gregtech", "moltenexohalkonitebase", TextureSet.of("gregtech", "FLUID"))
+        Materials.MoltenExoHalkoniteBase = MaterialLibAPI.newMaterial("gregtech", "MoltenExoHalkoniteBase", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF1E1E1E)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4582,7 +4582,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
             .build();
-        Materials.HotExoHalkonite = MaterialLibAPI.newMaterial("gregtech", "hotexohalkonite", TextureSet.of("gregtech", "CUSTOM/hotexohalkonite"))
+        Materials.HotExoHalkonite = MaterialLibAPI.newMaterial("gregtech", "HotExoHalkonite", TextureSet.of("gregtech", "CUSTOM/hotexohalkonite"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -4610,7 +4610,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
             .generateShape(TEBlockShapes.frameGt)
             .build();
-        Materials.ExoHalkonite = MaterialLibAPI.newMaterial("gregtech", "exohalkonite", TextureSet.of("gregtech", "CUSTOM/exohalkonite"))
+        Materials.ExoHalkonite = MaterialLibAPI.newMaterial("gregtech", "ExoHalkonite", TextureSet.of("gregtech", "CUSTOM/exohalkonite"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -4664,7 +4664,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.LIQUID_TEMPERATURE, 1)
             .build();
-        Materials.StargateCrystalSlurry = MaterialLibAPI.newMaterial("gregtech", "sgcrystalslurry", TextureSet.of("gregtech", "CUSTOM/sgcrystalfluid"))
+        Materials.StargateCrystalSlurry = MaterialLibAPI.newMaterial("gregtech", "StargateCrystalSlurry", TextureSet.of("gregtech", "CUSTOM/sgcrystalfluid"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4675,7 +4675,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 2013265912)
             .build();
-        Materials.PrismaticGas = MaterialLibAPI.newMaterial("gregtech", "prismaticgas", TextureSet.of("gregtech", "METALLIC"))
+        Materials.PrismaticGas = MaterialLibAPI.newMaterial("gregtech", "PrismaticGas", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF76BABD)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4685,7 +4685,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
-        Materials.PrismaticAcid = MaterialLibAPI.newMaterial("gregtech", "prismaticacid", TextureSet.of("gregtech", "CUSTOM/prismaticacid"))
+        Materials.PrismaticAcid = MaterialLibAPI.newMaterial("gregtech", "PrismaticAcid", TextureSet.of("gregtech", "CUSTOM/prismaticacid"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -4696,7 +4696,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
-        Materials.PrismaticNaquadah = MaterialLibAPI.newMaterial("gregtech", "prismaticnaquadah", TextureSet.of("gregtech", "METALLIC"))
+        Materials.PrismaticNaquadah = MaterialLibAPI.newMaterial("gregtech", "PrismaticNaquadah", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF373737)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -4719,7 +4719,7 @@ public class Materials {
 
     private static void initPart4() {
         // spotless:off
-        Materials.PrismaticNaquadahCompositeSlurry = MaterialLibAPI.newMaterial("gregtech", "prismaticnaquadahcompositeslurry", TextureSet.of("gregtech", "FLUID"))
+        Materials.PrismaticNaquadahCompositeSlurry = MaterialLibAPI.newMaterial("gregtech", "PrismaticNaquadahCompositeSlurry", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF4B4B4B)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -10296,7 +10296,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
             .setProperty(GTMaterialProperties.FORMULA, "C(H₃PO₄)")
             .build();
-        Materials.DirtyActivatedCarbon = MaterialLibAPI.newMaterial("gregtech", "carbonactivateddirty", TextureSet.of("gregtech", "DULL"))
+        Materials.DirtyActivatedCarbon = MaterialLibAPI.newMaterial("gregtech", "DirtyActivatedCarbon", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF6E6E6E)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
@@ -10345,7 +10345,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_GAS, true)
             .setProperty(GTMaterialProperties.FORMULA, "O₃")
             .build();
-        Materials.StableBaryonicMatter = MaterialLibAPI.newMaterial("gregtech", "stablebaryonicmatter", TextureSet.of("gregtech", "CUSTOM/stablebaryonicmatter"))
+        Materials.StableBaryonicMatter = MaterialLibAPI.newMaterial("gregtech", "StableBaryonicMatter", TextureSet.of("gregtech", "CUSTOM/stablebaryonicmatter"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -10690,7 +10690,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyePink")
             .setProperty(GTMaterialProperties.FORMULA, "K₂Cr₂O₇")
             .build();
-        Materials.PhthalicAcid = MaterialLibAPI.newMaterial("gregtech", "phtalicacid", TextureSet.of("gregtech", "FLUID"))
+        Materials.PhthalicAcid = MaterialLibAPI.newMaterial("gregtech", "PhthalicAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF368547)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -12365,7 +12365,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyeBlack")
             .setProperty(GTMaterialProperties.FORMULA, "FeCl₃")
             .build();
-        Materials.LifeEssence = MaterialLibAPI.newMaterial("gregtech", "lifeessence", TextureSet.of("gregtech", "FLUID"))
+        Materials.LifeEssence = MaterialLibAPI.newMaterial("gregtech", "LifeEssence", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF6E0303)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
