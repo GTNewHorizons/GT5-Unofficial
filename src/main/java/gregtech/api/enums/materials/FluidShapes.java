@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.ObjIntConsumer;
 import java.util.function.ToIntFunction;
@@ -27,9 +28,10 @@ import gregtech.api.material.GTMaterialProperties;
 
 /// Fluid [Shape] declarations: liquid, gas, plasma and molten, plus the six cracked fluids.
 ///
-/// Every fluid takes MaterialLib's default name. A fluid listed in [MaterialFluidNames] draws the texture declared
-/// there, and its legacy name is renamed to the default one by [#registerLegacyFluidRenames]. Other fluids draw the
-/// shape's default texture.
+/// Fluids take MaterialLib's default names. A material whose legacy fluid name is also registered by another mod
+/// ([#SHARED_NAMES]) keeps that mod's fluid and name. A fluid listed in [MaterialFluidNames] draws the texture declared
+/// there. Other fluids draw the shape's default texture.
+///
 /// Temperatures come from the material's [GTMaterialProperties] (`LIQUID_TEMPERATURE` and its siblings).
 public class FluidShapes {
 
@@ -53,6 +55,22 @@ public class FluidShapes {
 
     private static final Map<Shape, Function<Material, FluidRef>> LEGACY_REFS = new LinkedHashMap<>();
     private static final Map<String, String> LEGACY_NAMES = new HashMap<>();
+
+    /// Legacy fluid names also registered by another mod, such as Forge, IC2, or Galacticraft.
+    private static final Set<String> SHARED_NAMES = Set.of(
+        "water",
+        "lava",
+        "milk",
+        "fuel",
+        "oil",
+        "ic2biogas",
+        "ic2constructionfoam",
+        "ic2coolant",
+        "ic2distilledwater",
+        "ic2hotcoolant",
+        "ic2pahoehoelava",
+        "ic2superheatedsteam",
+        "ic2uumatter");
 
     public static void init() {
         fluidLiquid = fluidShape(
@@ -154,6 +172,11 @@ public class FluidShapes {
         Shape declared = MaterialLibAPI.newFluidShape("gregtech", name)
             .localizationFormatKey(displayFormatKey)
             .property(StandardProperties.NAME_FORMATTER, OrePrefixes::shapeDisplayName)
+            .fluidName((shape, material) -> {
+                FluidRef fluidRef = ref.apply(material);
+                return fluidRef != null && SHARED_NAMES.contains(fluidRef.name()) ? fluidRef.name()
+                    : FluidNamer.DEFAULT.name(shape, material);
+            })
             .configureFluid((material, fluid) -> {
                 int kelvin = temperature.applyAsInt(material);
                 fluid.setTemperature(kelvin);
@@ -170,9 +193,8 @@ public class FluidShapes {
         return declared;
     }
 
-    /// Renames the legacy Forge name of each fluid listed in [MaterialFluidNames] to its MaterialLib name, for saved
-    /// fluid stacks and lookups by the old name. Call in preInit, once MaterialLib has registered the fluids. A pair
-    /// served by another mod's fluid keeps that fluid's name.
+    /// Renames the legacy Forge name of each fluid listed in [MaterialFluidNames] to its MaterialLib name. Call in
+    /// preInit, after MaterialLib registers the fluids.
     ///
     /// @deprecated Migration support -- remove for 2.11
     @Deprecated
@@ -197,7 +219,7 @@ public class FluidShapes {
         GTLoggers.GT_FML_LOGGER.info("Renamed {} legacy fluid names to MaterialLib names", renamed);
     }
 
-    /// The name `fluid` was saved under before [#registerLegacyFluidRenames], or its own name when it was not renamed.
+    /// The legacy name of `fluid`, or its own name when [#registerLegacyFluidRenames] does not rename it.
     ///
     /// @deprecated Migration support -- remove for 2.11
     @Deprecated
