@@ -13,7 +13,8 @@ import com.ruling_0.materiallib.api.Shape;
 /// shape:
 /// - `cellPlasma` covers [#cellPlasma] (144 mB) for materials with a molten fluid and [#cellPlasmaLight] (1000 mB) for
 /// the others.
-/// - `cell` covers [#cell] for liquids, [#cellGas] for gases, and [#cellSolid] for materials with no fluid.
+/// - `cell` covers [#cell] for materials with a [FluidShapes#fluidGt] fluid and [#cellSolid] for materials with no
+/// fluid.
 ///
 /// [gregtech.api.material.MaterialParts] resolves each prefix to its group of shapes.
 public class CellShapes {
@@ -21,7 +22,7 @@ public class CellShapes {
     /// The empty cell every cell shape drains to, bound to `ItemList.Cell_Empty`.
     public static EmptyContainerHandle emptyCell;
 
-    /// Untinted container base for [#emptyCell], [#cell], [#cellGas], [#cellSolid] and the six cracked-cell shapes.
+    /// Untinted container base for [#emptyCell], [#cell], [#cellSolid], and the six cracked-cell shapes.
     private static final String CELL_BASE = "gregtech:materials/cell_base";
 
     /// Untinted container base for [#cellPlasma], [#cellPlasmaLight] and [#cellMolten]. There is no separate
@@ -30,7 +31,6 @@ public class CellShapes {
 
     // spotless:off
     public static Shape cell;
-    public static Shape cellGas;
     public static Shape cellSolid;
     public static Shape cellPlasma;
     public static Shape cellPlasmaLight;
@@ -49,18 +49,9 @@ public class CellShapes {
         cell = reg(
             MaterialLibAPI.newFluidInContainerShape("gregtech", "cell")
                 .localizationFormatKey("gt.oreprefix.material_cell")
-                .fluid(FluidShapes.fluidLiquid)
+                .fluid(FluidShapes.fluidGt)
                 .emptyContainer(emptyCell)
                 .volume(1000)
-                .emptyIcon(CELL_BASE)
-                .build());
-        cellGas = reg(
-            MaterialLibAPI.newFluidInContainerShape("gregtech", "cellGas")
-                .localizationFormatKey("gt.oreprefix.material_cell")
-                .fluid(FluidShapes.fluidGas)
-                .emptyContainer(emptyCell)
-                .volume(1000)
-                .oreDict("cell")
                 .emptyIcon(CELL_BASE)
                 .build());
         cellSolid = reg(

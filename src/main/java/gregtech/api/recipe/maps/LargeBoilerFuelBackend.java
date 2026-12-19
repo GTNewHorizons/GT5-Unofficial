@@ -66,7 +66,7 @@ public class LargeBoilerFuelBackend extends RecipeMapBackend {
             allowedFluids = new HashSet<>();
             for (Material fuel : new Material[] { Materials.Ether, Materials.GasolineRegular, Materials.NitroFuel,
                 Materials.EthanolGasoline, Materials.JetFuelNo3, Materials.JetFuelA, Materials.GasolinePremium }) {
-                allowedFluids.add(MaterialLibAPI.getFluid(fuel, FluidShapes.fluidLiquid));
+                allowedFluids.add(MaterialLibAPI.getFluid(fuel, FluidShapes.fluidGt));
             }
         }
         return allowedFluids.contains(stack.getFluid());

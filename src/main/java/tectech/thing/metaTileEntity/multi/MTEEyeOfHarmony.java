@@ -1016,12 +1016,11 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 16, 16, 0);
     }
 
-    private static final Fluid HYDROGEN_GAS = MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1)
+    private static final Fluid HYDROGEN_GAS = MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1)
         .getFluid();
-    private static final Fluid HELIUM_GAS = MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1)
+    private static final Fluid HELIUM_GAS = MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1)
         .getFluid();
-    private static final Fluid RAW_STAR_MATTER = MaterialLibAPI
-        .getFluid(Materials.RawStarMatter, FluidShapes.fluidLiquid);
+    private static final Fluid RAW_STAR_MATTER = MaterialLibAPI.getFluid(Materials.RawStarMatter, FluidShapes.fluidGt);
 
     private final Map<Fluid, Long> validFluidMap = new HashMap<>() {
 
@@ -1537,7 +1536,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
                             EnumChatFormatting.YELLOW)));
 
                 FluidStackLong stellarPlasmaOutput = new FluidStackLong(
-                    MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 0),
+                    MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 0),
                     (long) (stellarPlasma.amount * yield * successChance * parallelAmount));
                 str.add(
                     new ChatComponentTranslation(

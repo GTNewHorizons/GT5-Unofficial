@@ -92,7 +92,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
         if (excitedLiquid == null) {
             excitedLiquid = Arrays.asList(
                 Pair.of(
-                    MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, EXCITED_AMT_LOW),
+                    MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, EXCITED_AMT_LOW),
                     ExcitedLiquidCoe[0]),
                 Pair.of(
                     MaterialLibAPI
@@ -115,11 +115,11 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
         if (coolant == null) {
             coolant = Arrays.asList(
                 Pair.of(
-                    MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, COOLANT_AMT_LOW),
+                    MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, COOLANT_AMT_LOW),
                     CoolantEfficiency[0]),
                 Pair.of(new FluidStack(TFFluids.fluidCryotheum, COOLANT_AMT_HIGH), CoolantEfficiency[1]),
                 Pair.of(
-                    MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, COOLANT_AMT_HIGH),
+                    MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, COOLANT_AMT_HIGH),
                     CoolantEfficiency[2]),
                 Pair.of(GTModHandler.getIC2Coolant(COOLANT_AMT_HIGH), CoolantEfficiency[3]));
         }
@@ -253,10 +253,8 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                 FluidStack[] input = getStoredFluids().toArray(new FluidStack[0]);
                 int time = 1;
                 if (LiquidAirConsumptionPerSecond != 0 && !consumeFuel(
-                    MaterialLibAPI.getFluidStack(
-                        Materials.LiquidAir,
-                        FluidShapes.fluidLiquid,
-                        (int) (LiquidAirConsumptionPerSecond)),
+                    MaterialLibAPI
+                        .getFluidStack(Materials.LiquidAir, FluidShapes.fluidGt, (int) (LiquidAirConsumptionPerSecond)),
                     input)) {
                     this.mEUt = 0;
                     this.trueEff = 0;

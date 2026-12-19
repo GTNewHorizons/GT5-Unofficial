@@ -531,7 +531,7 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
                 this.startRecipeProcessing();
                 FluidStack fluidStack = this.getInputFromHatch(
                     heliumInputHatch,
-                    MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1));
+                    MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1));
                 if (fluidStack != null) {
                     int toGet = Math
                         .min(MTEHighTempGasCooledReactor.HELIUM_NEEDED - this.heliumSupply, fluidStack.amount);
@@ -747,7 +747,7 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
             if (drainedAmount > 0) {
                 addOutputToHatch(
                     steamOutputHatch,
-                    MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, drainedAmount * 160));
+                    MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, drainedAmount * 160));
 
                 double eff = drainedAmount / ((double) this.watertaking);
                 double addedTime = (int) (this.mMaxProgresstime * WATER_SPEEDUP

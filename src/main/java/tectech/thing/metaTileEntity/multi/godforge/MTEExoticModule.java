@@ -239,7 +239,7 @@ public class MTEExoticModule extends MTEBaseModule {
             ArrayUtils
                 .addAll(convertItemToPlasma(randomizedItemInput, 9), convertFluidToPlasma(randomizedFluidInput, 1)),
             new FluidStack[] { MaterialLibAPI
-                .getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, (int) (1000 * actualParallel)) },
+                .getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, (int) (1000 * actualParallel)) },
             10 * SECONDS,
             (int) TierEU.RECIPE_MAX,
             0);
@@ -253,8 +253,8 @@ public class MTEExoticModule extends MTEBaseModule {
         int timeAmount = GodforgeMath.getRandomIntInRange(MAGMATTER_MIN_TIME, MAGMATTER_MAX_TIME + 1);
         int spaceAmount = GodforgeMath.getRandomIntInRange(MAGMATTER_MIN_SPACE, MAGMATTER_MAX_SPACE + 1);
         randomizedFluidInput = new FluidStack[] {
-            MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, timeAmount * 1000),
-            MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, spaceAmount * 1000) };
+            MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, timeAmount * 1000),
+            MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, spaceAmount * 1000) };
 
         return new GTRecipe(
             null,
@@ -266,8 +266,8 @@ public class MTEExoticModule extends MTEBaseModule {
             null,
             ArrayUtils.addAll(
                 convertItemToPlasma(randomizedItemInput, spaceAmount - timeAmount),
-                MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, timeAmount),
-                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, spaceAmount)),
+                MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, timeAmount),
+                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, spaceAmount)),
             new FluidStack[] { MaterialLibAPI
                 .getFluidStack(Materials.MagMatter, FluidShapes.fluidMolten, (int) (576 * actualParallel)) },
             10 * SECONDS,
@@ -457,7 +457,7 @@ public class MTEExoticModule extends MTEBaseModule {
                     .getFluidStack(Materials.MagMatter, FluidShapes.fluidMolten, (int) (actualParallel * 4 * INGOTS));
             } else {
                 outputFluid = MaterialLibAPI
-                    .getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, (int) (1000 * actualParallel));
+                    .getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, (int) (1000 * actualParallel));
             }
 
             setPlasmaRecipe(

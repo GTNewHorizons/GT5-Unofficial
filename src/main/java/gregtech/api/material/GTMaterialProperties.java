@@ -90,10 +90,11 @@ public class GTMaterialProperties {
     /// The Kelvin melting point, `-1` when undeclared. An undeclared point is derived from [#COMPOSITION] (see
     /// [MaterialUtils#meltingPoint]), while a declared `0` stays 0 K.
     public static final Property<Integer> MELTING_POINT = Property.of("gregtech", "meltingPoint", -1);
-    /// The Kelvin temperature of the material's [gregtech.api.enums.materials.FluidShapes#fluidLiquid] fluid.
-    public static final Property<Integer> LIQUID_TEMPERATURE = Property.of("gregtech", "liquidTemperature", 295);
-    /// The Kelvin temperature of the material's [gregtech.api.enums.materials.FluidShapes#fluidGas] fluid.
-    public static final Property<Integer> GAS_TEMPERATURE = Property.of("gregtech", "gasTemperature", 295);
+    /// The Kelvin temperature of the material's [gregtech.api.enums.materials.FluidShapes#fluidGt] fluid.
+    public static final Property<Integer> FLUID_TEMPERATURE = Property.of("gregtech", "fluidTemperature", 295);
+    /// Whether the material's [gregtech.api.enums.materials.FluidShapes#fluidGt] fluid is a gas. Set by the `Gases`
+    /// family.
+    public static final Property<Boolean> GASEOUS = Property.of("gregtech", "gaseous", false);
     /// The Kelvin temperature of the material's [gregtech.api.enums.materials.FluidShapes#fluidPlasma] fluid.
     public static final Property<Integer> PLASMA_TEMPERATURE = Property.of("gregtech", "plasmaTemperature", 10000);
     /// The Kelvin temperature of the material's [gregtech.api.enums.materials.FluidShapes#fluidMolten] fluid, `-1`

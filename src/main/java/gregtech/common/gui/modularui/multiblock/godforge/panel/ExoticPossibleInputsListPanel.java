@@ -107,8 +107,8 @@ public class ExoticPossibleInputsListPanel {
 
         List<ItemStack> possibleItems = new ArrayList<>(Godforge.exoticModuleMagmatterItemMap.keySet());
         List<FluidStack> possibleFluids = ImmutableList.of(
-            MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, 1));
+            MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, 1));
 
         // Fill handlers
         for (int i = 0; i < itemSize; i++) {

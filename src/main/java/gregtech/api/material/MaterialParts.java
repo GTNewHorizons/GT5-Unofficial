@@ -41,17 +41,17 @@ public class MaterialParts {
 
     private MaterialParts() {}
 
-    /// Returns the material's full cell, the first of `cell`, `cellGas` and `cellMolten` it carries (see
-    /// [CellShapes]). Null when `material` is null or carries none of them.
+    /// Returns the material's full cell, the first of `cell` and `cellMolten` it carries (see [CellShapes]). Null when
+    /// `material` is null or carries neither.
     public static @Nullable ItemStack cell(@Nullable Material material, long amount) {
         if (material == null) return null;
-        return firstShapeStack(material, amount, CellShapes.cell, CellShapes.cellGas, CellShapes.cellMolten);
+        return firstShapeStack(material, amount, CellShapes.cell, CellShapes.cellMolten);
     }
 
-    /// Same as [#cell] without the `cellMolten` fallback. Throws [IllegalStateException] when the material
-    /// carries neither `cell` nor `cellGas`.
+    /// Same as [#cell] without the `cellMolten` fallback. Throws [IllegalStateException] when the material carries no
+    /// `cell`.
     public static ItemStack requireCell(Material material, long amount) {
-        ItemStack stack = firstShapeStack(material, amount, CellShapes.cell, CellShapes.cellGas);
+        ItemStack stack = firstShapeStack(material, amount, CellShapes.cell);
         if (stack == null) throw new IllegalStateException(material.getName() + " carries no plain cell shape");
         return stack;
     }

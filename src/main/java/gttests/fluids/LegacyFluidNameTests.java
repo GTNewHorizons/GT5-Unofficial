@@ -23,7 +23,7 @@ public class LegacyFluidNameTests {
     @GameTest(timeoutTicks = 20, batch = "gt5.fluids")
     public static void savedLegacyFluidStacksLoadAsTheirMaterialFluids(GameTestHelper helper) {
         assertLoadsAs(helper, "molten.iron", Materials.Iron, FluidShapes.fluidMolten);
-        assertLoadsAs(helper, "hydrogen", Materials.Hydrogen, FluidShapes.fluidGas);
+        assertLoadsAs(helper, "hydrogen", Materials.Hydrogen, FluidShapes.fluidGt);
         assertLoadsAs(helper, "plasma.helium", Materials.Helium, FluidShapes.fluidPlasma);
         helper.succeed();
     }
@@ -31,7 +31,7 @@ public class LegacyFluidNameTests {
     @GameTest(timeoutTicks = 20, batch = "gt5.fluids")
     @SuppressWarnings("deprecation")
     public static void renamedFluidsReportTheirLegacyName(GameTestHelper helper) {
-        Fluid hydrogen = MaterialLibAPI.getFluid(Materials.Hydrogen, FluidShapes.fluidGas);
+        Fluid hydrogen = MaterialLibAPI.getFluid(Materials.Hydrogen, FluidShapes.fluidGt);
         helper.assertEquals("hydrogen", FluidShapes.legacyFluidName(hydrogen), "legacy name of hydrogen gas");
         helper.succeed();
     }

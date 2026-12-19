@@ -104,8 +104,7 @@ public class ScannerHandlerLoader {
         @Nonnull ItemStack aInput, @Nullable ItemStack aSpecialSlot, @Nullable FluidStack aFluid) {
         // must have at enough honey to start
         if (aFluid == null || !aFluid.containsFluid(
-            MaterialLibAPI.getFluidStack(Materials.Honey, FluidShapes.fluidLiquid, FORESTRY_SCAN_HONEY_USAGE)))
-            return null;
+            MaterialLibAPI.getFluidStack(Materials.Honey, FluidShapes.fluidGt, FORESTRY_SCAN_HONEY_USAGE))) return null;
         try {
             IIndividual tIndividual = AlleleManager.alleleRegistry.getIndividual(aInput);
             if (tIndividual == null) return null;

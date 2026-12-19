@@ -596,7 +596,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.LightFuel, CellShapes.cell, 5), GTUtility.getEmptyCell(1))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Diesel, CellShapes.cell, 6))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 1_000))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
@@ -605,7 +605,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.HeavyFuel, CellShapes.cell, 1), GTUtility.getEmptyCell(5))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Diesel, CellShapes.cell, 6))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidLiquid, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 5_000))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
@@ -614,8 +614,8 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.LightFuel, CellShapes.cell, 5))
             .circuit(5)
             .itemOutputs(GTUtility.getEmptyCell(5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Diesel, FluidShapes.fluidLiquid, 6_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Diesel, FluidShapes.fluidGt, 6_000))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
@@ -624,8 +624,8 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.HeavyFuel, CellShapes.cell, 1))
             .circuit(6)
             .itemOutputs(GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidLiquid, 5_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Diesel, FluidShapes.fluidLiquid, 6_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 5_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Diesel, FluidShapes.fluidGt, 6_000))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
@@ -635,7 +635,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 5),
                 MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1))
             .itemOutputs(GTUtility.getEmptyCell(5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 20))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 20))
             .fluidOutputs(new FluidStack(ItemList.sDrillingFluid, 5_000))
             .duration(3 * SECONDS + 4 * TICKS)
             .eut(TierEU.RECIPE_LV / 2)
@@ -666,7 +666,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 4))
             .circuit(1)
             .itemOutputs(ItemList.SFMixture.get(4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidLiquid, 200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidGt, 200))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -678,7 +678,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 4))
             .circuit(1)
             .itemOutputs(ItemList.SFMixture.get(8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidLiquid, 200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidGt, 200))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -690,7 +690,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 4))
             .circuit(1)
             .itemOutputs(ItemList.SFMixture.get(12))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidLiquid, 200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidGt, 200))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -704,7 +704,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 4))
             .circuit(1)
             .itemOutputs(ItemList.SFMixture.get(64))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.McGuffium239, FluidShapes.fluidLiquid, 12))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.McGuffium239, FluidShapes.fluidGt, 12))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -716,7 +716,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 4))
             .circuit(1)
             .itemOutputs(ItemList.SFMixture.get(64))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.McGuffium239, FluidShapes.fluidLiquid, 8))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.McGuffium239, FluidShapes.fluidGt, 8))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -728,7 +728,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 4))
             .circuit(1)
             .itemOutputs(ItemList.SFMixture.get(64))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.McGuffium239, FluidShapes.fluidLiquid, 4))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.McGuffium239, FluidShapes.fluidGt, 4))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -757,7 +757,7 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.SFMixture.get(2), MaterialLibAPI.getStack(Materials.EnderEye, Shapes.dust, 1))
             .itemOutputs(ItemList.MSFMixture.get(4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(mixerRecipes);
@@ -765,7 +765,7 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.SFMixture.get(1), MaterialLibAPI.getStack(Materials.Blaze, Shapes.dust, 1))
             .itemOutputs(ItemList.MSFMixture.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidLiquid, 500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidGt, 500))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(mixerRecipes);
@@ -777,7 +777,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Diamond, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(ItemList.Block_MSSFUEL.get(4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 4_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -789,7 +789,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Diamond, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(ItemList.Block_MSSFUEL.get(4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 3_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -801,7 +801,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Diamond, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(ItemList.Block_MSSFUEL.get(4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 2_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -813,7 +813,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Diamond, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(ItemList.Block_MSSFUEL.get(4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 1_600))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 1_600))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -825,7 +825,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Diamond, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(ItemList.Block_MSSFUEL.get(4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 1_200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 1_200))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -837,7 +837,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Diamond, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(ItemList.Block_MSSFUEL.get(4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 800))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 800))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -847,7 +847,7 @@ public class MixerRecipes implements Runnable {
                 .itemInputs(ItemList.SFMixture.get(20), MaterialLibAPI.getStack(Materials.InfusedAir, Shapes.dust, 1))
                 .circuit(1)
                 .itemOutputs(ItemList.MSFMixture.get(20))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidLiquid, 50))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidGt, 50))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_MV / 2)
                 .addTo(mixerRecipes);
@@ -856,7 +856,7 @@ public class MixerRecipes implements Runnable {
                 .itemInputs(ItemList.SFMixture.get(20), MaterialLibAPI.getStack(Materials.InfusedEarth, Shapes.dust, 1))
                 .circuit(1)
                 .itemOutputs(ItemList.MSFMixture.get(20))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidLiquid, 50))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidGt, 50))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_MV / 2)
                 .addTo(mixerRecipes);
@@ -867,7 +867,7 @@ public class MixerRecipes implements Runnable {
                     MaterialLibAPI.getStack(Materials.InfusedEntropy, Shapes.dust, 1))
                 .circuit(1)
                 .itemOutputs(ItemList.MSFMixture.get(20))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidLiquid, 50))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidGt, 50))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_MV / 2)
                 .addTo(mixerRecipes);
@@ -876,7 +876,7 @@ public class MixerRecipes implements Runnable {
                 .itemInputs(ItemList.SFMixture.get(20), MaterialLibAPI.getStack(Materials.InfusedFire, Shapes.dust, 1))
                 .circuit(1)
                 .itemOutputs(ItemList.MSFMixture.get(20))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidLiquid, 50))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidGt, 50))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_MV / 2)
                 .addTo(mixerRecipes);
@@ -885,7 +885,7 @@ public class MixerRecipes implements Runnable {
                 .itemInputs(ItemList.SFMixture.get(20), MaterialLibAPI.getStack(Materials.InfusedOrder, Shapes.dust, 1))
                 .circuit(1)
                 .itemOutputs(ItemList.MSFMixture.get(20))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidLiquid, 50))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidGt, 50))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_MV / 2)
                 .addTo(mixerRecipes);
@@ -894,7 +894,7 @@ public class MixerRecipes implements Runnable {
                 .itemInputs(ItemList.SFMixture.get(20), MaterialLibAPI.getStack(Materials.InfusedWater, Shapes.dust, 1))
                 .circuit(1)
                 .itemOutputs(ItemList.MSFMixture.get(20))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidLiquid, 50))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidGt, 50))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_MV / 2)
                 .addTo(mixerRecipes);
@@ -974,7 +974,7 @@ public class MixerRecipes implements Runnable {
                         getModItem(Thaumcraft.ID, "ItemResource", 4))
                     .circuit(1)
                     .itemOutputs(ItemList.Block_MSSFUEL.get(1))
-                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 1_000))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 1_000))
                     .duration(7 * SECONDS)
                     .eut(TierEU.RECIPE_HV)
                     .addTo(mixerRecipes);
@@ -986,7 +986,7 @@ public class MixerRecipes implements Runnable {
                         getModItem(Thaumcraft.ID, "ItemResource", 4))
                     .circuit(1)
                     .itemOutputs(ItemList.Block_MSSFUEL.get(1))
-                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 750))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 750))
                     .duration(6 * SECONDS)
                     .eut(TierEU.RECIPE_HV)
                     .addTo(mixerRecipes);
@@ -998,7 +998,7 @@ public class MixerRecipes implements Runnable {
                         getModItem(Thaumcraft.ID, "ItemResource", 4))
                     .circuit(1)
                     .itemOutputs(ItemList.Block_MSSFUEL.get(1))
-                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 500))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 500))
                     .duration(5 * SECONDS)
                     .eut(TierEU.RECIPE_HV)
                     .addTo(mixerRecipes);
@@ -1010,7 +1010,7 @@ public class MixerRecipes implements Runnable {
                         getModItem(Thaumcraft.ID, "ItemResource", 4))
                     .circuit(1)
                     .itemOutputs(ItemList.Block_MSSFUEL.get(1))
-                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 400))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 400))
                     .duration(7 * SECONDS)
                     .eut(TierEU.RECIPE_HV)
                     .addTo(mixerRecipes);
@@ -1022,7 +1022,7 @@ public class MixerRecipes implements Runnable {
                         getModItem(Thaumcraft.ID, "ItemResource", 4))
                     .circuit(1)
                     .itemOutputs(ItemList.Block_MSSFUEL.get(1))
-                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 300))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 300))
                     .duration(6 * SECONDS)
                     .eut(TierEU.RECIPE_HV)
                     .addTo(mixerRecipes);
@@ -1034,7 +1034,7 @@ public class MixerRecipes implements Runnable {
                         getModItem(Thaumcraft.ID, "ItemResource", 4))
                     .circuit(1)
                     .itemOutputs(ItemList.Block_MSSFUEL.get(1))
-                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 200))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 200))
                     .duration(5 * SECONDS)
                     .eut(TierEU.RECIPE_HV)
                     .addTo(mixerRecipes);
@@ -1045,7 +1045,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Lignite, BlockShapes.block, 1), ItemList.SFMixture.get(6))
             .circuit(1)
             .itemOutputs(ItemList.Block_SSFUEL.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 1_000))
             .duration(7 * SECONDS)
             .eut(250)
             .addTo(mixerRecipes);
@@ -1054,7 +1054,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Charcoal, BlockShapes.block, 1), ItemList.SFMixture.get(4))
             .circuit(1)
             .itemOutputs(ItemList.Block_SSFUEL.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 750))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 750))
             .duration(6 * SECONDS)
             .eut(250)
             .addTo(mixerRecipes);
@@ -1063,7 +1063,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Coal, BlockShapes.block, 1), ItemList.SFMixture.get(2))
             .circuit(1)
             .itemOutputs(ItemList.Block_SSFUEL.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 500))
             .duration(5 * SECONDS)
             .eut(250)
             .addTo(mixerRecipes);
@@ -1072,7 +1072,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Lignite, BlockShapes.block, 1), ItemList.SFMixture.get(6))
             .circuit(1)
             .itemOutputs(ItemList.Block_SSFUEL.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 400))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 400))
             .duration(7 * SECONDS)
             .eut(250)
             .addTo(mixerRecipes);
@@ -1081,7 +1081,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Charcoal, BlockShapes.block, 1), ItemList.SFMixture.get(4))
             .circuit(1)
             .itemOutputs(ItemList.Block_SSFUEL.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 300))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 300))
             .duration(6 * SECONDS)
             .eut(250)
             .addTo(mixerRecipes);
@@ -1090,7 +1090,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Coal, BlockShapes.block, 1), ItemList.SFMixture.get(2))
             .circuit(1)
             .itemOutputs(ItemList.Block_SSFUEL.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 200))
             .duration(5 * SECONDS)
             .eut(250)
             .addTo(mixerRecipes);
@@ -1099,7 +1099,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.SulfuricAcid, CellShapes.cell, 1))
             .circuit(1)
             .itemOutputs(ItemList.Cell_Empty.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(new FluidStack(ItemList.sNitrationMixture, 2_000))
             .duration(24 * SECONDS)
             .eut(2)
@@ -1183,7 +1183,7 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SluiceSand, Shapes.dust, 1))
             .fluidInputs(GTUtility.getWater(500))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidGt, 1_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -1194,7 +1194,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 2))
             .circuit(3)
             .fluidInputs(GTUtility.getWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidGt, 1_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(mixerRecipes);
@@ -1206,10 +1206,9 @@ public class MixerRecipes implements Runnable {
             .circuit(1)
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 1),
-                MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidGt, 1_000))
             .duration(12 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -1219,8 +1218,8 @@ public class MixerRecipes implements Runnable {
             .circuit(11)
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.CalciumAcetateSolution, CellShapes.cell, 1),
-                MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 2_000))
+                MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(GTUtility.getWater(1_000))
             .duration(12 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
@@ -1232,8 +1231,8 @@ public class MixerRecipes implements Runnable {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.CalciumAcetateSolution, CellShapes.cell, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 1_000))
             .duration(12 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -1241,10 +1240,9 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Calcite, Shapes.dust, 5), GTUtility.getEmptyCell(1))
             .circuit(4)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidLiquid, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidGt, 1_000))
             .duration(12 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -1253,8 +1251,8 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Calcite, Shapes.dust, 5), GTUtility.getEmptyCell(1))
             .circuit(14)
             .itemOutputs(MaterialLibAPI.getStack(Materials.CalciumAcetateSolution, CellShapes.cell, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 1_000))
             .duration(12 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -1264,10 +1262,9 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Calcium, Shapes.dust, 1), GTUtility.getEmptyCell(2))
             .circuit(1)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidLiquid, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidGt, 1_000))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -1276,8 +1273,8 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Calcium, Shapes.dust, 1), GTUtility.getEmptyCell(1))
             .circuit(11)
             .itemOutputs(MaterialLibAPI.getStack(Materials.CalciumAcetateSolution, CellShapes.cell, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -1288,9 +1285,8 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Quicklime, Shapes.dust, 2), GTUtility.getEmptyCell(1))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidGt, 1_000))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(mixerRecipes);
@@ -1299,7 +1295,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Quicklime, Shapes.dust, 2), GTUtility.getEmptyCell(1))
             .circuit(11)
             .itemOutputs(MaterialLibAPI.getStack(Materials.CalciumAcetateSolution, CellShapes.cell, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(GTUtility.getWater(1_000))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
@@ -1310,8 +1306,8 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Acetone, CellShapes.cell, 3))
             .itemOutputs(GTUtility.getEmptyCell(3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PolyvinylAcetate, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidLiquid, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PolyvinylAcetate, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidGt, 5_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(mixerRecipes);
@@ -1319,8 +1315,8 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.PolyvinylAcetate, CellShapes.cell, 2))
             .itemOutputs(GTUtility.getEmptyCell(2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidLiquid, 3_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidLiquid, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidGt, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidGt, 5_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(mixerRecipes);
@@ -1328,8 +1324,8 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.MethylAcetate, CellShapes.cell, 3))
             .itemOutputs(GTUtility.getEmptyCell(3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PolyvinylAcetate, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidLiquid, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PolyvinylAcetate, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidGt, 5_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(mixerRecipes);
@@ -1337,8 +1333,8 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.PolyvinylAcetate, CellShapes.cell, 2))
             .itemOutputs(GTUtility.getEmptyCell(2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.MethylAcetate, FluidShapes.fluidLiquid, 3_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidLiquid, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.MethylAcetate, FluidShapes.fluidGt, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidGt, 5_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(mixerRecipes);
@@ -1346,8 +1342,8 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Sugar, Shapes.dust, 4))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Charcoal, Shapes.gem, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidGt, 1_000))
             .duration(60 * SECONDS)
             .eut(2)
             .addTo(mixerRecipes);
@@ -1355,8 +1351,8 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 4))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Charcoal, Shapes.gem, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidGt, 1_000))
             .duration(60 * SECONDS)
             .eut(2)
             .addTo(mixerRecipes);
@@ -1364,8 +1360,8 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Diesel, CellShapes.cell, 1))
             .itemOutputs(GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Tetranitromethane, FluidShapes.fluidLiquid, 20))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Tetranitromethane, FluidShapes.fluidGt, 20))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 1_000))
             .duration(20 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -1373,8 +1369,8 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.BioDiesel, CellShapes.cell, 1))
             .itemOutputs(GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Tetranitromethane, FluidShapes.fluidLiquid, 40))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 900))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Tetranitromethane, FluidShapes.fluidGt, 40))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 900))
             .duration(20 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -1384,10 +1380,8 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Methanol, CellShapes.cell, 1),
-                MaterialLibAPI.getStack(Materials.Butene, CellShapes.cellGas, 1))
-            .itemOutputs(
-                MaterialLibAPI.getStack(Materials.MTBEMixture, CellShapes.cellGas, 1),
-                GTUtility.getEmptyCell(1))
+                MaterialLibAPI.getStack(Materials.Butene, CellShapes.cell, 1))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.MTBEMixture, CellShapes.cell, 1), GTUtility.getEmptyCell(1))
             .duration(20 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -1395,9 +1389,9 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Methanol, CellShapes.cell, 1),
-                MaterialLibAPI.getStack(Materials.Butane, CellShapes.cellGas, 1))
+                MaterialLibAPI.getStack(Materials.Butane, CellShapes.cell, 1))
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.MTBEMixtureAlt, CellShapes.cellGas, 1),
+                MaterialLibAPI.getStack(Materials.MTBEMixtureAlt, CellShapes.cell, 1),
                 GTUtility.getEmptyCell(1))
             .duration(20 * TICKS)
             .eut(TierEU.RECIPE_HV)
@@ -1406,7 +1400,7 @@ public class MixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Naphtha, CellShapes.cell, 16),
-                MaterialLibAPI.getStack(Materials.Gas, CellShapes.cellGas, 2),
+                MaterialLibAPI.getStack(Materials.Gas, CellShapes.cell, 2),
                 MaterialLibAPI.getStack(Materials.Methanol, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Acetone, CellShapes.cell, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.GasolineRaw, CellShapes.cell, 20))
@@ -1418,11 +1412,11 @@ public class MixerRecipes implements Runnable {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.GasolineRegular, CellShapes.cell, 20),
                 MaterialLibAPI.getStack(Materials.Octane, CellShapes.cell, 2),
-                MaterialLibAPI.getStack(Materials.NitrousOxide, CellShapes.cellGas, 6),
+                MaterialLibAPI.getStack(Materials.NitrousOxide, CellShapes.cell, 6),
                 MaterialLibAPI.getStack(Materials.Toluene, CellShapes.cell, 1))
             .itemOutputs(GTUtility.getEmptyCell(29))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AntiKnock, FluidShapes.fluidLiquid, 3_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 32_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AntiKnock, FluidShapes.fluidGt, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 32_000))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_EV)
             .addTo(mixerRecipes);
@@ -1432,7 +1426,7 @@ public class MixerRecipes implements Runnable {
                 .itemInputs(EnumCube.COKE_BLOCK.getItem(), ItemList.SFMixture.get(2))
                 .circuit(1)
                 .itemOutputs(ItemList.Block_SSFUEL.get(1))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 300))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 300))
                 .duration(5 * SECONDS)
                 .eut(250)
                 .addTo(mixerRecipes);
@@ -1444,7 +1438,7 @@ public class MixerRecipes implements Runnable {
                     MaterialLibAPI.getStack(Materials.Diamond, Shapes.dust, 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Block_SSFUEL.get(4))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 480))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 480))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_HV)
                 .addTo(mixerRecipes);
@@ -1453,7 +1447,7 @@ public class MixerRecipes implements Runnable {
                 .itemInputs(EnumCube.COKE_BLOCK.getItem(), ItemList.SFMixture.get(2))
                 .circuit(1)
                 .itemOutputs(ItemList.Block_SSFUEL.get(1))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 120))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 120))
                 .duration(5 * SECONDS)
                 .eut(250)
                 .addTo(mixerRecipes);
@@ -1467,7 +1461,7 @@ public class MixerRecipes implements Runnable {
                     getModItem(Thaumcraft.ID, "ItemResource", 4))
                 .circuit(1)
                 .itemOutputs(ItemList.Block_MSSFUEL.get(1))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidLiquid, 300))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitroFuel, FluidShapes.fluidGt, 300))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_HV)
                 .addTo(mixerRecipes);
@@ -1479,7 +1473,7 @@ public class MixerRecipes implements Runnable {
                     getModItem(Thaumcraft.ID, "ItemResource", 4))
                 .circuit(1)
                 .itemOutputs(ItemList.Block_MSSFUEL.get(1))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidLiquid, 120))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GasolinePremium, FluidShapes.fluidGt, 120))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_HV)
                 .addTo(mixerRecipes);
@@ -1682,7 +1676,7 @@ public class MixerRecipes implements Runnable {
                     MaterialLibAPI.getFluidStack(Materials.Iron, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Calcium, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Niobium, FluidShapes.fluidPlasma, 1_000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTCC, FluidShapes.fluidLiquid, 1_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTCC, FluidShapes.fluidGt, 1_000))
                 .duration(41 * MINUTES + 40 * SECONDS)
                 .eut(TierEU.RECIPE_ZPM)
                 .addTo(mixerNonCellRecipes);
@@ -1690,12 +1684,12 @@ public class MixerRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .circuit(10)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.DTCC, FluidShapes.fluidLiquid, 1_000),
+                    MaterialLibAPI.getFluidStack(Materials.DTCC, FluidShapes.fluidGt, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Nickel, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Boron, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Sulfur, FluidShapes.fluidPlasma, 1_000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTPC, FluidShapes.fluidLiquid, 1_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTPC, FluidShapes.fluidGt, 1_000))
                 .duration(41 * MINUTES + 40 * SECONDS)
                 .eut(TierEU.RECIPE_UV)
                 .addTo(mixerNonCellRecipes);
@@ -1703,12 +1697,12 @@ public class MixerRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .circuit(11)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.DTPC, FluidShapes.fluidLiquid, 1_000),
+                    MaterialLibAPI.getFluidStack(Materials.DTPC, FluidShapes.fluidGt, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Zinc, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Silver, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Titanium, FluidShapes.fluidPlasma, 1_000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTRC, FluidShapes.fluidLiquid, 1_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTRC, FluidShapes.fluidGt, 1_000))
                 .duration(41 * MINUTES + 40 * SECONDS)
                 .eut(TierEU.RECIPE_UHV)
                 .addTo(mixerNonCellRecipes);
@@ -1716,12 +1710,12 @@ public class MixerRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .circuit(12)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.DTRC, FluidShapes.fluidLiquid, 1_000),
+                    MaterialLibAPI.getFluidStack(Materials.DTRC, FluidShapes.fluidGt, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Americium, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Bismuth, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Tin, FluidShapes.fluidPlasma, 1_000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTEC, FluidShapes.fluidLiquid, 1_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTEC, FluidShapes.fluidGt, 1_000))
                 .duration(41 * MINUTES + 40 * SECONDS)
                 .eut(TierEU.RECIPE_UEV)
                 .addTo(mixerNonCellRecipes);
@@ -1729,12 +1723,12 @@ public class MixerRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .circuit(13)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.DTEC, FluidShapes.fluidLiquid, 1_000),
+                    MaterialLibAPI.getFluidStack(Materials.DTEC, FluidShapes.fluidGt, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Lead, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Thorium, FluidShapes.fluidPlasma, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.Orikalkum, FluidShapes.fluidPlasma, 100),
-                    MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 25))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTSC, FluidShapes.fluidLiquid, 1_000))
+                    MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 25))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTSC, FluidShapes.fluidGt, 1_000))
                 .duration(41 * MINUTES + 40 * SECONDS)
                 .eut(TierEU.RECIPE_UIV)
                 .addTo(mixerNonCellRecipes);
@@ -1743,8 +1737,8 @@ public class MixerRecipes implements Runnable {
         if (Mods.CropsNH.isModLoaded()) {
             GTValues.RA.stdBuilder()
                 .itemInputs(getModItem(Mods.CropsNH.ID, "weedEX", 1))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaphthenicAcid, FluidShapes.fluidLiquid, 10))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WeedEX9000, FluidShapes.fluidLiquid, 750))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaphthenicAcid, FluidShapes.fluidGt, 10))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WeedEX9000, FluidShapes.fluidGt, 750))
                 .duration(5 * SECONDS)
                 .eut(100)
                 .addTo(mixerRecipes);
@@ -1760,7 +1754,7 @@ public class MixerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.AtomicSeparationCatalyst, Shapes.dust, 13))
             .circuit(6)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Mellion, Shapes.dust, 63))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 5_000))
             .duration(15 * SECONDS)
             .eut((int) TierEU.RECIPE_UMV)
             .addTo(mixerRecipes);

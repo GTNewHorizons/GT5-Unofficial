@@ -27,8 +27,8 @@ public class CoverSteamValve extends CoverPump {
             .getName();
         return GTModHandler.isAnySteam(fluid) || GTModHandler.isSuperHeatedSteam(fluid)
             || fluidname.equals("supercriticalsteam")
-            || fluid.getFluid() == MaterialLibAPI.getFluid(Materials.DenseSteam, FluidShapes.fluidGas)
-            || fluid.getFluid() == MaterialLibAPI.getFluid(Materials.DenseSuperheatedSteam, FluidShapes.fluidGas)
-            || fluid.getFluid() == MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGas);
+            || fluid.getFluid() == MaterialLibAPI.getFluid(Materials.DenseSteam, FluidShapes.fluidGt)
+            || fluid.getFluid() == MaterialLibAPI.getFluid(Materials.DenseSuperheatedSteam, FluidShapes.fluidGt)
+            || fluid.getFluid() == MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGt);
     }
 }

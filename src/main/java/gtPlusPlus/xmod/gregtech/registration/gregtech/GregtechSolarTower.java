@@ -25,8 +25,8 @@ public class GregtechSolarTower {
 
         // NEI recipe
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SolarSaltCold, FluidShapes.fluidLiquid, 1000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SolarSaltHot, FluidShapes.fluidLiquid, 1000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SolarSaltCold, FluidShapes.fluidGt, 1000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SolarSaltHot, FluidShapes.fluidGt, 1000))
             .duration(0)
             .eut(0)
             .addTo(RecipeMaps.solarTowerRecipes);

@@ -185,7 +185,7 @@ public class FormingPressRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.nanite, 4),
                 MaterialLibAPI.getStack(Materials.SixPhasedCopper, Shapes.nanite, 4),
                 MaterialLibAPI.getStack(Materials.BlackDwarfMatter, Shapes.plate, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 4_096_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 4_096_000))
             .itemOutputs(ItemList.NaniteFramework.get(1))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_UXV)
@@ -244,8 +244,7 @@ public class FormingPressRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Infinity, Shapes.plate, 8),
                 MaterialLibAPI.getStack(Materials.Tairitsu, Shapes.ring, 2),
                 MaterialLibAPI.getStack(Materials.ElectrumFlux, Shapes.screw, 16))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 10 * INGOTS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 10 * INGOTS))
             .itemOutputs(ItemList.T3Sawblade.get(1))
             .duration(120 * SECONDS)
             .eut(TierEU.RECIPE_UHV)
@@ -259,7 +258,7 @@ public class FormingPressRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.MetastableOganesson, Shapes.screw, 16))
             .fluidInputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 10 * INGOTS))
+                    .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 10 * INGOTS))
             .itemOutputs(ItemList.T4Sawblade.get(1))
             .duration(120 * SECONDS)
             .eut(TierEU.RECIPE_UIV)
@@ -272,7 +271,7 @@ public class FormingPressRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Netherite, Shapes.stick, 12),
                 MaterialLibAPI.getStack(Materials.Netherite, TEBlockShapes.frameGt, 1))
             .itemOutputs(new ItemStack(ItemRegistry.bw_glasses[0], 1, 9))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UnformedHexanite, FluidShapes.fluidLiquid, 8 * INGOTS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UnformedHexanite, FluidShapes.fluidGt, 8 * INGOTS))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_UIV)
             .addTo(formingPressRecipes);

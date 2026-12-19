@@ -300,7 +300,7 @@ public class MTEHeatExchanger extends MTEEnhancedMultiBlockBase<MTEHeatExchanger
                     if (superheated) {
                         addOutput(FluidRegistry.getFluidStack("ic2superheatedsteam", tGeneratedEU));
                     } else {
-                        addOutput(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, tGeneratedEU));
+                        addOutput(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, tGeneratedEU));
                     }
                     dryHeatCounter = 0;
                 } else {

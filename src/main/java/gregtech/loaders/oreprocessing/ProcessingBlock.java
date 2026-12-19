@@ -223,7 +223,7 @@ public class ProcessingBlock implements PartRecipeGenerator {
                     .fluidInputs(
                         MaterialLibAPI.getFluidStack(
                             Materials.Lubricant,
-                            FluidShapes.fluidLiquid,
+                            FluidShapes.fluidGt,
                             (int) (Math.max(
                                 1,
                                 Math.min(250, Math.max(MaterialUtils.mass(material) * 10L, 1L) * TICKS * 30 / 1280)))))
@@ -279,7 +279,7 @@ public class ProcessingBlock implements PartRecipeGenerator {
                     .fluidInputs(
                         MaterialLibAPI.getFluidStack(
                             Materials.Lubricant,
-                            FluidShapes.fluidLiquid,
+                            FluidShapes.fluidGt,
                             (int) (Math.max(
                                 1,
                                 Math.min(250, Math.max(MaterialUtils.mass(material) * 10L, 1L) * TICKS * 30 / 1280)))))

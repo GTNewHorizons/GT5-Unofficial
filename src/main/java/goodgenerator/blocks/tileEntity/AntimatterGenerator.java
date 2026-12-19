@@ -151,8 +151,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
 
         while (i < inputFluids.size()) {
             FluidStack inputFluid = inputFluids.get(i);
-            if (inputFluid
-                .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Antimatter, FluidShapes.fluidLiquid, 1))) {
+            if (inputFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Antimatter, FluidShapes.fluidGt, 1))) {
                 containedAntimatter += inputFluid.amount;
             } else {
                 catalystFluid = inputFluid.copy();

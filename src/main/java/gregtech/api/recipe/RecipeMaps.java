@@ -1468,7 +1468,7 @@ public final class RecipeMaps {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.Lubricant,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) clamp((long) aDuration * aEUt / 1280, 1, 250)))
                 .duration(aDuration)
                 .build()
@@ -1476,7 +1476,7 @@ public final class RecipeMaps {
             b.fluidInputs(
                 MaterialLibAPI.getFluidStack(
                     Materials.DimensionallyShiftedSuperfluid,
-                    FluidShapes.fluidLiquid,
+                    FluidShapes.fluidGt,
                     (int) clamp((long) aDuration * aEUt / 4000, 1, 10)))
                 .duration((int) (aDuration / 2.5))
                 .build()

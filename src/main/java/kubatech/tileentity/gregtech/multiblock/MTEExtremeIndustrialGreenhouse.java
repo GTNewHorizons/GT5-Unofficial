@@ -138,7 +138,7 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
     private static final String[] SETUP_PHASE_KEYS = { "kubatech.gui.text.operating", "kubatech.gui.text.input",
         "kubatech.gui.text.output" };
 
-    private static final Fluid WEEDEX_FLUID = MaterialLibAPI.getFluid(Materials.WeedEX9000, FluidShapes.fluidLiquid);
+    private static final Fluid WEEDEX_FLUID = MaterialLibAPI.getFluid(Materials.WeedEX9000, FluidShapes.fluidGt);
     private static final List<ItemStack> FERTILIZER_ITEM_LIST = new ArrayList<>();
 
     public static void addFertilizerItem(ItemStack fertilizer) {

@@ -417,7 +417,7 @@ public class MTEPurificationUnitPhAdjustment extends MTEPurificationUnitBase<MTE
                 // Little easier egg: Fluoroantimonic acid has a pH value of -31, it's an acid so strong it will
                 // instantly shatter the glass in the structure.
 
-                Fluid acid = MaterialLibAPI.getFluid(Materials.FluoroantimonicAcid, FluidShapes.fluidLiquid);
+                Fluid acid = MaterialLibAPI.getFluid(Materials.FluoroantimonicAcid, FluidShapes.fluidGt);
                 if (stack != null && stack.getFluid()
                     .equals(acid)) {
                     // TODO: Actually break the glass and trigger achievement lol

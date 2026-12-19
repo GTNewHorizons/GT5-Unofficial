@@ -163,7 +163,7 @@ public class MTEReplicator extends MTEBasicMachine {
 
     @Override
     public boolean isFluidInputAllowed(FluidStack aFluid) {
-        return aFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 1));
+        return aFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 1));
     }
 
     @Override

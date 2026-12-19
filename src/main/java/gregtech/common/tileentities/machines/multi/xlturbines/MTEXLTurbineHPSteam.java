@@ -101,7 +101,7 @@ public class MTEXLTurbineHPSteam extends MTEXLTurbineBase {
         boolean hasConsumedSteam = false;
 
         storedFluid = 0;
-        Fluid denseSuperheatedSteam = MaterialLibAPI.getFluid(Materials.DenseSuperheatedSteam, FluidShapes.fluidGas);
+        Fluid denseSuperheatedSteam = MaterialLibAPI.getFluid(Materials.DenseSuperheatedSteam, FluidShapes.fluidGt);
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
             FluidStack fluid = aFluids.get(i);
             if (GTModHandler.isSuperHeatedSteam(fluid)) {
@@ -151,9 +151,9 @@ public class MTEXLTurbineHPSteam extends MTEXLTurbineBase {
         tEU = totalFlow;
         if (isUsingDenseSteam) {
             addOutputPartial(
-                MaterialLibAPI.getFluidStack(Materials.DenseSteam, FluidShapes.fluidGas, steamFlowForNextSteam));
+                MaterialLibAPI.getFluidStack(Materials.DenseSteam, FluidShapes.fluidGt, steamFlowForNextSteam));
         } else {
-            addOutputPartial(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, totalFlow));
+            addOutputPartial(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, totalFlow));
         }
         if (totalFlow != realOptFlow) {
             float efficiency = 1.0f - Math.abs((totalFlow - (float) realOptFlow) / (float) realOptFlow);

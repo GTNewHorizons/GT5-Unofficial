@@ -56,9 +56,9 @@ public class NaquadahRecipeLoader {
                 MaterialLibAPI.getStack(Materials.Adamantium, Shapes.dust, 64),
                 MaterialLibAPI.getStack(Materials.Gallium, Shapes.dust, 64))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 64_000),
-                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 64_000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 100))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 64_000),
+                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 64_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 100))
             .duration(10 * SECONDS)
             .eut(GTValues.VP[10])
             .metadata(QFT_CATALYST, GregtechItemList.SimpleNaquadahCatalyst.get(0))
@@ -74,9 +74,9 @@ public class NaquadahRecipeLoader {
                 MaterialLibAPI.getStack(Materials.InertEnrichedNaquadah, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Trinium, Shapes.dust, 64))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 16_000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 100))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 32_000))
+                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 32_000))
             .duration(10 * SECONDS)
             .eut(GTValues.VP[11])
             .metadata(QFT_CATALYST, GregtechItemList.SimpleNaquadahCatalyst.get(0))
@@ -93,9 +93,9 @@ public class NaquadahRecipeLoader {
                 MaterialLibAPI.getStack(Materials.Indium, Shapes.dust, 64),
                 ItemList.NaquadriaSupersolid.get(1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidLiquid, 16_000),
-                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 16_000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 100))
+                MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidGt, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 100))
             .duration(5 * SECONDS)
             .eut(GTValues.VP[12])
             .metadata(QFT_CATALYST, GregtechItemList.AdvancedNaquadahCatalyst.get(0))
@@ -143,9 +143,9 @@ public class NaquadahRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.NaquadahOxideMixture, Shapes.dust, 2))
             .circuit(1)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FluoroantimonicAcid, FluidShapes.fluidLiquid, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FluoroantimonicAcid, FluidShapes.fluidGt, 3_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadahEmulsion, FluidShapes.fluidLiquid, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadahEmulsion, FluidShapes.fluidGt, 2_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.TitaniumTrifluoride, Shapes.dust, 4))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV)
@@ -156,8 +156,8 @@ public class NaquadahRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.TitaniumTrifluoride, Shapes.dust, 4))
             .circuit(1)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 3_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 3_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Titanium, Shapes.ingotHot, 1))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_EV)
@@ -167,10 +167,10 @@ public class NaquadahRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GTUtility.copyAmount(0, MaterialLibAPI.getStack(Materials.Copper, Shapes.plate, 1)),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SeedOil, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 8))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SeedOil, FluidShapes.fluidGt, 3_000))
             .itemOutputs(ItemList.Cell_Empty.get(8))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials._2Ethyl1Hexanol, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials._2Ethyl1Hexanol, FluidShapes.fluidGt, 1_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -179,10 +179,10 @@ public class NaquadahRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 2))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials._2Ethyl1Hexanol, FluidShapes.fluidLiquid, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials._2Ethyl1Hexanol, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 1_000))
             .duration(1 * MINUTES)
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -194,38 +194,36 @@ public class NaquadahRecipeLoader {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.NaquadahAdamantiumSolution, CellShapes.cell, 30),
                 ItemList.Cell_Empty.get(10))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FluorineRichWasteLiquid, FluidShapes.fluidLiquid, 10_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FluorineRichWasteLiquid, FluidShapes.fluidGt, 10_000))
             .duration(3 * MINUTES + 20 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(chemicalReactorRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000),
-                MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadahSolution, FluidShapes.fluidLiquid, 36_000))
+                MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadahSolution, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FluorineRichWasteLiquid, FluidShapes.fluidLiquid, 10_000),
-                MaterialLibAPI.getFluidStack(Materials.NaquadahAdamantiumSolution, FluidShapes.fluidLiquid, 30_000))
+                MaterialLibAPI.getFluidStack(Materials.FluorineRichWasteLiquid, FluidShapes.fluidGt, 10_000),
+                MaterialLibAPI.getFluidStack(Materials.NaquadahAdamantiumSolution, FluidShapes.fluidGt, 30_000))
             .duration(3 * MINUTES + 20 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Quicklime, Shapes.dust, 40))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.FluorineRichWasteLiquid, FluidShapes.fluidLiquid, 1_500))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FluorineRichWasteLiquid, FluidShapes.fluidGt, 1_500))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Fluorspar, Shapes.dust, 60))
             .duration(50 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(UniversalChemical);
 
         CrackRecipeAdder.addUniversalDistillationRecipe(
-            MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 10_000),
-            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidLiquid, 3_000),
-                MaterialLibAPI.getFluidStack(Materials.Phenol, FluidShapes.fluidLiquid, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 5_000) },
+            MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 10_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidGt, 3_000),
+                MaterialLibAPI.getFluidStack(Materials.Phenol, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 5_000) },
             MaterialLibAPI.getStack(Materials.Chrome, Shapes.dust, 3),
             15 * SECONDS,
             TierEU.RECIPE_HV);
@@ -235,9 +233,8 @@ public class NaquadahRecipeLoader {
                 MaterialLibAPI.getStack(Materials.Adamantine, Shapes.dust, 4),
                 MaterialLibAPI.getStack(Materials.NaquadahOxideMixture, Shapes.dust, 2),
                 MaterialLibAPI.getStack(Materials.ConcentratedEnrichedNaquadahSludge, Shapes.dust, 1))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahAdamantiumSolution, FluidShapes.fluidLiquid, 3_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NaquadahRichSolution, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaquadahAdamantiumSolution, FluidShapes.fluidGt, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NaquadahRichSolution, FluidShapes.fluidGt, 2_000))
             .duration(5 * SECONDS)
             .eut(0)
             .metadata(NKE_RANGE, computeRangeNKE(230, 200))
@@ -245,9 +242,9 @@ public class NaquadahRecipeLoader {
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 27))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaquadahRichSolution, FluidShapes.fluidLiquid, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaquadahRichSolution, FluidShapes.fluidGt, 5_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Naquadahine, Shapes.dust, 30))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 1_000))
             .duration(50 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(autoclaveRecipes);
@@ -257,7 +254,7 @@ public class NaquadahRecipeLoader {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Naquadahine, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 1_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Naquadah, Shapes.ingotHot, 1))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_IV)
@@ -268,14 +265,14 @@ public class NaquadahRecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 27))
             .circuit(1)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadahEmulsion, FluidShapes.fluidLiquid, 10_000))
+                MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadahEmulsion, FluidShapes.fluidGt, 10_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.GalliumHydroxide, Shapes.dust, 64),
                 MaterialLibAPI.getStack(Materials.GalliumHydroxide, Shapes.dust, 48),
                 MaterialLibAPI.getStack(Materials.Antimony, Shapes.dust, 15))
             .outputChances(6250, 6250, 10000)
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadahSolution, FluidShapes.fluidLiquid, 9_000))
+                MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadahSolution, FluidShapes.fluidGt, 9_000))
             .duration(50 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(centrifugeRecipes);
@@ -283,11 +280,11 @@ public class NaquadahRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.EnrichedNaquadahOxideMixture, Shapes.dust, 4))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 18_000))
+                MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 18_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.EnrichedNaquadahRichSolution, FluidShapes.fluidLiquid, 4_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.EnrichedNaquadahRichSolution, FluidShapes.fluidGt, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.NaquadahOxideMixture, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.TriniumSulphate, Shapes.dust, 1))
@@ -298,8 +295,8 @@ public class NaquadahRecipeLoader {
         // ZnSO4 + 2H = H2SO4 + Zn
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.ZincSulfate, Shapes.dust, 6))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Zinc, Shapes.dust, 1))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_ULV)
@@ -308,9 +305,9 @@ public class NaquadahRecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 60))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.EnrichedNaquadahRichSolution, FluidShapes.fluidLiquid, 10_000))
+                MaterialLibAPI.getFluidStack(Materials.EnrichedNaquadahRichSolution, FluidShapes.fluidGt, 10_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.ConcentratedEnrichedNaquadahSludge, Shapes.dust, 8))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 2_500))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 2_500))
             .duration(50 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(autoclaveRecipes);
@@ -346,8 +343,8 @@ public class NaquadahRecipeLoader {
         // KeSO4 + 2H = Ke + H2SO4
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.TriniumSulphate, Shapes.dust, 6))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Trinium, Shapes.dust, 1))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_HV)
@@ -355,7 +352,7 @@ public class NaquadahRecipeLoader {
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.NaquadriaOxideMixture, Shapes.dust, 4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidGt, 4_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.IndiumPhosphate, Shapes.dust, 6),
                 MaterialLibAPI.getStack(Materials.LowQualityNaquadriaPhosphate, Shapes.dust, 4))
@@ -393,7 +390,7 @@ public class NaquadahRecipeLoader {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.LowQualityNaquadriaPhosphate, Shapes.dust, 10),
                 MaterialLibAPI.getStack(Materials.SulfuricAcid, CellShapes.cell, 30))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NaquadriaRichSolution, FluidShapes.fluidLiquid, 9_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NaquadriaRichSolution, FluidShapes.fluidGt, 9_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Barite, Shapes.dust, 1), ItemList.Cell_Empty.get(30))
             .duration(50 * SECONDS)
             .eut(TierEU.RECIPE_IV)
@@ -403,7 +400,7 @@ public class NaquadahRecipeLoader {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.NaquadriaSulphate, Shapes.dust, 44),
                 MaterialLibAPI.getStack(Materials.LowQualityNaquadriaSulphate, Shapes.dust, 6))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaquadriaRichSolution, FluidShapes.fluidLiquid, 9_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaquadriaRichSolution, FluidShapes.fluidGt, 9_000))
             .duration(5 * SECONDS)
             .eut(0)
             .metadata(NKE_RANGE, computeRangeNKE(1100, 1050))
@@ -413,19 +410,19 @@ public class NaquadahRecipeLoader {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.LowQualityNaquadriaSulphate, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 500))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadriaSulphate, FluidShapes.fluidLiquid, 3_500))
+                MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadriaSulphate, FluidShapes.fluidGt, 3_500))
             .itemOutputs(ItemList.Cell_Empty.get(3))
             .duration(25 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(UniversalChemical);
 
         CrackRecipeAdder.addUniversalDistillationRecipe(
-            MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadriaSulphate, FluidShapes.fluidLiquid, 7_000),
-            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.NaquadriaRichSolution, FluidShapes.fluidLiquid, 5_400),
-                MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidLiquid, 12_000) },
+            MaterialLibAPI.getFluidStack(Materials.LowQualityNaquadriaSulphate, FluidShapes.fluidGt, 7_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.NaquadriaRichSolution, FluidShapes.fluidGt, 5_400),
+                MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidGt, 12_000) },
             MaterialLibAPI.getStack(Materials.EnrichedNaquadahOxideMixture, Shapes.dust, 2),
             25 * SECONDS,
             TierEU.RECIPE_IV);
@@ -456,7 +453,7 @@ public class NaquadahRecipeLoader {
 
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Shape_Mold_Ball.get(0))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaquadahGoo, FluidShapes.fluidLiquid, 72))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaquadahGoo, FluidShapes.fluidGt, 72))
             .itemOutputs(ItemRefer.Naquadah_Mass.get(1))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -464,7 +461,7 @@ public class NaquadahRecipeLoader {
 
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Shape_Mold_Ball.get(0))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.EnrichedNaquadahGoo, FluidShapes.fluidLiquid, 72))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.EnrichedNaquadahGoo, FluidShapes.fluidGt, 72))
             .itemOutputs(ItemRefer.Enriched_Naquadah_Mass.get(1))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -472,7 +469,7 @@ public class NaquadahRecipeLoader {
 
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Shape_Mold_Ball.get(0))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaquadriaGoo, FluidShapes.fluidLiquid, 72))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NaquadriaGoo, FluidShapes.fluidGt, 72))
             .itemOutputs(ItemRefer.Naquadria_Mass.get(1))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -546,17 +543,17 @@ public class NaquadahRecipeLoader {
         GTValues.RA.stdBuilder()
             .circuit(24)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGas, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 1_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(multiblockChemicalReactorRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Ethylene, CellShapes.cellGas, 1))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Ethylene, CellShapes.cell, 1))
             .circuit(24)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 2_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Ethanol, CellShapes.cell, 1))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV)

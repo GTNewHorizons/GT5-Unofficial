@@ -47,12 +47,11 @@ public class MTECompressedFluidHatch extends MTEHatchInput {
     @Override
     public boolean isFluidInputAllowed(FluidStack aFluid) {
         return GTUtility
-            .areFluidsEqual(aFluid, MaterialLibAPI.getFluidStack(Materials.LiquidAir, FluidShapes.fluidLiquid, 1))
-            || GTUtility.areFluidsEqual(
-                aFluid,
-                MaterialLibAPI.getFluidStack(Materials.NetherSemiFluid, FluidShapes.fluidLiquid, 1))
+            .areFluidsEqual(aFluid, MaterialLibAPI.getFluidStack(Materials.LiquidAir, FluidShapes.fluidGt, 1))
             || GTUtility
-                .areFluidsEqual(aFluid, MaterialLibAPI.getFluidStack(Materials.ToxicAir, FluidShapes.fluidGas, 1));
+                .areFluidsEqual(aFluid, MaterialLibAPI.getFluidStack(Materials.NetherSemiFluid, FluidShapes.fluidGt, 1))
+            || GTUtility
+                .areFluidsEqual(aFluid, MaterialLibAPI.getFluidStack(Materials.ToxicAir, FluidShapes.fluidGt, 1));
     }
 
     @Override

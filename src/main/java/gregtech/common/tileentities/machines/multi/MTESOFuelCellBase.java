@@ -94,7 +94,7 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
                     if (this.depleteInput(liquid)) {
 
                         if (!this.depleteInput(
-                            MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, this.oxygenPerTick))) {
+                            MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, this.oxygenPerTick))) {
                             this.mEUt = 0;
                             this.mEfficiency = 0;
                             return CheckRecipeResultRegistry.NO_FUEL_FOUND;

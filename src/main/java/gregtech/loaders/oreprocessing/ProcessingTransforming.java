@@ -57,7 +57,7 @@ public class ProcessingTransforming implements PartRecipeGenerator {
                             .fluidInputs(
                                 MaterialLibAPI.getFluidStack(
                                     Materials.FierySteel,
-                                    FluidShapes.fluidLiquid,
+                                    FluidShapes.fluidGt,
                                     (int) (GTUtility.translateMaterialToAmount(prefix.getMaterialAmount(), 250, true))))
                             .duration(5 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)
@@ -87,7 +87,7 @@ public class ProcessingTransforming implements PartRecipeGenerator {
                             .fluidInputs(
                                 MaterialLibAPI.getFluidStack(
                                     Materials.FierySteel,
-                                    FluidShapes.fluidLiquid,
+                                    FluidShapes.fluidGt,
                                     (int) (GTUtility.translateMaterialToAmount(prefix.getMaterialAmount(), 225, true))))
                             .duration(5 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)
@@ -117,7 +117,7 @@ public class ProcessingTransforming implements PartRecipeGenerator {
                             .fluidInputs(
                                 MaterialLibAPI.getFluidStack(
                                     Materials.FierySteel,
-                                    FluidShapes.fluidLiquid,
+                                    FluidShapes.fluidGt,
                                     (int) (GTUtility.translateMaterialToAmount(prefix.getMaterialAmount(), 200, true))))
                             .duration(5 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)

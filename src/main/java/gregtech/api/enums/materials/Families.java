@@ -112,10 +112,11 @@ public class Families {
             .generateShapes(Shapes.gearGt, Shapes.gearGtSmall, Shapes.rotor)
             .build();
         liquids = MaterialLibAPI.newFamily("gregtech", "Liquids")
-            .generateShapes(FluidShapes.fluidLiquid, CellShapes.cell)
+            .generateShapes(FluidShapes.fluidGt, CellShapes.cell)
             .build();
         gases = MaterialLibAPI.newFamily("gregtech", "Gases")
-            .generateShapes(FluidShapes.fluidGas, CellShapes.cellGas)
+            .generateShapes(FluidShapes.fluidGt, CellShapes.cell)
+            .setProperty(GTMaterialProperties.GASEOUS, true)
             .build();
         moltens = MaterialLibAPI.newFamily("gregtech", "Moltens")
             .generateShapes(FluidShapes.fluidMolten, CellShapes.cellMolten)

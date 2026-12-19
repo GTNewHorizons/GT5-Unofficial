@@ -76,7 +76,7 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
     // spotless:on
 
     private static final int MAIN_CASING_INDEX = getTextureIndex(GregTechAPI.sBlockCasings9, 10);
-    private static final FluidStack OZONE = MaterialLibAPI.getFluidStack(Materials.Ozone, FluidShapes.fluidGas, 1);
+    private static final FluidStack OZONE = MaterialLibAPI.getFluidStack(Materials.Ozone, FluidShapes.fluidGt, 1);
 
     private static final int OFFSET_X = 6;
     private static final int OFFSET_Y = 9;
@@ -198,7 +198,7 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
                     "bonus",
                     SUCCESS_PER_OZONE_DOUBLING,
                     "ozone",
-                    MaterialLibAPI.getFluidStack(Materials.Ozone, FluidShapes.fluidGas, 1)
+                    MaterialLibAPI.getFluidStack(Materials.Ozone, FluidShapes.fluidGt, 1)
                         .getLocalizedName()))
             .beginStructureBlock(9, 10, 5, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))

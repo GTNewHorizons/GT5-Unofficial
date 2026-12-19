@@ -75,12 +75,12 @@ public class MaterialUtils {
     }
 
     /// Returns the gas stack for a [GTMaterialProperties#COMPOSITION] entry, at 1000 mB per unit of the entry's
-    /// amount. Null when the material carries no `fluidGas` shape.
+    /// amount. Null when the material is not [GTMaterialProperties#GASEOUS].
     public static @Nullable FluidStack compositionGas(MaterialRefStack entry) {
         Material material = entry.material()
             .resolve();
-        if (!material.hasShape(FluidShapes.fluidGas)) return null;
-        return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidGas, (int) (1000 * entry.amount()));
+        if (!material.getProperty(GTMaterialProperties.GASEOUS)) return null;
+        return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidGt, (int) (1000 * entry.amount()));
     }
 
     /// Returns whether the material carries the [FluidShapes#fluidMolten] shape.
@@ -125,16 +125,15 @@ public class MaterialUtils {
         return name == null ? null : FluidRegistry.getFluidStack(name, (int) amount);
     }
 
-    /// Returns the first of the material's molten, liquid and gas fluids as a stack of `amount`. Null when it
-    /// carries none of the three shapes.
+    /// Returns the first of the material's molten and `fluidGt` fluids as a stack of `amount`. Null when it
+    /// carries neither shape.
     public static @Nullable FluidStack anyFluid(@Nullable Material material, long amount) {
         Fluid fluid = anyFluidOf(material);
         return fluid == null ? null : new FluidStack(fluid, (int) amount);
     }
 
     /// The shapes [#anyFluidOf] tries, in fixed order: molten, then liquid, then gas.
-    private static final Shape[] ANY_FLUID_SHAPES = { FluidShapes.fluidMolten, FluidShapes.fluidLiquid,
-        FluidShapes.fluidGas };
+    private static final Shape[] ANY_FLUID_SHAPES = { FluidShapes.fluidMolten, FluidShapes.fluidGt };
 
     /// Same as [#anyFluid], as a bare [Fluid].
     public static @Nullable Fluid anyFluidOf(@Nullable Material material) {
@@ -186,34 +185,29 @@ public class MaterialUtils {
         PLASMA
     }
 
-    /// The shapes that can back each fluid state, in resolution order. A material whose liquid and gas share a
-    /// Forge fluid name registers only one MaterialLib fluid, so liquid and gas each fall back to the other's shape.
-    private static final EnumMap<FluidState, Shape[]> STATE_SHAPES = new EnumMap<>(
-        Map.of(
-            FluidState.LIQUID,
-            new Shape[] { FluidShapes.fluidLiquid, FluidShapes.fluidGas },
-            FluidState.GAS,
-            new Shape[] { FluidShapes.fluidGas, FluidShapes.fluidLiquid },
-            FluidState.MOLTEN,
-            new Shape[] { FluidShapes.fluidMolten },
-            FluidState.PLASMA,
-            new Shape[] { FluidShapes.fluidPlasma }));
+    /// The shape backing each fluid state. Liquids and gases share [FluidShapes#fluidGt].
+    private static Shape stateShape(FluidState state) {
+        return switch (state) {
+            case LIQUID, GAS -> FluidShapes.fluidGt;
+            case MOLTEN -> FluidShapes.fluidMolten;
+            case PLASMA -> FluidShapes.fluidPlasma;
+        };
+    }
 
-    /// Returns the fluid backing `state`. A material listed in [MaterialFluidNames] must declare the slot, and the
-    /// fluid is the one MaterialLib registered for the first shape in [#STATE_SHAPES] that the material generates.
-    /// Any other material resolves through the state's own shape alone.
+    /// Returns the fluid backing `state`. A material listed in [MaterialFluidNames] answers for the states it declares
+    /// a slot for. Any other material answers for its `fluidGt` fluid as a gas when it is
+    /// [GTMaterialProperties#GASEOUS] and as a liquid otherwise.
     private static @Nullable Fluid resolveSlotFluid(@Nullable Material material, FluidState state,
         Function<FluidNames, FluidRef> slot) {
         if (material == null) return null;
-        Shape[] shapes = STATE_SHAPES.get(state);
         FluidNames legacyFluids = MaterialFluidNames.of(material.getName());
-        if (legacyFluids == null) return MaterialLibAPI.getFluid(material, shapes[0]);
-        if (slot.apply(legacyFluids) == null) return null;
-        for (Shape shape : shapes) {
-            Fluid fluid = MaterialLibAPI.getFluid(material, shape);
-            if (fluid != null) return fluid;
-        }
-        return null;
+        if (legacyFluids != null) {
+            if (slot.apply(legacyFluids) == null) return null;
+        } else if ((state == FluidState.LIQUID || state == FluidState.GAS)
+            && (state == FluidState.GAS) != material.getProperty(GTMaterialProperties.GASEOUS)) {
+                return null;
+            }
+        return MaterialLibAPI.getFluid(material, stateShape(state));
     }
 
     /// Returns the material that owns `fluid` per [MaterialLibAPI#lookupFluid], or null when no material does.

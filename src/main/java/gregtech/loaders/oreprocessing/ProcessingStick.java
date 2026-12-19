@@ -139,7 +139,7 @@ public class ProcessingStick implements PartRecipeGenerator {
                     .fluidInputs(
                         MaterialLibAPI.getFluidStack(
                             Materials.Lubricant,
-                            FluidShapes.fluidLiquid,
+                            FluidShapes.fluidGt,
                             (int) (Math.max(
                                 1,
                                 Math.min(

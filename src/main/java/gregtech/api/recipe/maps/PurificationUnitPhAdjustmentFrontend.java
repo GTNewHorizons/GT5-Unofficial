@@ -69,7 +69,7 @@ public class PurificationUnitPhAdjustmentFrontend extends PurificationUnitRecipe
                     "GT5U.nei.purified_water.grade_4.0",
                     MTEPurificationUnitPhAdjustment.PH_PER_ALKALINE_DUST * 64));
         } else if (fluid != null && fluid
-            .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))) {
+            .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))) {
                 currentTip.add(
                     StatCollector.translateToLocalFormatted(
                         "GT5U.nei.purified_water.grade_4.1",

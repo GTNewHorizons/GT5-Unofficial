@@ -70,28 +70,28 @@ public class FluidExtractorRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.fish, 1, 0))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FishOil, FluidShapes.fluidLiquid, 40))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FishOil, FluidShapes.fluidGt, 40))
             .duration(16 * TICKS)
             .eut(4)
             .addTo(fluidExtractionRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.fish, 1, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FishOil, FluidShapes.fluidLiquid, 60))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FishOil, FluidShapes.fluidGt, 60))
             .duration(16 * TICKS)
             .eut(4)
             .addTo(fluidExtractionRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.fish, 1, 2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FishOil, FluidShapes.fluidLiquid, 70))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FishOil, FluidShapes.fluidGt, 70))
             .duration(16 * TICKS)
             .eut(4)
             .addTo(fluidExtractionRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.fish, 1, 3))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FishOil, FluidShapes.fluidLiquid, 30))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FishOil, FluidShapes.fluidGt, 30))
             .duration(16 * TICKS)
             .eut(4)
             .addTo(fluidExtractionRecipes);
@@ -100,7 +100,7 @@ public class FluidExtractorRecipes implements Runnable {
             .itemInputs(new ItemStack(Items.coal, 1, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Ash, Shapes.dust, 1))
             .outputChances(1000)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidLiquid, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 100))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(fluidExtractionRecipes);
@@ -109,7 +109,7 @@ public class FluidExtractorRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 1))
             .itemOutputs(ItemList.IC2_Plantball.get(1L))
             .outputChances(100)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidLiquid, 5))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 5))
             .duration(16 * TICKS)
             .eut(4)
             .addTo(fluidExtractionRecipes);
@@ -125,14 +125,14 @@ public class FluidExtractorRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(Thaumcraft.ID, "ItemResource", 1L, 3))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidGt, 1_000))
             .duration(6 * SECONDS + 8 * TICKS)
             .eut(4)
             .addTo(fluidExtractionRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Monazite, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 200))
             .duration(3 * SECONDS + 4 * TICKS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(fluidExtractionRecipes);
@@ -453,21 +453,21 @@ public class FluidExtractorRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.wheat_seeds, 1, 32767))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeedOil, FluidShapes.fluidLiquid, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeedOil, FluidShapes.fluidGt, 10))
             .duration(1 * SECONDS + 12 * TICKS)
             .eut(2)
             .addTo(fluidExtractionRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.melon_seeds, 1, 32767))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeedOil, FluidShapes.fluidLiquid, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeedOil, FluidShapes.fluidGt, 10))
             .duration(1 * SECONDS + 12 * TICKS)
             .eut(2)
             .addTo(fluidExtractionRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.pumpkin_seeds, 1, 32767))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeedOil, FluidShapes.fluidLiquid, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeedOil, FluidShapes.fluidGt, 10))
             .duration(1 * SECONDS + 12 * TICKS)
             .eut(2)
             .addTo(fluidExtractionRecipes);
@@ -550,7 +550,7 @@ public class FluidExtractorRecipes implements Runnable {
             // xenon
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(combs, 1, 134))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidLiquid, 250))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidGt, 250))
                 .duration(2 * SECONDS + 10 * TICKS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(fluidExtractionRecipes);
@@ -558,7 +558,7 @@ public class FluidExtractorRecipes implements Runnable {
             // neon
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(combs, 1, 135))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 250))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidGt, 250))
                 .duration(15 * TICKS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(fluidExtractionRecipes);
@@ -566,7 +566,7 @@ public class FluidExtractorRecipes implements Runnable {
             // krpton
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(combs, 1, 136))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidLiquid, 250))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidGt, 250))
                 .duration(1 * SECONDS + 5 * TICKS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(fluidExtractionRecipes);

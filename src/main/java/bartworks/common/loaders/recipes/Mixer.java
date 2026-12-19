@@ -35,7 +35,7 @@ public class Mixer implements Runnable {
 
         if (Gendustry.isModLoaded()) {
             GTValues.RA.stdBuilder()
-                .itemInputs(MaterialLibAPI.getStack(Materials.Radon, CellShapes.cellGas, 1))
+                .itemInputs(MaterialLibAPI.getStack(Materials.Radon, CellShapes.cell, 1))
                 .circuit(17)
                 .itemOutputs(GTUtility.getEmptyCell(1))
                 .fluidInputs(GTModHandler.getLiquidDNA(1_000))

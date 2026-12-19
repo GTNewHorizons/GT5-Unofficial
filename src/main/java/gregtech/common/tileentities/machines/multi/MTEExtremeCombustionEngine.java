@@ -399,7 +399,7 @@ public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<M
                 if ((mRuntime % 72 == 0 || mRuntime == 0) && !depleteInput(
                     MaterialLibAPI.getFluidStack(
                         Materials.Lubricant,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((boostEu ? 2 : 1) * getAdditiveFactor()))))
                     return SimpleCheckRecipeResult.ofFailure("no_lubricant");
 

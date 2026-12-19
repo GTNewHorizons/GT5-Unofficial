@@ -31,9 +31,9 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Cell_Empty.get(1L))
             .circuit(1)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
             .fluidInputs(GTUtility.getWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -41,9 +41,9 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Cell_Empty.get(1L))
             .circuit(2)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
             .fluidInputs(GTModHandler.getDistilledWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -51,9 +51,9 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Cell_Empty.get(2L))
             .circuit(3)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 2))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 2))
             .fluidInputs(GTUtility.getWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -61,9 +61,9 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Cell_Empty.get(2L))
             .circuit(4)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 2))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 2))
             .fluidInputs(GTModHandler.getDistilledWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -71,8 +71,8 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 1), ItemList.Cell_Empty.get(2L))
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 2),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 2),
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -122,9 +122,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 3), GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1))
             .outputChances(10000, 10000)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000))
             .duration(50 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -132,8 +132,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 4_000))
             .duration(4 * SECONDS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -142,8 +142,8 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -153,8 +153,8 @@ public class ElectrolyzerRecipes implements Runnable {
             .circuit(11)
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 1_000))
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -163,8 +163,8 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -174,17 +174,17 @@ public class ElectrolyzerRecipes implements Runnable {
             .circuit(11)
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.CarbonMonoxide, CellShapes.cellGas, 1))
+            .itemInputs(MaterialLibAPI.getStack(Materials.CarbonMonoxide, CellShapes.cell, 1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -193,8 +193,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .duration(12 * SECONDS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -203,8 +203,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 10_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 10_000))
             .duration(11 * SECONDS + 4 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -213,8 +213,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 8_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 8_000))
             .duration(9 * SECONDS + 12 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -225,9 +225,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chloromethane, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 3_000))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chloromethane, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 3_000))
             .duration(10 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -238,9 +238,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 2),
-                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dimethylamine, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 7_000))
+                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dimethylamine, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 7_000))
             .duration(8 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -249,9 +249,9 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DinitrogenTetroxide, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 4_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DinitrogenTetroxide, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 4_000))
             .duration(16 * SECONDS + 16 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -260,8 +260,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .duration(6 * SECONDS + 8 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -272,9 +272,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 2),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethenone, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethenone, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .duration(8 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -283,8 +283,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 4_000))
             .duration(4 * SECONDS + 16 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -293,9 +293,9 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(1))
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricOxide, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricOxide, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 1_000))
             .duration(5 * SECONDS + 12 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -304,8 +304,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 8_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 8_000))
             .duration(8 * SECONDS + 16 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -314,8 +314,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .duration(7 * SECONDS + 4 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -324,8 +324,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfurTrioxide, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfurTrioxide, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 3_000))
             .duration(16 * SECONDS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -334,8 +334,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Tetrafluoroethylene, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Tetrafluoroethylene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 4_000))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -346,9 +346,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 2),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.VinylChloride, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 3_000))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.VinylChloride, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 3_000))
             .duration(12 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -359,9 +359,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(2))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Silicon, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dichlorosilane, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dichlorosilane, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .duration(20 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -370,9 +370,9 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(1))
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitrousOxide, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 2_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitrousOxide, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 2_000))
             .duration(8 * SECONDS + 8 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -383,9 +383,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Methylamine, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 5_000))
+                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Methylamine, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 5_000))
             .duration(5 * SECONDS + 12 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -396,9 +396,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Trimethylamine, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 9_000))
+                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Trimethylamine, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 9_000))
             .duration(10 * SECONDS + 8 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -409,9 +409,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(2))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 2),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 4_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 4_000))
             .duration(12 * SECONDS + 16 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -422,9 +422,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .duration(12 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -435,9 +435,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AllylChloride, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 5_000))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AllylChloride, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 5_000))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -446,8 +446,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 6))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -458,9 +458,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 6),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorobenzene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 5_000))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorobenzene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 5_000))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -472,9 +472,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Calcium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 4))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .duration(30 * SECONDS)
             .eut(120)
             .addTo(electrolyzerRecipes);
@@ -484,10 +484,10 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cellGas, 1),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chloramine, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cell, 1),
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chloramine, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .duration(9 * SECONDS + 12 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -498,9 +498,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chloroform, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chloroform, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .duration(22 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -509,8 +509,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 9))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Cumene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Cumene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 12_000))
             .duration(25 * SECONDS + 4 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -521,9 +521,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(2))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 6),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dichlorobenzene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 4_000))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dichlorobenzene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 4_000))
             .duration(28 * SECONDS + 16 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -534,9 +534,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(2))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 2),
-                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dimethylhydrazine, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 8_000))
+                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dimethylhydrazine, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 8_000))
             .duration(9 * SECONDS + 12 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -548,9 +548,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 2),
                 MaterialLibAPI.getStack(Materials.Silicon, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dimethyldichlorosilane, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dimethyldichlorosilane, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .duration(26 * SECONDS + 8 * TICKS)
             .eut(120)
             .addTo(electrolyzerRecipes);
@@ -561,9 +561,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(3))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glycerol, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 8_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 3))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glycerol, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 8_000))
             .duration(16 * SECONDS + 16 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -572,9 +572,9 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(1))
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
             .duration(4 * SECONDS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -584,10 +584,10 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HypochlorousAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1),
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HypochlorousAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
             .duration(9 * SECONDS + 12 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -596,8 +596,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Iron, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.IronIIIChloride, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.IronIIIChloride, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .duration(30 * SECONDS + 8 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -606,8 +606,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Isoprene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 8_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Isoprene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 8_000))
             .duration(10 * SECONDS + 8 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -618,9 +618,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 4_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 4_000))
             .duration(7 * SECONDS + 4 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -631,9 +631,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(2))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.MethylAcetate, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.MethylAcetate, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .duration(13 * SECONDS + 4 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -643,10 +643,10 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1),
-                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 3_000))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1),
+                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 3_000))
             .duration(12 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -657,9 +657,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 6),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Phenol, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Phenol, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .duration(15 * SECONDS + 12 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -668,8 +668,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Styrene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 8_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Styrene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 8_000))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -680,9 +680,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(4))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cellGas, 4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Tetranitromethane, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 8_000))
+                MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cell, 4))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Tetranitromethane, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 8_000))
             .duration(36 * SECONDS + 8 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -693,9 +693,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(2))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.VinylAcetate, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.VinylAcetate, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -704,8 +704,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Silicon, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hexachlorodisilane, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 6_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hexachlorodisilane, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 6_000))
             .duration(51 * SECONDS + 4 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -714,8 +714,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dimethylbenzene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 10_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dimethylbenzene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 10_000))
             .duration(21 * SECONDS + 12 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -726,9 +726,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Isobutyraldehyde, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 8_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Isobutyraldehyde, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 8_000))
             .duration(15 * SECONDS + 12 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -737,8 +737,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.IIIDimethylbenzene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 10_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.IIIDimethylbenzene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 10_000))
             .duration(21 * SECONDS + 12 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -747,8 +747,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.IVDimethylbenzene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 10_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.IVDimethylbenzene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 10_000))
             .duration(21 * SECONDS + 12 * TICKS)
             .eut(60)
             .addTo(electrolyzerRecipes);
@@ -757,8 +757,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydricSulfide, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydricSulfide, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .duration(3 * SECONDS + 12 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -766,10 +766,8 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 2))
-            .itemInputs(
-                MaterialLibAPI.getStack(Materials.HydricSulfide, CellShapes.cellGas, 1),
-                GTUtility.getEmptyCell(1))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 2))
+            .itemInputs(MaterialLibAPI.getStack(Materials.HydricSulfide, CellShapes.cell, 1), GTUtility.getEmptyCell(1))
             .duration(3 * SECONDS + 12 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -779,8 +777,8 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfurDioxide, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfurDioxide, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -790,8 +788,8 @@ public class ElectrolyzerRecipes implements Runnable {
             .circuit(11)
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfurDioxide, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfurDioxide, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -800,7 +798,7 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 2))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 1_000))
             .duration(16 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -811,9 +809,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .circuit(1)
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 1_000))
             .duration(36 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -823,9 +821,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .circuit(11)
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
             .duration(36 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -834,9 +832,9 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(1))
             .circuit(1)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 1_000))
             .duration(36 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -844,9 +842,9 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(1))
             .circuit(11)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
             .duration(36 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -854,8 +852,8 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.HydrochloricAcid, CellShapes.cell, 1))
             .circuit(1)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 1_000))
             .duration(36 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -863,8 +861,8 @@ public class ElectrolyzerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.HydrochloricAcid, CellShapes.cell, 1))
             .circuit(11)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
             .duration(36 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -872,8 +870,8 @@ public class ElectrolyzerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumBisulfate, Shapes.dust, 14), GTUtility.getEmptyCell(2))
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidLiquid, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 2))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidGt, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -894,9 +892,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(ItemList.Cell_Empty.get(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
             .fluidInputs(new FluidStack(ItemList.sBlueVitriol, 2000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -905,9 +903,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(ItemList.Cell_Empty.get(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Nickel, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
             .fluidInputs(new FluidStack(ItemList.sNickelSulfate, 2000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -916,9 +914,9 @@ public class ElectrolyzerRecipes implements Runnable {
             .itemInputs(ItemList.Cell_Empty.get(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Iron, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
             .fluidInputs(new FluidStack(ItemList.sGreenVitriol, 2000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(electrolyzerRecipes);
@@ -928,25 +926,25 @@ public class ElectrolyzerRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.PhosphoricAcid, CellShapes.cell, 1),
                 ItemList.Cell_Empty.get(6L))
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 3),
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 3),
                 MaterialLibAPI.getStack(Materials.Phosphorus, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 4))
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 4))
             .duration(27 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CalciumChloride, FluidShapes.fluidLiquid, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CalciumChloride, FluidShapes.fluidGt, 3_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Calcium, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 2_000))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CalciumFluoride, FluidShapes.fluidLiquid, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CalciumFluoride, FluidShapes.fluidGt, 3_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Calcium, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 2_000))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);

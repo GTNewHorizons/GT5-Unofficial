@@ -81,7 +81,7 @@ public class FluidLoader {
         }
 
         FluidStack dnaFluid = Gendustry.isModLoaded() ? GTModHandler.getLiquidDNA(100)
-            : MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidLiquid, 100);
+            : MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidGt, 100);
         for (BioCulture B : BioCultureEnum.BIO_CULTURES) {
             if (B.isBreedable()) {
                 B.setFluid(

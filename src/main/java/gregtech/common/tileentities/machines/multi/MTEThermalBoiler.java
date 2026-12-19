@@ -84,7 +84,7 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
     private static final Fluid fluidWater = FluidRegistry.WATER;
     private static final Fluid fluidDistilledWater = GTModHandler.getDistilledWater(1)
         .getFluid();
-    private static final Fluid fluidSteam = MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1)
+    private static final Fluid fluidSteam = MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1)
         .getFluid();
     private static final Fluid fluidSHSteam = GTModHandler.getSuperHeatedSteam(1)
         .getFluid();

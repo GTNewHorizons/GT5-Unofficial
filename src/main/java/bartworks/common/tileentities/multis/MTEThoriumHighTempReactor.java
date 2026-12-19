@@ -240,7 +240,7 @@ public class MTEThoriumHighTempReactor extends MTEEnhancedMultiBlockBase<MTEThor
             if (this.heliumSupply < MTEThoriumHighTempReactor.HELIUM_NEEDED) {
                 for (FluidStack fluidStack : this.getStoredFluids()) {
                     if (fluidStack
-                        .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1))) {
+                        .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1))) {
                         int toget = Math
                             .min(MTEThoriumHighTempReactor.HELIUM_NEEDED - this.heliumSupply, fluidStack.amount);
                         fluidStack.amount -= toget;
@@ -312,7 +312,7 @@ public class MTEThoriumHighTempReactor extends MTEEnhancedMultiBlockBase<MTEThor
 
         if (this.emptyingMode) {
             this.addOutputPartial(
-                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, this.heliumSupply));
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, this.heliumSupply));
             this.addOutputPartial(
                 new ItemStack(THTRMaterials.aTHTR_Materials, this.fuelSupply, THTRMaterials.MATERIAL_FUEL_INDEX));
             this.heliumSupply = 0;

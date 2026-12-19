@@ -50,13 +50,13 @@ public class MTEHatchAirIntake extends MTEHatchFluidGenerator {
         int id = this.getBaseMetaTileEntity()
             .getWorld().provider.dimensionId;
         if (id == DimensionEverglades.DIMID) {
-            return MaterialLibAPI.getFluidStack(Materials.ToxicAir, FluidShapes.fluidGas, 1)
+            return MaterialLibAPI.getFluidStack(Materials.ToxicAir, FluidShapes.fluidGt, 1)
                 .getFluid();
         }
         if (id == -1) {
-            return MaterialLibAPI.getFluid(Materials.NetherAir, FluidShapes.fluidLiquid);
+            return MaterialLibAPI.getFluid(Materials.NetherAir, FluidShapes.fluidGt);
         } else {
-            return MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 1)
+            return MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 1)
                 .getFluid();
         }
     }

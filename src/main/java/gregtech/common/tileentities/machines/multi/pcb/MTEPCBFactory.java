@@ -515,10 +515,8 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                     if (compatMode.coolantHatch != null) {
                         FluidStack tFluid = compatMode.OCTier == 1
                             ? GTModHandler.getDistilledWater(COOLANT_CONSUMED_PER_SEC)
-                            : MaterialLibAPI.getFluidStack(
-                                Materials.SuperCoolant,
-                                FluidShapes.fluidLiquid,
-                                COOLANT_CONSUMED_PER_SEC);
+                            : MaterialLibAPI
+                                .getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, COOLANT_CONSUMED_PER_SEC);
                         if (!drain(compatMode.coolantHatch, tFluid, true)) {
                             stopMachine(ShutDownReasonRegistry.outOfFluid(tFluid));
                         }
@@ -528,7 +526,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                 } else {
                     FluidStack tFluid = mCoolingTower.isTier1 ? GTModHandler.getDistilledWater(COOLANT_CONSUMED_PER_SEC)
                         : MaterialLibAPI
-                            .getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, COOLANT_CONSUMED_PER_SEC);
+                            .getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, COOLANT_CONSUMED_PER_SEC);
                     if (!mCoolingTower.drain(mCoolingTower.mCoolantInputHatch, tFluid, true)) {
                         stopMachine(ShutDownReasonRegistry.outOfFluid(tFluid));
                         return false;

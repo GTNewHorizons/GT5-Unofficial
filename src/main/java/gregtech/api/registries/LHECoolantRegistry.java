@@ -45,7 +45,7 @@ public class LHECoolantRegistry {
 
     /// The fluid name of hot solar salt, the coolant key of the solar salt cycle.
     public static String solarSaltHotName() {
-        return MaterialLibAPI.getFluid(Materials.SolarSaltHot, FluidShapes.fluidLiquid)
+        return MaterialLibAPI.getFluid(Materials.SolarSaltHot, FluidShapes.fluidGt)
             .getName();
     }
 
@@ -68,7 +68,7 @@ public class LHECoolantRegistry {
         );
 
         registerCoolant(
-            MaterialLibAPI.getFluid(Materials.SolarSaltCold, FluidShapes.fluidLiquid)
+            MaterialLibAPI.getFluid(Materials.SolarSaltCold, FluidShapes.fluidGt)
                 .getName(),
             solarSaltHotName(),
             2.5, // Solar Salt to Steam ratio is 5x higher than Hot Coolant's ratio

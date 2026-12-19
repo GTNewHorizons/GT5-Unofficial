@@ -90,7 +90,7 @@ public class ElectricImplosionCompressorRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.WhiteDwarfMatter, Shapes.nanite, 1),
                 MaterialLibAPI.getStack(Materials.Universium, Shapes.nanite, 1),
                 MaterialLibAPI.getStack(Materials.BlackDwarfMatter, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, STACKS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, STACKS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 16 * INGOTS))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_UXV)
@@ -107,7 +107,7 @@ public class ElectricImplosionCompressorRecipes implements Runnable {
         // MHDCSM V2
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Eternity, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 4 * STACKS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 4 * STACKS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 72 * INGOTS))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_MAX)
@@ -122,7 +122,7 @@ public class ElectricImplosionCompressorRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Amethyst, Shapes.gemFlawless, 64),
                 MaterialLibAPI.getStack(Materials.Fluorspar, Shapes.gemFlawless, 64),
                 MaterialLibAPI.getStack(Materials.Tanzanite, Shapes.gemFlawless, 64))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhononCrystalSolution, FluidShapes.fluidLiquid, 500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhononCrystalSolution, FluidShapes.fluidGt, 500))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Amalgatite, Shapes.gemFlawed, 1))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MAX)

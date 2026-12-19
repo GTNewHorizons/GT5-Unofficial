@@ -29,8 +29,8 @@ public class RecipesSeleniumProcessing {
         // Liquify the Dried Dioxide
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SeleniumDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 500))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 500))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidGt, 1_000))
             .duration(24 * SECONDS)
             .eut(TierEU.RECIPE_EV / 2)
             .addTo(industrialCokeOvenRecipes);
@@ -39,8 +39,8 @@ public class RecipesSeleniumProcessing {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 GTModHandler.getHotWater(4_000),
-                MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniousAcid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniousAcid, FluidShapes.fluidGt, 1_000))
             .duration(24 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(industrialCokeOvenRecipes);
@@ -50,12 +50,12 @@ public class RecipesSeleniumProcessing {
             .itemInputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 16))
             .circuit(14)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SeleniousAcid, FluidShapes.fluidLiquid, 750),
-                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 8_000))
+                MaterialLibAPI.getFluidStack(Materials.SeleniousAcid, FluidShapes.fluidGt, 750),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 8_000))
             .fluidOutputs(
                 MaterialLibAPI
                     .getFluidStack(Materials.Selenium, FluidShapes.fluidMolten, 2 * INGOTS + 1 * QUARTER_INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidLiquid, 12_000))
+                MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidGt, 12_000))
             .eut(TierEU.RECIPE_IV)
             .duration(5 * MINUTES)
             .addTo(alloyBlastSmelterRecipes);
@@ -71,7 +71,7 @@ public class RecipesSeleniumProcessing {
                 MaterialLibAPI.getStack(Materials.SeleniumDioxide, Shapes.dust, 1))
             .outputChances(100_00, 3_00)
             .fluidInputs(GTModHandler.getHotWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 20))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidGt, 20))
             .eut(TierEU.RECIPE_EV / 2)
             .duration(40 * SECONDS)
             .addTo(chemicalDehydratorRecipes);
@@ -84,7 +84,7 @@ public class RecipesSeleniumProcessing {
                 MaterialLibAPI.getStack(Materials.SeleniumDioxide, Shapes.dust, 1))
             .outputChances(100_00, 2_50)
             .fluidInputs(GTModHandler.getHotWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidGt, 10))
             .eut(TierEU.RECIPE_EV / 2)
             .duration(40 * SECONDS)
             .addTo(chemicalDehydratorRecipes);
@@ -97,7 +97,7 @@ public class RecipesSeleniumProcessing {
                 MaterialLibAPI.getStack(Materials.SeleniumDioxide, Shapes.dust, 1))
             .outputChances(100_00, 2_50)
             .fluidInputs(GTModHandler.getHotWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidGt, 10))
             .eut(TierEU.RECIPE_EV / 2)
             .duration(40 * SECONDS)
             .addTo(chemicalDehydratorRecipes);
@@ -110,7 +110,7 @@ public class RecipesSeleniumProcessing {
                 MaterialLibAPI.getStack(Materials.SeleniumDioxide, Shapes.dust, 1))
             .outputChances(100_00, 2_50)
             .fluidInputs(GTModHandler.getHotWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidLiquid, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeleniumDioxide, FluidShapes.fluidGt, 10))
             .eut(TierEU.RECIPE_EV / 2)
             .duration(40 * SECONDS)
             .addTo(chemicalDehydratorRecipes);

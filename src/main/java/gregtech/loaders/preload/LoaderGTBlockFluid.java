@@ -785,55 +785,55 @@ public class LoaderGTBlockFluid implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(1L))
             .itemOutputs(MetaGeneratedItem98.FluidCell.STEAM.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1_000))
             .duration(16 * TICKS)
             .eut(1)
             .addTo(cannerRecipes);
 
-        ItemList.sOilExtraHeavy = MaterialLibAPI.getFluid(Materials.OilExtraHeavy, FluidShapes.fluidLiquid);
-        ItemList.sEpichlorhydrin = MaterialLibAPI.getFluid(Materials.Epichlorohydrin, FluidShapes.fluidLiquid);
+        ItemList.sOilExtraHeavy = MaterialLibAPI.getFluid(Materials.OilExtraHeavy, FluidShapes.fluidGt);
+        ItemList.sEpichlorhydrin = MaterialLibAPI.getFluid(Materials.Epichlorohydrin, FluidShapes.fluidGt);
         ItemList.sDrillingFluid = GTFluidFactory.of("liquid_drillingfluid", "Drilling Fluid", LIQUID, 295);
-        ItemList.sToluene = MaterialLibAPI.getFluid(Materials.Toluene, FluidShapes.fluidLiquid);
-        ItemList.sNitrationMixture = MaterialLibAPI.getFluid(Materials.NitrationMixture, FluidShapes.fluidLiquid);
+        ItemList.sToluene = MaterialLibAPI.getFluid(Materials.Toluene, FluidShapes.fluidGt);
+        ItemList.sNitrationMixture = MaterialLibAPI.getFluid(Materials.NitrationMixture, FluidShapes.fluidGt);
 
-        ItemList.sHydricSulfur = MaterialLibAPI.getFluid(Materials.HydricSulfide, FluidShapes.fluidGas);
+        ItemList.sHydricSulfur = MaterialLibAPI.getFluid(Materials.HydricSulfide, FluidShapes.fluidGt);
 
         if (ItemList.TF_Vial_FieryBlood.get(1L) != null) {
             FluidContainerRegistry.registerFluidContainer(
                 new FluidContainerRegistry.FluidContainerData(
-                    MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidLiquid, 250),
+                    MaterialLibAPI.getFluidStack(Materials.FierySteel, FluidShapes.fluidGt, 250),
                     ItemList.TF_Vial_FieryBlood.get(1L),
                     ItemList.Bottle_Empty.get(1L)));
         }
 
         FluidContainerRegistry.registerFluidContainer(
             new FluidContainerRegistry.FluidContainerData(
-                MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidGt, 1_000),
                 new ItemStack(Items.milk_bucket, 1),
                 new ItemStack(Items.bucket, 1)));
         FluidContainerRegistry.registerFluidContainer(
             new FluidContainerRegistry.FluidContainerData(
-                MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidLiquid, 250),
+                MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidGt, 250),
                 ItemList.Bottle_Milk.get(1L),
                 ItemList.Bottle_Empty.get(1L)));
         FluidContainerRegistry.registerFluidContainer(
             new FluidContainerRegistry.FluidContainerData(
-                MaterialLibAPI.getFluidStack(Materials.HolyWater, FluidShapes.fluidLiquid, 250),
+                MaterialLibAPI.getFluidStack(Materials.HolyWater, FluidShapes.fluidGt, 250),
                 ItemList.Bottle_Holy_Water.get(1L),
                 ItemList.Bottle_Empty.get(1L)));
         FluidContainerRegistry.registerFluidContainer(
             new FluidContainerRegistry.FluidContainerData(
-                MaterialLibAPI.getFluidStack(Materials.McGuffium239, FluidShapes.fluidLiquid, 250),
+                MaterialLibAPI.getFluidStack(Materials.McGuffium239, FluidShapes.fluidGt, 250),
                 ItemList.McGuffium_239.get(1L),
                 ItemList.Bottle_Empty.get(1L)));
         FluidContainerRegistry.registerFluidContainer(
             new FluidContainerRegistry.FluidContainerData(
-                MaterialLibAPI.getFluidStack(Materials.Diesel, FluidShapes.fluidLiquid, 100),
+                MaterialLibAPI.getFluidStack(Materials.Diesel, FluidShapes.fluidGt, 100),
                 ItemList.Tool_Lighter_Invar_Full.get(1L),
                 ItemList.Tool_Lighter_Invar_Empty.get(1L)));
         FluidContainerRegistry.registerFluidContainer(
             new FluidContainerRegistry.FluidContainerData(
-                MaterialLibAPI.getFluidStack(Materials.Diesel, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Diesel, FluidShapes.fluidGt, 1_000),
                 ItemList.Tool_Lighter_Platinum_Full.get(1L),
                 ItemList.Tool_Lighter_Platinum_Empty.get(1L)));
 
@@ -876,7 +876,7 @@ public class LoaderGTBlockFluid implements Runnable {
 
         FluidContainerRegistry.registerFluidContainer(
             new FluidContainerRegistry.FluidContainerData(
-                MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidLiquid, 250),
+                MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidGt, 250),
                 ItemList.Bottle_Salt_Water.get(1L),
                 ItemList.Bottle_Empty.get(1L)));
 
@@ -1254,7 +1254,7 @@ public class LoaderGTBlockFluid implements Runnable {
             .addLocalizedName()
             .registerPContainers(ItemList.Bottle_Wine.get(1L), ItemList.Bottle_Empty.get(1L));
         FluidContainerRegistry.registerFluidContainer(
-            MaterialLibAPI.getFluidStack(Materials.Vinegar, FluidShapes.fluidLiquid, 250),
+            MaterialLibAPI.getFluidStack(Materials.Vinegar, FluidShapes.fluidGt, 250),
             ItemList.Bottle_Vinegar.get(1L),
             ItemList.Bottle_Empty.get(1L));
         GTFluidFactory.builder("potion.potatojuice")

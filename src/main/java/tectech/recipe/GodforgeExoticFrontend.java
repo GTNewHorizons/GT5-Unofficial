@@ -110,7 +110,7 @@ public class GodforgeExoticFrontend extends RecipeMapFrontend {
 
     private static boolean isQuarkGluonRecipe(GTRecipe recipe) {
         return recipe.mFluidOutputs.length > 0 && recipe.mFluidOutputs[0]
-            .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, 1));
+            .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, 1));
     }
 
     @Override
@@ -129,9 +129,9 @@ public class GodforgeExoticFrontend extends RecipeMapFrontend {
                 EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
                     "tt.nei.fog_exotic.chance.tooltip",
                     formatNumber(100 * weights.getChance(fluid))));
-        } else if (fluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, 1))) {
+        } else if (fluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, 1))) {
             addRangeTooltip(currentTip, MAGMATTER_MIN_TIME, MAGMATTER_MAX_TIME);
-        } else if (fluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, 1))) {
+        } else if (fluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 1))) {
             addRangeTooltip(currentTip, MAGMATTER_MIN_SPACE, MAGMATTER_MAX_SPACE);
         }
         return currentTip;

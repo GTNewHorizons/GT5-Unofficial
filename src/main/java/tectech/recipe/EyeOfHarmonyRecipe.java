@@ -193,7 +193,7 @@ public class EyeOfHarmonyRecipe {
             new FluidStackLong(
                 MaterialLibAPI.getFluidStack(
                     Materials.RawStarMatter,
-                    FluidShapes.fluidLiquid,
+                    FluidShapes.fluidGt,
                     (int) ((this.spacetimeCasingTierRequired + 1) * 100_000)),
                 (this.spacetimeCasingTierRequired + 1) * 100_000));
 

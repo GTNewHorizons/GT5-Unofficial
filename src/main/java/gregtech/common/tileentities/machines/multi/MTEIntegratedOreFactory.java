@@ -270,7 +270,7 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
         for (FluidStack fluid : inputFluid) {
             if (fluid == null) continue;
             if (fluid.equals(GTModHandler.getDistilledWater(1L))) waterAmount += GTUtility.getFluidAmount(fluid);
-            else if (fluid.equals(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 1)))
+            else if (fluid.equals(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 1)))
                 lubricantAmount += GTUtility.getFluidAmount(fluid);
         }
 
@@ -319,14 +319,12 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
         while (totalLubricantToDrain > 0) {
             long tryDrain = totalLubricantToDrain;
             if (!depleteInput(
-                GTUtility.createFluidStack(
-                    MaterialLibAPI.getFluid(Materials.Lubricant, FluidShapes.fluidLiquid),
-                    tryDrain))) {
+                GTUtility
+                    .createFluidStack(MaterialLibAPI.getFluid(Materials.Lubricant, FluidShapes.fluidGt), tryDrain))) {
                 long maxHatch = 0;
                 for (FluidStack sf : getStoredFluids()) {
                     if (sf != null
-                        && sf
-                            .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 1))
+                        && sf.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 1))
                         && GTUtility.getFluidAmount(sf) > maxHatch) {
                         maxHatch = GTUtility.getFluidAmount(sf);
                     }
@@ -334,9 +332,8 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
                 if (maxHatch <= 0) break;
                 tryDrain = Math.min(totalLubricantToDrain, maxHatch);
                 if (!depleteInput(
-                    GTUtility.createFluidStack(
-                        MaterialLibAPI.getFluid(Materials.Lubricant, FluidShapes.fluidLiquid),
-                        tryDrain)))
+                    GTUtility
+                        .createFluidStack(MaterialLibAPI.getFluid(Materials.Lubricant, FluidShapes.fluidGt), tryDrain)))
                     break;
             }
             totalLubricantToDrain -= tryDrain;

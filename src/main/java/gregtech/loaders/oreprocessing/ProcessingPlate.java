@@ -186,7 +186,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .itemInputs(MaterialLibAPI.getStack(material, Shapes.plate, 2))
                 .circuit(2)
                 .itemOutputs(GTUtility.copyAmount(1, stack))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 10))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 10))
                 .duration(3 * SECONDS + 4 * TICKS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(assemblerRecipes);
@@ -235,7 +235,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .itemInputs(MaterialLibAPI.getStack(material, Shapes.plate, 3))
                 .circuit(3)
                 .itemOutputs(GTUtility.copyAmount(1, stack))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 20))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 20))
                 .duration(4 * SECONDS + 16 * TICKS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(assemblerRecipes);
@@ -274,7 +274,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .itemInputs(MaterialLibAPI.getStack(material, Shapes.plate, 4))
                 .circuit(4)
                 .itemOutputs(GTUtility.copyAmount(1, stack))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 30))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 30))
                 .duration(6 * SECONDS + 8 * TICKS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(assemblerRecipes);
@@ -312,7 +312,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .itemInputs(MaterialLibAPI.getStack(material, Shapes.plate, 5))
                 .circuit(5)
                 .itemOutputs(GTUtility.copyAmount(1, stack))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 40))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 40))
                 .duration(8 * SECONDS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(assemblerRecipes);
@@ -444,7 +444,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.Lubricant,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) Math.max(
                             1,
                             Math.min(

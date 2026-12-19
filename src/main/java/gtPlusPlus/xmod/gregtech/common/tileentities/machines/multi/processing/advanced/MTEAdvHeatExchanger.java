@@ -292,7 +292,7 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
                 addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", generatedEU)); // Generate
                                                                                                    // superheated steam
             } else {
-                addOutputPartial(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, generatedEU));
+                addOutputPartial(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, generatedEU));
             }
         } else {
             GTLog.writeExplosionLog(this, "had no more Distilled water!");

@@ -76,17 +76,17 @@ public enum CondensateType {
         "dimshiftedsuperfluid",
         () -> Materials.DimensionallyShiftedSuperfluid,
         1000,
-        () -> MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 1000), 80 * SECONDS, TierEU.RECIPE_UIV),
+        () -> MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 1000), 80 * SECONDS, TierEU.RECIPE_UIV),
     PhononMedium(
         "phononmedium",
         () -> Materials.PhononMedium,
         1000,
-        () -> MaterialLibAPI.getFluidStack(Materials.PhononMedium, FluidShapes.fluidLiquid, 1000), 120 * SECONDS, TierEU.RECIPE_UIV),
+        () -> MaterialLibAPI.getFluidStack(Materials.PhononMedium, FluidShapes.fluidGt, 1000), 120 * SECONDS, TierEU.RECIPE_UIV),
     QuarkGluonPlasma(
         "quarkgluonplasma",
         () -> Materials.QuarkGluonPlasma,
         1000,
-        () -> MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, 1000), 160 * SECONDS, TierEU.RECIPE_UIV),
+        () -> MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, 1000), 160 * SECONDS, TierEU.RECIPE_UIV),
     SpaceTime(
         "spacetime",
         () -> Materials.SpaceTime,
@@ -96,17 +96,17 @@ public enum CondensateType {
         "time",
         () -> Materials.Time,
         144,
-        () -> MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, 144), 160 * SECONDS, TierEU.RECIPE_UMV),
+        () -> MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, 144), 160 * SECONDS, TierEU.RECIPE_UMV),
     Space(
         "space",
         () -> Materials.Space,
         144,
-        () -> MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, 144), 160 * SECONDS, TierEU.RECIPE_UMV),
+        () -> MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 144), 160 * SECONDS, TierEU.RECIPE_UMV),
     BoundlessCosmicSolder(
         "cosmicsolder",
         () -> Materials.BoundlessCosmicSolder,
         1000,
-        () -> MaterialLibAPI.getFluidStack(Materials.BoundlessCosmicSolder, FluidShapes.fluidLiquid, 1000), 160 * SECONDS, TierEU.RECIPE_UMV),
+        () -> MaterialLibAPI.getFluidStack(Materials.BoundlessCosmicSolder, FluidShapes.fluidGt, 1000), 160 * SECONDS, TierEU.RECIPE_UMV),
     MHDCSM(
         "mhdcsm",
         () -> Materials.MHDCSM,

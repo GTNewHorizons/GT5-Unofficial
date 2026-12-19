@@ -334,7 +334,7 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
     }
 
     public double getUnitSteamPower(Fluid steam) {
-        if (steam == MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGas)) return 1;
+        if (steam == MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGt)) return 1;
         return switch (steam.getName()) {
             case "steam" -> 0.5;
             case "ic2superheatedsteam", "supercriticalsteam" -> 1;

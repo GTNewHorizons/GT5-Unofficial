@@ -54,7 +54,7 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
 
     static {
         BLACKLIST.add(
-            MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidLiquid, 0)
+            MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 0)
                 .getFluid());
     }
 

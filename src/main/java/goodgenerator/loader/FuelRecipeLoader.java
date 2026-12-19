@@ -27,26 +27,26 @@ public class FuelRecipeLoader {
 
     public static void RegisterFuel() {
         FluidStack[] inputs = new FluidStack[] {
-            MaterialLibAPI.getFluidStack(Materials.UraniumBasedLiquidFuelExcitedState, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.ThoriumBasedLiquidFuelExcitedState, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.PlutoniumBasedLiquidFuelExcitedState, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkI, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkII, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIII, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkV, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVI, FluidShapes.fluidLiquid, 1) };
+            MaterialLibAPI.getFluidStack(Materials.UraniumBasedLiquidFuelExcitedState, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.ThoriumBasedLiquidFuelExcitedState, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.PlutoniumBasedLiquidFuelExcitedState, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkI, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkII, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIII, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkV, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVI, FluidShapes.fluidGt, 1) };
 
         FluidStack[] outputs = new FluidStack[] {
-            MaterialLibAPI.getFluidStack(Materials.UraniumBasedLiquidFuelDepleted, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.ThoriumBasedLiquidFuelDepleted, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.PlutoniumBasedLiquidFuelDepleted, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIDepleted, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIIDepleted, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIIIDepleted, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIVDepleted, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVDepleted, FluidShapes.fluidLiquid, 1),
-            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVIDepleted, FluidShapes.fluidLiquid, 1) };
+            MaterialLibAPI.getFluidStack(Materials.UraniumBasedLiquidFuelDepleted, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.ThoriumBasedLiquidFuelDepleted, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.PlutoniumBasedLiquidFuelDepleted, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIDepleted, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIIDepleted, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIIIDepleted, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIVDepleted, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVDepleted, FluidShapes.fluidGt, 1),
+            MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVIDepleted, FluidShapes.fluidGt, 1) };
         for (int i = 0; i < 9; i++) {
             GTValues.RA.stdBuilder()
                 .fluidInputs(inputs[i])
@@ -65,10 +65,10 @@ public class FuelRecipeLoader {
                 ItemRefer.High_Density_Uranium.get(2),
                 ItemRefer.High_Density_Plutonium.get(1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.HeavyNaquadahFuel, FluidShapes.fluidLiquid, 800),
-                MaterialLibAPI.getFluidStack(Materials.LightNaquadahFuel, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.HeavyNaquadahFuel, FluidShapes.fluidGt, 800),
+                MaterialLibAPI.getFluidStack(Materials.LightNaquadahFuel, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIII, FluidShapes.fluidLiquid, 100))
+                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIII, FluidShapes.fluidGt, 100))
             .duration(5 * SECONDS)
             .eut(1_100_000)
             .metadata(NFR_COIL_TIER, 1)
@@ -82,10 +82,10 @@ public class FuelRecipeLoader {
                 ItemRefer.High_Density_Uranium.get(2),
                 ItemRefer.High_Density_Plutonium.get(1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.HeavyNaquadahFuel, FluidShapes.fluidLiquid, 800),
-                MaterialLibAPI.getFluidStack(Materials.LightNaquadahFuel, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.HeavyNaquadahFuel, FluidShapes.fluidGt, 800),
+                MaterialLibAPI.getFluidStack(Materials.LightNaquadahFuel, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIII, FluidShapes.fluidLiquid, 200))
+                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIII, FluidShapes.fluidGt, 200))
             .duration(5 * SECONDS)
             .eut(2_100_000)
             .metadata(NFR_COIL_TIER, 1)
@@ -99,10 +99,9 @@ public class FuelRecipeLoader {
                 MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64),
                 MaterialLibAPI.getStack(Materials.Orundum, Shapes.dust, 32))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIII, FluidShapes.fluidLiquid, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIII, FluidShapes.fluidGt, 2_000),
                 MaterialLibAPI.getFluidStack(Materials.Praseodymium, FluidShapes.fluidMolten, 1 * STACKS))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidLiquid, 250))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidGt, 250))
             .duration(8 * SECONDS)
             .eut(46_000_000)
             .metadata(NFR_COIL_TIER, 2)
@@ -116,10 +115,9 @@ public class FuelRecipeLoader {
                 MaterialLibAPI.getStack(Materials.DraconiumAwakened, Shapes.dust, 64),
                 MaterialLibAPI.getStack(Materials.Orundum, Shapes.dust, 64))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIII, FluidShapes.fluidLiquid, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIII, FluidShapes.fluidGt, 2_000),
                 MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, 240))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidLiquid, 500))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidGt, 500))
             .duration(8 * SECONDS)
             .eut(75_000_000)
             .metadata(NFR_COIL_TIER, 2)
@@ -133,12 +131,11 @@ public class FuelRecipeLoader {
                 ItemRefer.High_Density_Uranium.get(10),
                 ItemRefer.High_Density_Plutonium.get(5))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.HeavyNaquadahFuel, FluidShapes.fluidLiquid, 4_000),
-                MaterialLibAPI.getFluidStack(Materials.LightNaquadahFuel, FluidShapes.fluidLiquid, 5_000),
+                MaterialLibAPI.getFluidStack(Materials.HeavyNaquadahFuel, FluidShapes.fluidGt, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.LightNaquadahFuel, FluidShapes.fluidGt, 5_000),
                 MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, 120),
                 MaterialLibAPI.getFluidStack(Materials.ChromaticGlass, FluidShapes.fluidMolten, 45 * INGOTS))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidLiquid, 250))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidGt, 250))
             .duration(2 * TICKS)
             .eut(350_000_000)
             .metadata(NFR_COIL_TIER, 4)
@@ -150,10 +147,9 @@ public class FuelRecipeLoader {
                 MaterialLibAPI.getStack(Materials.Infinity, Shapes.dust, 8),
                 MaterialLibAPI.getStack(Materials.AtomicSeparationCatalyst, Shapes.dust, 32))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidLiquid, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.RadoxHeavy, FluidShapes.fluidLiquid, 250))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkV, FluidShapes.fluidLiquid, 500))
+                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.RadoxHeavy, FluidShapes.fluidGt, 250))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkV, FluidShapes.fluidGt, 500))
             .duration(10 * SECONDS)
             .eut(100_000_000)
             .metadata(NFR_COIL_TIER, 2)
@@ -165,12 +161,11 @@ public class FuelRecipeLoader {
                 MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.dust, 16),
                 MaterialLibAPI.getStack(Materials.AtomicSeparationCatalyst, Shapes.dust, 48))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidLiquid, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.RadoxHeavy, FluidShapes.fluidLiquid, 250),
+                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkIV, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.RadoxHeavy, FluidShapes.fluidGt, 250),
                 MaterialLibAPI.getFluidStack(Materials.Mellion, FluidShapes.fluidMolten, 2 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Creon, FluidShapes.fluidMolten, 2 * INGOTS))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkV, FluidShapes.fluidLiquid, 750))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkV, FluidShapes.fluidGt, 750))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(300_000_000)
             .metadata(NFR_COIL_TIER, 3)
@@ -182,10 +177,9 @@ public class FuelRecipeLoader {
                 MaterialLibAPI.getStack(Materials.AstralTitanium, Shapes.dust, 64),
                 MaterialLibAPI.getStack(Materials.Tritanium, Shapes.dust, 32))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkV, FluidShapes.fluidLiquid, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkV, FluidShapes.fluidGt, 2_000),
                 MaterialLibAPI.getFluidStack(Materials.Shirabon, FluidShapes.fluidMolten, 2 * INGOTS + 1 * HALF_INGOTS))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVI, FluidShapes.fluidLiquid, 750))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVI, FluidShapes.fluidGt, 750))
             .duration(12 * SECONDS)
             .eut(320_000_000)
             .metadata(NFR_COIL_TIER, 3)
@@ -197,11 +191,11 @@ public class FuelRecipeLoader {
                 MaterialLibAPI.getStack(Materials.CelestialTungsten, Shapes.dust, 64),
                 MaterialLibAPI.getStack(Materials.Tritanium, Shapes.dust, 48))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkV, FluidShapes.fluidLiquid, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkV, FluidShapes.fluidGt, 2_000),
                 MaterialLibAPI.getFluidStack(Materials.Shirabon, FluidShapes.fluidMolten, 2 * INGOTS + 1 * HALF_INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 60))
+                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 60))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVI, FluidShapes.fluidLiquid, 1_250))
+                MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVI, FluidShapes.fluidGt, 1_250))
             .duration(3 * SECONDS)
             .eut(TierEU.RECIPE_UXV)
             .metadata(NFR_COIL_TIER, 4)

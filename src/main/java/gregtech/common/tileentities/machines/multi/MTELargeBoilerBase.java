@@ -448,7 +448,7 @@ public abstract class MTELargeBoilerBase extends MTEExtendedPowerMultiBlockBase<
                     if (consumeWater(waterToConsume)) {
                         tickBurnTime();
                         addOutputPartial(
-                            MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, tGeneratedEU));
+                            MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, tGeneratedEU));
                     } else {
                         GTLog.writeExplosionLog(this, "Boiler had no water");
                         explodeMultiblock();

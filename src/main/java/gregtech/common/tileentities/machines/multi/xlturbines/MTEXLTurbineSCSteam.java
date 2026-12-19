@@ -100,7 +100,7 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
 
         storedFluid = 0;
         FluidStack tSCSteam = FluidRegistry.getFluidStack("supercriticalsteam", 1);
-        Fluid denseSCSteam = MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGas);
+        Fluid denseSCSteam = MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGt);
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
             Fluid fluid = aFluids.get(i)
                 .getFluid();
@@ -142,7 +142,7 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
         if (isUsingDenseSteam) {
             addOutputPartial(
                 MaterialLibAPI
-                    .getFluidStack(Materials.DenseSuperheatedSteam, FluidShapes.fluidGas, steamFlowForNextSteam));
+                    .getFluidStack(Materials.DenseSuperheatedSteam, FluidShapes.fluidGt, steamFlowForNextSteam));
         } else {
             addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", totalFlow));
         }

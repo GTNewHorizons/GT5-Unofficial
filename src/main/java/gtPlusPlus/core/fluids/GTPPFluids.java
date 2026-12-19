@@ -464,7 +464,7 @@ public class GTPPFluids {
             true,
             true);
 
-        HighQualitySulfurDioxide = MaterialLibAPI.getFluid(Materials.SulfurDioxide, FluidShapes.fluidGas);
+        HighQualitySulfurDioxide = MaterialLibAPI.getFluid(Materials.SulfurDioxide, FluidShapes.fluidGt);
 
         RaisinJuice = FluidUtils.generateFluidNonMolten(
             "RaisinJuice",

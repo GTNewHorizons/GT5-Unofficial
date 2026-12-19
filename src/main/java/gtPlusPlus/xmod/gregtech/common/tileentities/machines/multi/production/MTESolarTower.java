@@ -575,10 +575,10 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
 
         if (this.mEfficiency == this.getMaxEfficiency(null) && this.heatLevel >= HEAT_CONVERSION_THRESHOLD) {
             if (coldSalt == null) {
-                coldSalt = MaterialLibAPI.getFluid(Materials.SolarSaltCold, FluidShapes.fluidLiquid);
+                coldSalt = MaterialLibAPI.getFluid(Materials.SolarSaltCold, FluidShapes.fluidGt);
             }
             if (hotSalt == null) {
-                hotSalt = MaterialLibAPI.getFluid(Materials.SolarSaltHot, FluidShapes.fluidLiquid);
+                hotSalt = MaterialLibAPI.getFluid(Materials.SolarSaltHot, FluidShapes.fluidGt);
             }
             ArrayList<FluidStack> storedFluids = this.getStoredFluids();
             for (FluidStack fluidStack : storedFluids) {

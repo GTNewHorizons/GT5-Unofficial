@@ -281,7 +281,7 @@ public class MTEPurificationUnitBaryonicPerfection
                     .put("extra_output", PurifiedWaterRecipes.extraBaryonicOutput)
                     .put(
                         "output_fluid",
-                        MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, 1)
+                        MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, 1)
                             .getLocalizedName())
                     .build())
             .beginStructureBlock(17, 17, 17, false)
@@ -426,10 +426,8 @@ public class MTEPurificationUnitBaryonicPerfection
             correctStartIndex = checkSequence();
             // If we found something, immediately output stable baryonic matter
             if (correctStartIndex != -1) addOutputPartial(
-                MaterialLibAPI.getFluidStack(
-                    Materials.StableBaryonicMatter,
-                    FluidShapes.fluidLiquid,
-                    (int) BARYONIC_MATTER_OUTPUT));
+                MaterialLibAPI
+                    .getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, (int) BARYONIC_MATTER_OUTPUT));
         }
     }
 
