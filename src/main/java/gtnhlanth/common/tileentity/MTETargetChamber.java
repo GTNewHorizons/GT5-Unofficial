@@ -16,7 +16,9 @@ import static gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMu
 import static gtnhlanth.api.recipe.LanthanidesRecipeMaps.TARGET_CHAMBER_METADATA;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
@@ -62,6 +64,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.extensions.ArrayExt;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
+import gregtech.common.tileentities.machines.MTEHatchInputBusME;
 import gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase;
 import gtnhlanth.api.recipe.LanthanidesRecipeMaps;
 import gtnhlanth.common.beamline.BeamInformation;
@@ -132,6 +135,7 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
         if (!(mte instanceof MTEHatchInputBus bus)) return false;
         bus.updateTexture(casingIndex);
         bus.updateCraftingIcon(getMachineCraftingIcon(), getBaseMetaTileEntity());
+        addIfSmartInput(bus);
         return mMaskInputBusses.add(bus);
     }
 
@@ -193,9 +197,14 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
         ArrayList<ItemStack> out = new ArrayList<>();
         for (MTEHatchInputBus bus : validMTEList(mMaskInputBusses)) {
             IGregTechTileEntity base = bus.getBaseMetaTileEntity();
+            Set<GTUtility.ItemId> stocked = new HashSet<>();
             for (int i = 0; i < base.getSizeInventory(); i++) {
-                ItemStack s = base.getStackInSlot(i);
-                if (s != null) out.add(s);
+                ItemStack stack = base.getStackInSlot(i);
+                if (stack == null) continue;
+                // Only stocking slots can refer to the same ME stock
+                if (bus instanceof MTEHatchInputBusME && i < MTEHatchInputBusME.SLOT_COUNT
+                    && !stocked.add(GTUtility.ItemId.createNoCopy(stack))) continue;
+                out.add(stack);
             }
         }
         return out;
@@ -556,10 +565,6 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
     @Override
     public void clearHatches() {
         super.clearHatches();
-        // Mask busses register outside addIfSmartInput, so they need their crafting icon dropped here.
-        for (MTEHatchInputBus bus : validMTEList(mMaskInputBusses)) {
-            bus.updateCraftingIcon(null, getBaseMetaTileEntity());
-        }
         mMaskInputBusses.clear();
     }
 
