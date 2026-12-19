@@ -131,8 +131,6 @@ public class GTMaterialProperties {
     public static final Property<Integer> RADIO_HATCH_SIEVERT = Property.of("gregtech", "radioHatchSievert");
     public static final Property<MaterialRef> SMELT_INTO = Property.of("gregtech", "smeltInto");
     public static final Property<Integer> SMELTING_MULTIPLIER = Property.of("gregtech", "smeltingMultiplier", 1);
-    /// The Forge fluid name of the material's solid form, such as crushed ice.
-    public static final Property<String> SOLID_FLUID = Property.of("gregtech", "solidFluid");
     public static final Property<Float> STEAM_MULTIPLIER = Property.of("gregtech", "steamMultiplier");
     /// The material's tier, read by some recipe generators.
     public static final Property<Integer> TIER = Property.of("gregtech", "tier", 0);

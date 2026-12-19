@@ -12,7 +12,6 @@ import java.util.Map;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.Nullable;
@@ -79,13 +78,6 @@ public class MaterialUtils {
             .resolve();
         if (!material.getProperty(GTMaterialProperties.GASEOUS)) return null;
         return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidGt, (int) (1000 * entry.amount()));
-    }
-
-    /// Returns the material's [GTMaterialProperties#SOLID_FLUID] as a stack of `amount`, or null when it declares
-    /// none.
-    public static @Nullable FluidStack solid(@Nullable Material material, long amount) {
-        String name = material == null ? null : material.getProperty(GTMaterialProperties.SOLID_FLUID);
-        return name == null ? null : FluidRegistry.getFluidStack(name, (int) amount);
     }
 
     /// Returns the first of the material's molten and `fluidGt` fluids as a stack of `amount`. Null when it
