@@ -68,19 +68,19 @@ public class TEBlockShapes {
         pipeTiny = register(new PipeShapeBlock("pipeTiny", "gt.oreprefix.tiny_material_fluid_pipe", 5812, PipeFamily.FLUID, 0, 1, 0.25F, "pipeTiny", "pipeTiny"));
         pipeSmall = register(new PipeShapeBlock("pipeSmall", "gt.oreprefix.small_material_fluid_pipe", 5813, PipeFamily.FLUID, 1, 1, 0.375F, "pipeSmall", "pipeSmall"));
         pipeMedium = register(new PipeShapeBlock("pipeMedium", "gt.oreprefix.material_fluid_pipe", 5814, PipeFamily.FLUID, 2, 1, 0.5F, "pipeMedium", "pipeMedium"));
-        pipeLarge = register(new PipeShapeBlock("pipeLarge", "gt.oreprefix.large_material_fluid_pipe", 5815, PipeFamily.FLUID, 3, 1, 0.75F, "pipeLarge", "pipeLarge"));
+        pipeLarge = register(new PipeShapeBlock("pipeLarge", "gt.oreprefix.large_material_fluid_pipe", 5815, PipeFamily.FLUID, 3, 1, 0.625F, "pipeLarge", "pipeLarge"));
         pipeHuge = register(new PipeShapeBlock("pipeHuge", "gt.oreprefix.huge_material_fluid_pipe", 5816, PipeFamily.FLUID, 4, 1, 0.875F, "pipeHuge", "pipeHuge"));
         pipeQuadruple = register(new PipeShapeBlock("pipeQuadruple", "gt.oreprefix.quadruple_material_fluid_pipe", 5817, PipeFamily.FLUID_MULTI, 2, 4, 1.0F, "pipeQuadruple", "pipeQuadruple"));
         pipeNonuple = register(new PipeShapeBlock("pipeNonuple", "gt.oreprefix.nonuple_material_fluid_pipe", 5818, PipeFamily.FLUID_MULTI, 2, 9, 1.0F, "pipeNonuple", "pipeNonuple"));
         itemPipeTiny = register(new PipeShapeBlock("itemPipeTiny", "gt.oreprefix.tiny_material_item_pipe", 5819, PipeFamily.ITEM, 0, 1, 0.25F, "pipeTiny", "pipeTiny"));
         itemPipeSmall = register(new PipeShapeBlock("itemPipeSmall", "gt.oreprefix.small_material_item_pipe", 5820, PipeFamily.ITEM, 1, 1, 0.375F, "pipeSmall", "pipeSmall"));
         itemPipeMedium = register(new PipeShapeBlock("itemPipeMedium", "gt.oreprefix.material_item_pipe", 5821, PipeFamily.ITEM, 2, 1, 0.5F, "pipeMedium", "pipeMedium"));
-        itemPipeLarge = register(new PipeShapeBlock("itemPipeLarge", "gt.oreprefix.large_material_item_pipe", 5822, PipeFamily.ITEM, 3, 1, 0.75F, "pipeLarge", "pipeLarge"));
+        itemPipeLarge = register(new PipeShapeBlock("itemPipeLarge", "gt.oreprefix.large_material_item_pipe", 5822, PipeFamily.ITEM, 3, 1, 0.625F, "pipeLarge", "pipeLarge"));
         itemPipeHuge = register(new PipeShapeBlock("itemPipeHuge", "gt.oreprefix.huge_material_item_pipe", 5823, PipeFamily.ITEM, 4, 1, 0.875F, "pipeHuge", "pipeHuge"));
         itemPipeRestrictiveTiny = register(new PipeShapeBlock("itemPipeRestrictiveTiny", "gt.oreprefix.tiny_restrictive_material_item_pipe", 5824, PipeFamily.ITEM_RESTRICTIVE, 0, 1, 0.25F, "pipeTiny", "pipeRestrictiveTiny"));
         itemPipeRestrictiveSmall = register(new PipeShapeBlock("itemPipeRestrictiveSmall", "gt.oreprefix.small_restrictive_material_item_pipe", 5825, PipeFamily.ITEM_RESTRICTIVE, 1, 1, 0.375F, "pipeSmall", "pipeRestrictiveSmall"));
         itemPipeRestrictiveMedium = register(new PipeShapeBlock("itemPipeRestrictiveMedium", "gt.oreprefix.restrictive_material_item_pipe", 5826, PipeFamily.ITEM_RESTRICTIVE, 2, 1, 0.5F, "pipeMedium", "pipeRestrictiveMedium"));
-        itemPipeRestrictiveLarge = register(new PipeShapeBlock("itemPipeRestrictiveLarge", "gt.oreprefix.large_restrictive_material_item_pipe", 5827, PipeFamily.ITEM_RESTRICTIVE, 3, 1, 0.75F, "pipeLarge", "pipeRestrictiveLarge"));
+        itemPipeRestrictiveLarge = register(new PipeShapeBlock("itemPipeRestrictiveLarge", "gt.oreprefix.large_restrictive_material_item_pipe", 5827, PipeFamily.ITEM_RESTRICTIVE, 3, 1, 0.625F, "pipeLarge", "pipeRestrictiveLarge"));
         itemPipeRestrictiveHuge = register(new PipeShapeBlock("itemPipeRestrictiveHuge", "gt.oreprefix.huge_restrictive_material_item_pipe", 5828, PipeFamily.ITEM_RESTRICTIVE, 4, 1, 0.875F, "pipeHuge", "pipeRestrictiveHuge"));
         frameGt = register(new FrameShapeBlock("frameGt", 5829, "frameGt")).setLocalizationFormatKey("gt.oreprefix.material_frame_box");
         // spotless:on
