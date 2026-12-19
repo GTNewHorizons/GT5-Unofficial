@@ -10,8 +10,9 @@ import org.jetbrains.annotations.Nullable;
 import gregtech.api.material.FluidNames;
 import gregtech.api.material.FluidRef;
 
-/// The Forge fluid each material registers per state, keyed by MaterialLib registration name. Necessary for legacy
-/// support -- new fluids/materials should be handled normally, taking [FluidShapes]' defaults.
+/// The legacy Forge fluid name and texture of each material's fluids, keyed by MaterialLib registration name.
+/// [FluidShapes#registerLegacyFluidRenames] renames the legacy names to MaterialLib's defaults. An entry also marks the
+/// liquid and gas slots that share one fluid. New fluids need no entry.
 ///
 /// A slot marked [#RULE] takes the legacy naming rule: the lowercase material name for a liquid or gas, prefixed
 /// `plasma.` or `molten.` for those states, with that state's default texture. A slot marked [#GTPP_MOLTEN] takes the
