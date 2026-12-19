@@ -24,11 +24,9 @@ import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 
-import bartworks.API.ITileAddsInformation;
 import bartworks.MainMod;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 
 public class BWItemBlocks extends ItemBlock {
 
@@ -53,10 +51,6 @@ public class BWItemBlocks extends ItemBlock {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack aStack, EntityPlayer aPlayer, List<String> aList, boolean aF3_H) {
 
-        if (this.field_150939_a instanceof ITileAddsInformation) {
-            for (String s : ((ITileAddsInformation) this.field_150939_a).getInfoData())
-                aList.add(IGregTechDeviceInformation.decode(s));
-        }
         aList.add(translateToLocal("gt.casing.no-mob-spawning"));
         if (!(this.field_150939_a instanceof ITileEntityProvider))
             aList.add(translateToLocal("gt.casing.not-tile-entity"));

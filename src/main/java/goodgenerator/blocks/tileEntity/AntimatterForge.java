@@ -17,6 +17,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -27,6 +30,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -41,7 +45,6 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.MetaTileEntityIDs;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -58,6 +61,7 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.ExoticEnergyInputHelper;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.AntimatterForgeGui;
@@ -546,20 +550,26 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
-        info.add("gg.infodata.antimatter_forge.header");
+    public void getExtraInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("gg.infodata.antimatter_forge.header"));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_forge.antimatter", formatNumber(getAntimatterAmount())));
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.antimatter",
+                ChatComponentFluidUnit.amount(getAntimatterAmount(), EnumChatFormatting.BLUE)));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_forge.passive", formatNumber(getPassiveConsumption())));
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.passive",
+                new ChatComponentNumber(getPassiveConsumption())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_forge.active", formatNumber(getActiveConsumption())));
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.active",
+                new ChatComponentNumber(getActiveConsumption())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_forge.change", formatNumber(getAntimatterChange())));
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.change",
+                ChatComponentFluidUnit.amount(getAntimatterChange(), EnumChatFormatting.AQUA)));
     }
 
     public long getAntimatterAmount() {
