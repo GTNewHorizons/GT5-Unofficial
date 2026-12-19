@@ -1810,7 +1810,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Aluminium = MaterialLibAPI.newMaterial("gregtech", "Aluminium", TextureSet.of("gregtech", "DULL"))
+        Materials.Aluminium = PipeMaterials.newMaterial("Aluminium", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF80C8F0)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -2038,7 +2038,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Titanium = MaterialLibAPI.newMaterial("gregtech", "Titanium", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Titanium = PipeMaterials.newMaterial("Titanium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFDCA0F0)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -2166,7 +2166,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Iron = MaterialLibAPI.newMaterial("gregtech", "Iron", TextureSet.of("gregtech", "CUSTOM/iron"))
+        Materials.Iron = PipeMaterials.newMaterial("Iron", TextureSet.of("gregtech", "CUSTOM/iron"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFC8C8C8)
             .addShapeOverride(Shapes.nugget, Mods.Thaumcraft.ID, "ItemNugget", 0)
@@ -2208,7 +2208,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)
             .build();
-        Materials.Cobalt = MaterialLibAPI.newMaterial("gregtech", "Cobalt", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Cobalt = PipeMaterials.newMaterial("Cobalt", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF5050FA)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -2244,7 +2244,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Nickel = MaterialLibAPI.newMaterial("gregtech", "Nickel", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Nickel = PipeMaterials.newMaterial("Nickel", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFC8C8FA)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -2281,7 +2281,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Copper = MaterialLibAPI.newMaterial("gregtech", "Copper", TextureSet.of("gregtech", "CUSTOM/copper"))
+        Materials.Copper = PipeMaterials.newMaterial("Copper", TextureSet.of("gregtech", "CUSTOM/copper"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFF6400)
             .addShapeOverride(Shapes.nugget, Mods.Thaumcraft.ID, "ItemNugget", 1)
@@ -2315,7 +2315,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)
             .build();
-        Materials.Zinc = MaterialLibAPI.newMaterial("gregtech", "Zinc", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Zinc = PipeMaterials.newMaterial("Zinc", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFAF0F0)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -2567,7 +2567,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Silver = MaterialLibAPI.newMaterial("gregtech", "Silver", TextureSet.of("gregtech", "SHINY"))
+        Materials.Silver = PipeMaterials.newMaterial("Silver", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFDCDCFF)
             .addShapeOverride(Shapes.nugget, Mods.Thaumcraft.ID, "ItemNugget", 3)
             .addToFamily(Families.all)
@@ -2649,7 +2649,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Tin = MaterialLibAPI.newMaterial("gregtech", "Tin", TextureSet.of("gregtech", "DULL"))
+        Materials.Tin = PipeMaterials.newMaterial("Tin", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFDCDCDC)
             .addShapeOverride(Shapes.nugget, Mods.Thaumcraft.ID, "ItemNugget", 2)
             .addToFamily(Families.all)
@@ -2964,7 +2964,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Europium = MaterialLibAPI.newMaterial("gregtech", "Europium", TextureSet.of("gregtech", "SHINY"))
+        Materials.Europium = PipeMaterials.newMaterial("Europium", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFF6B5FF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -3246,7 +3246,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
             .build();
-        Materials.Tungsten = MaterialLibAPI.newMaterial("gregtech", "Tungsten", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Tungsten = PipeMaterials.newMaterial("Tungsten", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF323232)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -3283,7 +3283,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
             .build();
-        Materials.Osmium = MaterialLibAPI.newMaterial("gregtech", "Osmium", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Osmium = PipeMaterials.newMaterial("Osmium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF3232FF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -3357,7 +3357,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Platinum = MaterialLibAPI.newMaterial("gregtech", "Platinum", TextureSet.of("gregtech", "SHINY"))
+        Materials.Platinum = PipeMaterials.newMaterial("Platinum", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFFFFFC8)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -3394,7 +3394,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Gold = MaterialLibAPI.newMaterial("gregtech", "Gold", TextureSet.of("gregtech", "CUSTOM/gold"))
+        Materials.Gold = PipeMaterials.newMaterial("Gold", TextureSet.of("gregtech", "CUSTOM/gold"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFF1E)
             .setProperty(StandardProperties.BLOCK_OVERLAY_TINT, 0xFFFFFFFF)
@@ -3463,7 +3463,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.FORMULA, "Hg")
             .build();
-        Materials.Lead = MaterialLibAPI.newMaterial("gregtech", "Lead", TextureSet.of("gregtech", "DULL"))
+        Materials.Lead = PipeMaterials.newMaterial("Lead", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF8C648C)
             .addShapeOverride(Shapes.nugget, Mods.Thaumcraft.ID, "ItemNugget", 4)
             .addToFamily(Families.all)
@@ -4046,7 +4046,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "[-Stellar-Stellar-]")
             .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
             .build();
-        Materials.Neutronium = MaterialLibAPI.newMaterial("gregtech", "Neutronium", TextureSet.of("gregtech", "DULL"))
+        Materials.Neutronium = PipeMaterials.newMaterial("Neutronium", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFAFAFA)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -4101,7 +4101,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "Stellar")
             .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
             .build();
-        Materials.SuperconductorUIVBase = MaterialLibAPI.newMaterial("gregtech", "SuperconductorUIVBase", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUIVBase = PipeMaterials.newMaterial("SuperconductorUIVBase", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFE558B1)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -4163,7 +4163,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.LIQUID_TEMPERATURE, 50000000)
             .build();
-        Materials.SuperconductorUMVBase = MaterialLibAPI.newMaterial("gregtech", "SuperconductorUMVBase", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUMVBase = PipeMaterials.newMaterial("SuperconductorUMVBase", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFB526CD)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5452,7 +5452,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack("TERRA", 1)))
             .setProperty(GTMaterialProperties.FORMULA, "??")
             .build();
-        Materials.Bronze = MaterialLibAPI.newMaterial("gregtech", "Bronze", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Bronze = PipeMaterials.newMaterial("Bronze", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFF8000)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5483,7 +5483,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1144)
             .build();
-        Materials.Brass = MaterialLibAPI.newMaterial("gregtech", "Brass", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Brass = PipeMaterials.newMaterial("Brass", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFB400)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5542,7 +5542,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1783)
             .build();
-        Materials.Electrum = MaterialLibAPI.newMaterial("gregtech", "Electrum", TextureSet.of("gregtech", "SHINY"))
+        Materials.Electrum = PipeMaterials.newMaterial("Electrum", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFFFFF64)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5572,7 +5572,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1285)
             .build();
-        Materials.CastIron = MaterialLibAPI.newMaterial("gregtech", "CastIron", TextureSet.of("gregtech", "METALLIC"))
+        Materials.CastIron = PipeMaterials.newMaterial("CastIron", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFC8B4B4)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5602,7 +5602,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Steel = MaterialLibAPI.newMaterial("gregtech", "Steel", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Steel = PipeMaterials.newMaterial("Steel", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF808080)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5639,7 +5639,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.StainlessSteel = MaterialLibAPI.newMaterial("gregtech", "StainlessSteel", TextureSet.of("gregtech", "SHINY"))
+        Materials.StainlessSteel = PipeMaterials.newMaterial("StainlessSteel", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFC8C8DC)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5698,7 +5698,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.RedAlloy = MaterialLibAPI.newMaterial("gregtech", "RedAlloy", TextureSet.of("gregtech", "DULL"))
+        Materials.RedAlloy = PipeMaterials.newMaterial("RedAlloy", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC80000)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5720,7 +5720,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.BlueAlloy = MaterialLibAPI.newMaterial("gregtech", "BlueAlloy", TextureSet.of("gregtech", "DULL"))
+        Materials.BlueAlloy = PipeMaterials.newMaterial("BlueAlloy", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF64B4FF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5741,7 +5741,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 960)
             .build();
-        Materials.Cupronickel = MaterialLibAPI.newMaterial("gregtech", "Cupronickel", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Cupronickel = PipeMaterials.newMaterial("Cupronickel", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFE39680)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5766,7 +5766,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1542)
             .build();
-        Materials.Nichrome = MaterialLibAPI.newMaterial("gregtech", "Nichrome", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Nichrome = PipeMaterials.newMaterial("Nichrome", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFCDCEF6)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5796,7 +5796,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Kanthal = MaterialLibAPI.newMaterial("gregtech", "Kanthal", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Kanthal = PipeMaterials.newMaterial("Kanthal", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFC2D2DF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5851,7 +5851,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 929)
             .build();
-        Materials.SolderingAlloy = MaterialLibAPI.newMaterial("gregtech", "SolderingAlloy", TextureSet.of("gregtech", "DULL"))
+        Materials.SolderingAlloy = PipeMaterials.newMaterial("SolderingAlloy", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFDCDCE6)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5892,7 +5892,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 660)
             .build();
-        Materials.TungstenSteel = MaterialLibAPI.newMaterial("gregtech", "TungstenSteel", TextureSet.of("gregtech", "METALLIC"))
+        Materials.TungstenSteel = PipeMaterials.newMaterial("TungstenSteel", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF6464A0)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -5925,7 +5925,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
             .build();
-        Materials.Osmiridium = MaterialLibAPI.newMaterial("gregtech", "Osmiridium", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Osmiridium = PipeMaterials.newMaterial("Osmiridium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF6464FF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -6013,7 +6013,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.ElectrumFlux = MaterialLibAPI.newMaterial("gregtech", "ElectrumFlux", TextureSet.of("gregtech", "CUSTOM/fluxed"))
+        Materials.ElectrumFlux = PipeMaterials.newMaterial("ElectrumFlux", TextureSet.of("gregtech", "CUSTOM/fluxed"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -6043,7 +6043,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Enderium = MaterialLibAPI.newMaterial("gregtech", "Enderium", TextureSet.of("gregtech", "DULL"))
+        Materials.Enderium = PipeMaterials.newMaterial("Enderium", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF599187)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -6101,7 +6101,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Naquadah = MaterialLibAPI.newMaterial("gregtech", "Naquadah", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Naquadah = PipeMaterials.newMaterial("Naquadah", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF323232)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -6142,7 +6142,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.NaquadahAlloy = MaterialLibAPI.newMaterial("gregtech", "NaquadahAlloy", TextureSet.of("gregtech", "METALLIC"))
+        Materials.NaquadahAlloy = PipeMaterials.newMaterial("NaquadahAlloy", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF282828)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -6249,7 +6249,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Duranium = MaterialLibAPI.newMaterial("gregtech", "Duranium", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Duranium = PipeMaterials.newMaterial("Duranium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -6402,7 +6402,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1957)
             .build();
-        Materials.BlackSteel = MaterialLibAPI.newMaterial("gregtech", "BlackSteel", TextureSet.of("gregtech", "METALLIC"))
+        Materials.BlackSteel = PipeMaterials.newMaterial("BlackSteel", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF646464)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -6734,7 +6734,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.AnnealedCopper = MaterialLibAPI.newMaterial("gregtech", "AnnealedCopper", TextureSet.of("gregtech", "SHINY"))
+        Materials.AnnealedCopper = PipeMaterials.newMaterial("AnnealedCopper", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFFF7814)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7085,7 +7085,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.VanadiumGallium = MaterialLibAPI.newMaterial("gregtech", "VanadiumGallium", TextureSet.of("gregtech", "SHINY"))
+        Materials.VanadiumGallium = PipeMaterials.newMaterial("VanadiumGallium", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF80808C)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7109,7 +7109,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.YttriumBariumCuprate = MaterialLibAPI.newMaterial("gregtech", "YttriumBariumCuprate", TextureSet.of("gregtech", "METALLIC"))
+        Materials.YttriumBariumCuprate = PipeMaterials.newMaterial("YttriumBariumCuprate", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF504046)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7152,7 +7152,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.NiobiumTitanium = MaterialLibAPI.newMaterial("gregtech", "NiobiumTitanium", TextureSet.of("gregtech", "DULL"))
+        Materials.NiobiumTitanium = PipeMaterials.newMaterial("NiobiumTitanium", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF1D1D29)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7259,7 +7259,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1158)
             .build();
-        Materials.DarkSteel = MaterialLibAPI.newMaterial("gregtech", "DarkSteel", TextureSet.of("gregtech", "CUSTOM/darksteel"))
+        Materials.DarkSteel = PipeMaterials.newMaterial("DarkSteel", TextureSet.of("gregtech", "CUSTOM/darksteel"))
             .setTint(0xFF504650)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7290,7 +7290,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 817)
             .build();
-        Materials.ElectricalSteel = MaterialLibAPI.newMaterial("gregtech", "ElectricalSteel", TextureSet.of("gregtech", "CUSTOM/darksteel"))
+        Materials.ElectricalSteel = PipeMaterials.newMaterial("ElectricalSteel", TextureSet.of("gregtech", "CUSTOM/darksteel"))
             .setTint(0xFFD8D8D8)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7319,7 +7319,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi")
             .generateShape(TEBlockShapes.frameGt)
             .build();
-        Materials.EnergeticAlloy = MaterialLibAPI.newMaterial("gregtech", "EnergeticAlloy", TextureSet.of("gregtech", "CUSTOM/energetic"))
+        Materials.EnergeticAlloy = PipeMaterials.newMaterial("EnergeticAlloy", TextureSet.of("gregtech", "CUSTOM/energetic"))
             .setTint(0xFFFF8C19)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7349,7 +7349,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1424)
             .build();
-        Materials.VibrantAlloy = MaterialLibAPI.newMaterial("gregtech", "VibrantAlloy", TextureSet.of("gregtech", "CUSTOM/vibrant"))
+        Materials.VibrantAlloy = PipeMaterials.newMaterial("VibrantAlloy", TextureSet.of("gregtech", "CUSTOM/vibrant"))
             .setTint(0xFF95E011)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7498,7 +7498,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.HSSG = MaterialLibAPI.newMaterial("gregtech", "HSSG", TextureSet.of("gregtech", "METALLIC"))
+        Materials.HSSG = PipeMaterials.newMaterial("HSSG", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF999900)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7530,7 +7530,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.HSSE = MaterialLibAPI.newMaterial("gregtech", "HSSE", TextureSet.of("gregtech", "METALLIC"))
+        Materials.HSSE = PipeMaterials.newMaterial("HSSE", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF336600)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7561,7 +7561,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.HSSS = MaterialLibAPI.newMaterial("gregtech", "HSSS", TextureSet.of("gregtech", "METALLIC"))
+        Materials.HSSS = PipeMaterials.newMaterial("HSSS", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF660033)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7723,7 +7723,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.RedstoneAlloy = MaterialLibAPI.newMaterial("gregtech", "RedstoneAlloy", TextureSet.of("gregtech", "CUSTOM/darksteel"))
+        Materials.RedstoneAlloy = PipeMaterials.newMaterial("RedstoneAlloy", TextureSet.of("gregtech", "CUSTOM/darksteel"))
             .setTint(0xFFFF4332)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -7928,7 +7928,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.BlackPlutonium = MaterialLibAPI.newMaterial("gregtech", "BlackPlutonium", TextureSet.of("gregtech", "DULL"))
+        Materials.BlackPlutonium = PipeMaterials.newMaterial("BlackPlutonium", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF323232)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -8017,7 +8017,7 @@ public class Materials {
 
     private static void initPart7() {
         // spotless:off
-        Materials.Quantium = MaterialLibAPI.newMaterial("gregtech", "Quantium", TextureSet.of("gregtech", "SHINY"))
+        Materials.Quantium = PipeMaterials.newMaterial("Quantium", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF00D10B)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -8142,7 +8142,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Bedrockium = MaterialLibAPI.newMaterial("gregtech", "Bedrockium", TextureSet.of("gregtech", "CUSTOM/bedrockium"))
+        Materials.Bedrockium = PipeMaterials.newMaterial("Bedrockium", TextureSet.of("gregtech", "CUSTOM/bedrockium"))
             .setTint(0xFFFFFFFF)
             .addShapeOverride(Shapes.ingot, Mods.ExtraUtilities.ID, "bedrockiumIngot", 0)
             .addToFamily(Families.all)
@@ -8189,7 +8189,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack("PERDITIO", 4)))
             .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.FIXED_JAPANESE_OPENING_QUOTE + "Fe/C⌋")
             .build();
-        Materials.Infinity = MaterialLibAPI.newMaterial("gregtech", "Infinity", TextureSet.of("gregtech", "CUSTOM/infinity"))
+        Materials.Infinity = PipeMaterials.newMaterial("Infinity", TextureSet.of("gregtech", "CUSTOM/infinity"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -8227,7 +8227,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
             .build();
-        Materials.MysteriousCrystal = MaterialLibAPI.newMaterial("gregtech", "MysteriousCrystal", TextureSet.of("gregtech", "SHINY"))
+        Materials.MysteriousCrystal = PipeMaterials.newMaterial("MysteriousCrystal", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF16856C)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -8312,7 +8312,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 929)
             .build();
-        Materials.EndSteel = MaterialLibAPI.newMaterial("gregtech", "EndSteel", TextureSet.of("gregtech", "CUSTOM/endsteel"))
+        Materials.EndSteel = PipeMaterials.newMaterial("EndSteel", TextureSet.of("gregtech", "CUSTOM/endsteel"))
             .setTint(0xFFDBCE7D)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -8402,7 +8402,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.MelodicAlloy = MaterialLibAPI.newMaterial("gregtech", "MelodicAlloy", TextureSet.of("gregtech", "CUSTOM/melodic"))
+        Materials.MelodicAlloy = PipeMaterials.newMaterial("MelodicAlloy", TextureSet.of("gregtech", "CUSTOM/melodic"))
             .setTint(0xFFC155C1)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -8434,7 +8434,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.StellarAlloy = MaterialLibAPI.newMaterial("gregtech", "StellarAlloy", TextureSet.of("gregtech", "CUSTOM/stellar"))
+        Materials.StellarAlloy = PipeMaterials.newMaterial("StellarAlloy", TextureSet.of("gregtech", "CUSTOM/stellar"))
             .setTint(0xFFD3FFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -8760,7 +8760,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "C₆H₁₁NO")
             .generateShape(TEBlockShapes.frameGt)
             .build();
-        Materials.Polytetrafluoroethylene = MaterialLibAPI.newMaterial("gregtech", "Polytetrafluoroethylene", TextureSet.of("gregtech", "DULL"))
+        Materials.Polytetrafluoroethylene = PipeMaterials.newMaterial("Polytetrafluoroethylene", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF646464)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -9098,7 +9098,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack("LUCRUM", 4), new AspectRefStack("VITREUS", 2)))
             .setProperty(GTMaterialProperties.FORMULA, "Mg₂Fe(SiO₂)₂")
             .build();
-        Materials.NetherStar = MaterialLibAPI.newMaterial("gregtech", "NetherStar", TextureSet.of("gregtech", "NETHERSTAR"))
+        Materials.NetherStar = PipeMaterials.newMaterial("NetherStar", TextureSet.of("gregtech", "NETHERSTAR"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
@@ -10368,7 +10368,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, "dyeBlack")
             .build();
-        Materials.TPV = MaterialLibAPI.newMaterial("gregtech", "TPVAlloy", TextureSet.of("gregtech", "METALLIC"))
+        Materials.TPV = PipeMaterials.newMaterial("TPVAlloy", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFAAAFA)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -10396,7 +10396,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.TranscendentMetal = MaterialLibAPI.newMaterial("gregtech", "TranscendentMetal", TextureSet.of("gregtech", "METALLIC"))
+        Materials.TranscendentMetal = PipeMaterials.newMaterial("TranscendentMetal", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF323232)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -10570,7 +10570,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, "dyePurple")
             .build();
-        Materials.SpaceTime = MaterialLibAPI.newMaterial("gregtech", "SpaceTime", TextureSet.of("gregtech", "CUSTOM/spacetime"))
+        Materials.SpaceTime = PipeMaterials.newMaterial("SpaceTime", TextureSet.of("gregtech", "CUSTOM/spacetime"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -10750,7 +10750,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyeOrange")
             .setProperty(GTMaterialProperties.FORMULA, "C₂" + CustomGlyphs.SUBSCRIPT0 + "H₁₄O₄")
             .build();
-        Materials.Polybenzimidazole = MaterialLibAPI.newMaterial("gregtech", "Polybenzimidazole", TextureSet.of("gregtech", "DULL"))
+        Materials.Polybenzimidazole = PipeMaterials.newMaterial("Polybenzimidazole", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF2D2D2D)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -11595,7 +11595,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyeBrown")
             .setProperty(GTMaterialProperties.FORMULA, "C₃H₅ClO")
             .build();
-        Materials.PolyvinylChloride = MaterialLibAPI.newMaterial("gregtech", "PolyvinylChloride", TextureSet.of("gregtech", "DULL"))
+        Materials.PolyvinylChloride = PipeMaterials.newMaterial("PolyvinylChloride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFD7E6E6)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -14099,7 +14099,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 642)
             .build();
-        Materials.Clay = MaterialLibAPI.newMaterial("gregtech", "Clay", TextureSet.of("gregtech", "ROUGH"))
+        Materials.Clay = PipeMaterials.newMaterial("Clay", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFFC8C8DC)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
@@ -14163,7 +14163,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.NO_SMASHING))
             .setProperty(GTMaterialProperties.DYE, "dyeYellow")
             .build();
-        Materials.Wood = MaterialLibAPI.newMaterial("gregtech", "Wood", TextureSet.of("gregtech", "WOOD"))
+        Materials.Wood = PipeMaterials.newMaterial("Wood", TextureSet.of("gregtech", "WOOD"))
             .setTint(0xFF643200)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
@@ -14196,7 +14196,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "")
             .generateShape(TEBlockShapes.frameGt)
             .build();
-        Materials.Redstone = MaterialLibAPI.newMaterial("gregtech", "Redstone", TextureSet.of("gregtech", "CUSTOM/redstone"))
+        Materials.Redstone = PipeMaterials.newMaterial("Redstone", TextureSet.of("gregtech", "CUSTOM/redstone"))
             .setTint(0xFFC80000)
             .addToFamily(Families.all)
             .addToFamily(Families.ores)
@@ -14375,7 +14375,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyeBlack")
             .setProperty(GTMaterialProperties.FORMULA, "C₈(H₂O)")
             .build();
-        Materials.Graphene = MaterialLibAPI.newMaterial("gregtech", "Graphene", TextureSet.of("gregtech", "DULL"))
+        Materials.Graphene = PipeMaterials.newMaterial("Graphene", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF808080)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
@@ -15138,7 +15138,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, "dyeGreen")
             .build();
-        Materials.Trinium = MaterialLibAPI.newMaterial("gregtech", "Trinium", TextureSet.of("gregtech", "SHINY"))
+        Materials.Trinium = PipeMaterials.newMaterial("Trinium", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFC8C8D2)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -15232,7 +15232,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, "dyeYellow")
             .setProperty(GTMaterialProperties.FORMULA, "(UO₂)₃ThPb")
             .build();
-        Materials.Polyethylene = MaterialLibAPI.newMaterial("gregtech", "Plastic", TextureSet.of("gregtech", "DULL"))
+        Materials.Polyethylene = PipeMaterials.newMaterial("Plastic", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC8C8C8)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -16579,7 +16579,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack("TERRA", 1), new AspectRefStack("ORDO", 1)))
             .setProperty(GTMaterialProperties.FORMULA, "AlF₃")
             .build();
-        Materials.Void = MaterialLibAPI.newMaterial("gregtech", "Void", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Void = PipeMaterials.newMaterial("Void", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF1C0639)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -16660,7 +16660,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack("AQUA", 1)))
             .setProperty(GTMaterialProperties.FORMULA, "Si₂Cl₆")
             .build();
-        Materials.SuperconductorUEVBase = MaterialLibAPI.newMaterial("gregtech", "SuperconductorUEVBase", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUEVBase = PipeMaterials.newMaterial("SuperconductorUEVBase", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFAE0808)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -16683,7 +16683,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Draconium = MaterialLibAPI.newMaterial("gregtech", "Draconium", TextureSet.of("gregtech", "CUSTOM/draconium"))
+        Materials.Draconium = PipeMaterials.newMaterial("Draconium", TextureSet.of("gregtech", "CUSTOM/draconium"))
             .setTint(0xFF7A44B0)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -16716,7 +16716,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "D")
             .generateShape(TEBlockShapes.frameGt)
             .build();
-        Materials.DraconiumAwakened = MaterialLibAPI.newMaterial("gregtech", "DraconiumAwakened", TextureSet.of("gregtech", "CUSTOM/awakeneddraconium"))
+        Materials.DraconiumAwakened = PipeMaterials.newMaterial("DraconiumAwakened", TextureSet.of("gregtech", "CUSTOM/awakeneddraconium"))
             .setTint(0xFFF44E00)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -16774,7 +16774,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Ichorium = MaterialLibAPI.newMaterial("gregtech", "Ichorium", TextureSet.of("gregtech", "CUSTOM/ichorium"))
+        Materials.Ichorium = PipeMaterials.newMaterial("Ichorium", TextureSet.of("gregtech", "CUSTOM/ichorium"))
             .setTint(0xFFD37806)
             .addShapeOverride(Shapes.ingot, Mods.ThaumicTinkerer.ID, "kamiResource", 2)
             .addShapeOverride(Shapes.nugget, Mods.ThaumicTinkerer.ID, "kamiResource", 3)
@@ -16812,7 +16812,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "IcMa")
             .generateShape(TEBlockShapes.frameGt)
             .build();
-        Materials.RadoxPolymer = MaterialLibAPI.newMaterial("gregtech", "RadoxPoly", TextureSet.of("gregtech", "DULL"))
+        Materials.RadoxPolymer = PipeMaterials.newMaterial("RadoxPoly", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF850080)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -16959,7 +16959,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.SuperconductorUHVBase = MaterialLibAPI.newMaterial("gregtech", "Longasssuperconductornameforuhvwire", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUHVBase = PipeMaterials.newMaterial("Longasssuperconductornameforuhvwire", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF2681BD)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -16984,7 +16984,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.SuperconductorUVBase = MaterialLibAPI.newMaterial("gregtech", "Longasssuperconductornameforuvwire", TextureSet.of("gregtech", "METALLIC"))
+        Materials.SuperconductorUVBase = PipeMaterials.newMaterial("Longasssuperconductornameforuvwire", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFE0D207)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -17009,7 +17009,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.SuperconductorMVBase = MaterialLibAPI.newMaterial("gregtech", "Pentacadmiummagnesiumhexaoxid", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorMVBase = PipeMaterials.newMaterial("Pentacadmiummagnesiumhexaoxid", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF555555)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -17037,7 +17037,7 @@ public class Materials {
 
     private static void initPart18() {
         // spotless:off
-        Materials.SuperconductorHVBase = MaterialLibAPI.newMaterial("gregtech", "Titaniumonabariumdecacoppereikosaoxid", TextureSet.of("gregtech", "METALLIC"))
+        Materials.SuperconductorHVBase = PipeMaterials.newMaterial("Titaniumonabariumdecacoppereikosaoxid", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF331900)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -17061,7 +17061,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.SuperconductorEVBase = MaterialLibAPI.newMaterial("gregtech", "Uraniumtriplatinid", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorEVBase = PipeMaterials.newMaterial("Uraniumtriplatinid", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF008700)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -17085,7 +17085,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.SuperconductorIVBase = MaterialLibAPI.newMaterial("gregtech", "Vanadiumtriindinid", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorIVBase = PipeMaterials.newMaterial("Vanadiumtriindinid", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF330033)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -17109,7 +17109,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.SuperconductorLuVBase = MaterialLibAPI.newMaterial("gregtech", "Tetraindiumditindibariumtitaniumheptacoppertetrakaidekaoxid", TextureSet.of("gregtech", "METALLIC"))
+        Materials.SuperconductorLuVBase = PipeMaterials.newMaterial("Tetraindiumditindibariumtitaniumheptacoppertetrakaidekaoxid", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF994C00)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -17133,7 +17133,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.SuperconductorZPMBase = MaterialLibAPI.newMaterial("gregtech", "Tetranaquadahdiindiumhexaplatiumosminid", TextureSet.of("gregtech", "METALLIC"))
+        Materials.SuperconductorZPMBase = PipeMaterials.newMaterial("Tetranaquadahdiindiumhexaplatiumosminid", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF0A0A0A)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -21741,7 +21741,7 @@ public class Materials {
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
-        Materials.Incoloy903 = MaterialLibAPI.newMaterial("gregtech", "Incoloy-903", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Incoloy903 = PipeMaterials.newMaterial("Incoloy-903", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFA48F8B)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -22103,7 +22103,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lithium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 1L)))
             .setProperty(GTMaterialProperties.FORMULA, "LiCl")
             .build();
-        Materials.Signalium = MaterialLibAPI.newMaterial("gregtech", "Signalium", TextureSet.of("gregtech", "SHINY"))
+        Materials.Signalium = PipeMaterials.newMaterial("Signalium", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFD44000)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -22151,7 +22151,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, "(Al??)₂(PO₄)₄")
             .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
             .build();
-        Materials.Lumiium = MaterialLibAPI.newMaterial("gregtech", "Lumiium", TextureSet.of("gregtech", "SHINY"))
+        Materials.Lumiium = PipeMaterials.newMaterial("Lumiium", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFE8F224)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -27070,7 +27070,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 84)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
             .build();
-        Materials.HastelloyX = MaterialLibAPI.newMaterial("gregtech", "HastelloyX", TextureSet.of("gregtech", "SHINY"))
+        Materials.HastelloyX = PipeMaterials.newMaterial("HastelloyX", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFBEBACD)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -27205,7 +27205,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 54000)
             .setProperty(GTMaterialProperties.FORMULA, "HCN")
             .build();
-        Materials.Hypogen = MaterialLibAPI.newMaterial("gregtech", "Hypogen", TextureSet.of("gregtech", "CUSTOM/hypogen"))
+        Materials.Hypogen = PipeMaterials.newMaterial("Hypogen", TextureSet.of("gregtech", "CUSTOM/hypogen"))
             .setTint(0xFFFFFFFF)
             .setFluidTint(0xFFFFFFFF)
             .addToFamily(Families.all)
@@ -27377,7 +27377,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.BLAST_VOLTAGE, 120)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 84)
             .build();
-        Materials.Inconel690 = MaterialLibAPI.newMaterial("gregtech", "Inconel690", TextureSet.of("gregtech", "SHINY"))
+        Materials.Inconel690 = PipeMaterials.newMaterial("Inconel690", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF76DC8A)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -27412,7 +27412,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 96)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
             .build();
-        Materials.Inconel792 = MaterialLibAPI.newMaterial("gregtech", "Inconel792", TextureSet.of("gregtech", "METALLIC"))
+        Materials.Inconel792 = PipeMaterials.newMaterial("Inconel792", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF6CF076)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -27860,7 +27860,7 @@ public class Materials {
 
     private static void initPart30() {
         // spotless:off
-        Materials.MaragingSteel300 = MaterialLibAPI.newMaterial("gregtech", "MaragingSteel300", TextureSet.of("gregtech", "SHINY"))
+        Materials.MaragingSteel300 = PipeMaterials.newMaterial("MaragingSteel300", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF9799DD)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -27893,7 +27893,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.BLAST_VOLTAGE, 120)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 66)
             .build();
-        Materials.MaragingSteel350 = MaterialLibAPI.newMaterial("gregtech", "MaragingSteel350", TextureSet.of("gregtech", "METALLIC"))
+        Materials.MaragingSteel350 = PipeMaterials.newMaterial("MaragingSteel350", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF8F9DD9)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -28263,7 +28263,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
             .build();
-        Materials.Potin = MaterialLibAPI.newMaterial("gregtech", "Potin", TextureSet.of("gregtech", "DULL"))
+        Materials.Potin = PipeMaterials.newMaterial("Potin", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC99781)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -28782,7 +28782,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 98000)
             .setProperty(GTMaterialProperties.FORMULA, "?H2SO4?")
             .build();
-        Materials.Staballoy = MaterialLibAPI.newMaterial("gregtech", "Staballoy", TextureSet.of("gregtech", "SHINY"))
+        Materials.Staballoy = PipeMaterials.newMaterial("Staballoy", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF444B42)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -28930,7 +28930,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 78)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
             .build();
-        Materials.Tantalloy60 = MaterialLibAPI.newMaterial("gregtech", "Tantalloy60", TextureSet.of("gregtech", "SHINY"))
+        Materials.Tantalloy60 = PipeMaterials.newMaterial("Tantalloy60", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFD5E7ED)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -28966,7 +28966,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 543)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
             .build();
-        Materials.Tantalloy61 = MaterialLibAPI.newMaterial("gregtech", "Tantalloy61", TextureSet.of("gregtech", "SHINY"))
+        Materials.Tantalloy61 = PipeMaterials.newMaterial("Tantalloy61", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFC1D3D9)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -29255,7 +29255,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MIX_CIRCUIT, 12)
             .setProperty(GTMaterialProperties.HAS_MIXER_RECIPE, true)
             .build();
-        Materials.TriniumNaquadahCarbonite = MaterialLibAPI.newMaterial("gregtech", "TriniumNaquadahCarbonite", TextureSet.of("gregtech", "SHINY"))
+        Materials.TriniumNaquadahCarbonite = PipeMaterials.newMaterial("TriniumNaquadahCarbonite", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF5A5A5D)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -29785,77 +29785,77 @@ public class Materials {
     /// its oredict names.
     private static void initPart32() {
         // spotless:off
-        Materials.SuperconductorMV = MaterialLibAPI.newMaterial("gregtech", "SuperconductorMV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorMV = PipeMaterials.newMaterial("SuperconductorMV", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF555555)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor MV")
             .setLocalizationKey("Material.superconductormv")
             .build();
-        Materials.SuperconductorHV = MaterialLibAPI.newMaterial("gregtech", "SuperconductorHV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorHV = PipeMaterials.newMaterial("SuperconductorHV", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF331900)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor HV")
             .setLocalizationKey("Material.superconductorhv")
             .build();
-        Materials.SuperconductorEV = MaterialLibAPI.newMaterial("gregtech", "SuperconductorEV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorEV = PipeMaterials.newMaterial("SuperconductorEV", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF008700)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor EV")
             .setLocalizationKey("Material.superconductorev")
             .build();
-        Materials.SuperconductorIV = MaterialLibAPI.newMaterial("gregtech", "SuperconductorIV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorIV = PipeMaterials.newMaterial("SuperconductorIV", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF330033)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor IV")
             .setLocalizationKey("Material.superconductoriv")
             .build();
-        Materials.SuperconductorLuV = MaterialLibAPI.newMaterial("gregtech", "SuperconductorLuV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorLuV = PipeMaterials.newMaterial("SuperconductorLuV", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF994C00)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor LuV")
             .setLocalizationKey("Material.superconductorluv")
             .build();
-        Materials.SuperconductorZPM = MaterialLibAPI.newMaterial("gregtech", "SuperconductorZPM", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorZPM = PipeMaterials.newMaterial("SuperconductorZPM", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF0A0A0A)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor ZPM")
             .setLocalizationKey("Material.superconductorzpm")
             .build();
-        Materials.SuperconductorUV = MaterialLibAPI.newMaterial("gregtech", "SuperconductorUV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUV = PipeMaterials.newMaterial("SuperconductorUV", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFE0D207)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor UV")
             .setLocalizationKey("Material.superconductoruv")
             .build();
-        Materials.SuperconductorUHV = MaterialLibAPI.newMaterial("gregtech", "Superconductor", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUHV = PipeMaterials.newMaterial("Superconductor", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF2681BD)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor UHV")
             .setLocalizationKey("Material.superconductor")
             .build();
-        Materials.SuperconductorUEV = MaterialLibAPI.newMaterial("gregtech", "SuperconductorUEV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUEV = PipeMaterials.newMaterial("SuperconductorUEV", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFAE0808)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor UEV")
             .setLocalizationKey("Material.superconductoruev")
             .build();
-        Materials.SuperconductorUIV = MaterialLibAPI.newMaterial("gregtech", "SuperconductorUIV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUIV = PipeMaterials.newMaterial("SuperconductorUIV", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFE558B1)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Superconductor UIV")
             .setLocalizationKey("Material.superconductoruiv")
             .build();
-        Materials.SuperconductorUMV = MaterialLibAPI.newMaterial("gregtech", "SuperconductorUMV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUMV = PipeMaterials.newMaterial("SuperconductorUMV", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFB526CD)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
