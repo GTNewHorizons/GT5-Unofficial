@@ -144,13 +144,19 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
                         onElementPass(
                             t -> t.onTopLayerFound(false),
                             ofHatchAdder(
-                                MTEAdvDistillationTower::addOutputToMachineList,
+                                MTEAdvDistillationTower::addLayerOutputHatch,
                                 Casings.CleanStainlessSteelMachineCasing.textureId,
                                 3)),
                         onElementPass(
                             t -> t.onTopLayerFound(false),
                             ofHatchAdder(
                                 MTEAdvDistillationTower::addMaintenanceToMachineList,
+                                Casings.CleanStainlessSteelMachineCasing.textureId,
+                                3)),
+                        onElementPass(
+                            t -> t.onTopLayerFound(false),
+                            ofHatchAdder(
+                                MTEAdvDistillationTower::addEnergyInputToMachineList,
                                 Casings.CleanStainlessSteelMachineCasing.textureId,
                                 3)),
                         onElementPass(

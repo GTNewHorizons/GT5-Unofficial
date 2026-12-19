@@ -546,7 +546,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             256,
             (int) TierEU.RECIPE_UHV,
             16,
-            new Object[] { ItemList.Circuit_Board_Optical.get(1L), ItemList.Circuit_OpticalProcessor.get(4L),
+            new Object[] { ItemList.Circuit_Board_Optical.get(1L), ItemList.Circuit_OpticalProcessor.get(2L),
                 ItemList.Circuit_Parts_InductorXSMD.get(16L), ItemList.Circuit_Parts_CapacitorXSMD.get(20L),
                 ItemList.Circuit_Parts_ResistorXSMD.get(20L), ItemList.Circuit_Chip_NOR.get(32L),
                 ItemList.Circuit_Chip_Ram.get(64L), MaterialLibAPI.getStack(Materials.Lumiium, Shapes.wireFine, 24), // Fine
@@ -570,7 +570,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             512,
             4_000_000,
             32,
-            new Object[] { ItemList.Circuit_Board_Optical.get(2L), ItemList.Circuit_OpticalAssembly.get(4L),
+            new Object[] { ItemList.Circuit_Board_Optical.get(2L), ItemList.Circuit_OpticalAssembly.get(2L),
                 ItemList.Circuit_Parts_TransistorXSMD.get(24L), ItemList.Circuit_Parts_ResistorXSMD.get(24L),
                 ItemList.Circuit_Parts_CapacitorXSMD.get(24L), ItemList.Circuit_Parts_DiodeXSMD.get(24L),
                 ItemList.Circuit_Chip_NOR.get(64L), ItemList.Circuit_Chip_SoC2.get(32L),
@@ -597,7 +597,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             (int) TierEU.RECIPE_UEV,
             64,
             new Object[] { MaterialLibAPI.getStack(Materials.Tritanium, TEBlockShapes.frameGt, 8),
-                ItemList.Circuit_OpticalComputer.get(4L), ItemList.Circuit_Parts_InductorXSMD.get(32L),
+                ItemList.Circuit_OpticalComputer.get(2L), ItemList.Circuit_Parts_InductorXSMD.get(32L),
                 ItemList.Circuit_Parts_TransistorXSMD.get(32L), ItemList.Circuit_Parts_ResistorXSMD.get(32L),
                 ItemList.Circuit_Parts_CapacitorXSMD.get(32L), ItemList.Circuit_Parts_DiodeXSMD.get(32L),
                 ItemList.Circuit_Chip_SoC2.get(64L),
@@ -615,7 +615,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                 new FluidStack(FluidRegistry.getFluid("oganesson"), 2_000) },
             ItemList.Circuit_OpticalMainframe.get(1L),
             300 * 20,
-            (int) TierEU.RECIPE_UEV,
+            (int) TierEU.RECIPE_UIV,
             AlteredPricing);
 
         // Laser Vacuum Mirror

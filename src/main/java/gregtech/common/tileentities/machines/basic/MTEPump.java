@@ -7,6 +7,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import net.minecraft.block.Block;
@@ -15,9 +16,9 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkPosition;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -28,6 +29,7 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentBlockName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
 
 import cpw.mods.fml.relauncher.Side;
@@ -853,13 +855,15 @@ public class MTEPump extends MTEBasicMachine {
                     "GT5U.scanner.debug.pump.secondary",
                     (this.mSecondaryPumpedBlock != null ? new ChatComponentBlockName(this.mSecondaryPumpedBlock)
                         : new ChatComponentTranslation("GT5U.scanner.none"))),
-                new ChatComponentTranslation("GT5U.scanner.debug.pump.pumps", mPumpCountBelow),
-                new ChatComponentTranslation("GT5U.scanner.debug.pump.queue_size", mPumpList.size()),
+                new ChatComponentTranslation("GT5U.scanner.debug.pump.pumps", new ChatComponentNumber(mPumpCountBelow)),
+                new ChatComponentTranslation(
+                    "GT5U.scanner.debug.pump.queue_size",
+                    new ChatComponentNumber(mPumpList.size())),
                 new ChatComponentTranslation("GT5U.scanner.debug.pump.head", getYOfPumpHead()),
-                new ChatComponentTranslation("GT5U.scanner.debug.pump.timer", mPumpTimer),
+                new ChatComponentTranslation("GT5U.scanner.debug.pump.timer", new ChatComponentNumber(mPumpTimer)),
                 new ChatComponentTranslation(
                     "GT5U.scanner.debug.pump.entity_timer",
-                    getBaseMetaTileEntity().getTimer())));
+                    new ChatComponentNumber(getBaseMetaTileEntity().getTimer()))));
     }
 
     private FakePlayer mFakePlayer = null;
@@ -872,15 +876,11 @@ public class MTEPump extends MTEBasicMachine {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            EnumChatFormatting.BLUE + StatCollector.translateToLocal("GT5U.machines.pump") + EnumChatFormatting.RESET,
-            StatCollector.translateToLocal("GT5U.machines.workarea") + ": "
-                + EnumChatFormatting.GREEN
-                + (radiusConfig * 2 + 1)
-                + EnumChatFormatting.RESET
-                + " "
-                + StatCollector.translateToLocal("GT5U.machines.blocks") };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation("GT5U.machines.pump")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)));
+        info.add(MTEMiner.workAreaLine(radiusConfig * 2 + 1));
     }
 
     @SideOnly(Side.CLIENT)

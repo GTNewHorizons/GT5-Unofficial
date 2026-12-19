@@ -1,7 +1,6 @@
 package gtPlusPlus.xmod.gregtech.registration.gregtech;
 
 import static gregtech.api.enums.MetaTileEntityIDs.Industrial_Solar_Tower;
-import static gregtech.api.enums.MetaTileEntityIDs.Solar_Tower_Reflector;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
@@ -11,7 +10,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.recipe.RecipeMaps;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTESolarTower;
-import gtPlusPlus.xmod.gregtech.common.tileentities.misc.MTESolarHeater;
 
 public class GregtechSolarTower {
 
@@ -24,14 +22,6 @@ public class GregtechSolarTower {
         GregtechItemList.Industrial_Solar_Tower.set(
             new MTESolarTower(Industrial_Solar_Tower.ID, "solartower.controller.tier.single", "Solar Tower")
                 .getStackForm(1L));
-        GregtechItemList.Solar_Tower_Reflector.set(
-            new MTESolarHeater(
-                Solar_Tower_Reflector.ID,
-                "solarreflector.simple.single",
-                "Solar Reflector",
-                8,
-                "Part of the Clean Green energy movement",
-                0).getStackForm(1L));
 
         // NEI recipe
         GTValues.RA.stdBuilder()

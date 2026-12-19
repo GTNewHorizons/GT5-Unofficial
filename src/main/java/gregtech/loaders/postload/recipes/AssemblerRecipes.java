@@ -2721,6 +2721,7 @@ public class AssemblerRecipes implements Runnable {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Osmiridium, Shapes.plate, 6),
                 MaterialLibAPI.getStack(Materials.Osmiridium, TEBlockShapes.frameGt, 1))
+            .circuit(1)
             .itemOutputs(ItemList.Casing_MiningOsmiridium.get(1))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV / 2)
@@ -2730,6 +2731,7 @@ public class AssemblerRecipes implements Runnable {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Neutronium, Shapes.plate, 6),
                 MaterialLibAPI.getStack(Materials.Neutronium, TEBlockShapes.frameGt, 1))
+            .circuit(1)
             .itemOutputs(ItemList.Casing_MiningNeutronium.get(1))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV / 2)

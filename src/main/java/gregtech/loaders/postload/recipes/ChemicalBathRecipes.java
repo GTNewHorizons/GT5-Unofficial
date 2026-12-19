@@ -515,8 +515,8 @@ public class ChemicalBathRecipes implements Runnable {
                 MaterialLibAPI.getFluidStack(
                     Materials.MoltenProtoHalkoniteBase,
                     FluidShapes.fluidLiquid,
-                    (int) (partFraction * multiplier / 2L)))
-            .duration((int) (multiplier * (2 * SECONDS * partFraction / (float) INGOTS)))
+                    (int) ((long) partFraction * multiplier / 2L)))
+            .duration((int) (multiplier * (1 * SECONDS * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UIV)
             .addTo(chemicalBathRecipes);
 
@@ -527,8 +527,8 @@ public class ChemicalBathRecipes implements Runnable {
                 MaterialLibAPI.getFluidStack(
                     Materials.MoltenProtoHalkoniteBase,
                     FluidShapes.fluidLiquid,
-                    (int) (partFraction * multiplier / 2L)))
-            .duration((int) (multiplier * (2 * SECONDS * partFraction / (float) INGOTS)))
+                    (int) ((long) partFraction * multiplier / 2L)))
+            .duration((int) (multiplier * (1 * SECONDS * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UIV)
             .addTo(chemicalBathRecipes);
     }

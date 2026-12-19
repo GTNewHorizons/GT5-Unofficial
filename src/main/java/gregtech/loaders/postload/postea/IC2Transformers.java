@@ -33,6 +33,7 @@ final class IC2Transformers {
         replaceItem("IC2:itemFuelPlantBall", ItemList.IC2_Plantball.get(1));
         replaceItem("IC2:itemBiochaff", ItemList.IC2_BioChaff.get(1));
         replaceItem("IC2:itemDynamite", ItemList.Dynamite.get(1));
+        replaceItem("IC2:itemCoin", 0, ItemList.Credit_Greg_Cupronickel.get(1));
 
         // IC2's empty and filled cells share one id. The IC2 air cell holds 2000 mB and the MaterialLib cell 1000 mB,
         // and so does the meta-15 cell

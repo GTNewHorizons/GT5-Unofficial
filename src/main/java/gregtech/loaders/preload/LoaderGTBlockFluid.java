@@ -746,6 +746,8 @@ public class LoaderGTBlockFluid implements Runnable {
 
         GTOreAdapter.INSTANCE.registerOreNames();
 
+        GregTechAPI.registerStructureMetalMachineBlocks(Blocks.iron_block);
+
         GregTechAPI.sBlockReinforced = new BlockReinforced("gt.blockreinforced");
 
         GT_FML_LOGGER.debug("GTMod: Register TileEntities.");

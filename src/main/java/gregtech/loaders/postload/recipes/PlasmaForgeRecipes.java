@@ -122,6 +122,43 @@ public class PlasmaForgeRecipes implements Runnable {
                 .eut((int) TierEU.RECIPE_UIV)
                 .metadata(COIL_HEAT, 10800)
                 .addTo(plasmaForgeRecipes);
+
+            // Tier 3 - Grade 7 water. these recipes use more water + radox and take more time but aren't
+            // gated behind grade 8 water, allowing players to put it if they wish.
+            // Better recipe, unlocks with Hypogen coil.
+            GTValues.RA.stdBuilder()
+                .fluidInputs(
+                    MaterialLibAPI.getFluidStack(Materials.MetastableOganesson, FluidShapes.fluidMolten, INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidLiquid, 3_200),
+                    new FluidStack(celestialTungstenPlasma, 24 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.RadoxSuperHeavy, FluidShapes.fluidLiquid, 3_000),
+                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidLiquid, 2_000))
+                .fluidOutputs(
+                    MaterialLibAPI
+                        .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 30_000),
+                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 1_000))
+                .duration(60 * SECONDS)
+                .eut((int) TierEU.RECIPE_UMV)
+                .metadata(COIL_HEAT, 12600)
+                .addTo(plasmaForgeRecipes);
+
+            // Tier 2 - Grade 7 Water
+            // First recipe using AwDr coil and super heavy radox
+            GTValues.RA.stdBuilder()
+                .fluidInputs(
+                    MaterialLibAPI.getFluidStack(Materials.MetastableOganesson, FluidShapes.fluidMolten, INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidLiquid, 800),
+                    new FluidStack(celestialTungstenPlasma, 24 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.RadoxSuperHeavy, FluidShapes.fluidLiquid, 3_000),
+                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTPC, FluidShapes.fluidLiquid, 1_000))
+                .fluidOutputs(
+                    MaterialLibAPI
+                        .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 7_500),
+                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 250))
+                .duration(60 * SECONDS)
+                .eut((int) TierEU.RECIPE_UIV)
+                .metadata(COIL_HEAT, 10800)
+                .addTo(plasmaForgeRecipes);
         }
 
         // Giga chad trophy.

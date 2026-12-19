@@ -24,7 +24,11 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -37,6 +41,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -52,7 +57,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IChunkLoader;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -65,6 +69,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.common.misc.GTStructureChannels;
 import gtnhintergalactic.client.IGTextures;
 import gtnhintergalactic.client.TooltipUtil;
@@ -476,16 +481,26 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { "ig.infodata.hdr.operational_data",
-            IGregTechDeviceInformation.encode("ig.infodata.gas_siphon.depth.fmt", depth),
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("ig.infodata.hdr.operational_data"));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.gas_siphon.depth.fmt",
+                new ChatComponentNumber(depth).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "ig.infodata.gas_siphon.fluid.fmt",
-                fluid.amount,
-                IGregTechDeviceInformation.translatable(fluid.getUnlocalizedName())),
-            IGregTechDeviceInformation.encode("ig.infodata.gas_siphon.eu_required.fmt", formatNumber(-lEUt)),
-            getRepairStatus() == getIdealStatus() ? "ig.infodata.maintenance.ok" : "ig.infodata.maintenance.problems",
-            "---------------------------------------------" };
+                ChatComponentFluidUnit.amount(fluid.amount, EnumChatFormatting.YELLOW),
+                new ChatComponentTranslation(fluid.getUnlocalizedName())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.gas_siphon.eu_required.fmt",
+                new ChatComponentNumber(-lEUt).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            getRepairStatus() == getIdealStatus() ? new ChatComponentTranslation("ig.infodata.maintenance.ok")
+                : new ChatComponentTranslation("ig.infodata.maintenance.problems"));
+        info.add(new ChatComponentText("---------------------------------------------"));
     }
 
     @Override

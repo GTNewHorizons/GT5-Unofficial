@@ -164,22 +164,6 @@ public class FormingPressRecipes implements Runnable {
             .addTo(formingPressRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Iron, Shapes.plate, 1), ItemList.Shape_Mold_Credit.get(0L))
-            .itemOutputs(ItemList.Credit_Iron.get(4L))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(formingPressRecipes);
-
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                MaterialLibAPI.getStack(Materials.CastIron, Shapes.plate, 1),
-                ItemList.Shape_Mold_Credit.get(0L))
-            .itemOutputs(ItemList.Credit_Iron.get(4L))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(formingPressRecipes);
-
-        GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Brick, Shapes.dust, 1), ItemList.Shape_Mold_Ingot.get(0L))
             .itemOutputs(new ItemStack(Items.brick, 1, 0))
             .duration(5 * SECONDS)

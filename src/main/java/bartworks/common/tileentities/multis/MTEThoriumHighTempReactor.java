@@ -32,6 +32,8 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -41,6 +43,8 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -59,7 +63,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -346,22 +349,30 @@ public class MTEThoriumHighTempReactor extends MTEEnhancedMultiBlockBase<MTEThor
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
                 "BW.infoData.thtr.progress",
-                formatNumber(this.mProgresstime / 20),
-                formatNumber(this.mMaxProgresstime / 20)),
-            IGregTechDeviceInformation
-                .encode("BW.infoData.thtr.triso_pebbles", formatNumber(this.fuelSupply), formatNumber(this.fuelSupply)),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(this.mProgresstime / 20),
+                new ChatComponentNumber(this.mMaxProgresstime / 20)));
+        info.add(
+            new ChatComponentTranslation(
+                "BW.infoData.thtr.triso_pebbles",
+                new ChatComponentNumber(this.fuelSupply),
+                new ChatComponentNumber(this.fuelSupply)));
+        info.add(
+            new ChatComponentTranslation(
                 "BW.infoData.htr.helium_level",
-                formatNumber(this.heliumSupply),
-                formatNumber(MTEThoriumHighTempReactor.HELIUM_NEEDED)),
-            IGregTechDeviceInformation
-                .encode("BW.infoData.thtr.coolant", formatNumber(this.mProgresstime == 0 ? 0 : this.coolingPerTick)),
-            IGregTechDeviceInformation
-                .encode("BW.infoData.htr.problems", String.valueOf(this.getIdealStatus() - this.getRepairStatus())) };
+                new ChatComponentFluid(this.heliumSupply),
+                new ChatComponentFluid(MTEThoriumHighTempReactor.HELIUM_NEEDED)));
+        info.add(
+            new ChatComponentTranslation(
+                "BW.infoData.thtr.coolant",
+                new ChatComponentFluid(this.mProgresstime == 0 ? 0 : this.coolingPerTick)));
+        info.add(
+            new ChatComponentTranslation(
+                "BW.infoData.htr.problems",
+                new ChatComponentNumber(this.getIdealStatus() - this.getRepairStatus())));
     }
 
     @Override

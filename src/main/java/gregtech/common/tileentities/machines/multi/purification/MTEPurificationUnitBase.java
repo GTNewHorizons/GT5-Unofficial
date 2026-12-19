@@ -1,7 +1,5 @@
 package gregtech.common.tileentities.machines.multi.purification;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -17,13 +15,16 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import com.gtnewhorizons.modularui.api.widget.Widget;
 import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
@@ -32,7 +33,6 @@ import com.ruling_0.materiallib.api.Material;
 
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.VoidingMode;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -635,29 +635,31 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
     }
 
     @Override
-    public String[] getInfoData() {
-        var ret = new ArrayList<String>();
+    public void getInfoData(List<IChatComponent> info) {
         // If this purification unit is linked to a controller, add this info to the scanner output.
         if (getController() != null) {
-            ret.add(
-                IGregTechDeviceInformation
-                    .encode("GT5U.infodata.purification_unit_base.linked_at", controllerX, controllerY, controllerZ));
+            info.add(
+                new ChatComponentTranslation(
+                    "GT5U.infodata.purification_unit_base.linked_at",
+                    controllerX,
+                    controllerY,
+                    controllerZ));
 
             // If recipe is running, display success chance
             if (this.mMaxProgresstime != 0) {
-                ret.add(
-                    IGregTechDeviceInformation.encode(
+                info.add(
+                    new ChatComponentTranslation(
                         "GT5U.infodata.purification_unit_base.success_chance",
-                        EnumChatFormatting.YELLOW + formatNumber(this.calculateFinalSuccessChance())
-                            + "%"
-                            + EnumChatFormatting.RESET));
+                        new ChatComponentNumber(this.calculateFinalSuccessChance()).appendText("%")
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             }
 
-        } else ret.add("GT5U.infodata.purification_unit_base.not_linked");
-        ret.add(
-            IGregTechDeviceInformation
-                .encode("GT5U.infodata.parallel.current", "" + EnumChatFormatting.YELLOW + this.effectiveParallel));
-        return ret.toArray(new String[0]);
+        } else info.add(new ChatComponentTranslation("GT5U.infodata.purification_unit_base.not_linked"));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.parallel.current",
+                new ChatComponentNumber(this.effectiveParallel)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
     @Override

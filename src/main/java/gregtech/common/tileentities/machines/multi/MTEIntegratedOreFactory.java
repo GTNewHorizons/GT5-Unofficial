@@ -11,6 +11,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ORE_FACTORY_A
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ORE_FACTORY_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ORE_FACTORY_GLOW;
 import static gregtech.api.enums.TickTime.SECOND;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 import static gregtech.api.recipe.RecipeMaps.simpleWasherRecipes;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
@@ -18,7 +19,6 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTStructureUtility.ofSheetMetal;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +44,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -60,7 +61,6 @@ import gregtech.api.enums.materials.Shapes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.material.MaterialUtils;
@@ -724,15 +724,19 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         info.add(
-            IGregTechDeviceInformation
-                .encode("GT5U.infodata.integrated_ore_factory.parallelism", getMaxParallelRecipes()));
-        info.add(IGregTechDeviceInformation.encode("GT5U.machines.oreprocessor.void", doesVoidStone));
-        info.add("GT5U.multiblock.runningMode");
-        info.addAll(getDisplayMode(mode));
-        return info.toArray(new String[0]);
+            new ChatComponentTranslation(
+                "GT5U.infodata.integrated_ore_factory.parallelism",
+                new ChatComponentNumber(getMaxParallelRecipes())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.machines.oreprocessor.void",
+                trueFalse(doesVoidStone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(new ChatComponentTranslation("GT5U.multiblock.runningMode"));
+        info.add(getDisplayModeComponent(mode));
     }
 
     @Override
@@ -780,7 +784,11 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
             result.appendSibling(new ChatComponentTranslation(steps[i]).setChatStyle(gray));
         }
         result.appendText(" ")
-            .appendSibling(new ChatComponentTranslation("GT5U.machines.oreprocessor2", getRecipeTickTime(mode) / 20));
+            .appendSibling(
+                new ChatComponentTranslation(
+                    "GT5U.machines.oreprocessor2",
+                    new ChatComponentNumber(getRecipeTickTime(mode) / 20))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
 
         return result;
     }

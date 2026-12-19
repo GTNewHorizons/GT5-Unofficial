@@ -293,7 +293,7 @@ public class RecipesMachinesCustom {
                 ItemList.Electric_Motor_HV.get(2),
                 Circuits.HV.get(4))
             .circuit(17)
-            .itemOutputs(GregtechItemList.Solar_Tower_Reflector.get(1))
+            .itemOutputs(GregtechItemList.SolarTower_Reflector.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Titanium, FluidShapes.fluidMolten, 4 * INGOTS))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_HV)

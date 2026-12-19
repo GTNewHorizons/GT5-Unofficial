@@ -29,6 +29,7 @@ import bartworks.common.blocks.BWBlocksGlass2;
 import bartworks.common.blocks.BWMachineBlockContainer;
 import bartworks.common.blocks.BWTileEntityContainer;
 import bartworks.common.items.BWItemBlocks;
+import bartworks.common.items.ItemBlockHeatedWaterPump;
 import bartworks.common.items.ItemCircuitProgrammer;
 import bartworks.common.items.ItemRockCutter;
 import bartworks.common.items.ItemSimpleWindMeter;
@@ -217,7 +218,7 @@ public class ItemRegistry {
         GameRegistry.registerTileEntity(TileEntityRotorBlock.class, "BWRotorBlockTE");
         GameRegistry.registerBlock(ItemRegistry.ROTORBLOCK, BWItemBlocks.class, "BWRotorBlock");
         GameRegistry.registerTileEntity(TileEntityHeatedWaterPump.class, "BWHeatedWaterPumpTE");
-        GameRegistry.registerBlock(ItemRegistry.PUMPBLOCK, BWItemBlocks.class, "BWHeatedWaterPumpBlock");
+        GameRegistry.registerBlock(ItemRegistry.PUMPBLOCK, ItemBlockHeatedWaterPump.class, "BWHeatedWaterPumpBlock");
         GameRegistry.registerItem(ItemRegistry.PUMPPARTS, "BWPumpParts");
         GameRegistry.registerItem(ItemRegistry.WINDMETER, "BW_SimpleWindMeter");
 
@@ -236,9 +237,8 @@ public class ItemRegistry {
             14);
 
         if (Mods.Avaritia.isModLoaded()) {
-            // EIC depends on the infinity block to pass on structure updates
-            int bitmask = GregTechAPI.sMachineIDs.getOrDefault(LudicrousBlocks.resource_block, 0) | 1 << 1;
-            GregTechAPI.registerMachineBlock(LudicrousBlocks.resource_block, bitmask);
+            // Cosmic Neutronium (Spinmatron) and Infinity (EIC / Spinmatron)
+            GregTechAPI.registerMachineBlockMetas(LudicrousBlocks.resource_block, 0, 1);
         }
 
         ItemRegistry.THTR = new MTEThoriumHighTempReactor(
