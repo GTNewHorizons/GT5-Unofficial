@@ -141,7 +141,7 @@ public class MTEHeatExchanger extends MTEEnhancedMultiBlockBase<MTEHeatExchanger
             .put("min_circuit", MIN_CIRCUIT_CONFIG);
         putCoolantVars(vars, "lava", "lava");
         putCoolantVars(vars, "coolant", "ic2hotcoolant");
-        putCoolantVars(vars, "salt", "molten.solarsalthot");
+        putCoolantVars(vars, "salt", LHECoolantRegistry.solarSaltHotName());
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.large_heat_exchanger"))
             .addMarkdown(new ResourceLocation("gregtech", "heat-exchanger"), vars.build())

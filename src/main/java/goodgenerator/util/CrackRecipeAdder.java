@@ -5,12 +5,17 @@ import static gregtech.api.recipe.RecipeMaps.distillationTowerRecipes;
 import static gregtech.api.recipe.RecipeMaps.distilleryRecipes;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
 
+import java.util.Locale;
+
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.ruling_0.materiallib.api.Material;
+
 import gregtech.api.enums.GTValues;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTRecipeBuilder;
 
 public class CrackRecipeAdder {
@@ -24,9 +29,12 @@ public class CrackRecipeAdder {
 
         String name;
         FluidStack[] actOutput = new FluidStack[num];
-        name = inputFluid.getFluid()
-            .getName()
-            .replace(" ", "");
+        Material material = MaterialUtils.materialOfFluid(inputFluid.getFluid());
+        name = material != null ? material.getName()
+            .toLowerCase(Locale.ENGLISH)
+            : inputFluid.getFluid()
+                .getName()
+                .replace(" ", "");
 
         GTValues.RA.stdBuilder()
             .circuit(1)

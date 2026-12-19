@@ -11,7 +11,10 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizons.modularui.api.math.Pos2d;
+import com.ruling_0.materiallib.api.FluidMaterialInfo;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.recipe.BasicUIPropertiesBuilder;
 import gregtech.api.recipe.NEIRecipePropertiesBuilder;
 import gregtech.api.recipe.RecipeMapFrontend;
@@ -50,8 +53,11 @@ public class ExtremeHeatExchangerFrontend extends RecipeMapFrontend {
                 formatFluid(Inputs[0].amount));
             description[1] = StatCollector
                 .translateToLocalFormatted("value.extreme_heat_exchanger.water_input", formatFluid(Inputs[1].amount));
-            if (!Inputs[0].getUnlocalizedName()
-                .contains("plasma")) {
+            FluidMaterialInfo hotFluid = MaterialLibAPI.lookupFluid(Inputs[0].getFluid());
+            boolean plasma = hotFluid != null ? hotFluid.shape() == FluidShapes.fluidPlasma
+                : Inputs[0].getUnlocalizedName()
+                    .contains("plasma");
+            if (!plasma) {
                 description[2] = StatCollector
                     .translateToLocalFormatted("value.extreme_heat_exchanger.threshold", formatFluid(threshold));
 
