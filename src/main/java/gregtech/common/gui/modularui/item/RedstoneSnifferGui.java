@@ -139,7 +139,7 @@ public class RedstoneSnifferGui {
                 bgStripe++;
                 regularList.add(
                     Flow.row()
-                        .setEnabledIf(w -> (freqFilter.isEmpty() || entry.freq.equals(freqFilter)))
+                        .setEnabledIf(_ -> (freqFilter.isEmpty() || entry.freq.equals(freqFilter)))
                         .sizeRel(1f, 0.1f * scale)
                         .expanded()
                         .background(bgStripe % 2 == 0 ? new Rectangle().color(stripe1) : new Rectangle().color(stripe2))
@@ -152,7 +152,7 @@ public class RedstoneSnifferGui {
                                 entry.isPrivate ? StatCollector.translateToLocal("gui.yes")
                                     : StatCollector.translateToLocal("gui.no")).widthRel(0.5f)
                                         .color(textColor)
-                                        .alignment(Alignment.Center)));
+                                        .textAlign(Alignment.Center)));
             }
             regularList.forEach(regularListWidget::child);
         });
@@ -207,6 +207,7 @@ public class RedstoneSnifferGui {
                 entries,
                 advancedListWidget,
                 guiSyncManager,
+                playerIsOpSyncer,
                 scale,
                 textColor);
 
@@ -220,7 +221,7 @@ public class RedstoneSnifferGui {
             int index = buf.readInt();
             List<ItemRedstoneSniffer.SnifferEntry> covers = advancedMapSyncer.getValue();
 
-            if (index > 0 && index < covers.size()) {
+            if (index >= 0 && index < covers.size()) {
                 CoverPosition cover = covers.get(index).coverPosition;
                 teleportPlayerToCover(guiSyncManager.getPlayer(), cover);
             }
@@ -299,18 +300,17 @@ public class RedstoneSnifferGui {
     }
 
     public List<IWidget> processAdvancedFrequencies(List<ItemRedstoneSniffer.SnifferEntry> entryList,
-        ListWidget<IWidget, CategoryList.Root> listWidget, PanelSyncManager guiSyncManager, int scale, int textColor) {
+        ListWidget<IWidget, CategoryList.Root> listWidget, PanelSyncManager guiSyncManager,
+        BooleanSyncValue playerIsOpSyncer, int scale, int textColor) {
         List<IWidget> result = new ArrayList<>();
-        BooleanSyncValue playerIsOpSyncer = (BooleanSyncValue) guiSyncManager
-            .getSyncHandlerFromMapKey("player_is_op:0");
         int index = 0;
         int stripe1 = Color.rgb(79, 82, 119);
         int stripe2 = Color.rgb(67, 58, 96);
         for (ItemRedstoneSniffer.SnifferEntry entry : entryList) {
+            int finalIndex = index;
             index++;
             CoverPosition cover = entry.coverPosition;
             if (cover == null) continue;
-            int finalIndex = index;
             result.add(
                 Flow.row()
                     .setEnabledIf(
