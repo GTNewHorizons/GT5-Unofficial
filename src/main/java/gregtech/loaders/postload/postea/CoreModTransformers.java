@@ -8,6 +8,8 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 final class CoreModTransformers {
 
     private CoreModTransformers() {}

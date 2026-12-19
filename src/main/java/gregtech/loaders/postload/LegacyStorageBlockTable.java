@@ -9,6 +9,9 @@ import gregtech.api.enums.materials.Materials;
 /// The materials of the legacy storage-block batches, keyed by registry name. A saved block's metadata indexes its
 /// batch; a null entry is a slot whose material is gone. [gregtech.loaders.postload.postea.GregTechTransformers]
 /// migrates these blocks to MaterialLib storage blocks.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class LegacyStorageBlockTable {
 
     public static final Map<String, Material[]> BATCHES = Map.ofEntries(

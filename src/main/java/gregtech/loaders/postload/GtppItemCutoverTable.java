@@ -9,6 +9,9 @@ import gregtech.api.enums.OrePrefixes;
 /// are migrated directly in [gregtech.loaders.postload.postea.IC2Transformers].
 ///
 /// A missing row orphans that item in existing worlds, so rows are removed only when their shape is retired.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class GtppItemCutoverTable {
 
     public record Entry(OrePrefixes prefix, String materialName, String registryName) {}

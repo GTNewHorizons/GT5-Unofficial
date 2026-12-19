@@ -7,6 +7,8 @@ import gregtech.api.enums.materials.LegacyWerkstoffIndex;
 import gregtech.crossmod.forgemultipart.MicroblockMaterials;
 import gregtech.loaders.postload.LegacyStorageBlockTable;
 
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 final class ForgeMicroblockTransformers {
 
     private ForgeMicroblockTransformers() {}

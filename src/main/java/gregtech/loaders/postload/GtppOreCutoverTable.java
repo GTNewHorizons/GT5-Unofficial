@@ -4,6 +4,9 @@ package gregtech.loaders.postload;
 /// [gregtech.loaders.postload.postea.GTPlusPlusTransformers] for the migration.
 ///
 /// Rows are never removed. A missing row orphans that block in existing worlds.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class GtppOreCutoverTable {
 
     public record Entry(String unlocalizedName, String registryName) {}

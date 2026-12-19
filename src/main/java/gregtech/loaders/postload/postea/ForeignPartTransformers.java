@@ -12,6 +12,8 @@ import com.ruling_0.materiallib.api.MaterialLibAPI;
 import gregtech.api.material.MaterialParts;
 import gregtech.loaders.postload.ForeignPartTable;
 
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 final class ForeignPartTransformers {
 
     private ForeignPartTransformers() {}

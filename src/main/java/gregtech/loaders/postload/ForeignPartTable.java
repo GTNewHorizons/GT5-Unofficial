@@ -7,6 +7,9 @@ import gregtech.api.enums.OrePrefixes;
 /// for the migration.
 ///
 /// Rows are never removed. A missing row leaves that item unconverted in existing worlds.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class ForeignPartTable {
 
     public record Entry(String registryName, int meta, OrePrefixes prefix, String materialName) {}

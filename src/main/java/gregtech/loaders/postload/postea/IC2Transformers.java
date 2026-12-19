@@ -14,6 +14,8 @@ import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.MaterialParts;
 import gregtech.common.items.MetaGeneratedItem98;
 
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 final class IC2Transformers {
 
     private IC2Transformers() {}

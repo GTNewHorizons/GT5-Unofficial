@@ -33,6 +33,8 @@ import gregtech.loaders.postload.LegacyPipeCutoverTable;
 import gregtech.loaders.postload.LegacyStorageBlockTable;
 import gtPlusPlus.core.block.ModBlocks;
 
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 final class GregTechTransformers {
 
     private static final int SOLAR_REFLECTOR_ID = 864;

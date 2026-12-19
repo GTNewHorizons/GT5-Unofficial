@@ -9,6 +9,9 @@ import gregtech.api.enums.materials.Materials;
 /// [gregtech.api.enums.materials.TEBlockShapes#frameGt] shape.
 ///
 /// Rows are never removed. A missing material orphans that block in existing worlds.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class GtppFrameCutoverTable {
 
     private GtppFrameCutoverTable() {}

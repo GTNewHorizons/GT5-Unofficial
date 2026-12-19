@@ -14,6 +14,8 @@ import gregtech.loaders.postload.GtppItemCutoverTable;
 import gregtech.loaders.postload.GtppOreCutoverTable;
 import gregtech.loaders.postload.LegacyPipeCutoverTable;
 
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class PosteaTransformers {
 
     private static final int MAX_REPORTED_UNRESOLVED_ROWS = 50;

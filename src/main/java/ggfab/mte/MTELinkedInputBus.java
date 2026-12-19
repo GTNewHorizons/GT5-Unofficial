@@ -605,7 +605,7 @@ public class MTELinkedInputBus extends MTEHatchInputBus implements IRecipeProces
         @Override
         public void readFromNBT(NBTTagCompound tag) {
             try {
-                CustomDataReplacementManager.transform("gregtech:linkedInputBusses", tag);
+                migrate(tag);
             } catch (RuntimeException e) {
                 loadFailure = e;
                 throw e;
@@ -618,6 +618,14 @@ public class MTELinkedInputBus extends MTEHatchInputBus implements IRecipeProces
                     .equals(savedStamps)) continue;
                 data.put(e.getKey(), new SharedInventory((NBTTagCompound) e.getValue()));
             }
+        }
+
+        /// Migrates the saved item stacks through Postea's transformers.
+        ///
+        /// @deprecated Migration support -- remove for 2.11
+        @Deprecated
+        private static void migrate(NBTTagCompound tag) {
+            CustomDataReplacementManager.transform("gregtech:linkedInputBusses", tag);
         }
 
         @Override

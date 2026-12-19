@@ -4,6 +4,8 @@ import static gregtech.loaders.postload.postea.Transformers.remapItem;
 
 import kubatech.loaders.ArcFurnaceElectrode;
 
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 final class KubaTechTransformers {
 
     private KubaTechTransformers() {}
