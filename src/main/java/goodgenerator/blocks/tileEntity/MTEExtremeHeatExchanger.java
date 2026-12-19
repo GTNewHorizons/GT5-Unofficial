@@ -314,7 +314,8 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
             endRecipeProcessing();
             if (isDepleteSuccess) {
                 Fluid hotFluid = tRunningRecipe.mFluidInputs[0].getFluid();
-                FluidStack plasma = MaterialUtils.plasma(MaterialUtils.materialOfFluid(hotFluid), 1);
+                FluidStack plasma = MaterialLibAPI
+                    .findFluidStack(MaterialUtils.materialOfFluid(hotFluid), FluidShapes.fluidPlasma, 1);
                 if (plasma != null && plasma.getFluid() == hotFluid) {
                     steamToOutput = waterAmount * 160 / 1000;
                 } else {

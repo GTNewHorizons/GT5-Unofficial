@@ -408,7 +408,8 @@ public class MTEPurificationUnitPhAdjustment extends MTEPurificationUnitBase<MTE
             // Now do fluid, this is simpler since we only need to bother with one slot
             FluidStack stack = acidInputHatch.getDrainableStack();
             int numMultiples = 0;
-            if (stack != null && stack.isFluidEqual(MaterialUtils.fluid(ACIDIC_MATERIAL, 1))) {
+            if (stack != null
+                && stack.isFluidEqual(MaterialLibAPI.findFluidStack(ACIDIC_MATERIAL, FluidShapes.fluidGt, 1))) {
                 int acidAvailable = stack.amount;
                 // We only care about multiples of 10, but we still drain all.
                 numMultiples = Math.floorDiv(acidAvailable, 10);

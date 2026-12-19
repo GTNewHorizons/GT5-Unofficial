@@ -19,7 +19,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.recipe.Scanning;
 import gtnhlanth.common.register.LanthItemList;
@@ -59,7 +58,10 @@ public class AssemblyLine implements Runnable {
                 MaterialLibAPI
                     .getStack(BaseRecipeLoader.getOrDefault("Quantium", Materials.Europium), Shapes.screw, 16))
             .fluidInputs(
-                MaterialUtils.molten(BaseRecipeLoader.getOrDefault("Trinium", Materials.Osmium), 9 * INGOTS),
+                MaterialLibAPI.findFluidStack(
+                    BaseRecipeLoader.getOrDefault("Trinium", Materials.Osmium),
+                    FluidShapes.fluidMolten,
+                    (int) (9 * INGOTS)),
                 MaterialLibAPI.getFluidStack(Materials.Osmium, FluidShapes.fluidMolten, 9 * INGOTS),
                 GTModHandler.getIC2Coolant(2_000),
                 MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGt, 1_000))
@@ -82,7 +84,10 @@ public class AssemblyLine implements Runnable {
                 MaterialLibAPI.getFluidStack(Materials.Glass, FluidShapes.fluidMolten, 16 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.RubberSilicone, FluidShapes.fluidMolten, 1872),
                 GTModHandler.getIC2Coolant(2_000),
-                MaterialUtils.molten(BaseRecipeLoader.getOrDefault("Trinium", Materials.Osmium), 9 * INGOTS))
+                MaterialLibAPI.findFluidStack(
+                    BaseRecipeLoader.getOrDefault("Trinium", Materials.Osmium),
+                    FluidShapes.fluidMolten,
+                    (int) (9 * INGOTS)))
             .itemOutputs(CustomItemList.eM_Coil.get(4))
             .eut(200_000)
             .duration(40 * SECONDS)

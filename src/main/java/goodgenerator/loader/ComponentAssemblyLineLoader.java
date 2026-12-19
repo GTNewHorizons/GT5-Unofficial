@@ -38,7 +38,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.Wildcard;
 import gregtech.api.material.MaterialParts;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTUtility;
 
 // spotless:off
@@ -194,7 +193,7 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Tin, 3),
                     get(OrePrefixes.pipeMedium, Materials.Bronze, 48))
                 .fluidInputs(
-                    MaterialUtils.molten(rubber, 24 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (24 * INGOTS)))
                 .duration(48 * SECONDS)
                 .eut(RECIPE_ULV)
                 .metadata(COAL_CASING_TIER, COAL_LV)
@@ -309,7 +308,7 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Copper, 3),
                     get(OrePrefixes.pipeMedium, Materials.Steel, 48))
                 .fluidInputs(
-                    MaterialUtils.molten(rubber, 24 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (24 * INGOTS)))
                 .duration(48 * SECONDS)
                 .eut(RECIPE_LV)
                 .metadata(COAL_CASING_TIER, COAL_MV)
@@ -422,7 +421,7 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Gold, 3),
                     get(OrePrefixes.pipeMedium, Materials.StainlessSteel, 48))
                 .fluidInputs(
-                    MaterialUtils.molten(rubber, 24 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (24 * INGOTS)))
                 .duration(48 * SECONDS)
                 .eut(RECIPE_MV)
                 .metadata(COAL_CASING_TIER, COAL_HV)
@@ -535,7 +534,7 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Aluminium, 3),
                     get(OrePrefixes.pipeMedium, Materials.Titanium, 48))
                 .fluidInputs(
-                    MaterialUtils.molten(rubber, 24 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (24 * INGOTS)))
                 .duration(48 * SECONDS)
                 .eut(RECIPE_HV)
                 .metadata(COAL_CASING_TIER, COAL_EV)
@@ -652,7 +651,7 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.pipeMedium, Materials.TungstenSteel, 48))
                 .circuit(PUMP_CIRCUIT)
                 .fluidInputs(
-                    MaterialUtils.molten(rubber, 24 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (24 * INGOTS)))
                 .duration(48 * SECONDS)
                 .eut(RECIPE_EV)
                 .metadata(COAL_CASING_TIER, COAL_IV)
@@ -765,7 +764,7 @@ public class ComponentAssemblyLineLoader {
                     MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 12_000),
                     MaterialLibAPI.getFluidStack(Materials.HSSS, FluidShapes.fluidMolten, 7 * STACKS + 2 * INGOTS + 6 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.NiobiumTitanium, FluidShapes.fluidMolten, 1 * STACKS + 32 * INGOTS),
-                    MaterialUtils.molten(rubber, 48 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (48 * INGOTS)))
                 .duration(24 * MINUTES)
                 .eut(RECIPE_IV)
                 .metadata(COAL_CASING_TIER, COAL_LuV)
@@ -937,7 +936,7 @@ public class ComponentAssemblyLineLoader {
                     MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 36_000),
                     MaterialLibAPI.getFluidStack(Materials.NaquadahAlloy, FluidShapes.fluidMolten, 7 * STACKS + 2 * INGOTS + 6 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.Enderium, FluidShapes.fluidMolten, 4 * STACKS + 32 * INGOTS),
-                    MaterialUtils.molten(rubber, 1 * STACKS + 32 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (1 * STACKS + 32 * INGOTS)))
                 .duration(24 * MINUTES)
                 .eut(RECIPE_LuV)
                 .metadata(COAL_CASING_TIER, COAL_ZPM)
@@ -954,7 +953,7 @@ public class ComponentAssemblyLineLoader {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 36_000),
-                    MaterialUtils.molten(rubber, 14 * STACKS + 58 * INGOTS),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (14 * STACKS + 58 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.NaquadahAlloy, FluidShapes.fluidMolten, 3 * STACKS + 26 * INGOTS + 6 * NUGGETS))
                 .duration(24 * MINUTES)
                 .eut(RECIPE_LuV)
@@ -1093,7 +1092,7 @@ public class ComponentAssemblyLineLoader {
                     MaterialLibAPI.getFluidStack(Materials.Naquadah, FluidShapes.fluidMolten, 9 * STACKS),
                     MaterialLibAPI.getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 7 * STACKS + 2 * INGOTS + 6 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS),
-                    MaterialUtils.molten(rubber, 3 * STACKS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (3 * STACKS)))
                 .duration(24 * MINUTES)
                 .eut(RECIPE_ZPM)
                 .metadata(COAL_CASING_TIER, COAL_UV)
@@ -1110,7 +1109,7 @@ public class ComponentAssemblyLineLoader {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 96_000),
-                    MaterialUtils.molten(rubber, 29 * STACKS + 61 * INGOTS),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (29 * STACKS + 61 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 3 * STACKS + 26 * INGOTS + 6 * NUGGETS))
                 .duration(24 * MINUTES)
@@ -1251,7 +1250,7 @@ public class ComponentAssemblyLineLoader {
                     MaterialLibAPI.getFluidStack(Materials.CosmicNeutronium, FluidShapes.fluidMolten, 14 * STACKS + 5 * INGOTS + 3 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 9 * STACKS),
-                    MaterialUtils.molten(rubber, 6 * STACKS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (6 * STACKS)))
                 .duration(40 * MINUTES)
                 .eut(RECIPE_UV)
                 .metadata(COAL_CASING_TIER, COAL_UHV)
@@ -1268,7 +1267,7 @@ public class ComponentAssemblyLineLoader {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
-                    MaterialUtils.molten(rubber, 29 * STACKS + 61 * INGOTS),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (29 * STACKS + 61 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.CosmicNeutronium, FluidShapes.fluidMolten, 6 * STACKS + 53 * INGOTS + 3 * NUGGETS))
                 .duration(40 * MINUTES)
@@ -1411,7 +1410,7 @@ public class ComponentAssemblyLineLoader {
                     MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
                     MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 14 * STACKS + 5 * INGOTS + 3 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
-                    MaterialUtils.molten(rubber, 12 * STACKS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (12 * STACKS)))
                 .duration(40 * MINUTES)
                 .eut(RECIPE_UHV)
                 .metadata(COAL_CASING_TIER, COAL_UEV)
@@ -1428,7 +1427,7 @@ public class ComponentAssemblyLineLoader {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
-                    MaterialUtils.molten(rubber, 59 * STACKS + 58 * INGOTS),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (59 * STACKS + 58 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 6 * STACKS + 53 * INGOTS + 3 * NUGGETS))
                 .duration(40 * MINUTES)
@@ -1596,7 +1595,7 @@ public class ComponentAssemblyLineLoader {
                     MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
                     MaterialLibAPI.getFluidStack(Materials.TranscendentMetal, FluidShapes.fluidMolten, 14 * STACKS + 5 * INGOTS + 3 * NUGGETS),
-                    MaterialUtils.molten(rubber, 12 * STACKS),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (12 * STACKS)),
                     MaterialLibAPI.getFluidStack(Materials.DraconiumAwakened, FluidShapes.fluidMolten, 9 * STACKS),
                     MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
                 .duration(40 * MINUTES)
@@ -1615,7 +1614,7 @@ public class ComponentAssemblyLineLoader {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
-                    MaterialUtils.molten(rubber, 59 * STACKS + 58 * INGOTS),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (59 * STACKS + 58 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.TranscendentMetal, FluidShapes.fluidMolten, 6 * STACKS + 53 * INGOTS + 3 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
                 .duration(40 * MINUTES)
@@ -1788,7 +1787,7 @@ public class ComponentAssemblyLineLoader {
                     MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
                     MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 14 * STACKS + 5 * INGOTS + 3 * NUGGETS),
-                    MaterialUtils.molten(rubber, 12 * STACKS),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (12 * STACKS)),
                     MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 9 * STACKS),
                     MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, 3 * STACKS),
                     MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
@@ -1808,7 +1807,7 @@ public class ComponentAssemblyLineLoader {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
-                    MaterialUtils.molten(rubber, 59 * STACKS + 58 * INGOTS),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (59 * STACKS + 58 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 6 * STACKS + 53 * INGOTS + 3 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, 3 * STACKS),
                     MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))

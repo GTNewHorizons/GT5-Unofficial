@@ -95,12 +95,12 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .addTo(GTRecipeConstants.Fuel);
         }
 
-        if (MaterialUtils.hasMolten(material)
+        if (material.hasShape(FluidShapes.fluidMolten)
             && !(material == Materials.AnnealedCopper || material == Materials.CastIron)) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Shape_Mold_Plate.get(0L))
                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.plate, 1))
-                .fluidInputs(MaterialUtils.molten(material, 1 * INGOTS))
+                .fluidInputs(MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * INGOTS)))
                 .duration(1 * SECONDS + 12 * TICKS)
                 .eut(calculateRecipeEU(material, 8))
                 .addTo(fluidSolidifierRecipes);
@@ -370,12 +370,12 @@ public class ProcessingPlate implements PartRecipeGenerator {
 
         GTModHandler.removeRecipeByOutputDelayed(stack);
 
-        if (MaterialUtils.hasMolten(material)
+        if (material.hasShape(FluidShapes.fluidMolten)
             && !(material == Materials.AnnealedCopper || material == Materials.CastIron)) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Shape_Mold_Casing.get(0L))
                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.itemCasing, 1))
-                .fluidInputs(MaterialUtils.molten(material, 1 * HALF_INGOTS))
+                .fluidInputs(MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * HALF_INGOTS)))
                 .duration(16 * TICKS)
                 .eut(calculateRecipeEU(material, 8))
                 .addTo(fluidSolidifierRecipes);
@@ -459,14 +459,15 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .itemInputs(plate)
                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.itemCasing, 2))
                 .fluidInputs(
-                    MaterialUtils.fluid(
+                    MaterialLibAPI.findFluidStack(
                         Materials.DimensionallyShiftedSuperfluid,
-                        Math.max(
+                        FluidShapes.fluidGt,
+                        (int) (Math.max(
                             1,
                             Math.min(
                                 10,
                                 Math.max(MaterialUtils.mass(material), 1L) * (calculateRecipeEU(material, 16))
-                                    / 4000))))
+                                    / 4000)))))
                 .duration(((int) Math.max(MaterialUtils.mass(material) / 2.5, 1L)) * TICKS)
                 .eut(calculateRecipeEU(material, 16))
                 .addTo(cutterRecipes);

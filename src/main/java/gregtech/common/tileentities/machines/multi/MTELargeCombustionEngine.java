@@ -47,7 +47,6 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.RecipeMap;
@@ -209,7 +208,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
     }
 
     protected FluidStack getBooster(long amount) {
-        return MaterialUtils.gas(Materials.Oxygen, amount);
+        return MaterialLibAPI.findFluidStack(Materials.Oxygen, FluidShapes.fluidGt, (int) amount);
     }
 
     /**

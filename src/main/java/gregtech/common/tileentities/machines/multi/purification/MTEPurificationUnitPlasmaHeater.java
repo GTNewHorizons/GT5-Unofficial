@@ -274,11 +274,11 @@ public class MTEPurificationUnitPlasmaHeater extends MTEPurificationUnitBase<MTE
                     .put("max_coolant", MAX_COOLANT_PER_SEC)
                     .put(
                         "plasma",
-                        MaterialUtils.plasma(plasmaMaterial, 1)
+                        MaterialLibAPI.findFluidStack(plasmaMaterial, FluidShapes.fluidPlasma, 1)
                             .getLocalizedName())
                     .put(
                         "coolant",
-                        MaterialUtils.fluid(coolantMaterial, 1)
+                        MaterialLibAPI.findFluidStack(coolantMaterial, FluidShapes.fluidGt, 1)
                             .getLocalizedName())
                     .put("plasma_temp", PLASMA_TEMP_PER_LITER)
                     .put("coolant_temp", -COOLANT_TEMP_PER_LITER)
@@ -356,11 +356,11 @@ public class MTEPurificationUnitPlasmaHeater extends MTEPurificationUnitBase<MTE
             // Drain plasma and coolant up to limited amount per second
             long plasmaDrained = drainFluidLimited(
                 plasmaInputHatch,
-                MaterialUtils.plasma(plasmaMaterial, 1L),
+                MaterialLibAPI.findFluidStack(plasmaMaterial, FluidShapes.fluidPlasma, (int) 1L),
                 MAX_PLASMA_PER_SEC);
             long coolantDrained = drainFluidLimited(
                 coolantInputHatch,
-                MaterialUtils.fluid(coolantMaterial, 1L),
+                MaterialLibAPI.findFluidStack(coolantMaterial, FluidShapes.fluidGt, (int) 1L),
                 MAX_COOLANT_PER_SEC);
             // Calculate temperature change
             long tempChance = plasmaDrained * PLASMA_TEMP_PER_LITER + coolantDrained * COOLANT_TEMP_PER_LITER;

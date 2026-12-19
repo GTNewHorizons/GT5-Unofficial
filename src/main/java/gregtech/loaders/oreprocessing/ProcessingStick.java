@@ -49,8 +49,9 @@ public class ProcessingStick implements PartRecipeGenerator {
         if (ProcessingShaping.shapesFromIngots(material) || !MaterialParts.isMinted(prefix, material)) return;
         ItemStack part = GTUtility.copyAmount(1, stack);
         FluidStack fluid;
-        if (MaterialUtils.hasMolten(material)) {
-            fluid = MaterialUtils.molten(material, INGOTS * prefix.getMaterialAmount() / M);
+        if (material.hasShape(FluidShapes.fluidMolten)) {
+            fluid = MaterialLibAPI
+                .findFluidStack(material, FluidShapes.fluidMolten, (int) (INGOTS * prefix.getMaterialAmount() / M));
         } else {
             fluid = ProcessingDust.dustFluid(material);
             if (fluid == null) return;
@@ -154,14 +155,15 @@ public class ProcessingStick implements PartRecipeGenerator {
                     .itemInputs(GTUtility.copyAmount(1, stack))
                     .itemOutputs(MaterialLibAPI.getStack(material, Shapes.bolt, 4))
                     .fluidInputs(
-                        MaterialUtils.fluid(
+                        MaterialLibAPI.findFluidStack(
                             Materials.DimensionallyShiftedSuperfluid,
-                            Math.max(
+                            FluidShapes.fluidGt,
+                            (int) (Math.max(
                                 1,
                                 Math.min(
                                     10,
                                     Math.max(MaterialUtils.mass(material) * 2L, 1L) * calculateRecipeEU(material, 4)
-                                        / 4000))))
+                                        / 4000)))))
                     .duration(((int) Math.max(MaterialUtils.mass(material) * 2L / 2.5, 1L)) * TICKS)
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(cutterRecipes);

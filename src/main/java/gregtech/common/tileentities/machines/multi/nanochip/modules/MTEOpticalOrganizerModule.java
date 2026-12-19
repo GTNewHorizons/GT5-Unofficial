@@ -21,10 +21,12 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.HatchElement;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -203,7 +205,11 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
             if (firstWater != null && secondWater != null) break;
 
             final List<BoostingWater> fluid = WATER_LIST.stream()
-                .filter(candidate -> drain(hatch, MaterialUtils.fluid(candidate.water, candidate.amount), false))
+                .filter(
+                    candidate -> drain(
+                        hatch,
+                        MaterialLibAPI.findFluidStack(candidate.water, FluidShapes.fluidGt, (int) candidate.amount),
+                        false))
                 .toList();
 
             if (fluid.size() >= 2) {
@@ -290,7 +296,8 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
         }
 
         public FluidStack getStack(float waterDiscount) {
-            return MaterialUtils.fluid(this.water, (long) (waterDiscount * this.amount));
+            return MaterialLibAPI
+                .findFluidStack(this.water, FluidShapes.fluidGt, (int) ((long) (waterDiscount * this.amount)));
         }
     }
 }

@@ -19,7 +19,6 @@ public class GTMaterialPropertyDefaultsTest {
         expected.put(GTMaterialProperties.BLAST_REQUIRED, false);
         expected.put(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, false);
         expected.put(GTMaterialProperties.HAS_CORRESPONDING_FLUID, false);
-        expected.put(GTMaterialProperties.HAS_CORRESPONDING_GAS, false);
         expected.put(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, false);
         expected.put(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, true);
         expected.put(GTMaterialProperties.AUTO_RECYCLE_RECIPES, true);
@@ -57,9 +56,6 @@ public class GTMaterialPropertyDefaultsTest {
         assertEquals(
             GTMaterialProperties.HAS_CORRESPONDING_FLUID.getDefaultValue(),
             MaterialUtils.hasCorrespondingFluid(null));
-        assertEquals(
-            GTMaterialProperties.HAS_CORRESPONDING_GAS.getDefaultValue(),
-            MaterialUtils.hasCorrespondingGas(null));
         assertEquals(
             GTMaterialProperties.HAS_ELECTROLYZER_RECIPE.getDefaultValue(),
             MaterialUtils.hasElectrolyzerRecipe(null));

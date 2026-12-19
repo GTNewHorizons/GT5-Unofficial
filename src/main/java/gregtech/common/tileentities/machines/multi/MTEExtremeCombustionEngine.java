@@ -210,7 +210,7 @@ public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<M
     }
 
     protected FluidStack getBooster(long amount) {
-        return MaterialUtils.fluid(Materials.LiquidOxygen, amount);
+        return MaterialLibAPI.findFluidStack(Materials.LiquidOxygen, FluidShapes.fluidGt, (int) amount);
     }
 
     protected int getEfficiencyIncrease() {

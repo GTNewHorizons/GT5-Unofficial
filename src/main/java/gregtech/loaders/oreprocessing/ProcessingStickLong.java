@@ -95,14 +95,15 @@ public class ProcessingStickLong implements PartRecipeGenerator {
                     .itemInputs(GTUtility.copyAmount(1, stack))
                     .itemOutputs(MaterialLibAPI.getStack(material, Shapes.stick, 2))
                     .fluidInputs(
-                        MaterialUtils.fluid(
+                        MaterialLibAPI.findFluidStack(
                             Materials.DimensionallyShiftedSuperfluid,
-                            Math.max(
+                            FluidShapes.fluidGt,
+                            (int) (Math.max(
                                 1,
                                 Math.min(
                                     10,
                                     Math.max(MaterialUtils.mass(material), 1L) * calculateRecipeEU(material, 4)
-                                        / 4000))))
+                                        / 4000)))))
                     .duration((int) ((Math.max(MaterialUtils.mass(material) / 2.5, 1L)) * TICKS))
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(cutterRecipes);

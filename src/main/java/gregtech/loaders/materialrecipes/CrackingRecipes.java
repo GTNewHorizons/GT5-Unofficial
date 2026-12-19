@@ -42,10 +42,10 @@ public final class CrackingRecipes {
     /// Adds the hydrocracking recipes turning a material's liquid, or else its gas, into its three cracked fluids.
     private static void addHydroCrackingRecipes(Material material) {
         final Fluid uncrackedFluid;
-        if (MaterialUtils.fluidOf(material) != null) {
-            uncrackedFluid = MaterialUtils.fluidOf(material);
-        } else if (MaterialUtils.gasOf(material) != null) {
-            uncrackedFluid = MaterialUtils.gasOf(material);
+        if (MaterialLibAPI.getFluid(material, FluidShapes.fluidGt) != null) {
+            uncrackedFluid = MaterialLibAPI.getFluid(material, FluidShapes.fluidGt);
+        } else if (MaterialLibAPI.getFluid(material, FluidShapes.fluidGt) != null) {
+            uncrackedFluid = MaterialLibAPI.getFluid(material, FluidShapes.fluidGt);
         } else return;
         for (int i = 0; i < 3; i++) {
             Fluid crackedFluid = MaterialUtils.crackedFluid(material, MaterialUtils.CrackType.HYDRO, i);
@@ -98,10 +98,10 @@ public final class CrackingRecipes {
     /// Adds the steamcracking recipes turning a material's liquid, or else its gas, into its three cracked fluids.
     private static void addSteamCrackingRecipes(Material material) {
         final Fluid uncrackedFluid;
-        if (MaterialUtils.fluidOf(material) != null) {
-            uncrackedFluid = MaterialUtils.fluidOf(material);
-        } else if (MaterialUtils.gasOf(material) != null) {
-            uncrackedFluid = MaterialUtils.gasOf(material);
+        if (MaterialLibAPI.getFluid(material, FluidShapes.fluidGt) != null) {
+            uncrackedFluid = MaterialLibAPI.getFluid(material, FluidShapes.fluidGt);
+        } else if (MaterialLibAPI.getFluid(material, FluidShapes.fluidGt) != null) {
+            uncrackedFluid = MaterialLibAPI.getFluid(material, FluidShapes.fluidGt);
         } else return;
         for (int i = 0; i < 3; i++) {
             Fluid crackedFluid = MaterialUtils.crackedFluid(material, MaterialUtils.CrackType.STEAM, i);

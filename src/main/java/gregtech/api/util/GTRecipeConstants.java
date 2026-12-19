@@ -381,9 +381,9 @@ public class GTRecipeConstants {
                 int tPlasmaAmount = (int) Math.max(1L, baseDuration / (MaterialUtils.mass(mat) * 16L));
                 GTRecipeBuilder plasmaBuilder = builder.copy()
                     .duration(Math.max(1, mat == Materials.Nitrogen ? baseDuration / 4 : baseDuration / 24))
-                    .fluidInputs(MaterialUtils.plasma(mat, tPlasmaAmount))
+                    .fluidInputs(MaterialLibAPI.findFluidStack(mat, FluidShapes.fluidPlasma, (int) tPlasmaAmount))
                     .circuit(11)
-                    .fluidOutputs(MaterialUtils.gas(mat, tPlasmaAmount));
+                    .fluidOutputs(MaterialLibAPI.findFluidStack(mat, FluidShapes.fluidGt, (int) tPlasmaAmount));
                 ret.addAll(RecipeMaps.arcFurnaceRecipes.doAdd(plasmaBuilder));
             }
         }

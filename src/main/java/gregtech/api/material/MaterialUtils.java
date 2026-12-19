@@ -8,7 +8,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
@@ -31,7 +30,6 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.StoneCategory;
 import gregtech.api.enums.StoneType;
 import gregtech.api.enums.materials.FluidShapes;
-import gregtech.api.enums.materials.MaterialFluidNames;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.interfaces.IStoneType;
@@ -83,41 +81,6 @@ public class MaterialUtils {
         return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidGt, (int) (1000 * entry.amount()));
     }
 
-    /// Returns whether the material carries the [FluidShapes#fluidMolten] shape.
-    public static boolean hasMolten(@Nullable Material material) {
-        return material != null && material.hasShape(FluidShapes.fluidMolten);
-    }
-
-    /// Returns the molten fluid at `amount`, or null when [#hasMolten] is false.
-    public static @Nullable FluidStack molten(@Nullable Material material, long amount) {
-        if (!hasMolten(material)) return null;
-        return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidMolten, (int) amount);
-    }
-
-    /// Same as [#fluidOf], as a stack of `amount`.
-    public static @Nullable FluidStack fluid(@Nullable Material material, long amount) {
-        Fluid fluid = fluidOf(material);
-        return fluid == null ? null : new FluidStack(fluid, (int) amount);
-    }
-
-    /// Returns the fluid for the material's liquid slot, or null when it has none. A material listed in
-    /// [MaterialFluidNames] answers null unless it declares a `fluid()` slot.
-    public static @Nullable Fluid fluidOf(@Nullable Material material) {
-        return resolveSlotFluid(material, FluidState.LIQUID, FluidNames::fluid);
-    }
-
-    /// Same as [#fluid], for the `gas()` slot.
-    public static @Nullable FluidStack gas(@Nullable Material material, long amount) {
-        Fluid fluid = resolveSlotFluid(material, FluidState.GAS, FluidNames::gas);
-        return fluid == null ? null : new FluidStack(fluid, (int) amount);
-    }
-
-    /// Same as [#fluid], for the `plasma()` slot.
-    public static @Nullable FluidStack plasma(@Nullable Material material, long amount) {
-        Fluid fluid = resolveSlotFluid(material, FluidState.PLASMA, FluidNames::plasma);
-        return fluid == null ? null : new FluidStack(fluid, (int) amount);
-    }
-
     /// Returns the material's [GTMaterialProperties#SOLID_FLUID] as a stack of `amount`, or null when it declares
     /// none.
     public static @Nullable FluidStack solid(@Nullable Material material, long amount) {
@@ -132,7 +95,7 @@ public class MaterialUtils {
         return fluid == null ? null : new FluidStack(fluid, (int) amount);
     }
 
-    /// The shapes [#anyFluidOf] tries, in fixed order: molten, then liquid, then gas.
+    /// The shapes [#anyFluidOf] tries, in fixed order.
     private static final Shape[] ANY_FLUID_SHAPES = { FluidShapes.fluidMolten, FluidShapes.fluidGt };
 
     /// Same as [#anyFluid], as a bare [Fluid].
@@ -145,69 +108,17 @@ public class MaterialUtils {
         return null;
     }
 
-    /// Same as [#fluidOf], for the `gas()` slot.
-    public static @Nullable Fluid gasOf(@Nullable Material material) {
-        return resolveSlotFluid(material, FluidState.GAS, FluidNames::gas);
-    }
-
-    /// Same as [#fluidOf], for the `molten()` slot. Unlike [#molten], null when a material listed in
-    /// [MaterialFluidNames] declares no `molten()` slot, even if it carries the [FluidShapes#fluidMolten] shape.
-    public static @Nullable Fluid moltenOf(@Nullable Material material) {
-        return resolveSlotFluid(material, FluidState.MOLTEN, FluidNames::molten);
-    }
-
-    /// A stack of `amount` of the fluid a plasma of `material` cools into, or null if it has none. Prefers the liquid,
-    /// then the gas, then the molten form.
+    /// A stack of `amount` of the fluid a plasma of `material` cools into, or null if it has none. Prefers its
+    /// [FluidShapes#fluidGt] fluid, then its molten form.
     public static @Nullable FluidStack depletedPlasma(@Nullable Material material, long amount) {
-        FluidStack cooled = fluid(material, amount);
-        if (cooled == null) cooled = gas(material, amount);
-        if (cooled != null) return cooled;
-        Fluid molten = moltenOf(material);
-        return molten == null ? null : new FluidStack(molten, (int) amount);
+        FluidStack cooled = MaterialLibAPI.findFluidStack(material, FluidShapes.fluidGt, (int) amount);
+        return cooled != null ? cooled : MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) amount);
     }
 
     /// Whether a material has a corresponding registered fluid -- [GTMaterialProperties#HAS_CORRESPONDING_FLUID],
     /// `false` when absent.
     public static boolean hasCorrespondingFluid(@Nullable Material material) {
         return material != null && material.getProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID);
-    }
-
-    /// [#hasCorrespondingFluid], for [GTMaterialProperties#HAS_CORRESPONDING_GAS].
-    public static boolean hasCorrespondingGas(@Nullable Material material) {
-        return material != null && material.getProperty(GTMaterialProperties.HAS_CORRESPONDING_GAS);
-    }
-
-    /// The fluid states a material can carry.
-    private enum FluidState {
-        LIQUID,
-        GAS,
-        MOLTEN,
-        PLASMA
-    }
-
-    /// The shape backing each fluid state. Liquids and gases share [FluidShapes#fluidGt].
-    private static Shape stateShape(FluidState state) {
-        return switch (state) {
-            case LIQUID, GAS -> FluidShapes.fluidGt;
-            case MOLTEN -> FluidShapes.fluidMolten;
-            case PLASMA -> FluidShapes.fluidPlasma;
-        };
-    }
-
-    /// Returns the fluid backing `state`. A material listed in [MaterialFluidNames] answers for the states it declares
-    /// a slot for. Any other material answers for its `fluidGt` fluid as a gas when it is
-    /// [GTMaterialProperties#GASEOUS] and as a liquid otherwise.
-    private static @Nullable Fluid resolveSlotFluid(@Nullable Material material, FluidState state,
-        Function<FluidNames, FluidRef> slot) {
-        if (material == null) return null;
-        FluidNames legacyFluids = MaterialFluidNames.of(material.getName());
-        if (legacyFluids != null) {
-            if (slot.apply(legacyFluids) == null) return null;
-        } else if ((state == FluidState.LIQUID || state == FluidState.GAS)
-            && (state == FluidState.GAS) != material.getProperty(GTMaterialProperties.GASEOUS)) {
-                return null;
-            }
-        return MaterialLibAPI.getFluid(material, stateShape(state));
     }
 
     /// Returns the material that owns `fluid` per [MaterialLibAPI#lookupFluid], or null when no material does.

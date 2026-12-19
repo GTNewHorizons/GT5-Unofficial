@@ -55,6 +55,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import bartworks.common.configs.Configuration;
 import cpw.mods.fml.relauncher.Side;
@@ -64,6 +65,7 @@ import gregtech.api.casing.Casings;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -537,9 +539,9 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
         }
 
         public FluidStack getStack() {
-            FluidStack stack = MaterialUtils.fluid(material, amount);
+            FluidStack stack = MaterialLibAPI.findFluidStack(material, FluidShapes.fluidGt, (int) amount);
             if (stack == null) {
-                return MaterialUtils.molten(material, amount);
+                return MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) amount);
             }
             return stack;
         }

@@ -22,7 +22,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.objects.SubstituteFluidStack;
 import gregtech.api.util.GTModHandler;
 import tectech.thing.CustomItemList;
@@ -50,7 +49,11 @@ public class Assembler implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(CustomItemList.eM_Containment.get(1), ItemList.ReinforcedGlass.get(1L))
             .itemOutputs(new ItemStack(BlockQuantumGlass.INSTANCE, 1))
-            .fluidInputs(MaterialUtils.molten(BaseRecipeLoader.getOrDefault("Trinium", Materials.Osmium), 4 * INGOTS))
+            .fluidInputs(
+                MaterialLibAPI.findFluidStack(
+                    BaseRecipeLoader.getOrDefault("Trinium", Materials.Osmium),
+                    FluidShapes.fluidMolten,
+                    (int) (4 * INGOTS)))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(assemblerRecipes);
@@ -2428,8 +2431,10 @@ public class Assembler implements Runnable {
                 ItemList.Electric_Pump_LuV.get(1))
             .itemOutputs(CustomItemList.enderLinkFluidCover.getWithDamage(1, 0))
             .fluidInputs(
-                MaterialUtils
-                    .molten(BaseRecipeLoader.getOrDefault("Rhodium-PlatedPalladium", Materials.Chrome), 2 * INGOTS))
+                MaterialLibAPI.findFluidStack(
+                    BaseRecipeLoader.getOrDefault("Rhodium-PlatedPalladium", Materials.Chrome),
+                    FluidShapes.fluidMolten,
+                    2 * INGOTS))
             .duration(16 * SECONDS)
             .eut(TierEU.RECIPE_LuV)
             .addTo(assemblerRecipes);

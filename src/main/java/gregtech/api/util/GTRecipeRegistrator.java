@@ -61,6 +61,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.enums.materials.BlockShapes;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.MaterialArcSmeltHelper;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
@@ -232,7 +233,10 @@ public class GTRecipeRegistrator {
         if (recipeOutput != null) {
             builder.itemOutputs(recipeOutput);
         }
-        FluidStack moltenFluid = MaterialUtils.molten(smeltTarget, (materialAmount * INGOTS) / (M * stack.stackSize));
+        FluidStack moltenFluid = MaterialLibAPI.findFluidStack(
+            smeltTarget,
+            FluidShapes.fluidMolten,
+            (int) ((materialAmount * INGOTS) / (M * stack.stackSize)));
         builder.fluidOutputs(moltenFluid)
             .duration((int) Math.max(1, (24 * materialAmount) / M))
             .eut(meltingVoltage(smeltTarget, moltenFluid));
@@ -243,8 +247,8 @@ public class GTRecipeRegistrator {
     /// Whether [#registerReverseFluidSmelting] melts parts of `material` into its smelt-into material's molten
     /// fluid.
     public static boolean hasReverseFluidSmeltingRecipe(Material material) {
-        return material != null && MaterialUtils.hasMolten(MaterialUtils.smeltInto(material))
-            && MaterialUtils.hasFlag(material, GTMaterialFlag.SMELTING_TO_FLUID);
+        return material != null && MaterialUtils.smeltInto(material)
+            .hasShape(FluidShapes.fluidMolten) && MaterialUtils.hasFlag(material, GTMaterialFlag.SMELTING_TO_FLUID);
     }
 
     /// The EU/t of melting into `material`'s molten `fluid`: the material's declared
@@ -324,7 +328,12 @@ public class GTRecipeRegistrator {
 
     static void registerReverseArcSmelting(ItemStack stack, ItemData data, IRecipeMap universalArcFurnace,
         IRecipeMap arcFurnaceRecipes) {
-        registerReverseArcSmelting(stack, data, universalArcFurnace, arcFurnaceRecipes, MaterialUtils::gas);
+        registerReverseArcSmelting(
+            stack,
+            data,
+            universalArcFurnace,
+            arcFurnaceRecipes,
+            (gas, amount) -> MaterialLibAPI.findFluidStack(gas, FluidShapes.fluidGt, (int) (long) amount));
     }
 
     static void registerReverseArcSmelting(ItemStack stack, ItemData data, IRecipeMap universalArcFurnace,

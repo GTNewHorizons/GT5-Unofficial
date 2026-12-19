@@ -1250,13 +1250,17 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
         /** @return FluidStack needed for chemical process related to the Tier **/
         public FluidStack getComplexChemical() {
             if (this.compareTo(Voltage.MV) < 0) {
-                return MaterialUtils.fluid(Materials.HydrofluoricAcid, (this.compareTo(Voltage.ULV) > 0) ? 1000 : 500);
+                return MaterialLibAPI.findFluidStack(
+                    Materials.HydrofluoricAcid,
+                    FluidShapes.fluidGt,
+                    (int) ((this.compareTo(Voltage.ULV) > 0) ? 1000 : 500));
             } else if (this.compareTo(Voltage.HV) < 0) {
                 return GTModHandler.getDistilledWater(1_000);
             } else if (this.compareTo(Voltage.LuV) < 0) {
-                return MaterialUtils.fluid(
+                return MaterialLibAPI.findFluidStack(
                     Materials.HydrofluoricAcid,
-                    (long) (GTUtility.powInt(2, this.compareTo(Voltage.HV)) * INGOTS));
+                    FluidShapes.fluidGt,
+                    (int) ((long) (GTUtility.powInt(2, this.compareTo(Voltage.HV)) * INGOTS)));
             } else if (this.compareTo(Voltage.UHV) < 0) {
                 return FluidRegistry
                     .getFluidStack("mutagen", (int) (GTUtility.powInt(2, this.compareTo(Voltage.LuV)) * INGOTS));

@@ -176,8 +176,10 @@ public class EyeOfHarmonyRecipe {
         // If DeepDark then it should output all plasmas involved in making exotic catalyst.
         if (rocketTier == 9) {
             for (Material material : VALID_PLASMAS) {
-                fluidStackLongArrayList
-                    .add(new FluidStackLong(MaterialUtils.plasma(material, plasmaAmount), plasmaAmount));
+                fluidStackLongArrayList.add(
+                    new FluidStackLong(
+                        MaterialLibAPI.findFluidStack(material, FluidShapes.fluidPlasma, (int) plasmaAmount),
+                        plasmaAmount));
             }
         } else {
             // --- Output and process fluids of the recipe.
@@ -494,7 +496,7 @@ public class EyeOfHarmonyRecipe {
         for (Pair<Object, Long> pair : planetList) {
             if (!(pair.getLeft() instanceof Material left)) continue;
             if (VALID_PLASMAS.contains(left)) {
-                plasmaList.add(MaterialUtils.plasma(left, 1));
+                plasmaList.add(MaterialLibAPI.findFluidStack(left, FluidShapes.fluidPlasma, 1));
             }
         }
 
@@ -563,9 +565,10 @@ public class EyeOfHarmonyRecipe {
         {
             VALID_PLASMAS.forEach(
                 (material -> put(
-                    MaterialUtils.plasma(material, 1)
+                    MaterialLibAPI.findFluidStack(material, FluidShapes.fluidPlasma, 1)
                         .getFluid(),
-                    (long) (getPlasmaFuelValueInEUPerLiterFromFluid(MaterialUtils.plasma(material, 1))
+                    (long) (getPlasmaFuelValueInEUPerLiterFromFluid(
+                        MaterialLibAPI.findFluidStack(material, FluidShapes.fluidPlasma, 1))
                         * getMaxPlasmaTurbineEfficiency()))));
         }
     };

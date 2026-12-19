@@ -34,7 +34,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.material.GTShapeProperties;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTUtility;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
@@ -167,7 +166,11 @@ public class ElectricImplosionCompressorRecipes implements Runnable {
                 getModItem(OpenComputers.ID, "hologram2", circuitMultiplier, 0),
                 MaterialLibAPI.getStack(Materials.Eternity, part, multiplier))
             .itemOutputs(MaterialLibAPI.getStack(Materials.MHDCSM, part, multiplier))
-            .fluidInputs(MaterialUtils.molten(Materials.MHDCSM, (long) partFraction * multiplier))
+            .fluidInputs(
+                MaterialLibAPI.findFluidStack(
+                    Materials.MHDCSM,
+                    FluidShapes.fluidMolten,
+                    (int) ((long) partFraction * multiplier)))
             .duration((int) (multiplier * (20 * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UXV)
             .addTo(electricImplosionCompressorRecipes);

@@ -24,7 +24,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.MaterialData;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.objects.ItemData;
 import gregtech.api.objects.OreDictItemStack;
 import gregtech.api.util.GTModHandler;
@@ -514,7 +513,7 @@ public class CuttingRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(inputs)
             .itemOutputs(outputs)
-            .fluidInputs(MaterialUtils.fluid(lowTierWater, 100L))
+            .fluidInputs(MaterialLibAPI.findFluidStack(lowTierWater, FluidShapes.fluidGt, (int) 100L))
             .duration(duration)
             .eut(eut)
             .addTo(cutterRecipes);
@@ -522,7 +521,7 @@ public class CuttingRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(inputs)
             .itemOutputs(outputs)
-            .fluidInputs(MaterialUtils.fluid(highTierWater, 100L))
+            .fluidInputs(MaterialLibAPI.findFluidStack(highTierWater, FluidShapes.fluidGt, (int) 100L))
             .duration(boostedDuration)
             .eut(eut)
             .addTo(cutterRecipes);

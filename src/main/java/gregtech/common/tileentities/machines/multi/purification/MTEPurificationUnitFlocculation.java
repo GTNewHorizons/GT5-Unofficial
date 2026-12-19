@@ -39,6 +39,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
@@ -46,6 +47,7 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
@@ -325,7 +327,8 @@ public class MTEPurificationUnitFlocculation extends MTEPurificationUnitBase<MTE
         // NOTE: If this process ever PRODUCES excess chlorine, there is a recipe bug.
         int levels = calculateBoostLevels();
         long amount = levels * WASTE_WATER_PER_LEVEL;
-        this.addFluidOutputs(new FluidStack[] { MaterialUtils.fluid(OUTPUT_WASTE, amount) });
+        this.addFluidOutputs(
+            new FluidStack[] { MaterialLibAPI.findFluidStack(OUTPUT_WASTE, FluidShapes.fluidGt, (int) amount) });
         // Make sure to reset consumed fluid (again)
         this.inputFluidConsumed = 0;
     }
@@ -341,7 +344,7 @@ public class MTEPurificationUnitFlocculation extends MTEPurificationUnitBase<MTE
             for (FluidStack fluid : fluids) {
                 // If this FluidStack is the input chemical, consume it all
                 if (fluid.getFluid()
-                    .equals(MaterialUtils.fluidOf(INPUT_CHEMICAL))) {
+                    .equals(MaterialLibAPI.getFluid(INPUT_CHEMICAL, FluidShapes.fluidGt))) {
                     this.inputFluidConsumed += fluid.amount;
                     if (!this.depleteInput(fluid)) {
                         stopMachine(ShutDownReasonRegistry.outOfFluid(fluid));
@@ -397,7 +400,7 @@ public class MTEPurificationUnitFlocculation extends MTEPurificationUnitBase<MTE
         infoData.add(
             new ChatComponentTranslation(
                 "GT5U.infodata.purification_unit_flocculation.consumed",
-                new ChatComponentFluidName(MaterialUtils.fluid(INPUT_CHEMICAL, 1)),
+                new ChatComponentFluidName(MaterialLibAPI.findFluidStack(INPUT_CHEMICAL, FluidShapes.fluidGt, 1)),
                 ChatComponentFluidUnit.amount(inputFluidConsumed, EnumChatFormatting.RED)));
     }
 

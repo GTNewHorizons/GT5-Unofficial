@@ -22,7 +22,6 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.OreDictUtils;
 import gtPlusPlus.core.item.base.BaseItemBurnable;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
@@ -78,7 +77,7 @@ public class HandlerRailcraft {
         // Taken from the Railcraft code
         if (Railcraft.isModLoaded()) {
             int bioheat = (int) (16000 * RailcraftConfig.boilerBiofuelMultiplier());
-            FuelManager.addBoilerFuel(MaterialUtils.fluidOf(BioDiesel), bioheat);
+            FuelManager.addBoilerFuel(MaterialLibAPI.getFluid(BioDiesel, FluidShapes.fluidGt), bioheat);
         }
     }
 

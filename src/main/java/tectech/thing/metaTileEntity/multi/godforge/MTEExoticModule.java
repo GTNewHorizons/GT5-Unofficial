@@ -368,7 +368,10 @@ public class MTEExoticModule extends MTEBaseModule {
         for (ItemStack itemStack : items) {
             ItemData association = MaterialData.getAssociation(itemStack);
             FluidStack plasma = association == null ? null
-                : MaterialUtils.plasma(association.material.material, INGOTS * multiplier * itemStack.stackSize);
+                : MaterialLibAPI.findFluidStack(
+                    association.material.material,
+                    FluidShapes.fluidPlasma,
+                    (int) (INGOTS * multiplier * itemStack.stackSize));
             if (plasma == null) {
                 GT_FML_LOGGER.error("MTEExoticModule.convertItemToPlasma: no plasma for {}", itemStack);
                 continue;
@@ -384,8 +387,10 @@ public class MTEExoticModule extends MTEBaseModule {
 
         for (FluidStack fluidStack : fluids) {
             plasmas.add(
-                MaterialUtils
-                    .plasma(MaterialUtils.materialOfFluid(fluidStack.getFluid()), multiplier * fluidStack.amount));
+                MaterialLibAPI.findFluidStack(
+                    MaterialUtils.materialOfFluid(fluidStack.getFluid()),
+                    FluidShapes.fluidPlasma,
+                    (int) (multiplier * fluidStack.amount)));
         }
 
         return plasmas.toArray(new FluidStack[0]);
