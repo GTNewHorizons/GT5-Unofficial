@@ -13,12 +13,14 @@ import com.ruling_0.materiallib.api.Property;
 import com.ruling_0.materiallib.api.StandardProperties;
 
 import gregtech.api.enums.Element;
+import gregtech.api.enums.materials.CellShapes;
+import gregtech.api.enums.materials.FluidShapes;
 
 /// Checks every GregTech material declaration once at boot and throws one aggregated error for what it finds.
 ///
 /// Catches what the compiler cannot: a [MaterialRef] that does not resolve, a composition whose amounts sum to
-/// zero, an unknown [Element] name, a zero density divider, a missing [StandardProperties#LOCALIZATION_KEY], and
-/// composition cycles.
+/// zero, an unknown [Element] name, a zero density divider, a missing [StandardProperties#LOCALIZATION_KEY], a plasma
+/// cell that breaks [CellShapes]' molten-fluid rule, and composition cycles.
 public final class MaterialDeclarationValidator {
 
     private static final int MAX_REPORTED = 20;
@@ -48,6 +50,7 @@ public final class MaterialDeclarationValidator {
             checkElement(material, errors);
             checkDensity(material, errors);
             checkLocalizationKey(material, errors);
+            checkPlasmaCell(material, errors);
         }
 
         Set<Material> settled = new HashSet<>();
@@ -113,6 +116,16 @@ public final class MaterialDeclarationValidator {
     private static void checkLocalizationKey(Material material, List<String> errors) {
         if (material.getProperty(StandardProperties.LOCALIZATION_KEY) == null) {
             errors.add(describe(material, StandardProperties.LOCALIZATION_KEY) + " is not declared");
+        }
+    }
+
+    private static void checkPlasmaCell(Material material, List<String> errors) {
+        boolean molten = material.hasShape(FluidShapes.fluidMolten);
+        if (molten && material.hasShape(CellShapes.cellPlasmaLight)) {
+            errors.add(material.getName() + " has a molten fluid but declares cellPlasmaLight instead of cellPlasma");
+        }
+        if (!molten && material.hasShape(CellShapes.cellPlasma)) {
+            errors.add(material.getName() + " has no molten fluid but declares cellPlasma instead of cellPlasmaLight");
         }
     }
 
