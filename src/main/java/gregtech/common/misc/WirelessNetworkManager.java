@@ -52,6 +52,8 @@ public class WirelessNetworkManager {
         // LSC is a "bitch" and tries to access global energy with a null UUID.
         if (user_uuid == null) return false;
         Team team = TeamManager.getTeamByPlayer(user_uuid);
+        // GTNHLib only makes a team when a player logs in, so an owner who hasn't joined since has none.
+        if (team == null) return false;
         var data = (WirelessTeamData) team.getData(WirelessTeamData.DATA_KEY);
         // this should never happen unless the data is unregistered!
         if (data == null) return false;
@@ -90,6 +92,7 @@ public class WirelessNetworkManager {
         // LSC is a "bitch" and tries to access global energy with a null UUID.
         if (user_uuid == null) return BigInteger.ZERO;
         Team team = TeamManager.getTeamByPlayer(user_uuid);
+        if (team == null) return BigInteger.ZERO;
         var data = (WirelessTeamData) team.getData(WirelessTeamData.DATA_KEY);
         // this should never happen unless the data is unregistered!
         if (data == null) return BigInteger.ZERO;
@@ -104,6 +107,7 @@ public class WirelessNetworkManager {
         // LSC is a "bitch" and tries to access global energy with a null UUID.
         if (user_uuid == null) return;
         Team team = TeamManager.getTeamByPlayer(user_uuid);
+        if (team == null) return;
         var data = (WirelessTeamData) team.getData(WirelessTeamData.DATA_KEY);
         // this should never happen unless the data is unregistered!
         if (data == null) return;
