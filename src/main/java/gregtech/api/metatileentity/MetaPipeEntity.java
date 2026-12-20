@@ -369,16 +369,23 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
                 ctx.renderPositiveZFacing(textureSouth);
             }
             default -> {
+                final ITexture[] sideUp = rte.getTextureUnconnected(UP);
+                final ITexture[] sideDown = rte.getTextureUnconnected(DOWN);
+                final ITexture[] sideNorth = rte.getTextureUnconnected(NORTH);
+                final ITexture[] sideSouth = rte.getTextureUnconnected(SOUTH);
+                final ITexture[] sideWest = rte.getTextureUnconnected(WEST);
+                final ITexture[] sideEast = rte.getTextureUnconnected(EAST);
+
                 if ((aConnections & CONNECTED_WEST) == 0) {
                     renderBlocks.setRenderBounds(pipeMin, pipeMin, pipeMin, pipeMax, pipeMax, pipeMax);
 
                 } else {
                     renderBlocks.setRenderBounds(BLOCK_MIN, pipeMin, pipeMin, pipeMin, pipeMax, pipeMax);
 
-                    ctx.renderNegativeYFacing(textureDown);
-                    ctx.renderPositiveYFacing(textureUp);
-                    ctx.renderNegativeZFacing(textureNorth);
-                    ctx.renderPositiveZFacing(textureSouth);
+                    ctx.renderNegativeYFacing(sideDown);
+                    ctx.renderPositiveYFacing(sideUp);
+                    ctx.renderNegativeZFacing(sideNorth);
+                    ctx.renderPositiveZFacing(sideSouth);
                 }
                 ctx.renderNegativeXFacing(textureWest);
                 if ((aConnections & CONNECTED_EAST) == 0) {
@@ -387,10 +394,10 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
                 } else {
                     renderBlocks.setRenderBounds(pipeMax, pipeMin, pipeMin, BLOCK_MAX, pipeMax, pipeMax);
 
-                    ctx.renderNegativeYFacing(textureDown);
-                    ctx.renderPositiveYFacing(textureUp);
-                    ctx.renderNegativeZFacing(textureNorth);
-                    ctx.renderPositiveZFacing(textureSouth);
+                    ctx.renderNegativeYFacing(sideDown);
+                    ctx.renderPositiveYFacing(sideUp);
+                    ctx.renderNegativeZFacing(sideNorth);
+                    ctx.renderPositiveZFacing(sideSouth);
                 }
                 ctx.renderPositiveXFacing(textureEast);
                 if ((aConnections & CONNECTED_DOWN) == 0) {
@@ -399,10 +406,10 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
                 } else {
                     renderBlocks.setRenderBounds(pipeMin, BLOCK_MIN, pipeMin, pipeMax, pipeMin, pipeMax);
 
-                    ctx.renderNegativeZFacing(textureNorth);
-                    ctx.renderPositiveZFacing(textureSouth);
-                    ctx.renderNegativeXFacing(textureWest);
-                    ctx.renderPositiveXFacing(textureEast);
+                    ctx.renderNegativeZFacing(sideNorth);
+                    ctx.renderPositiveZFacing(sideSouth);
+                    ctx.renderNegativeXFacing(sideWest);
+                    ctx.renderPositiveXFacing(sideEast);
                 }
                 ctx.renderNegativeYFacing(textureDown);
                 if ((aConnections & CONNECTED_UP) == 0) {
@@ -411,10 +418,10 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
                 } else {
                     renderBlocks.setRenderBounds(pipeMin, pipeMax, pipeMin, pipeMax, BLOCK_MAX, pipeMax);
 
-                    ctx.renderNegativeZFacing(textureNorth);
-                    ctx.renderPositiveZFacing(textureSouth);
-                    ctx.renderNegativeXFacing(textureWest);
-                    ctx.renderPositiveXFacing(textureEast);
+                    ctx.renderNegativeZFacing(sideNorth);
+                    ctx.renderPositiveZFacing(sideSouth);
+                    ctx.renderNegativeXFacing(sideWest);
+                    ctx.renderPositiveXFacing(sideEast);
                 }
                 ctx.renderPositiveYFacing(textureUp);
                 if ((aConnections & CONNECTED_NORTH) == 0) {
@@ -423,10 +430,10 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
                 } else {
                     renderBlocks.setRenderBounds(pipeMin, pipeMin, BLOCK_MIN, pipeMax, pipeMax, pipeMin);
 
-                    ctx.renderNegativeYFacing(textureDown);
-                    ctx.renderPositiveYFacing(textureUp);
-                    ctx.renderNegativeXFacing(textureWest);
-                    ctx.renderPositiveXFacing(textureEast);
+                    ctx.renderNegativeYFacing(sideDown);
+                    ctx.renderPositiveYFacing(sideUp);
+                    ctx.renderNegativeXFacing(sideWest);
+                    ctx.renderPositiveXFacing(sideEast);
                 }
                 ctx.renderNegativeZFacing(textureNorth);
                 if ((aConnections & CONNECTED_SOUTH) == 0) {
@@ -435,10 +442,10 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
                 } else {
                     renderBlocks.setRenderBounds(pipeMin, pipeMin, pipeMax, pipeMax, pipeMax, BLOCK_MAX);
 
-                    ctx.renderNegativeYFacing(textureDown);
-                    ctx.renderPositiveYFacing(textureUp);
-                    ctx.renderNegativeXFacing(textureWest);
-                    ctx.renderPositiveXFacing(textureEast);
+                    ctx.renderNegativeYFacing(sideDown);
+                    ctx.renderPositiveYFacing(sideUp);
+                    ctx.renderNegativeXFacing(sideWest);
+                    ctx.renderPositiveXFacing(sideEast);
                 }
                 ctx.renderPositiveZFacing(textureSouth);
             }
@@ -628,13 +635,6 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
      * For Pipe Rendering
      */
     public abstract boolean renderInside(ForgeDirection side);
-
-    /// Whether a face given `connections` and the `connected` flag of
-    /// [#getTexture(IGregTechTileEntity, ForgeDirection, int, int, boolean, boolean)] draws the pipe's end art. A pipe
-    /// with no connections draws its unconnected art on every face.
-    protected static boolean drawsEndFace(int connections, boolean connected) {
-        return connected && connections != 0;
-    }
 
     @Override
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,

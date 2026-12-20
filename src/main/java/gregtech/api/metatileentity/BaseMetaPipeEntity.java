@@ -894,23 +894,19 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     @Override
     public ITexture[] getTextureUncovered(ForgeDirection sideDirection) {
         if (!hasValidMetaTileEntity()) return Textures.BlockIcons.ERROR_RENDERING;
-        final int tConnections, connexions = mConnections;
-        tConnections = switch (connexions) {
-            case IConnectable.CONNECTED_WEST, IConnectable.CONNECTED_EAST -> IConnectable.CONNECTED_WEST
-                | IConnectable.CONNECTED_EAST;
-            case IConnectable.CONNECTED_DOWN, IConnectable.CONNECTED_UP -> IConnectable.CONNECTED_DOWN
-                | IConnectable.CONNECTED_UP;
-            case IConnectable.CONNECTED_NORTH, IConnectable.CONNECTED_SOUTH -> IConnectable.CONNECTED_NORTH
-                | IConnectable.CONNECTED_SOUTH;
-            default -> connexions;
-        };
-        return mMetaTileEntity.getTexture(
-            this,
-            sideDirection,
-            connexions,
-            getColorization(),
-            tConnections == 0 || (tConnections & sideDirection.flag) != 0,
-            getOutputRedstoneSignal(sideDirection) > 0);
+        return faceTexture(sideDirection, (mConnections & sideDirection.flag) != 0);
+    }
+
+    /// Returns the texture of a face toward `side` drawn as an unconnected face, whether or not the pipe connects
+    /// there. The sides of a junction's arms draw this texture.
+    public ITexture[] getTextureUnconnected(ForgeDirection side) {
+        if (!hasValidMetaTileEntity()) return Textures.BlockIcons.ERROR_RENDERING;
+        return faceTexture(side, false);
+    }
+
+    private ITexture[] faceTexture(ForgeDirection side, boolean connected) {
+        return mMetaTileEntity
+            .getTexture(this, side, mConnections, getColorization(), connected, getOutputRedstoneSignal(side) > 0);
     }
 
     @Override

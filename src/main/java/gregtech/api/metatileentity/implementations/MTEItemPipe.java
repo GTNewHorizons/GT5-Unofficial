@@ -171,8 +171,7 @@ public class MTEItemPipe extends MetaPipeEntity implements IMetaTileEntityItemPi
         final Material material = getMaterial();
         final short[] materialRgba = MaterialUtils.rgba(material);
         if (material == null || materialRgba == null) return Textures.BlockIcons.ERROR_RENDERING;
-        final IIconContainer bodyIcon = drawsEndFace(aConnections, aConnected)
-            ? GTMaterialIcons.block(getShapeHost().getName(), material)
+        final IIconContainer bodyIcon = aConnected ? GTMaterialIcons.block(getShapeHost().getName(), material)
             : GTMaterialIcons.faceState("pipeSide", side, aConnections, material);
         final short[] rgba = bodyIcon.drawsUntinted() ? UNCOLORED_RGBA : materialRgba;
         ITexture body = TextureFactory.of(bodyIcon, Dyes.getModulation(aColorIndex, rgba));

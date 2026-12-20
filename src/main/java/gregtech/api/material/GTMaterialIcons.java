@@ -2,18 +2,13 @@ package gregtech.api.material;
 
 import static gregtech.api.enums.Mods.GregTech;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.ruling_0.materiallib.api.Material;
-import com.ruling_0.materiallib.api.StandardProperties;
-import com.ruling_0.materiallib.api.TextureSet;
 
 import gregtech.GTLoggers;
 import gregtech.api.enums.OrePrefixes;
@@ -39,7 +34,6 @@ public final class GTMaterialIcons {
     private static final Map<String, Map<Material, IIconContainer>> itemContainers = new ConcurrentHashMap<>();
     private static final Map<String, Map<Material, IIconContainer>> blockContainers = new ConcurrentHashMap<>();
     private static final Map<String, Map<Material, IIconContainer>> oreContainers = new ConcurrentHashMap<>();
-    private static final Map<String, Map<Material, IIconContainer>> fallbackChoices = new ConcurrentHashMap<>();
 
     /// Returns `material`'s item-atlas art filed under `name`.
     public static IIconContainer item(String name, Material material) {
@@ -57,52 +51,9 @@ public final class GTMaterialIcons {
     }
 
     /// Returns `material`'s art for an unconnected pipe or wire face drawing `base` (one of
-    /// [GTMaterialIconSets#FACE_STATE_BASES]), in the face's [PipeFaceState]. Falls back to `base` as
-    /// [#blockOrFallback] does.
+    /// [GTMaterialIconSets#FACE_STATE_BASES]), in the face's [PipeFaceState].
     public static IIconContainer faceState(String base, ForgeDirection face, int connections, Material material) {
-        String name = GTMaterialIconSets.faceStateName(base, PipeFaceState.of(face, connections));
-        return blockOrFallback(name, base, material);
-    }
-
-    /// Returns `material`'s block-atlas art filed under `name`, or under `fallback` when the first of the material's
-    /// texture sets to ship either file lacks `name`. The sets are tried in the order
-    /// [StandardProperties#TEXTURE_SET], then [StandardProperties#FALLBACK_TEXTURE_SETS]. The choice holds until the
-    /// next atlas stitch.
-    public static IIconContainer blockOrFallback(String name, String fallback, Material material) {
-        return intern(fallbackChoices, name, material, () -> {
-            String chosen = firstShipped(textureSets(material), name, fallback, GTMaterialIcons::blockTextureExists);
-            return block(chosen, material);
-        });
-    }
-
-    /// Forgets every choice made by [#blockOrFallback].
-    public static void onAtlasStitched() {
-        fallbackChoices.clear();
-    }
-
-    /// Returns `name` or `fallback`, whichever the first set in `sets` to ship either has, preferring `name`.
-    /// Returns `fallback` when no set ships either.
-    static String firstShipped(List<TextureSet> sets, String name, String fallback, Predicate<String> exists) {
-        for (TextureSet set : sets) {
-            if (exists.test(set.iconPath(name))) return name;
-            if (exists.test(set.iconPath(fallback))) return fallback;
-        }
-        return fallback;
-    }
-
-    private static List<TextureSet> textureSets(Material material) {
-        List<TextureSet> sets = new ArrayList<>();
-        sets.add(material.getProperty(StandardProperties.TEXTURE_SET));
-        List<TextureSet> fallbacks = material.getProperty(StandardProperties.FALLBACK_TEXTURE_SETS);
-        if (fallbacks != null) sets.addAll(fallbacks);
-        return sets;
-    }
-
-    private static boolean blockTextureExists(String path) {
-        int separator = path.indexOf(':');
-        String domain = path.substring(0, separator);
-        String key = path.substring(separator + 1);
-        return ResourceUtils.resourceExists(ResourceUtils.getCompleteBlockTextureResourceLocation(domain, key));
+        return block(GTMaterialIconSets.faceStateName(base, PipeFaceState.of(face, connections)), material);
     }
 
     /// Same as [#oreBlock(String, String, Material)], in the [OreShapes#ICON_VARIANT] variant. For ore art drawn
