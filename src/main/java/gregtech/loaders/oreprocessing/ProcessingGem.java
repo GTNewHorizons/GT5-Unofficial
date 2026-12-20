@@ -49,7 +49,7 @@ public class ProcessingGem implements PartRecipeGenerator {
         boolean specialRecipeReq = MaterialUtils.hasFlag(material, GTMaterialFlag.MORTAR_GRINDABLE);
         boolean fuelPower = MaterialUtils.fuelPower(material) > 0;
         boolean unifiable = MaterialUtils.unifiable(material);
-        boolean implodable = !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_BLAST);
+        boolean implodable = !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_IMPLODE);
 
         // Nether quartz is skipped due to its 4:1 ratio.
         if (material == Materials.NetherQuartz) return;

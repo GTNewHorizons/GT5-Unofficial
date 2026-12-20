@@ -18516,7 +18516,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_QUALITY, 16)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MagnetoResonatic), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MagnetoResonatic), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MagnetoResonatic), 1L)))
-            .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.TRANSPARENT, GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_BLAST))
+            .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.TRANSPARENT, GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_IMPLODE))
             .setProperty(GTMaterialProperties.DYE, "dyePink")
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(36))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
