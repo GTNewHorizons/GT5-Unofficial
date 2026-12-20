@@ -63,13 +63,11 @@ public class ResearchStationAssemblyLine implements Runnable {
 
     @Override
     public void run() {
-        if (!Variants.checkIfActive(AlteredPricing)) {
-            itemPartsUHVAsslineRecipes();
-            itemPartsUEVAsslineRecipes();
-            itemPartsUIVAsslineRecipes();
-            itemPartsUMVAsslineRecipes();
-            itemPartsUXVAsslineRecipes();
-        }
+        itemPartsUHVAsslineRecipes();
+        itemPartsUEVAsslineRecipes();
+        itemPartsUIVAsslineRecipes();
+        itemPartsUMVAsslineRecipes();
+        itemPartsUXVAsslineRecipes();
         addWirelessEnergyRecipes();
         addGodforgeRecipes();
         addBeamcraftingRecipes();
@@ -116,6 +114,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             ItemList.Casing_Coil_Infinity.get(1),
             60 * 20,
             (int) TierEU.RECIPE_UEV,
+            "assemblyLine/infinity_coil",
             AlteredPricing);
 
         // Hypogen Coil
@@ -133,6 +132,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             ItemList.Casing_Coil_Hypogen.get(1),
             60 * 20,
             (int) TierEU.RECIPE_UIV,
+            "assemblyLine/hypogen_coil",
             AlteredPricing);
 
         // Eternal coil
@@ -151,6 +151,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             ItemList.Casing_Coil_Eternal.get(1),
             60 * 20,
             (int) TierEU.RECIPE_UMV,
+            "assemblyLine/eternal_coil",
             AlteredPricing);
 
         // EOH Controller Recipe.
@@ -469,6 +470,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             ItemList.Circuit_Wetwaremainframe.get(1L),
             2000,
             300000,
+            "assemblyLine/wetware_mainframe",
             AlteredPricing);
 
         // Bioware SuperComputer
@@ -496,6 +498,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             ItemList.Circuit_Biowaresupercomputer.get(1L),
             4000,
             (int) TierEU.RECIPE_UV,
+            "assemblyLine/bio_computer",
             AlteredPricing);
 
         // Bio Mainframe
@@ -530,6 +533,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             ItemList.Circuit_Biomainframe.get(1L),
             6000,
             (int) TierEU.RECIPE_UHV,
+            "assemblyLine/bio_mainframe",
             AlteredPricing);
 
         // Optical Assembly
@@ -554,6 +558,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             ItemList.Circuit_OpticalAssembly.get(1L),
             20 * 20,
             (int) TierEU.RECIPE_UHV,
+            "assemblyLine/optical_assembly",
             AlteredPricing);
 
         // Optical Computer
@@ -580,6 +585,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             ItemList.Circuit_OpticalComputer.get(1L),
             200 * 20,
             (int) TierEU.RECIPE_UHV,
+            "assemblyLine/optical_computer",
             AlteredPricing);
 
         // Optical Mainframe
@@ -609,6 +615,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             ItemList.Circuit_OpticalMainframe.get(1L),
             300 * 20,
             (int) TierEU.RECIPE_UIV,
+            "assemblyLine/optical_mainframe",
             AlteredPricing);
 
         // Laser Vacuum Mirror
@@ -1215,7 +1222,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Motor_UHV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_motor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1237,7 +1246,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Pump_UHV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_pump",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1258,7 +1269,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Conveyor_Module_UHV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_conveyor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1280,7 +1293,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Robot_Arm_UHV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_robot_arm",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1302,7 +1317,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Piston_UHV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_piston",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1326,7 +1343,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Emitter_UHV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_emitter",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1350,7 +1369,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Sensor_UHV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_sensor",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -1377,7 +1398,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Field_Generator_UHV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_field_gen",
+            AlteredPricing);
     }
 
     private void itemPartsUEVAsslineRecipes() {
@@ -1425,7 +1448,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Motor_UEV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_motor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1447,7 +1472,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Pump_UEV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_pump",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1469,7 +1496,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Conveyor_Module_UEV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_conveyor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1490,7 +1519,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Robot_Arm_UEV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_robot_arm",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1512,7 +1543,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Piston_UEV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_piston",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1535,7 +1568,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Emitter_UEV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_emitter",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1558,7 +1593,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Sensor_UEV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_sensor",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -1585,7 +1622,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Field_Generator_UEV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_field_gen",
+            AlteredPricing);
     }
 
     private void itemPartsUIVAsslineRecipes() {
@@ -1635,7 +1674,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Motor_UIV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_motor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1657,7 +1698,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Pump_UIV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_pump",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1679,7 +1722,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Conveyor_Module_UIV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_conveyor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1701,7 +1746,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Robot_Arm_UIV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_robot_arm",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1724,7 +1771,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Piston_UIV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_piston",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1748,7 +1797,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Emitter_UIV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_emitter",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1772,7 +1823,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Sensor_UIV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_sensor",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -1799,7 +1852,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Field_Generator_UIV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_field_gen",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -1853,7 +1908,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2, fluid_3 },
             ItemList.Electric_Motor_UMV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_motor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1875,7 +1932,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2, fluid_3 },
             ItemList.Electric_Pump_UMV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_pump",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1897,7 +1956,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2, fluid_3 },
             ItemList.Conveyor_Module_UMV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_conveyor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1919,7 +1980,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2, fluid_3 },
             ItemList.Robot_Arm_UMV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_robot_arm",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1942,7 +2005,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2, fluid_3 },
             ItemList.Electric_Piston_UMV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_piston",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1965,7 +2030,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Emitter_UMV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_emitter",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1988,7 +2055,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Sensor_UMV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_sensor",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -2015,7 +2084,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Field_Generator_UMV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_field_gen",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -2079,7 +2150,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 dimensionallyShiftedSuperfluid8000 },
             ItemList.Electric_Motor_UXV.get(1L),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_motor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2105,7 +2178,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 dimensionallyShiftedSuperfluid8000 },
             ItemList.Electric_Pump_UXV.get(1),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_pump",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2131,7 +2206,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 dimensionallyShiftedSuperfluid8000 },
             ItemList.Conveyor_Module_UXV.get(1),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_conveyor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2157,7 +2234,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 dimensionallyShiftedSuperfluid8000 },
             ItemList.Robot_Arm_UXV.get(1L),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_robot_arm",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2184,7 +2263,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 dimensionallyShiftedSuperfluid8000 },
             ItemList.Electric_Piston_UXV.get(1),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_piston",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2210,7 +2291,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { moltenMHDCSM_576, moltenSpaceTime_576, moltenUniversium_576, solderingAlloy_14_400 },
             ItemList.Emitter_UXV.get(1L),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_emitter",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2234,7 +2317,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { moltenMHDCSM_576, moltenSpaceTime_576, moltenUniversium_576, solderingAlloy_14_400 },
             ItemList.Sensor_UXV.get(1L),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_sensor",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -2264,7 +2349,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { moltenMHDCSM_576, moltenSpaceTime_576, moltenUniversium_576, solderingAlloy_14_400 },
             ItemList.Field_Generator_UXV.get(1L),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_field_gen",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 

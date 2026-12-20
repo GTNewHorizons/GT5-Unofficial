@@ -271,6 +271,7 @@ public class AutoclaveRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(GardenOfGrind)
+            .recipeID("autoclave/asbestos")
             .itemInputs(MaterialLibAPI.getStack(Materials.Olivine, Shapes.dust, 15))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Asbestos, Shapes.dust, 18),

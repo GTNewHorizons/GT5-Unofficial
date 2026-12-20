@@ -124,10 +124,10 @@ public final class MainMod {
             CircuitImprint.registerExternalModCircuitsInItemList();
             CircuitImprint.registerSlicedCircuitsAndImprints();
             CircuitImprint.populateImprintLookups();
+            CircuitWraps.registerWraps();
         });
 
         GregTechAPI.sAfterGTPostload.add(() -> {
-            CircuitWraps.registerWraps();
             CircuitImprintLoader.makeCuttingRecipes();
             CircuitImprintLoader.makeCraftingRecipes();
         });
@@ -192,6 +192,8 @@ public final class MainMod {
         CheckRecipeResultRegistry.register(new ResultWrongSievert(0, ResultWrongSievert.NeededSievertType.EXACTLY));
 
         RadioHatchMaterialLoader.run();
+
+        StaticRecipeChangeLoaders.addElectricImplosionCompressorRecipes();
     }
 
     @Mod.EventHandler
@@ -206,7 +208,6 @@ public final class MainMod {
 
     @Mod.EventHandler
     public void onModLoadingComplete(FMLLoadCompleteEvent event) {
-        StaticRecipeChangeLoaders.addElectricImplosionCompressorRecipes();
         PlatinumSludgeRecipes.register();
 
         runOnServerStarted();

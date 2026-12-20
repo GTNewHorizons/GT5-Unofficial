@@ -65,6 +65,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV motor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_motor")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Motor_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -84,6 +85,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM motor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_motor")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Motor_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -106,6 +108,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV motor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_motor")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Motor_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -135,6 +138,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Pump
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_pump")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Pump_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -156,6 +160,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Pump
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_pump")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Pump_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -177,6 +182,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Pump
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_pump")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Pump_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -202,6 +208,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Conveyor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_conveyor")
                 .metadata(RESEARCH_ITEM, ItemList.Conveyor_Module_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -222,6 +229,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Conveyor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_conveyor")
                 .metadata(RESEARCH_ITEM, ItemList.Conveyor_Module_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -242,6 +250,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Conveyor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_conveyor")
                 .metadata(RESEARCH_ITEM, ItemList.Conveyor_Module_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -266,6 +275,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Piston
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_piston")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Piston_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -288,6 +298,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Pistons
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_piston")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Piston_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -310,6 +321,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Piston
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_piston")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Piston_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -336,6 +348,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Robot Arm
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_robot_arm")
                 .metadata(RESEARCH_ITEM, ItemList.Robot_Arm_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -359,6 +372,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Robot Arm
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_robot_arm")
                 .metadata(RESEARCH_ITEM, ItemList.Robot_Arm_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -382,6 +396,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Robot Arm
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_robot_arm")
                 .metadata(RESEARCH_ITEM, ItemList.Robot_Arm_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -409,6 +424,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Emitter
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_emitter")
                 .metadata(RESEARCH_ITEM, ItemList.Emitter_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -430,6 +446,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Emitter
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_emitter")
                 .metadata(RESEARCH_ITEM, ItemList.Emitter_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -451,6 +468,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Emitter
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_emitter")
                 .metadata(RESEARCH_ITEM, ItemList.Emitter_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -477,6 +495,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Sensor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_sensor")
                 .metadata(RESEARCH_ITEM, ItemList.Sensor_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -498,6 +517,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Sensor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_sensor")
                 .metadata(RESEARCH_ITEM, ItemList.Sensor_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -519,6 +539,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Sensor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_sensor")
                 .metadata(RESEARCH_ITEM, ItemList.Sensor_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -545,6 +566,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Field Generator
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_field_gen")
                 .metadata(RESEARCH_ITEM, ItemList.Field_Generator_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -567,6 +589,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Field Generator
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_field_gen")
                 .metadata(RESEARCH_ITEM, ItemList.Field_Generator_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -589,6 +612,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Field Generator
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_field_gen")
                 .metadata(RESEARCH_ITEM, ItemList.Field_Generator_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(

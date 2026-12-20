@@ -2451,8 +2451,7 @@ public class GTUtility {
         }
     }
 
-    public static boolean moveEntityToDimensionAtCoords(Entity entity, int aDimension, double aX, double aY,
-        double aZ) {
+    public static boolean moveEntityToDimensionAtCoords(Entity entity, int dim, double x, double y, double z) {
         // Credit goes to BrandonCore Author :!:
 
         if (entity == null || entity.worldObj.isRemote) return false;
@@ -2460,21 +2459,29 @@ public class GTUtility {
         if (entity.riddenByEntity != null) entity.riddenByEntity.mountEntity(null);
 
         World startWorld = entity.worldObj;
+        if (startWorld.provider.dimensionId == dim) {
+            // Perform a simple in-world teleport
+            if (entity instanceof EntityLivingBase livingBase) {
+                livingBase.setPositionAndUpdate(x, y, z);
+            } else {
+                entity.setPosition(x, y, z);
+            }
+            return true;
+        }
+
         WorldServer destinationWorld = FMLCommonHandler.instance()
             .getMinecraftServerInstance()
-            .worldServerForDimension(aDimension);
+            .worldServerForDimension(dim);
 
         if (destinationWorld == null) {
             return false;
         }
 
-        boolean interDimensional = startWorld.provider.dimensionId != destinationWorld.provider.dimensionId;
-        if (!interDimensional) return false;
         startWorld.updateEntityWithOptionalForce(entity, false); // added
 
         if (entity instanceof EntityPlayerMP player) {
             player.closeScreen(); // added
-            player.dimension = aDimension;
+            player.dimension = dim;
             player.playerNetServerHandler.sendPacket(
                 new S07PacketRespawn(
                     player.dimension,
@@ -2499,9 +2506,9 @@ public class GTUtility {
             startWorld.onEntityRemoved(entity);
         }
 
-        entity.setLocationAndAngles(aX, aY, aZ, entity.rotationYaw, entity.rotationPitch);
+        entity.setLocationAndAngles(x, y, z, entity.rotationYaw, entity.rotationPitch);
 
-        destinationWorld.theChunkProviderServer.loadChunk((int) aX >> 4, (int) aZ >> 4);
+        destinationWorld.theChunkProviderServer.loadChunk((int) x >> 4, (int) z >> 4);
 
         destinationWorld.theProfiler.startSection("placing");
         if (!(entity instanceof EntityPlayer)) {
@@ -2518,15 +2525,15 @@ public class GTUtility {
         }
         destinationWorld.spawnEntityInWorld(entity);
         entity.setWorld(destinationWorld);
-        entity.setLocationAndAngles(aX, aY, aZ, entity.rotationYaw, entity.rotationPitch);
+        entity.setLocationAndAngles(x, y, z, entity.rotationYaw, entity.rotationPitch);
 
         destinationWorld.updateEntityWithOptionalForce(entity, false);
-        entity.setLocationAndAngles(aX, aY, aZ, entity.rotationYaw, entity.rotationPitch);
+        entity.setLocationAndAngles(x, y, z, entity.rotationYaw, entity.rotationPitch);
 
         if ((entity instanceof EntityPlayerMP player)) {
             player.mcServer.getConfigurationManager()
                 .func_72375_a(player, destinationWorld);
-            player.playerNetServerHandler.setPlayerLocation(aX, aY, aZ, player.rotationYaw, player.rotationPitch);
+            player.playerNetServerHandler.setPlayerLocation(x, y, z, player.rotationYaw, player.rotationPitch);
         }
 
         destinationWorld.updateEntityWithOptionalForce(entity, false);
@@ -2550,15 +2557,11 @@ public class GTUtility {
                     startWorld.provider.dimensionId,
                     destinationWorld.provider.dimensionId);
         }
-        entity.setLocationAndAngles(aX, aY, aZ, entity.rotationYaw, entity.rotationPitch);
+        entity.setLocationAndAngles(x, y, z, entity.rotationYaw, entity.rotationPitch);
 
         destinationWorld.theProfiler.endSection();
         entity.fallDistance = 0;
         return true;
-    }
-
-    public static int getScaleCoordinates(double aValue, int aScale) {
-        return (int) Math.floor(aValue / aScale);
     }
 
     /**

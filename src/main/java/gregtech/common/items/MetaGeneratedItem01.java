@@ -37,6 +37,7 @@ import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_LuV;
 import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_MV;
 import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_UV;
 import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_ZPM;
+import static gregtech.api.enums.Variants.AlteredPricing;
 import static gregtech.client.GTTooltipHandler.Tier.ERV;
 import static gregtech.client.GTTooltipHandler.Tier.EV;
 import static gregtech.client.GTTooltipHandler.Tier.HV;
@@ -473,6 +474,7 @@ import gregtech.api.enums.SubTag;
 import gregtech.api.enums.TCAspects;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.TieredItems;
+import gregtech.api.enums.Variants;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.Wildcard;
@@ -4269,249 +4271,253 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
             new Object[] { "Cf ", "Ph ", "Ps ", 'P', OrePrefixes.plate.ingredient(Materials.BatteryAlloy), 'C',
                 OreDictNames.craftingWireTin });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.IronMagnetic), 'R',
-                Wildcard.AnyIron.ingredient(OrePrefixes.stick), 'W',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.wireGt01), 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tin) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
-                OrePrefixes.stick.ingredient(Materials.Steel), 'W', Wildcard.AnyCopper.ingredient(OrePrefixes.wireGt01),
-                'C', OrePrefixes.cableGt01.ingredient(Materials.Tin) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
-                OrePrefixes.stick.ingredient(Materials.Aluminium), 'W',
-                OrePrefixes.wireGt02.ingredient(Materials.Cupronickel), 'C',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
-                OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'W',
-                OrePrefixes.wireGt04.ingredient(Materials.Electrum), 'C',
-                OrePrefixes.cableGt02.ingredient(Materials.Silver) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.NeodymiumMagnetic), 'R',
-                OrePrefixes.stick.ingredient(Materials.Titanium), 'W',
-                OrePrefixes.wireGt04.ingredient(Materials.BlackSteel), 'C',
-                OrePrefixes.cableGt02.ingredient(Materials.Aluminium) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.NeodymiumMagnetic), 'R',
-                OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'W',
-                OrePrefixes.wireGt04.ingredient(Materials.Graphene), 'C',
-                OrePrefixes.cableGt02.ingredient(Materials.Tungsten) });
+        if (!Variants.checkIfActive(AlteredPricing)) {
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.IronMagnetic), 'R',
+                    Wildcard.AnyIron.ingredient(OrePrefixes.stick), 'W',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.wireGt01), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
+                    OrePrefixes.stick.ingredient(Materials.Steel), 'W',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.wireGt01), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
+                    OrePrefixes.stick.ingredient(Materials.Aluminium), 'W',
+                    OrePrefixes.wireGt02.ingredient(Materials.Cupronickel), 'C',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
+                    OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'W',
+                    OrePrefixes.wireGt04.ingredient(Materials.Electrum), 'C',
+                    OrePrefixes.cableGt02.ingredient(Materials.Silver) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.NeodymiumMagnetic), 'R',
+                    OrePrefixes.stick.ingredient(Materials.Titanium), 'W',
+                    OrePrefixes.wireGt04.ingredient(Materials.BlackSteel), 'C',
+                    OrePrefixes.cableGt02.ingredient(Materials.Aluminium) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.NeodymiumMagnetic), 'R',
+                    OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'W',
+                    OrePrefixes.wireGt04.ingredient(Materials.Graphene), 'C',
+                    OrePrefixes.cableGt02.ingredient(Materials.Tungsten) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Piston_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Steel), 'S',
-                OrePrefixes.stick.ingredient(Materials.Steel), 'G', OrePrefixes.gearGtSmall.ingredient(Materials.Steel),
-                'M', ItemList.Electric_Motor_LV, 'C', OrePrefixes.cableGt01.ingredient(Materials.Tin) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Piston_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Aluminium), 'S',
-                OrePrefixes.stick.ingredient(Materials.Aluminium), 'G',
-                OrePrefixes.gearGtSmall.ingredient(Materials.Aluminium), 'M', ItemList.Electric_Motor_MV, 'C',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Piston_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.StainlessSteel), 'S',
-                OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'G',
-                OrePrefixes.gearGtSmall.ingredient(Materials.StainlessSteel), 'M', ItemList.Electric_Motor_HV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Gold) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Piston_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Titanium), 'S',
-                OrePrefixes.stick.ingredient(Materials.Titanium), 'G',
-                OrePrefixes.gearGtSmall.ingredient(Materials.Titanium), 'M', ItemList.Electric_Motor_EV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Piston_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.TungstenSteel), 'S',
-                OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'G',
-                OrePrefixes.gearGtSmall.ingredient(Materials.TungstenSteel), 'M', ItemList.Electric_Motor_IV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Piston_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Steel), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Steel), 'G',
+                    OrePrefixes.gearGtSmall.ingredient(Materials.Steel), 'M', ItemList.Electric_Motor_LV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Piston_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Aluminium), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Aluminium), 'G',
+                    OrePrefixes.gearGtSmall.ingredient(Materials.Aluminium), 'M', ItemList.Electric_Motor_MV, 'C',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Piston_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.StainlessSteel), 'S',
+                    OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'G',
+                    OrePrefixes.gearGtSmall.ingredient(Materials.StainlessSteel), 'M', ItemList.Electric_Motor_HV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Gold) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Piston_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Titanium), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Titanium), 'G',
+                    OrePrefixes.gearGtSmall.ingredient(Materials.Titanium), 'M', ItemList.Electric_Motor_EV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Piston_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.TungstenSteel), 'S',
+                    OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'G',
+                    OrePrefixes.gearGtSmall.ingredient(Materials.TungstenSteel), 'M', ItemList.Electric_Motor_IV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Pump_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_LV, 'O',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X', OrePrefixes.rotor.ingredient(Materials.Tin), 'S',
-                OrePrefixes.screw.ingredient(Materials.Tin), 'W', OrePrefixes.cableGt01.ingredient(Materials.Tin), 'P',
-                OrePrefixes.pipeMedium.ingredient(Materials.Bronze) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Pump_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_MV, 'O',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X', OrePrefixes.rotor.ingredient(Materials.Bronze),
-                'S', OrePrefixes.screw.ingredient(Materials.Bronze), 'W',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01), 'P',
-                OrePrefixes.pipeMedium.ingredient(Materials.Steel) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Pump_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_HV, 'O',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X', OrePrefixes.rotor.ingredient(Materials.Steel),
-                'S', OrePrefixes.screw.ingredient(Materials.Steel), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Gold), 'P',
-                OrePrefixes.pipeMedium.ingredient(Materials.StainlessSteel) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Pump_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_EV, 'O',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X',
-                OrePrefixes.rotor.ingredient(Materials.StainlessSteel), 'S',
-                OrePrefixes.screw.ingredient(Materials.StainlessSteel), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Aluminium), 'P',
-                OrePrefixes.pipeMedium.ingredient(Materials.Titanium) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Pump_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_IV, 'O',
-                Wildcard.AnySyntheticRubber.ingredient(OrePrefixes.ring), 'X',
-                OrePrefixes.rotor.ingredient(Materials.TungstenSteel), 'S',
-                OrePrefixes.screw.ingredient(Materials.TungstenSteel), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Tungsten), 'P',
-                OrePrefixes.pipeMedium.ingredient(Materials.TungstenSteel) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Pump_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_LV, 'O',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X', OrePrefixes.rotor.ingredient(Materials.Tin),
+                    'S', OrePrefixes.screw.ingredient(Materials.Tin), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin), 'P',
+                    OrePrefixes.pipeMedium.ingredient(Materials.Bronze) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Pump_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_MV, 'O',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X',
+                    OrePrefixes.rotor.ingredient(Materials.Bronze), 'S', OrePrefixes.screw.ingredient(Materials.Bronze),
+                    'W', Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01), 'P',
+                    OrePrefixes.pipeMedium.ingredient(Materials.Steel) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Pump_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_HV, 'O',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X', OrePrefixes.rotor.ingredient(Materials.Steel),
+                    'S', OrePrefixes.screw.ingredient(Materials.Steel), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Gold), 'P',
+                    OrePrefixes.pipeMedium.ingredient(Materials.StainlessSteel) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Pump_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_EV, 'O',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X',
+                    OrePrefixes.rotor.ingredient(Materials.StainlessSteel), 'S',
+                    OrePrefixes.screw.ingredient(Materials.StainlessSteel), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Aluminium), 'P',
+                    OrePrefixes.pipeMedium.ingredient(Materials.Titanium) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Pump_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_IV, 'O',
+                    Wildcard.AnySyntheticRubber.ingredient(OrePrefixes.ring), 'X',
+                    OrePrefixes.rotor.ingredient(Materials.TungstenSteel), 'S',
+                    OrePrefixes.screw.ingredient(Materials.TungstenSteel), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tungsten), 'P',
+                    OrePrefixes.pipeMedium.ingredient(Materials.TungstenSteel) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Conveyor_Module_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_LV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tin), 'R',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Conveyor_Module_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_MV, 'C',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01), 'R',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Conveyor_Module_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_HV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Gold), 'R',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Conveyor_Module_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_EV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Aluminium), 'R',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Conveyor_Module_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_IV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tungsten), 'R',
-                Wildcard.AnySyntheticRubber.ingredient(OrePrefixes.plate) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Conveyor_Module_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_LV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin), 'R',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Conveyor_Module_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_MV, 'C',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01), 'R',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Conveyor_Module_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_HV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Gold), 'R',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Conveyor_Module_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_EV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Aluminium), 'R',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Conveyor_Module_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_IV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tungsten), 'R',
+                    Wildcard.AnySyntheticRubber.ingredient(OrePrefixes.plate) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Robot_Arm_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Steel), 'M',
-                ItemList.Electric_Motor_LV, 'P', ItemList.Electric_Piston_LV, 'E', Circuits.LV.getIngredient(), 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tin) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Robot_Arm_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Aluminium), 'M',
-                ItemList.Electric_Motor_MV, 'P', ItemList.Electric_Piston_MV, 'E', Circuits.MV.getIngredient(), 'C',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Robot_Arm_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'M',
-                ItemList.Electric_Motor_HV, 'P', ItemList.Electric_Piston_HV, 'E', Circuits.HV.getIngredient(), 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Gold) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Robot_Arm_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Titanium), 'M',
-                ItemList.Electric_Motor_EV, 'P', ItemList.Electric_Piston_EV, 'E', Circuits.EV.getIngredient(), 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Robot_Arm_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'M',
-                ItemList.Electric_Motor_IV, 'P', ItemList.Electric_Piston_IV, 'E', Circuits.IV.getIngredient(), 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Robot_Arm_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Steel), 'M',
+                    ItemList.Electric_Motor_LV, 'P', ItemList.Electric_Piston_LV, 'E', Circuits.LV.getIngredient(), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Robot_Arm_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Aluminium), 'M',
+                    ItemList.Electric_Motor_MV, 'P', ItemList.Electric_Piston_MV, 'E', Circuits.MV.getIngredient(), 'C',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Robot_Arm_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'M',
+                    ItemList.Electric_Motor_HV, 'P', ItemList.Electric_Piston_HV, 'E', Circuits.HV.getIngredient(), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Gold) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Robot_Arm_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Titanium), 'M',
+                    ItemList.Electric_Motor_EV, 'P', ItemList.Electric_Piston_EV, 'E', Circuits.EV.getIngredient(), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Robot_Arm_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'M',
+                    ItemList.Electric_Motor_IV, 'P', ItemList.Electric_Piston_IV, 'E', Circuits.IV.getIngredient(), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Emitter_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.CertusQuartz), 'S',
-                OrePrefixes.stick.ingredient(Materials.Brass), 'C', Circuits.LV.getIngredient(), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Tin) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Emitter_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.EnderPearl), 'S',
-                OrePrefixes.stick.ingredient(Materials.Electrum), 'C', Circuits.MV.getIngredient(), 'W',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Emitter_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.EnderEye), 'S',
-                OrePrefixes.stick.ingredient(Materials.Chrome), 'C', Circuits.HV.getIngredient(), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Gold) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Emitter_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SSC", "WQS", "CWS", 'Q', ItemList.QuantumEye, 'S',
-                OrePrefixes.stick.ingredient(Materials.Platinum), 'C', Circuits.EV.getIngredient(), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Emitter_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SSC", "WQS", "CWS", 'Q', ItemList.QuantumStar, 'S',
-                OrePrefixes.stick.ingredient(Materials.Iridium), 'C', Circuits.IV.getIngredient(), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Emitter_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.CertusQuartz), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Brass), 'C', Circuits.LV.getIngredient(), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Emitter_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.EnderPearl), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Electrum), 'C', Circuits.MV.getIngredient(), 'W',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Emitter_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.EnderEye), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Chrome), 'C', Circuits.HV.getIngredient(), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Gold) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Emitter_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SSC", "WQS", "CWS", 'Q', ItemList.QuantumEye, 'S',
+                    OrePrefixes.stick.ingredient(Materials.Platinum), 'C', Circuits.EV.getIngredient(), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Emitter_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SSC", "WQS", "CWS", 'Q', ItemList.QuantumStar, 'S',
+                    OrePrefixes.stick.ingredient(Materials.Iridium), 'C', Circuits.IV.getIngredient(), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Sensor_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gem.ingredient(Materials.CertusQuartz), 'S',
-                OrePrefixes.stick.ingredient(Materials.Brass), 'P', OrePrefixes.plate.ingredient(Materials.Steel), 'C',
-                Circuits.LV.getIngredient() });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Sensor_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gemFlawless.ingredient(Materials.Emerald), 'S',
-                OrePrefixes.stick.ingredient(Materials.Electrum), 'P',
-                OrePrefixes.plate.ingredient(Materials.Aluminium), 'C', Circuits.MV.getIngredient() });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Sensor_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gem.ingredient(Materials.EnderEye), 'S',
-                OrePrefixes.stick.ingredient(Materials.Chrome), 'P',
-                OrePrefixes.plate.ingredient(Materials.StainlessSteel), 'C', Circuits.HV.getIngredient() });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Sensor_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "P Q", "PS ", "CPP", 'Q', ItemList.QuantumEye, 'S',
-                OrePrefixes.stick.ingredient(Materials.Platinum), 'P', OrePrefixes.plate.ingredient(Materials.Titanium),
-                'C', Circuits.EV.getIngredient() });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Sensor_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "P Q", "PS ", "CPP", 'Q', ItemList.QuantumStar, 'S',
-                OrePrefixes.stick.ingredient(Materials.Iridium), 'P',
-                OrePrefixes.plate.ingredient(Materials.TungstenSteel), 'C', Circuits.IV.getIngredient() });
-
+            GTModHandler.addCraftingRecipe(
+                ItemList.Sensor_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gem.ingredient(Materials.CertusQuartz), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Brass), 'P', OrePrefixes.plate.ingredient(Materials.Steel),
+                    'C', Circuits.LV.getIngredient() });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Sensor_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gemFlawless.ingredient(Materials.Emerald), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Electrum), 'P',
+                    OrePrefixes.plate.ingredient(Materials.Aluminium), 'C', Circuits.MV.getIngredient() });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Sensor_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gem.ingredient(Materials.EnderEye), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Chrome), 'P',
+                    OrePrefixes.plate.ingredient(Materials.StainlessSteel), 'C', Circuits.HV.getIngredient() });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Sensor_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "P Q", "PS ", "CPP", 'Q', ItemList.QuantumEye, 'S',
+                    OrePrefixes.stick.ingredient(Materials.Platinum), 'P',
+                    OrePrefixes.plate.ingredient(Materials.Titanium), 'C', Circuits.EV.getIngredient() });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Sensor_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "P Q", "PS ", "CPP", 'Q', ItemList.QuantumStar, 'S',
+                    OrePrefixes.stick.ingredient(Materials.Iridium), 'P',
+                    OrePrefixes.plate.ingredient(Materials.TungstenSteel), 'C', Circuits.IV.getIngredient() });
+        }
         GTModHandler.addCraftingRecipe(
             ItemList.Component_Sawblade_Diamond.get(1L),
             GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
