@@ -216,8 +216,8 @@ public class MaterialUtils {
     /// A material's [Dyes] -- [GTMaterialProperties#DYE], or [Dyes#_NULL] when absent or for a null `material`.
     public static Dyes dye(@Nullable Material material) {
         if (material == null) return Dyes._NULL;
-        String dye = material.getProperty(GTMaterialProperties.DYE);
-        return dye == null ? Dyes._NULL : Dyes.valueOf(dye);
+        Dyes dye = material.getProperty(GTMaterialProperties.DYE);
+        return dye == null ? Dyes._NULL : dye;
     }
 
     /// Whether a material auto-generates blast furnace recipes --
