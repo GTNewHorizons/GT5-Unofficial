@@ -28,6 +28,7 @@ import gregtech.api.enums.Element;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.StoneCategory;
 import gregtech.api.enums.StoneType;
+import gregtech.api.enums.TCAspects;
 import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
@@ -483,7 +484,7 @@ public class MaterialUtils {
         if (aspects != null) return aspects;
         List<MaterialRefStack> composition = material.getProperty(GTMaterialProperties.COMPOSITION);
         if (composition == null || composition.isEmpty()) return Collections.emptyList();
-        Map<String, Long> merged = new LinkedHashMap<>();
+        Map<TCAspects, Long> merged = new LinkedHashMap<>();
         long components = 0;
         for (MaterialRefStack entry : composition) {
             Material component = entry.material()
@@ -491,7 +492,7 @@ public class MaterialUtils {
             components += entry.amount();
             for (AspectRefStack aspect : aspects(component)) {
                 if (aspect.amount() == 0) continue;
-                merged.merge(aspect.name(), (long) aspect.amount(), Long::sum);
+                merged.merge(aspect.aspect(), (long) aspect.amount(), Long::sum);
             }
         }
         Integer multiplier = material.getProperty(GTMaterialProperties.DENSITY_MULTIPLIER);
@@ -499,7 +500,7 @@ public class MaterialUtils {
         components = components * (multiplier == null ? 1 : multiplier) / (divider == null ? 1 : divider);
         long divisor = Math.max(1, components);
         List<AspectRefStack> list = new ArrayList<>(merged.size());
-        for (Map.Entry<String, Long> entry : merged.entrySet()) {
+        for (Map.Entry<TCAspects, Long> entry : merged.entrySet()) {
             list.add(new AspectRefStack(entry.getKey(), (int) Math.max(1, entry.getValue() / divisor)));
         }
         return list;

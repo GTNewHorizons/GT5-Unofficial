@@ -32,7 +32,6 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.StoneType;
-import gregtech.api.enums.TCAspects;
 import gregtech.api.enums.TCAspects.TC_AspectStack;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.OreShapes;
@@ -405,7 +404,7 @@ public final class OreDictRegistrationHandler {
             long materialAmount = prefix.getMaterialAmount();
             if (materialAmount >= GTValues.M || materialAmount < 0) {
                 for (AspectRefStack aspect : MaterialUtils.aspects(material)) {
-                    new TC_AspectStack(TCAspects.valueOf(aspect.name()), aspect.amount()).addToAspectList(aspects);
+                    new TC_AspectStack(aspect.aspect(), aspect.amount()).addToAspectList(aspects);
                 }
             }
 
