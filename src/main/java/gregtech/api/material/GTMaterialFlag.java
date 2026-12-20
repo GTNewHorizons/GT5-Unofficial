@@ -89,5 +89,31 @@ public enum GTMaterialFlag {
     /// Gems that never get an implosion recipe.
     NO_IMPLODE,
     /// Metals whose blast furnace recipes take any [gregtech.api.util.BlastFurnaceGasStat] gas.
-    NOBLE_GAS_SMELTING
+    NOBLE_GAS_SMELTING,
+    /// Materials that smelt only in the blast furnace.
+    BLAST_REQUIRED,
+    /// Materials that get no generated blast furnace recipes.
+    NO_AUTO_BLAST_FURNACE_RECIPES,
+    /// Materials that get no generated recycling recipes.
+    NO_AUTO_RECYCLE_RECIPES,
+    /// Materials that get no generated vacuum freezer recipes.
+    NO_AUTO_VACUUM_FREEZER_RECIPES,
+    /// Materials whose dust and cells separate into their [GTMaterialProperties#COMPOSITION] in the centrifuge.
+    HAS_CENTRIFUGE_RECIPE,
+    /// Materials whose dust and cells separate into their [GTMaterialProperties#COMPOSITION] in the electrolyzer.
+    HAS_ELECTROLYZER_RECIPE,
+    /// Materials whose dust a chemical reactor assembles from their [GTMaterialProperties#COMPOSITION].
+    HAS_CHEMICAL_RECIPE,
+    /// Materials whose dust extracts into and solidifies from their
+    /// [gregtech.api.enums.materials.FluidShapes#fluidGt] fluid, [GTMaterialProperties#DUST_FLUID_AMOUNT] litres per
+    /// dust.
+    HAS_CORRESPONDING_FLUID,
+    /// Materials whose electrolysis applies every [ProcessingSubstitute] to its outputs, not only the platinum-group
+    /// ones.
+    LANTHANIDE_DECOMPOSITION,
+    /// Materials that poison the carrier of an item or block made from them.
+    TOXIC,
+    /// Materials whose oredict items in a player's inventory are swapped for the material's own item (see
+    /// `bartworks.server.EventHandler.ServerEventHandler`).
+    ENFORCE_ORE_DICT_UNIFICATION
 }

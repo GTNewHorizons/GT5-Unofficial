@@ -21,7 +21,6 @@ import com.ruling_0.materiallib.api.MaterialLibAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
-import gregtech.api.material.GTMaterialProperties;
 import gregtech.api.material.MaterialRefStack;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.RecipeCategories;
@@ -104,7 +103,7 @@ public class ProcessingAlloyBlastSmelter {
     /// Registers [#SINGLE_DUST]'s recipes for the materials that declare `BLAST_REQUIRED` and have a fluid.
     public static void generateSingleDust() {
         for (Material material : SINGLE_DUST) {
-            if (!Boolean.TRUE.equals(material.getProperty(GTMaterialProperties.BLAST_REQUIRED))) continue;
+            if (!MaterialUtils.blastFurnaceRequired(material)) continue;
             ItemStack dust = MaterialLibAPI.getStack(material, Shapes.dust, 1);
             FluidStack fluidOutput = MaterialUtils.anyFluid(material, 144);
             if (fluidOutput == null) continue;
@@ -153,7 +152,7 @@ public class ProcessingAlloyBlastSmelter {
             .itemInputs(inputs.toArray(new ItemStack[0]));
         if (count < 9) builder.circuit(count);
         if (componentFluid != null) builder.fluidInputs(componentFluid);
-        boolean ebf = Boolean.TRUE.equals(material.getProperty(GTMaterialProperties.BLAST_REQUIRED));
+        boolean ebf = MaterialUtils.blastFurnaceRequired(material);
         builder.fluidOutputs(MaterialUtils.anyFluid(material, 144L * totalParts))
             .eut(ebf ? voltage : voltage / 2)
             .duration(duration)

@@ -16,13 +16,6 @@ public class GTMaterialPropertyDefaultsTest {
 
     private static Map<Property<?>, Object> declaredDefaults() {
         Map<Property<?>, Object> expected = new LinkedHashMap<>();
-        expected.put(GTMaterialProperties.BLAST_REQUIRED, false);
-        expected.put(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, false);
-        expected.put(GTMaterialProperties.HAS_CORRESPONDING_FLUID, false);
-        expected.put(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, false);
-        expected.put(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, true);
-        expected.put(GTMaterialProperties.AUTO_RECYCLE_RECIPES, true);
-        expected.put(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, true);
         expected.put(GTMaterialProperties.UNIFIABLE, true);
         expected.put(GTMaterialProperties.BLAST_TEMP, 0);
         expected.put(GTMaterialProperties.DURABILITY, 0);
@@ -49,25 +42,6 @@ public class GTMaterialPropertyDefaultsTest {
 
     @Test
     void nullMaterialAgreesWithTheDeclaredDefault() {
-        assertEquals(GTMaterialProperties.BLAST_REQUIRED.getDefaultValue(), MaterialUtils.blastFurnaceRequired(null));
-        assertEquals(
-            GTMaterialProperties.HAS_CENTRIFUGE_RECIPE.getDefaultValue(),
-            MaterialUtils.hasCentrifugeRecipe(null));
-        assertEquals(
-            GTMaterialProperties.HAS_CORRESPONDING_FLUID.getDefaultValue(),
-            MaterialUtils.hasCorrespondingFluid(null));
-        assertEquals(
-            GTMaterialProperties.HAS_ELECTROLYZER_RECIPE.getDefaultValue(),
-            MaterialUtils.hasElectrolyzerRecipe(null));
-        assertEquals(
-            GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES.getDefaultValue(),
-            MaterialUtils.autoGenerateBlastFurnaceRecipes(null));
-        assertEquals(
-            GTMaterialProperties.AUTO_RECYCLE_RECIPES.getDefaultValue(),
-            MaterialUtils.autoGenerateRecycleRecipes(null));
-        assertEquals(
-            GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES.getDefaultValue(),
-            MaterialUtils.autoGenerateVacuumFreezerRecipes(null));
         assertEquals(GTMaterialProperties.UNIFIABLE.getDefaultValue(), MaterialUtils.unifiable(null));
         assertEquals(GTMaterialProperties.BLAST_TEMP.getDefaultValue(), MaterialUtils.blastFurnaceTemp(null));
         assertEquals(GTMaterialProperties.DURABILITY.getDefaultValue(), MaterialUtils.durability(null));

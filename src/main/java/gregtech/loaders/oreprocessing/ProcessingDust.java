@@ -334,7 +334,7 @@ public class ProcessingDust implements PartRecipeGenerator {
                                 }
                                 if (!tList.isEmpty()) {
                                     ItemStack[] outputsArray = tList.toArray(new ItemStack[0]);
-                                    if (material.getProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION)) {
+                                    if (MaterialUtils.hasFlag(material, GTMaterialFlag.LANTHANIDE_DECOMPOSITION)) {
                                         outputsArray = ProcessingSubstitutes.decomposition(material, outputsArray);
                                     } else {
                                         outputsArray = ProcessingSubstitutes.platinumGroup(material, outputsArray);

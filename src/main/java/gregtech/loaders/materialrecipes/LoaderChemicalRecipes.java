@@ -14,6 +14,7 @@ import com.ruling_0.materiallib.api.MaterialLibAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
+import gregtech.api.material.GTMaterialFlag;
 import gregtech.api.material.GTMaterialProperties;
 import gregtech.api.material.MaterialAtomics;
 import gregtech.api.material.MaterialRefStack;
@@ -22,7 +23,7 @@ import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
 
 /// Generates chemical reactor recipes (composition -> dust) for the [#CARRIERS] that declare
-/// [GTMaterialProperties#HAS_CHEMICAL_RECIPE]. Recipes go to [GTRecipeConstants#UniversalChemical], which covers
+/// [GTMaterialFlag#HAS_CHEMICAL_RECIPE]. Recipes go to [GTRecipeConstants#UniversalChemical], which covers
 /// both the single-block and the large chemical reactor.
 ///
 /// Each [GTMaterialProperties#COMPOSITION] entry becomes a dust input. At most one gas-only entry (e.g. Oxygen) is
@@ -37,7 +38,7 @@ public final class LoaderChemicalRecipes {
 
     public static void run() {
         for (Material material : CARRIERS) {
-            if (!Boolean.TRUE.equals(material.getProperty(GTMaterialProperties.HAS_CHEMICAL_RECIPE))) {
+            if (!MaterialUtils.hasFlag(material, GTMaterialFlag.HAS_CHEMICAL_RECIPE)) {
                 GT_FML_LOGGER.error(
                     "LoaderChemicalRecipes: declared carrier {} does not declare HAS_CHEMICAL_RECIPE",
                     material.getName());

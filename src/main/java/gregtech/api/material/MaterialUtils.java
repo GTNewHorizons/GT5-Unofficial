@@ -107,10 +107,9 @@ public class MaterialUtils {
         return cooled != null ? cooled : MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) amount);
     }
 
-    /// Whether a material has a corresponding registered fluid -- [GTMaterialProperties#HAS_CORRESPONDING_FLUID],
-    /// `false` when absent.
+    /// Whether a material has a corresponding registered fluid -- [GTMaterialFlag#HAS_CORRESPONDING_FLUID].
     public static boolean hasCorrespondingFluid(@Nullable Material material) {
-        return material != null && material.getProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID);
+        return hasFlag(material, GTMaterialFlag.HAS_CORRESPONDING_FLUID);
     }
 
     /// Returns the material that owns `fluid` per [MaterialLibAPI#lookupFluid], or null when no material does.
@@ -166,10 +165,9 @@ public class MaterialUtils {
             .getName();
     }
 
-    /// Whether a material requires a blast furnace to smelt -- [GTMaterialProperties#BLAST_REQUIRED],
-    /// `false` when absent.
+    /// Whether a material requires a blast furnace to smelt -- [GTMaterialFlag#BLAST_REQUIRED].
     public static boolean blastFurnaceRequired(@Nullable Material material) {
-        return material != null && material.getProperty(GTMaterialProperties.BLAST_REQUIRED);
+        return hasFlag(material, GTMaterialFlag.BLAST_REQUIRED);
     }
 
     /// A material's density -- [MaterialAtomics#density]. `GTValues.M` is returned for a null `material`,
@@ -203,15 +201,14 @@ public class MaterialUtils {
         return list;
     }
 
-    /// Whether a material has an electrolyzer recipe -- [GTMaterialProperties#HAS_ELECTROLYZER_RECIPE],
-    /// `false` when absent.
+    /// Whether a material has an electrolyzer recipe -- [GTMaterialFlag#HAS_ELECTROLYZER_RECIPE].
     public static boolean hasElectrolyzerRecipe(@Nullable Material material) {
-        return material != null && material.getProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE);
+        return hasFlag(material, GTMaterialFlag.HAS_ELECTROLYZER_RECIPE);
     }
 
-    /// [#hasElectrolyzerRecipe], for [GTMaterialProperties#HAS_CENTRIFUGE_RECIPE].
+    /// [#hasElectrolyzerRecipe], for [GTMaterialFlag#HAS_CENTRIFUGE_RECIPE].
     public static boolean hasCentrifugeRecipe(@Nullable Material material) {
-        return material != null && material.getProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE);
+        return hasFlag(material, GTMaterialFlag.HAS_CENTRIFUGE_RECIPE);
     }
 
     /// A material's [Dyes] -- [GTMaterialProperties#DYE], or [Dyes#_NULL] when absent or for a null `material`.
@@ -221,21 +218,20 @@ public class MaterialUtils {
         return dye == null ? Dyes._NULL : dye;
     }
 
-    /// Whether a material auto-generates blast furnace recipes --
-    /// [GTMaterialProperties#AUTO_BLAST_FURNACE_RECIPES], `true` when absent.
+    /// Whether a material auto-generates blast furnace recipes -- true unless it carries
+    /// [GTMaterialFlag#NO_AUTO_BLAST_FURNACE_RECIPES].
     public static boolean autoGenerateBlastFurnaceRecipes(@Nullable Material material) {
-        return material == null || material.getProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES);
+        return !hasFlag(material, GTMaterialFlag.NO_AUTO_BLAST_FURNACE_RECIPES);
     }
 
-    /// [#autoGenerateBlastFurnaceRecipes], for [GTMaterialProperties#AUTO_VACUUM_FREEZER_RECIPES].
+    /// [#autoGenerateBlastFurnaceRecipes], for [GTMaterialFlag#NO_AUTO_VACUUM_FREEZER_RECIPES].
     public static boolean autoGenerateVacuumFreezerRecipes(@Nullable Material material) {
-        return material == null || material.getProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES);
+        return !hasFlag(material, GTMaterialFlag.NO_AUTO_VACUUM_FREEZER_RECIPES);
     }
 
-    /// Whether a material auto-generates recycle recipes -- [GTMaterialProperties#AUTO_RECYCLE_RECIPES],
-    /// `true` when absent.
+    /// [#autoGenerateBlastFurnaceRecipes], for [GTMaterialFlag#NO_AUTO_RECYCLE_RECIPES].
     public static boolean autoGenerateRecycleRecipes(@Nullable Material material) {
-        return material == null || material.getProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES);
+        return !hasFlag(material, GTMaterialFlag.NO_AUTO_RECYCLE_RECIPES);
     }
 
     /// The Kelvin melting point: the declared [GTMaterialProperties#MELTING_POINT], else the average over a
@@ -543,14 +539,13 @@ public class MaterialUtils {
         if (tooltip != null && !tooltip.isEmpty()) list.add(tooltip);
     }
 
-    /// Appends the material's [GTMaterialProperties#RADIATION_LEVEL] and [GTMaterialProperties#TOXIC] warnings to
+    /// Appends the material's [GTMaterialProperties#RADIATION_LEVEL] and [GTMaterialFlag#TOXIC] warnings to
     /// `list`, each behind its own `Client.tooltip` toggle, followed by one shared hazmat line.
     public static void addHazardTooltips(@Nullable Material material, List<String> list) {
         if (material == null) return;
         boolean radioactive = Client.tooltip.showRadioactiveText
             && material.getProperty(GTMaterialProperties.RADIATION_LEVEL) != null;
-        boolean toxic = Client.tooltip.showToxicText
-            && Boolean.TRUE.equals(material.getProperty(GTMaterialProperties.TOXIC));
+        boolean toxic = Client.tooltip.showToxicText && hasFlag(material, GTMaterialFlag.TOXIC);
         if (radioactive) list.add(StatCollector.translateToLocal("GTPP.core.GT_Tooltip_Radioactive"));
         if (toxic) list.add(StatCollector.translateToLocal("GTPP.core.GT_Tooltip_Toxic"));
         if (radioactive || toxic) list.add(StatCollector.translateToLocal("GTPP.core.GT_Tooltip_HazmatWarning"));
