@@ -780,7 +780,6 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
     // GUI code
     @Override
     public int getMaxParallelRecipes() {
-        checkModules(new ArrayList<>());
         return (int) (Math.floor(foundryData.parallelScaleAdj) * GTUtility.getTier(this.getMaxInputVoltage()));
     }
 
