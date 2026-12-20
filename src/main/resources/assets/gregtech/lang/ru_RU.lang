@@ -8117,6 +8117,11 @@ GT5U.infodata.max_energy_income_tier=Предел подачи энергии: %
 GT5U.infodata.problems_efficiency=Проблемы: %s Эффективность: %s
 GT5U.infodata.cable.failed=§cНе удалось получить данные энергоузла§r
 
+GT5U.infodata.hatch.magical_maintenance.vis=%s: %s / %s вис (%s)
+GT5U.infodata.hatch.magical_maintenance.rate=+%s вис/с
+GT5U.infodata.hatch.magical_maintenance.full=Заполнен
+GT5U.infodata.hatch.magical_maintenance.cost=Ремонт стоит %s вис каждого типа
+
 GT5U.infodata.hatch.output=§9Выходной шлюз§r
 GT5U.infodata.hatch.output.fluid=Хранящаяся жидкость: §6%s§r
 GT5U.infodata.hatch.output.fluid.none=Нет жидкости
