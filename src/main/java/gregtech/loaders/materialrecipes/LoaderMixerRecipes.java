@@ -19,15 +19,16 @@ import gregtech.api.material.GTMaterialProperties;
 import gregtech.api.material.MaterialAtomics;
 import gregtech.api.material.MaterialRefStack;
 import gregtech.api.material.MaterialUtils;
+import gregtech.api.material.MixerRecipe;
 import gregtech.api.util.GTUtility;
 
 /// Generates mixer recipes (composition -> dust) for the [#CARRIERS] that declare
-/// [GTMaterialProperties#HAS_MIXER_RECIPE].
+/// [GTMaterialProperties#MIXER_RECIPE].
 ///
 /// Each recipe mixes the smallest whole batch of the [MaterialUtils#reducedComposition]. Each entry becomes a dust
-/// input. At most one gas-only entry (e.g. Hydrogen) is supported, and it becomes a fluid input.
-/// [GTMaterialProperties#MIX_CIRCUIT] adds an integrated circuit input when set to 1 or higher. Duration scales
-/// with the carrier's [MaterialAtomics#mass], and EU with its [GTMaterialProperties#PROCESSING_MATERIAL_TIER_EU].
+/// input. At most one gas-only entry (e.g. Hydrogen) is supported, and it becomes a fluid input. A nonzero
+/// [MixerRecipe#circuit] becomes an integrated circuit input. Duration scales with the carrier's
+/// [MaterialAtomics#mass], and EU with its [GTMaterialProperties#PROCESSING_MATERIAL_TIER_EU].
 public final class LoaderMixerRecipes {
 
     private static final Material[] CARRIERS = { Materials.CircuitCompoundMK3, Materials.MagnetoResonatic,
@@ -50,21 +51,21 @@ public final class LoaderMixerRecipes {
 
     public static void run() {
         for (Material material : CARRIERS) {
-            if (!Boolean.TRUE.equals(material.getProperty(GTMaterialProperties.HAS_MIXER_RECIPE))) {
-                GT_FML_LOGGER.error(
-                    "LoaderMixerRecipes: declared carrier {} does not declare HAS_MIXER_RECIPE",
-                    material.getName());
+            MixerRecipe recipe = material.getProperty(GTMaterialProperties.MIXER_RECIPE);
+            if (recipe == null) {
+                GT_FML_LOGGER
+                    .error("LoaderMixerRecipes: declared carrier {} does not declare MIXER_RECIPE", material.getName());
                 continue;
             }
             if (!material.hasShape(Shapes.dust)) {
                 GT_FML_LOGGER.error("LoaderMixerRecipes: declared carrier {} has no dust shape", material.getName());
                 continue;
             }
-            registerMixer(material);
+            registerMixer(material, recipe);
         }
     }
 
-    private static void registerMixer(Material material) {
+    private static void registerMixer(Material material, MixerRecipe recipe) {
         List<MaterialRefStack> composition = MaterialUtils.reducedComposition(material);
         if (composition.isEmpty()) {
             GT_FML_LOGGER.error("LoaderMixerRecipes: {} has no composition to mix from", material.getName());
@@ -95,8 +96,7 @@ public final class LoaderMixerRecipes {
             fluidInput = gasInput;
         }
 
-        Integer circuitId = material.getProperty(GTMaterialProperties.MIX_CIRCUIT);
-        if (circuitId != null && circuitId >= 1) itemInputs.add(GTUtility.getIntegratedCircuit(circuitId));
+        if (recipe.circuit() >= 1) itemInputs.add(GTUtility.getIntegratedCircuit(recipe.circuit()));
 
         int componentCount = composition.size();
         GTValues.RA.stdBuilder()

@@ -66,8 +66,6 @@ public class GTMaterialProperties {
         .of("gregtech", "hasCorrespondingFluid", false);
     public static final Property<Boolean> HAS_ELECTROLYZER_RECIPE = Property
         .of("gregtech", "hasElectrolyzerRecipe", false);
-    /// Whether a mixer recipe is generated from [#COMPOSITION] and [#MIX_CIRCUIT].
-    public static final Property<Boolean> HAS_MIXER_RECIPE = Property.of("gregtech", "hasMixerRecipe");
     public static final Property<Float> HEAT_DAMAGE = Property.of("gregtech", "heatDamage", 0f);
     /// Whether the material is a superconductor. Set on members of
     /// [gregtech.api.enums.materials.Families#superconductors].
@@ -83,8 +81,8 @@ public class GTMaterialProperties {
     public static final Property<Long> MASS = Property.of("gregtech", "mass");
     /// The voltage of the recipes milling this material's ore. No milling recipes are generated when unset.
     public static final Property<Long> MILLING_VOLTAGE = Property.of("gregtech", "millingVoltage");
-    /// The programmed circuit number for the generated mixer recipe. No circuit is added when unset.
-    public static final Property<Integer> MIX_CIRCUIT = Property.of("gregtech", "mixCircuit");
+    /// The mixer recipe generated from [#COMPOSITION]. No mixer recipe is generated when unset.
+    public static final Property<MixerRecipe> MIXER_RECIPE = Property.of("gregtech", "mixerRecipe");
     /// The material's internal name when it contains characters MaterialLib names reject (`:` or whitespace,
     /// e.g. `"Computation Base"`). Absent when it matches the registration name.
     public static final Property<String> LEGACY_NAME = Property.of("gregtech", "legacyName");
