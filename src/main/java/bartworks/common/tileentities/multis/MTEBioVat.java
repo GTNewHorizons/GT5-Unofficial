@@ -94,7 +94,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -112,7 +112,6 @@ import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.recipe.Sievert;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.GTplusplus;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -146,11 +145,12 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
 
     public static final MachineSpec<MTEBioVat> SPEC = MachineSpec.builder(MTEBioVat.class)
         .knob(FLUID_MULTIPLIER, machine -> Math.max(machine.mTimes, 1))
-        .knob(Knobs.GLASS)
+        .knob(StructureKnobs.GLASS)
         .knob(SIEVERT, machine -> machine.mSievert)
         .requires("bartworks.spec.bio_vat.glass_and_sievert", (machine, knobs, recipe) -> {
             final int glass = recipe.getMetadataOrDefault(GLASS, 0);
-            if (knobs.get(Knobs.GLASS) < glass) return CheckRecipeResultRegistry.insufficientMachineTier(glass);
+            if (knobs.get(StructureKnobs.GLASS) < glass)
+                return CheckRecipeResultRegistry.insufficientMachineTier(glass);
 
             final Sievert needed = recipe.getMetadataOrDefault(GTRecipeConstants.SIEVERT, machine.defaultSievertData);
             final int sievert = knobs.get(SIEVERT);
@@ -195,7 +195,7 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
                     .build(),
                 onElementPass(e -> e.mCasing++, ofBlock(GregTechAPI.sBlockCasings4, 1))))
         .addElement('a', ofChain(ofBlockAnyMeta(FluidLoader.bioFluidBlock), isAir()))
-        .addElement('g', Knobs.GLASS.element())
+        .addElement('g', StructureKnobs.GLASS.element())
         .build();
 
     @Override
@@ -225,7 +225,6 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
             .addOutputBus("0+", anyCasing, 1)
             .addOutputHatch("1", anyCasing, 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;

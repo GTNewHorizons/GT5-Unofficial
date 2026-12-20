@@ -45,6 +45,7 @@ import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchMagnet;
@@ -58,7 +59,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.items.MetaGeneratedItem01;
-import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEIndustrialElectromagneticSeparator
@@ -238,7 +238,7 @@ public class MTEIndustrialElectromagneticSeparator
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;

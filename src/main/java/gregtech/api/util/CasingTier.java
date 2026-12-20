@@ -14,7 +14,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import gregtech.api.GregTechAPI;
-import gregtech.common.misc.GTStructureChannels;
+import gregtech.api.logic.knob.StructureKnobs;
 
 public class CasingTier {
 
@@ -37,7 +37,7 @@ public class CasingTier {
         casingToTierAndIndex.put(Pair.of(block, meta), Pair.of(tier, -1));
         casingList.add(Pair.of(block, meta));
 
-        GTStructureChannels.TIER_CASING.registerAsIndicator(new ItemStack(block, 1, meta), meta + 1);
+        StructureKnobs.CASING_TIER.registerAsIndicator(new ItemStack(block, 1, meta), meta + 1);
     }
 
     // Register all your casings here.

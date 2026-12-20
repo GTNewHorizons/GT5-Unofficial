@@ -44,7 +44,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -61,7 +61,6 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings10;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.render.RenderingTileEntityLaser;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -112,7 +111,7 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
                 .buildAndChain(
                     onElementPass(MTEIndustrialLaserEngraver::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings10, 1))))
         .addElement('f', ofFrame(Materials.TungstenSteel))
-        .addElement('g', Knobs.GLASS.element())
+        .addElement('g', StructureKnobs.GLASS.element())
         .addElement('r', ofBlock(GregTechAPI.sLaserRender, 0))
         .addElement(
             's',
@@ -269,7 +268,7 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
             .addInputAny("1+", anyCasing, 1)
             .addOutputAny("1+", anyCasing, 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -328,7 +327,7 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
         checkHasAnyInput(errors);
         checkHasAnyOutput(errors);
 
-        if (getKnob(Knobs.GLASS, -1) < laserSource.mTier) {
+        if (getKnob(StructureKnobs.GLASS, -1) < laserSource.mTier) {
             errors.add(StructureErrors.glassTierNotEnough(laserSource.mTier));
         }
         if (!errors.isEmpty()) return;

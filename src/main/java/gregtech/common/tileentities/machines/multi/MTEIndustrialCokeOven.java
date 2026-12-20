@@ -49,7 +49,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -57,7 +58,6 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -86,20 +86,20 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
     private static final String STRUCTURE_PIECE_FIRST = "main";
     private static final String STRUCTURE_PIECE_NEXT = "slice";
 
-    private static final Knob<Integer> OVEN_TIER = Knob
-        .ofInt("gregtech:coke_oven_tier", 0, 1, tier -> createCasing(tier).getDisplayName())
-        .inStructure(GTStructureChannels.COKE_OVEN_CASING, MTEIndustrialCokeOven::createCasing);
+    private static final StructureKnob<Integer> OVEN_TIER = StructureKnobs.COKE_OVEN_CASING
+        .withLabel(tier -> createCasing(tier).getDisplayName())
+        .withBlock(MTEIndustrialCokeOven::createCasing);
     // the hologram and the planner stop at 64 extra slices with Eternal Coils
     private static final Knob<Integer> OVEN_WIDTH = Knob.ofInt("gregtech:coke_oven_width", 0, 64)
-        .upTo(Knobs.COIL, coil -> isCoilUnlimited(coil) ? 64 : MAX_LENGTH - 1);
+        .upTo(StructureKnobs.COIL, coil -> isCoilUnlimited(coil) ? 64 : MAX_LENGTH - 1);
     // built on first use, because GT++ can create the casing blocks of ModBlocks after this class loads
     private static final Supplier<IStructureDefinition<MTEIndustrialCokeOven>> STRUCTURE_DEFINITION = Suppliers
         .memoize(MTEIndustrialCokeOven::createStructureDefinition);
     public static final MachineSpec<MTEIndustrialCokeOven> SPEC = MachineSpec.builder(MTEIndustrialCokeOven.class)
-        .knob(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
         .knob(OVEN_TIER)
         .knob(OVEN_WIDTH)
-        .euDiscountPerTier(Knobs.COIL, EU_MODIFIER)
+        .euDiscountPerTier(StructureKnobs.COIL, EU_MODIFIER)
         .when(
             OVEN_TIER,
             0,
@@ -155,7 +155,7 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
             .addCasing("5", StatCollector.translateToLocal("gt.mbtt.structure.heat_resistant_proof_coke_oven_casing"), true)
             .addCasing("3", Casings.SteelPipeCasing.getLocalizedName(), false)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
+            .addSubChannel(StructureKnobs.LENGTH)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -182,7 +182,7 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
                     { "AA  ", " A  ", "  F ", "  E ", "  E ", "  E ", "  FF" },
                     { "    ", " E  ", " BF ", " BF ", " BF ", " BF ", "  FF" },
                     { "    ", " C  ", " C  ", " C  ", " C  ", " C  ", "  FF" } })
-            .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 1, 16)
+            .addChannel(StructureKnobs.LENGTH.channel(), 1, 16)
             .addElement(
                 'D',
                 buildHatchAdder(MTEIndustrialCokeOven.class)
@@ -198,7 +198,7 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
                     .hint(1)
                     .buildAndChain(onElementPass(x -> ++x.casingAmount, Casings.StructuralCokeOvenCasing.asElement())))
             .addElement('A', Casings.SteelPipeCasing.asElement())
-            .addElement('B', activeCoils(Knobs.COIL.element()))
+            .addElement('B', activeCoils(StructureKnobs.COIL.element()))
             .addElement('C', ofFrame(Materials.Steel))
             .addElement('E', OVEN_TIER.element())
             .addElement('F', onElementPass(x -> ++x.casingAmount, Casings.StructuralCokeOvenCasing.asElement()))
@@ -207,8 +207,7 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        final int extraSlices = GTStructureChannels.STRUCTURE_LENGTH
-            .getValueLimited(stackSize, 1, OVEN_WIDTH.maxValue(this) + 1);
+        final int extraSlices = StructureKnobs.LENGTH.getValueLimited(stackSize, 1, OVEN_WIDTH.maxValue(this) + 1);
         buildPiece(STRUCTURE_PIECE_FIRST, stackSize, hintsOnly, OFFSET_X_MAIN, OFFSET_Y_MAIN, OFFSET_Z_MAIN);
         for (int i = 1; i < extraSlices; i++) {
             buildPiece(
@@ -223,8 +222,7 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
-        final int extraSlices = GTStructureChannels.STRUCTURE_LENGTH
-            .getValueLimited(stackSize, 1, OVEN_WIDTH.maxValue(this) + 1);
+        final int extraSlices = StructureKnobs.LENGTH.getValueLimited(stackSize, 1, OVEN_WIDTH.maxValue(this) + 1);
         int built = 0, temp;
 
         temp = survivalBuildPiece(
@@ -336,7 +334,7 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
 
     /** Returns 0 without a coil, and 1 for the LV coil. */
     private int getCoilTier() {
-        final HeatingCoilLevel coil = getKnob(Knobs.COIL);
+        final HeatingCoilLevel coil = getKnob(StructureKnobs.COIL);
         return coil == null ? 0 : (int) coil.getTier() + 1;
     }
 

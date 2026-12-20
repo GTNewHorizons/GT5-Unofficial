@@ -32,7 +32,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -57,11 +57,12 @@ public class MTEIndustrialForgeHammer extends MTEExtendedPowerMultiBlockBase<MTE
     private int casingAmount;
 
     public static final MachineSpec<MTEIndustrialForgeHammer> SPEC = MachineSpec.builder(MTEIndustrialForgeHammer.class)
-        .knob(Knobs.SOLENOID)
+        .knob(StructureKnobs.SOLENOID)
         .speed(2)
         .euUsage(1)
         .parallels(
-            (machine, knobs) -> PARALLEL_PER_TIER * (knobs.get(Knobs.SOLENOID) == null ? 1 : knobs.get(Knobs.SOLENOID))
+            (machine, knobs) -> PARALLEL_PER_TIER
+                * (knobs.get(StructureKnobs.SOLENOID) == null ? 1 : knobs.get(StructureKnobs.SOLENOID))
                 * GTUtility.getTier(knobs.maxInputVoltage()))
         .build();
 
@@ -117,7 +118,7 @@ public class MTEIndustrialForgeHammer extends MTEExtendedPowerMultiBlockBase<MTE
                         { "  D  ", " DDD ", " DAD ", "DDADD", "D A D", "D B D", "D   D", "DCBCD", "DCCCD" },
                         { "     ", "  E  ", " EEE ", "     ", "     ", "     ", "     ", " CCC ", "CCCCC" },
                         { "     ", "     ", "     ", "     ", "     ", "     ", "     ", "     ", " CCC " } })
-                .addElement('A', Knobs.SOLENOID.element())
+                .addElement('A', StructureKnobs.SOLENOID.element())
                 .addElement('B', Casings.RefinedGraphiteBlock.asElement())
                 .addElement(
                     'C',

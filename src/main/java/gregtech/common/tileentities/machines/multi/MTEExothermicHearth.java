@@ -60,7 +60,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -78,7 +78,6 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEExothermicHearthGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -97,7 +96,7 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
     private static final Knob<Float> PARALLEL_MODIFIER = Knob
         .ofValues("gregtech:exothermic_parallel_modifier", List.of(1f, MAX_PARALLEL_MULTIPLIER), String::valueOf);
     public static final MachineSpec<MTEExothermicHearth> SPEC = MachineSpec.builder(MTEExothermicHearth.class)
-        .knob(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
         .knob(PARALLEL_MODIFIER, machine -> machine.parallelModifier)
         .totalInputVoltage()
         .heat((machine, knobs) -> getHeat(knobs))
@@ -162,7 +161,7 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
         .addElement('B', Casings.HeatProofMachineCasing.asElement())
         .addElement('C', Casings.BlackPlutoniumItemPipeCasing.asElement())
         .addElement('D', Casings.TungstensteelPipeCasing.asElement())
-        .addElement('E', activeCoils(Knobs.COIL.element()))
+        .addElement('E', activeCoils(StructureKnobs.COIL.element()))
         .addElement('F', Casings.RadiantNaquadahAlloyCasing.asElement())
         .addElement('G', ofFrame(Materials.PrismaticNaquadah))
         .addElement('H', Casings.ThermalContainmentCasing.asElement())
@@ -242,7 +241,7 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_hearth_casing"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_hearth_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -273,7 +272,7 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
 
     private static int getHeat(KnobValues knobs) {
         final int tier = GTUtility.getTierExtended(knobs.maxInputEu());
-        return (int) knobs.get(Knobs.COIL)
+        return (int) knobs.get(StructureKnobs.COIL)
             .getHeat()
             + MTEElectricBlastFurnace.HEAT_PER_VOLTAGE_TIER
                 * (tier - MTEElectricBlastFurnace.BASE_TIER_FOR_HEAT_INCREASE);
@@ -445,7 +444,7 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
         this.glassTier = -1;
         this.casingAmount = 0;
         if (!this.checkPiece(STRUCTURE_PIECE_MAIN, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET, errors)) return;
-        if (getKnob(Knobs.COIL) == null) {
+        if (getKnob(StructureKnobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
         checkCasingMin(errors, casingAmount, 1800);
@@ -469,7 +468,7 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
             }
         }
         if (errors.isEmpty()) {
-            this.heatingCapacity = (int) getKnob(Knobs.COIL).getHeat()
+            this.heatingCapacity = (int) getKnob(StructureKnobs.COIL).getHeat()
                 + MTEElectricBlastFurnace.HEAT_PER_VOLTAGE_TIER * (GTUtility.getTierExtended(this.getMaxInputEu())
                     - MTEElectricBlastFurnace.BASE_TIER_FOR_HEAT_INCREASE);
         }

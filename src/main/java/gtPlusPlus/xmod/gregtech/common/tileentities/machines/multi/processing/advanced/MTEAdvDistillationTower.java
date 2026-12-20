@@ -44,8 +44,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
-import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -56,7 +56,6 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -83,8 +82,8 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     protected int height;
     protected boolean topLayerFound;
 
-    private static final Knob<Integer> TOWER_HEIGHT = Knobs.HEIGHT.range(2, 11)
-        .inStructureSize(GTStructureChannels.STRUCTURE_HEIGHT, height -> height + 1);
+    private static final StructureKnob<Integer> TOWER_HEIGHT = StructureKnobs.HEIGHT.range(2, 11)
+        .withChannelValue(height -> height + 1);
     public static final MachineSpec<MTEAdvDistillationTower> SPEC = MachineSpec.builder(MTEAdvDistillationTower.class)
         .modes(TOWER, DISTILLERY)
         .knob(TOWER_HEIGHT, machine -> machine.height)
@@ -128,7 +127,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
                 .addShape(STRUCTURE_PIECE_LAYER, transpose(new String[][] { { "lll", "lcl", "lll" }, }))
                 .addShape(STRUCTURE_PIECE_LAYER_HINT, transpose(new String[][] { { "lll", "l-l", "lll" }, }))
                 .addShape(STRUCTURE_PIECE_TOP_HINT, transpose(new String[][] { { "ttt", "ttt", "ttt" }, }))
-                .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 3, 12)
+                .addChannel(StructureKnobs.HEIGHT.channel(), 3, 12)
                 .addElement(
                     'b',
                     ofChain(
@@ -240,7 +239,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, 1, 0, 0);
         // min 2 output layer, so at least 1 + 2 height
-        int totalHeight = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(stackSize, 3, 12);
+        int totalHeight = StructureKnobs.HEIGHT.getValueLimited(stackSize, 3, 12);
         for (int verticalOffset = 1; verticalOffset < totalHeight - 1; verticalOffset++) {
             buildPiece(STRUCTURE_PIECE_LAYER_HINT, stackSize, hintsOnly, 1, verticalOffset, 0);
         }
@@ -253,7 +252,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
         int built = survivalBuildPiece(STRUCTURE_PIECE_BASE, stackSize, 1, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
         // min 2 output layer, so at least 1 + 2 height
-        int totalHeight = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(stackSize, 3, 12);
+        int totalHeight = StructureKnobs.HEIGHT.getValueLimited(stackSize, 3, 12);
         for (int verticalOffset = 1; verticalOffset < totalHeight - 1; verticalOffset++) {
             height = verticalOffset;
             built = survivalBuildPiece(

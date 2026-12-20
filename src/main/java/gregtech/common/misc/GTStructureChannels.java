@@ -1,91 +1,71 @@
 package gregtech.common.misc;
 
-import java.util.Locale;
-
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 
-import com.gtnewhorizon.structurelib.StructureLibAPI;
-
-import gregtech.api.enums.Mods;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.structure.IStructureChannels;
 
-/*
- * To unofficial addon authors: Do not add to this enum with EnumHelper or equivalent. Just copy this class into your
- * namespace, and replace the constants
+/**
+ * Mods outside GT5, such as BlockRenderer6343 and CropsNH, read the structure channels of GT through this enum. Each
+ * constant has the channel of a knob in {@link StructureKnobs}.
+ *
+ * @deprecated Use the knob of the channel in {@link StructureKnobs}.
  */
-/*
- * Dev notes: Q1: central manage indicator item or in each blocks' constructor? A1: before this is merged #4067 happens.
- * we can build on this info and central manage it EDIT: I ended up with a registerAsIndicator() method here Q2: default
- * tooltip in MBTT builder? A2: Yes Q3: multi specific tier managed here or in individual controller? A3: here, because
- * it needs to be registered to a central location, so it would be nice to have a central location with an easy
- * overview. Plus, it's possible these multi-specific tiers would be become reused by others as development carries on,
- * e.g. PRASS_UNIT_CASING
- */
+@Deprecated
 public enum GTStructureChannels implements IStructureChannels {
 
-    // Order of enum constants does not matter
-    QFT_MANIPULATOR("manipulator"),
-    QFT_SHIELDING("shielding"),
-    HEATING_COIL("coil"),
-    FIELD_RESTRICTION_COIL("field_restriction_coil"),
-    BOROGLASS("glass"),
-    PRASS_UNIT_CASING("unit_casing"),
-    METAL_MACHINE_CASING("casing"),
-    TIER_MACHINE_CASING("machine_casing"),
-    TIER_CASING("casing"),
-    SOLENOID("solenoid"),
-    LSC_CAPACITOR("capacitor"),
-    STRUCTURE_HEIGHT("height"),
-    STRUCTURE_LENGTH("length"),
-    PIPE_CASING("pipe"),
-    ITEM_PIPE_CASING("item_pipe"),
-    PSS_CELL("cell"),
-    SYNCHROTRON_ANTENNA("antenna"),
-    SE_MOTOR("motor"),
-    EOH_COMPRESSION("spacetime_compression"),
-    EOH_STABILISATION("stabilisation"),
-    EOH_DILATION("time_dilation"),
-    HATCH("gt_hatch"),
-    TFFT_FIELD("field"),
-    EIC_PISTON("piston_block"),
-    ALCHEMICAL_CASING("casing"),
-    ALCHEMICAL_CONSTRUCT("construct"),
-    SUPER_CHEST("super_chest"),
-    MAGNETIC_CHASSIS("chassis"),
-    COMPONENT_ASSEMBLYLINE_CASING("component_casing"),
-    LES_ESSENTIA_CELL("essentia_cell"),
-    COKE_OVEN_CASING("coke_oven_casing");
-    //
+    QFT_MANIPULATOR(StructureKnobs.QFT_MANIPULATOR),
+    QFT_SHIELDING(StructureKnobs.QFT_SHIELDING),
+    HEATING_COIL(StructureKnobs.COIL),
+    FIELD_RESTRICTION_COIL(StructureKnobs.FIELD_RESTRICTION_COIL),
+    BOROGLASS(StructureKnobs.GLASS),
+    PRASS_UNIT_CASING(StructureKnobs.PRECISE_UNIT_CASING),
+    METAL_MACHINE_CASING(StructureKnobs.METAL_MACHINE_CASING),
+    TIER_MACHINE_CASING(StructureKnobs.MACHINE_CASING),
+    TIER_CASING(StructureKnobs.CASING_TIER),
+    SOLENOID(StructureKnobs.SOLENOID),
+    LSC_CAPACITOR(StructureKnobs.LSC_CAPACITOR),
+    STRUCTURE_HEIGHT(StructureKnobs.HEIGHT),
+    STRUCTURE_LENGTH(StructureKnobs.LENGTH),
+    PIPE_CASING(StructureKnobs.PIPE_CASING),
+    ITEM_PIPE_CASING(StructureKnobs.ITEM_PIPE_CASING),
+    PSS_CELL(StructureKnobs.PSS_CELL),
+    SYNCHROTRON_ANTENNA(StructureKnobs.SYNCHROTRON_ANTENNA),
+    SE_MOTOR(StructureKnobs.SPACE_ELEVATOR_MOTOR),
+    EOH_COMPRESSION(StructureKnobs.EOH_COMPRESSION),
+    EOH_STABILISATION(StructureKnobs.EOH_STABILISATION),
+    EOH_DILATION(StructureKnobs.EOH_TIME_DILATION),
+    HATCH(StructureKnobs.HATCH),
+    TFFT_FIELD(StructureKnobs.TFFT_FIELD),
+    EIC_PISTON(StructureKnobs.PISTON_BLOCK),
+    ALCHEMICAL_CASING(StructureKnobs.ALCHEMICAL_CASING),
+    ALCHEMICAL_CONSTRUCT(StructureKnobs.ALCHEMICAL_CONSTRUCT),
+    SUPER_CHEST(StructureKnobs.SUPER_CHEST),
+    MAGNETIC_CHASSIS(StructureKnobs.MAGNETIC_CHASSIS),
+    COMPONENT_ASSEMBLYLINE_CASING(StructureKnobs.COMPONENT_CASING),
+    LES_ESSENTIA_CELL(StructureKnobs.ESSENTIA_CELL),
+    COKE_OVEN_CASING(StructureKnobs.COKE_OVEN_CASING);
 
-    private final String channel;
+    private final StructureKnob<?> knob;
 
-    GTStructureChannels(String aChannel) {
-        channel = aChannel;
+    GTStructureChannels(StructureKnob<?> knob) {
+        this.knob = knob;
     }
 
     @Override
     public String get() {
-        return channel;
+        return knob.channel();
     }
 
-    // Keyed by constant name, not channel id: several constants share the "casing" channel with different names
     @Override
     public String getDefaultTooltip() {
-        return StatCollector.translateToLocal("channels.gregtech.subchannel." + name().toLowerCase(Locale.ROOT));
+        return StatCollector.translateToLocal(knob.nameKey);
     }
 
     @Override
     public void registerAsIndicator(ItemStack indicator, int channelValue) {
-        StructureLibAPI.registerChannelItem(get(), Mods.ModIDs.GREG_TECH, channelValue, indicator);
-    }
-
-    public static void register() {
-        for (GTStructureChannels value : values()) {
-            StructureLibAPI.registerChannelDescription(
-                value.get(),
-                Mods.ModIDs.GREG_TECH,
-                "channels." + Mods.GregTech.ID + "." + value.get());
-        }
+        knob.registerAsIndicator(indicator, channelValue);
     }
 }

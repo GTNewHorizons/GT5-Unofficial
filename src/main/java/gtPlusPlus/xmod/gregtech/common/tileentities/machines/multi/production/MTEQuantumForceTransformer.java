@@ -63,6 +63,8 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchBulkCatalystHousing;
@@ -80,7 +82,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.ParallelHelper;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.core.material.MaterialsElements;
@@ -97,16 +98,10 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
     private static final Knob<Integer> CATALYST_COUNT = Knob
         .<Integer>ofInt("gregtech:quantum_force_transformer_catalyst_count", 1, Integer.MAX_VALUE)
         .inItem("gt.knob.place.catalyst_housing", count -> null);
-    private static final Knob<Integer> CRAFTING_TIER = Knob
-        .ofInt("gregtech:quantum_force_transformer_crafting_tier", 1, 4)
-        .inStructure(
-            GTStructureChannels.QFT_MANIPULATOR,
-            tier -> new ItemStack(ModBlocks.blockCasings5Misc, 1, tier + 6));
-    private static final Knob<Integer> FOCUSING_TIER = Knob
-        .ofInt("gregtech:quantum_force_transformer_focusing_tier", 1, 4)
-        .inStructure(
-            GTStructureChannels.QFT_SHIELDING,
-            tier -> new ItemStack(ModBlocks.blockCasings5Misc, 1, tier + 10));
+    private static final StructureKnob<Integer> CRAFTING_TIER = StructureKnobs.QFT_MANIPULATOR
+        .withBlock(tier -> new ItemStack(ModBlocks.blockCasings5Misc, 1, tier + 6));
+    private static final StructureKnob<Integer> FOCUSING_TIER = StructureKnobs.QFT_SHIELDING
+        .withBlock(tier -> new ItemStack(ModBlocks.blockCasings5Misc, 1, tier + 10));
     /** Counts the item outputs first, then the fluid outputs. 0 is a machine without a programmed circuit. */
     private static final Knob<Integer> FOCUSED_OUTPUT = Knob
         .ofInt("gregtech:quantum_force_transformer_focused_output", 0, 12)
@@ -187,7 +182,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                 // spotless:on
         .addElement(
             'A',
-            GTStructureChannels.QFT_MANIPULATOR.use(
+            StructureKnobs.QFT_MANIPULATOR.use(
                 StructureUtility.ofBlocksTiered(
                     craftingTierConverter(),
                     getAllCraftingTiers(),
@@ -196,7 +191,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                     MTEQuantumForceTransformer::getCraftingTier)))
         .addElement(
             'B',
-            GTStructureChannels.QFT_SHIELDING.use(
+            StructureKnobs.QFT_SHIELDING.use(
                 StructureUtility.ofBlocksTiered(
                     focusingTierConverter(),
                     getAllFocusingTiers(),
@@ -255,8 +250,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_top_casing"), 2)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.QFT_MANIPULATOR)
-            .addSubChannel(GTStructureChannels.QFT_SHIELDING)
             .toolTipFinisher();
         return tt;
         //spotless:on

@@ -37,7 +37,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -70,12 +70,12 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
                 .buildAndChain(onElementPass(MTEDigester::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings4, 0))))
         .addElement('h', ofBlock(GregTechAPI.sBlockCasings1, 11))
         .addElement('s', ofBlock(GregTechAPI.sBlockCasings4, 1))
-        .addElement('c', activeCoils(Knobs.COIL.element()))
+        .addElement('c', activeCoils(StructureKnobs.COIL.element()))
         .build();
 
     public static final MachineSpec<MTEDigester> SPEC = MachineSpec.builder(MTEDigester.class)
-        .knob(Knobs.COIL)
-        .coilHeat(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
+        .coilHeat(StructureKnobs.COIL)
         .perfectOverclocks()
         .requiresRecipeHeat()
         .build();

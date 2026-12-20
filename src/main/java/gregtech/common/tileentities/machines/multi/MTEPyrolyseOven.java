@@ -41,7 +41,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -62,9 +62,9 @@ public class MTEPyrolyseOven extends MTEExtendedPowerMultiBlockBase<MTEPyrolyseO
     private int casingAmount;
 
     public static final MachineSpec<MTEPyrolyseOven> SPEC = MachineSpec.builder(MTEPyrolyseOven.class)
-        .knob(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
         .speed(
-            (machine, knobs) -> (1.0 + knobs.get(Knobs.COIL)
+            (machine, knobs) -> (1.0 + knobs.get(StructureKnobs.COIL)
                 .getTier()) / SPEED_BONUS_PER_COIL_TIER)
         .build();
 
@@ -79,7 +79,7 @@ public class MTEPyrolyseOven extends MTEExtendedPowerMultiBlockBase<MTEPyrolyseO
                 { " E   E ", " A   A ", " A   A ", "FAF FAF", "DADDDAD", "GGGGGGG" } })
         .addElement('A', Casings.SteelPipeCasing.asElement())
         .addElement('B', Casings.SteelFireboxCasing.asElement())
-        .addElement('C', activeCoils(Knobs.COIL.element()))
+        .addElement('C', activeCoils(StructureKnobs.COIL.element()))
         .addElement('D', onElementPass(MTEPyrolyseOven::onCasingAdded, Casings.PyrolyseOvenCasing.asElement()))
         .addElement('E', ofFrame(Materials.Steel))
         .addElement(

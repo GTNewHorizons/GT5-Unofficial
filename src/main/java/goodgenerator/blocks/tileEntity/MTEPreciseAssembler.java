@@ -49,7 +49,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -63,7 +64,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 
@@ -93,15 +93,11 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
         "GT5U.GTPP_MULTI_PRECISE_ASSEMBLER.mode.1",
         GTGuiTextures.OVERLAY_BUTTON_ASSEMBLER_MODE);
 
-    private static final Knob<Integer> CASING_TIER = Knob.ofInt("goodgenerator:precise_assembler_casing_tier", -1, 3)
-        .inStructure(
-            GTStructureChannels.PRASS_UNIT_CASING,
-            tier -> tier < 0 ? new ItemStack(Loaders.impreciseUnitCasing)
-                : new ItemStack(Loaders.preciseUnitCasing, 1, tier));
-    private static final Knob<Integer> MACHINE_TIER = Knob.ofInt("goodgenerator:precise_assembler_machine_tier", 0, 9)
-        .inStructure(
-            GTStructureChannels.TIER_MACHINE_CASING,
-            tier -> new ItemStack(GregTechAPI.sBlockCasings1, 1, tier));
+    private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.PRECISE_UNIT_CASING.withBlock(
+        tier -> tier < 0 ? new ItemStack(Loaders.impreciseUnitCasing)
+            : new ItemStack(Loaders.preciseUnitCasing, 1, tier));
+    private static final StructureKnob<Integer> MACHINE_TIER = StructureKnobs.MACHINE_CASING
+        .withBlock(tier -> new ItemStack(GregTechAPI.sBlockCasings1, 1, tier));
     private static final Knob<Integer> ENERGY_HATCH_TIER = Knob
         .ofInt("goodgenerator:precise_assembler_hatch_tier", 0, 14);
 
@@ -156,7 +152,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
                         .hint(1)
                         .buildAndChain(onElementPass(x -> x.casingAmount++, CASING_TIER.element())))
                 .addElement('F', ofFrame(Materials.TungstenSteel))
-                .addElement('G', Knobs.GLASS.element())
+                .addElement('G', StructureKnobs.GLASS.element())
                 .addElement('M', MACHINE_TIER.element())
                 .build();
         }
@@ -221,7 +217,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
         checkHasMufflerHatch(errors);
         checkHasInputBus(errors);
         checkHasOutputBus(errors);
-        if (getKnob(Knobs.GLASS, -1) < VoltageIndex.EV) {
+        if (getKnob(StructureKnobs.GLASS, -1) < VoltageIndex.EV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.EV));
         }
     }
@@ -248,7 +244,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
             .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_unit_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_unit_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;

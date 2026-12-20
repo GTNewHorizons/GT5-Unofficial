@@ -27,6 +27,7 @@ import gregtech.api.casing.ICasingGroup;
 import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.StructureKnob;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.structure.error.StructureError;
@@ -502,7 +503,7 @@ public class StructureWrapper<MTE extends MTEMultiBlockBase & IAlignment & IStru
             return this;
         }
 
-        public CasingBuilder withChannel(IStructureChannels channel) {
+        public CasingBuilder withChannel(StructureKnob<?> channel) {
             casingInfo.channel = channel;
 
             return this;

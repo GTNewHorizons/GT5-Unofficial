@@ -32,7 +32,8 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -46,7 +47,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import io.netty.buffer.ByteBuf;
 
@@ -60,10 +60,8 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
     protected final StructureWrapper<MTEEntropicProcessor> structure;
     protected final StructureWrapperInstanceInfo<MTEEntropicProcessor> structureInstanceInfo;
 
-    private static final Knob<Integer> CONSTRUCT_TIER = Knob.ofInt("gregtech:entropic_construct_tier", 0, 1)
-        .inStructure(GTStructureChannels.ALCHEMICAL_CONSTRUCT, tier -> null);
-    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:entropic_casing_tier", 0, 2)
-        .inStructure(GTStructureChannels.ALCHEMICAL_CASING, tier -> null);
+    private static final StructureKnob<Integer> CONSTRUCT_TIER = StructureKnobs.ALCHEMICAL_CONSTRUCT;
+    private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.ALCHEMICAL_CASING;
     public static final MachineSpec<MTEEntropicProcessor> SPEC = MachineSpec.builder(MTEEntropicProcessor.class)
         .knob(CASING_TIER, MTEEntropicProcessor::getCasingTier)
         .knob(CONSTRUCT_TIER, MTEEntropicProcessor::getConstructTier)
@@ -158,11 +156,11 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
 
         structure.addCasing('B', AlchemicalCasing)
             .withHatches(1, 32, Arrays.asList(InputHatch, OutputHatch, InputBus, OutputBus, Maintenance, Energy))
-            .withChannel(GTStructureChannels.ALCHEMICAL_CASING);
+            .withChannel(StructureKnobs.ALCHEMICAL_CASING);
 
         if (Mods.Thaumcraft.isModLoaded()) {
             structure.addCasing('C', AlchemicalConstructTiered)
-                .withChannel(GTStructureChannels.ALCHEMICAL_CONSTRUCT);
+                .withChannel(StructureKnobs.ALCHEMICAL_CONSTRUCT);
         } else {
             structure.addCasing('C', AlchemicalCasing);
         }

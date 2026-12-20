@@ -58,7 +58,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -69,7 +69,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.LongRunningAverage;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import tectech.TecTech;
 import tectech.thing.gui.TecTechUITextures;
 import tectech.thing.metaTileEntity.multi.base.INameFunction;
@@ -304,7 +303,7 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
         }
 
         // maxCell+1 = Tier of highest Cell. the glass tier is a voltage tier
-        if (maxCell + 3 > getKnob(Knobs.GLASS, -1)) {
+        if (maxCell + 3 > getKnob(StructureKnobs.GLASS, -1)) {
             errors.add(StructureErrors.glassTierNotEnough(maxCell + 3));
         }
         if (!errors.isEmpty()) return;
@@ -330,7 +329,7 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
                         new String[][] { { "FFFFF", "F   F", "F   F", "F   F", "FFFFF" },
                             { "CCCCC", "CIIIC", "CIIIC", "CIIIC", "CCCCC" } }))
                 .addElement('C', ofBlock(Loaders.yottaFluidTankCasing, 0))
-                .addElement('G', Knobs.GLASS.element())
+                .addElement('G', StructureKnobs.GLASS.element())
                 .addElement('R', ofChain(cells(10)))
                 .addElement('F', ofFrame(Materials.Steel))
                 .addElement(
@@ -465,7 +464,7 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.no_air_gaps"))
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.height"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;

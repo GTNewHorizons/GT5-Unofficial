@@ -33,13 +33,13 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 
@@ -58,9 +58,8 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
     private static final int MIN_CASINGS = 470;
     private static int casingAmount;
 
-    private static final Knob<Integer> COIL_TIER = Knob
-        .ofInt("gregtech:naquadah_fuel_refinery_coil_tier", 1, coils.length)
-        .inStructure(GTStructureChannels.FIELD_RESTRICTION_COIL, tier -> new ItemStack(coils[tier - 1]));
+    private static final StructureKnob<Integer> COIL_TIER = StructureKnobs.FIELD_RESTRICTION_COIL
+        .withBlock(tier -> new ItemStack(coils[tier - 1]));
     public static final MachineSpec<MTENaquadahFuelRefinery> SPEC = MachineSpec.builder(MTENaquadahFuelRefinery.class)
         .knob(COIL_TIER)
         .unlimitedTierSkips()

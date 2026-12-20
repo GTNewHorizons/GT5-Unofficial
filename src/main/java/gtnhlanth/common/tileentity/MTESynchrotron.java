@@ -55,7 +55,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -68,7 +68,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.SimpleShutDownReason;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase;
 import gtnhlanth.common.beamline.BeamInformation;
 import gtnhlanth.common.beamline.BeamLinePacket;
@@ -464,7 +463,7 @@ public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
                 // Adder overriden due to ExoticEnergy originally calling its own adder, giving false positives
                 .addElement('e', buildHatchAdder(MTESynchrotron.class).atLeast(ImmutableMap.of(Energy.or(ExoticEnergy), 4)).adder(MTESynchrotron::addEnergyInputToMachineList).hint(4).casingIndex(ShieldedAccCasingTextureID).build())
                 .addElement('n', ofBlock(LanthItemList.NIOBIUM_CAVITY_CASING, 0))
-                .addElement('a', GTStructureChannels.SYNCHROTRON_ANTENNA.use(StructureUtility.ofBlocksTiered(
+                .addElement('a', StructureKnobs.SYNCHROTRON_ANTENNA.use(StructureUtility.ofBlocksTiered(
                 		MTESynchrotron::getAntennaBlockTier,
                 		ImmutableList.of(
                 				Pair.of(LanthItemList.ANTENNA_CASING_T1, 0),
@@ -482,7 +481,7 @@ public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
                 .hint(6)
                 .exclusive()
                 .build())
-                .addElement('g', Knobs.GLASS.element())
+                .addElement('g', StructureKnobs.GLASS.element())
                 .addElement('j',
                 		buildHatchAdder(MTESynchrotron.class).atLeast(Maintenance).hint(5).casingIndex(ShieldedAccCasingTextureID)
                 		.buildAndChain(Casings.ShieldedAcceleratorCasing.asElement()))
@@ -533,8 +532,8 @@ public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
             .addOutputHatch("2", StatCollector.translateToLocal("gtnhlanth.tt.synch.structure.output_hatch_pos"), 3)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.SYNCHROTRON_ANTENNA)
+            .addSubChannel(StructureKnobs.GLASS)
+            .addSubChannel(StructureKnobs.SYNCHROTRON_ANTENNA)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -757,7 +756,7 @@ public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
         checkHasMaintenanceHatch(errors);
         checkHatchMin(errors, InputHatch, 2);
         checkHatchMin(errors, OutputHatch, 2);
-        if (getKnob(Knobs.GLASS, -1) < VoltageIndex.LuV) {
+        if (getKnob(StructureKnobs.GLASS, -1) < VoltageIndex.LuV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.LuV));
         }
     }

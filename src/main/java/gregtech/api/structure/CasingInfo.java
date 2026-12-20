@@ -7,6 +7,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import gregtech.api.casing.ICasing;
 import gregtech.api.casing.ICasingGroup;
 import gregtech.api.interfaces.IHatchElement;
+import gregtech.api.logic.knob.StructureKnob;
 
 public class CasingInfo<MTE> implements ICasing.CasingElementContext<MTE> {
 
@@ -15,7 +16,7 @@ public class CasingInfo<MTE> implements ICasing.CasingElementContext<MTE> {
     public int dot;
     public ICasing casing;
     public IHatchElement<? super MTE>[] hatches;
-    public IStructureChannels channel;
+    public StructureKnob<?> channel;
     public ICasingGroup casingGroup;
 
     public Function<ICasingGroup, IStructureElement<MTE>> elementOverride;

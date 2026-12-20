@@ -7,7 +7,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Textures;
-import gregtech.common.misc.GTStructureChannels;
+import gregtech.api.logic.knob.StructureKnobs;
 
 /**
  * The casings are split into separate files because they are registered as regular blocks, and a regular block can have
@@ -37,7 +37,7 @@ public class BlockCasings12 extends BlockCasingsAbstract {
         register(15, ItemList.AlgaeCasing);
 
         for (int i = 0; i < 3; i++) {
-            GTStructureChannels.METAL_MACHINE_CASING.registerAsIndicator(new ItemStack(this, 1, i + 10), i + 1);
+            StructureKnobs.METAL_MACHINE_CASING.registerAsIndicator(new ItemStack(this, 1, i + 10), i + 1);
         }
     }
 

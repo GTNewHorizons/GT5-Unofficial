@@ -28,7 +28,7 @@ import com.gtnewhorizon.structurelib.StructureLibAPI;
 import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.StructureSource;
+import gregtech.api.logic.knob.StructureKnob;
 import gregtech.api.structure.IStructureChannels;
 import gregtech.api.util.tooltip.MarkdownTooltipLoader;
 import gregtech.api.util.tooltip.TooltipHelper;
@@ -1614,12 +1614,19 @@ public class MultiblockTooltipBuilder {
     }
 
     /**
-     * Use this method to add non-standard structural info:<br>
-     * (indent)Subchannel [channel] determines [channel.tooltip]
+     * Adds the line of a structure knob that isn't in the machine spec.
      *
-     * @param channel Name of subchannel
-     * @return Instance this method was called on.
+     * <pre>
+     *     Subchannel glass determines Glass Tier
+     * </pre>
      */
+    public MultiblockTooltipBuilder addSubChannel(StructureKnob<?> knob) {
+        sLines.add(translateToLocalFormatted("GT5U.MBTT.subchannel", knob.channel(), translateToLocal(knob.nameKey)));
+        return this;
+    }
+
+    /** @deprecated Use {@link #addSubChannel(StructureKnob)}. */
+    @Deprecated
     public MultiblockTooltipBuilder addSubChannel(IStructureChannels channel) {
         sLines.add(translateToLocalFormatted("GT5U.MBTT.subchannel", channel.get(), channel.getDefaultTooltip()));
         return this;
@@ -1726,7 +1733,7 @@ public class MultiblockTooltipBuilder {
     public MultiblockTooltipBuilder addKnobChannels(List<Knob<?>> knobs) {
         final List<String> channelLines = new ArrayList<>();
         for (Knob<?> knob : knobs) {
-            if (knob.source() instanceof StructureSource<?>) channelLines.add(formatKnobChannel(knob));
+            if (knob instanceof StructureKnob<?>structureKnob) channelLines.add(formatKnobChannel(structureKnob));
         }
 
         final List<String> lines = new ArrayList<>(Arrays.asList(sArray));
@@ -1735,19 +1742,14 @@ public class MultiblockTooltipBuilder {
         return this;
     }
 
-    private static <T> String formatKnobChannel(Knob<T> knob) {
-        final StructureSource<? super T> source = (StructureSource<? super T>) knob.source();
+    private static <T> String formatKnobChannel(StructureKnob<T> knob) {
         final List<T> values = knob.values();
-        final IStructureChannels channel = source.channel();
-
         return translateToLocalFormatted(
             "GT5U.MBTT.subchannel_range",
-            channel.get(),
-            channel.getDefaultTooltip(),
-            source.channelValue()
-                .applyAsInt(values.get(0)),
-            source.channelValue()
-                .applyAsInt(values.get(values.size() - 1)));
+            knob.channel(),
+            translateToLocal(knob.nameKey),
+            knob.channelValue(values.get(0)),
+            knob.channelValue(values.get(values.size() - 1)));
     }
 
     public String[] getInformation() {

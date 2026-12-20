@@ -52,21 +52,13 @@ class KnobTest {
     @ParameterizedTest
     @MethodSource("listRanges")
     void rangeKeepsTheChannelValues(int min, int max) {
-        final Knob<Integer> knob = Knob.ofInt("test:int", min, max)
-            .inStructure(null);
+        final StructureKnob<Integer> knob = StructureKnob.ofTier("test:int", "test", min, max);
         final int middle = min + (max - min) / 2;
-        final Knob<Integer> upperHalf = knob.range(middle, max);
+        final StructureKnob<Integer> upperHalf = knob.range(middle, max);
 
-        assertEquals(1, readChannelValue(knob, min));
-        assertEquals(readChannelValue(knob, middle), readChannelValue(upperHalf, middle));
-        assertEquals(readChannelValue(knob, max), readChannelValue(upperHalf, max));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static int readChannelValue(Knob<Integer> knob, int value) {
-        final StructureSource<Integer> source = (StructureSource<Integer>) knob.source();
-        return source.channelValue()
-            .applyAsInt(value);
+        assertEquals(1, knob.channelValue(min));
+        assertEquals(knob.channelValue(middle), upperHalf.channelValue(middle));
+        assertEquals(knob.channelValue(max), upperHalf.channelValue(max));
     }
 
     @Test

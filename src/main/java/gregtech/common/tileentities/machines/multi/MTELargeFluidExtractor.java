@@ -42,7 +42,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -53,7 +53,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTELargeFluidExtractorGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -73,13 +72,15 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
     private static final double HEATING_COIL_EU_MULTIPLIER = 0.9;
 
     public static final MachineSpec<MTELargeFluidExtractor> SPEC = MachineSpec.builder(MTELargeFluidExtractor.class)
-        .knob(Knobs.COIL)
-        .knob(Knobs.SOLENOID)
-        .speed((machine, knobs) -> BASE_SPEED_BONUS + getCoilSpeedBonus(knobs.get(Knobs.COIL)))
-        .euUsage((machine, knobs) -> getEUMultiplier(knobs.get(Knobs.COIL)))
+        .knob(StructureKnobs.COIL)
+        .knob(StructureKnobs.SOLENOID)
+        .speed((machine, knobs) -> BASE_SPEED_BONUS + getCoilSpeedBonus(knobs.get(StructureKnobs.COIL)))
+        .euUsage((machine, knobs) -> getEUMultiplier(knobs.get(StructureKnobs.COIL)))
         .parallels(
-            (machine, knobs) -> Math
-                .max(1, knobs.get(Knobs.SOLENOID) == null ? 0 : PARALLELS_PER_SOLENOID * knobs.get(Knobs.SOLENOID)))
+            (machine, knobs) -> Math.max(
+                1,
+                knobs.get(StructureKnobs.SOLENOID) == null ? 0
+                    : PARALLELS_PER_SOLENOID * knobs.get(StructureKnobs.SOLENOID)))
         .build();
 
     // spotless:off
@@ -109,14 +110,14 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
                         MTELargeFluidExtractor::onCasingAdded,
                         ofBlock(GregTechAPI.sBlockCasings4, 0))) // Robust Tungstensteel Machine Casing
         )
-        .addElement('g', Knobs.GLASS.element())
+        .addElement('g', StructureKnobs.GLASS.element())
         .addElement(
             'h',
-            activeCoils(Knobs.COIL.element())
+            activeCoils(StructureKnobs.COIL.element())
         )
         .addElement(
             's',
-            Knobs.SOLENOID.element()
+            StructureKnobs.SOLENOID.element()
         )
         .addElement(
             'f',
@@ -138,7 +139,7 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
     }
 
     public int getGlassTier() {
-        return getKnob(Knobs.GLASS, -1);
+        return getKnob(StructureKnobs.GLASS, -1);
     }
 
     public int getCasingAmount() {
@@ -183,7 +184,7 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
                 continue;
             }
 
-            if (energyHatch.getTierForStructure() > getKnob(Knobs.GLASS, -1)) {
+            if (energyHatch.getTierForStructure() > getKnob(StructureKnobs.GLASS, -1)) {
                 errors.add(StructureErrors.glassTierNotEnough(energyHatch.getTierForStructure()));
                 return;
             }
@@ -254,7 +255,7 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
             .addOutputBus("0+", "Any casing", 1)
             .addOutputHatch("1+", "Any casing", 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -301,19 +302,19 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
             IGregTechDeviceInformation.encode(
                 "GT5U.infodata.large_fluid_extractor.heating_coil_speed_bonus",
                 YELLOW,
-                formatNumber(getCoilSpeedBonus(getKnob(Knobs.COIL)) * 100),
+                formatNumber(getCoilSpeedBonus(getKnob(StructureKnobs.COIL)) * 100),
                 RESET));
         data.add(
             IGregTechDeviceInformation.encode(
                 "GT5U.infodata.large_fluid_extractor.total_speed_multiplier",
                 YELLOW,
-                formatNumber((BASE_SPEED_BONUS + getCoilSpeedBonus(getKnob(Knobs.COIL))) * 100),
+                formatNumber((BASE_SPEED_BONUS + getCoilSpeedBonus(getKnob(StructureKnobs.COIL))) * 100),
                 RESET));
         data.add(
             IGregTechDeviceInformation.encode(
                 "GT5U.infodata.large_fluid_extractor.total_eu_multiplier",
                 YELLOW,
-                formatNumber(getEUMultiplier(getKnob(Knobs.COIL)) * 100),
+                formatNumber(getEUMultiplier(getKnob(StructureKnobs.COIL)) * 100),
                 RESET));
 
         return data.toArray(new String[0]);

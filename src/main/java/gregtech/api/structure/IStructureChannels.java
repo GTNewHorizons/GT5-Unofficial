@@ -6,6 +6,14 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ChannelDataAccessor
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
+import gregtech.api.logic.knob.StructureKnob;
+
+/**
+ * Mods outside GT5 read and declare structure channels through this interface.
+ *
+ * @deprecated Use {@link StructureKnob}.
+ */
+@Deprecated
 public interface IStructureChannels {
 
     String get();

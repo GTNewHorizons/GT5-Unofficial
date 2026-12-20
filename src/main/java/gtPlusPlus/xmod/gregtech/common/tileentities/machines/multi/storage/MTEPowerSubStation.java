@@ -62,6 +62,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -76,7 +77,6 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.core.util.MovingAverageLong;
 import gtPlusPlus.core.util.Utils;
@@ -141,8 +141,8 @@ public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerS
             .addCasing("10", Casings.SubStationExternalCasing.getLocalizedName(), false)
             .addDynamoHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addEnergyHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
-            .addSubChannel(GTStructureChannels.PSS_CELL)
-            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
+            .addSubChannel(StructureKnobs.PSS_CELL)
+            .addSubChannel(StructureKnobs.HEIGHT)
             .toolTipFinisher();
         return tt;
     }
@@ -259,7 +259,7 @@ public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerS
                             onElementPass(x -> ++x.casingAmount, Casings.SubStationExternalCasing.asElement())))
                 .addElement(
                     'I',
-                    GTStructureChannels.PSS_CELL.use(
+                    StructureKnobs.PSS_CELL.use(
                         ofChain(
                             onlyIf(
                                 x -> x.topState != TopState.NotTop,
@@ -284,7 +284,7 @@ public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerS
                                         onElementPass(x -> ++x.cellCount[5], ofCell(9))))))))
                 .addElement(
                     'H',
-                    GTStructureChannels.PSS_CELL.use(
+                    StructureKnobs.PSS_CELL.use(
                         // Adding this so preview looks correct
                         ofBlocksTiered(cellTierConverter(), getAllCellTiers(), -1, (te, t) -> {}, (te) -> -1)))
                 .build();
@@ -379,7 +379,7 @@ public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerS
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int layer = GTStructureChannels.STRUCTURE_HEIGHT.getValueClamped(stackSize, 4, 18);
+        int layer = StructureKnobs.HEIGHT.getValueClamped(stackSize, 4, 18);
         buildPiece(STRUCTURE_PIECE_BOTTOM, stackSize, hintsOnly, 2, 0, 0);
         for (int i = 1; i < layer - 1; i++) {
             buildPiece(STRUCTURE_PIECE_MID, stackSize, hintsOnly, 2, i, 0);
@@ -390,7 +390,7 @@ public class MTEPowerSubStation extends MTEExtendedPowerMultiBlockBase<MTEPowerS
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        int layer = GTStructureChannels.STRUCTURE_HEIGHT.getValueClamped(stackSize, 4, 18);
+        int layer = StructureKnobs.HEIGHT.getValueClamped(stackSize, 4, 18);
         int built;
         built = survivalBuildPiece(STRUCTURE_PIECE_BOTTOM, stackSize, 2, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;

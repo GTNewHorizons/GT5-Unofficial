@@ -57,7 +57,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -69,7 +69,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.items.ItemIntegratedCircuit;
-import gregtech.common.misc.GTStructureChannels;
 import kekztech.common.Blocks;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -169,7 +168,7 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
         }
 
         private int getHint(ItemStack stack) {
-            return GTStructureChannels.TFFT_FIELD.getValueClamped(stack, 1, Field.VALUES.length);
+            return StructureKnobs.TFFT_FIELD.getValueClamped(stack, 1, Field.VALUES.length);
         }
 
         @Override
@@ -288,8 +287,8 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
                 .atLeast(InputHatch.or(TFFTMultiHatch.INSTANCE), OutputHatch.or(TFFTMultiHatch.INSTANCE))
                 .casingIndex(CASING_TEXTURE_ID_2)
                 .hint(3)
-                .buildAndChain(Knobs.GLASS.element()))
-        .addElement('g', Knobs.GLASS.element())
+                .buildAndChain(StructureKnobs.GLASS.element()))
+        .addElement('g', StructureKnobs.GLASS.element())
         .addElement('f', ofChain(TFFTStorageFieldElement.INSTANCE))
         .build();
 
@@ -412,17 +411,16 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.footer1"))
             .addStructureFooter(StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.footer2"))
-            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.TFFT_FIELD)
+            .addSubChannel(StructureKnobs.LENGTH)
+            .addSubChannel(StructureKnobs.GLASS)
+            .addSubChannel(StructureKnobs.TFFT_FIELD)
             .toolTipFinisher();
         return tt;
     }
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int layer = GTStructureChannels.STRUCTURE_LENGTH
-            .getValueClamped(stackSize, DEFAULT_LAYER_AMOUNT, MAX_LAYER_AMOUNT);
+        int layer = StructureKnobs.LENGTH.getValueClamped(stackSize, DEFAULT_LAYER_AMOUNT, MAX_LAYER_AMOUNT);
         buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, 2, 2, 0);
         for (int i = 1; i <= layer; i++) {
             buildPiece(STRUCTURE_PIECE_MID, stackSize, hintsOnly, 2, 2, -i);
@@ -435,8 +433,7 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
         if (mMachine) return -1;
         int build = survivalBuildPiece(STRUCTURE_PIECE_TOP, stackSize, 2, 2, 0, elementBudget, env, false, true);
         if (build >= 0) return build;
-        int layer = GTStructureChannels.STRUCTURE_LENGTH
-            .getValueClamped(stackSize, DEFAULT_LAYER_AMOUNT, MAX_LAYER_AMOUNT);
+        int layer = StructureKnobs.LENGTH.getValueClamped(stackSize, DEFAULT_LAYER_AMOUNT, MAX_LAYER_AMOUNT);
         for (int i = 1; i <= layer; i++) {
             build = survivalBuildPiece(STRUCTURE_PIECE_MID, stackSize, 2, 2, -i, elementBudget, env, false, true);
             if (build >= 0) return build;
@@ -504,7 +501,7 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
             return;
         }
 
-        if (getKnob(Knobs.GLASS, -1) < VoltageIndex.EV) {
+        if (getKnob(StructureKnobs.GLASS, -1) < VoltageIndex.EV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.EV));
         }
     }

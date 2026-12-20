@@ -5,9 +5,9 @@ import net.minecraft.util.IIcon;
 
 import gregtech.api.enums.TAE;
 import gregtech.api.enums.Textures;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.render.TextureFactory;
 import gregtech.common.blocks.MaterialCasings;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -38,7 +38,7 @@ public class GregtechMetaCasingBlocks extends GregtechMetaCasingBlocksAbstract {
         GregtechItemList.Casing_Coil_BlastSmelter.set(new ItemStack(this, 1, 14));
         GregtechItemList.Casing_BlastSmelter.set(new ItemStack(this, 1, 15));
         for (int i = 2; i <= 3; i++) {
-            GTStructureChannels.COKE_OVEN_CASING.registerAsIndicator(new ItemStack(this, 1, i), i - 1);
+            StructureKnobs.COKE_OVEN_CASING.registerAsIndicator(new ItemStack(this, 1, i), i - 1);
         }
     }
 

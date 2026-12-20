@@ -48,8 +48,8 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -59,7 +59,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MTEElectricImplosionCompressor>
@@ -72,9 +71,9 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
     private static final int OFFSET_Z = 1;
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    private static final Knob<Integer> PISTON_TIER = Knob
-        .ofInt("gregtech:piston_tier", 1, Mods.Avaritia.isModLoaded() ? 5 : 4)
-        .inStructure(GTStructureChannels.EIC_PISTON, MTEElectricImplosionCompressor::getPistonBlock);
+    private static final StructureKnob<Integer> PISTON_TIER = StructureKnobs.PISTON_BLOCK
+        .range(1, Mods.Avaritia.isModLoaded() ? 5 : 4)
+        .withBlock(MTEElectricImplosionCompressor::getPistonBlock);
     public static final MachineSpec<MTEElectricImplosionCompressor> SPEC = MachineSpec
         .builder(MTEElectricImplosionCompressor.class)
         .knob(PISTON_TIER, machine -> machine.pistonTier)
@@ -159,7 +158,7 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_reinforced_block"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_reinforced_block"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -185,13 +184,13 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
                             "F F   FFF   F F", "F F         F F" },
                         { "               ", "F F         F F", "F F         F F", "F F         F F", "F F         F F",
                             "F F         F F", "               " } })
-                .addElement('A', Knobs.GLASS.element())
+                .addElement('A', StructureKnobs.GLASS.element())
                 .addElement('B', Casings.RobustTungstenSteelMachineCasing.asElement())
                 .addElement('C', Casings.PTFEPipeCasing.asElement())
                 .addElement('D', ofFrame(Materials.Naquadah))
                 .addElement(
                     'E',
-                    GTStructureChannels.EIC_PISTON.use(
+                    StructureKnobs.PISTON_BLOCK.use(
                         StructureUtility.ofBlocksTiered(
                             MTEElectricImplosionCompressor::getTierBlock,
                             getTierBlockList(),

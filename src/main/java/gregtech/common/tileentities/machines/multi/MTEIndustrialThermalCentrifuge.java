@@ -40,7 +40,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -48,7 +48,6 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -72,19 +71,20 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
 
     public static final MachineSpec<MTEIndustrialThermalCentrifuge> SPEC = MachineSpec
         .builder(MTEIndustrialThermalCentrifuge.class)
-        .knob(Knobs.COIL)
-        .knob(Knobs.SOLENOID)
-        .speed((machine, knobs) -> BASE_SPEED_BONUS + getCoilSpeedBonus(knobs.get(Knobs.COIL)))
+        .knob(StructureKnobs.COIL)
+        .knob(StructureKnobs.SOLENOID)
+        .speed((machine, knobs) -> BASE_SPEED_BONUS + getCoilSpeedBonus(knobs.get(StructureKnobs.COIL)))
         .euUsage(
             (machine,
-                knobs) -> BASE_EU_MULTIPLIER * (knobs.get(Knobs.COIL) == null ? 0
+                knobs) -> BASE_EU_MULTIPLIER * (knobs.get(StructureKnobs.COIL) == null ? 0
                     : GTUtility.powInt(
                         HEATING_COIL_EU_MULTIPLIER,
-                        knobs.get(Knobs.COIL)
+                        knobs.get(StructureKnobs.COIL)
                             .getTier())))
         .parallels(
             (machine, knobs) -> BASE_PARALLELS * GTUtility.getTier(knobs.maxInputVoltage())
-                + (knobs.get(Knobs.SOLENOID) == null ? 0 : PARALLELS_PER_SOLENOID * knobs.get(Knobs.SOLENOID)))
+                + (knobs.get(StructureKnobs.SOLENOID) == null ? 0
+                    : PARALLELS_PER_SOLENOID * knobs.get(StructureKnobs.SOLENOID)))
         .build();
 
     private static IStructureDefinition<MTEIndustrialThermalCentrifuge> STRUCTURE_DEFINITION = null;
@@ -131,7 +131,7 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_thermal_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_thermal_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -159,8 +159,8 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
                         onElementPass(x -> ++x.casingAmount, Casings.ThermalProcessingCasing.asElement())))
                 .addElement('A', chainAllGlasses())
                 .addElement('B', Casings.HeatProofMachineCasing.asElement())
-                .addElement('C', Knobs.SOLENOID.element())
-                .addElement('D', activeCoils(Knobs.COIL.element()))
+                .addElement('C', StructureKnobs.SOLENOID.element())
+                .addElement('D', activeCoils(StructureKnobs.COIL.element()))
                 .addElement('E', ofFrame(Materials.RedSteel))
                 .build();
         }

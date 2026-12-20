@@ -31,8 +31,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -42,7 +42,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -51,10 +50,8 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
 
     protected static final String STRUCTURE_PIECE_MAIN = "main";
 
-    private static final Knob<Integer> CASING_TIER = Knob.ofInt("goodgenerator:component_assembly_line_casing", 0, 13)
-        .inStructure(
-            GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING,
-            tier -> new ItemStack(Loaders.componentAssemblylineCasing, 1, tier));
+    private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.COMPONENT_CASING
+        .withBlock(tier -> new ItemStack(Loaders.componentAssemblylineCasing, 1, tier));
     public static final MachineSpec<MTEComponentAssemblyLine> SPEC = MachineSpec.builder(MTEComponentAssemblyLine.class)
         .knob(CASING_TIER)
         .totalInputVoltage()
@@ -140,7 +137,7 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
                     "A  HHH  A", "A       A", "MHHHHHHHM" },
                 { "         ", "         ", " HHHHHHH ", "HH     HH", "H       H", "H       H", "H       H",
                     "H       H", "H  KKK  H", "HHHHHHHHH" } })
-        .addElement('A', Knobs.GLASS.element())
+        .addElement('A', StructureKnobs.GLASS.element())
         .addElement('H', ofBlock(GregTechAPI.sBlockCasings8, 7))
         .addElement('C', ofBlock(GregTechAPI.sBlockCasings2, 5))
         .addElement('D', ofBlock(GregTechAPI.sBlockCasings2, 9))
@@ -235,7 +232,7 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
             .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_side_bottom_edge_casing"), 2)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing_at_conveyor_end"), 5)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -295,7 +292,7 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 4, 2, 0, errors)) return;
-        if (getKnob(Knobs.GLASS, -1) < VoltageIndex.UV) {
+        if (getKnob(StructureKnobs.GLASS, -1) < VoltageIndex.UV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.UV));
         }
         checkHasAnyEnergy(errors);

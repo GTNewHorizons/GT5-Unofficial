@@ -42,7 +42,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -71,11 +71,11 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     public static final MachineSpec<MTEOilCracker> SPEC = MachineSpec.builder(MTEOilCracker.class)
-        .knob(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
         .euUsage(
             (machine, knobs) -> 1.0 - Math.min(
                 EU_USAGE_REDUCTION_PERCENT / 100.0
-                    * (knobs.get(Knobs.COIL)
+                    * (knobs.get(StructureKnobs.COIL)
                         .getTier() + 1),
                 MAX_DISCOUNT_PERCENT / 100.0))
         .build();
@@ -87,7 +87,7 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
             transpose(
                 new String[][] { { "lcmcr", "lcmcr", "lcmcr" }, { "lc~cr", "l---r", "lcmcr" },
                     { "lcmcr", "lcmcr", "lcmcr" }, }))
-        .addElement('c', activeCoils(Knobs.COIL.element()))
+        .addElement('c', activeCoils(StructureKnobs.COIL.element()))
         .addElement(
             'l',
             buildHatchAdder(MTEOilCracker.class)

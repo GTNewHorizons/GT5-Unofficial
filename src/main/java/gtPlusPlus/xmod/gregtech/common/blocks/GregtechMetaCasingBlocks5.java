@@ -10,9 +10,9 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.TAE;
 import gregtech.api.enums.Textures;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.render.TextureFactory;
 import gregtech.common.blocks.MaterialCasings;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -48,10 +48,10 @@ public class GregtechMetaCasingBlocks5 extends GregtechMetaCasingBlocksAbstract 
         GregtechItemList.ForceFieldGlass.set(new ItemStack(this, 1, 15));
 
         for (int i = 0; i < 4; i++) {
-            GTStructureChannels.QFT_MANIPULATOR.registerAsIndicator(new ItemStack(this, 1, i + 7), i + 1);
+            StructureKnobs.QFT_MANIPULATOR.registerAsIndicator(new ItemStack(this, 1, i + 7), i + 1);
         }
         for (int i = 0; i < 4; i++) {
-            GTStructureChannels.QFT_SHIELDING.registerAsIndicator(new ItemStack(this, 1, i + 11), i + 1);
+            StructureKnobs.QFT_SHIELDING.registerAsIndicator(new ItemStack(this, 1, i + 11), i + 1);
         }
     }
 

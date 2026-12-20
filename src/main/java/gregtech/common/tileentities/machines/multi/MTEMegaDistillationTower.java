@@ -51,8 +51,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
-import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -61,7 +61,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEMegaDistillationTower>
@@ -147,7 +146,7 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
                 }))
             // spotless:on
             // base structure blocks / elements
-            .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 1, 5)
+            .addChannel(StructureKnobs.HEIGHT.channel(), 1, 5)
             .addElement(
                 'A',
                 onElementPass(
@@ -211,8 +210,8 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
             .build();
     }
 
-    private static final Knob<Integer> TOWER_HEIGHT = Knobs.HEIGHT.range(2, 6)
-        .inStructureSize(GTStructureChannels.STRUCTURE_HEIGHT, height -> height - 1);
+    private static final StructureKnob<Integer> TOWER_HEIGHT = StructureKnobs.HEIGHT.range(2, 6)
+        .withChannelValue(height -> height - 1);
     private static final double DISTILLERY_SPEED = 2.0D;
     private static final double DISTILLERY_EU_EFFICIENCY = 0.5D;
     private static final double TOWER_SPEED = 1.5D;
@@ -341,7 +340,7 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET);
-        int totalHeight = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(stackSize, 1, 5);
+        int totalHeight = StructureKnobs.HEIGHT.getValueLimited(stackSize, 1, 5);
         for (int currentLayer = 1; currentLayer <= totalHeight; currentLayer++) {
             buildPiece(
                 STRUCTURE_PIECE_LAYER,
@@ -378,7 +377,7 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
             true);
         if (built >= 0) return built;
 
-        int totalHeight = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(stackSize, 1, 5);
+        int totalHeight = StructureKnobs.HEIGHT.getValueLimited(stackSize, 1, 5);
 
         for (int currentLayer = 1; currentLayer <= totalHeight; currentLayer++) {
             built = this.survivalBuildPiece(

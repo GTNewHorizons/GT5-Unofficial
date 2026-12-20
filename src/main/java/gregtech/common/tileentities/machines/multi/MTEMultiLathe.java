@@ -46,7 +46,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -57,7 +57,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings2;
-import gregtech.common.misc.GTStructureChannels;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -66,10 +65,10 @@ public class MTEMultiLathe extends MTEExtendedPowerMultiBlockBase<MTEMultiLathe>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     public static final MachineSpec<MTEMultiLathe> SPEC = MachineSpec.builder(MTEMultiLathe.class)
-        .knob(Knobs.ITEM_PIPE_CASING)
+        .knob(StructureKnobs.ITEM_PIPE_CASING)
         .speed(4)
         .euUsage(0.8)
-        .parallelsPerUnit(Knobs.ITEM_PIPE_CASING, 8)
+        .parallelsPerUnit(StructureKnobs.ITEM_PIPE_CASING, 8)
         .build();
 
     public MTEMultiLathe(final int aID, final String aName, final String aNameRegional) {
@@ -117,7 +116,7 @@ public class MTEMultiLathe extends MTEExtendedPowerMultiBlockBase<MTEMultiLathe>
                 .buildAndChain(onElementPass(MTEMultiLathe::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings2, 0))))
         .addElement('B', ofBlock(GregTechAPI.sBlockCasings3, 10)) // Steel Casings
         .addElement('C', chainAllGlasses()) // Glass
-        .addElement('F', Knobs.ITEM_PIPE_CASING.element())
+        .addElement('F', StructureKnobs.ITEM_PIPE_CASING.element())
         .build();
 
     @Override
@@ -166,7 +165,7 @@ public class MTEMultiLathe extends MTEExtendedPowerMultiBlockBase<MTEMultiLathe>
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_steel_machine_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_steel_machine_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -218,7 +217,7 @@ public class MTEMultiLathe extends MTEExtendedPowerMultiBlockBase<MTEMultiLathe>
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 3, 4, 0, errors)) return;
         getBaseMetaTileEntity().sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
         if (!checkBodyPiece(errors)) return;
-        if (getKnob(Knobs.ITEM_PIPE_CASING, -1) <= 0) {
+        if (getKnob(StructureKnobs.ITEM_PIPE_CASING, -1) <= 0) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.missing_pipe_casing"));
         }
         checkCasingMin(errors, mCasingAmount, 42);
@@ -236,7 +235,7 @@ public class MTEMultiLathe extends MTEExtendedPowerMultiBlockBase<MTEMultiLathe>
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setInteger("itemPipeTier", Math.max(0, getKnob(Knobs.ITEM_PIPE_CASING, -1)));
+        tag.setInteger("itemPipeTier", Math.max(0, getKnob(StructureKnobs.ITEM_PIPE_CASING, -1)));
         tag.setFloat("speedBonus", 400);
     }
 

@@ -50,7 +50,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -60,7 +60,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
@@ -77,7 +76,7 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
     private static final int PARALLEL_PER_TIER = 8;
 
     public static final MachineSpec<MTELatex> SPEC = MachineSpec.builder(MTELatex.class)
-        .knob(Knobs.ITEM_PIPE_CASING)
+        .knob(StructureKnobs.ITEM_PIPE_CASING)
         .knob(RUBBER_SINGULARITY, MTELatex::hasSingularity)
         .speed(2)
         .euUsage(0.85)
@@ -139,7 +138,7 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
             }} )
         //spotless:on
         .addElement('A', chainAllGlasses())
-        .addElement('B', Knobs.ITEM_PIPE_CASING.element())
+        .addElement('B', StructureKnobs.ITEM_PIPE_CASING.element())
         .addElement(
             'C',
             buildHatchAdder(MTELatex.class)
@@ -168,7 +167,7 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
     }
 
     private static double computeRubberMultiplier(KnobValues knobs) {
-        final double pipeDiscount = RUBBER_DISCOUNT_PER_TIER * knobs.get(Knobs.ITEM_PIPE_CASING);
+        final double pipeDiscount = RUBBER_DISCOUNT_PER_TIER * knobs.get(StructureKnobs.ITEM_PIPE_CASING);
         final double singularityDiscount = knobs.get(RUBBER_SINGULARITY) ? SINGULARITY_RUBBER_DISCOUNT : 0;
         return 1 - (pipeDiscount + singularityDiscount) / 100;
     }
@@ -285,8 +284,7 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.ITEM_PIPE_CASING)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }

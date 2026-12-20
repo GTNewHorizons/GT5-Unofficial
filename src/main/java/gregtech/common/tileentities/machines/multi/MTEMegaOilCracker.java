@@ -56,7 +56,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -71,7 +71,6 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.tooltip.TooltipHelper;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -92,9 +91,9 @@ public class MTEMegaOilCracker extends MTEExtendedPowerMultiBlockBase<MTEMegaOil
     private static final int DEPTH_OFFSET = 0;
 
     public static final MachineSpec<MTEMegaOilCracker> SPEC = MachineSpec.builder(MTEMegaOilCracker.class)
-        .knob(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
         .totalInputVoltage()
-        .euDiscountPerTier(Knobs.COIL, EU_USAGE_BASE)
+        .euDiscountPerTier(StructureKnobs.COIL, EU_USAGE_BASE)
         .parallels((machine, knobs) -> Configuration.Multiblocks.megaMachinesMax)
         .build();
 
@@ -114,7 +113,7 @@ public class MTEMegaOilCracker extends MTEExtendedPowerMultiBlockBase<MTEMegaOil
                 {"DBBBBB~BBBBBD","DBBBBBBBBBBBD","DBBBBBBBBBBBD","DBBBBBBBBBBBD","DBBBBBBBBBBBD","DBBBBBBBBBBBD","DBBBBBBBBBBBD","DBBBBBBBBBBBD","DBBBBBBBBBBBD"}
             }))
         //spotless:on
-        .addElement('A', Knobs.GLASS.element())
+        .addElement('A', StructureKnobs.GLASS.element())
         .addElement(
             'B',
             buildHatchAdder(MTEMegaOilCracker.class).atLeast(Energy.or(ExoticEnergy), Maintenance, InputBus)
@@ -128,7 +127,7 @@ public class MTEMegaOilCracker extends MTEExtendedPowerMultiBlockBase<MTEMegaOil
         .addElement('D', Casings.CleanStainlessSteelMachineCasing.asElement())
         .addElement(
             'E', // coils
-            activeCoils(Knobs.COIL.element()))
+            activeCoils(StructureKnobs.COIL.element()))
         .addElement('F', ofSheetMetal(Materials.Naquadah))
         .addElement(
             'M',
@@ -234,7 +233,7 @@ public class MTEMegaOilCracker extends MTEExtendedPowerMultiBlockBase<MTEMegaOil
             .addInputHatch("2", StatCollector.translateToLocal("gt.mbtt.structure.mega_oil_cracker_input_hatches"), 2, 3, 4)
             .addOutputHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.mega_oil_cracker_output_hatch"), 2, 4)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -278,7 +277,7 @@ public class MTEMegaOilCracker extends MTEExtendedPowerMultiBlockBase<MTEMegaOil
         checkOneMaintenanceHatch(errors);
         checkHasInputHatch(errors);
         checkHasOutputHatch(errors);
-        if (getKnob(Knobs.GLASS, -1) < VoltageIndex.UV) {
+        if (getKnob(StructureKnobs.GLASS, -1) < VoltageIndex.UV) {
             for (MTEHatch hatch : this.mExoticEnergyHatches) {
                 if (hatch.getConnectionType() == MTEHatch.ConnectionType.LASER) {
                     errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.UV));
@@ -287,7 +286,7 @@ public class MTEMegaOilCracker extends MTEExtendedPowerMultiBlockBase<MTEMegaOil
             }
         }
         for (MTEHatch mEnergyHatch : this.getExoticAndNormalEnergyHatchList()) {
-            if (getKnob(Knobs.GLASS, -1) < mEnergyHatch.getTierForStructure()) {
+            if (getKnob(StructureKnobs.GLASS, -1) < mEnergyHatch.getTierForStructure()) {
                 errors.add(StructureErrorRegistry.ENERGY_TIER_EXCEED_GLASS);
                 break;
             }
@@ -478,7 +477,7 @@ public class MTEMegaOilCracker extends MTEExtendedPowerMultiBlockBase<MTEMegaOil
     @Override
     public void getExtraWailaNBT(EntityPlayerMP playerMP, TileEntity tileEntity, NBTTagCompound tag, World world, int x,
         int y, int z) {
-        tag.setInteger("coilTier", getKnob(Knobs.COIL) == null ? 0 : getKnob(Knobs.COIL).getTier());
+        tag.setInteger("coilTier", getKnob(StructureKnobs.COIL) == null ? 0 : getKnob(StructureKnobs.COIL).getTier());
     }
 
     @Override

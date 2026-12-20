@@ -72,6 +72,8 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
@@ -88,7 +90,6 @@ import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
 import gregtech.common.tileentities.machines.RecipeCheckReason;
@@ -140,18 +141,12 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
     private static final int ASTRAL_ARRAY_LIMIT = 8637;
     private static final int MAX_CIRCUIT = 24;
 
-    private static final Knob<Integer> COMPRESSION = Knob.ofInt("tectech:eoh_compression", 0, 8)
-        .inStructure(
-            GTStructureChannels.EOH_COMPRESSION,
-            meta -> new ItemStack(TTCasingsContainer.SpacetimeCompressionFieldGenerators, 1, meta));
-    private static final Knob<Integer> TIME_DILATION = Knob.ofInt("tectech:eoh_time_dilation", 0, 8)
-        .inStructure(
-            GTStructureChannels.EOH_DILATION,
-            meta -> new ItemStack(TTCasingsContainer.TimeAccelerationFieldGenerator, 1, meta));
-    private static final Knob<Integer> STABILISATION = Knob.ofInt("tectech:eoh_stabilisation", 0, 8)
-        .inStructure(
-            GTStructureChannels.EOH_STABILISATION,
-            meta -> new ItemStack(TTCasingsContainer.StabilisationFieldGenerators, 1, meta));
+    private static final StructureKnob<Integer> COMPRESSION = StructureKnobs.EOH_COMPRESSION
+        .withBlock(meta -> new ItemStack(TTCasingsContainer.SpacetimeCompressionFieldGenerators, 1, meta));
+    private static final StructureKnob<Integer> TIME_DILATION = StructureKnobs.EOH_TIME_DILATION
+        .withBlock(meta -> new ItemStack(TTCasingsContainer.TimeAccelerationFieldGenerator, 1, meta));
+    private static final StructureKnob<Integer> STABILISATION = StructureKnobs.EOH_STABILISATION
+        .withBlock(meta -> new ItemStack(TTCasingsContainer.StabilisationFieldGenerators, 1, meta));
     /** The duration is half, and the start EU is 4 times as high, for each step of the circuit number. */
     private static final Knob<Integer> CIRCUIT = Knob.ofInt("tectech:eoh_circuit", 0, MAX_CIRCUIT)
         .inItem("gt.knob.place.input_bus", GTUtility::getIntegratedCircuit);
@@ -757,7 +752,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
                         "                                 " } }))
         .addElement(
             'A',
-            GTStructureChannels.EOH_COMPRESSION.use(
+            StructureKnobs.EOH_COMPRESSION.use(
                 ofBlocksTiered(
                     (block, meta) -> block == TTCasingsContainer.SpacetimeCompressionFieldGenerators ? meta : null,
                     ImmutableList.of(
@@ -775,7 +770,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
                     t -> t.spacetimeCompressionFieldMetadata)))
         .addElement(
             'S',
-            GTStructureChannels.EOH_STABILISATION.use(
+            StructureKnobs.EOH_STABILISATION.use(
                 ofBlocksTiered(
                     (block, meta) -> block == TTCasingsContainer.StabilisationFieldGenerators ? meta : null,
                     ImmutableList.of(
@@ -801,7 +796,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
                 .buildAndChain(Casings.InfiniteSpacetimeEnergyBoundaryCasing.asElement()))
         .addElement(
             'E',
-            GTStructureChannels.EOH_DILATION.use(
+            StructureKnobs.EOH_TIME_DILATION.use(
                 ofBlocksTiered(
                     (block, meta) -> block == TTCasingsContainer.TimeAccelerationFieldGenerator ? meta : null,
                     ImmutableList.of(

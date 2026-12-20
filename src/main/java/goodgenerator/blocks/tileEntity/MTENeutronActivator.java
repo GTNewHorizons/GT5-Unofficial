@@ -44,7 +44,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.RecipeMap;
@@ -57,7 +57,6 @@ import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTENeutronActivatorGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import tectech.thing.metaTileEntity.multi.base.INameFunction;
 import tectech.thing.metaTileEntity.multi.base.IStatusFunction;
 import tectech.thing.metaTileEntity.multi.base.LedStatus;
@@ -81,14 +80,14 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
 
     public static final MachineSpec<MTENeutronActivator> SPEC = MachineSpec.builder(MTENeutronActivator.class)
         .withoutEnergyHatches()
-        .knob(Knobs.HEIGHT.range(MINIMUM_STRUCTURE_HEIGHT, 256), machine -> machine.height)
+        .knob(StructureKnobs.HEIGHT.range(MINIMUM_STRUCTURE_HEIGHT, 256), machine -> machine.height)
         // the activator doesn't take EU. The neutron accelerators take the EU
         .voltage((machine, knobs) -> Long.MAX_VALUE)
         .singleAmperage()
         .unlimitedTierSkips()
         .noOverclocks()
         .recipeRule("goodgenerator.spec.neutron_activator.height", (machine, knobs, calculator, recipe) -> {
-            final double durationMultiplier = GTUtility.powInt(0.9f, knobs.get(Knobs.HEIGHT) - 4);
+            final double durationMultiplier = GTUtility.powInt(0.9f, knobs.get(StructureKnobs.HEIGHT) - 4);
             return calculator.setDuration((int) Math.ceil(recipe.mDuration * durationMultiplier))
                 .setDurationUnderOneTickSupplier(() -> recipe.mDuration * durationMultiplier);
         })
@@ -219,7 +218,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
             .addCasing("1", StatCollector.translateToLocal("speedingPipe.name"), false)
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.height"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -232,7 +231,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
                 .addShape(NA_TOP, transpose(new String[][] { { "CCCCC", "CDDDC", "CDDDC", "CDDDC", "CCCCC" } }))
                 .addShape(NA_MID, transpose(new String[][] { { "F   F", " GGG ", " GPG ", " GGG ", "F   F" } }))
                 .addShape(NA_BOTTOM, transpose(new String[][] { { "XX~XX", "XDDDX", "XDDDX", "XDDDX", "XXXXX" } }))
-                .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 4, 256)
+                .addChannel(StructureKnobs.HEIGHT.channel(), 4, 256)
                 .addElement(
                     'C',
                     ofChain(
@@ -406,7 +405,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(NA_BOTTOM, stackSize, hintsOnly, 2, 0, 0);
-        int heights = GTStructureChannels.STRUCTURE_HEIGHT
+        int heights = StructureKnobs.HEIGHT
             .getValueLimited(stackSize, MINIMUM_STRUCTURE_HEIGHT, getMaximumStructureHeight());
         buildPiece(NA_TOP, stackSize, hintsOnly, 2, heights + 1, 0);
         while (heights > 0) {
@@ -464,7 +463,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
 
         int built = survivalBuildPiece(NA_BOTTOM, stackSize, 2, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
-        int heights = GTStructureChannels.STRUCTURE_HEIGHT
+        int heights = StructureKnobs.HEIGHT
             .getValueLimited(stackSize, MINIMUM_STRUCTURE_HEIGHT, getMaximumStructureHeight());
         for (int i = 1; i <= heights; i++) {
             built = survivalBuildPiece(NA_MID, stackSize, 2, i, 0, elementBudget, env, false, true);

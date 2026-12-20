@@ -48,7 +48,7 @@ import gregtech.api.logic.knob.EnergyHatch;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
-import gregtech.api.logic.knob.StructureSource;
+import gregtech.api.logic.knob.StructureKnob;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
@@ -148,16 +148,14 @@ class GTKnobTest {
     @MethodSource("listMultiblocks")
     void structureKnobsHaveIncreasingChannelValuesFromOne(String name, MTEMultiBlockBase machine) {
         for (Knob<?> knob : machine.getKnobs()) {
-            if (knob.source() instanceof StructureSource<?>) assertChannelValuesIncrease(knob);
+            if (knob instanceof StructureKnob<?>structureKnob) assertChannelValuesIncrease(structureKnob);
         }
     }
 
-    private static <T> void assertChannelValuesIncrease(Knob<T> knob) {
-        final StructureSource<? super T> source = (StructureSource<? super T>) knob.source();
+    private static <T> void assertChannelValuesIncrease(StructureKnob<T> knob) {
         int previous = 0;
         for (T value : knob.values()) {
-            final int channelValue = source.channelValue()
-                .applyAsInt(value);
+            final int channelValue = knob.channelValue(value);
             assertTrue(channelValue > previous, knob.id);
             previous = channelValue;
         }

@@ -20,9 +20,9 @@ import gregtech.api.interfaces.IBlockWithClientMeta;
 import gregtech.api.interfaces.IBlockWithTextures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.render.TextureFactory;
 import gregtech.common.data.GTCoilTracker;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.render.GTRendererBlock;
 
 /**
@@ -52,7 +52,7 @@ public class BlockCasingsFoundry extends BlockCasingsAbstract
         register(11, ItemList.Secondary_Casing_ExoFoundry);
         register(12, ItemList.Central_Casing_ExoFoundry);
         for (int i = 1; i <= 3; i++) {
-            GTStructureChannels.MAGNETIC_CHASSIS.registerAsIndicator(new ItemStack(this, 1, i), i);
+            StructureKnobs.MAGNETIC_CHASSIS.registerAsIndicator(new ItemStack(this, 1, i), i);
         }
 
     }

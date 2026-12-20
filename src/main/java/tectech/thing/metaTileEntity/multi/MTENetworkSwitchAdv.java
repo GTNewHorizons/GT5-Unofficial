@@ -32,6 +32,7 @@ import gregtech.api.casing.Casings;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.IStructureInstance;
@@ -44,7 +45,6 @@ import gregtech.api.util.GTDataUtils;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTENetworkSwitchAdvGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import it.unimi.dsi.fastutil.Pair;
 import tectech.mechanics.dataTransport.QuantumDataPacket;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDataInput;
@@ -155,7 +155,7 @@ public class MTENetworkSwitchAdv extends TTMultiblockBase
 
     @Override
     public void construct(ItemStack trigger, boolean hintsOnly) {
-        int length = GTStructureChannels.STRUCTURE_LENGTH.getValueClamped(trigger, 1, MAX_LENGTH);
+        int length = StructureKnobs.LENGTH.getValueClamped(trigger, 1, MAX_LENGTH);
 
         Vec3Impl offset = new Vec3Impl(0, 0, 0);
         Vec3Impl inc = new Vec3Impl(0, 0, -1);
@@ -175,7 +175,7 @@ public class MTENetworkSwitchAdv extends TTMultiblockBase
 
     @Override
     public int survivalConstruct(ItemStack trigger, int elementBudget, ISurvivalBuildEnvironment env) {
-        int length = GTStructureChannels.STRUCTURE_LENGTH.getValueClamped(trigger, 1, MAX_LENGTH);
+        int length = StructureKnobs.LENGTH.getValueClamped(trigger, 1, MAX_LENGTH);
 
         Vec3Impl offset = new Vec3Impl(0, 0, 0);
         Vec3Impl inc = new Vec3Impl(0, 0, -1);
@@ -304,7 +304,7 @@ public class MTENetworkSwitchAdv extends TTMultiblockBase
             .addCasing("0-5", translateToLocal("gt.blockcasingsTT.3.name"), false)
             .addCasing("0-4", translateToLocal("gt.blockcasingsTT.1.name"), false)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
+            .addSubChannel(StructureKnobs.LENGTH)
             .toolTipFinisher();
         // spotless:on
         return tt;

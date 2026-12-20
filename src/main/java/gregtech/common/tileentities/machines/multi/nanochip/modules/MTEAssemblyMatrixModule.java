@@ -31,8 +31,9 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -43,7 +44,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.tooltip.TooltipTier;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyModuleBase;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitCalibration;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitComponent;
@@ -55,10 +55,9 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAssemblyMatrixModule> {
 
-    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:assembly_matrix_casing_tier", 1, 14)
-        .inStructure(
-            GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING,
-            tier -> new ItemStack(Loaders.componentAssemblylineCasing, 1, tier - 1));
+    private static final StructureKnob<Integer> CASING_TIER = StructureKnob
+        .ofTier("gregtech:assembly_matrix_casing_tier", StructureKnobs.COMPONENT_CASING, 1, 14)
+        .withBlock(tier -> new ItemStack(Loaders.componentAssemblylineCasing, 1, tier - 1));
     public static final MachineSpec<MTEAssemblyMatrixModule> SPEC = MachineSpec
         .builder(MTEAssemblyMatrixModule.class, MTENanochipAssemblyModuleBase.SPEC)
         .knob(CASING_TIER)

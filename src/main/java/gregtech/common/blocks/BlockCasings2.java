@@ -11,8 +11,8 @@ import net.minecraftforge.common.util.ForgeDirection;
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Textures;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.render.TextureFactory;
-import gregtech.common.misc.GTStructureChannels;
 
 /**
  * The casings are split into separate files because they are registered as regular blocks, and a regular block can have
@@ -67,7 +67,7 @@ public class BlockCasings2 extends BlockCasingsAbstract {
         register(15, ItemList.Casing_Pipe_TungstenSteel);
 
         for (int i = 0; i < 4; i++) {
-            GTStructureChannels.PIPE_CASING.registerAsIndicator(new ItemStack(this, 1, i + 12), i + 1);
+            StructureKnobs.PIPE_CASING.registerAsIndicator(new ItemStack(this, 1, i + 12), i + 1);
         }
     }
 

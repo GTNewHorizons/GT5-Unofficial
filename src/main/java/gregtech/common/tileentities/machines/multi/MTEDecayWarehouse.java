@@ -53,6 +53,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.logic.MachineMode;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
@@ -71,7 +72,6 @@ import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.storage.MTEDigitalChestBase;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -157,7 +157,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
     @Override
     public IStructureDefinition<MTEDecayWarehouse> compile(String[][] def) {
         structure.addCasing('A', Casings.SuperChest)
-            .withChannel(GTStructureChannels.SUPER_CHEST);
+            .withChannel(StructureKnobs.SUPER_CHEST);
         structure.addCasing('B', RadiationProofMachineCasing)
             .withHatches(1, 8, Arrays.asList(Maintenance, Energy, InputBus, OutputBus));
         structure.addCasing('C', ICasing.ofBlock(new BlockMeta(Blocks.water, 0)))
@@ -242,7 +242,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.decay_water_place_manually"))
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.decay_no_isotopes_in_chest"))
-            .addSubChannel(GTStructureChannels.SUPER_CHEST)
+            .addSubChannel(StructureKnobs.SUPER_CHEST)
             .toolTipFinisher();
         // spotless:on
         return tt;

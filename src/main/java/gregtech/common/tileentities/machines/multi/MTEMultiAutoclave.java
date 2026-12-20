@@ -48,7 +48,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -57,7 +57,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings10;
-import gregtech.common.misc.GTStructureChannels;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -66,16 +65,17 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     public static final MachineSpec<MTEMultiAutoclave> SPEC = MachineSpec.builder(MTEMultiAutoclave.class)
-        .knob(Knobs.COIL)
-        .knob(Knobs.PIPE_CASING)
-        .knob(Knobs.ITEM_PIPE_CASING)
-        .euUsage((machine, knobs) -> machine.euModifier(knobs.get(Knobs.PIPE_CASING)))
+        .knob(StructureKnobs.COIL)
+        .knob(StructureKnobs.PIPE_CASING)
+        .knob(StructureKnobs.ITEM_PIPE_CASING)
+        .euUsage((machine, knobs) -> machine.euModifier(knobs.get(StructureKnobs.PIPE_CASING)))
         .speed(
-            (machine, knobs) -> 1 / machine.speedBoost(
-                knobs.get(Knobs.COIL) == null ? 0
-                    : knobs.get(Knobs.COIL)
-                        .getTier() + 1))
-        .parallelsPerUnit(Knobs.ITEM_PIPE_CASING, 12)
+            (machine,
+                knobs) -> 1 / machine.speedBoost(
+                    knobs.get(StructureKnobs.COIL) == null ? 0
+                        : knobs.get(StructureKnobs.COIL)
+                            .getTier() + 1))
+        .parallelsPerUnit(StructureKnobs.ITEM_PIPE_CASING, 12)
         .build();
 
     public MTEMultiAutoclave(final int aID, final String aName, final String aNameRegional) {
@@ -90,7 +90,7 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
     private static final double EU_USAGE_REDUCTION_PER_PIPE_CASING_TIER = 0.16D / 3;
 
     public int getCoilTier() {
-        return getKnob(Knobs.COIL) == null ? 0 : (int) getKnob(Knobs.COIL).getTier() + 1;
+        return getKnob(StructureKnobs.COIL) == null ? 0 : (int) getKnob(StructureKnobs.COIL).getTier() + 1;
     }
 
     private static final IStructureDefinition<MTEMultiAutoclave> STRUCTURE_DEFINITION = StructureDefinition
@@ -123,9 +123,9 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
                     onElementPass(MTEMultiAutoclave::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings10, 3))))
         .addElement('B', chainAllGlasses()) // Steel Casings
         .addElement('C', ofFrame(Materials.Polytetrafluoroethylene)) // PTFE Frame
-        .addElement('D', Knobs.PIPE_CASING.element())
-        .addElement('E', Knobs.ITEM_PIPE_CASING.element())
-        .addElement('F', activeCoils(Knobs.COIL.element()))
+        .addElement('D', StructureKnobs.PIPE_CASING.element())
+        .addElement('E', StructureKnobs.ITEM_PIPE_CASING.element())
+        .addElement('F', activeCoils(StructureKnobs.COIL.element()))
         .build();
 
     @Override
@@ -151,7 +151,7 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_containment_casing"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_containment_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -226,8 +226,8 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setInteger("fluidPipeTier", getKnob(Knobs.PIPE_CASING, -1));
-        tag.setInteger("itemPipeTier", getKnob(Knobs.ITEM_PIPE_CASING, -1));
+        tag.setInteger("fluidPipeTier", getKnob(StructureKnobs.PIPE_CASING, -1));
+        tag.setInteger("itemPipeTier", getKnob(StructureKnobs.ITEM_PIPE_CASING, -1));
         tag.setInteger("coilTier", getCoilTier());
     }
 

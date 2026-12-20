@@ -69,7 +69,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -559,12 +559,12 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     protected static final String STRUCTURE_PIECE_MAIN = "main";
 
     public static final MachineSpec<MTEPlasmaForge> SPEC = MachineSpec.builder(MTEPlasmaForge.class)
-        .knob(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
         .knob(CONVERGENCE, MTEPlasmaForge::getConvergenceStatus)
         .knob(RUNNING_TIME, machine -> (int) Math.min(machine.running_time, max_efficiency_time_in_ticks))
         .knob(CATALYST_TYPE, MTEPlasmaForge::getCatalystTypeForRecipesWithoutCatalyst)
         .unlimitedTierSkips()
-        .coilHeat(Knobs.COIL)
+        .coilHeat(StructureKnobs.COIL)
         .requiresRecipeHeat()
         .when(
             CONVERGENCE,
@@ -575,7 +575,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     private static final IStructureDefinition<MTEPlasmaForge> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEPlasmaForge>builder()
         .addShape(STRUCTURE_PIECE_MAIN, structure_string)
-        .addElement('C', activeCoils(Knobs.COIL.element()))
+        .addElement('C', activeCoils(StructureKnobs.COIL.element()))
         .addElement(
             'b',
             ofChain(
@@ -840,7 +840,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
         mHeatingCapacity = 0;
         mCasing = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 16, 21, 16, errors)) return;
-        if (getKnob(Knobs.COIL) == null) {
+        if (getKnob(StructureKnobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
         if (!mExoticEnergyHatches.isEmpty()) {
@@ -867,7 +867,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
         checkHasAnyInput(errors);
         checkHasAnyOutput(errors);
         if (errors.isEmpty()) {
-            mHeatingCapacity = (int) getKnob(Knobs.COIL).getHeat();
+            mHeatingCapacity = (int) getKnob(StructureKnobs.COIL).getHeat();
         }
     }
 

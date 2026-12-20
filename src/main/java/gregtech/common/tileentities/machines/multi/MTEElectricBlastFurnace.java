@@ -47,7 +47,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -68,8 +68,8 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
     public static final int BASE_TIER_FOR_HEAT_INCREASE = VoltageIndex.MV;
 
     public static final MachineSpec<MTEElectricBlastFurnace> SPEC = MachineSpec.builder(MTEElectricBlastFurnace.class)
-        .knob(Knobs.COIL)
-        .coilHeat(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
+        .coilHeat(StructureKnobs.COIL)
         .heatPerVoltageTier(HEAT_PER_VOLTAGE_TIER, BASE_TIER_FOR_HEAT_INCREASE)
         .heatOverclocks()
         .requiresRecipeHeat()
@@ -93,7 +93,7 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
                 .hint(3)
                 .buildAndChain(GregTechAPI.sBlockCasings1, CASING_INDEX))
         .addElement('m', Muffler.newAny(CASING_INDEX, 2))
-        .addElement('C', activeCoils(Knobs.COIL.element()))
+        .addElement('C', activeCoils(StructureKnobs.COIL.element()))
         .addElement(
             'b',
             buildHatchAdder(MTEElectricBlastFurnace.class)
@@ -180,7 +180,7 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
 
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 3, 0, errors)) return;
 
-        if (getKnob(Knobs.COIL) == null) {
+        if (getKnob(StructureKnobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
 
@@ -189,7 +189,7 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
         checkHasAnyInput(errors);
         checkHasAnyOutput(errors);
 
-        this.mHeatingCapacity = (int) getKnob(Knobs.COIL).getHeat()
+        this.mHeatingCapacity = (int) getKnob(StructureKnobs.COIL).getHeat()
             + HEAT_PER_VOLTAGE_TIER * (GTUtility.getTier(getMaxInputVoltage()) - BASE_TIER_FOR_HEAT_INCREASE);
     }
 

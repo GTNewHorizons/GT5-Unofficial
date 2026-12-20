@@ -46,7 +46,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -59,7 +59,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -75,18 +74,18 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
     private CoilType coilType = CoilType.Unknown;
 
     public static final MachineSpec<MTEMegaAlloyBlastSmelter> SPEC = MachineSpec.builder(MTEMegaAlloyBlastSmelter.class)
-        .knob(Knobs.COIL)
-        .knob(Knobs.GLASS)
+        .knob(StructureKnobs.COIL)
+        .knob(StructureKnobs.GLASS)
         .totalInputVoltage()
         // `ParallelHelper` splits the EU/t of the energy hatches without the discount of the recipe
         .pinParallelBudget()
-        .speed((machine, knobs) -> 1 / getSpeedBonus(knobs.get(Knobs.COIL)))
+        .speed((machine, knobs) -> 1 / getSpeedBonus(knobs.get(StructureKnobs.COIL)))
         .parallels(MAX_PARALLELS)
         .recipeRule(
             "gregtech.spec.mega_alloy_blast_smelter.discount",
             (machine, knobs, calculator, recipe) -> calculator
-                .setEUtDiscount(getEnergyDiscount(knobs.get(Knobs.COIL), recipe)))
-        .requiresRecipeTierAtMost((machine, knobs) -> knobs.get(Knobs.GLASS))
+                .setEUtDiscount(getEnergyDiscount(knobs.get(StructureKnobs.COIL), recipe)))
+        .requiresRecipeTierAtMost((machine, knobs) -> knobs.get(StructureKnobs.GLASS))
         .build();
 
     private static final IStructureDefinition<MTEMegaAlloyBlastSmelter> STRUCTURE_DEFINITION = StructureDefinition
@@ -154,14 +153,14 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
                 .buildAndChain(ofBlock(ModBlocks.blockCasingsMisc, 15)))
         .addElement('D', ofBlock(ModBlocks.blockCasingsMisc, 15))
         .addElement('C', ofBlock(ModBlocks.blockCasingsMisc, 14))
-        .addElement('A', Knobs.GLASS.element())
+        .addElement('A', StructureKnobs.GLASS.element())
         .addElement('F', Muffler.newAny(TAE.GTPP_INDEX(15), 3))
         .build();
 
     private static IStructureElement<MTEMegaAlloyBlastSmelter> getCoilElement() {
-        IStructureElement<MTEMegaAlloyBlastSmelter> heatingCoilElem = activeCoils(Knobs.COIL.element());
+        IStructureElement<MTEMegaAlloyBlastSmelter> heatingCoilElem = activeCoils(StructureKnobs.COIL.element());
         IStructureElement<MTEMegaAlloyBlastSmelter> basicCoilElem = ofBlock(ModBlocks.blockCasingsMisc, 14);
-        return GTStructureChannels.HEATING_COIL.use(
+        return StructureKnobs.COIL.use(
             partitionBy(
                 te -> te.coilType,
                 ImmutableMap.of(
@@ -190,7 +189,7 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                energyDiscount = getEnergyDiscount(getKnob(Knobs.COIL), recipe);
+                energyDiscount = getEnergyDiscount(getKnob(StructureKnobs.COIL), recipe);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
         };
@@ -206,7 +205,7 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         coilType = CoilType.Unknown;
         if (!checkPiece("main", 5, 16, 0, errors)) return;
-        if (coilType == CoilType.BasicCoil) setKnob(Knobs.COIL, HeatingCoilLevel.None);
+        if (coilType == CoilType.BasicCoil) setKnob(StructureKnobs.COIL, HeatingCoilLevel.None);
 
         checkHasAnyEnergy(errors);
         checkHasMaintenanceHatch(errors);
@@ -215,7 +214,7 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
         checkHasOutputHatch(errors);
 
         // Disallow lasers if the glass is below UV tier
-        if (getKnob(Knobs.GLASS, -1) < VoltageIndex.UV) {
+        if (getKnob(StructureKnobs.GLASS, -1) < VoltageIndex.UV) {
             for (MTEHatch hatchEnergy : getExoticEnergyHatches()) {
                 if (hatchEnergy.getConnectionType() == MTEHatch.ConnectionType.LASER) {
                     errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.UV));
@@ -224,7 +223,7 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
             }
         }
         if (errors.isEmpty()) {
-            speedBonus = getSpeedBonus(getKnob(Knobs.COIL));
+            speedBonus = getSpeedBonus(getKnob(StructureKnobs.COIL));
         }
     }
 

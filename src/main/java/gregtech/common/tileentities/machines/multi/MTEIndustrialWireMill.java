@@ -29,14 +29,13 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -49,8 +48,8 @@ public class MTEIndustrialWireMill extends MTEExtendedPowerMultiBlockBase<MTEInd
     private static final double EU_EFFICIENCY = 0.75D;
     private static final double BASE_SPEED = 1.0D;
     public static final MachineSpec<MTEIndustrialWireMill> SPEC = MachineSpec.builder(MTEIndustrialWireMill.class)
-        .knob(Knobs.ITEM_PIPE_CASING)
-        .speedPerUnit(Knobs.ITEM_PIPE_CASING, BASE_SPEED, SPEED_INCREASE_TIER)
+        .knob(StructureKnobs.ITEM_PIPE_CASING)
+        .speedPerUnit(StructureKnobs.ITEM_PIPE_CASING, BASE_SPEED, SPEED_INCREASE_TIER)
         .euUsage(EU_EFFICIENCY)
         .parallelsPerVoltageTier(PARALLEL_PER_TIER)
         .build();
@@ -97,7 +96,7 @@ public class MTEIndustrialWireMill extends MTEExtendedPowerMultiBlockBase<MTEInd
                     }})
                 //spotless:on
                 .addElement('B', chainAllGlasses())
-                .addElement('A', Knobs.ITEM_PIPE_CASING.element())
+                .addElement('A', StructureKnobs.ITEM_PIPE_CASING.element())
                 .addElement(
                     'C',
                     buildHatchAdder(MTEIndustrialWireMill.class)
@@ -147,7 +146,7 @@ public class MTEIndustrialWireMill extends MTEExtendedPowerMultiBlockBase<MTEInd
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }

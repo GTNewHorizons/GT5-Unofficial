@@ -85,6 +85,8 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -104,7 +106,6 @@ import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.blocks.BlockCasingsFoundry;
 import gregtech.common.gui.modularui.multiblock.MTEExoFoundryGui;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.render.IMTERenderer;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchSolidifier;
@@ -123,10 +124,8 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
         new CoolingFluid(Materials.SpaceTime, 2, 50),
         new CoolingFluid(Materials.Eternity, 3, 25));
     private static final int MODULE_SLOTS = 4;
-    private static final Knob<Integer> FOUNDRY_TIER = Knob.ofInt("gregtech:foundry_tier", 1, 3)
-        .inStructure(
-            GTStructureChannels.MAGNETIC_CHASSIS,
-            tier -> new ItemStack(GregTechAPI.sBlockCasingsFoundry, 1, tier));
+    private static final StructureKnob<Integer> FOUNDRY_TIER = StructureKnobs.MAGNETIC_CHASSIS
+        .withBlock(tier -> new ItemStack(GregTechAPI.sBlockCasingsFoundry, 1, tier));
     private static final List<Knob<FoundryModule>> MODULES = IntStream.rangeClosed(1, MODULE_SLOTS)
         .mapToObj(MTEExoFoundry::createModuleKnob)
         .toList();
@@ -236,7 +235,7 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
         .addElement('E', ofBlock(GregTechAPI.sBlockCasingsFoundry, 11))
         .addElement(
             'F',
-            GTStructureChannels.MAGNETIC_CHASSIS.use(
+            StructureKnobs.MAGNETIC_CHASSIS.use(
                 ofBlocksTiered(
                     MTEExoFoundry::getTierFromMeta,
                     ImmutableList.of(

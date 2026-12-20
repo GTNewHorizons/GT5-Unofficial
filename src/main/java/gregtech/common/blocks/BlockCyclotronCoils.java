@@ -5,7 +5,7 @@ import net.minecraft.util.IIcon;
 
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Textures;
-import gregtech.common.misc.GTStructureChannels;
+import gregtech.api.logic.knob.StructureKnobs;
 
 /**
  * The base class for casings. Casings are the blocks that are mainly used to build multiblocks.
@@ -30,7 +30,7 @@ public class BlockCyclotronCoils extends BlockCasingsAbstract {
         register(10, ItemList.Superconducting_Magnet_Solenoid_UMV);
 
         for (int i = 0; i < 11; i++) {
-            GTStructureChannels.SOLENOID.registerAsIndicator(new ItemStack(this, 1, i), i + 1);
+            StructureKnobs.SOLENOID.registerAsIndicator(new ItemStack(this, 1, i), i + 1);
         }
     }
 

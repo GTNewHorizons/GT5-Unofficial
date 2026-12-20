@@ -74,6 +74,7 @@ import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.objects.ItemData;
@@ -97,7 +98,6 @@ import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.api.util.shutdown.SimpleShutDownReason;
-import gregtech.common.misc.GTStructureChannels;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import kubatech.api.arcfurnace.ArcFurnaceContext;
 import kubatech.api.arcfurnace.ArcFurnaceProcessingEvent;
@@ -235,7 +235,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                 .hint(1)
                 .buildAndChain(onElementPass(e -> e.mCasing++, Casings.SolidSteelMachineCasing.asElement())))
         .addElement('B', Casings.SteelPipeCasing.asElement())
-        .addElement('C', GTStructureChannels.HEATING_COIL.use(activeCoils(ofCoil((te, level) -> {
+        .addElement('C', StructureKnobs.COIL.use(activeCoils(ofCoil((te, level) -> {
             te.coilTier = level;
             return true;
         }, te -> te.coilTier))))
@@ -422,7 +422,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
             .addInputAny("1+", translateToLocal("gt.mbtt.structure.any_steel_machine_casing"), 1)
             .addOutputAny("1+", translateToLocal("gt.mbtt.structure.any_steel_machine_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
+            .addSubChannel(StructureKnobs.COIL)
             .toolTipFinisher();
         // spotless:on
         return tt;

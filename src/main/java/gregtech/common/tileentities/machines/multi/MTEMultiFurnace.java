@@ -43,7 +43,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.RecipeMap;
@@ -70,7 +70,7 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     public static final MachineSpec<MTEMultiFurnace> SPEC = MachineSpec.builder(MTEMultiFurnace.class)
-        .knob(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
         .voltage((machine, knobs) -> GTUtility.roundUpVoltage(knobs.maxInputVoltage()))
         .singleAmperage()
         .noAmperageOverclocks()
@@ -78,7 +78,7 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
             "gregtech.spec.multi_furnace.recipe",
             (machine, knobs, calculator) -> calculator.setRecipeEUt(RECIPE_EUT)
                 .setDuration(RECIPE_DURATION))
-        .parallelsDoublingPerTier(Knobs.COIL, 8)
+        .parallelsDoublingPerTier(StructureKnobs.COIL, 8)
         .build();
 
     private static final IStructureDefinition<MTEMultiFurnace> STRUCTURE_DEFINITION = StructureDefinition
@@ -93,7 +93,7 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
                 .hint(3)
                 .buildAndChain(GregTechAPI.sBlockCasings1, CASING_INDEX))
         .addElement('m', Muffler.newAny(CASING_INDEX, 2))
-        .addElement('C', activeCoils(Knobs.COIL.element()))
+        .addElement('C', activeCoils(StructureKnobs.COIL.element()))
         .addElement(
             'b',
             buildHatchAdder(MTEMultiFurnace.class).atLeast(Maintenance, InputBus, OutputBus, Energy)
@@ -291,10 +291,10 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         this.mLevel = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 2, 0, errors)) return;
-        if (getKnob(Knobs.COIL) == null) {
+        if (getKnob(StructureKnobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         } else {
-            this.mLevel = 4 << (getKnob(Knobs.COIL).ordinal() - 1);
+            this.mLevel = 4 << (getKnob(StructureKnobs.COIL).ordinal() - 1);
         }
         checkHasEnergyHatch(errors);
         checkHasMaintenanceHatch(errors);

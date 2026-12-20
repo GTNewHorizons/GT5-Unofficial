@@ -40,7 +40,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
@@ -82,10 +82,10 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
     public static final MachineSpec<MTEIndustrialDehydrator> SPEC = MachineSpec.builder(MTEIndustrialDehydrator.class)
         .modes(VACUUM_FURNACE, DEHYDRATOR)
-        .knob(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
         .speed(2.2)
         .euUsage(0.5)
-        .coilHeat(Knobs.COIL)
+        .coilHeat(StructureKnobs.COIL)
         .heatOverclocks()
         .parallels(4)
         .requiresRecipeHeat()
@@ -146,7 +146,7 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
                         .casingIndex(Casings.VacuumCasing.textureId)
                         .hint(1)
                         .buildAndChain(onElementPass(x -> ++x.casingCount, Casings.VacuumCasing.asElement())))
-                .addElement('H', activeCoils(Knobs.COIL.element()))
+                .addElement('H', activeCoils(StructureKnobs.COIL.element()))
                 .build();
         }
         return STRUCTURE_DEFINITION;
@@ -177,7 +177,7 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
         casingCount = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 4, 0, errors)) return;
         checkCasingMin(errors, casingCount, 4);
-        if (getKnob(Knobs.COIL) == null) {
+        if (getKnob(StructureKnobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
         checkHasEnergyHatch(errors);
@@ -208,7 +208,7 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
 
     @Override
     protected MaxSpecialValue getPatternRecipeFilter() {
-        return new MaxSpecialValue(getKnob(Knobs.COIL).getHeat());
+        return new MaxSpecialValue(getKnob(StructureKnobs.COIL).getHeat());
     }
 
     @Override

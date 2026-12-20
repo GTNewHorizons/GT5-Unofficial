@@ -15,9 +15,9 @@ import net.minecraft.util.ResourceLocation;
 import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
-import gregtech.common.misc.GTStructureChannels;
 import kekztech.common.itemBlocks.ItemBlockLapotronicEnergyUnit;
 
 public class BlockLapotronicEnergyUnit extends BaseGTUpdateableBlock {
@@ -88,16 +88,16 @@ public class BlockLapotronicEnergyUnit extends BaseGTUpdateableBlock {
         GameRegistry.registerBlock(INSTANCE, ItemBlockLapotronicEnergyUnit.class, blockName);
 
         int value = 1;
-        GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 6), value++);
-        GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 7), value++);
-        GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 1), value++);
-        GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 2), value++);
-        GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 3), value++);
-        GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 4), value++);
-        GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 5), value++);
-        GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 8), value++);
-        GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 9), value++);
-        GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 10), value++);
+        StructureKnobs.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 6), value++);
+        StructureKnobs.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 7), value++);
+        StructureKnobs.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 1), value++);
+        StructureKnobs.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 2), value++);
+        StructureKnobs.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 3), value++);
+        StructureKnobs.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 4), value++);
+        StructureKnobs.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 5), value++);
+        StructureKnobs.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 8), value++);
+        StructureKnobs.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 9), value++);
+        StructureKnobs.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 10), value++);
 
         return INSTANCE;
     }

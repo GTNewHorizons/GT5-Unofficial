@@ -33,7 +33,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -68,13 +68,13 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
         { "C~C", "CCC", "CCC" }, };
 
     public static final MachineSpec<MTEIndustrialAlloySmelter> SPEC = MachineSpec.builder(MTEIndustrialAlloySmelter.class)
-        .knob(Knobs.COIL)
-        .speed((machine, knobs) -> (100 + 5 * (knobs.get(Knobs.COIL).getTier() + 1)) / 100.0)
+        .knob(StructureKnobs.COIL)
+        .speed((machine, knobs) -> (100 + 5 * (knobs.get(StructureKnobs.COIL).getTier() + 1)) / 100.0)
         // every HEAT_PER_PERFECT_OVERCLOCK of coil heat counts as one heat overclock
         .setting("gregtech.spec.industrial_alloy_smelter.heat", (machine, knobs, calculator) -> calculator.setHeatOC(true)
             .setRecipeHeat(0)
-            .setMachineHeat((int) (knobs.get(Knobs.COIL).getHeat() * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD / HEAT_PER_PERFECT_OVERCLOCK)))
-        .parallels((machine, knobs) -> (knobs.get(Knobs.COIL).getTier() + 1) * GTUtility.getTier(knobs.maxInputVoltage()))
+            .setMachineHeat((int) (knobs.get(StructureKnobs.COIL).getHeat() * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD / HEAT_PER_PERFECT_OVERCLOCK)))
+        .parallels((machine, knobs) -> (knobs.get(StructureKnobs.COIL).getTier() + 1) * GTUtility.getTier(knobs.maxInputVoltage()))
         .build();
 
     // spotless:on
@@ -161,7 +161,7 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
                         .hint(1)
                         .buildAndChain(
                             onElementPass(x -> ++x.casingAmount, Casings.InconelReinforcedCasing.asElement())))
-                .addElement('H', activeCoils(Knobs.COIL.element()))
+                .addElement('H', activeCoils(StructureKnobs.COIL.element()))
                 .addElement('V', Casings.IntegralEncasementEV.asElement())
                 .build();
         }
@@ -184,11 +184,11 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
         casingAmount = 0;
         coilLevel = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 4, 0, errors)) return;
-        if (getKnob(Knobs.COIL) == null) {
+        if (getKnob(StructureKnobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
         checkCasingMin(errors, casingAmount, 5);
-        coilLevel = getKnob(Knobs.COIL).getTier() + 1;
+        coilLevel = getKnob(StructureKnobs.COIL).getTier() + 1;
         checkHasEnergyHatch(errors);
         checkHasMaintenanceHatch(errors);
         checkHasMufflerHatch(errors);

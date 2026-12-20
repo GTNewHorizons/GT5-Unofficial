@@ -45,7 +45,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -73,10 +73,10 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     private static final int PYROTHEUM_PER_SECOND = 10;
 
     public static final MachineSpec<MTEAdvEBF> SPEC = MachineSpec.builder(MTEAdvEBF.class)
-        .knob(Knobs.COIL)
+        .knob(StructureKnobs.COIL)
         .speed(2.2)
         .euUsage(0.9)
-        .coilHeat(Knobs.COIL)
+        .coilHeat(StructureKnobs.COIL)
         .heatOverclocks()
         .parallels(8)
         .requiresRecipeHeat()
@@ -158,7 +158,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
                             .hint(1)
                             .build(),
                         onElementPass(x -> ++x.casingAmount, Casings.VolcanusCasing.asElement())))
-                .addElement('H', activeCoils(Knobs.COIL.element()))
+                .addElement('H', activeCoils(StructureKnobs.COIL.element()))
                 .build();
         }
         return STRUCTURE_DEFINITION;
@@ -181,7 +181,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 3, 0, errors)) return;
         checkCasingMin(errors, casingAmount, 6);
 
-        if (getKnob(Knobs.COIL) == null) {
+        if (getKnob(StructureKnobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
 
@@ -225,7 +225,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
 
     @Override
     protected MaxSpecialValue getPatternRecipeFilter() {
-        return new MaxSpecialValue(getKnob(Knobs.COIL).getHeat());
+        return new MaxSpecialValue(getKnob(StructureKnobs.COIL).getHeat());
     }
 
     @Override
@@ -307,7 +307,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setInteger("heatingCapacity", (int) getKnob(Knobs.COIL).getHeat());
+        tag.setInteger("heatingCapacity", (int) getKnob(StructureKnobs.COIL).getHeat());
     }
 
     @Override

@@ -52,6 +52,8 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -68,7 +70,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.recipe.SolarFactoryRecipeData;
-import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFactory>
@@ -103,8 +104,8 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
         Pair.of(ItemList.Circuit_Silicon_Wafer7.get(1), 7));
 
     private static final Knob<Integer> FACTORY_TIER = Knob.ofInt("gregtech:solar_factory_tier", 1, 3);
-    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:solar_factory_casing_tier", 0, 3)
-        .inStructure(GTStructureChannels.PRASS_UNIT_CASING, tier -> new ItemStack(Loaders.preciseUnitCasing, 1, tier));
+    private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.PRECISE_UNIT_CASING.range(0, 3)
+        .withBlock(tier -> new ItemStack(Loaders.preciseUnitCasing, 1, tier));
     private static final Knob<Integer> WAFER_TIER = Knob.ofInt("gregtech:solar_factory_wafer_tier", 1, 7)
         .inItem(
             "gt.knob.place.input_bus",
@@ -440,7 +441,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
             .addCasing("6", Casings.BlackPlutoniumItemPipeCasing.getLocalizedName(), false)
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
