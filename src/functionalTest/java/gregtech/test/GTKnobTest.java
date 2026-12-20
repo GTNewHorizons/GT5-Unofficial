@@ -49,6 +49,7 @@ import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
 import gregtech.api.logic.knob.StructureSource;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
@@ -124,6 +125,22 @@ class GTKnobTest {
         } else {
             assertNotNull(machine.createCalculator(first));
             assertNotNull(machine.createCalculator(last));
+        }
+    }
+
+    /**
+     * {@code describeSpec()} builds the tooltip from the spec, so a stat that a {@code createCalculator} override
+     * changes isn't in the tooltip.
+     */
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("listMultiblocks")
+    void calculatorOverrideKeepsTheStatsOfTheSpec(String name, MTEMultiBlockBase machine) {
+        if (machine instanceof FuelGenerator) return;
+
+        final MachineSpec<?> spec = MachineSpec.of(machine.getClass());
+        for (KnobValues knobs : List.of(withFirstValuesExcept(machine, Map.of()), withLastValues(machine))) {
+            final CalculatorStats specStats = new CalculatorStats(spec.createCalculator(machine, knobs));
+            assertEquals(specStats, new CalculatorStats(machine.createCalculator(knobs)));
         }
     }
 
@@ -718,5 +735,21 @@ class GTKnobTest {
         final Object calculator = cache.get(new KnobValues().with(HEIGHT, 3), _ -> new Object());
         assertSame(calculator, cache.get(new KnobValues().with(HEIGHT, 3), _ -> new Object()));
         assertNotSame(calculator, cache.get(new KnobValues().with(HEIGHT, 4), _ -> new Object()));
+    }
+
+    private record CalculatorStats(int parallel, double durationModifier, double euDiscount, boolean isNoOverclock,
+        boolean isHeatOverclock, int maxTierSkips, double euIncreasePerOverclock, double durationDecreasePerOverclock) {
+
+        CalculatorStats(OverclockCalculator calculator) {
+            this(
+                calculator.getParallel(),
+                calculator.getDurationModifier(),
+                calculator.getEUtDiscount(),
+                calculator.isNoOverclock(),
+                calculator.isHeatOC(),
+                calculator.getMaxTierSkips(),
+                calculator.getEUtIncreasePerOC(),
+                calculator.getDurationDecreasePerOC());
+        }
     }
 }
