@@ -40,7 +40,7 @@ public class EUNoOverclockDescriber extends OverclockDescriber {
     }
 
     @Override
-    public final void drawEnergyInfo(RecipeDisplayInfo recipeInfo) {
+    public void drawEnergyInfo(RecipeDisplayInfo recipeInfo) {
         if (recipeInfo.calculator.getDuration() > 0 && recipeInfo.calculator.getConsumption() > 0) {
             recipeInfo.drawText(getTotalPowerString(recipeInfo.calculator));
         }

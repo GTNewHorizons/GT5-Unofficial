@@ -95,6 +95,7 @@ import com.gtnewhorizons.modularui.common.widget.textfield.NumericWidget;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
+import gregtech.api.GregTechAPI;
 import gregtech.api.enums.HarvestTool;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.VoidingMode;
@@ -110,6 +111,7 @@ import gregtech.api.interfaces.modularui.IAddUIWidgets;
 import gregtech.api.interfaces.modularui.IBindPlayerInventoryUI;
 import gregtech.api.interfaces.modularui.IControllerWithOptionalFeatures;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.EnergyHatch;
@@ -117,8 +119,10 @@ import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -186,8 +190,8 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoTunnel;
 import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
 
-public abstract class MTEMultiBlockBase extends MetaTileEntity
-    implements IControllerWithOptionalFeatures, IAddGregtechLogo, IAddUIWidgets, IBindPlayerInventoryUI, IHatchWatcher {
+public abstract class MTEMultiBlockBase extends MetaTileEntity implements IControllerWithOptionalFeatures,
+    IAddGregtechLogo, IAddUIWidgets, IBindPlayerInventoryUI, IHatchWatcher, IOverclockDescriptionProvider {
 
     public static boolean disableMaintenance;
     public boolean hasMaintenanceChecks = getDefaultHasMaintenanceChecks();
@@ -281,6 +285,9 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * refactor if needed).
      */
     private final List<StructureError> structureErrors = new ArrayList<>();
+    /** The structure elements of {@link Knob#element} write the values. The structure check clears the values first. */
+    private final Map<String, Object> knobState = new HashMap<>();
+    private static final String KNOB_STATE_NBT_KEY = "knobState";
 
     protected static final byte INTERRUPT_SOUND_INDEX = 8;
     protected static final byte PROCESS_START_SOUND_INDEX = 1;
@@ -411,6 +418,21 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         aNBT.setString(VOIDING_MODE_NBT_KEY, voidingMode.name);
         aNBT.setBoolean("usesTurbine", usesTurbine);
         aNBT.setBoolean("canBeMuffled", canBeMuffled);
+        aNBT.setTag(KNOB_STATE_NBT_KEY, writeKnobState());
+    }
+
+    private NBTTagCompound writeKnobState() {
+        final NBTTagCompound knobTag = new NBTTagCompound();
+        knobState.forEach((id, value) -> {
+            switch (value) {
+                case Integer number -> knobTag.setInteger(id, number);
+                case Boolean isSet -> knobTag.setBoolean(id, isSet);
+                case Enum<?> constant -> knobTag.setString(id, constant.name());
+                // `checkStructure()` sets a value of another type again
+                default -> {}
+            }
+        });
+        return knobTag;
     }
 
     @Override
@@ -478,6 +500,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 mOutputFluids[i] = GTUtility.loadFluid(aNBT, "mOutputFluids" + i);
         }
         lastParallel = aNBT.getInteger("lastParallel");
+        readKnobState(aNBT.getCompoundTag(KNOB_STATE_NBT_KEY));
         if (shouldCheckMaintenance()) {
             mWrench = aNBT.getBoolean("mWrench");
             mScrewdriver = aNBT.getBoolean("mScrewdriver");
@@ -486,6 +509,34 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             mSolderingTool = aNBT.getBoolean("mSolderingTool");
             mCrowbar = aNBT.getBoolean("mCrowbar");
         } else fixAllIssues();
+    }
+
+    private void readKnobState(NBTTagCompound knobTag) {
+        final Map<String, Knob<?>> knobsById = new HashMap<>();
+        for (Knob<?> knob : getKnobs()) knobsById.put(knob.id, knob);
+
+        for (Object rawId : knobTag.func_150296_c()) {
+            final String id = (String) rawId;
+            switch (knobTag.func_150299_b(id)) {
+                case Constants.NBT.TAG_INT -> knobState.put(id, knobTag.getInteger(id));
+                case Constants.NBT.TAG_BYTE -> knobState.put(id, knobTag.getBoolean(id));
+                case Constants.NBT.TAG_STRING -> {
+                    final Object constant = findEnumValue(knobsById.get(id), knobTag.getString(id));
+                    if (constant != null) knobState.put(id, constant);
+                }
+                default -> {}
+            }
+        }
+    }
+
+    @Nullable
+    private static Object findEnumValue(@Nullable Knob<?> knob, String name) {
+        if (knob == null) return null;
+        for (Object value : knob.values()) {
+            if (value instanceof Enum<?>constant && constant.name()
+                .equals(name)) return value;
+        }
+        return null;
     }
 
     protected void migrateMachineModeNBT(NBTTagCompound aNBT) {}
@@ -595,6 +646,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         if ((mStructureChanged || aForceReset)) {
             clearHatches();
             structureErrors.clear();
+            knobState.clear();
             checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
             processingLogic.clearCalculatorCache();
             mMachine = structureErrors.isEmpty();
@@ -615,6 +667,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      */
     protected final boolean checkMachine_TT(IGregTechTileEntity aBaseMetaTileEntity) {
         structureErrors.clear();
+        knobState.clear();
         checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
         return structureErrors.isEmpty();
     }
@@ -1185,7 +1238,47 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     @Nonnull
     public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        return CheckRecipeResultRegistry.SUCCESSFUL;
+        return MachineSpec.of(getClass())
+            .validateRecipe(getRegisteredMachine(), knobs, recipe);
+    }
+
+    /**
+     * Returns the machine of {@link GregTechAPI#METATILEENTITIES} at the machine id. A placed machine has run-time
+     * fields, and the registered machine has the constructor values of the machine id.
+     */
+    protected final MTEMultiBlockBase getRegisteredMachine() {
+        final IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null) return this;
+        return (MTEMultiBlockBase) GregTechAPI.METATILEENTITIES[base.getMetaTileID()];
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public final <T> T getKnob(Knob<T> knob) {
+        return (T) knobState.get(knob.id);
+    }
+
+    @SuppressWarnings("unchecked")
+    public final <T> T getKnob(Knob<T> knob, T unsetValue) {
+        return (T) knobState.getOrDefault(knob.id, unsetValue);
+    }
+
+    public final <T> void setKnob(Knob<T> knob, T value) {
+        knobState.put(knob.id, value);
+    }
+
+    /** Returns the tooltip lines of the behaviours of the spec of this machine. */
+    public final List<String> describeSpec() {
+        return MachineSpec.of(getClass())
+            .describe(getRegisteredMachine());
+    }
+
+    /** Returns the NEI catalyst of the spec, or {@code null} when the spec doesn't have one. */
+    @Nullable
+    @Override
+    public OverclockDescriber getOverclockDescriber() {
+        return MachineSpec.of(getClass())
+            .createCatalyst(getRegisteredMachine());
     }
 
     public final List<Knob<?>> getKnobs() {
@@ -1211,13 +1304,12 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     /**
-     * The knobs of the machine, each with the getter that reads the value from the placed machine. The default has the
-     * best energy hatch and the count of energy hatches. A machine without energy hatches, such as a steam machine or a
-     * generator, doesn't call super.
+     * Adds each knob of the machine with a getter that reads the value from the placed machine. The default adds the
+     * knobs of the {@link MachineSpec}.
      */
     protected void declareKnobs(KnobList knobs) {
-        knobs.add(Knobs.ENERGY_HATCH, this::getBestEnergyHatch)
-            .add(Knobs.ENERGY_HATCH_COUNT, this::countEnergyHatches);
+        MachineSpec.of(getClass())
+            .declareKnobs(this, knobs);
     }
 
     private long getProcessingAmperage() {
@@ -1226,7 +1318,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     @Nullable
-    protected EnergyHatch getBestEnergyHatch() {
+    public EnergyHatch getBestEnergyHatch() {
         EnergyHatch best = null;
         for (MTEHatch hatch : getExoticAndNormalEnergyHatchList()) {
             best = pickBetterHatch(best, EnergyHatch.of(hatch));
@@ -1239,7 +1331,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return isBetter ? hatch : best;
     }
 
-    protected int countEnergyHatches() {
+    public int countEnergyHatches() {
         return getExoticAndNormalEnergyHatchList().size();
     }
 
@@ -1249,9 +1341,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * placed.
      */
     public OverclockCalculator createCalculator(KnobValues knobs) {
-        return new OverclockCalculator().setEUt(knobs.voltage())
-            .setAmperage(knobs.amperage())
-            .setAmperageOC(true);
+        return MachineSpec.of(getClass())
+            .createCalculator(getRegisteredMachine(), knobs);
     }
 
     /** Returns an immutable recipe filter with value equality for the current machine configuration. */
@@ -2400,10 +2491,11 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return found;
     }
 
-    /** An override returns a static constant in mode button order. */
+    /** The default returns the modes of the {@link MachineSpec}. An override returns a static constant. */
     @Nonnull
     public List<MachineMode> getMachineModes() {
-        return Collections.emptyList();
+        return MachineSpec.of(getClass())
+            .modes();
     }
 
     @Nonnull

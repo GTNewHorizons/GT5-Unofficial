@@ -57,6 +57,12 @@ public final class KnobValues {
         return (T) values.get(knob.id);
     }
 
+    /** Returns the position of the value of {@code knob} in {@link Knob#values}, or -1 when the value isn't there. */
+    public int index(Knob<?> knob) {
+        return knob.values()
+            .indexOf(get(knob));
+    }
+
     public long voltage() {
         return getEnergy().voltage();
     }

@@ -156,6 +156,12 @@ public class MultiblockTooltipBuilder {
         return this;
     }
 
+    /** Adds the lines of {@code MTEMultiBlockBase.describeSpec()}. */
+    public MultiblockTooltipBuilder addSpecLines(List<String> specLines) {
+        iLines.addAll(specLines);
+        return this;
+    }
+
     /**
      * Add a deprecation line to the tooltip.
      * The line is prefixed with a dark red {@code "DEPRECATED - "} label

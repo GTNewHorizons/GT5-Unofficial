@@ -41,18 +41,22 @@ public class SteamOverclockDescriber extends OverclockDescriber {
 
     @Override
     public void drawEnergyInfo(RecipeDisplayInfo recipeInfo) {
+        drawSteamInfo(recipeInfo);
+    }
+
+    public static void drawSteamInfo(RecipeDisplayInfo recipeInfo) {
         if (recipeInfo.calculator.getConsumption() <= 0) return;
 
         recipeInfo.drawText(getTotalPowerString(recipeInfo.calculator));
         recipeInfo.drawText(getSteamUsageString(recipeInfo.calculator));
     }
 
-    private String getTotalPowerString(OverclockCalculator calculator) {
+    private static String getTotalPowerString(OverclockCalculator calculator) {
         long steamTotal = convertEUToSteam(calculator.getConsumption() * calculator.getDuration());
         return StatCollector.translateToLocalFormatted("GT5U.nei.display.total.steam", formatFluid(steamTotal));
     }
 
-    private String getSteamUsageString(OverclockCalculator calculator) {
+    private static String getSteamUsageString(OverclockCalculator calculator) {
         long steamUsage = 20 * convertEUToSteam(calculator.getConsumption());
         return StatCollector.translateToLocalFormatted("GT5U.nei.display.usage.steam", formatFluid(steamUsage));
     }
