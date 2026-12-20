@@ -20,6 +20,7 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.TCAspects;
 import gregtech.api.enums.TierEU;
 import gregtech.api.material.AspectRefStack;
+import gregtech.api.material.Formula;
 import gregtech.api.material.GTMaterialFlag;
 import gregtech.api.material.GTMaterialProperties;
 import gregtech.api.material.MaterialRefStack;
@@ -1492,7 +1493,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ELEMENT, Element._NULL)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VACUOS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Empty")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Empty"))
             .build();
         Materials.Hydrogen = MaterialLibAPI.newMaterial("gregtech", "Hydrogen", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xF00000FF)
@@ -1517,7 +1518,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "H")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H"))
             .build();
         Materials.Deuterium = MaterialLibAPI.newMaterial("gregtech", "Deuterium", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xF0FFFF00)
@@ -1534,7 +1535,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "D")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("D"))
             .build();
         Materials.Tritium = MaterialLibAPI.newMaterial("gregtech", "Tritium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xF0FF0000)
@@ -1551,7 +1552,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 4)))
-            .setProperty(GTMaterialProperties.FORMULA, "T")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("T"))
             .build();
         Materials.Helium = MaterialLibAPI.newMaterial("gregtech", "Helium", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xF0FFFF00)
@@ -1570,7 +1571,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AER, 2)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "He")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("He"))
             .build();
         Materials.Helium3 = MaterialLibAPI.newMaterial("gregtech", "Helium_3", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xF0FFFF00)
@@ -1586,7 +1587,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AER, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "He-3")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("He-3"))
             .build();
         Materials.Lithium = MaterialLibAPI.newMaterial("gregtech", "Lithium", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFE1DCFF)
@@ -1610,7 +1611,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 1), new AspectRefStack(TCAspects.POTENTIA, 2)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Li")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Li"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -1641,7 +1642,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.LUCRUM, 1)))
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
-            .setProperty(GTMaterialProperties.FORMULA, "Be")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Be"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -1667,7 +1668,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "B")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("B"))
             .build();
         Materials.Carbon = MaterialLibAPI.newMaterial("gregtech", "Carbon", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF141414)
@@ -1697,7 +1698,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 1), new AspectRefStack(TCAspects.IGNIS, 1)))
             .setProperty(GTMaterialProperties.TIER, 4)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
-            .setProperty(GTMaterialProperties.FORMULA, "C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(Shapes.nanite)
             .generateShape(CellShapes.cellSolid)
@@ -1723,7 +1724,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AER, 2)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "N")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("N"))
             .build();
         Materials.Oxygen = MaterialLibAPI.newMaterial("gregtech", "Oxygen", TextureSet.of("gregtech", "GEM_VERTICAL"))
             .setTint(0xF00064C8)
@@ -1746,7 +1747,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AER, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("O"))
             .build();
         Materials.Fluorine = MaterialLibAPI.newMaterial("gregtech", "Fluorine", TextureSet.of("gregtech", "FLUID"))
             .setTint(2147483647)
@@ -1765,7 +1766,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PERDITIO, 2)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "F")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("F"))
             .build();
         Materials.Sodium = MaterialLibAPI.newMaterial("gregtech", "Sodium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF000096)
@@ -1785,7 +1786,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 2), new AspectRefStack(TCAspects.LUX, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Na")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na"))
             .build();
         Materials.Magnesium = MaterialLibAPI.newMaterial("gregtech", "Magnesium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFC8C8)
@@ -1810,7 +1811,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.SANO, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Mg")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Mg"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -1843,7 +1844,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.VOLATUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Al")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -1871,7 +1872,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Si")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Si"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -1891,7 +1892,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.IGNIS, 2), new AspectRefStack(TCAspects.POTENTIA, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "P")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("P"))
             .build();
         Materials.Sulfur = MaterialLibAPI.newMaterial("gregtech", "Sulfur", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC8C800)
@@ -1913,7 +1914,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.IGNIS, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "S")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("S"))
             .build();
         Materials.Chlorine = MaterialLibAPI.newMaterial("gregtech", "Chlorine", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -1930,7 +1931,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 2), new AspectRefStack(TCAspects.PANNUS, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Cl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cl"))
             .build();
         Materials.Argon = MaterialLibAPI.newMaterial("gregtech", "Argon", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xF000FF00)
@@ -1948,7 +1949,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AER, 2)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Ar")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ar"))
             .build();
         Materials.Potassium = MaterialLibAPI.newMaterial("gregtech", "Potassium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF9AACDF)
@@ -1969,7 +1970,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 1), new AspectRefStack(TCAspects.POTENTIA, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "K")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("K"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2010,8 +2011,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.SANO, 1), new AspectRefStack(TCAspects.TUTAMEN, 1)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(40))
-            .setProperty(GTMaterialProperties.FORMULA, "Ca")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ca"))
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .build();
@@ -2038,7 +2038,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Sc")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sc"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2074,7 +2074,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.TUTAMEN, 1)))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "Ti")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ti"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2102,7 +2102,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "V")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("V"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2135,7 +2135,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MACHINA, 1)))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "Cr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2166,7 +2166,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 3)))
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
-            .setProperty(GTMaterialProperties.FORMULA, "Mn")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Mn"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2207,7 +2207,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 3)))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)
@@ -2244,7 +2244,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.INSTRUMENTUM, 1)))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "Co")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Co"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2281,7 +2281,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.IGNIS, 1)))
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
-            .setProperty(GTMaterialProperties.FORMULA, "Ni")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ni"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2314,7 +2314,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Cu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)
@@ -2341,7 +2341,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.SANO, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Zn")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Zn"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2366,7 +2366,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSMUTABLE_NUGGETS))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.ELECTRUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ga")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ga"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2394,7 +2394,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "As")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("As"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(CellShapes.cellSolid)
@@ -2420,7 +2420,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.VITREUS, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Rb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Rb"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2448,7 +2448,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Sr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2475,7 +2475,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Y")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Y"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2502,7 +2502,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 3)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Nb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nb"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2532,7 +2532,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.INSTRUMENTUM, 1)))
             .setProperty(GTMaterialProperties.TIER, 3)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
-            .setProperty(GTMaterialProperties.FORMULA, "Mo")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Mo"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
@@ -2567,7 +2567,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 3)))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "Pd")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pd"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2605,7 +2605,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.LUCRUM, 1)))
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
-            .setProperty(GTMaterialProperties.FORMULA, "Ag")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ag"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)
@@ -2626,7 +2626,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 1), new AspectRefStack(TCAspects.POTENTIA, 1), new AspectRefStack(TCAspects.VENENUM, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Cd")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cd"))
             .build();
         Materials.Indium = MaterialLibAPI.newMaterial("gregtech", "Indium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF400080)
@@ -2649,7 +2649,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.RADIO, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "In")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("In"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2679,7 +2679,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.VITREUS, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Sn")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sn"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2710,7 +2710,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.AQUA, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Sb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sb"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2737,7 +2737,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.RADIO, 1)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(32))
-            .setProperty(GTMaterialProperties.FORMULA, "Te")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Te"))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
@@ -2762,7 +2762,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSMUTABLE_NUGGETS))
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.RADIO, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Cs")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cs"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2788,7 +2788,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Ba")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ba"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2816,7 +2816,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "La")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("La"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2845,7 +2845,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Ce")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ce"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2873,7 +2873,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Pr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2906,7 +2906,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MAGNETO, 2)))
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
-            .setProperty(GTMaterialProperties.FORMULA, "Nd")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nd"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2934,7 +2934,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Pm")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pm"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2964,7 +2964,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Sm")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sm"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -2993,7 +2993,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Eu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Eu"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3021,7 +3021,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Gd")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Gd"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3049,7 +3049,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Tb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Tb"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3077,7 +3077,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Dy")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Dy"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3105,7 +3105,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Ho")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ho"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3132,7 +3132,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Er")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Er"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3159,7 +3159,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Tm")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Tm"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3187,7 +3187,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Yb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Yb"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3214,7 +3214,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Lu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Lu"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3245,7 +3245,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.VINCULUM, 1)))
             .setProperty(GTMaterialProperties.TIER, 3)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
-            .setProperty(GTMaterialProperties.FORMULA, "Ta")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ta"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
@@ -3282,7 +3282,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 3), new AspectRefStack(TCAspects.TUTAMEN, 1)))
             .setProperty(GTMaterialProperties.TIER, 3)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
-            .setProperty(GTMaterialProperties.FORMULA, "W")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("W"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
@@ -3319,7 +3319,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MACHINA, 1), new AspectRefStack(TCAspects.NEBRISUM, 1)))
             .setProperty(GTMaterialProperties.TIER, 3)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
-            .setProperty(GTMaterialProperties.FORMULA, "Os")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Os"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3357,7 +3357,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MACHINA, 1)))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "Ir")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ir"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3394,7 +3394,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.NEBRISUM, 1)))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "Pt")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pt"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3436,7 +3436,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.LUCRUM, 2)))
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
-            .setProperty(GTMaterialProperties.FORMULA, "Au")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Au"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)
@@ -3465,7 +3465,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 1), new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.VENENUM, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Hg")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Hg"))
             .build();
         Materials.Lead = PipeMaterials.newMaterial("Lead", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF8C648C)
@@ -3497,7 +3497,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.arthropods")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 2)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.ORDO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Pb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pb"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3528,7 +3528,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.arthropods")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 4)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.INSTRUMENTUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Bi")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Bi"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3548,7 +3548,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AER, 1), new AspectRefStack(TCAspects.RADIO, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Rn")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Rn"))
             .build();
         Materials.Francium = MaterialLibAPI.newMaterial("gregtech", "Francium_GT5U", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFFF3900)
@@ -3564,7 +3564,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.RADIO, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Fr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fr"))
             .build();
         Materials.Thorium = MaterialLibAPI.newMaterial("gregtech", "Thorium", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF001E00)
@@ -3594,7 +3594,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 1)
-            .setProperty(GTMaterialProperties.FORMULA, "Th")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Th"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3628,7 +3628,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.RADIO, 2)))
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.SUPERSCRIPT2 + CustomGlyphs.SUPERSCRIPT3 + CustomGlyphs.SUPERSCRIPT5 + "U")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.SUPERSCRIPT2 + CustomGlyphs.SUPERSCRIPT3 + CustomGlyphs.SUPERSCRIPT5 + "U"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3660,7 +3660,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.RADIO, 1)))
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
-            .setProperty(GTMaterialProperties.FORMULA, "U")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("U"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3693,7 +3693,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 1)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.RADIO, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Pu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pu"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3725,7 +3725,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.RADIO, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.SUPERSCRIPT2 + CustomGlyphs.SUPERSCRIPT4 + CustomGlyphs.SUPERSCRIPT1 + "Pu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.SUPERSCRIPT2 + CustomGlyphs.SUPERSCRIPT4 + CustomGlyphs.SUPERSCRIPT1 + "Pu"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3756,7 +3756,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TIER, 1)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Am")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Am"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3802,7 +3802,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 491520)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MAGNETO, 1), new AspectRefStack(TCAspects.ELECTRUM, 4)))
-            .setProperty(GTMaterialProperties.FORMULA, "M" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("M" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK))
             .build();
         Materials.TengamPurified = MaterialLibAPI.newMaterial("gregtech", "TengamPurified", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFBADF70)
@@ -3821,7 +3821,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 491520)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MAGNETO, 2), new AspectRefStack(TCAspects.ELECTRUM, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "M")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("M"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3845,7 +3845,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 491520)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MAGNETO, 4), new AspectRefStack(TCAspects.ELECTRUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.HIGH_VOLTAGE + "M" + CustomGlyphs.MAGNET)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.HIGH_VOLTAGE + "M" + CustomGlyphs.MAGNET))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -3877,7 +3877,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 125829120)
-            .setProperty(GTMaterialProperties.FORMULA, "✦✦✦✦✦")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("✦✦✦✦✦"))
             .build();
         Materials.BoundlessCosmicSolder = MaterialLibAPI.newMaterial("gregtech", "BoundlessCosmicSolder", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -3892,7 +3892,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 125829120)
-            .setProperty(GTMaterialProperties.FORMULA, "✧✦✧✦✧")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("✧✦✧✦✧"))
             .build();
         Materials.ComputationBase = MaterialLibAPI.newMaterial("gregtech", "ComputationBase", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF523A51)
@@ -3909,7 +3909,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 503316480)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "01010011 01000111")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("01010011 01000111"))
             .build();
         // spotless:on
     }
@@ -4014,7 +4014,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "RhMa")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("RhMa"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -4047,8 +4047,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "[-Stellar-Stellar-]")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("[-Stellar-Stellar-]"))
             .build();
         Materials.Neutronium = PipeMaterials.newMaterial("Neutronium", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFAFAFA)
@@ -4082,7 +4081,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 1250)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 4), new AspectRefStack(TCAspects.VITREUS, 3), new AspectRefStack(TCAspects.ALIENIS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Nt")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nt"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)
@@ -4102,8 +4101,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "Stellar")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Stellar"))
             .build();
         Materials.SuperconductorUIVBase = PipeMaterials.newMaterial("SuperconductorUIVBase", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFE558B1)
@@ -4124,7 +4122,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 3200)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 31457280)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 34)))
-            .setProperty(GTMaterialProperties.FORMULA, "(C₁₄Os₁₁O₇Ag₃SpH₂O)₄?₁" + CustomGlyphs.SUBSCRIPT0 + "(Fs⚶)₆(⌘☯☯⌘)₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(C₁₄Os₁₁O₇Ag₃SpH₂O)₄?₁" + CustomGlyphs.SUBSCRIPT0 + "(Fs⚶)₆(⌘☯☯⌘)₅"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -4153,7 +4151,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "NrAuMa*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NrAuMa*"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(Shapes.electrode)
             .build();
@@ -4187,7 +4185,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 3200)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 125829120)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 40)))
-            .setProperty(GTMaterialProperties.FORMULA, "?₆Or₃(Hy⚶)₁₁(((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + ")₅۞₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("?₆Or₃(Hy⚶)₁₁(((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + ")₅۞₂"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -4252,7 +4250,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 503316480)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "\u03A3" + EnumChatFormatting.OBFUSCATED + "X")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("\u03A3" + EnumChatFormatting.OBFUSCATED + "X"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(Shapes.nanite)
             .generateShape(Shapes.electrode)
@@ -4292,7 +4290,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "En⦼")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("En⦼"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(Shapes.nanite)
             .build();
@@ -4332,7 +4330,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 125829120)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "M⎋")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("M⎋"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(Shapes.nanite)
             .build();
@@ -4349,7 +4347,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 144)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
-            .setProperty(GTMaterialProperties.FORMULA, EnumChatFormatting.OBFUSCATED + "X" + EnumChatFormatting.RESET + EnumChatFormatting.GRAY + "g" + EnumChatFormatting.OBFUSCATED + "X")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(EnumChatFormatting.OBFUSCATED + "X" + EnumChatFormatting.RESET + EnumChatFormatting.GRAY + "g" + EnumChatFormatting.OBFUSCATED + "X"))
             .build();
         Materials.PhononMedium = MaterialLibAPI.newMaterial("gregtech", "PhononMedium", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -4363,7 +4361,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 145)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
-            .setProperty(GTMaterialProperties.FORMULA, "((Si₅O₁" + CustomGlyphs.SUBSCRIPT0 + "Fe)₃(Bi₂Te₃)₄ZrO₂Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₅Og*Pr₁₅((C₁₄Os₁₁O₇Ag₃SpH₂O)₄?₁" + CustomGlyphs.SUBSCRIPT0 + "(Fs⚶)₆(⌘☯☯⌘)₅)₆〄₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((Si₅O₁" + CustomGlyphs.SUBSCRIPT0 + "Fe)₃(Bi₂Te₃)₄ZrO₂Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₅Og*Pr₁₅((C₁₄Os₁₁O₇Ag₃SpH₂O)₄?₁" + CustomGlyphs.SUBSCRIPT0 + "(Fs⚶)₆(⌘☯☯⌘)₅)₆〄₄"))
             .build();
         Materials.PhononCrystalSolution = MaterialLibAPI.newMaterial("gregtech", "PhononCrystalSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -4377,7 +4375,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 146)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
-            .setProperty(GTMaterialProperties.FORMULA, "〄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("〄"))
             .build();
         Materials.SixPhasedCopper = MaterialLibAPI.newMaterial("gregtech", "SixPhasedCopper", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFFF7814)
@@ -4405,7 +4403,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ITER, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "✢")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("✢"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)
@@ -4432,7 +4430,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.SENSUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Tn₁₁Or₈Rb₁₁(" + CustomGlyphs.BRIMSTONE + "Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₇⽕₁₃?₁₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Tn₁₁Or₈Rb₁₁(" + CustomGlyphs.BRIMSTONE + "Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₇⽕₁₃?₁₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -4460,7 +4458,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.SENSUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "⸎")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("⸎"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -4515,7 +4513,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "(TsЖ)₂(W₈Nq*₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃SpPu)₂Tt₂((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + "If*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(TsЖ)₂(W₈Nq*₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃SpPu)₂Tt₂((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + "If*"))
             .build();
         Materials.HotProtoHalkonite = MaterialLibAPI.newMaterial("gregtech", "HotProtoHalkonite", TextureSet.of("gregtech", "CUSTOM/hotprotohalkonite"))
             .setTint(0xFFFFFFFF)
@@ -4542,7 +4540,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "(TsЖ)₂(W₈Nq*₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃SpPu)₂Tt₂((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + "If*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(TsЖ)₂(W₈Nq*₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃SpPu)₂Tt₂((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + "If*"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.ProtoHalkonite = MaterialLibAPI.newMaterial("gregtech", "ProtoHalkonite", TextureSet.of("gregtech", "CUSTOM/protohalkonite"))
@@ -4571,7 +4569,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "(TsЖ)₂(W₈Nq*₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃SpPu)₂Tt₂((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + "If*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(TsЖ)₂(W₈Nq*₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃SpPu)₂Tt₂((CW)₇Ti₃)₃" + CustomGlyphs.FIRE + CustomGlyphs.EARTH + CustomGlyphs.CHAOS + "If*"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.MoltenExoHalkoniteBase = MaterialLibAPI.newMaterial("gregtech", "MoltenExoHalkoniteBase", TextureSet.of("gregtech", "FLUID"))
@@ -4715,7 +4713,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 122880)
-            .setProperty(GTMaterialProperties.FORMULA, "NqΔ")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NqΔ"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -4766,7 +4764,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "ඞ")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ඞ"))
             .build();
         Materials.Chlorite = MaterialLibAPI.newMaterial("gregtech", "Chlorite", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF607D6C)
@@ -4778,7 +4776,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconDioxide), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Water), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 5L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₃Mg₂(Al₂O₃)(SiO₂)₃(H₂O)₄O₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₃Mg₂(Al₂O₃)(SiO₂)₃(H₂O)₄O₅"))
             .build();
         Materials.Staurolite = MaterialLibAPI.newMaterial("gregtech", "Staurolite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF3F2816)
@@ -4790,7 +4788,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconDioxide), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 16L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₂Al₉(SiO₂)₄O₁₆H")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₂Al₉(SiO₂)₄O₁₆H"))
             .build();
         Materials.Cordierite = MaterialLibAPI.newMaterial("gregtech", "Cordierite", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF434B82)
@@ -4802,7 +4800,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconDioxide), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 5L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
-            .setProperty(GTMaterialProperties.FORMULA, "FeMg(SiO₂)₅(Al₂O₃)O₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeMg(SiO₂)₅(Al₂O₃)O₅"))
             .build();
         Materials.Datolite = MaterialLibAPI.newMaterial("gregtech", "Datolite", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFEAC4CE)
@@ -4814,7 +4812,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconDioxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "CaB(SiO₂)O₃H")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaB(SiO₂)O₃H"))
             .build();
         Materials.MetamorphicMineralMixture = MaterialLibAPI.newMaterial("gregtech", "MetamorphicMineralMixture", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF6C8294)
@@ -4836,7 +4834,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 8L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "NaAlSi₃O₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaAlSi₃O₈"))
             .build();
         Materials.UnformedHexanite = MaterialLibAPI.newMaterial("gregtech", "UnformedHexanite", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF3FB094)
@@ -4854,7 +4852,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Hx*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Hx*"))
             .build();
         Materials.Hexanite = MaterialLibAPI.newMaterial("gregtech", "Hexanite", TextureSet.of("gregtech", "NUCLEAR"))
             .setTint(0xFF3FB094)
@@ -4879,7 +4877,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Hx⚶")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Hx⚶"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.ImpureFranciumSolution = MaterialLibAPI.newMaterial("gregtech", "ImpureFranciumSolution", TextureSet.of("gregtech", "FLUID"))
@@ -4916,7 +4914,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Francium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
-            .setProperty(GTMaterialProperties.FORMULA, "FrOH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FrOH"))
             .build();
         Materials.ThoriumElutionAdsorbent = MaterialLibAPI.newMaterial("gregtech", "ThoriumElutionAdsorbent", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF07835A)
@@ -4956,7 +4954,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "PCl₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("PCl₅"))
             .build();
         Materials.ToxicAir = MaterialLibAPI.newMaterial("gregtech", "ToxicAir", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF4D5F3E)
@@ -5053,7 +5051,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
-            .setProperty(GTMaterialProperties.FORMULA, "H₂SO₃Cl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂SO₃Cl"))
             .build();
         Materials.Shijima = MaterialLibAPI.newMaterial("gregtech", "Shijima", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFF0F0F0)
@@ -5073,7 +5071,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 122880)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "((Nh₂Ma)₃" + CustomGlyphs.CIRCLE_CROSS + "C₆)₈Tb₇Tc₄(" + CustomGlyphs.FIXED_JAPANESE_OPENING_QUOTE + "Fe/C⌋)₄Fl₃If")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((Nh₂Ma)₃" + CustomGlyphs.CIRCLE_CROSS + "C₆)₈Tb₇Tc₄(" + CustomGlyphs.FIXED_JAPANESE_OPENING_QUOTE + "Fe/C⌋)₄Fl₃If"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5095,7 +5093,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 122880)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "(SnFe)₈(Ru₂Ir)₇(Ke₅Nq₉)₄(Ad₅Nq₂La₃)₄Cf₃" + "(Co₇Cr₇Mn₄Ti₂)₃(" + CustomGlyphs.AIR + CustomGlyphs.EARTH + CustomGlyphs.FIRE + CustomGlyphs.WATER + ")(SiC)GaAmPdBiGe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SnFe)₈(Ru₂Ir)₇(Ke₅Nq₉)₄(Ad₅Nq₂La₃)₄Cf₃" + "(Co₇Cr₇Mn₄Ti₂)₃(" + CustomGlyphs.AIR + CustomGlyphs.EARTH + CustomGlyphs.FIRE + CustomGlyphs.WATER + ")(SiC)GaAmPdBiGe"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5134,7 +5132,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.CRYSTALLISABLE, GTMaterialFlag.NO_RECIPES, GTMaterialFlag.NO_RECYCLING_RECIPES, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 2013265912)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, EnumChatFormatting.OBFUSCATED + "?????????")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(EnumChatFormatting.OBFUSCATED + "?????????"))
             .build();
         Materials.Manasteel = MaterialLibAPI.newMaterial("gregtech", "Manasteel", TextureSet.of("gregtech", "CUSTOM/Manasteel"))
             .setTint(0xFF46AAE6)
@@ -5164,7 +5162,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 3), new AspectRefStack(TCAspects.PRAECANTATIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ms")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ms"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5195,7 +5193,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.PRAECANTATIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Tr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Tr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5226,7 +5224,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 3), new AspectRefStack(TCAspects.PRAECANTATIO, 2), new AspectRefStack(TCAspects.AURAM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ef")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ef"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5246,7 +5244,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 2), new AspectRefStack(TCAspects.VICTUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Lv")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Lv"))
             .build();
         Materials.GaiaSpirit = MaterialLibAPI.newMaterial("gregtech", "GaiaSpirit", TextureSet.of("gregtech", "CUSTOM/GaiaSpirit"))
             .setTint(0xFFFFFFFF)
@@ -5268,7 +5266,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 205)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.SOFT, GTMaterialFlag.TRANSPARENT))
-            .setProperty(GTMaterialProperties.FORMULA, "Gs")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Gs"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Livingwood = MaterialLibAPI.newMaterial("gregtech", "Livingwood", TextureSet.of("gregtech", "CUSTOM/Livingwood"))
@@ -5290,7 +5288,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.WOOD))
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ARBOR, 4), new AspectRefStack(TCAspects.VICTUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Lw")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Lw"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Dreamwood = MaterialLibAPI.newMaterial("gregtech", "Dreamwood", TextureSet.of("gregtech", "CUSTOM/Dreamwood"))
@@ -5312,7 +5310,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.WOOD))
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ARBOR, 4), new AspectRefStack(TCAspects.AURAM, 2), new AspectRefStack(TCAspects.PRAECANTATIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Dw")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Dw"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.ManaDiamond = MaterialLibAPI.newMaterial("gregtech", "ManaDiamond", TextureSet.of("gregtech", "CUSTOM/ManaDiamond"))
@@ -5332,7 +5330,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 208)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.TRANSPARENT))
-            .setProperty(GTMaterialProperties.FORMULA, "Ma₄C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ma₄C"))
             .build();
         Materials.Dragonstone = MaterialLibAPI.newMaterial("gregtech", "BotaniaDragonstone", TextureSet.of("gregtech", "CUSTOM/Dragonstone"))
             .setTint(0xFFFFFFFF)
@@ -5351,7 +5349,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 209)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.TRANSPARENT))
-            .setProperty(GTMaterialProperties.FORMULA, "Dg")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Dg"))
             .build();
         Materials.DenseSteam = MaterialLibAPI.newMaterial("gregtech", "DenseSteam", TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFFFF)
@@ -5394,7 +5392,7 @@ public class Materials {
             .setLocalizationKey("Material.platinumgroupsludge")
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 241)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "(SiO₂)" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "Au" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "Pt" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "Pd" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SiO₂)" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "Au" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "Pt" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "Pd" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??"))
             .build();
         Materials.WeedEX9000 = MaterialLibAPI.newMaterial("gregtech", "WeedEX9000", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF40E056)
@@ -5418,7 +5416,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "KOH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KOH"))
             .build();
         Materials.CaesiumHydroxide = MaterialLibAPI.newMaterial("gregtech", "CaesiumHydroxide_GT5U", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFBECAEE)
@@ -5430,7 +5428,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Caesium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "CsOH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CsOH"))
             .build();
         // spotless:on
     }
@@ -5455,7 +5453,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.NO_RECYCLING, GTMaterialFlag.NO_SMASHING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??"))
             .build();
         Materials.Bronze = PipeMaterials.newMaterial("Bronze", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFF8000)
@@ -5483,7 +5481,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.INSTRUMENTUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SnCu₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SnCu₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1144)
@@ -5513,7 +5511,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 2)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.INSTRUMENTUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "ZnCu₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ZnCu₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1190)
@@ -5542,7 +5540,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.arthropods")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.GELUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₂Ni")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₂Ni"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1783)
@@ -5572,7 +5570,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.endermen")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "AgAu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("AgAu"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1285)
@@ -5603,7 +5601,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 2)
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe*"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5640,7 +5638,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.ORDO, 1)))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5670,7 +5668,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₆CrMnNi")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₆CrMnNi"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1810)
@@ -5699,7 +5697,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.BLASTFURNACE_CALCITE_TRIPLE, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSMUTABLE_NUGGETS))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
-            .setProperty(GTMaterialProperties.FORMULA, "¿Fe?")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("¿Fe?"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5721,7 +5719,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MACHINA, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "Cu(Si(FeS₂)₅(CrAl₂O₃)Hg₃)₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu(Si(FeS₂)₅(CrAl₂O₃)Hg₃)₄"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5741,7 +5739,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "AgRp₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("AgRp₄"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 960)
@@ -5766,7 +5764,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "CuNi")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CuNi"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1542)
@@ -5797,7 +5795,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "Ni₄Cr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ni₄Cr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5826,7 +5824,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "FeAlCr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeAlCr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5851,7 +5849,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "MgAl₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MgAl₂"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 929)
@@ -5873,7 +5871,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.MORTAR_GRINDABLE, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.SOLDERING_MATERIAL, GTMaterialFlag.SOLDERING_MATERIAL_GOOD))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "Sn₉Sb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sn₉Sb"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5892,7 +5890,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
-            .setProperty(GTMaterialProperties.FORMULA, "Pb₄Sb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pb₄Sb"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 660)
@@ -5925,7 +5923,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
             .setProperty(GTMaterialProperties.TIER, 4)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)W")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)W"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
@@ -5961,7 +5959,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
             .setProperty(GTMaterialProperties.TIER, 3)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
-            .setProperty(GTMaterialProperties.FORMULA, "Ir₃Os")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ir₃Os"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -5985,7 +5983,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Su")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Su"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6014,7 +6012,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.GAS_MULTIPLIER, 5.0F)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
-            .setProperty(GTMaterialProperties.FORMULA, "Ad")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ad"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6043,8 +6041,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
-            .setProperty(GTMaterialProperties.FORMULA, "The formula is too long...")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("The formula is too long..."))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6077,7 +6074,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.untouching")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.ALIENIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Sn₂Ag₂Pt₂)₂(FeMa)(BeK₄N₅Ma₆)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Sn₂Ag₂Pt₂)₂(FeMa)(BeK₄N₅Ma₆)"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6102,7 +6099,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Gold), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "AuMa*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("AuMa*"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6143,7 +6140,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 3), new AspectRefStack(TCAspects.RADIO, 1), new AspectRefStack(TCAspects.NEBRISUM, 1)))
             .setProperty(GTMaterialProperties.TIER, 5)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 7680L)
-            .setProperty(GTMaterialProperties.FORMULA, "Nq")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nq"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6174,7 +6171,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 4), new AspectRefStack(TCAspects.NEBRISUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Nq₂KeC")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nq₂KeC"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6211,7 +6208,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 3), new AspectRefStack(TCAspects.RADIO, 2), new AspectRefStack(TCAspects.NEBRISUM, 2)))
             .setProperty(GTMaterialProperties.TIER, 4)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
-            .setProperty(GTMaterialProperties.FORMULA, "Nq+")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nq+"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6250,7 +6247,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 4), new AspectRefStack(TCAspects.RADIO, 3), new AspectRefStack(TCAspects.NEBRISUM, 3)))
             .setProperty(GTMaterialProperties.TIER, 9)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1966080L)
-            .setProperty(GTMaterialProperties.FORMULA, "Nq*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nq*"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6274,7 +6271,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.STEAM_MULTIPLIER, 16.0F)
             .setProperty(GTMaterialProperties.GAS_MULTIPLIER, 16.0F)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
-            .setProperty(GTMaterialProperties.FORMULA, "Du")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Du"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6306,7 +6303,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.ORDO, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Tn")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Tn"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
@@ -6341,7 +6338,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.lootBonusDigger")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 2)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.PRAECANTATIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "FeMa")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeMa"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 3405)
@@ -6375,7 +6372,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.lootBonusDigger")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Pt₂(FeMa)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pt₂(FeMa)"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6402,7 +6399,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.endermen")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 5)
-            .setProperty(GTMaterialProperties.FORMULA, "Ag₂(FeMa)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ag₂(FeMa)"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1957)
@@ -6437,7 +6434,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 4)
-            .setProperty(GTMaterialProperties.FORMULA, "Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1697)
@@ -6468,7 +6465,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 5)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₉Mn₄Cr₄CSiV")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₉Mn₄Cr₄CSiV"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6500,7 +6497,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe(FeMa)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe(FeMa)₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6528,7 +6525,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 4)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)(FeMa)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)(FeMa)₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 3006)
@@ -6561,7 +6558,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.lootBonusDigger")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₉((COH₃)Ma)₉Au")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₉((COH₃)Ma)₉Au"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1977)
@@ -6593,7 +6590,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.lootBonusDigger")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 2)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.HERBA, 2), new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.PRAECANTATIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)Ma")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)Ma"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6626,7 +6623,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.BLASTFURNACE_CALCITE_TRIPLE, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSMUTABLE_NUGGETS))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MAGNETO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SpFe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpFe"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6656,7 +6653,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MAGNETO, 1), new AspectRefStack(TCAspects.ORDO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SpFe₅" + CustomGlyphs.SUBSCRIPT0 + "C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpFe₅" + CustomGlyphs.SUBSCRIPT0 + "C"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6682,7 +6679,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.fire")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 2)
-            .setProperty(GTMaterialProperties.FORMULA, "Sp₆Fe" + CustomGlyphs.PICKAXE)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sp₆Fe" + CustomGlyphs.PICKAXE))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6707,7 +6704,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "(ZnCu₃)₇SnCo")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(ZnCu₃)₇SnCo"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1178)
@@ -6735,7 +6732,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "Co₅Cr₂NiMo")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Co₅Cr₂NiMo"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6756,7 +6753,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.MORTAR_GRINDABLE, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "Cu*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu*"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6796,7 +6793,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.fire")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 3), new AspectRefStack(TCAspects.IGNIS, 3), new AspectRefStack(TCAspects.CORPUS, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.BRIMSTONE + "Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.BRIMSTONE + "Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -6820,7 +6817,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.fire")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "⽕")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("⽕"))
             .build();
         Materials.RedSteel = MaterialLibAPI.newMaterial("gregtech", "RedSteel", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF8C6464)
@@ -6847,7 +6844,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 4)
-            .setProperty(GTMaterialProperties.FORMULA, "(CuAg₄)(BiZnCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₂(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃)₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(CuAg₄)(BiZnCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₂(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃)₄"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1591)
@@ -6877,7 +6874,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 5)
-            .setProperty(GTMaterialProperties.FORMULA, "(CuAu₄)(ZnCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₂(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃)₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(CuAu₄)(ZnCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₂(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃)₄"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1617)
@@ -6907,7 +6904,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.endermen")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 4)
-            .setProperty(GTMaterialProperties.FORMULA, "CuAg₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CuAg₄"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1258)
@@ -6937,7 +6934,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.undead")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 4)
-            .setProperty(GTMaterialProperties.FORMULA, "CuAu₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CuAu₄"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1341)
@@ -6966,7 +6963,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.undead")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 2)
-            .setProperty(GTMaterialProperties.FORMULA, "AuAgCu₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("AuAgCu₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1328)
@@ -6996,7 +6993,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.arthropods")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 5)
-            .setProperty(GTMaterialProperties.FORMULA, "BiZnCu₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("BiZnCu₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1061)
@@ -7024,7 +7021,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MAGNETO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Fe" + CustomGlyphs.MAGNET)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe" + CustomGlyphs.MAGNET))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7055,7 +7052,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 1), new AspectRefStack(TCAspects.ORDO, 1), new AspectRefStack(TCAspects.MAGNETO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C" + CustomGlyphs.MAGNET)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C" + CustomGlyphs.MAGNET))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7086,7 +7083,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 1), new AspectRefStack(TCAspects.MAGNETO, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "Nd" + CustomGlyphs.MAGNET)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nd" + CustomGlyphs.MAGNET))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7110,7 +7107,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
-            .setProperty(GTMaterialProperties.FORMULA, "V₃Ga")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("V₃Ga"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7131,7 +7128,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
-            .setProperty(GTMaterialProperties.FORMULA, "YBa₂Cu₃O₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("YBa₂Cu₃O₇"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
@@ -7153,7 +7150,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "NbN")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NbN"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7176,7 +7173,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
-            .setProperty(GTMaterialProperties.FORMULA, "NbTi")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NbTi"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7201,7 +7198,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MACHINA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "CrO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CrO₂"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7232,7 +7229,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 1), new AspectRefStack(TCAspects.METALLUM, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₂Ma")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₂Ma"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 2874)
@@ -7259,7 +7256,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.INSTRUMENTUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SnFe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SnFe"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1158)
@@ -7291,7 +7288,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi)C(MgFeSi₂O₈)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi)C(MgFeSi₂O₈)"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 817)
             .build();
@@ -7321,7 +7318,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.EnergeticAlloy = PipeMaterials.newMaterial("EnergeticAlloy", TextureSet.of("gregtech", "CUSTOM/energetic"))
@@ -7349,7 +7346,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "(((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)FeAg)Au(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)FeAg)Au(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃)"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1424)
@@ -7380,7 +7377,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
-            .setProperty(GTMaterialProperties.FORMULA, "((((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)FeAg)Au(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃))((BeK₄N₅Ma₆)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa))Cr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)FeAg)Au(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃))((BeK₄N₅Ma₆)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa))Cr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7409,7 +7406,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DENSITY_MULTIPLIER, 4)
             .setProperty(GTMaterialProperties.DENSITY_DIVIDER, 3)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "Sh₆(FeMa₃)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sh₆(FeMa₃)₂"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7438,7 +7435,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)FeAg")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)FeAg"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1238)
             .build();
@@ -7471,7 +7468,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 5)
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
-            .setProperty(GTMaterialProperties.FORMULA, "WC")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("WC"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7499,7 +7496,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "VCr(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("VCr(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₇"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7531,7 +7528,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 4)
-            .setProperty(GTMaterialProperties.FORMULA, "((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)W)₅CrMo₂V")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)W)₅CrMo₂V"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7562,7 +7559,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 5)
-            .setProperty(GTMaterialProperties.FORMULA, "(((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)W)₅CrMo₂V)₆CoMnSi")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)W)₅CrMo₂V)₆CoMnSi"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7594,7 +7591,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 5)
-            .setProperty(GTMaterialProperties.FORMULA, "(((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)W)₅CrMo₂V)₆Ir₂Os")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)W)₅CrMo₂V)₆Ir₂Os"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7610,7 +7607,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DENSITY_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
-            .setProperty(GTMaterialProperties.FORMULA, "TiO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("TiO₂"))
             .build();
         Materials.Titaniumtetrachloride = MaterialLibAPI.newMaterial("gregtech", "Titaniumtetrachloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFD40D5C)
@@ -7623,7 +7620,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 4L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
-            .setProperty(GTMaterialProperties.FORMULA, "TiCl₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("TiCl₄"))
             .build();
         Materials.Magnesiumchloride = MaterialLibAPI.newMaterial("gregtech", "Magnesiumchloride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFD40D5C)
@@ -7635,7 +7632,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 2L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
-            .setProperty(GTMaterialProperties.FORMULA, "MgCl₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MgCl₂"))
             .generateShape(CellShapes.cellSolid)
             .build();
         Materials.PulsatingIron = MaterialLibAPI.newMaterial("gregtech", "PulsatingIron", TextureSet.of("gregtech", "CUSTOM/darksteel"))
@@ -7663,7 +7660,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe(BeK₄N₅Ma₆)((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe(BeK₄N₅Ma₆)((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1519)
             .build();
@@ -7694,7 +7691,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "?Au??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("?Au??"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7724,7 +7721,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 402)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.ALIENIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Sn₂Ag₂Pt₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sn₂Ag₂Pt₂"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7754,7 +7751,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "(Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Ardite = MaterialLibAPI.newMaterial("gregtech", "Ardite", TextureSet.of("gregtech", "METALLIC"))
@@ -7784,7 +7781,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSMUTABLE_NUGGETS))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Ai")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ai"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7812,7 +7809,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₂(C(MgFeSi₂O₈)₈)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₂(C(MgFeSi₂O₈)₈)"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7840,7 +7837,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "???C₉Nh₃Fe₂(C(MgFeSi₂O₈)₈)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("???C₉Nh₃Fe₂(C(MgFeSi₂O₈)₈)"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7868,7 +7865,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "???C₉Nh₃Fe₂(C(MgFeSi₂O₈)₈)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("???C₉Nh₃Fe₂(C(MgFeSi₂O₈)₈)"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7899,7 +7896,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.STRONTIO, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "AiCo")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("AiCo"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7929,7 +7926,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Samarium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Zinc), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSMUTABLE_NUGGETS))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "SpPt₂FeMa")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpPt₂FeMa"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7959,7 +7956,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 122880)
-            .setProperty(GTMaterialProperties.FORMULA, "SpPu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpPu"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -7986,7 +7983,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSMUTABLE_NUGGETS))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "SpH₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpH₂O"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8013,7 +8010,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSMUTABLE_NUGGETS))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "SpPb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpPb"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8048,7 +8045,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
-            .setProperty(GTMaterialProperties.FORMULA, "Qt")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Qt"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8078,7 +8075,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "Al₆CuMnMg")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₆CuMnMg"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8112,7 +8109,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.LUCRUM, 2), new AspectRefStack(TCAspects.ALIENIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Oh")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Oh"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8143,7 +8140,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 491520)
-            .setProperty(GTMaterialProperties.FORMULA, "If")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("If"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8174,7 +8171,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 1200)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 122880)
-            .setProperty(GTMaterialProperties.FORMULA, "(SiO₂)₂₆₂₄₄C₉")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SiO₂)₂₆₂₄₄C₉"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Unstable = MaterialLibAPI.newMaterial("gregtech", "Unstable", TextureSet.of("gregtech", "SHINY"))
@@ -8192,7 +8189,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PERDITIO, 4)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.FIXED_JAPANESE_OPENING_QUOTE + "Fe/C⌋")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.FIXED_JAPANESE_OPENING_QUOTE + "Fe/C⌋"))
             .build();
         Materials.Infinity = PipeMaterials.newMaterial("Infinity", TextureSet.of("gregtech", "CUSTOM/infinity"))
             .setTint(0xFFFFFFFF)
@@ -8227,7 +8224,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1966080)
-            .setProperty(GTMaterialProperties.FORMULA, "If*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("If*"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.electrode)
@@ -8259,7 +8256,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.CIRCLE_STAR)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.CIRCLE_STAR))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8286,7 +8283,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.RADIO, 1), new AspectRefStack(TCAspects.MAGNETO, 10)))
-            .setProperty(GTMaterialProperties.FORMULA, "Sm" + CustomGlyphs.MAGNET)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sm" + CustomGlyphs.MAGNET))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8312,7 +8309,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.STRONTIO, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Zn₅(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₂(MgFeSi₂O₈)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Zn₅(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₂(MgFeSi₂O₈)₂"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 929)
@@ -8343,7 +8340,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "(((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi)C(MgFeSi₂O₈))W?")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi)C(MgFeSi₂O₈))W?"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8371,7 +8368,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "?(Na₂LiAl₂Si₂O₇(H₂O)₂)(SiO₂)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("?(Na₂LiAl₂Si₂O₇(H₂O)₂)(SiO₂)"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 167)
@@ -8403,7 +8400,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 572)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
-            .setProperty(GTMaterialProperties.FORMULA, "AuC(Fe(BeK₄N₅Ma₆)((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC))")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("AuC(Fe(BeK₄N₅Ma₆)((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC))"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8435,7 +8432,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 739)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 3840)
-            .setProperty(GTMaterialProperties.FORMULA, "((((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi)C(MgFeSi₂O₈))W?)((BeK₄N₅Ma₆)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa))Oh")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi)C(MgFeSi₂O₈))W?)((BeK₄N₅Ma₆)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa))Oh"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8466,7 +8463,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 1000)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
-            .setProperty(GTMaterialProperties.FORMULA, "(Nh₂Ma)₃" + CustomGlyphs.CIRCLE_CROSS + "C₆(((((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi)C(MgFeSi₂O₈))W?)((BeK₄N₅Ma₆)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa))Oh)Nq")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Nh₂Ma)₃" + CustomGlyphs.CIRCLE_CROSS + "C₆(((((Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)CSi)C(MgFeSi₂O₈))W?)((BeK₄N₅Ma₆)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa))Oh)Nq"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.CrystallinePinkSlime = MaterialLibAPI.newMaterial("gregtech", "CrystallinePinkSlime", TextureSet.of("gregtech", "CUSTOM/crystallinepinkslime"))
@@ -8497,7 +8494,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 580)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
-            .setProperty(GTMaterialProperties.FORMULA, "(AuC(Fe(BeK₄N₅Ma₆)((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)))C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(AuC(Fe(BeK₄N₅Ma₆)((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)))C"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.EnergeticSilver = MaterialLibAPI.newMaterial("gregtech", "EnergeticSilver", TextureSet.of("gregtech", "CUSTOM/energeticsilver"))
@@ -8525,7 +8522,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Ag(((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)FeAg)(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ag(((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)FeAg)(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃)"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1389)
@@ -8557,7 +8554,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 321)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
-            .setProperty(GTMaterialProperties.FORMULA, "(Ag(((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)FeAg)(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃))((BeK₄N₅Ma₆)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa))Cr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Ag(((Si(FeS₂)₅(CrAl₂O₃)Hg₃)SiC)FeAg)(Ni(AuAgCu₃)(Fe₅" + CustomGlyphs.SUBSCRIPT0 + "C)₃))((BeK₄N₅Ma₆)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa))Cr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8671,7 +8668,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₅H₁₄O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₅H₁₄O"))
             .build();
         Materials.HydricSulfide = MaterialLibAPI.newMaterial("gregtech", "HydricSulfide", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -8683,7 +8680,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "H₂S")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂S"))
             .build();
         Materials.Epoxid = MaterialLibAPI.newMaterial("gregtech", "Epoxid", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC88C14)
@@ -8708,7 +8705,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MOTUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₂₁H₂₄O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂₁H₂₄O₄"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.RubberSilicone = MaterialLibAPI.newMaterial("gregtech", "Silicone", TextureSet.of("gregtech", "DULL"))
@@ -8734,7 +8731,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.BOUNCY, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.STRETCHY))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MOTUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₆OSi")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₆OSi"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Polycaprolactam = MaterialLibAPI.newMaterial("gregtech", "Polycaprolactam", TextureSet.of("gregtech", "DULL"))
@@ -8762,7 +8759,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MOTUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₁₁NO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₆H₁₁NO"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Polytetrafluoroethylene = PipeMaterials.newMaterial("Polytetrafluoroethylene", TextureSet.of("gregtech", "DULL"))
@@ -8789,7 +8786,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.STRETCHY))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MOTUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₂F₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂F₄"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Alduorite = MaterialLibAPI.newMaterial("gregtech", "Alduorite", TextureSet.of("gregtech", "SHINY"))
@@ -8814,7 +8811,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.STEAM_MULTIPLIER, 6.0F)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "SpAl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpAl"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8837,7 +8834,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Samarium), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
-            .setProperty(GTMaterialProperties.FORMULA, "SpRb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpRb"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8863,7 +8860,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.STEAM_MULTIPLIER, 40.0F)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "SpCu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpCu"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -8881,7 +8878,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("O"))
             .build();
         Materials.LiquidNitrogen = MaterialLibAPI.newMaterial("gregtech", "LiquidNitrogen", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xF0A9D0F5)
@@ -8897,7 +8894,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "N")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("N"))
             .build();
         Materials.LiquidAir = MaterialLibAPI.newMaterial("gregtech", "LiquidAir", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xF0A9D0F5)
@@ -8913,7 +8910,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "N₄" + CustomGlyphs.SUBSCRIPT0 + "O₁₁Ar((CO₂)₂₁He₉(CH₄)₃D)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("N₄" + CustomGlyphs.SUBSCRIPT0 + "O₁₁Ar((CO₂)₂₁He₉(CH₄)₃D)"))
             .build();
         Materials.NobleGases = MaterialLibAPI.newMaterial("gregtech", "NobleGases", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xF0A9D0F5)
@@ -8929,7 +8926,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "(CO₂)₂₁He₉(CH₄)₃D")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(CO₂)₂₁He₉(CH₄)₃D"))
             .build();
         Materials.CarbonDioxide = MaterialLibAPI.newMaterial("gregtech", "CarbonDioxide", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xF0A9D0F5)
@@ -8948,7 +8945,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ICE_ORE, GTMaterialFlag.NO_ORE_PROCESSING, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.ORE_MULTIPLIER, 4)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "CO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CO₂"))
             .build();
         Materials.Diamond = MaterialLibAPI.newMaterial("gregtech", "Diamond", TextureSet.of("gregtech", "CUSTOM/diamond"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DIAMOND"), TextureSet.of("gregtech", "NONE"))
@@ -8979,7 +8976,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 3), new AspectRefStack(TCAspects.LUCRUM, 4)))
-            .setProperty(GTMaterialProperties.FORMULA, "C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C"))
             .build();
         Materials.Emerald = MaterialLibAPI.newMaterial("gregtech", "Emerald", TextureSet.of("gregtech", "CUSTOM/emerald"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "EMERALD"), TextureSet.of("gregtech", "NONE"))
@@ -9006,7 +9003,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 3), new AspectRefStack(TCAspects.LUCRUM, 5)))
-            .setProperty(GTMaterialProperties.FORMULA, "Be₃Al₂Si₆O₁₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Be₃Al₂Si₆O₁₈"))
             .build();
         Materials.Ruby = MaterialLibAPI.newMaterial("gregtech", "Ruby", TextureSet.of("gregtech", "RUBY"))
             .setTint(2147443812)
@@ -9028,7 +9025,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 6), new AspectRefStack(TCAspects.VITREUS, 4)))
-            .setProperty(GTMaterialProperties.FORMULA, "CrAl₂O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CrAl₂O₃"))
             .build();
         Materials.Sapphire = MaterialLibAPI.newMaterial("gregtech", "Sapphire", TextureSet.of("gregtech", "GEM_VERTICAL"))
             .setTint(2137285832)
@@ -9050,7 +9047,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 5), new AspectRefStack(TCAspects.VITREUS, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂O₃"))
             .build();
         // spotless:on
     }
@@ -9078,7 +9075,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 5), new AspectRefStack(TCAspects.VITREUS, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂O₃"))
             .build();
         Materials.Olivine = MaterialLibAPI.newMaterial("gregtech", "Olivine", TextureSet.of("gregtech", "RUBY"))
             .setTint(2140602262)
@@ -9101,7 +9098,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 4), new AspectRefStack(TCAspects.VITREUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Mg₂Fe(SiO₂)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Mg₂Fe(SiO₂)₂"))
             .build();
         Materials.NetherStar = PipeMaterials.newMaterial("NetherStar", TextureSet.of("gregtech", "NETHERSTAR"))
             .setTint(0xFFFFFFFF)
@@ -9125,7 +9122,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.untouching")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
-            .setProperty(GTMaterialProperties.FORMULA, "(Nh₂Ma)₃" + CustomGlyphs.CIRCLE_CROSS + "C₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Nh₂Ma)₃" + CustomGlyphs.CIRCLE_CROSS + "C₆"))
             .build();
         Materials.Topaz = MaterialLibAPI.newMaterial("gregtech", "Topaz", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
             .setTint(2147450880)
@@ -9147,7 +9144,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 6), new AspectRefStack(TCAspects.VITREUS, 4)))
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂SiF₂H₂O₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂SiF₂H₂O₆"))
             .build();
         Materials.Tanzanite = MaterialLibAPI.newMaterial("gregtech", "Tanzanite", TextureSet.of("gregtech", "GEM_VERTICAL"))
             .setTint(2134900936)
@@ -9169,7 +9166,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 5), new AspectRefStack(TCAspects.VITREUS, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₂Al₃Si₃HO₁₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₂Al₃Si₃HO₁₃"))
             .build();
         Materials.Amethyst = MaterialLibAPI.newMaterial("gregtech", "Amethyst", TextureSet.of("gregtech", "FLINT"))
             .setTint(2144482002)
@@ -9192,7 +9189,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 6), new AspectRefStack(TCAspects.VITREUS, 4)))
-            .setProperty(GTMaterialProperties.FORMULA, "(SiO₂)₄Fe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SiO₂)₄Fe"))
             .build();
         Materials.Opal = MaterialLibAPI.newMaterial("gregtech", "Opal", TextureSet.of("gregtech", "OPAL"))
             .setTint(0xFF0000FF)
@@ -9215,7 +9212,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 5), new AspectRefStack(TCAspects.VITREUS, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiO₂"))
             .build();
         Materials.Jasper = MaterialLibAPI.newMaterial("gregtech", "Jasper", TextureSet.of("gregtech", "EMERALD"))
             .setTint(1690849360)
@@ -9235,7 +9232,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 4), new AspectRefStack(TCAspects.VITREUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiO₂"))
             .build();
         Materials.Spinel = MaterialLibAPI.newMaterial("gregtech", "FoolsRuby", TextureSet.of("gregtech", "RUBY"))
             .setTint(0xCC740C48)
@@ -9255,7 +9252,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 2), new AspectRefStack(TCAspects.VITREUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "MgAl₂O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MgAl₂O₄"))
             .build();
         Materials.BlueTopaz = MaterialLibAPI.newMaterial("gregtech", "BlueTopaz", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
             .setTint(2130706687)
@@ -9277,7 +9274,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 6), new AspectRefStack(TCAspects.VITREUS, 4)))
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂SiF₂H₂O₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂SiF₂H₂O₆"))
             .build();
         Materials.Amber = MaterialLibAPI.newMaterial("gregtech", "Amber", TextureSet.of("gregtech", "RUBY"))
             .setTint(2147450880)
@@ -9308,7 +9305,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.untouching")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VINCULUM, 2), new AspectRefStack(TCAspects.VITREUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₁" + CustomGlyphs.SUBSCRIPT0 + "H₁" + CustomGlyphs.SUBSCRIPT0 + "O₁₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₁" + CustomGlyphs.SUBSCRIPT0 + "H₁" + CustomGlyphs.SUBSCRIPT0 + "O₁₆"))
             .build();
         Materials.Dilithium = MaterialLibAPI.newMaterial("gregtech", "Dilithium", TextureSet.of("gregtech", "DIAMOND"))
             .setTint(2147482362)
@@ -9324,7 +9321,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Dilithium), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.CRYSTALLISABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "∳Li∳Li∳")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("∳Li∳Li∳"))
             .generateShape(CellShapes.cellSolid)
             .build();
         Materials.CertusQuartz = MaterialLibAPI.newMaterial("gregtech", "CertusQuartz", TextureSet.of("gregtech", "QUARTZ"))
@@ -9348,7 +9345,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.POTENTIA, 1), new AspectRefStack(TCAspects.VITREUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiO₂"))
             .build();
         Materials.CertusQuartzCharged = MaterialLibAPI.newMaterial("gregtech", "ChargedCertusQuartz", TextureSet.of("gregtech", "QUARTZ"))
             .setTint(0xFFDDDDEC)
@@ -9375,7 +9372,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.POTENTIA, 1), new AspectRefStack(TCAspects.VITREUS, 1), new AspectRefStack(TCAspects.ELECTRUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiO₂" + CustomGlyphs.HIGH_VOLTAGE)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiO₂" + CustomGlyphs.HIGH_VOLTAGE))
             .build();
         Materials.Forcicium = MaterialLibAPI.newMaterial("gregtech", "Forcicium", TextureSet.of("gregtech", "DIAMOND"))
             .setTint(0xFF323246)
@@ -9392,7 +9389,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.CRYSTALLISABLE, GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_NEODYMIUM, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.POTENTIA, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "◃◁◀")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("◃◁◀"))
             .generateShape(CellShapes.cellSolid)
             .build();
         Materials.Forcillium = MaterialLibAPI.newMaterial("gregtech", "Forcillium", TextureSet.of("gregtech", "DIAMOND"))
@@ -9410,7 +9407,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.CRYSTALLISABLE, GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_NEODYMIUM, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.POTENTIA, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "▶▷▹")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("▶▷▹"))
             .generateShape(CellShapes.cellSolid)
             .build();
         Materials.Monazite = MaterialLibAPI.newMaterial("gregtech", "Monazite", TextureSet.of("gregtech", "DIAMOND"))
@@ -9436,7 +9433,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "??????(PO₄)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??????(PO₄)"))
             .build();
         Materials.Force = MaterialLibAPI.newMaterial("gregtech", "Force", TextureSet.of("gregtech", "DIAMOND"))
             .setProperty(GTMaterialProperties.PLASMA_COOLING_DURATION, 160)
@@ -9469,7 +9466,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.POTENTIA, 5)))
             .setProperty(GTMaterialProperties.TIER, 4)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
-            .setProperty(GTMaterialProperties.FORMULA, "Fc⚙")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fc⚙"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -9496,7 +9493,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.POTENTIA, 1), new AspectRefStack(TCAspects.VITREUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiO₂"))
             .build();
         Materials.Quartzite = MaterialLibAPI.newMaterial("gregtech", "Quartzite", TextureSet.of("gregtech", "QUARTZ"))
             .setTint(0xFFD2E6D2)
@@ -9513,7 +9510,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CertusQuartz), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Barite), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.CRYSTALLISABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "SiO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiO₂"))
             .build();
         Materials.Lazurite = MaterialLibAPI.newMaterial("gregtech", "Lazurite", TextureSet.of("gregtech", "LAPIS"))
             .setTint(0xFF6478FF)
@@ -9535,7 +9532,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 6)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
-            .setProperty(GTMaterialProperties.FORMULA, "Al₆Si₆Ca₈Na₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₆Si₆Ca₈Na₈"))
             .build();
         Materials.Sodalite = MaterialLibAPI.newMaterial("gregtech", "Sodalite", TextureSet.of("gregtech", "LAPIS"))
             .setTint(0xFF1414FF)
@@ -9557,7 +9554,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 6)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "Al₃Si₃Na₄Cl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₃Si₃Na₄Cl"))
             .build();
         Materials.Lapis = MaterialLibAPI.newMaterial("gregtech", "Lapis", TextureSet.of("gregtech", "LAPIS"))
             .setTint(0xFF4646DC)
@@ -9583,7 +9580,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.SENSUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Al₆Si₆Ca₈Na₈)₁₂(Al₃Si₃Na₄Cl)₂(FeS₂)(CaCO₃)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Al₆Si₆Ca₈Na₈)₁₂(Al₃Si₃Na₄Cl)₂(FeS₂)(CaCO₃)"))
             .build();
         Materials.GarnetRed = MaterialLibAPI.newMaterial("gregtech", "GarnetRed", TextureSet.of("gregtech", "RUBY"))
             .setTint(2143834192)
@@ -9606,7 +9603,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Al₂Mg₃Si₃O₁₂)₃(Al₂Fe₃Si₃O₁₂)₅(Al₂Mn₃Si₃O₁₂)₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Al₂Mg₃Si₃O₁₂)₃(Al₂Fe₃Si₃O₁₂)₅(Al₂Mn₃Si₃O₁₂)₈"))
             .build();
         Materials.GarnetYellow = MaterialLibAPI.newMaterial("gregtech", "GarnetYellow", TextureSet.of("gregtech", "RUBY"))
             .setTint(2143864912)
@@ -9629,7 +9626,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Ca₃Fe₂Si₃O₁₂)₅(Ca₃Al₂Si₃O₁₂)₈(Ca₃Cr₂Si₃O₁₂)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Ca₃Fe₂Si₃O₁₂)₅(Ca₃Al₂Si₃O₁₂)₈(Ca₃Cr₂Si₃O₁₂)₃"))
             .build();
         Materials.Vinteum = MaterialLibAPI.newMaterial("gregtech", "Vinteum", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF64C8FF)
@@ -9661,7 +9658,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.lootBonusDigger")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 2), new AspectRefStack(TCAspects.PRAECANTATIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "FeMa*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeMa*"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -9687,7 +9684,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MESSIS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₅(PO₄)₃Cl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₅(PO₄)₃Cl"))
             .build();
         Materials.Niter = MaterialLibAPI.newMaterial("gregtech", "Niter", TextureSet.of("gregtech", "FLINT"))
             .setTint(0xFFFFC8C8)
@@ -9706,7 +9703,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
-            .setProperty(GTMaterialProperties.FORMULA, "KNO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KNO₃"))
             .build();
         Materials.EnderPearl = MaterialLibAPI.newMaterial("gregtech", "EnderPearl", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF6CDCC8)
@@ -9730,7 +9727,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.untouching")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ALIENIS, 4), new AspectRefStack(TCAspects.ITER, 4), new AspectRefStack(TCAspects.PRAECANTATIO, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "BeK₄N₅Ma₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("BeK₄N₅Ma₆"))
             .build();
         Materials.EnderEye = MaterialLibAPI.newMaterial("gregtech", "EnderEye", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFA0FAE6)
@@ -9752,7 +9749,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DENSITY_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.SENSUS, 4), new AspectRefStack(TCAspects.ALIENIS, 4), new AspectRefStack(TCAspects.ITER, 4), new AspectRefStack(TCAspects.PRAECANTATIO, 3), new AspectRefStack(TCAspects.IGNIS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "(BeK₄N₅Ma₆)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(BeK₄N₅Ma₆)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa)"))
             .build();
         Materials.TricalciumPhosphate = MaterialLibAPI.newMaterial("gregtech", "TricalciumPhosphate", TextureSet.of("gregtech", "FLINT"))
             .setTint(0xFFFFFF00)
@@ -9773,7 +9770,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 3)
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₃(PO₄)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₃(PO₄)₂"))
             .generateShape(CellShapes.cellSolid)
             .build();
         Materials.Coal = MaterialLibAPI.newMaterial("gregtech", "Coal", TextureSet.of("gregtech", "ROUGH"))
@@ -9800,7 +9797,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.POTENTIA, 2), new AspectRefStack(TCAspects.IGNIS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C"))
             .build();
         Materials.Charcoal = MaterialLibAPI.newMaterial("gregtech", "Charcoal", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFF644646)
@@ -9819,7 +9816,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.POTENTIA, 2), new AspectRefStack(TCAspects.IGNIS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C"))
             .build();
         Materials.Jade = MaterialLibAPI.newMaterial("gregtech", "Jade", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF006400)
@@ -9839,7 +9836,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.CRYSTAL, GTMaterialFlag.CRYSTALLISABLE))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUCRUM, 6), new AspectRefStack(TCAspects.VITREUS, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "NaAlSi₂O₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaAlSi₂O₆"))
             .build();
         Materials.Lignite = MaterialLibAPI.newMaterial("gregtech", "Lignite", TextureSet.of("gregtech", "LIGNITE"))
             .setTint(0xFF644646)
@@ -9857,7 +9854,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.FLAMMABLE, GTMaterialFlag.MORTAR_GRINDABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃(H₂O)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃(H₂O)"))
             .build();
         Materials.InfusedAir = MaterialLibAPI.newMaterial("gregtech", "InfusedAir", TextureSet.of("gregtech", "SHARDS"))
             .setTint(0xFFFFFF7E)
@@ -9887,7 +9884,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.knockback")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 2)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 1), new AspectRefStack(TCAspects.AER, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.AIR)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.AIR))
             .build();
         Materials.InfusedFire = MaterialLibAPI.newMaterial("gregtech", "InfusedFire", TextureSet.of("gregtech", "SHARDS"))
             .setTint(0xFFFF3C01)
@@ -9917,7 +9914,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.fire")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 1), new AspectRefStack(TCAspects.IGNIS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.FIRE)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.FIRE))
             .build();
         Materials.InfusedEarth = MaterialLibAPI.newMaterial("gregtech", "InfusedEarth", TextureSet.of("gregtech", "SHARDS"))
             .setTint(0xFF00A000)
@@ -9947,7 +9944,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.arthropods")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 5)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 1), new AspectRefStack(TCAspects.TERRA, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.EARTH)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.EARTH))
             .build();
         Materials.InfusedWater = MaterialLibAPI.newMaterial("gregtech", "InfusedWater", TextureSet.of("gregtech", "SHARDS"))
             .setTint(0xFF0090FF)
@@ -9977,7 +9974,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.lootBonusDigger")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 1), new AspectRefStack(TCAspects.AQUA, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.WATER)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.WATER))
             .build();
         Materials.InfusedEntropy = MaterialLibAPI.newMaterial("gregtech", "InfusedEntropy", TextureSet.of("gregtech", "SHARDS"))
             .setTint(0xFF555577)
@@ -10007,7 +10004,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.all")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 5)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 1), new AspectRefStack(TCAspects.PERDITIO, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.CHAOS)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.CHAOS))
             .build();
         Materials.InfusedOrder = MaterialLibAPI.newMaterial("gregtech", "InfusedOrder", TextureSet.of("gregtech", "SHARDS"))
             .setTint(0xFFEDCBFE)
@@ -10037,7 +10034,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.untouching")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 1), new AspectRefStack(TCAspects.ORDO, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.ORDER)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.ORDER))
             .build();
         Materials.RoastedCopper = MaterialLibAPI.newMaterial("gregtech", "RoastedCopper", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF4D1212)
@@ -10048,7 +10045,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 546)
             .setProperty(GTMaterialProperties.DIRECT_SMELTING, MaterialRef.of(() -> Materials.Copper))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "Cu" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK))
             .build();
         Materials.RoastedAntimony = MaterialLibAPI.newMaterial("gregtech", "RoastedAntimony", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC4B2C2)
@@ -10059,7 +10056,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 547)
             .setProperty(GTMaterialProperties.DIRECT_SMELTING, MaterialRef.of(() -> Materials.Antimony))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "Sb" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sb" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK))
             .build();
         Materials.RoastedIron = MaterialLibAPI.newMaterial("gregtech", "RoastedIron", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF946262)
@@ -10070,7 +10067,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 548)
             .setProperty(GTMaterialProperties.DIRECT_SMELTING, MaterialRef.of(() -> Materials.Iron))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "Fe" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK))
             .build();
         Materials.RoastedNickel = MaterialLibAPI.newMaterial("gregtech", "RoastedNickel", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF468C2D)
@@ -10082,7 +10079,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DIRECT_SMELTING, MaterialRef.of(() -> Materials.Nickel))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ni" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ni" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK))
             .build();
         // spotless:on
     }
@@ -10098,7 +10095,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 550)
             .setProperty(GTMaterialProperties.DIRECT_SMELTING, MaterialRef.of(() -> Materials.Zinc))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "Zn" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Zn" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK))
             .build();
         Materials.RoastedCobalt = MaterialLibAPI.newMaterial("gregtech", "RoastedCobalt", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF084009)
@@ -10109,7 +10106,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 551)
             .setProperty(GTMaterialProperties.DIRECT_SMELTING, MaterialRef.of(() -> Materials.Cobalt))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "Co" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Co" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK))
             .build();
         Materials.RoastedArsenic = MaterialLibAPI.newMaterial("gregtech", "RoastedArsenic", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFF0F0F0)
@@ -10120,7 +10117,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 552)
             .setProperty(GTMaterialProperties.DIRECT_SMELTING, MaterialRef.of(() -> Materials.Arsenic))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "As" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("As" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK))
             .build();
         Materials.RoastedLead = MaterialLibAPI.newMaterial("gregtech", "RoastedLead", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFA8952B)
@@ -10131,7 +10128,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 553)
             .setProperty(GTMaterialProperties.DIRECT_SMELTING, MaterialRef.of(() -> Materials.Lead))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "Pb" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pb" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK))
             .build();
         Materials.Grade1PurifiedWater = MaterialLibAPI.newMaterial("gregtech", "Grade1PurifiedWater", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF3F4CFD)
@@ -10147,7 +10144,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .build();
         Materials.Grade2PurifiedWater = MaterialLibAPI.newMaterial("gregtech", "Grade2PurifiedWater", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF5D5DFE)
@@ -10163,7 +10160,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .build();
         Materials.Grade3PurifiedWater = MaterialLibAPI.newMaterial("gregtech", "Grade3PurifiedWater", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF736DFE)
@@ -10179,7 +10176,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .build();
         Materials.Grade4PurifiedWater = MaterialLibAPI.newMaterial("gregtech", "Grade4PurifiedWater", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF877EFF)
@@ -10195,7 +10192,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .build();
         Materials.Grade5PurifiedWater = MaterialLibAPI.newMaterial("gregtech", "Grade5PurifiedWater", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF9890FF)
@@ -10211,7 +10208,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .build();
         Materials.Grade6PurifiedWater = MaterialLibAPI.newMaterial("gregtech", "Grade6PurifiedWater", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFA8A1FF)
@@ -10227,7 +10224,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .build();
         Materials.Grade7PurifiedWater = MaterialLibAPI.newMaterial("gregtech", "Grade7PurifiedWater", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFB7B3FF)
@@ -10243,7 +10240,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .build();
         Materials.Grade8PurifiedWater = MaterialLibAPI.newMaterial("gregtech", "Grade8PurifiedWater", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC5C5FF)
@@ -10259,7 +10256,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .build();
         Materials.FlocculationWasteLiquid = MaterialLibAPI.newMaterial("gregtech", "FlocculationWasteLiquid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF3D3A52)
@@ -10275,7 +10272,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂(OH)₃??Cl₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂(OH)₃??Cl₃"))
             .build();
         Materials.ActivatedCarbon = MaterialLibAPI.newMaterial("gregtech", "ActivatedCarbon", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF141414)
@@ -10287,7 +10284,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C"))
             .build();
         Materials.PreActivatedCarbon = MaterialLibAPI.newMaterial("gregtech", "PreActivatedCarbon", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF0F3341)
@@ -10299,7 +10296,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PhosphoricAcid), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "C(H₃PO₄)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C(H₃PO₄)"))
             .build();
         Materials.DirtyActivatedCarbon = MaterialLibAPI.newMaterial("gregtech", "DirtyActivatedCarbon", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF6E6E6E)
@@ -10311,7 +10308,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PhosphoricAcid), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "C(H₃PO₄)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C(H₃PO₄)"))
             .build();
         Materials.PolyAluminiumChloride = MaterialLibAPI.newMaterial("gregtech", "PolyaluminiumChloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFCEC05)
@@ -10322,7 +10319,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 566)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂(OH)₃Cl₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂(OH)₃Cl₃"))
             .build();
         Materials.GlueAdvanced = MaterialLibAPI.newMaterial("gregtech", "AdvancedGlue", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFB9)
@@ -10335,8 +10332,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LIMUS, 5)))
-            .setProperty(GTMaterialProperties.FORMULA, "A chemically approved glue!")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("A chemically approved glue!"))
             .build();
         Materials.Ozone = MaterialLibAPI.newMaterial("gregtech", "Ozone", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFBEF4FA)
@@ -10348,7 +10344,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
-            .setProperty(GTMaterialProperties.FORMULA, "O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("O₃"))
             .build();
         Materials.StableBaryonicMatter = MaterialLibAPI.newMaterial("gregtech", "StableBaryonicMatter", TextureSet.of("gregtech", "CUSTOM/stablebaryonicmatter"))
             .setTint(0xFFFFFFFF)
@@ -10397,7 +10393,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
-            .setProperty(GTMaterialProperties.FORMULA, "Ti₃Pt₃V")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ti₃Pt₃V"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -10429,7 +10425,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "TsЖ")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("TsЖ"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)
@@ -10449,7 +10445,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
-            .setProperty(GTMaterialProperties.FORMULA, "Nq+₄Ho₁")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nq+₄Ho₁"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -10480,7 +10476,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.NO_RECIPES, GTMaterialFlag.NO_RECYCLING_RECIPES, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 31457280)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "⇲" + CustomGlyphs.ARROW_CORNER_SOUTH_EAST + CustomGlyphs.GALAXY + CustomGlyphs.ARROW_CORNER_NORTH_WEST + "⇱")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("⇲" + CustomGlyphs.ARROW_CORNER_SOUTH_EAST + CustomGlyphs.GALAXY + CustomGlyphs.ARROW_CORNER_NORTH_WEST + "⇱"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.RawStarMatter = MaterialLibAPI.newMaterial("gregtech", "RawStarMatter", TextureSet.of("gregtech", "FLUID"))
@@ -10495,7 +10491,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.GALAXY)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.GALAXY))
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 10000000)
             .build();
         Materials.WhiteDwarfMatter = MaterialLibAPI.newMaterial("gregtech", "WhiteDwarfMatter", TextureSet.of("gregtech", "CUSTOM/WhiteDwarfMatter"))
@@ -10523,7 +10519,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "∅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("∅"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(Shapes.nanite)
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
@@ -10554,7 +10550,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, ">>∅<<")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(">>∅<<"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)
@@ -10599,7 +10595,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "\u03A6")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("\u03A6"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -10618,7 +10614,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.SPARKLES + "-" + CustomGlyphs.EMPTY_SET)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.SPARKLES + "-" + CustomGlyphs.EMPTY_SET))
             .build();
         Materials.PotassiumNitrade = MaterialLibAPI.newMaterial("gregtech", "PotassiumNitrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF81228D)
@@ -10635,7 +10631,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.DURABILITY, 138000)
-            .setProperty(GTMaterialProperties.FORMULA, "KNO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KNO₃"))
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 424)
             .build();
         Materials.ChromiumTrioxide = MaterialLibAPI.newMaterial("gregtech", "Chromiumtrioxide", TextureSet.of("gregtech", "DULL"))
@@ -10649,7 +10645,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
-            .setProperty(GTMaterialProperties.FORMULA, "CrO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CrO₃"))
             .build();
         Materials.Nitrochlorobenzene = MaterialLibAPI.newMaterial("gregtech", "2Nitrochlorobenzene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF8FB51A)
@@ -10664,7 +10660,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₄ClNO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₆H₄ClNO₂"))
             .build();
         Materials.Dimethylbenzene = MaterialLibAPI.newMaterial("gregtech", "Dimethylbenzene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF669C40)
@@ -10680,7 +10676,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
-            .setProperty(GTMaterialProperties.FORMULA, "C₈H₁" + CustomGlyphs.SUBSCRIPT0)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈H₁" + CustomGlyphs.SUBSCRIPT0))
             .build();
         Materials.Potassiumdichromate = MaterialLibAPI.newMaterial("gregtech", "PotassiumDichromate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFF087F)
@@ -10693,7 +10689,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
-            .setProperty(GTMaterialProperties.FORMULA, "K₂Cr₂O₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("K₂Cr₂O₇"))
             .build();
         Materials.PhthalicAcid = MaterialLibAPI.newMaterial("gregtech", "PhthalicAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF368547)
@@ -10708,7 +10704,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "C₈H₆O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈H₆O₄"))
             .build();
         Materials.Dichlorobenzidine = MaterialLibAPI.newMaterial("gregtech", "3,3Dichlorobenzidine", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFA1DEA6)
@@ -10723,7 +10719,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "C₁₂H₁" + CustomGlyphs.SUBSCRIPT0 + "N₂Cl₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₁₂H₁" + CustomGlyphs.SUBSCRIPT0 + "N₂Cl₂"))
             .build();
         Materials.Diaminobenzidin = MaterialLibAPI.newMaterial("gregtech", "3,3Diaminobenzidine", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF337D59)
@@ -10738,7 +10734,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "C₁₂H₁₄N₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₁₂H₁₄N₄"))
             .build();
         Materials.Diphenylisophthalate = MaterialLibAPI.newMaterial("gregtech", "DiphenylIsophtalate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF246E57)
@@ -10753,7 +10749,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂" + CustomGlyphs.SUBSCRIPT0 + "H₁₄O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂" + CustomGlyphs.SUBSCRIPT0 + "H₁₄O₄"))
             .build();
         Materials.Polybenzimidazole = PipeMaterials.newMaterial("Polybenzimidazole", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF2D2D2D)
@@ -10779,7 +10775,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.STRETCHY))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ORDO, 2), new AspectRefStack(TCAspects.VOLATUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₂" + CustomGlyphs.SUBSCRIPT0 + "N₄H₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂" + CustomGlyphs.SUBSCRIPT0 + "N₄H₁₂"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.SoulInfusedMedium = MaterialLibAPI.newMaterial("gregtech", "SoulInfusedMedium", TextureSet.of("gregtech", "FLUID"))
@@ -10850,7 +10846,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₅Cl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₆H₅Cl"))
             .build();
         Materials.DilutedHydrochloricAcid = MaterialLibAPI.newMaterial("gregtech", "DilutedHydrochloricAcid_GT5U", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF99A7A3)
@@ -10863,7 +10859,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
-            .setProperty(GTMaterialProperties.FORMULA, "HCl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HCl"))
             .build();
         Materials.Pyrochlore = MaterialLibAPI.newMaterial("gregtech", "Pyrochlore", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF2B1100)
@@ -10877,7 +10873,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Apatite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Niobium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₂Nb₂O₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₂Nb₂O₇"))
             .build();
         Materials.GrowthMediumRaw = MaterialLibAPI.newMaterial("gregtech", "GrowthMediumRaw", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFD38D5F)
@@ -10925,7 +10921,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MOTUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₂₁H₂₄O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂₁H₂₄O₄"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.BorosilicateGlass = MaterialLibAPI.newMaterial("gregtech", "BorosilicateGlass", TextureSet.of("gregtech", "GLASS"))
@@ -10951,7 +10947,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.NO_RECYCLING, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "B(SiO₂)₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("B(SiO₂)₇"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1606)
             .build();
@@ -10965,7 +10961,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Zinc), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 4L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "NiZnFe₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NiZnFe₄"))
             .build();
         Materials.NickelZincFerrite = MaterialLibAPI.newMaterial("gregtech", "NickelZincFerrite", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF3C3C3C)
@@ -10990,7 +10986,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "NiZnFe₄O₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NiZnFe₄O₈"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 721)
@@ -11006,7 +11002,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Steel))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "PbO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("PbO"))
             .build();
         Materials.ArsenicTrioxide = MaterialLibAPI.newMaterial("gregtech", "ArsenicTrioxide", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFFFFFFF)
@@ -11019,7 +11015,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
-            .setProperty(GTMaterialProperties.FORMULA, "As₂O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("As₂O₃"))
             .build();
         Materials.CobaltOxide = MaterialLibAPI.newMaterial("gregtech", "CobaltOxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF668000)
@@ -11032,7 +11028,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
-            .setProperty(GTMaterialProperties.FORMULA, "CoO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CoO"))
             .build();
         Materials.Zincite = MaterialLibAPI.newMaterial("gregtech", "Zincite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFF5)
@@ -11045,7 +11041,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "ZnO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ZnO"))
             .build();
         Materials.AntimonyTrioxide = MaterialLibAPI.newMaterial("gregtech", "AntimonyTrioxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFE6E6F0)
@@ -11058,7 +11054,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "Sb₂O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sb₂O₃"))
             .build();
         Materials.CupricOxide = MaterialLibAPI.newMaterial("gregtech", "CupricOxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF0F0F0F)
@@ -11072,7 +11068,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "CuO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CuO"))
             .build();
         Materials.Ferrosilite = MaterialLibAPI.newMaterial("gregtech", "Ferrosilite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF97632A)
@@ -11085,7 +11081,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "FeSiO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeSiO₃"))
             .build();
         Materials.Magnesia = MaterialLibAPI.newMaterial("gregtech", "Magnesia", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFE1E1)
@@ -11113,7 +11109,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesia), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "MgO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MgO"))
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 300)
             .build();
         Materials.Quicklime = MaterialLibAPI.newMaterial("gregtech", "Quicklime", TextureSet.of("gregtech", "DULL"))
@@ -11127,7 +11123,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "CaO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaO"))
             .build();
         Materials.Potash = MaterialLibAPI.newMaterial("gregtech", "Potash", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF784237)
@@ -11140,7 +11136,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "K₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("K₂O"))
             .build();
         Materials.SodaAsh = MaterialLibAPI.newMaterial("gregtech", "SodaAsh", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFDCDCFF)
@@ -11153,7 +11149,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂CO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₂CO₃"))
             .build();
         Materials.Brick = MaterialLibAPI.newMaterial("gregtech", "Brick", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF9B5643)
@@ -11166,7 +11162,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂Si₄O₁₁")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂Si₄O₁₁"))
             .build();
         Materials.Fireclay = MaterialLibAPI.newMaterial("gregtech", "Fireclay", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFFADA09B)
@@ -11179,7 +11175,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "(Al₂Si₄O₁₁)(Na₂LiAl₂Si₂O₇(H₂O)₂)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Al₂Si₄O₁₁)(Na₂LiAl₂Si₂O₇(H₂O)₂)"))
             .build();
         Materials.BioDiesel = MaterialLibAPI.newMaterial("gregtech", "BioDiesel", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFF8000)
@@ -11219,7 +11215,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₈O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃H₈O₃"))
             .build();
         Materials.SodiumBisulfate = MaterialLibAPI.newMaterial("gregtech", "SodiumBisulfate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF004455)
@@ -11231,7 +11227,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "NaHSO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaHSO₄"))
             .build();
         Materials.PolyphenyleneSulfide = MaterialLibAPI.newMaterial("gregtech", "PolyphenyleneSulfide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFAA8800)
@@ -11255,7 +11251,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.STRETCHY))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₄S")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₆H₄S"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Dichlorobenzene = MaterialLibAPI.newMaterial("gregtech", "Dichlorobenzene", TextureSet.of("gregtech", "FLUID"))
@@ -11272,7 +11268,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₄Cl₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₆H₄Cl₂"))
             .build();
         Materials.Polydimethylsiloxane = MaterialLibAPI.newMaterial("gregtech", "Polydimethylsiloxane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFF5F5F5)
@@ -11286,7 +11282,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₆OSi")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₆OSi"))
             .build();
         Materials.RawStyreneButadieneRubber = MaterialLibAPI.newMaterial("gregtech", "RawStyreneButadieneRubber", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF54403D)
@@ -11298,7 +11294,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Styrene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Butadiene), 3L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "(C₈H₈)(C₄H₆)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(C₈H₈)(C₄H₆)₃"))
             .build();
         Materials.StyreneButadieneRubber = MaterialLibAPI.newMaterial("gregtech", "StyreneButadieneRubber", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF211A18)
@@ -11325,7 +11321,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.knockback")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 2)
-            .setProperty(GTMaterialProperties.FORMULA, "(C₈H₈)(C₄H₆)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(C₈H₈)(C₄H₆)₃"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Polystyrene = MaterialLibAPI.newMaterial("gregtech", "Polystyrene", TextureSet.of("gregtech", "DULL"))
@@ -11353,7 +11349,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.knockback")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
-            .setProperty(GTMaterialProperties.FORMULA, "C₈H₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈H₈"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Styrene = MaterialLibAPI.newMaterial("gregtech", "Styrene", TextureSet.of("gregtech", "FLUID"))
@@ -11370,7 +11366,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "C₈H₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈H₈"))
             .build();
         Materials.Isoprene = MaterialLibAPI.newMaterial("gregtech", "Isoprene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF141414)
@@ -11386,7 +11382,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "C₅H₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₅H₈"))
             .build();
         Materials.Tetranitromethane = MaterialLibAPI.newMaterial("gregtech", "Tetranitromethane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0F2828)
@@ -11402,7 +11398,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "CN₄O₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CN₄O₈"))
             .build();
         Materials.DilutedSulfuricAcid = MaterialLibAPI.newMaterial("gregtech", "DilutedSulfuricAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC07820)
@@ -11415,7 +11411,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "H₂SO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂SO₄"))
             .build();
         Materials.Ethenone = MaterialLibAPI.newMaterial("gregtech", "Ethenone", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF141446)
@@ -11429,7 +11425,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₂O"))
             .build();
         Materials.Ethane = MaterialLibAPI.newMaterial("gregtech", "Ethane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC8C8FF)
@@ -11457,7 +11453,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₆"))
             .build();
         Materials.Propane = MaterialLibAPI.newMaterial("gregtech", "Propane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFAE250)
@@ -11485,7 +11481,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃H₈"))
             .build();
         Materials.Butane = MaterialLibAPI.newMaterial("gregtech", "Butane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFB6371E)
@@ -11513,7 +11509,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₁" + CustomGlyphs.SUBSCRIPT0)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄H₁" + CustomGlyphs.SUBSCRIPT0))
             .build();
         Materials.Butene = MaterialLibAPI.newMaterial("gregtech", "Butene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFCF5005)
@@ -11541,7 +11537,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄H₈"))
             .build();
         Materials.Butadiene = MaterialLibAPI.newMaterial("gregtech", "Butadiene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE86900)
@@ -11569,7 +11565,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄H₆"))
             .build();
         Materials.Toluene = MaterialLibAPI.newMaterial("gregtech", "Toluene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF501D05)
@@ -11584,7 +11580,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "C₇H₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₇H₈"))
             .build();
         Materials.Epichlorohydrin = MaterialLibAPI.newMaterial("gregtech", "Epichlorohydrin", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF501D05)
@@ -11598,7 +11594,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₅ClO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃H₅ClO"))
             .build();
         Materials.PolyvinylChloride = PipeMaterials.newMaterial("PolyvinylChloride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFD7E6E6)
@@ -11625,7 +11621,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.knockback")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₃Cl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₃Cl"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         // spotless:on
@@ -11645,7 +11641,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₃Cl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₃Cl"))
             .build();
         Materials.SulfurDioxide = MaterialLibAPI.newMaterial("gregtech", "SulfurDioxide", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFC8C819)
@@ -11663,7 +11659,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_MULTIPLIER, 4)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "SO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SO₂"))
             .build();
         Materials.SulfurTrioxide = MaterialLibAPI.newMaterial("gregtech", "SulfurTrioxide", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFA0A014)
@@ -11677,7 +11673,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "SO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SO₃"))
             .build();
         Materials.NitricAcid = MaterialLibAPI.newMaterial("gregtech", "NitricAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE6E2AB)
@@ -11692,7 +11688,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "HNO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HNO₃"))
             .build();
         Materials.Dimethylhydrazine = MaterialLibAPI.newMaterial("gregtech", "1,1Dimethylhydrazine", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF000055)
@@ -11708,7 +11704,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₈N₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₈N₂"))
             .build();
         Materials.Chloramine = MaterialLibAPI.newMaterial("gregtech", "Chloramine", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF3F9F80)
@@ -11724,7 +11720,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
-            .setProperty(GTMaterialProperties.FORMULA, "NH₂Cl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NH₂Cl"))
             .build();
         Materials.Dimethylamine = MaterialLibAPI.newMaterial("gregtech", "Dimethylamine", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF554469)
@@ -11739,7 +11735,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₇N")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₇N"))
             .build();
         Materials.DinitrogenTetroxide = MaterialLibAPI.newMaterial("gregtech", "DinitrogenTetroxide", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF004184)
@@ -11754,7 +11750,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "N₂O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("N₂O₄"))
             .build();
         Materials.NitricOxide = MaterialLibAPI.newMaterial("gregtech", "NitricOxide", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF7DC8F0)
@@ -11768,7 +11764,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
-            .setProperty(GTMaterialProperties.FORMULA, "NO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NO"))
             .build();
         Materials.Ammonia = MaterialLibAPI.newMaterial("gregtech", "Ammonia", TextureSet.of("gregtech", "EMERALD"))
             .setTint(0xFF3F3480)
@@ -11787,7 +11783,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.DURABILITY, 30000)
-            .setProperty(GTMaterialProperties.FORMULA, "NH₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NH₃"))
             .build();
         Materials.WoodGas = MaterialLibAPI.newMaterial("gregtech", "WoodGas", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFDECD87)
@@ -11838,7 +11834,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₆Cl₂Si")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₆Cl₂Si"))
             .build();
         Materials.Chloromethane = MaterialLibAPI.newMaterial("gregtech", "Chloromethane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC82CA0)
@@ -11853,7 +11849,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeMagenta)
-            .setProperty(GTMaterialProperties.FORMULA, "CH₃Cl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CH₃Cl"))
             .build();
         Materials.PhosphorousPentoxide = MaterialLibAPI.newMaterial("gregtech", "PhosphorousPentoxide", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFDCDC00)
@@ -11866,7 +11862,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "P₄O₁" + CustomGlyphs.SUBSCRIPT0)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("P₄O₁" + CustomGlyphs.SUBSCRIPT0))
             .generateShape(CellShapes.cellSolid)
             .build();
         Materials.Tetrafluoroethylene = MaterialLibAPI.newMaterial("gregtech", "Tetrafluoroethylene", TextureSet.of("gregtech", "FLUID"))
@@ -11881,7 +11877,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂F₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂F₄"))
             .build();
         Materials.HydrofluoricAcid = MaterialLibAPI.newMaterial("gregtech", "HydrofluoricAcid_GT5U", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0088AA)
@@ -11897,7 +11893,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "HF")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HF"))
             .build();
         Materials.IndustrialStrengthHydrofluoricAcid = MaterialLibAPI.newMaterial("gregtech", "HydrofluoricAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC8C8C8)
@@ -11967,7 +11963,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
-            .setProperty(GTMaterialProperties.FORMULA, "CHCl₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CHCl₃"))
             .build();
         Materials.BisphenolA = MaterialLibAPI.newMaterial("gregtech", "BisphenolA", TextureSet.of("gregtech", "FLUID"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/bisphenola"), TextureSet.of("gregtech", "NONE"))
@@ -11983,7 +11979,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "C₁₅H₁₆O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₁₅H₁₆O₂"))
             .build();
         Materials.AceticAcid = MaterialLibAPI.newMaterial("gregtech", "AceticAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC8B4A0)
@@ -11999,7 +11995,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₄O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₄O₂"))
             .build();
         Materials.CalciumAcetateSolution = MaterialLibAPI.newMaterial("gregtech", "CalciumAcetateSolution", TextureSet.of("gregtech", "RUBY"))
             .setTint(0xFFDCC8B4)
@@ -12015,7 +12011,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
-            .setProperty(GTMaterialProperties.FORMULA, "CaC₄O₄H₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaC₄O₄H₆"))
             .build();
         Materials.Acetone = MaterialLibAPI.newMaterial("gregtech", "Acetone", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFAFAFAF)
@@ -12031,7 +12027,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₆O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃H₆O"))
             .build();
         Materials.Methanol = MaterialLibAPI.newMaterial("gregtech", "Methanol", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFAA8800)
@@ -12048,7 +12044,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "CH₄O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CH₄O"))
             .build();
         Materials.CarbonMonoxide = MaterialLibAPI.newMaterial("gregtech", "CarbonMonoxide", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0E4880)
@@ -12063,7 +12059,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "CO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CO"))
             .build();
         Materials.CharcoalByproducts = MaterialLibAPI.newMaterial("gregtech", "CharcoalByproducts", TextureSet.of("gregtech", "FLUID"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/charcoalbyproducts"), TextureSet.of("gregtech", "NONE"))
@@ -12086,7 +12082,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 676)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "O" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "O" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??"))
             .build();
         Materials.Ethylene = MaterialLibAPI.newMaterial("gregtech", "Ethylene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE1E1E1)
@@ -12114,7 +12110,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₄"))
             .build();
         Materials.Propene = MaterialLibAPI.newMaterial("gregtech", "Propene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFDD55)
@@ -12142,7 +12138,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃H₆"))
             .build();
         Materials.VinylAcetate = MaterialLibAPI.newMaterial("gregtech", "VinylAcetate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFB380)
@@ -12158,7 +12154,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₆O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄H₆O₂"))
             .build();
         Materials.PolyvinylAcetate = MaterialLibAPI.newMaterial("gregtech", "PolyvinylAcetate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFF9955)
@@ -12173,7 +12169,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₆O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄H₆O₂"))
             .build();
         Materials.MethylAcetate = MaterialLibAPI.newMaterial("gregtech", "MethylAcetate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFEEC6AF)
@@ -12189,7 +12185,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₆O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃H₆O₂"))
             .build();
         Materials.AllylChloride = MaterialLibAPI.newMaterial("gregtech", "AllylChloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF87DEAA)
@@ -12205,7 +12201,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₅Cl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃H₅Cl"))
             .build();
         Materials.HydrochloricAcid = MaterialLibAPI.newMaterial("gregtech", "HydrochloricAcid_GT5U", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFB7C8C4)
@@ -12220,7 +12216,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
-            .setProperty(GTMaterialProperties.FORMULA, "HCl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HCl"))
             .build();
         Materials.HypochlorousAcid = MaterialLibAPI.newMaterial("gregtech", "HypochlorousAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF6F8A91)
@@ -12236,7 +12232,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "HClO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HClO"))
             .build();
         Materials.SodiumHydroxide = MaterialLibAPI.newMaterial("gregtech", "SodiumHydroxide_GT5U", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF003380)
@@ -12248,7 +12244,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "NaOH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaOH"))
             .build();
         Materials.Benzene = MaterialLibAPI.newMaterial("gregtech", "Benzene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF1A1A1A)
@@ -12266,7 +12262,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₆H₆"))
             .build();
         Materials.Phenol = MaterialLibAPI.newMaterial("gregtech", "Phenol", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF784421)
@@ -12284,7 +12280,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₆O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₆H₆O"))
             .build();
         Materials.Cumene = MaterialLibAPI.newMaterial("gregtech", "Isopropylbenzene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF552200)
@@ -12300,7 +12296,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "C₉H₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₉H₁₂"))
             .build();
         Materials.PhosphoricAcid = MaterialLibAPI.newMaterial("gregtech", "PhosphoricAcid_GT5U", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFDCDC00)
@@ -12315,7 +12311,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "H₃PO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₃PO₄"))
             .build();
         Materials.Vinegar = MaterialLibAPI.newMaterial("gregtech", "Vinegar", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -12352,7 +12348,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 271)
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 271)
             .setProperty(GTMaterialProperties.DURABILITY, 72000)
-            .setProperty(GTMaterialProperties.FORMULA, "(H₂O)₃(NaCl)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(H₂O)₃(NaCl)"))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Water), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumChloride), 1L)))
             .build();
         Materials.IronIIIChloride = MaterialLibAPI.newMaterial("gregtech", "IronIIIChloride", TextureSet.of("gregtech", "FLUID"))
@@ -12369,7 +12365,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "FeCl₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeCl₃"))
             .build();
         Materials.LifeEssence = MaterialLibAPI.newMaterial("gregtech", "LifeEssence", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF6E0303)
@@ -12406,7 +12402,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂CO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₂CO₃"))
             .build();
         Materials.SodiumAluminate = MaterialLibAPI.newMaterial("gregtech", "SodiumAluminate", TextureSet.of("gregtech", "QUARTZ"))
             .setTint(0xFFFFEBFF)
@@ -12423,7 +12419,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "NaAlO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaAlO₂"))
             .build();
         Materials.Aluminiumoxide = MaterialLibAPI.newMaterial("gregtech", "Alumina", TextureSet.of("gregtech", "QUARTZ"))
             .setTint(0xFFEBFFFF)
@@ -12444,8 +12440,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.GELUM, 2)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(100))
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂O₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Al₂O₃"))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .build();
@@ -12466,7 +12461,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.GELUM, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Al(OH)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al(OH)₃"))
             .build();
         Materials.Cryolite = MaterialLibAPI.newMaterial("gregtech", "Cryolite", TextureSet.of("gregtech", "QUARTZ"))
             .setTint(0xFFBFEFFF)
@@ -12487,7 +12482,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.BYPRODUCT_MULTIPLIER, 4)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₃AlF₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₃AlF₆"))
             .build();
         Materials.Lava = MaterialLibAPI.newMaterial("gregtech", "Lava", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFF4000)
@@ -12509,7 +12504,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.GASEOUS, true)
             .setProperty(GTMaterialProperties.MELTING_POINT, 27)
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 375)
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Steam")
             .setLocalizationKey("Material.steam")
             .addFluidOverride(FluidShapes.fluidGt, "Railcraft", "steam")
@@ -12527,7 +12522,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 2)))
             .setProperty(GTMaterialProperties.DURABILITY, 34000)
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 300)
             .addFluidOverride(FluidShapes.fluidGt, "minecraft", "water")
             .build();
@@ -12545,7 +12540,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.NO_RECYCLING, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.GELUM, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .generateShape(CellShapes.cellSolid)
             .build();
         Materials.UUMatter = MaterialLibAPI.newMaterial("gregtech", "UUMatter", TextureSet.of("gregtech", "FLUID"))
@@ -12554,7 +12549,7 @@ public class Materials {
             .addToFamily(Families.liquids)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "UU-Matter")
             .setLocalizationKey("Material.uumatter")
-            .setProperty(GTMaterialProperties.FORMULA, "\u2217")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("\u2217"))
             .setProperty(GTMaterialProperties.FLAVOR_TEXT, "Universally usable matter")
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 703)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
@@ -12588,7 +12583,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VENENUM, 1), new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₆O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₆O"))
             .build();
         Materials.Oil = MaterialLibAPI.newMaterial("gregtech", "Oil", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0A0A0A)
@@ -12676,7 +12671,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.NO_RECYCLING, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 300)
             .addFluidOverride(FluidShapes.fluidGt, "IC2", "ic2distilledwater")
             .build();
@@ -12757,7 +12752,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.EXPLOSIVE, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₅N₃O₉")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃H₅N₃O₉"))
             .build();
         Materials.Methane = MaterialLibAPI.newMaterial("gregtech", "Methane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -12777,7 +12772,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_MULTIPLIER, 4)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeMagenta)
-            .setProperty(GTMaterialProperties.FORMULA, "CH₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CH₄"))
             .build();
         Materials.NitroCarbon = MaterialLibAPI.newMaterial("gregtech", "NitroCarbon", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF004B64)
@@ -12790,7 +12785,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.EXPLOSIVE, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
-            .setProperty(GTMaterialProperties.FORMULA, "NC")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NC"))
             .generateShape(CellShapes.cellSolid)
             .build();
         Materials.NitrogenDioxide = MaterialLibAPI.newMaterial("gregtech", "NitrogenDioxide", TextureSet.of("gregtech", "FLUID"))
@@ -12804,7 +12799,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
-            .setProperty(GTMaterialProperties.FORMULA, "NO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NO₂"))
             .build();
         Materials.SodiumPersulfate = MaterialLibAPI.newMaterial("gregtech", "SodiumPersulfate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -12817,7 +12812,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂S₂O₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₂S₂O₈"))
             .build();
         Materials.SodiumSulfide = MaterialLibAPI.newMaterial("gregtech", "SodiumSulfide", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFE680)
@@ -12830,7 +12825,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂S")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₂S"))
             .build();
         Materials.SulfuricAcid = MaterialLibAPI.newMaterial("gregtech", "SulfuricAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFF8000)
@@ -12843,7 +12838,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "H₂SO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂SO₄"))
             .build();
         Materials.UUAmplifier = MaterialLibAPI.newMaterial("gregtech", "UUAmplifier", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF600080)
@@ -12855,7 +12850,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 721)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
-            .setProperty(GTMaterialProperties.FORMULA, "\u2020")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("\u2020"))
             .build();
         Materials.SeedOilHemp = MaterialLibAPI.newMaterial("gregtech", "SeedOilHemp", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC4FF00)
@@ -12911,8 +12906,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LIMUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "No Horses were harmed in the making of this substance")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("No Horses were harmed in the making of this substance"))
             .build();
         Materials.FryingOilHot = MaterialLibAPI.newMaterial("gregtech", "FryingOilHot", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC8C400)
@@ -12941,7 +12935,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.NO_RECYCLING, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.GELUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .generateShape(CellShapes.cellSolid)
             .build();
         Materials.HolyWater = MaterialLibAPI.newMaterial("gregtech", "HolyWater", TextureSet.of("gregtech", "FLUID"))
@@ -12955,7 +12949,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 2), new AspectRefStack(TCAspects.AURAM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .build();
         Materials.OilHeavy = MaterialLibAPI.newMaterial("gregtech", "OilHeavy", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0A0A0A)
@@ -13190,7 +13184,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₂O"))
             .build();
         Materials.DTEC = MaterialLibAPI.newMaterial("gregtech", "DimensionallyTranscendentExoticCatalyst", TextureSet.of("gregtech", "FLUID"))
             .setTint(17437716)
@@ -13263,7 +13257,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "CH₃ONa")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CH₃ONa"))
             .build();
         Materials.TrimethylBorate = MaterialLibAPI.newMaterial("gregtech", "TrimethylBorate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13278,7 +13272,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₉BO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃H₉BO₃"))
             .build();
         Materials.SodiumHydride = MaterialLibAPI.newMaterial("gregtech", "SodiumHydride", TextureSet.of("gregtech", "POWDER"))
             .setTint(0xFFC0C0C0)
@@ -13291,7 +13285,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
-            .setProperty(GTMaterialProperties.FORMULA, "NaH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaH"))
             .build();
         Materials.PhosphorusTrichloride = MaterialLibAPI.newMaterial("gregtech", "PhosphorusTrichloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13307,7 +13301,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "PCl₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("PCl₃"))
             .build();
         Materials.Triphenylphosphene = MaterialLibAPI.newMaterial("gregtech", "Triphenylphosphene", TextureSet.of("gregtech", "POWDER"))
             .setTint(0xFFFFFFFF)
@@ -13320,7 +13314,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 18L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 15L), new MaterialRefStack(MaterialRef.of(() -> Materials.Phosphorus), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₁₈H₁₅P")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₁₈H₁₅P"))
             .build();
         Materials.RhodiumChloride = MaterialLibAPI.newMaterial("gregtech", "RhodiumChloride", TextureSet.of("gregtech", "POWDER"))
             .setTint(0xFF800000)
@@ -13332,7 +13326,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 754)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
-            .setProperty(GTMaterialProperties.FORMULA, "RhCl₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("RhCl₃"))
             .build();
         Materials.SodiumBorohydride = MaterialLibAPI.newMaterial("gregtech", "SodiumBorohydride", TextureSet.of("gregtech", "POWDER"))
             .setTint(0xFFFFFFFF)
@@ -13345,7 +13339,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 4L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "NaBH₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaBH₄"))
             .build();
         Materials.OrganorhodiumCatalyst = MaterialLibAPI.newMaterial("gregtech", "OrganorhodiumCatalyst", TextureSet.of("gregtech", "POWDER"))
             .setTint(0xFFAA0000)
@@ -13358,7 +13352,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cobalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitricAcid), 2L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
-            .setProperty(GTMaterialProperties.FORMULA, "RhHCO(P(C₆H₅)₃)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("RhHCO(P(C₆H₅)₃)₃"))
             .build();
         Materials.CobaltIINitrate = MaterialLibAPI.newMaterial("gregtech", "Cobalt(II)Nitrate", TextureSet.of("gregtech", "POWDER"))
             .setTint(0xFFAA0000)
@@ -13371,7 +13365,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cobalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 6L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
-            .setProperty(GTMaterialProperties.FORMULA, "Co(NO₃)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Co(NO₃)₂"))
             .build();
         Materials.CobaltIIAcetate = MaterialLibAPI.newMaterial("gregtech", "Cobalt(II)Acetate", TextureSet.of("gregtech", "POWDER"))
             .setTint(0xFFDBA2E5)
@@ -13384,7 +13378,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cobalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₆CoO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄H₆CoO₄"))
             .build();
         Materials.CobaltIIHydroxide = MaterialLibAPI.newMaterial("gregtech", "CobaltIIHydroxide", TextureSet.of("gregtech", "POWDER"))
             .setTint(0xFFE58CEF)
@@ -13397,7 +13391,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cobalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
-            .setProperty(GTMaterialProperties.FORMULA, "Co(OH)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Co(OH)₂"))
             .build();
         Materials.NaphthenicAcid = MaterialLibAPI.newMaterial("gregtech", "NaphthenicAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13423,7 +13417,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cobalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 22L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 14L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "CoC₂₂H₁₄O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CoC₂₂H₁₄O₄"))
             .build();
         Materials.IVDimethylbenzene = MaterialLibAPI.newMaterial("gregtech", "1,4Dimethylbenzene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF7A8854)
@@ -13439,7 +13433,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
-            .setProperty(GTMaterialProperties.FORMULA, "C₈H₁" + CustomGlyphs.SUBSCRIPT0)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈H₁" + CustomGlyphs.SUBSCRIPT0))
             .build();
         Materials.IIIDimethylbenzene = MaterialLibAPI.newMaterial("gregtech", "1,3Dimethylbenzene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF70924A)
@@ -13455,7 +13449,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
-            .setProperty(GTMaterialProperties.FORMULA, "C₈H₁" + CustomGlyphs.SUBSCRIPT0)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈H₁" + CustomGlyphs.SUBSCRIPT0))
             .build();
         Materials.TerephthalicAcid = MaterialLibAPI.newMaterial("gregtech", "TerephthalicAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13470,7 +13464,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₈H₆O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈H₆O₄"))
             .build();
         Materials.Kevlar = MaterialLibAPI.newMaterial("gregtech", "Kevlar", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF0F078)
@@ -13502,7 +13496,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₁" + CustomGlyphs.SUBSCRIPT0 + "H₁" + CustomGlyphs.SUBSCRIPT0 + "O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₁" + CustomGlyphs.SUBSCRIPT0 + "H₁" + CustomGlyphs.SUBSCRIPT0 + "O₄"))
             .build();
         Materials.SulfurDichloride = MaterialLibAPI.newMaterial("gregtech", "SulfurDichloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC80000)
@@ -13537,7 +13531,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Bismuth), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "Bi₂O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Bi₂O₃"))
             .build();
         Materials.Endium = MaterialLibAPI.newMaterial("gregtech", "HeeEndium", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA5DCFA)
@@ -13564,7 +13558,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "Em")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Em"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -13579,7 +13573,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "NiAl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NiAl"))
             .build();
         Materials.NickelAluminide = MaterialLibAPI.newMaterial("gregtech", "NickelAluminide", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFE6E6E6)
@@ -13599,7 +13593,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "NiAl₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NiAl₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -13614,7 +13608,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₆O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄H₆O₂"))
             .build();
         Materials.LiquidCrystalKevlar = MaterialLibAPI.newMaterial("gregtech", "LiquidCrystalKevlar", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFF0F078)
@@ -13626,7 +13620,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "[-CO-C₆H₄-CO-NH-C₆H₄-NH-]n")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("[-CO-C₆H₄-CO-NH-C₆H₄-NH-]n"))
             .build();
         Materials.CalciumCarbide = MaterialLibAPI.newMaterial("gregtech", "CalciumCarbide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFEBEBEB)
@@ -13639,7 +13633,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "CaC₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaC₂"))
             .build();
         Materials.GammaButyrolactone = MaterialLibAPI.newMaterial("gregtech", "GammaButyrolactone", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFF97)
@@ -13654,7 +13648,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₆O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄H₆O₂"))
             .build();
         Materials.Trimethylamine = MaterialLibAPI.newMaterial("gregtech", "Trimethylamine", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF694469)
@@ -13669,7 +13663,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₉N")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₃H₉N"))
             .build();
         Materials.Methylamine = MaterialLibAPI.newMaterial("gregtech", "Methylamine", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF414469)
@@ -13684,7 +13678,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "CH₅N")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CH₅N"))
             .build();
         Materials.ParaPhenylenediamine = MaterialLibAPI.newMaterial("gregtech", "pPhenylenediamine", TextureSet.of("gregtech", "POWDER"))
             .setTint(0xFFFBEC5D)
@@ -13698,7 +13692,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.VITREUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₈N₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₆H₈N₂"))
             .build();
         Materials.IVNitroaniline = MaterialLibAPI.newMaterial("gregtech", "4Nitroaniline", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFF8733)
@@ -13714,7 +13708,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.VITREUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₆N₂O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₆H₆N₂O₂"))
             .build();
         Materials.Acetylene = MaterialLibAPI.newMaterial("gregtech", "Acetylene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13728,7 +13722,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₂"))
             .build();
         Materials.TerephthaloylChloride = MaterialLibAPI.newMaterial("gregtech", "TerephthaloylChloride", TextureSet.of("gregtech", "POWDER"))
             .setTint(0xFF00FF0C)
@@ -13742,7 +13736,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.VITREUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₈H₄Cl₂O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈H₄Cl₂O₂"))
             .build();
         Materials.NMethylIIPyrrolidone = MaterialLibAPI.newMaterial("gregtech", "NMethylpyrolidone", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13758,7 +13752,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.VENENUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₅H₉NO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₅H₉NO"))
             .build();
         Materials.PolyurethaneResin = MaterialLibAPI.newMaterial("gregtech", "PolyurethaneResin", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE6E678)
@@ -13783,7 +13777,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.LUCRUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₅H₁₂O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₅H₁₂O₄"))
             .build();
         // spotless:on
     }
@@ -13803,7 +13797,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.IGNIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₄O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₄O"))
             .build();
         Materials.Ethyleneglycol = MaterialLibAPI.newMaterial("gregtech", "EthyleneGlycol", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13819,7 +13813,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.IGNIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₆O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₆O₂"))
             .build();
         Materials.SiliconOil = MaterialLibAPI.newMaterial("gregtech", "SiliconOil", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13848,7 +13842,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.IGNIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₂H₄O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂H₄O"))
             .build();
         Materials.KevlarCatalyst = MaterialLibAPI.newMaterial("gregtech", "PolyurethaneCatalystADust", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF323232)
@@ -13876,7 +13870,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.METALLUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₄NiO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄NiO₄"))
             .build();
         Materials.Isobutyraldehyde = MaterialLibAPI.newMaterial("gregtech", "Isobutyraldehyde", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13893,7 +13887,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.IGNIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₈O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄H₈O"))
             .build();
         Materials.Butyraldehyde = MaterialLibAPI.newMaterial("gregtech", "Butyraldehyde", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13909,7 +13903,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.IGNIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₈O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₄H₈O"))
             .build();
         Materials.DiphenylmethaneDiisocyanateMixture = MaterialLibAPI.newMaterial("gregtech", "DiphenylmethaneDiisocyanateMixture", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFE632)
@@ -13925,7 +13919,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.VENENUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₁₅H₁" + CustomGlyphs.SUBSCRIPT0 + "N₂O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₁₅H₁" + CustomGlyphs.SUBSCRIPT0 + "N₂O₂"))
             .build();
         Materials.DiaminodiphenylmethanMixture = MaterialLibAPI.newMaterial("gregtech", "DiaminodiphenylmethanMixture", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFF37A)
@@ -13941,7 +13935,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.VENENUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₁₃H₁₄N₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₁₃H₁₄N₂"))
             .build();
         Materials.DiphenylmethaneDiisocyanate = MaterialLibAPI.newMaterial("gregtech", "DiphenylmethaneDiisocyanate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFE632)
@@ -13955,7 +13949,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.VENENUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₁₅H₁" + CustomGlyphs.SUBSCRIPT0 + "N₂O₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₁₅H₁" + CustomGlyphs.SUBSCRIPT0 + "N₂O₂"))
             .build();
         Materials.Calciumhydride = MaterialLibAPI.newMaterial("gregtech", "CalciumHydride", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFDCDCDC)
@@ -13971,7 +13965,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.ORDO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "CaH₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaH₂"))
             .build();
         Materials.Silane = MaterialLibAPI.newMaterial("gregtech", "Silane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -13986,7 +13980,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiH₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiH₄"))
             .build();
         Materials.Dichlorosilane = MaterialLibAPI.newMaterial("gregtech", "Dichlorosilane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -14003,7 +13997,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.VENENUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiH₂Cl₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiH₂Cl₂"))
             .build();
         Materials.Gunpowder = MaterialLibAPI.newMaterial("gregtech", "Gunpowder", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF808080)
@@ -14043,7 +14037,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 2), new AspectRefStack(TCAspects.IGNIS, 4)))
-            .setProperty(GTMaterialProperties.FORMULA, "C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa"))
             .build();
         Materials.Flint = MaterialLibAPI.newMaterial("gregtech", "Flint", TextureSet.of("gregtech", "FLINT"))
             .setTint(0xFF002040)
@@ -14066,7 +14060,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.fire")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.INSTRUMENTUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiO₂"))
             .build();
         Materials.Sugar = MaterialLibAPI.newMaterial("gregtech", "Sugar", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFFAFAFA)
@@ -14086,7 +14080,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.HERBA, 1), new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.AER, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₂(H₂O)₅O₂₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₂(H₂O)₅O₂₅"))
             .build();
         Materials.Obsidian = MaterialLibAPI.newMaterial("gregtech", "Obsidian", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF503264)
@@ -14115,7 +14109,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.NO_SMASHING, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "MgFeSi₂O₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MgFeSi₂O₈"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 642)
             .build();
@@ -14134,7 +14128,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.MORTAR_GRINDABLE))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂LiAl₂Si₂O₇(H₂O)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₂LiAl₂Si₂O₇(H₂O)₂"))
             .build();
         Materials.Bone = MaterialLibAPI.newMaterial("gregtech", "Bone", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFAFAFA)
@@ -14150,7 +14144,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MORTUUS, 2), new AspectRefStack(TCAspects.CORPUS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ca")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca"))
             .build();
         Materials.Netherrack = MaterialLibAPI.newMaterial("gregtech", "Netherrack", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC80000)
@@ -14168,7 +14162,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.UNBURNABLE))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??"))
             .build();
         Materials.Endstone = MaterialLibAPI.newMaterial("gregtech", "Endstone", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFFF)
@@ -14213,7 +14207,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.WOOD))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ARBOR, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(""))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Redstone = PipeMaterials.newMaterial("Redstone", TextureSet.of("gregtech", "CUSTOM/redstone"))
@@ -14245,7 +14239,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MACHINA, 1), new AspectRefStack(TCAspects.POTENTIA, 2)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Si(FeS₂)₅(CrAl₂O₃)Hg₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Si(FeS₂)₅(CrAl₂O₃)Hg₃"))
             .build();
         Materials.Glowstone = MaterialLibAPI.newMaterial("gregtech", "Glowstone", TextureSet.of("gregtech", "CUSTOM/glowstone"))
             .setTint(0xFFFFFF00)
@@ -14267,7 +14261,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.LUX, 2), new AspectRefStack(TCAspects.SENSUS, 1)))
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??"))
             .generateShape(Shapes.nanite)
             .generateShape(CellShapes.cellSolid)
             .build();
@@ -14293,7 +14287,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 5)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Rp")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Rp"))
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 892)
             .build();
         Materials.Bluestone = MaterialLibAPI.newMaterial("gregtech", "Bluestone", TextureSet.of("gregtech", "DULL"))
@@ -14332,7 +14326,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 1L)))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PERDITIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??"))
             .build();
         Materials.AshDark = MaterialLibAPI.newMaterial("gregtech", "DarkAsh", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF323232)
@@ -14349,7 +14343,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.IGNIS, 1), new AspectRefStack(TCAspects.PERDITIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??"))
             .build();
         Materials.Salt = MaterialLibAPI.newMaterial("gregtech", "Salt", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFFAFAFA)
@@ -14378,7 +14372,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(20))
-            .setProperty(GTMaterialProperties.FORMULA, "NaCl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaCl"))
             .build();
         Materials.HydratedCoal = MaterialLibAPI.newMaterial("gregtech", "HydratedCoal", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF464664)
@@ -14393,7 +14387,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DENSITY_DIVIDER, 8)
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "C₈(H₂O)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈(H₂O)"))
             .build();
         Materials.Graphene = PipeMaterials.newMaterial("Graphene", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF808080)
@@ -14411,7 +14405,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 2), new AspectRefStack(TCAspects.ELECTRUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL))
             .generateShape(Shapes.electrode)
             .build();
@@ -14430,7 +14424,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GarnetRed), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 1L)))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂Fe₃Si₃O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂Fe₃Si₃O₁₂"))
             .build();
         Materials.Andradite = MaterialLibAPI.newMaterial("gregtech", "Andradite", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF967800)
@@ -14445,7 +14439,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GarnetYellow), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₃Fe₂Si₃O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₃Fe₂Si₃O₁₂"))
             .build();
         Materials.Bauxite = MaterialLibAPI.newMaterial("gregtech", "Bauxite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC86400)
@@ -14460,7 +14454,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Grossular), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Rutile), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Gallium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "(TiO₂)₂Al₁₆H₁" + CustomGlyphs.SUBSCRIPT0 + "O₁₁")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(TiO₂)₂Al₁₆H₁" + CustomGlyphs.SUBSCRIPT0 + "O₁₁"))
             .build();
         Materials.Calcite = MaterialLibAPI.newMaterial("gregtech", "Calcite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFAE6DC)
@@ -14475,7 +14469,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Andradite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Malachite), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "CaCO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaCO₃"))
             .build();
         Materials.Cassiterite = MaterialLibAPI.newMaterial("gregtech", "Cassiterite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFDCDCDC)
@@ -14493,7 +14487,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "SnO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SnO₂"))
             .build();
         Materials.Chromite = MaterialLibAPI.newMaterial("gregtech", "Chromite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF23140F)
@@ -14513,7 +14507,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
-            .setProperty(GTMaterialProperties.FORMULA, "FeCr₂O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeCr₂O₄"))
             .build();
         Materials.Cinnabar = MaterialLibAPI.newMaterial("gregtech", "Cinnabar", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF960000)
@@ -14530,7 +14524,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_GEM))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "HgS")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HgS"))
             .build();
         Materials.Cobaltite = MaterialLibAPI.newMaterial("gregtech", "Cobaltite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF5050FA)
@@ -14547,7 +14541,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.WASHING_SODIUMPERSULFATE))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "CoAsS")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CoAsS"))
             .build();
         Materials.Cooperite = MaterialLibAPI.newMaterial("gregtech", "Cooperite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFFFC8)
@@ -14564,7 +14558,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.DONT_ADD_DEFAULT_BBF_RECIPE, GTMaterialFlag.WASHING_MERCURY))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "Pt₃NiSPd")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pt₃NiSPd"))
             .build();
         Materials.DeepIron = MaterialLibAPI.newMaterial("gregtech", "DeepIron", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF968C8C)
@@ -14593,7 +14587,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 294)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MAGNETO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Sp₂Fe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sp₂Fe"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -14612,7 +14606,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "PbS")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("PbS"))
             .build();
         // spotless:on
     }
@@ -14634,7 +14628,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GarnetYellow), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L)))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₃Al₂Si₃O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₃Al₂Si₃O₁₂"))
             .build();
         Materials.LiveRoot = MaterialLibAPI.newMaterial("gregtech", "LiveRoot", TextureSet.of("gregtech", "WOOD"))
             .setTint(0xFFDCC800)
@@ -14653,7 +14647,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ARBOR, 2), new AspectRefStack(TCAspects.VICTUS, 2), new AspectRefStack(TCAspects.PRAECANTATIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "(COH₃)Ma")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(COH₃)Ma"))
             .build();
         Materials.Phosphate = MaterialLibAPI.newMaterial("gregtech", "Phosphate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFF00)
@@ -14669,7 +14663,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.EXPLOSIVE, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "PO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("PO₄"))
             .generateShape(CellShapes.cellSolid)
             .build();
         Materials.Pyrite = MaterialLibAPI.newMaterial("gregtech", "Pyrite", TextureSet.of("gregtech", "ROUGH"))
@@ -14687,7 +14681,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.BLASTFURNACE_CALCITE_DOUBLE, GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "FeS₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeS₂"))
             .build();
         Materials.Pyrope = MaterialLibAPI.newMaterial("gregtech", "Pyrope", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF783264)
@@ -14704,7 +14698,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GarnetRed), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L)))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂Mg₃Si₃O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂Mg₃Si₃O₁₂"))
             .build();
         Materials.Saltpeter = MaterialLibAPI.newMaterial("gregtech", "Saltpeter", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFE6E6E6)
@@ -14722,7 +14716,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 4)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "KNO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KNO₃"))
             .build();
         Materials.SiliconDioxide = MaterialLibAPI.newMaterial("gregtech", "SiliconDioxide", TextureSet.of("gregtech", "QUARTZ"))
             .setTint(0xFFFFFFFF)
@@ -14737,7 +14731,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.CRYSTAL, GTMaterialFlag.CRYSTALLISABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "SiO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiO₂"))
             .build();
         Materials.Spessartine = MaterialLibAPI.newMaterial("gregtech", "Spessartine", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFF6464)
@@ -14754,7 +14748,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GarnetRed), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Manganese), 1L)))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂Mn₃Si₃O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂Mn₃Si₃O₁₂"))
             .build();
         Materials.Sphalerite = MaterialLibAPI.newMaterial("gregtech", "Sphalerite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFFF)
@@ -14772,7 +14766,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GarnetYellow), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cadmium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Gallium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Zinc), 1L)))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "ZnS")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ZnS"))
             .build();
         Materials.Tetrahedrite = MaterialLibAPI.newMaterial("gregtech", "Tetrahedrite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC82000)
@@ -14789,7 +14783,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.DONT_ADD_DEFAULT_BBF_RECIPE, GTMaterialFlag.WASHING_SODIUMPERSULFATE))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
-            .setProperty(GTMaterialProperties.FORMULA, "Cu₃SbS₃Fe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu₃SbS₃Fe"))
             .build();
         Materials.Tungstate = MaterialLibAPI.newMaterial("gregtech", "Tungstate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF373223)
@@ -14808,7 +14802,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "WLi₂O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("WLi₂O₄"))
             .build();
         Materials.Uvarovite = MaterialLibAPI.newMaterial("gregtech", "Uvarovite", TextureSet.of("gregtech", "DIAMOND"))
             .setTint(0xFFB4FFB4)
@@ -14823,7 +14817,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GarnetYellow), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₃Cr₂Si₃O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₃Cr₂Si₃O₁₂"))
             .build();
         Materials.Pyrotheum = MaterialLibAPI.newMaterial("gregtech", "Pyrotheum", TextureSet.of("gregtech", "CUSTOM/pyrotheum"))
             .setTint(0xFFFF8000)
@@ -14839,7 +14833,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 2), new AspectRefStack(TCAspects.IGNIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C(Si(FeS₂)₅(CrAl₂O₃)Hg₃)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa)S")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C(Si(FeS₂)₅(CrAl₂O₃)Hg₃)(C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??SMa)S"))
             .build();
         Materials.Basalt = MaterialLibAPI.newMaterial("gregtech", "Basalt", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF1E1414)
@@ -14865,7 +14859,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TENEBRAE, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Mg₂Fe(SiO₂)₂)(CaCO₃)₃(SiO₂)₈C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Mg₂Fe(SiO₂)₂)(CaCO₃)₃(SiO₂)₈C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??₄"))
             .build();
         Materials.Marble = MaterialLibAPI.newMaterial("gregtech", "Marble", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFC8C8C8)
@@ -14888,7 +14882,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PERFODIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Mg(CaCO₃)₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Mg(CaCO₃)₇"))
             .build();
         Materials.Redrock = MaterialLibAPI.newMaterial("gregtech", "Redrock", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFFFF5032)
@@ -14904,7 +14898,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.NO_SMASHING))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
-            .setProperty(GTMaterialProperties.FORMULA, "(CaCO₃)₂(SiO₂)(Na₂LiAl₂Si₂O₇(H₂O)₂)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(CaCO₃)₂(SiO₂)(Na₂LiAl₂Si₂O₇(H₂O)₂)"))
             .build();
         Materials.PotassiumFeldspar = MaterialLibAPI.newMaterial("gregtech", "PotassiumFeldspar", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFF782828)
@@ -14916,7 +14910,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 8L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
-            .setProperty(GTMaterialProperties.FORMULA, "KAlSi₃O₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KAlSi₃O₈"))
             .build();
         Materials.Biotite = MaterialLibAPI.newMaterial("gregtech", "Biotite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF141E14)
@@ -14928,7 +14922,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 10L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "KMg₃Al₃F₂Si₃O₁" + CustomGlyphs.SUBSCRIPT0)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KMg₃Al₃F₂Si₃O₁" + CustomGlyphs.SUBSCRIPT0))
             .build();
         Materials.GraniteBlack = MaterialLibAPI.newMaterial("gregtech", "GraniteBlack", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF0A0A0A)
@@ -14954,7 +14948,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TUTAMEN, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "(SiO₂)₄(KMg₃Al₃F₂Si₃O₁" + CustomGlyphs.SUBSCRIPT0 + ")")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SiO₂)₄(KMg₃Al₃F₂Si₃O₁" + CustomGlyphs.SUBSCRIPT0 + ")"))
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1520)
             .build();
         Materials.GraniteRed = MaterialLibAPI.newMaterial("gregtech", "GraniteRed", TextureSet.of("gregtech", "ROUGH"))
@@ -14980,7 +14974,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.NO_SMASHING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeMagenta)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TUTAMEN, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂(KAlSi₃O₈)O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂(KAlSi₃O₈)O₃"))
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 1520)
             .build();
         Materials.Blizz = MaterialLibAPI.newMaterial("gregtech", "Blizz", TextureSet.of("gregtech", "CUSTOM/blizz"))
@@ -14992,7 +14986,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 851)
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "❆Ma")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("❆Ma"))
             .build();
         Materials.CobaltHexahydrate = MaterialLibAPI.newMaterial("gregtech", "CobaltHexahydrate", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF5050FA)
@@ -15039,7 +15033,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "CuFeS₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CuFeS₂"))
             .build();
         Materials.SiliconSG = MaterialLibAPI.newMaterial("gregtech", "SiliconSolarGrade", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF505064)
@@ -15062,7 +15056,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 4), new AspectRefStack(TCAspects.TENEBRAE, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "Si*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Si*"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -15089,7 +15083,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 10000)
-            .setProperty(GTMaterialProperties.FORMULA, "✦Fc⚙◆Rt*✦")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("✦Fc⚙◆Rt*✦"))
             .build();
         Materials.OrikalkicReagent = MaterialLibAPI.newMaterial("gregtech", "OrikalkicReagent", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFA9EEF6)
@@ -15104,7 +15098,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES, false)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 10000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ok⚶✦Fc⚙◆Rt*✦")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ok⚶✦Fc⚙◆Rt*✦"))
             .build();
         Materials.Emery = MaterialLibAPI.newMaterial("gregtech", "Emery", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFFF)
@@ -15126,7 +15120,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconDioxide), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₂Al₃(SiO₂)₃OH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₂Al₃(SiO₂)₃OH"))
             .build();
         Materials.Graphite = MaterialLibAPI.newMaterial("gregtech", "Graphite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF808080)
@@ -15145,7 +15139,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 2), new AspectRefStack(TCAspects.IGNIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C"))
             .generateShape(CellShapes.cellSolid)
             .generateShape(Shapes.electrode)
             .build();
@@ -15186,7 +15180,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
             .setProperty(GTMaterialProperties.TIER, 7)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 122880L)
-            .setProperty(GTMaterialProperties.FORMULA, "Ke")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ke"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -15206,7 +15200,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MAGNETO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₃O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₃O₄"))
             .build();
         Materials.Malachite = MaterialLibAPI.newMaterial("gregtech", "Malachite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF055F05)
@@ -15226,7 +15220,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BrownLimonite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcite), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
-            .setProperty(GTMaterialProperties.FORMULA, "Cu₂CH₂O₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu₂CH₂O₅"))
             .build();
         Materials.Migmatite = MaterialLibAPI.newMaterial("gregtech", "Migmatite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFFF)
@@ -15251,7 +15245,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lead), 1L)))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "(UO₂)₃ThPb")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(UO₂)₃ThPb"))
             .build();
         Materials.Polyethylene = PipeMaterials.newMaterial("Plastic", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC8C8C8)
@@ -15279,7 +15273,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.knockback")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 1)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MOTUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "CH₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CH₂"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Siltstone = MaterialLibAPI.newMaterial("gregtech", "Siltstone", TextureSet.of("gregtech", "DULL"))
@@ -15302,7 +15296,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 12L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Mg₃Si₄H₂O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Mg₃Si₄H₂O₁₂"))
             .build();
         Materials.Oilsands = MaterialLibAPI.newMaterial("gregtech", "Oilsands", TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF0A0A0A)
@@ -15356,7 +15350,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.knockback")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 2)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MOTUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₅H₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₅H₈"))
             .generateShape(BlockShapes.block)
             .addShapeOverride(BlockShapes.block, Mods.TinkerConstruct.ID, "GlueBlock", 0)
             .generateShape(TEBlockShapes.frameGt)
@@ -15386,7 +15380,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "PbMoO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("PbMoO₄"))
             .build();
         Materials.Powellite = MaterialLibAPI.newMaterial("gregtech", "Powellite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFF00)
@@ -15400,7 +15394,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "CaMoO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaMoO₄"))
             .build();
         Materials.Desh = MaterialLibAPI.newMaterial("gregtech", "Desh", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF282828)
@@ -15432,7 +15426,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.ALIENIS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "De")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("De"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -15513,7 +15507,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING, GTMaterialFlag.NO_WORKING, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.WOOD))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ARBOR, 2), new AspectRefStack(TCAspects.FABRICO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(""))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.Glass = MaterialLibAPI.newMaterial("gregtech", "Glass", TextureSet.of("gregtech", "GLASS"))
@@ -15534,7 +15528,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiO₂"))
             .build();
         Materials.RareEarth = MaterialLibAPI.newMaterial("gregtech", "RareEarth", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFF808064)
@@ -15547,7 +15541,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VITREUS, 1), new AspectRefStack(TCAspects.LUCRUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "??????")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??????"))
             .build();
         Materials.MeatRaw = MaterialLibAPI.newMaterial("gregtech", "MeatRaw", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFFF6464)
@@ -15564,7 +15558,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.NO_SMASHING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??"))
             .build();
         Materials.MeatCooked = MaterialLibAPI.newMaterial("gregtech", "MeatCooked", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFF963C14)
@@ -15615,7 +15609,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.MOTUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₅H₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₅H₈"))
             .build();
         Materials.ComplexityCatalyst = MaterialLibAPI.newMaterial("gregtech", "ComplexityCatalyst", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF8B93A9)
@@ -15640,7 +15634,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
             .setProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES, false)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 2), new AspectRefStack(TCAspects.SENSUS, 1), new AspectRefStack(TCAspects.GELUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "(KNO₃)((Al₆Si₆Ca₈Na₈)₁₂(Al₃Si₃Na₄Cl)₂(FeS₂)(CaCO₃))(H₂O)(❆Ma)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(KNO₃)((Al₆Si₆Ca₈Na₈)₁₂(Al₃Si₃Na₄Cl)₂(FeS₂)(CaCO₃))(H₂O)(❆Ma)"))
             .build();
         Materials.EntropicCatalyst = MaterialLibAPI.newMaterial("gregtech", "EntropicCatalyst", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA99DA5)
@@ -15663,7 +15657,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Water), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂S(H₂O)₁" + CustomGlyphs.SUBSCRIPT0 + "O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₂S(H₂O)₁" + CustomGlyphs.SUBSCRIPT0 + "O₄"))
             .build();
         Materials.Mica = MaterialLibAPI.newMaterial("gregtech", "Mica", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFC3C3CD)
@@ -15675,7 +15669,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 901)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 10L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "KAl₃Si₃F₂O₁" + CustomGlyphs.SUBSCRIPT0)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KAl₃Si₃F₂O₁" + CustomGlyphs.SUBSCRIPT0))
             .build();
         Materials.Talc = MaterialLibAPI.newMaterial("gregtech", "Talc", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF5AB45A)
@@ -15689,7 +15683,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 12L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Mg₃Si₄H₂O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Mg₃Si₄H₂O₁₂"))
             .build();
         Materials.Trona = MaterialLibAPI.newMaterial("gregtech", "Trona", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF87875F)
@@ -15702,7 +15696,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Water), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 6L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₃C₂H(H₂O)₂O₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₃C₂H(H₂O)₂O₆"))
             .build();
         Materials.Barite = MaterialLibAPI.newMaterial("gregtech", "Barite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFE6EBFF)
@@ -15715,7 +15709,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Barium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "BaSO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("BaSO₄"))
             .build();
         Materials.Bastnasite = MaterialLibAPI.newMaterial("gregtech", "Bastnasite", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFC86E2D)
@@ -15730,7 +15724,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Neodymium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RareEarth), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_NEODYMIUM))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "CeCFO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CeCFO₃"))
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
             .build();
         Materials.Garnierite = MaterialLibAPI.newMaterial("gregtech", "Garnierite", TextureSet.of("gregtech", "METALLIC"))
@@ -15748,7 +15742,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.BLASTFURNACE_CALCITE_DOUBLE))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "NiO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NiO"))
             .build();
         Materials.Lepidolite = MaterialLibAPI.newMaterial("gregtech", "Lepidolite", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFF0328C)
@@ -15761,7 +15755,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lithium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 10L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lithium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Caesium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "KLi₃Al₄F₂O₁" + CustomGlyphs.SUBSCRIPT0)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KLi₃Al₄F₂O₁" + CustomGlyphs.SUBSCRIPT0))
             .build();
         Materials.Magnesite = MaterialLibAPI.newMaterial("gregtech", "Magnesite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFAFAB4)
@@ -15776,7 +15770,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
-            .setProperty(GTMaterialProperties.FORMULA, "MgCO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MgCO₃"))
             .build();
         Materials.Pentlandite = MaterialLibAPI.newMaterial("gregtech", "Pentlandite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA59605)
@@ -15795,7 +15789,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Ni₉S₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ni₉S₈"))
             .build();
         Materials.Scheelite = MaterialLibAPI.newMaterial("gregtech", "Scheelite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC88C14)
@@ -15813,7 +15807,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "WCaO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("WCaO₄"))
             .build();
         Materials.Alunite = MaterialLibAPI.newMaterial("gregtech", "Alunite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFE1B441)
@@ -15825,7 +15819,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 911)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 14L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "KAl₃Si₂H₆O₁₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KAl₃Si₂H₆O₁₄"))
             .build();
         Materials.Chrysotile = MaterialLibAPI.newMaterial("gregtech", "Chrysotile", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF6E8C6E)
@@ -15854,7 +15848,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Mg₃Si₂H₄O₉")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Mg₃Si₂H₄O₉"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -15877,7 +15871,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSMUTABLE_NUGGETS))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "As₄S₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("As₄S₄"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 739)
@@ -15893,7 +15887,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 6L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "CaMgC₂O₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaMgC₂O₆"))
             .build();
         Materials.Wollastonite = MaterialLibAPI.newMaterial("gregtech", "Wollastonite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF0F0F0)
@@ -15906,7 +15900,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "CaSiO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaSiO₃"))
             .build();
         Materials.Zeolite = MaterialLibAPI.newMaterial("gregtech", "Zeolite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF0E6E6)
@@ -15918,7 +15912,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 916)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 27L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 72L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "NaCa₄Si₂₇Al₉O₇₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaCa₄Si₂₇Al₉O₇₂"))
             .build();
         Materials.BandedIron = MaterialLibAPI.newMaterial("gregtech", "BandedIron", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF915A5A)
@@ -15934,7 +15928,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₂O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₂O₃"))
             .build();
         Materials.Ilmenite = MaterialLibAPI.newMaterial("gregtech", "Ilmenite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF463732)
@@ -15950,7 +15944,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
             .setProperty(GTMaterialProperties.DENSITY_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
-            .setProperty(GTMaterialProperties.FORMULA, "FeTiO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeTiO₃"))
             .build();
         Materials.Pollucite = MaterialLibAPI.newMaterial("gregtech", "Pollucite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF0D2D2)
@@ -15963,7 +15957,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Caesium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Water), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 12L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Caesium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Rubidium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Cs₂Al₂Si₄(H₂O)₂O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cs₂Al₂Si₄(H₂O)₂O₁₂"))
             .build();
         Materials.Spodumene = MaterialLibAPI.newMaterial("gregtech", "Spodumene", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFBEAAAA)
@@ -15989,7 +15983,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.NO_SMASHING, GTMaterialFlag.TRANSPARENT, GTMaterialFlag.CRYSTAL, GTMaterialFlag.CRYSTALLISABLE))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(21))
-            .setProperty(GTMaterialProperties.FORMULA, "LiAlSi₂O₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiAlSi₂O₆"))
             .build();
         Materials.Tantalite = MaterialLibAPI.newMaterial("gregtech", "Tantalite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF915028)
@@ -16003,7 +15997,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Manganese), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Niobium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tantalum), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "MnTa₂O₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MnTa₂O₆"))
             .build();
         Materials.Uraninite = MaterialLibAPI.newMaterial("gregtech", "Uraninite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF232323)
@@ -16018,7 +16012,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium235), 1L)))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
-            .setProperty(GTMaterialProperties.FORMULA, "UO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("UO₂"))
             .build();
         Materials.VanadiumMagnetite = MaterialLibAPI.newMaterial("gregtech", "VanadiumMagnetite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF23233C)
@@ -16035,7 +16029,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MAGNETO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₃O₄)V")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₃O₄)V"))
             .build();
         Materials.Kyanite = MaterialLibAPI.newMaterial("gregtech", "Kyanite", TextureSet.of("gregtech", "FLINT"))
             .setTint(0xFF6E6EFA)
@@ -16047,7 +16041,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 924)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 5L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂SiO₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂SiO₅"))
             .build();
         Materials.Perlite = MaterialLibAPI.newMaterial("gregtech", "Perlite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF1E141E)
@@ -16061,7 +16055,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "(MgFeSi₂O₈)₂(H₂O)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(MgFeSi₂O₈)₂(H₂O)"))
             .build();
         Materials.Pumice = MaterialLibAPI.newMaterial("gregtech", "Pumice", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFE6B9B9)
@@ -16089,7 +16083,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "NaMg₆Si₁₂H₆(H₂O)₅O₃₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaMg₆Si₁₂H₆(H₂O)₅O₃₆"))
             .build();
         Materials.FullersEarth = MaterialLibAPI.newMaterial("gregtech", "FullersEarth", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFA0A078)
@@ -16104,7 +16098,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconDioxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "MgSi₄H(H₂O)₄O₁₁")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MgSi₄H(H₂O)₄O₁₁"))
             .build();
         Materials.Kaolinite = MaterialLibAPI.newMaterial("gregtech", "Kaolinite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF5EBEB)
@@ -16117,7 +16111,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.OLD_SUB_ID, 929)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 9L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
-            .setProperty(GTMaterialProperties.FORMULA, "Al₂Si₂H₄O₉")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₂Si₂H₄O₉"))
             .build();
         // spotless:on
     }
@@ -16139,7 +16133,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.BLASTFURNACE_CALCITE_DOUBLE, GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
-            .setProperty(GTMaterialProperties.FORMULA, "FeHO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeHO₂"))
             .build();
         Materials.YellowLimonite = MaterialLibAPI.newMaterial("gregtech", "YellowLimonite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFC8C800)
@@ -16156,7 +16150,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.BLASTFURNACE_CALCITE_DOUBLE, GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
-            .setProperty(GTMaterialProperties.FORMULA, "FeHO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeHO₂"))
             .build();
         Materials.Vermiculite = MaterialLibAPI.newMaterial("gregtech", "Vermiculite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFC8B40F)
@@ -16171,7 +16165,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₃Al₄Si₄H₂(H₂O)₄O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₃Al₄Si₄H₂(H₂O)₄O₁₂"))
             .build();
         Materials.Glauconite = MaterialLibAPI.newMaterial("gregtech", "Glauconite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF82B43C)
@@ -16185,7 +16179,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
-            .setProperty(GTMaterialProperties.FORMULA, "KMg₂Al₄H₂O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KMg₂Al₄H₂O₁₂"))
             .build();
         Materials.Gypsum = MaterialLibAPI.newMaterial("gregtech", "Gypsum", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFE6E6FA)
@@ -16198,7 +16192,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Water), 2L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
-            .setProperty(GTMaterialProperties.FORMULA, "CaSO₄(H₂O)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaSO₄(H₂O)₂"))
             .build();
         Materials.BasalticMineralSand = MaterialLibAPI.newMaterial("gregtech", "BasalticMineralSand", TextureSet.of("gregtech", "SAND"))
             .setTint(0xFF283228)
@@ -16217,7 +16211,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MAGNETO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₃O₄)((Mg₂Fe(SiO₂)₂)(CaCO₃)₃(SiO₂)₈C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??₄)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₃O₄)((Mg₂Fe(SiO₂)₂)(CaCO₃)₃(SiO₂)₈C" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??₄)"))
             .build();
         Materials.GraniticMineralSand = MaterialLibAPI.newMaterial("gregtech", "GraniticMineralSand", TextureSet.of("gregtech", "SAND"))
             .setTint(0xFF283C3C)
@@ -16236,7 +16230,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.MAGNETO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₃O₄)((SiO₂)₄(KMg₃Al₃F₂Si₃O₁" + CustomGlyphs.SUBSCRIPT0 + "))")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₃O₄)((SiO₂)₄(KMg₃Al₃F₂Si₃O₁" + CustomGlyphs.SUBSCRIPT0 + "))"))
             .build();
         Materials.CassiteriteSand = MaterialLibAPI.newMaterial("gregtech", "CassiteriteSand", TextureSet.of("gregtech", "SAND"))
             .setTint(0xFFDCDCDC)
@@ -16255,7 +16249,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.SMELTING_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "SnO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SnO₂"))
             .build();
         Materials.GarnetSand = MaterialLibAPI.newMaterial("gregtech", "GarnetSand", TextureSet.of("gregtech", "SAND"))
             .setTint(0xFFC86400)
@@ -16271,7 +16265,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GarnetRed), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.GarnetYellow), 1L)))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
-            .setProperty(GTMaterialProperties.FORMULA, "((Al₂Mg₃Si₃O₁₂)₃(Al₂Fe₃Si₃O₁₂)₅(Al₂Mn₃Si₃O₁₂)₈)((Ca₃Fe₂Si₃O₁₂)₅(Ca₃Al₂Si₃O₁₂)₈(Ca₃Cr₂Si₃O₁₂)₃)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((Al₂Mg₃Si₃O₁₂)₃(Al₂Fe₃Si₃O₁₂)₅(Al₂Mn₃Si₃O₁₂)₈)((Ca₃Fe₂Si₃O₁₂)₅(Ca₃Al₂Si₃O₁₂)₈(Ca₃Cr₂Si₃O₁₂)₃)"))
             .build();
         Materials.QuartzSand = MaterialLibAPI.newMaterial("gregtech", "QuartzSand", TextureSet.of("gregtech", "SAND"))
             .setTint(0xFFC2B280)
@@ -16286,7 +16280,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CertusQuartz), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Quartzite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Barite), 1L)))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "(SiO₂)" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SiO₂)" + CustomGlyphs.SUBSCRIPT_QUESTION_MARK + "??"))
             .build();
         Materials.VolcanicAsh = MaterialLibAPI.newMaterial("gregtech", "VolcanicAsh", TextureSet.of("gregtech", "FLINT"))
             .setTint(0xFF3C3232)
@@ -16300,7 +16294,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "(SiO₂)₆FeMg")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SiO₂)₆FeMg"))
             .build();
         Materials.Borax = MaterialLibAPI.newMaterial("gregtech", "Borax", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFFAFAFA)
@@ -16314,7 +16308,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂B₄O₇(H₂O)₁" + CustomGlyphs.SUBSCRIPT0)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₂B₄O₇(H₂O)₁" + CustomGlyphs.SUBSCRIPT0))
             .build();
         Materials.Molybdenite = MaterialLibAPI.newMaterial("gregtech", "Molybdenite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF191919)
@@ -16331,7 +16325,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.DONT_ADD_DEFAULT_BBF_RECIPE))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "MoS₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MoS₂"))
             .build();
         Materials.Pyrolusite = MaterialLibAPI.newMaterial("gregtech", "Pyrolusite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF9696AA)
@@ -16347,7 +16341,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.DONT_ADD_DEFAULT_BBF_RECIPE))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
-            .setProperty(GTMaterialProperties.FORMULA, "MnO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MnO₂"))
             .build();
         Materials.RockSalt = MaterialLibAPI.newMaterial("gregtech", "RockSalt", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFFF0C8C8)
@@ -16377,7 +16371,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(22))
-            .setProperty(GTMaterialProperties.FORMULA, "KCl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KCl"))
             .build();
         Materials.Stibnite = MaterialLibAPI.newMaterial("gregtech", "Stibnite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF464646)
@@ -16393,7 +16387,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Antimony), 1L)))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "Sb₂S₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sb₂S₃"))
             .build();
         Materials.Asbestos = MaterialLibAPI.newMaterial("gregtech", "Asbestos", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFE6E6E6)
@@ -16408,7 +16402,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Asbestos), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconDioxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "Mg₃Si₂H₄O₉")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Mg₃Si₂H₄O₉"))
             .build();
         Materials.Concrete = MaterialLibAPI.newMaterial("gregtech", "Concrete", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF646464)
@@ -16439,7 +16433,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.BandedIron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sapphire), 1L)))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "(SiO₂)₈(Fe₂O₃)(Al₂O₃)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SiO₂)₈(Fe₂O₃)(Al₂O₃)"))
             .build();
         Materials.GlauconiteSand = MaterialLibAPI.newMaterial("gregtech", "GlauconiteSand", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF82B43C)
@@ -16454,7 +16448,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
-            .setProperty(GTMaterialProperties.FORMULA, "KMg₂Al₄H₂O₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("KMg₂Al₄H₂O₁₂"))
             .build();
         Materials.Vyroxeres = MaterialLibAPI.newMaterial("gregtech", "Vyroxeres", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF55E001)
@@ -16477,7 +16471,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.GAS_MULTIPLIER, 3.0F)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "SpBe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpBe"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -16504,7 +16498,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.GAS_MULTIPLIER, 22.0F)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "SpAg")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpAg"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -16528,7 +16522,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.STEAM_MULTIPLIER, 1120.0F)
             .setProperty(GTMaterialProperties.GAS_MULTIPLIER, 1120.0F)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Tt")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Tt"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -16549,7 +16543,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
-            .setProperty(GTMaterialProperties.FORMULA, "Ok⚶")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ok⚶"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -16567,7 +16561,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.VENENUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiF₄"))
             .build();
         Materials.SiliconTetrachloride = MaterialLibAPI.newMaterial("gregtech", "SiliconTetrachloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFDCDCDC)
@@ -16583,7 +16577,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.VENENUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "SiCl₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiCl₄"))
             .build();
         Materials.AluminiumFluoride = MaterialLibAPI.newMaterial("gregtech", "Aluminiumfluoride", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFFFFF)
@@ -16599,7 +16593,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.ORDO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "AlF₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("AlF₃"))
             .build();
         Materials.Void = PipeMaterials.newMaterial("Void", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF1C0639)
@@ -16629,7 +16623,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DENSITY_MULTIPLIER, 2)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.VACUOS, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "ShFeMa₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ShFeMa₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -16647,7 +16641,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.ORDO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "CaSi₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaSi₂"))
             .build();
         Materials.Trichlorosilane = MaterialLibAPI.newMaterial("gregtech", "Trichlorosilane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -16663,7 +16657,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1), new AspectRefStack(TCAspects.VENENUM, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "HSiCl₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HSiCl₃"))
             .build();
         Materials.Hexachlorodisilane = MaterialLibAPI.newMaterial("gregtech", "Hexachlorodisilane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -16680,7 +16674,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Si₂Cl₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Si₂Cl₆"))
             .build();
         Materials.SuperconductorUEVBase = PipeMaterials.newMaterial("SuperconductorUEVBase", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFAE0808)
@@ -16701,7 +16695,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 3200)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7864320)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 27)))
-            .setProperty(GTMaterialProperties.FORMULA, "D*₅If*₅(✦◆✦)(⚷⚙⚷Ni4Ti6)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("D*₅If*₅(✦◆✦)(⚷⚙⚷Ni4Ti6)"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -16735,7 +16729,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePink)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
-            .setProperty(GTMaterialProperties.FORMULA, "D")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("D"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.DraconiumAwakened = PipeMaterials.newMaterial("DraconiumAwakened", TextureSet.of("gregtech", "CUSTOM/awakeneddraconium"))
@@ -16766,7 +16760,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 30720)
-            .setProperty(GTMaterialProperties.FORMULA, "D*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("D*"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.BloodInfusedIron = MaterialLibAPI.newMaterial("gregtech", "BloodInfusedIron", TextureSet.of("gregtech", "METALLIC"))
@@ -16792,7 +16786,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 3), new AspectRefStack(TCAspects.PRAECANTATIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, CustomGlyphs.BRIMSTONE + "Fe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(CustomGlyphs.BRIMSTONE + "Fe"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -16831,7 +16825,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeOrange)
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT, "enchantment.damage.undead")
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 8)
-            .setProperty(GTMaterialProperties.FORMULA, "IcMa")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("IcMa"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.RadoxPolymer = PipeMaterials.newMaterial("RadoxPoly", TextureSet.of("gregtech", "DULL"))
@@ -16860,7 +16854,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.HUMANUS, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₁₄Os₁₁O₇Ag₃SpH₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₁₄Os₁₁O₇Ag₃SpH₂O"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.GalliumArsenide = MaterialLibAPI.newMaterial("gregtech", "GalliumArsenide", TextureSet.of("gregtech", "DULL"))
@@ -16880,7 +16874,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGray)
-            .setProperty(GTMaterialProperties.FORMULA, "AsGa")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("AsGa"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 696)
@@ -16900,7 +16894,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
-            .setProperty(GTMaterialProperties.FORMULA, "InGaP")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("InGaP"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.MOLTEN_TEMPERATURE, 349)
@@ -16941,7 +16935,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 1100)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 122880)
-            .setProperty(GTMaterialProperties.FORMULA, "SpNt")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SpNt"))
             .generateShape(TEBlockShapes.frameGt)
             .build();
         Materials.MTBEMixture = MaterialLibAPI.newMaterial("gregtech", "MTBEReactionMixture(Butene)", TextureSet.of("gregtech", "FLUID"))
@@ -16955,7 +16949,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₅H₁₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₅H₁₂O"))
             .build();
         Materials.Flerovium = MaterialLibAPI.newMaterial("gregtech", "Flerovium_GT5U", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFF1EDFA)
@@ -16977,7 +16971,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.METALLUM, 2), new AspectRefStack(TCAspects.RADIO, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "Fl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fl"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -17002,7 +16996,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 1600)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1966080)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 24)))
-            .setProperty(GTMaterialProperties.FORMULA, "D₆(SpNt)₇Tn₅Am₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("D₆(SpNt)₇Tn₅Am₆"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -17027,7 +17021,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 800)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 491520)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 21)))
-            .setProperty(GTMaterialProperties.FORMULA, "Nq*₄(Ir₃Os)₃EuSm")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nq*₄(Ir₃Os)₃EuSm"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -17050,7 +17044,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES, false)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 200)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 3)))
-            .setProperty(GTMaterialProperties.FORMULA, "Cd₅MgO₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cd₅MgO₆"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -17079,7 +17073,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 200)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 480)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 6)))
-            .setProperty(GTMaterialProperties.FORMULA, "TiBa₉Cu₁" + CustomGlyphs.SUBSCRIPT0 + "O₂" + CustomGlyphs.SUBSCRIPT0)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("TiBa₉Cu₁" + CustomGlyphs.SUBSCRIPT0 + "O₂" + CustomGlyphs.SUBSCRIPT0))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -17103,7 +17097,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 200)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 9)))
-            .setProperty(GTMaterialProperties.FORMULA, "UPt₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("UPt₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -17127,7 +17121,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 200)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 12)))
-            .setProperty(GTMaterialProperties.FORMULA, "VIn₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("VIn₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -17151,7 +17145,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 400)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 30720)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 15)))
-            .setProperty(GTMaterialProperties.FORMULA, "In₄Sn₂Ba₂TiCu₇O₁₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("In₄Sn₂Ba₂TiCu₇O₁₄"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -17175,7 +17169,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 400)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 122880)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.ELECTRUM, 18)))
-            .setProperty(GTMaterialProperties.FORMULA, "Nq₄In₂Pd₆Os")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nq₄In₂Pd₆Os"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -17191,7 +17185,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "N₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("N₂O"))
             .build();
         Materials.AntiKnock = MaterialLibAPI.newMaterial("gregtech", "EthylTertButylEther", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -17206,7 +17200,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₁₄O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₆H₁₄O"))
             .build();
         Materials.Octane = MaterialLibAPI.newMaterial("gregtech", "Octane", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -17222,7 +17216,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
-            .setProperty(GTMaterialProperties.FORMULA, "C₈H₁₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈H₁₈"))
             .build();
         Materials.GasolineRaw = MaterialLibAPI.newMaterial("gregtech", "RawGasoline", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFF6400)
@@ -17281,7 +17275,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 310)
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 310)
             .setProperty(GTMaterialProperties.DURABILITY, 30000)
-            .setProperty(GTMaterialProperties.FORMULA, "NH₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NH₄"))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 4L)))
             .build();
         Materials.Adluorite = MaterialLibAPI.newMaterial("gregtech", "Adluorite", TextureSet.of("gregtech", "NONE"))
@@ -17306,7 +17300,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TRANSPARENT))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightBlue)
-            .setProperty(GTMaterialProperties.FORMULA, "N₄" + CustomGlyphs.SUBSCRIPT0 + "O₁₁Ar((CO₂)₂₁He₉(CH₄)₃D)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("N₄" + CustomGlyphs.SUBSCRIPT0 + "O₁₁Ar((CO₂)₂₁He₉(CH₄)₃D)"))
             .build();
         Materials.AluminiumBrass = MaterialLibAPI.newMaterial("gregtech", "AluminiumBrass", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFFFFF)
@@ -17352,7 +17346,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AquaRegia), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(48))
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 300)
-            .setProperty(GTMaterialProperties.FORMULA, "3(HCl):(HNO₃)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("3(HCl):(HNO₃)"))
             .build();
         Materials.Aredrite = MaterialLibAPI.newMaterial("gregtech", "Aredrite", TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFF0000)
@@ -17389,7 +17383,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.PRAECANTATIO, 4)))
             .setProperty(GTMaterialProperties.TIER, 5)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 7680L)
-            .setProperty(GTMaterialProperties.FORMULA, "Ma")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ma"))
             .build();
         Materials.Blutonium = MaterialLibAPI.newMaterial("gregtech", "Blutonium", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF0000FF)
@@ -17459,7 +17453,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlue)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AQUA, 2)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂O"))
             .build();
         Materials.Hematite = MaterialLibAPI.newMaterial("gregtech", "Hematite", TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFFFF)
@@ -17505,7 +17499,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.EXPLOSIVE, GTMaterialFlag.FLAMMABLE, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.NO_SMELTING))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
-            .setProperty(GTMaterialProperties.FORMULA, "(C₃H₅N₃O₉)?₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(C₃H₅N₃O₉)?₄"))
             .build();
         Materials.ObsidianFlux = MaterialLibAPI.newMaterial("gregtech", "ObsidianFlux", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF503264)
@@ -17686,7 +17680,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L)))
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLime)
-            .setProperty(GTMaterialProperties.FORMULA, "NaK")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaK"))
             .build();
         Materials.SoulSand = MaterialLibAPI.newMaterial("gregtech", "SoulSand", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFFF)
@@ -17696,7 +17690,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "??")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??"))
             .build();
         Materials.Teslatite = MaterialLibAPI.newMaterial("gregtech", "Teslatite", TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF3CB4C8)
@@ -17724,7 +17718,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.DYE, Dyes.dyePurple)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.AURAM, 2), new AspectRefStack(TCAspects.PRAECANTATIO, 1)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ma")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ma"))
             .build();
         Materials.Xenoxene = MaterialLibAPI.newMaterial("gregtech", "Xenoxene", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF858280)
@@ -17776,7 +17770,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.LOCAL_NAME, "NULL")
             .setLocalizationKey("Material.null")
             .setProperty(GTMaterialProperties.ELEMENT, Element._NULL)
-            .setProperty(GTMaterialProperties.FORMULA, "Empty")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Empty"))
             .build();
         Materials.Bismutite = MaterialLibAPI.newMaterial("gregtech", "Bismutite", TextureSet.of("gregtech", "FLINT"))
             .setTint(0xFFFFE900)
@@ -17804,7 +17798,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(1))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Bismuth), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.CarbonDioxide), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Bi₂O₂(CO₂)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Bi₂O₂(CO₂)₂"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Bismuthinite = MaterialLibAPI.newMaterial("gregtech", "Bismuthinite", TextureSet.of("gregtech", "METALLIC"))
@@ -17823,7 +17817,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(2))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Bismuth), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Bi₂S₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Bi₂S₃"))
             .build();
         Materials.Zirconium = MaterialLibAPI.newMaterial("gregtech", "Zirconium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFAFAFAF)
@@ -17860,8 +17854,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(3))
             .setProperty(GTMaterialProperties.BLAST_VOLTAGE, 480)
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Zr")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Zr"))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.DURABILITY, 1938)
@@ -17892,7 +17885,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "ZrO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ZrO₂"))
             .build();
         Materials.FluorBuergerite = MaterialLibAPI.newMaterial("gregtech", "Fluor-Buergerite", TextureSet.of("gregtech", "RUBY"))
             .setTint(0xFF202020)
@@ -17917,8 +17910,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(5))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 30L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "NaFe₃Al₆(Si₆O₁₈)(BO₃)₃O₃F")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NaFe₃Al₆(Si₆O₁₈)(BO₃)₃O₃F"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.YttriumOxide = MaterialLibAPI.newMaterial("gregtech", "YttriumOxide", TextureSet.of("gregtech", "DULL"))
@@ -17937,7 +17929,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Y₂O₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Y₂O₃"))
             .build();
         Materials.ChromoAluminoPovondraite = MaterialLibAPI.newMaterial("gregtech", "Chromo-Alumino-Povondraite", TextureSet.of("gregtech", "RUBY"))
             .setTint(0xFF00796A)
@@ -17962,8 +17954,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(7))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnalium), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 31L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "NaCr₃(Al₄Mg₂)(Si₆O₁₈)(BO₃)₃(OH)₃O")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NaCr₃(Al₄Mg₂)(Si₆O₁₈)(BO₃)₃(OH)₃O"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.VanadioOxyDravite = MaterialLibAPI.newMaterial("gregtech", "Vanadio-Oxy-Dravite", TextureSet.of("gregtech", "RUBY"))
@@ -17989,8 +17980,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeCyan)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(8))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Vanadium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnalium), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 31L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "NaV₃(Al₄Mg₂)(Si₆O₁₈)(BO₃)₃(OH)₃O")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NaV₃(Al₄Mg₂)(Si₆O₁₈)(BO₃)₃(OH)₃O"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Olenite = MaterialLibAPI.newMaterial("gregtech", "Olenite", TextureSet.of("gregtech", "RUBY"))
@@ -18016,8 +18006,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeLightGray)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(9))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 31L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "NaAl₃Al₆(Si₆O₁₈)(BO₃)₃O₃OH")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NaAl₃Al₆(Si₆O₁₈)(BO₃)₃O₃OH"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Arsenopyrite = MaterialLibAPI.newMaterial("gregtech", "Arsenopyrite", TextureSet.of("gregtech", "METALLIC"))
@@ -18037,7 +18026,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "FeAsS")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeAsS"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Ferberite = MaterialLibAPI.newMaterial("gregtech", "Ferberite", TextureSet.of("gregtech", "METALLIC"))
@@ -18056,7 +18045,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tungsten), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "FeWO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeWO₃"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Loellingite = MaterialLibAPI.newMaterial("gregtech", "Loellingite", TextureSet.of("gregtech", "METALLIC"))
@@ -18076,7 +18065,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(12))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "FeAs₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("FeAs₂"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Roquesite = MaterialLibAPI.newMaterial("gregtech", "Roquesite", TextureSet.of("gregtech", "METALLIC"))
@@ -18095,7 +18084,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(13))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Indium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "CuInS₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CuInS₂"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Bornite = MaterialLibAPI.newMaterial("gregtech", "Bornite", TextureSet.of("gregtech", "METALLIC"))
@@ -18115,7 +18104,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(14))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Cu₅FeS₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu₅FeS₄"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Wittichenite = MaterialLibAPI.newMaterial("gregtech", "Wittichenite", TextureSet.of("gregtech", "METALLIC"))
@@ -18134,7 +18123,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(15))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Bismuth), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Cu₅BiS₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu₅BiS₄"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Djurleite = MaterialLibAPI.newMaterial("gregtech", "Djurleite", TextureSet.of("gregtech", "METALLIC"))
@@ -18152,7 +18141,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(16))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 31L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 16L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Cu₃₁S₁₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu₃₁S₁₆"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Huebnerite = MaterialLibAPI.newMaterial("gregtech", "Huebnerite", TextureSet.of("gregtech", "METALLIC"))
@@ -18171,7 +18160,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(17))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Manganese), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tungsten), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "MnWO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MnWO₃"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Thorianite = MaterialLibAPI.newMaterial("gregtech", "Thorianite", TextureSet.of("gregtech", "METALLIC"))
@@ -18190,7 +18179,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(18))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "ThO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ThO₂"))
             .build();
         Materials.RedZircon = MaterialLibAPI.newMaterial("gregtech", "RedZircon", TextureSet.of("gregtech", "GEM_VERTICAL"))
             .setTint(0xFFC31313)
@@ -18216,7 +18205,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(19))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "ZrSiO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ZrSiO₄"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Fayalite = MaterialLibAPI.newMaterial("gregtech", "Fayalite", TextureSet.of("gregtech", "QUARTZ"))
@@ -18243,7 +18232,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeBlack)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(23))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₂SiO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₂SiO₄"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Forsterite = MaterialLibAPI.newMaterial("gregtech", "Forsterite", TextureSet.of("gregtech", "QUARTZ"))
@@ -18270,7 +18259,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(24))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Mg₂SiO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Mg₂SiO₄"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Hedenbergite = MaterialLibAPI.newMaterial("gregtech", "Hedenbergite", TextureSet.of("gregtech", "QUARTZ"))
@@ -18297,7 +18286,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(25))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 6L)))
-            .setProperty(GTMaterialProperties.FORMULA, "CaFeSi₂O₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaFeSi₂O₆"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.RedDescloizite = MaterialLibAPI.newMaterial("gregtech", "RedDescloizite", TextureSet.of("gregtech", "QUARTZ"))
@@ -18316,7 +18305,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(26))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lead), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Zinc), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Vanadium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "PbZnVO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("PbZnVO₄"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.OrangeDescloizite = MaterialLibAPI.newMaterial("gregtech", "OrangeDescloizite", TextureSet.of("gregtech", "QUARTZ"))
@@ -18335,7 +18324,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(27))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lead), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Vanadium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "PbCuVO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("PbCuVO₄"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.GreenFuchsite = MaterialLibAPI.newMaterial("gregtech", "GreenFuchsite", TextureSet.of("gregtech", "METALLIC"))
@@ -18351,8 +18340,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconDioxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(28))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "KAl₃Si₃O₁(OH)₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("KAl₃Si₃O₁(OH)₂"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.RedFuchsite = MaterialLibAPI.newMaterial("gregtech", "RedFuchsite", TextureSet.of("gregtech", "METALLIC"))
@@ -18369,8 +18357,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.ELECTROMAGNETIC_SEPERATION_IRON))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(29))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "KCr₃Si₃O₁(OH)₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("KCr₃Si₃O₁(OH)₂"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Thorium232 = MaterialLibAPI.newMaterial("gregtech", "Thorium232", TextureSet.of("gregtech", "METALLIC"))
@@ -18409,8 +18396,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(30))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Th")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Th"))
             .setProperty(GTMaterialProperties.ELEMENT, Element.Th_232)
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
@@ -18433,7 +18419,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.HAS_CHEMICAL_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Bismuth), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tellurium), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Bi₂Te₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Bi₂Te₃"))
             .build();
         Materials.Dibismuthhydroborat = MaterialLibAPI.newMaterial("gregtech", "Dibismuthhydroborat", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF489048)
@@ -18452,7 +18438,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.HAS_CHEMICAL_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Bismuth), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Bi₂BH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Bi₂BH"))
             .build();
         Materials.CircuitCompoundMK3 = MaterialLibAPI.newMaterial("gregtech", "CircuitCompoundMK3", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF242424)
@@ -18471,7 +18457,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.IndiumGalliumPhosphide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Dibismuthhydroborat), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.BismuthTelluride), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "InGaP(Bi₂BH)₃(Bi₂Te₃)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("InGaP(Bi₂BH)₃(Bi₂Te₃)₂"))
             .build();
         Materials.Prasiolite = MaterialLibAPI.newMaterial("gregtech", "Prasiolite", TextureSet.of("gregtech", "QUARTZ"))
             .setTint(0xFFD0DD95)
@@ -18497,7 +18483,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(35))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Si₅O₁Fe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Si₅O₁Fe"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.MagnetoResonatic = MaterialLibAPI.newMaterial("gregtech", "MagnetoResonatic", TextureSet.of("gregtech", "MAGNETIC"))
@@ -18526,7 +18512,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Prasiolite), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.BismuthTelluride), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.CubicZirconia), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SteelMagnetic), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Si₅O₁Fe)₃(Bi₂Te₃)₄ZrO₂Fe₅C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Si₅O₁Fe)₃(Bi₂Te₃)₄ZrO₂Fe₅C"))
             .build();
         Materials.Xenon = MaterialLibAPI.newMaterial("gregtech", "Xenon", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF14397F)
@@ -18549,8 +18535,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(37))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Xe")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Xe"))
             .build();
         Materials.Oganesson = MaterialLibAPI.newMaterial("gregtech", "Oganesson", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF14397F)
@@ -18568,8 +18553,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Oganesson), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oganesson), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oganesson), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(38))
-            .setProperty(GTMaterialProperties.FORMULA, "Og")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Og"))
             .build();
         Materials.Californium = MaterialLibAPI.newMaterial("gregtech", "Californium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFAAAAAA)
@@ -18608,8 +18592,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(39))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Cf")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Cf"))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 4)
             .build();
         // spotless:on
@@ -18638,8 +18621,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(41))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Ne")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ne"))
             .build();
         Materials.Krypton = MaterialLibAPI.newMaterial("gregtech", "Krypton", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFB1FF32)
@@ -18662,8 +18644,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(42))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Kr")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Kr"))
             .build();
         Materials.BArTiMaEuSNeK = MaterialLibAPI.newMaterial("gregtech", "BArTiMaEuSNeK", TextureSet.of("gregtech", "DIAMOND"))
             .setTint(0xFF00FF00)
@@ -18703,8 +18684,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.BLAST_VOLTAGE, 1920)
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Argon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magic), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Europium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Neon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Are you serious?")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Are you serious?"))
             .build();
         Materials.PlatinumConcentrate = MaterialLibAPI.newMaterial("gregtech", "PlatinumConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFC8)
@@ -18720,8 +18700,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(44))
-            .setProperty(GTMaterialProperties.FORMULA, "PtPd??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("PtPd??"))
             .build();
         Materials.PlatinumSalt = MaterialLibAPI.newMaterial("gregtech", "PlatinumSalt", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFC8)
@@ -18735,8 +18714,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumSalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumSalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumSalt), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(45))
-            .setProperty(GTMaterialProperties.FORMULA, "Pt??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Pt??"))
             .build();
         Materials.RefinedPlatinumSalt = MaterialLibAPI.newMaterial("gregtech", "RefinedPlatinumSalt", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFFFC8)
@@ -18750,8 +18728,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RefinedPlatinumSalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RefinedPlatinumSalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RefinedPlatinumSalt), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(46))
-            .setProperty(GTMaterialProperties.FORMULA, "Pt??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Pt??"))
             .build();
         Materials.PlatinumMetallicPowder = MaterialLibAPI.newMaterial("gregtech", "PlatinumMetallicPowder", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFFFC8)
@@ -18768,8 +18745,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumMetallicPowder), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumMetallicPowder), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumMetallicPowder), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(47))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Platinum), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "PtPdIrOsRhRu??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("PtPdIrOsRhRu??"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.PlatinumResidue = MaterialLibAPI.newMaterial("gregtech", "PlatinumResidue", TextureSet.of("gregtech", "ROUGH"))
@@ -18784,8 +18760,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PlatinumResidue), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(49))
-            .setProperty(GTMaterialProperties.FORMULA, "IrOsRhRu??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("IrOsRhRu??"))
             .build();
         Materials.AmmoniumChloride = MaterialLibAPI.newMaterial("gregtech", "AmmoniumChloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -18804,8 +18779,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(50))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Ammonium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HydrochloricAcid), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "NH₄Cl")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NH₄Cl"))
             .build();
         Materials.ReprecipitatedPlatinum = MaterialLibAPI.newMaterial("gregtech", "ReprecipitatedPlatinum", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFFFC8)
@@ -18819,8 +18793,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ReprecipitatedPlatinum), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ReprecipitatedPlatinum), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ReprecipitatedPlatinum), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(51))
-            .setProperty(GTMaterialProperties.FORMULA, "PtCl")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("PtCl"))
             .build();
         Materials.PalladiumEnrichedAmmonia = MaterialLibAPI.newMaterial("gregtech", "PalladiumEnrichedAmmonia", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFB1B1B1)
@@ -18839,8 +18812,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(52))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Ammonium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Palladium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Pd??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Pd??"))
             .build();
         Materials.PalladiumMetallicPowder = MaterialLibAPI.newMaterial("gregtech", "PalladiumMetallicPowder", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFB1B1B1)
@@ -18857,8 +18829,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PalladiumMetallicPowder), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PalladiumMetallicPowder), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PalladiumMetallicPowder), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(53))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Palladium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Pd??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Pd??"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.ReprecipitatedPalladium = MaterialLibAPI.newMaterial("gregtech", "ReprecipitatedPalladium", TextureSet.of("gregtech", "METALLIC"))
@@ -18873,8 +18844,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ReprecipitatedPalladium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ReprecipitatedPalladium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ReprecipitatedPalladium), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(54))
-            .setProperty(GTMaterialProperties.FORMULA, "Pd??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Pd??"))
             .build();
         Materials.PalladiumSalt = MaterialLibAPI.newMaterial("gregtech", "PalladiumSalt", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFB1B1B1)
@@ -18888,8 +18858,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PalladiumSalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PalladiumSalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PalladiumSalt), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(55))
-            .setProperty(GTMaterialProperties.FORMULA, "Pd??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Pd??"))
             .build();
         Materials.SodiumFormate = MaterialLibAPI.newMaterial("gregtech", "SodiumFormate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFAAAA)
@@ -18908,8 +18877,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(56))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumHydroxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CarbonMonoxide), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "HCOONa")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("HCOONa"))
             .build();
         Materials.SodiumSulfate = MaterialLibAPI.newMaterial("gregtech", "SodiumSulfate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -18926,7 +18894,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(57))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂SO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₂SO₄"))
             .build();
         Materials.FormicAcid = MaterialLibAPI.newMaterial("gregtech", "FormicAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFAA77)
@@ -18943,8 +18911,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(58))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "CH₂O₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CH₂O₂"))
             .build();
         Materials.PotassiumDisulfate = MaterialLibAPI.newMaterial("gregtech", "PotassiumDisulfate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFBBB66)
@@ -18965,7 +18932,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.HAS_CHEMICAL_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 7L)))
-            .setProperty(GTMaterialProperties.FORMULA, "K₂S₂O₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("K₂S₂O₇"))
             .build();
         Materials.LeachResidue = MaterialLibAPI.newMaterial("gregtech", "LeachResidue", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF644629)
@@ -18979,8 +18946,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LeachResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LeachResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LeachResidue), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(60))
-            .setProperty(GTMaterialProperties.FORMULA, "IrOsRu??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("IrOsRu??"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.RhodiumSulfate = MaterialLibAPI.newMaterial("gregtech", "RhodiumSulfate", TextureSet.of("gregtech", "FLUID"))
@@ -18997,8 +18963,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSulfate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSulfate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSulfate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(61))
-            .setProperty(GTMaterialProperties.FORMULA, "RhKSO??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RhKSO??"))
             .build();
         Materials.RhodiumSulfateSolution = MaterialLibAPI.newMaterial("gregtech", "RhodiumSulfateSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFBB66)
@@ -19014,8 +18979,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSulfateSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSulfateSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSulfateSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(62))
-            .setProperty(GTMaterialProperties.FORMULA, "RhSO??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RhSO??"))
             .build();
         Materials.CalciumChloride = MaterialLibAPI.newMaterial("gregtech", "CalciumChloride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFFF)
@@ -19035,7 +18999,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(63))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "CaCl₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaCl₂"))
             .build();
         Materials.Ruthenium = MaterialLibAPI.newMaterial("gregtech", "Ruthenium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF646464)
@@ -19071,8 +19035,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(64))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Ru")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ru"))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .generateShape(TEBlockShapes.frameGt)
@@ -19091,8 +19054,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumRuthenate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumRuthenate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumRuthenate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(65))
-            .setProperty(GTMaterialProperties.FORMULA, "NaRu??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NaRu??"))
             .build();
         Materials.RutheniumTetroxide = MaterialLibAPI.newMaterial("gregtech", "RutheniumTetroxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC7C7C7)
@@ -19110,8 +19072,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.MASS, 165L)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(66))
-            .setProperty(GTMaterialProperties.FORMULA, "RuO??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RuO??"))
             .build();
         Materials.HotRutheniumTetroxideSolution = MaterialLibAPI.newMaterial("gregtech", "HotRutheniumTetroxideSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC7C7C7)
@@ -19127,8 +19088,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.HotRutheniumTetroxideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HotRutheniumTetroxideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HotRutheniumTetroxideSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(67))
-            .setProperty(GTMaterialProperties.FORMULA, "RuO??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RuO??"))
             .build();
         Materials.RutheniumTetroxideSolution = MaterialLibAPI.newMaterial("gregtech", "RutheniumTetroxideSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFC7C7C7)
@@ -19144,8 +19104,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RutheniumTetroxideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RutheniumTetroxideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RutheniumTetroxideSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(68))
-            .setProperty(GTMaterialProperties.FORMULA, "RuO??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RuO??"))
             .build();
         Materials.RarestMetalResidue = MaterialLibAPI.newMaterial("gregtech", "RarestMetalResidue", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF644629)
@@ -19162,8 +19121,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RarestMetalResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RarestMetalResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RarestMetalResidue), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(69))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Osmiridium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "OsIr??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("OsIr??"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.IridiumMetalResidue = MaterialLibAPI.newMaterial("gregtech", "IridiumMetalResidue", TextureSet.of("gregtech", "ROUGH"))
@@ -19181,8 +19139,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.IridiumMetalResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.IridiumMetalResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.IridiumMetalResidue), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(70))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iridium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ir??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ir??"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.SludgeDustResidue = MaterialLibAPI.newMaterial("gregtech", "SludgeDustResidue", TextureSet.of("gregtech", "DULL"))
@@ -19202,7 +19159,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(71))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconDioxide), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Gold), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "(SiO₂)₃Au₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SiO₂)₃Au₂"))
             .build();
         Materials.AcidicOsmiumSolution = MaterialLibAPI.newMaterial("gregtech", "AcidicOsmiumSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF846649)
@@ -19218,8 +19175,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AcidicOsmiumSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AcidicOsmiumSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AcidicOsmiumSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(72))
-            .setProperty(GTMaterialProperties.FORMULA, "OsHCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("OsHCl??"))
             .build();
         Materials.IridiumDioxide = MaterialLibAPI.newMaterial("gregtech", "IridiumDioxide", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF846649)
@@ -19233,8 +19189,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.IridiumDioxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.IridiumDioxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.IridiumDioxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(73))
-            .setProperty(GTMaterialProperties.FORMULA, "IrO??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("IrO??"))
             .build();
         Materials.OsmiumSolution = MaterialLibAPI.newMaterial("gregtech", "OsmiumSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF846649)
@@ -19250,8 +19205,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.OsmiumSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.OsmiumSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.OsmiumSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(74))
-            .setProperty(GTMaterialProperties.FORMULA, "OsCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("OsCl??"))
             .build();
         Materials.AcidicIridiumSolution = MaterialLibAPI.newMaterial("gregtech", "AcidicIridiumSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF846649)
@@ -19267,8 +19221,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AcidicIridiumSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AcidicIridiumSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AcidicIridiumSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(75))
-            .setProperty(GTMaterialProperties.FORMULA, "IrCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("IrCl??"))
             .build();
         Materials.IridiumChloride = MaterialLibAPI.newMaterial("gregtech", "IridiumChloride", TextureSet.of("gregtech", "LAPIS"))
             .setTint(0xFF846649)
@@ -19282,8 +19235,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.IridiumChloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.IridiumChloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.IridiumChloride), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(76))
-            .setProperty(GTMaterialProperties.FORMULA, "IrCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("IrCl??"))
             .build();
         Materials.MetallicSludgeDustResidue = MaterialLibAPI.newMaterial("gregtech", "MetallicSludgeDustResidue", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF846649)
@@ -19301,7 +19253,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(77))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "NiCu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NiCu"))
             .build();
         Materials.Rhodium = MaterialLibAPI.newMaterial("gregtech", "Rhodium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFF4F4F4)
@@ -19337,8 +19289,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(78))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Rh")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Rh"))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .generateShape(TEBlockShapes.frameGt)
@@ -19360,8 +19311,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CrudeRhodiumMetal), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CrudeRhodiumMetal), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CrudeRhodiumMetal), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(79))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Rhodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Rh??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Rh??"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.RhodiumSalt = MaterialLibAPI.newMaterial("gregtech", "RhodiumSalt", TextureSet.of("gregtech", "GEM_VERTICAL"))
@@ -19376,8 +19326,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSalt), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(80))
-            .setProperty(GTMaterialProperties.FORMULA, "RhNaCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RhNaCl??"))
             .build();
         Materials.RhodiumSaltSolution = MaterialLibAPI.newMaterial("gregtech", "RhodiumSaltSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF667788)
@@ -19393,8 +19342,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSaltSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSaltSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumSaltSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(81))
-            .setProperty(GTMaterialProperties.FORMULA, "RhNaCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RhNaCl??"))
             .build();
         Materials.SodiumNitrate = MaterialLibAPI.newMaterial("gregtech", "SodiumNitrate", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF846684)
@@ -19412,8 +19360,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumNitrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumNitrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumNitrate), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(82))
-            .setProperty(GTMaterialProperties.FORMULA, "NaNO₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NaNO₃"))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
             .build();
         Materials.RhodiumNitrate = MaterialLibAPI.newMaterial("gregtech", "RhodiumNitrate", TextureSet.of("gregtech", "QUARTZ"))
@@ -19428,8 +19375,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumNitrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumNitrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumNitrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(83))
-            .setProperty(GTMaterialProperties.FORMULA, "RhNO??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RhNO??"))
             .build();
         Materials.ZincSulfate = MaterialLibAPI.newMaterial("gregtech", "ZincSulfate", TextureSet.of("gregtech", "QUARTZ"))
             .setTint(0xFF846649)
@@ -19446,7 +19392,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(84))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zinc), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "ZnSO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ZnSO₄"))
             .build();
         Materials.RhodiumFilterCake = MaterialLibAPI.newMaterial("gregtech", "RhodiumFilterCake", TextureSet.of("gregtech", "QUARTZ"))
             .setTint(0xFF776649)
@@ -19460,8 +19406,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumFilterCake), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumFilterCake), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumFilterCake), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(85))
-            .setProperty(GTMaterialProperties.FORMULA, "RhNO??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RhNO??"))
             .build();
         Materials.RhodiumFilterCakeSolution = MaterialLibAPI.newMaterial("gregtech", "RhodiumFilterCakeSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF667788)
@@ -19477,8 +19422,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumFilterCakeSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumFilterCakeSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumFilterCakeSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(86))
-            .setProperty(GTMaterialProperties.FORMULA, "RhN??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RhN??"))
             .build();
         // spotless:on
     }
@@ -19497,8 +19441,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ReprecipitatedRhodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ReprecipitatedRhodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ReprecipitatedRhodium), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(87))
-            .setProperty(GTMaterialProperties.FORMULA, "RhNH??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("RhNH??"))
             .build();
         Materials.RhodiumPlatedPalladium = MaterialLibAPI.newMaterial("gregtech", "Rhodium-PlatedPalladium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFFFE6E6)
@@ -19530,7 +19473,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(1))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Palladium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Rhodium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Pd₃Rh")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pd₃Rh"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
@@ -19567,8 +19510,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(89))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Tr")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Tr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
@@ -19603,7 +19545,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(1))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Ruthenium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iridium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ru₂Ir")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ru₂Ir"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
@@ -19633,7 +19575,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(91))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "CaF₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaF₂"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.HighDurabilityCompoundSteel = MaterialLibAPI.newMaterial("gregtech", "HighDurabilityCompoundSteel", TextureSet.of("gregtech", "SHINY"))
@@ -19666,7 +19608,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.TungstenSteel), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.HSSE), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.HSSG), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ruridit), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.MagnetoResonatic), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Plutonium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "((Fe₅C)W)₁₂((((Fe₅C)W)₅CrMo₂V)₆CoMnSi)₉(((Fe₅C)W)₅CrMo₂V)₆(Ru₂Ir)₃((Si₅O₁Fe)₃(Bi₂Te₃)₄ZrO₂Fe₅C)₂Pu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((Fe₅C)W)₁₂((((Fe₅C)W)₅CrMo₂V)₆CoMnSi)₉(((Fe₅C)W)₅CrMo₂V)₆(Ru₂Ir)₃((Si₅O₁Fe)₃(Bi₂Te₃)₄ZrO₂Fe₅C)₂Pu"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 30720)
@@ -19687,8 +19629,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(93))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PalladiumMetallicPowder), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Mercury), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Pd,Hg)₃As")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("(Pd,Hg)₃As"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Temagamite = MaterialLibAPI.newMaterial("gregtech", "Temagamite", TextureSet.of("gregtech", "ROUGH"))
@@ -19707,8 +19648,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(94))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PalladiumMetallicPowder), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Mercury), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tellurium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Pd₃HgTe")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Pd₃HgTe"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.Terlinguaite = MaterialLibAPI.newMaterial("gregtech", "Terlinguaite", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
@@ -19727,7 +19667,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(95))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Mercury), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Hg₂ClO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Hg₂ClO"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.AdemicSteel = MaterialLibAPI.newMaterial("gregtech", "AdemicSteel", TextureSet.of("gregtech", "METALLIC"))
@@ -19759,8 +19699,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.BLAST_VOLTAGE, 1920)
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Steel), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.VanadiumSteel), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DamascusSteel), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "The break in the line")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("The break in the line"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 7680)
@@ -19782,7 +19721,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Steel), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.VanadiumSteel), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DamascusSteel), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅C)₂VCr(Fe₅C)₇Fe₅C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅C)₂VCr(Fe₅C)₇Fe₅C"))
             .build();
         Materials.HexafluorosilicicAcid = MaterialLibAPI.newMaterial("gregtech", "HexafluorosilicicAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF2C70B5)
@@ -19800,8 +19739,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(98))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 6L)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂SiF₆")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("H₂SiF₆"))
             .build();
         Materials.Potassiumfluorosilicate = MaterialLibAPI.newMaterial("gregtech", "Potassiumfluorosilicate", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF2E97B2)
@@ -19818,8 +19756,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(99))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 6L)))
-            .setProperty(GTMaterialProperties.FORMULA, "K₂SiF₆")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("K₂SiF₆"))
             .build();
         Materials.PotassiumCarbonate = MaterialLibAPI.newMaterial("gregtech", "PotassiumCarbonate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF7B964F)
@@ -19836,8 +19773,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(101))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "K₂CO₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("K₂CO₃"))
             .build();
         Materials.RawFluorophlogopite = MaterialLibAPI.newMaterial("gregtech", "RawFluorophlogopite", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF36510B)
@@ -19851,8 +19787,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RawFluorophlogopite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RawFluorophlogopite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RawFluorophlogopite), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(102))
-            .setProperty(GTMaterialProperties.FORMULA, "K₄Al₂(SiO₂)F₆")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("K₄Al₂(SiO₂)F₆"))
             .build();
         Materials.UnformedFluorophlogopite = MaterialLibAPI.newMaterial("gregtech", "UnformedFluorophlogopite", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFBFD355)
@@ -19868,8 +19803,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.UnformedFluorophlogopite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UnformedFluorophlogopite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UnformedFluorophlogopite), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(103))
-            .setProperty(GTMaterialProperties.FORMULA, "KMg₃(Si₃Al)O₁F₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("KMg₃(Si₃Al)O₁F₂"))
             .build();
         Materials.Fluorophlogopite = MaterialLibAPI.newMaterial("gregtech", "Fluorophlogopite", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFBFD355)
@@ -19896,8 +19830,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorophlogopite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorophlogopite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorophlogopite), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(104))
-            .setProperty(GTMaterialProperties.FORMULA, "KMg₃(Si₃Al)O₁F₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("KMg₃(Si₃Al)O₁F₂"))
             .build();
         Materials.LiquidHelium = MaterialLibAPI.newMaterial("gregtech", "LiquidHelium", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFD2E6FA)
@@ -19912,8 +19845,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LiquidHelium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LiquidHelium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LiquidHelium), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11500))
-            .setProperty(GTMaterialProperties.FORMULA, "He")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("He"))
             .build();
         Materials.HafniumCarbide = MaterialLibAPI.newMaterial("gregtech", "HafniumCarbide", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF7D877D)
@@ -19930,8 +19862,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumCarbide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumCarbide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumCarbide), 1L)))
             .setProperty(GTMaterialProperties.MASS, 192L)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11501))
-            .setProperty(GTMaterialProperties.FORMULA, "HfC")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("HfC"))
             .build();
         Materials.TantalumCarbideHafniumCarbideMixture = MaterialLibAPI.newMaterial("gregtech", "TantalumCarbide/HafniumCarbideMixture", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF4B554B)
@@ -19945,8 +19876,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.TantalumCarbideHafniumCarbideMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TantalumCarbideHafniumCarbideMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TantalumCarbideHafniumCarbideMixture), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11502))
-            .setProperty(GTMaterialProperties.FORMULA, "(TaC)₄HfC")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("(TaC)₄HfC"))
             .build();
         Materials.TantalumHafniumCarbide = MaterialLibAPI.newMaterial("gregtech", "TantalumHafniumCarbide", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF505A50)
@@ -19980,8 +19910,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MASS, 962L)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11503))
-            .setProperty(GTMaterialProperties.FORMULA, "Ta₄HfC₅")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ta₄HfC₅"))
             .build();
         Materials.GraphiteUraniumMixture = MaterialLibAPI.newMaterial("gregtech", "Graphite-UraniumMixture", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF3A773D)
@@ -19999,8 +19928,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10001))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Graphite), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₃U")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("C₃U"))
             .build();
         Materials.UraniumBasedLiquidFuel = MaterialLibAPI.newMaterial("gregtech", "UraniumBasedLiquidFuel", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF00FF00)
@@ -20019,8 +19947,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10002))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "U₃₆K₈Qt₄Rn")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("U₃₆K₈Qt₄Rn"))
             .build();
         Materials.UraniumBasedLiquidFuelExcitedState = MaterialLibAPI.newMaterial("gregtech", "UraniumBasedLiquidFuel(ExcitedState)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF00FF00)
@@ -20039,8 +19966,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10003))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "*(U₃₆K₈Qt₄Rn)*")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("*(U₃₆K₈Qt₄Rn)*"))
             .build();
         Materials.UraniumBasedLiquidFuelDepleted = MaterialLibAPI.newMaterial("gregtech", "UraniumBasedLiquidFuel(Depleted)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF6E8B3D)
@@ -20057,8 +19983,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10004))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "PbBiBaXe")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("PbBiBaXe"))
             .build();
         Materials.UraniumCarbideThoriumMixture = MaterialLibAPI.newMaterial("gregtech", "UraniumCarbide-ThoriumMixture", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF163207)
@@ -20077,7 +20002,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 11L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium232), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium235), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Th₁₁ThU-235C₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Th₁₁ThU-235C₃"))
             .build();
         Materials.ThoriumBasedLiquidFuel = MaterialLibAPI.newMaterial("gregtech", "ThoriumBasedLiquidFuel", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF503266)
@@ -20096,8 +20021,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10006))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Th₄₃₂Li₄D₂Hg")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Th₄₃₂Li₄D₂Hg"))
             .build();
         Materials.ThoriumBasedLiquidFuelExcitedState = MaterialLibAPI.newMaterial("gregtech", "ThoriumBasedLiquidFuel(ExcitedState)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF503266)
@@ -20116,8 +20040,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10007))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "*(Th₄₃₂Li₄D₂Hg)*")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("*(Th₄₃₂Li₄D₂Hg)*"))
             .build();
         Materials.ThoriumBasedLiquidFuelDepleted = MaterialLibAPI.newMaterial("gregtech", "ThoriumBasedLiquidFuel(Depleted)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF7D6C8A)
@@ -20134,8 +20057,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10008))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "ThPrBIn")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ThPrBIn"))
             .build();
         Materials.PlutoniumOxideUraniumMixture = MaterialLibAPI.newMaterial("gregtech", "PlutoniumOxide-UraniumMixture", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFD11F4A)
@@ -20154,7 +20076,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Plutonium), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 8L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Pu₁O₁₂U₂C₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pu₁O₁₂U₂C₈"))
             .build();
         Materials.PlutoniumBasedLiquidFuel = MaterialLibAPI.newMaterial("gregtech", "PlutoniumBasedLiquidFuel", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFEF1515)
@@ -20173,8 +20095,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10010))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Pu₄₅Nt₈Cs₁₆Nq₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Pu₄₅Nt₈Cs₁₆Nq₂"))
             .build();
         Materials.PlutoniumBasedLiquidFuelExcitedState = MaterialLibAPI.newMaterial("gregtech", "PlutoniumBasedLiquidFuel(ExcitedState)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFEF1515)
@@ -20193,8 +20114,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10011))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "*(Pu₄₅Nt₈Cs₁₆Nq₂)*")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("*(Pu₄₅Nt₈Cs₁₆Nq₂)*"))
             .build();
         Materials.PlutoniumBasedLiquidFuelDepleted = MaterialLibAPI.newMaterial("gregtech", "PlutoniumBasedLiquidFuel(Depleted)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF671919)
@@ -20211,8 +20131,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10012))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "TnCeAuKr")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("TnCeAuKr"))
             .build();
         Materials.OxalicAcid = MaterialLibAPI.newMaterial("gregtech", "OxalicAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF79D855)
@@ -20230,7 +20149,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10013))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂C₂O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂C₂O₄"))
             .build();
         Materials.VanadiumPentoxide = MaterialLibAPI.newMaterial("gregtech", "VanadiumPentoxide", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFDE8D12)
@@ -20247,7 +20166,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10014))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Vanadium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 5L)))
-            .setProperty(GTMaterialProperties.FORMULA, "V₂O₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("V₂O₅"))
             .build();
         Materials.ThoriumNitrate = MaterialLibAPI.newMaterial("gregtech", "ThoriumNitrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFBAE826)
@@ -20263,8 +20182,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumNitrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumNitrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumNitrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10015))
-            .setProperty(GTMaterialProperties.FORMULA, "Th(NO₃)₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Th(NO₃)₄"))
             .build();
         Materials.ThoriumOxalate = MaterialLibAPI.newMaterial("gregtech", "ThoriumOxalate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF506313)
@@ -20278,8 +20196,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumOxalate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumOxalate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumOxalate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10016))
-            .setProperty(GTMaterialProperties.FORMULA, "Th(C₂O₄)₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Th(C₂O₄)₂"))
             .build();
         Materials.ThoriumHydroxide = MaterialLibAPI.newMaterial("gregtech", "ThoriumHydroxide", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF92AE89)
@@ -20293,8 +20210,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumHydroxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumHydroxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumHydroxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10017))
-            .setProperty(GTMaterialProperties.FORMULA, "Th(OH)₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Th(OH)₄"))
             .build();
         Materials.SodiumOxalate = MaterialLibAPI.newMaterial("gregtech", "SodiumOxalate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFE4F89B)
@@ -20308,8 +20224,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumOxalate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumOxalate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumOxalate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10018))
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂C₂O₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Na₂C₂O₄"))
             .build();
         Materials.ThoriumTetrachloride = MaterialLibAPI.newMaterial("gregtech", "ThoriumTetrachloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF137C16)
@@ -20325,8 +20240,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumTetrachloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumTetrachloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumTetrachloride), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10019))
-            .setProperty(GTMaterialProperties.FORMULA, "ThCl₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ThCl₄"))
             .build();
         Materials.ThoriumTetrafluoride = MaterialLibAPI.newMaterial("gregtech", "ThoriumTetrafluoride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF156A6A)
@@ -20345,8 +20259,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumTetrafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumTetrafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumTetrafluoride), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10020))
-            .setProperty(GTMaterialProperties.FORMULA, "ThF₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ThF₄"))
             .setProperty(GTMaterialProperties.DURABILITY, 500000)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium232), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 4L)))
             .build();
@@ -20367,7 +20280,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10021))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium232), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "ThF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ThF₄"))
             .build();
         Materials.Orundum = MaterialLibAPI.newMaterial("gregtech", "Orundum", TextureSet.of("gregtech", "DIAMOND"))
             .setTint(0xFFCD2626)
@@ -20395,8 +20308,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.NO_SMASHING, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.TRANSPARENT, GTMaterialFlag.CRYSTAL, GTMaterialFlag.CRYSTALLISABLE))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10023))
-            .setProperty(GTMaterialProperties.FORMULA, "Or")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Or"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.AtomicSeparationCatalyst = MaterialLibAPI.newMaterial("gregtech", "AtomicSeparationCatalyst", TextureSet.of("gregtech", "SHINY"))
@@ -20429,8 +20341,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 7680)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10022))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Orundum), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Plutonium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Naquadah), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "The melting core...")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("The melting core..."))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -20467,8 +20378,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 400)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 30720)
-            .setProperty(GTMaterialProperties.FORMULA, "Nq☆")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Nq☆"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -20495,8 +20405,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10025))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Far from enough")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Far from enough"))
             .build();
         Materials.HeavyNaquadahFuel = MaterialLibAPI.newMaterial("gregtech", "HeavyNaquadahFuel", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF36FF36)
@@ -20516,8 +20425,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10026))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Still needs processing")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Still needs processing"))
             .build();
         Materials.NaquadahGas = MaterialLibAPI.newMaterial("gregtech", "NaquadahGas", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF5DDB00)
@@ -20537,8 +20445,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10027))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Who needs it?")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Who needs it?"))
             .build();
         Materials.NaquadahAsphalt = MaterialLibAPI.newMaterial("gregtech", "NaquadahAsphalt", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF052505)
@@ -20558,8 +20465,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10028))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Atomic runoff")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Atomic runoff"))
             .build();
         Materials.Ether = MaterialLibAPI.newMaterial("gregtech", "Ether", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFEBBC2F)
@@ -20577,8 +20483,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10029))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "CH₃CH₂OCH₂CH₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CH₃CH₂OCH₂CH₃"))
             .build();
         Materials.AntimonyTrichlorideSolution = MaterialLibAPI.newMaterial("gregtech", "AntimonyTrichlorideSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0FDC34)
@@ -20594,8 +20499,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyTrichlorideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyTrichlorideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyTrichlorideSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10030))
-            .setProperty(GTMaterialProperties.FORMULA, "SbCl₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SbCl₃"))
             .build();
         Materials.AntimonyPentachlorideSolution = MaterialLibAPI.newMaterial("gregtech", "AntimonyPentachlorideSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF15932C)
@@ -20611,8 +20515,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentachlorideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentachlorideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentachlorideSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10031))
-            .setProperty(GTMaterialProperties.FORMULA, "SbCl₅")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SbCl₅"))
             .build();
         Materials.AntimonyPentachloride = MaterialLibAPI.newMaterial("gregtech", "AntimonyPentachloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF15932C)
@@ -20628,8 +20531,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentachloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentachloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentachloride), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10032))
-            .setProperty(GTMaterialProperties.FORMULA, "SbCl₅")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SbCl₅"))
             .build();
         Materials.AntimonyPentafluoride = MaterialLibAPI.newMaterial("gregtech", "AntimonyPentafluoride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF16D5E2)
@@ -20645,8 +20547,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentafluoride), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10033))
-            .setProperty(GTMaterialProperties.FORMULA, "SbF₅")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SbF₅"))
             .build();
         Materials.FluoroantimonicAcid = MaterialLibAPI.newMaterial("gregtech", "FluoroantimonicAcid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF16D5E2)
@@ -20662,8 +20563,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.FluoroantimonicAcid), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.FluoroantimonicAcid), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.FluoroantimonicAcid), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10034))
-            .setProperty(GTMaterialProperties.FORMULA, "HSbF₆")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("HSbF₆"))
             .build();
         Materials.RadioactiveSludge = MaterialLibAPI.newMaterial("gregtech", "RadioactiveSludge", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFB3491E)
@@ -20680,8 +20580,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10035))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, ">>> DANGER <<<")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized(">>> DANGER <<<"))
             .build();
         Materials.AcidNaquadahEmulsion = MaterialLibAPI.newMaterial("gregtech", "AcidNaquadahEmulsion", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF252222)
@@ -20700,8 +20599,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10036))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "??Nq??H⁺")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("??Nq??H⁺"))
             .build();
         Materials.NaquadahEmulsion = MaterialLibAPI.newMaterial("gregtech", "NaquadahEmulsion", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF4A4645)
@@ -20720,8 +20618,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10037))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "??Nq??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("??Nq??"))
             .build();
         Materials.NaquadahSolution = MaterialLibAPI.newMaterial("gregtech", "NaquadahSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF848180)
@@ -20740,8 +20637,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10038))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "~Nq~")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("~Nq~"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkI = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkI", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF625C5B)
@@ -20760,8 +20656,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10039))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "THE FIRST STEP")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("THE FIRST STEP"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkIDepleted = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkI(Depleted)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFCBC3C1)
@@ -20778,8 +20673,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10040))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "THE FIRST STEP (taken)")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("THE FIRST STEP (taken)"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkII = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkII", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF524E4D)
@@ -20798,8 +20692,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10041))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "SIXTY BILLION KILOWATT-HOURS")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SIXTY BILLION KILOWATT-HOURS"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkIIDepleted = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkII(Depleted)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFB5B0AE)
@@ -20816,8 +20709,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10042))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "SIXTY BILLION KILOWATT-HOURS (spent)")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SIXTY BILLION KILOWATT-HOURS (spent)"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkIII = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkIII", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF292221)
@@ -20836,8 +20728,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10046))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "POWER OVERWHELMING")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("POWER OVERWHELMING"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkIIIDepleted = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkIII(Depleted)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF664038)
@@ -20854,8 +20745,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10047))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "POWER OVERWHELMING (no longer)")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("POWER OVERWHELMING (no longer)"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkIV = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkIV", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF0E0C0C)
@@ -20874,8 +20764,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10048))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "STRIKE DOWN THE SUN")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("STRIKE DOWN THE SUN"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkIVDepleted = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkIV(Depleted)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF8E3422)
@@ -20892,8 +20781,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10049))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "STRIKE DOWN THE SUN (done)")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("STRIKE DOWN THE SUN (done)"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkV = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkV", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF000000)
@@ -20912,8 +20800,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10050))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "THE END")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("THE END"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkVDepleted = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkV(Depleted)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -20930,8 +20817,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10051))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "THE END (literally)")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("THE END (literally)"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkVI = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkVI", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF300000)
@@ -20950,8 +20836,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10116))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "THE FUTURE")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("THE FUTURE"))
             .build();
         Materials.NaquadahBasedLiquidFuelMkVIDepleted = MaterialLibAPI.newMaterial("gregtech", "NaquadahBasedLiquidFuelMkVI(Depleted)", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF993333)
@@ -20968,8 +20853,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10117))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "THE FUTURE (achieved)")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("THE FUTURE (achieved)"))
             .build();
         Materials.ZincChloride = MaterialLibAPI.newMaterial("gregtech", "ZincChloride", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF73A5FC)
@@ -20987,8 +20871,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10052))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zinc), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "ZnCl₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ZnCl₂"))
             .build();
         Materials.ZnThAlloy = MaterialLibAPI.newMaterial("gregtech", "Zn-ThAlloy", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF123456)
@@ -21022,8 +20905,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10053))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zinc), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "ZnTh")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ZnTh"))
             .build();
         Materials.NaquadahOxideMixture = MaterialLibAPI.newMaterial("gregtech", "NaquadahOxideMixture", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF4C4C4C)
@@ -21037,8 +20919,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahOxideMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahOxideMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahOxideMixture), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10054))
-            .setProperty(GTMaterialProperties.FORMULA, "NqTiGaAd")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NqTiGaAd"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.TitaniumTrifluoride = MaterialLibAPI.newMaterial("gregtech", "TitaniumTrifluoride", TextureSet.of("gregtech", "METALLIC"))
@@ -21055,8 +20936,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.TitaniumTrifluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TitaniumTrifluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TitaniumTrifluoride), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10055))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "TiF₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("TiF₃"))
             .build();
         Materials.LowQualityNaquadahEmulsion = MaterialLibAPI.newMaterial("gregtech", "LowQualityNaquadahEmulsion", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF4C4C4C)
@@ -21072,8 +20952,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LowQualityNaquadahEmulsion), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LowQualityNaquadahEmulsion), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LowQualityNaquadahEmulsion), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10056))
-            .setProperty(GTMaterialProperties.FORMULA, "NqGaAd")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NqGaAd"))
             .build();
         Materials.GalliumHydroxide = MaterialLibAPI.newMaterial("gregtech", "GalliumHydroxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA6A6A6)
@@ -21088,8 +20967,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GalliumHydroxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.GalliumHydroxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.GalliumHydroxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10057))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Gallium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ga(OH)₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ga(OH)₃"))
             .build();
         Materials.LowQualityNaquadahSolution = MaterialLibAPI.newMaterial("gregtech", "LowQualityNaquadahSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF716262)
@@ -21105,8 +20983,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LowQualityNaquadahSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LowQualityNaquadahSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LowQualityNaquadahSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10058))
-            .setProperty(GTMaterialProperties.FORMULA, "~NqAd~")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("~NqAd~"))
             .build();
         Materials._2Ethyl1Hexanol = MaterialLibAPI.newMaterial("gregtech", "2-Ethyl-1-Hexanol", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF80B557)
@@ -21124,8 +21001,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10059))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 18L)))
-            .setProperty(GTMaterialProperties.FORMULA, "C₈H₁₈O")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("C₈H₁₈O"))
             .build();
         Materials.P507 = MaterialLibAPI.newMaterial("gregtech", "P-507", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF29C22A)
@@ -21143,8 +21019,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10060))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 16L), new MaterialRefStack(MaterialRef.of(() -> Materials.Phosphorus), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 35L)))
-            .setProperty(GTMaterialProperties.FORMULA, "(C₈H₁₇)₂PO₃H")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("(C₈H₁₇)₂PO₃H"))
             .build();
         Materials.NaquadahAdamantiumSolution = MaterialLibAPI.newMaterial("gregtech", "Naquadah-AdamantiumSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF3D3838)
@@ -21160,8 +21035,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahAdamantiumSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahAdamantiumSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahAdamantiumSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10061))
-            .setProperty(GTMaterialProperties.FORMULA, "~NqAd~")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("~NqAd~"))
             .build();
         Materials.NaquadahRichSolution = MaterialLibAPI.newMaterial("gregtech", "Naquadah-RichSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF333333)
@@ -21177,8 +21051,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahRichSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahRichSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahRichSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10062))
-            .setProperty(GTMaterialProperties.FORMULA, "~Nq~")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("~Nq~"))
             .build();
         Materials.Naquadahine = MaterialLibAPI.newMaterial("gregtech", "Naquadahine", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF333333)
@@ -21195,8 +21068,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Naquadahine), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Naquadahine), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Naquadahine), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10063))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Naquadah), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "NqO₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NqO₂"))
             .build();
         Materials.FluorineRichWasteLiquid = MaterialLibAPI.newMaterial("gregtech", "Fluorine-RichWasteLiquid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF136862)
@@ -21213,8 +21085,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10064))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "??F??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("??F??"))
             .build();
         Materials.WasteLiquid = MaterialLibAPI.newMaterial("gregtech", "WasteLiquid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF141C68)
@@ -21231,8 +21102,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10065))
             .setProperty(GTMaterialProperties.TOXIC, true)
-            .setProperty(GTMaterialProperties.FORMULA, "????")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("????"))
             .build();
         Materials.Adamantine = MaterialLibAPI.newMaterial("gregtech", "Adamantine", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFB7B7B7)
@@ -21250,8 +21120,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10066))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Adamantium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ad₂O₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ad₂O₃"))
             .build();
         Materials.EnrichedNaquadahOxideMixture = MaterialLibAPI.newMaterial("gregtech", "Enriched-NaquadahOxideMixture", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF826868)
@@ -21268,8 +21137,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10067))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "KeNq⁺")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("KeNq⁺"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.TriniumSulphate = MaterialLibAPI.newMaterial("gregtech", "TriniumSulphate", TextureSet.of("gregtech", "METALLIC"))
@@ -21286,8 +21154,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.TriniumSulphate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TriniumSulphate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TriniumSulphate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10068))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Trinium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "KeSO₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("KeSO₄"))
             .build();
         Materials.EnrichedNaquadahRichSolution = MaterialLibAPI.newMaterial("gregtech", "Enriched-Naquadah-RichSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF523939)
@@ -21306,8 +21173,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10069))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "~Nq⁺~")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("~Nq⁺~"))
             .build();
         Materials.ConcentratedEnrichedNaquadahSludge = MaterialLibAPI.newMaterial("gregtech", "ConcentratedEnriched-NaquadahSludge", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF523939)
@@ -21324,8 +21190,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10070))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Nq⁺")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Nq⁺"))
             .build();
         // spotless:on
     }
@@ -21350,8 +21215,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahEnriched), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 8L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Nq⁺(SO₄)₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Nq⁺(SO₄)₂"))
             .build();
         Materials.NaquadriaOxideMixture = MaterialLibAPI.newMaterial("gregtech", "NaquadriaOxideMixture", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF4D4D55)
@@ -21369,8 +21233,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10072))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Nq*BaIn")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Nq*BaIn"))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
             .build();
         Materials.IndiumPhosphate = MaterialLibAPI.newMaterial("gregtech", "IndiumPhosphate", TextureSet.of("gregtech", "DULL"))
@@ -21388,8 +21251,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10073))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Indium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Phosphorus), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "InPO₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("InPO₄"))
             .build();
         Materials.LowQualityNaquadriaPhosphate = MaterialLibAPI.newMaterial("gregtech", "LowQualityNaquadriaPhosphate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF4D4D55)
@@ -21407,8 +21269,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10074))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "??Nq*₃(PO₄)₄??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("??Nq*₃(PO₄)₄??"))
             .build();
         Materials.NaquadriaRichSolution = MaterialLibAPI.newMaterial("gregtech", "Naquadria-RichSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF1F1E33)
@@ -21428,8 +21289,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10075))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "~Nq*~")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("~Nq*~"))
             .build();
         Materials.LowQualityNaquadriaSulphate = MaterialLibAPI.newMaterial("gregtech", "LowQualityNaquadriaSulphate", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF737284)
@@ -21450,8 +21310,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10076, 10077))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "??Nq*(SO₄)₂??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("??Nq*(SO₄)₂??"))
             .build();
         Materials.NaquadriaSulphate = MaterialLibAPI.newMaterial("gregtech", "NaquadriaSulphate", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF1F1E33)
@@ -21472,8 +21331,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Naquadria), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 8L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Nq*(SO₄)₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Nq*(SO₄)₂"))
             .build();
         Materials.NaquadahGoo = MaterialLibAPI.newMaterial("gregtech", "NaquadahGoo", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF4C4C4C)
@@ -21489,8 +21347,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahGoo), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahGoo), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahGoo), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10079))
-            .setProperty(GTMaterialProperties.FORMULA, "NqTiGaAd")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NqTiGaAd"))
             .build();
         Materials.EnrichedNaquadahGoo = MaterialLibAPI.newMaterial("gregtech", "EnrichedNaquadahGoo", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF826868)
@@ -21509,8 +21366,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10080))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "KeNq⁺")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("KeNq⁺"))
             .build();
         Materials.NaquadriaGoo = MaterialLibAPI.newMaterial("gregtech", "NaquadriaGoo", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF4D4D55)
@@ -21530,8 +21386,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10081))
             .setProperty(GTMaterialProperties.TOXIC, true)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Nq*BaIn")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Nq*BaIn"))
             .build();
         Materials.Zircaloy4 = MaterialLibAPI.newMaterial("gregtech", "Zircaloy-4", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF8A6E68)
@@ -21564,8 +21419,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(4))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 34L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tin), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Zr₃₄Sn₅Fe₂Cr")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Zr₃₄Sn₅Fe₂Cr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -21600,8 +21454,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(2))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 34L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tin), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Zr₃₄Sn₄FeCrNi")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Zr₃₄Sn₄FeCrNi"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -21636,8 +21489,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(6))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cobalt), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Molybdenum), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₁₂Ni₁Co₈Ti₄Mo₂Al")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Fe₁₂Ni₁Co₈Ti₄Mo₂Al"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -21672,8 +21524,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(3))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Adamantium), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Naquadah), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ad₅Nq₂La₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ad₅Nq₂La₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 122880)
@@ -21707,8 +21558,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cyclopentadiene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cyclopentadiene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cyclopentadiene), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10087))
-            .setProperty(GTMaterialProperties.FORMULA, "C₅H₆")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("C₅H₆"))
             .build();
         Materials.IronIIChloride = MaterialLibAPI.newMaterial("gregtech", "IronIIChloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF5B5B5B)
@@ -21724,8 +21574,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.IronIIChloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.IronIIChloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.IronIIChloride), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10088))
-            .setProperty(GTMaterialProperties.FORMULA, "FeCl₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("FeCl₂"))
             .build();
         Materials.Diethylamine = MaterialLibAPI.newMaterial("gregtech", "Diethylamine", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF6977CA)
@@ -21741,8 +21590,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Diethylamine), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Diethylamine), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Diethylamine), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10089))
-            .setProperty(GTMaterialProperties.FORMULA, "C₄H₁₁N")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("C₄H₁₁N"))
             .build();
         Materials.ImpureFerroceneMixture = MaterialLibAPI.newMaterial("gregtech", "ImpureFerroceneMixture", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF795508)
@@ -21758,8 +21606,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ImpureFerroceneMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ImpureFerroceneMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ImpureFerroceneMixture), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10090))
-            .setProperty(GTMaterialProperties.FORMULA, "??Fe??C??H??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("??Fe??C??H??"))
             .build();
         Materials.FerroceneSolution = MaterialLibAPI.newMaterial("gregtech", "FerroceneSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFDE7E1C)
@@ -21775,8 +21622,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.FerroceneSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.FerroceneSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.FerroceneSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10091))
-            .setProperty(GTMaterialProperties.FORMULA, "Fe(C₅H₅)₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Fe(C₅H₅)₂"))
             .build();
         Materials.FerroceneWaste = MaterialLibAPI.newMaterial("gregtech", "FerroceneWaste", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF351D03)
@@ -21792,8 +21638,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.FerroceneWaste), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.FerroceneWaste), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.FerroceneWaste), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10092))
-            .setProperty(GTMaterialProperties.FORMULA, "??C??H??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("??C??H??"))
             .build();
         Materials.Ferrocene = MaterialLibAPI.newMaterial("gregtech", "Ferrocene", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFF18F2B)
@@ -21807,8 +21652,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Ferrocene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ferrocene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ferrocene), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10093))
-            .setProperty(GTMaterialProperties.FORMULA, "Fe(C₅H₅)₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Fe(C₅H₅)₂"))
             .build();
         Materials.JetFuelNo3 = MaterialLibAPI.newMaterial("gregtech", "JetFuelNo.3", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF970061)
@@ -21871,7 +21715,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(7))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Niobium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cobalt), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tungsten), 13L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 18L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Nb₂Cr₉Al₅Ti₂Co₁W₁₃Ni₁₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nb₂Cr₉Al₅Ti₂Co₁W₁₃Ni₁₈"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1920)
@@ -21905,7 +21749,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10097))
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MARM200Steel), 18L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Nb₂Cr₉Al₅Ti₂Co₁W₁₃Ni₁₈)₁₈Ce")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Nb₂Cr₉Al₅Ti₂Co₁W₁₃Ni₁₈)₁₈Ce"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 1176)
@@ -21944,7 +21788,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10098))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lithium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "LiCl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiCl"))
             .build();
         Materials.Signalium = PipeMaterials.newMaterial("Signalium", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFD44000)
@@ -21975,7 +21819,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.NOBLE_GAS_SMELTING))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10099))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AnnealedCopper), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ardite), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.RedAlloy), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Cu₄?₂(Cu(Si(FeS₂)₅(CrAl₂O₃)Hg₃)₄)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu₄?₂(Cu(Si(FeS₂)₅(CrAl₂O₃)Hg₃)₄)₂"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -21991,8 +21835,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lumiinessence), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lumiinessence), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lumiinessence), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10100))
-            .setProperty(GTMaterialProperties.FORMULA, "(Al??)₂(PO₄)₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("(Al??)₂(PO₄)₄"))
             .build();
         Materials.Lumiium = PipeMaterials.newMaterial("Lumiium", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFE8F224)
@@ -22023,7 +21866,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.NOBLE_GAS_SMELTING))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10101))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.TinAlloy), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.SterlingSilver), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lumiinessence), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "(SnFe)₄(CuAg₄)₂(Al??)₂(PO₄)₄₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SnFe)₄(CuAg₄)₂(Al??)₂(PO₄)₄₂"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 204)
@@ -22059,7 +21902,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(6))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AdamantiumAlloy), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.Orundum), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tin), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 7L), new MaterialRefStack(MaterialRef.of(() -> Materials.Caesium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Osmiridium), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Ad₅Nq₂La₃)₁₂Or₉Sn₈As₇Cs₄(Ir₃Os)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Ad₅Nq₂La₃)₁₂Or₉Sn₈As₇Cs₄(Ir₃Os)₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 432)
@@ -22095,7 +21938,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(5))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Molybdenum), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Vanadium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ti₅Mo₅V₂Cr₃Al")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ti₅Mo₅V₂Cr₃Al"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -22131,7 +21974,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(6))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.TanmolyiumBetaC), 14L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tungsten), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.NiobiumTitanium), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.RhodiumPlatedPalladium), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Quantium), 7L), new MaterialRefStack(MaterialRef.of(() -> Materials.Erbium), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Ti₅Mo₅V₂Cr₃Al)₁₄W₁(NbTi)₉(Pd₃Rh)₈?₇Er₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Ti₅Mo₅V₂Cr₃Al)₁₄W₁(NbTi)₉(Pd₃Rh)₈?₇Er₃"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -22166,7 +22009,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(3))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lumiium), 18L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silver), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sunnarium), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "((SnFe)₄(CuAg₄)₂(Al??)₂(PO₄)₄₂)₁₈Ag₈?₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((SnFe)₄(CuAg₄)₂(Al??)₂(PO₄)₄₂)₁₈Ag₈?₄"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 246)
@@ -22202,7 +22045,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(6))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Tungsten), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Naquadria), 7L), new MaterialRefStack(MaterialRef.of(() -> Materials.Bedrockium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Vanadium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.BlackPlutonium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "W₈?₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃?")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("W₈?₇((SiO₂)₂₆₂₄₄C₉)₄C₄V₃?"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 122880)
@@ -22221,8 +22064,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentafluorideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentafluorideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AntimonyPentafluorideSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10107))
-            .setProperty(GTMaterialProperties.FORMULA, "SbF₅")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SbF₅"))
             .build();
         Materials.MagnesiumSulphate = MaterialLibAPI.newMaterial("gregtech", "MagnesiumSulphate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF877491)
@@ -22239,8 +22081,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10108))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "MgSO₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("MgSO₄"))
             .build();
         Materials.PreciousMetalsAlloy = MaterialLibAPI.newMaterial("gregtech", "PreciousMetalsAlloy", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF9D90C6)
@@ -22273,7 +22114,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(6))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Ruthenium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Rhodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Palladium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Platinum), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Osmium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iridium), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "RuRhPdPtOsIr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("RuRhPdPtOsIr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 1966080)
@@ -22309,7 +22150,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(4))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahEnriched), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tritanium), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Californium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.BlackPlutonium), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "?₈Tn₅Cf₃?₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("?₈Tn₅Cf₃?₂"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_VOLTAGE, 122880)
@@ -22342,8 +22183,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.TOOL_MATERIAL, GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID, GTMaterialFlag.NOBLE_GAS_SMELTING))
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 7864320)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10111))
-            .setProperty(GTMaterialProperties.FORMULA, "Og*")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Og*"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .setProperty(GTMaterialProperties.VACUUM_FREEZER_DURATION, 882)
@@ -22380,8 +22220,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 75497472)
             .setProperty(GTMaterialProperties.MASS, 128L)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10112))
-            .setProperty(GTMaterialProperties.FORMULA, "Sh⏧")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Sh⏧"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -22399,7 +22238,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.InertNaquadah), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.InertNaquadah), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.InertNaquadah), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10113))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Naquadah), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Nq")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nq"))
             .build();
         Materials.InertEnrichedNaquadah = MaterialLibAPI.newMaterial("gregtech", "InertEnrichedNaquadah", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF614444)
@@ -22419,7 +22258,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10114))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NaquadahEnriched), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "?")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("?"))
             .build();
         Materials.InertNaquadria = MaterialLibAPI.newMaterial("gregtech", "InertNaquadria", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF000000)
@@ -22439,7 +22278,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(10115))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Naquadria), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "?")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("?"))
             .build();
         Materials.Hafnium = MaterialLibAPI.newMaterial("gregtech", "Hafnium", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFE8E0DB)
@@ -22473,8 +22312,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11000))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Hf")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Hf"))
             .setProperty(GTMaterialProperties.TIER, 2)
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
@@ -22496,8 +22334,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LowPurityHafnium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LowPurityHafnium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LowPurityHafnium), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11001))
-            .setProperty(GTMaterialProperties.FORMULA, "Hf")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Hf"))
             .build();
         Materials.Hafnia = MaterialLibAPI.newMaterial("gregtech", "Hafnia", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF7DFCB)
@@ -22511,8 +22348,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Hafnia), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hafnia), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hafnia), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11002))
-            .setProperty(GTMaterialProperties.FORMULA, "HfO₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("HfO₂"))
             .build();
         Materials.HafniumTetrachloride = MaterialLibAPI.newMaterial("gregtech", "HafniumTetrachloride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFEEF7F9)
@@ -22526,8 +22362,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumTetrachloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumTetrachloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumTetrachloride), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11003))
-            .setProperty(GTMaterialProperties.FORMULA, "HfCl₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("HfCl₄"))
             .build();
         Materials.HafniumTetrachlorideSolution = MaterialLibAPI.newMaterial("gregtech", "HafniumTetrachlorideSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFEEF7F9)
@@ -22543,8 +22378,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumTetrachlorideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumTetrachlorideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumTetrachlorideSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11004))
-            .setProperty(GTMaterialProperties.FORMULA, "HfCl₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("HfCl₄"))
             .build();
         Materials.HafniumIodide = MaterialLibAPI.newMaterial("gregtech", "HafniumIodide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFD83C01)
@@ -22558,8 +22392,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumIodide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumIodide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumIodide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11005))
-            .setProperty(GTMaterialProperties.FORMULA, "HfI₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("HfI₄"))
             .build();
         Materials.HafniumRunoff = MaterialLibAPI.newMaterial("gregtech", "HafniumRunoff", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF4A412A)
@@ -22573,8 +22406,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumRunoff), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumRunoff), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniumRunoff), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11006))
-            .setProperty(GTMaterialProperties.FORMULA, "??????")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("??????"))
             .build();
         Materials.Zirconia = MaterialLibAPI.newMaterial("gregtech", "Zirconia", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFB19865)
@@ -22588,8 +22420,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconia), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconia), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconia), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11008))
-            .setProperty(GTMaterialProperties.FORMULA, "ZrO₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ZrO₂"))
             .build();
         Materials.ZirconiumTetrachloride = MaterialLibAPI.newMaterial("gregtech", "ZirconiumTetrachloride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFB3A497)
@@ -22603,8 +22434,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ZirconiumTetrachloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ZirconiumTetrachloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ZirconiumTetrachloride), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11009))
-            .setProperty(GTMaterialProperties.FORMULA, "ZrCl₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ZrCl₄"))
             .build();
         Materials.ZirconiumTetrachlorideSolution = MaterialLibAPI.newMaterial("gregtech", "ZirconiumTetrachlorideSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFB3A497)
@@ -22620,8 +22450,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ZirconiumTetrachlorideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ZirconiumTetrachlorideSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ZirconiumTetrachlorideSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11010))
-            .setProperty(GTMaterialProperties.FORMULA, "ZrCl₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ZrCl₄"))
             .build();
         Materials.HafniaZirconiaBlend = MaterialLibAPI.newMaterial("gregtech", "Hafnia-ZirconiaBlend", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF7DFCB)
@@ -22635,8 +22464,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.HafniaZirconiaBlend), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniaZirconiaBlend), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HafniaZirconiaBlend), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11011))
-            .setProperty(GTMaterialProperties.FORMULA, "HfZr")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("HfZr"))
             .build();
         Materials.Iodine = MaterialLibAPI.newMaterial("gregtech", "Iodine", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFAB28AF)
@@ -22657,8 +22485,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11012))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "I")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("I"))
             .build();
         Materials.MuddyMonaziteRareEarthSolution = MaterialLibAPI.newMaterial("gregtech", "MuddyMonaziteRareEarthSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF6F4E37)
@@ -22674,8 +22501,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MuddyMonaziteRareEarthSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MuddyMonaziteRareEarthSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MuddyMonaziteRareEarthSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11014))
-            .setProperty(GTMaterialProperties.FORMULA, "SmHfZr??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmHfZr??"))
             .build();
         Materials.DilutedMonaziteRareEarthMud = MaterialLibAPI.newMaterial("gregtech", "DilutedMonaziteRareEarthMud", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFA0785A)
@@ -22691,8 +22517,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedMonaziteRareEarthMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedMonaziteRareEarthMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedMonaziteRareEarthMud), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11015))
-            .setProperty(GTMaterialProperties.FORMULA, "SmTiSi??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmTiSi??"))
             .build();
         Materials.DilutedMonaziteSulfate = MaterialLibAPI.newMaterial("gregtech", "DilutedMonaziteSulfate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFEDC9AF)
@@ -22708,8 +22533,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedMonaziteSulfate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedMonaziteSulfate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedMonaziteSulfate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11016))
-            .setProperty(GTMaterialProperties.FORMULA, "SmThU??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmThU??"))
             .build();
         Materials.NitrogenatedMonaziteRareEarthConcentrate = MaterialLibAPI.newMaterial("gregtech", "NitrogenatedMonaziteRareEarthConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFADFAD)
@@ -22725,8 +22549,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NitrogenatedMonaziteRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitrogenatedMonaziteRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitrogenatedMonaziteRareEarthConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11017))
-            .setProperty(GTMaterialProperties.FORMULA, "SmCeEu??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmCeEu??"))
             .build();
         Materials.NitricMonaziteLeachedConcentrate = MaterialLibAPI.newMaterial("gregtech", "NitricMonaziteLeachedConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFF4CA16)
@@ -22742,8 +22565,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NitricMonaziteLeachedConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitricMonaziteLeachedConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitricMonaziteLeachedConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11018))
-            .setProperty(GTMaterialProperties.FORMULA, "SmGdEu")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmGdEu"))
             .build();
         Materials.MonaziteSulfate = MaterialLibAPI.newMaterial("gregtech", "MonaziteSulfate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF987654)
@@ -22757,8 +22579,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteSulfate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteSulfate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteSulfate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11019))
-            .setProperty(GTMaterialProperties.FORMULA, "SmThU??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmThU??"))
             .build();
         Materials.AcidicMonazitePowder = MaterialLibAPI.newMaterial("gregtech", "AcidicMonazitePowder", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF32174D)
@@ -22772,8 +22593,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AcidicMonazitePowder), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AcidicMonazitePowder), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AcidicMonazitePowder), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11020))
-            .setProperty(GTMaterialProperties.FORMULA, "SmThU??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmThU??"))
             .build();
         Materials.MonaziteRareEarthFiltrate = MaterialLibAPI.newMaterial("gregtech", "MonaziteRareEarthFiltrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF483C32)
@@ -22787,8 +22607,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteRareEarthFiltrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteRareEarthFiltrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteRareEarthFiltrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11021))
-            .setProperty(GTMaterialProperties.FORMULA, "SmCeU??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmCeU??"))
             .build();
         Materials.NeutralizedMonaziteRareEarthFiltrate = MaterialLibAPI.newMaterial("gregtech", "NeutralizedMonaziteRareEarthFiltrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF32174D)
@@ -22802,8 +22621,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NeutralizedMonaziteRareEarthFiltrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NeutralizedMonaziteRareEarthFiltrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NeutralizedMonaziteRareEarthFiltrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11022))
-            .setProperty(GTMaterialProperties.FORMULA, "SmCeU??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmCeU??"))
             .build();
         Materials.MonaziteRareEarthHydroxideConcentrate = MaterialLibAPI.newMaterial("gregtech", "MonaziteRareEarthHydroxideConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC19A6B)
@@ -22817,8 +22635,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteRareEarthHydroxideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteRareEarthHydroxideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteRareEarthHydroxideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11023))
-            .setProperty(GTMaterialProperties.FORMULA, "SmCeEu??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmCeEu??"))
             .build();
         Materials.DriedMonaziteRareEarthConcentrate = MaterialLibAPI.newMaterial("gregtech", "DriedMonaziteRareEarthConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFAD6A5)
@@ -22832,8 +22649,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.DriedMonaziteRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DriedMonaziteRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DriedMonaziteRareEarthConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11024))
-            .setProperty(GTMaterialProperties.FORMULA, "SmCeEu??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmCeEu??"))
             .build();
         Materials.CeriumDioxide = MaterialLibAPI.newMaterial("gregtech", "CeriumDioxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFFF)
@@ -22848,8 +22664,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumDioxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumDioxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumDioxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11025))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "CeO₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CeO₂"))
             .build();
         Materials.CeriumChloride = MaterialLibAPI.newMaterial("gregtech", "CeriumChloride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFFF)
@@ -22863,8 +22678,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumChloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumChloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumChloride), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11026))
-            .setProperty(GTMaterialProperties.FORMULA, "CeCl₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CeCl₃"))
             .build();
         Materials.CeriumOxalate = MaterialLibAPI.newMaterial("gregtech", "CeriumOxalate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFE0)
@@ -22878,8 +22692,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumOxalate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumOxalate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumOxalate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11027))
-            .setProperty(GTMaterialProperties.FORMULA, "Ce₂(C₂O₄)₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ce₂(C₂O₄)₃"))
             .build();
         Materials.CeriumIIIOxide = MaterialLibAPI.newMaterial("gregtech", "Cerium(III)Oxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFF66)
@@ -22897,8 +22710,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11028))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ce₂O₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ce₂O₃"))
             .build();
         Materials.CeriumRichMixture = MaterialLibAPI.newMaterial("gregtech", "Cerium-RichMixture", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF4A460)
@@ -22912,8 +22724,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumRichMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumRichMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumRichMixture), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11029))
-            .setProperty(GTMaterialProperties.FORMULA, "Ce")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ce"))
             .build();
         Materials.CooledMonaziteRareEarthConcentrate = MaterialLibAPI.newMaterial("gregtech", "CooledMonaziteRareEarthConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFAD6A5)
@@ -22927,8 +22738,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CooledMonaziteRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CooledMonaziteRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CooledMonaziteRareEarthConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11030))
-            .setProperty(GTMaterialProperties.FORMULA, "SmGdEu")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmGdEu"))
             .build();
         Materials.MonaziteRarerEarthSediment = MaterialLibAPI.newMaterial("gregtech", "MonaziteRarerEarthSediment", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFAD6A5)
@@ -22942,8 +22752,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteRarerEarthSediment), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteRarerEarthSediment), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MonaziteRarerEarthSediment), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11031))
-            .setProperty(GTMaterialProperties.FORMULA, "SmGd")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmGd"))
             .build();
         Materials.HeterogenousHalogenicMonaziteRareEarthMixture = MaterialLibAPI.newMaterial("gregtech", "HeterogenousHalogenicMonaziteRareEarthMixture", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFAD6A5)
@@ -22957,8 +22766,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.HeterogenousHalogenicMonaziteRareEarthMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HeterogenousHalogenicMonaziteRareEarthMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HeterogenousHalogenicMonaziteRareEarthMixture), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11032))
-            .setProperty(GTMaterialProperties.FORMULA, "SmGd")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmGd"))
             .build();
         Materials.SaturatedMonaziteRareEarth = MaterialLibAPI.newMaterial("gregtech", "SaturatedMonaziteRareEarth", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFAD6A5)
@@ -22972,8 +22780,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SaturatedMonaziteRareEarth), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SaturatedMonaziteRareEarth), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SaturatedMonaziteRareEarth), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11033))
-            .setProperty(GTMaterialProperties.FORMULA, "SmGd")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmGd"))
             .build();
         Materials.SamaricResidue = MaterialLibAPI.newMaterial("gregtech", "SamaricResidue", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF8F3E7)
@@ -22987,8 +22794,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SamaricResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamaricResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamaricResidue), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11034))
-            .setProperty(GTMaterialProperties.FORMULA, "Sm₂Gd")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Sm₂Gd"))
             .build();
         Materials.AmmoniumNitrateSolution = MaterialLibAPI.newMaterial("gregtech", "AmmoniumNitrateSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -23004,8 +22810,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AmmoniumNitrateSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AmmoniumNitrateSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AmmoniumNitrateSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11036))
-            .setProperty(GTMaterialProperties.FORMULA, "NH₄NO₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NH₄NO₃"))
             .build();
         Materials.ThoriumPhosphateCake = MaterialLibAPI.newMaterial("gregtech", "Thorium-PhosphateCake", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFBC8F8F)
@@ -23019,8 +22824,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumPhosphateCake), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumPhosphateCake), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumPhosphateCake), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11037))
-            .setProperty(GTMaterialProperties.FORMULA, "ThP")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ThP"))
             .build();
         Materials.ThoriumPhosphateConcentrate = MaterialLibAPI.newMaterial("gregtech", "Thorium-PhosphateConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFD99058)
@@ -23034,8 +22838,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumPhosphateConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumPhosphateConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumPhosphateConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11038))
-            .setProperty(GTMaterialProperties.FORMULA, "ThP")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ThP"))
             .build();
         Materials.UraniumFiltrate = MaterialLibAPI.newMaterial("gregtech", "UraniumFiltrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFBEF05E)
@@ -23049,8 +22852,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumFiltrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumFiltrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumFiltrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11039))
-            .setProperty(GTMaterialProperties.FORMULA, "U")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("U"))
             .build();
         Materials.NeutralizedUraniumFiltrate = MaterialLibAPI.newMaterial("gregtech", "NeutralizedUraniumFiltrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFD97858)
@@ -23064,8 +22866,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NeutralizedUraniumFiltrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NeutralizedUraniumFiltrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NeutralizedUraniumFiltrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11040))
-            .setProperty(GTMaterialProperties.FORMULA, "U")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("U"))
             .build();
         Materials.SeaweedAsh = MaterialLibAPI.newMaterial("gregtech", "SeaweedAsh", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF464B47)
@@ -23079,8 +22880,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SeaweedAsh), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SeaweedAsh), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SeaweedAsh), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11041))
-            .setProperty(GTMaterialProperties.FORMULA, "C?I?Ca?")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("C?I?Ca?"))
             .build();
         Materials.SeaweedConcentrate = MaterialLibAPI.newMaterial("gregtech", "SeaweedConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF466447)
@@ -23096,8 +22896,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SeaweedConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SeaweedConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SeaweedConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11042))
-            .setProperty(GTMaterialProperties.FORMULA, "I")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("I"))
             .build();
         Materials.PotassiumPermanganate = MaterialLibAPI.newMaterial("gregtech", "PotassiumPermanganate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA5328A)
@@ -23111,8 +22910,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PotassiumPermanganate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PotassiumPermanganate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PotassiumPermanganate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11043))
-            .setProperty(GTMaterialProperties.FORMULA, "KMnO₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("KMnO₄"))
             .build();
         Materials.PotassiumPermanganateSolution = MaterialLibAPI.newMaterial("gregtech", "PotassiumPermanganateSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFA5328A)
@@ -23128,8 +22926,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PotassiumPermanganateSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PotassiumPermanganateSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PotassiumPermanganateSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11044))
-            .setProperty(GTMaterialProperties.FORMULA, "KMnO₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("KMnO₄"))
             .build();
         Materials.SeaweedByproducts = MaterialLibAPI.newMaterial("gregtech", "SeaweedByproducts", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF7D328A)
@@ -23145,8 +22942,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SeaweedByproducts), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SeaweedByproducts), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SeaweedByproducts), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11045))
-            .setProperty(GTMaterialProperties.FORMULA, "????")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("????"))
             .build();
         Materials.NitricLeachedMonaziteMixture = MaterialLibAPI.newMaterial("gregtech", "Nitric-LeachedMonaziteMixture", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF7D328A)
@@ -23162,8 +22958,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NitricLeachedMonaziteMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitricLeachedMonaziteMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitricLeachedMonaziteMixture), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11046))
-            .setProperty(GTMaterialProperties.FORMULA, "SmCeEu??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmCeEu??"))
             .build();
         Materials.EuropiumOxide = MaterialLibAPI.newMaterial("gregtech", "EuropiumOxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFFF)
@@ -23177,8 +22972,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumOxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumOxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumOxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11047))
-            .setProperty(GTMaterialProperties.FORMULA, "EuO")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("EuO"))
             .build();
         // spotless:on
     }
@@ -23197,8 +22991,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.UnknownBlend), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UnknownBlend), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UnknownBlend), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11049))
-            .setProperty(GTMaterialProperties.FORMULA, "")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized(""))
             .build();
         Materials.EuropiumIIIOxide = MaterialLibAPI.newMaterial("gregtech", "EuropiumIIIOxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFE6FF)
@@ -23212,8 +23005,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumIIIOxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumIIIOxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumIIIOxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11050))
-            .setProperty(GTMaterialProperties.FORMULA, "Eu₂O₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Eu₂O₃"))
             .build();
         Materials.MuddyBastnasiteRareEarthSolution = MaterialLibAPI.newMaterial("gregtech", "MuddyBastnasiteRareEarthSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFCD853F)
@@ -23229,8 +23021,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MuddyBastnasiteRareEarthSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MuddyBastnasiteRareEarthSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MuddyBastnasiteRareEarthSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11100))
-            .setProperty(GTMaterialProperties.FORMULA, "SmTiSi??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmTiSi??"))
             .build();
         Materials.Sodiumfluorosilicate = MaterialLibAPI.newMaterial("gregtech", "Sodiumfluorosilicate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFCD853F)
@@ -23246,8 +23037,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodiumfluorosilicate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sodiumfluorosilicate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sodiumfluorosilicate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11102))
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂SiF₆")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Na₂SiF₆"))
             .build();
         Materials.SteamCrackedBastnasiteMud = MaterialLibAPI.newMaterial("gregtech", "Steam-CrackedBastnasiteMud", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFCD853F)
@@ -23263,8 +23053,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SteamCrackedBastnasiteMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SteamCrackedBastnasiteMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SteamCrackedBastnasiteMud), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11103))
-            .setProperty(GTMaterialProperties.FORMULA, "SmTiSi??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmTiSi??"))
             .build();
         Materials.ConditionedBastnasiteMud = MaterialLibAPI.newMaterial("gregtech", "ConditionedBastnasiteMud", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFCD853F)
@@ -23280,8 +23069,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ConditionedBastnasiteMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ConditionedBastnasiteMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ConditionedBastnasiteMud), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11104))
-            .setProperty(GTMaterialProperties.FORMULA, "SmTiSi??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmTiSi??"))
             .build();
         Materials.DilutedBastnasiteMud = MaterialLibAPI.newMaterial("gregtech", "DilutedBastnasiteMud", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFCD853F)
@@ -23297,8 +23085,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedBastnasiteMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedBastnasiteMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedBastnasiteMud), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11105))
-            .setProperty(GTMaterialProperties.FORMULA, "SmTiSi??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmTiSi??"))
             .build();
         Materials.FilteredBastnasiteMud = MaterialLibAPI.newMaterial("gregtech", "FilteredBastnasiteMud", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFCD853F)
@@ -23314,8 +23101,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.FilteredBastnasiteMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.FilteredBastnasiteMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.FilteredBastnasiteMud), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11106))
-            .setProperty(GTMaterialProperties.FORMULA, "SmLaCe??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmLaCe??"))
             .build();
         Materials.BastnasiteRareEarthOxides = MaterialLibAPI.newMaterial("gregtech", "BastnasiteRareEarthOxides", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFCD853F)
@@ -23329,8 +23115,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.BastnasiteRareEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BastnasiteRareEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BastnasiteRareEarthOxides), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11107))
-            .setProperty(GTMaterialProperties.FORMULA, "SmLaCe??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmLaCe??"))
             .build();
         Materials.AcidLeachedBastnasiteRareEarthOxides = MaterialLibAPI.newMaterial("gregtech", "Acid-LeachedBastnasiteRareEarthOxides", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFCD853F)
@@ -23344,8 +23129,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AcidLeachedBastnasiteRareEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AcidLeachedBastnasiteRareEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AcidLeachedBastnasiteRareEarthOxides), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11108))
-            .setProperty(GTMaterialProperties.FORMULA, "SmLaCe??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmLaCe??"))
             .build();
         Materials.Gangue = MaterialLibAPI.newMaterial("gregtech", "Gangue", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF000000)
@@ -23360,8 +23144,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Gangue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Gangue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Gangue), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11109))
-            .setProperty(GTMaterialProperties.FORMULA, "Useless...")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Useless..."))
             .build();
         Materials.RoastedRareEarthOxides = MaterialLibAPI.newMaterial("gregtech", "RoastedRareEarthOxides", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA0522D)
@@ -23375,8 +23158,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RoastedRareEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RoastedRareEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RoastedRareEarthOxides), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11110))
-            .setProperty(GTMaterialProperties.FORMULA, "SmLaCe??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmLaCe??"))
             .build();
         Materials.WetRareEarthOxides = MaterialLibAPI.newMaterial("gregtech", "WetRareEarthOxides", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA05231)
@@ -23390,8 +23172,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.WetRareEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.WetRareEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.WetRareEarthOxides), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11111))
-            .setProperty(GTMaterialProperties.FORMULA, "SmLaCe??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmLaCe??"))
             .build();
         Materials.CeriumOxidisedRareEarthOxides = MaterialLibAPI.newMaterial("gregtech", "Cerium-OxidisedRareEarthOxides", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA05231)
@@ -23405,8 +23186,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumOxidisedRareEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumOxidisedRareEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumOxidisedRareEarthOxides), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11112))
-            .setProperty(GTMaterialProperties.FORMULA, "SmLaCe??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmLaCe??"))
             .build();
         Materials.BastnasiteRarerEarthOxides = MaterialLibAPI.newMaterial("gregtech", "BastnasiteRarerEarthOxides", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA05231)
@@ -23420,8 +23200,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.BastnasiteRarerEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BastnasiteRarerEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BastnasiteRarerEarthOxides), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11113))
-            .setProperty(GTMaterialProperties.FORMULA, "SmLa??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmLa??"))
             .build();
         Materials.NitrogenatedBastnasiteRarerEarthOxides = MaterialLibAPI.newMaterial("gregtech", "NitrogenatedBastnasiteRarerEarthOxides", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA05A3C)
@@ -23437,8 +23216,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NitrogenatedBastnasiteRarerEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitrogenatedBastnasiteRarerEarthOxides), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitrogenatedBastnasiteRarerEarthOxides), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11114))
-            .setProperty(GTMaterialProperties.FORMULA, "SmLa??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmLa??"))
             .build();
         Materials.BastnasiteRarerEarthOxideSuspension = MaterialLibAPI.newMaterial("gregtech", "BastnasiteRarerEarthOxideSuspension", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFAA5A3C)
@@ -23454,8 +23232,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.BastnasiteRarerEarthOxideSuspension), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BastnasiteRarerEarthOxideSuspension), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BastnasiteRarerEarthOxideSuspension), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11115))
-            .setProperty(GTMaterialProperties.FORMULA, "SmLa??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmLa??"))
             .build();
         Materials.SamaricRareEarthConcentrate = MaterialLibAPI.newMaterial("gregtech", "SamaricRareEarthConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFAA5A3C)
@@ -23469,8 +23246,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SamaricRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamaricRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamaricRareEarthConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11116))
-            .setProperty(GTMaterialProperties.FORMULA, "SmHoTb")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmHoTb"))
             .build();
         Materials.NeodymiumRareEarthConcentrate = MaterialLibAPI.newMaterial("gregtech", "NeodymiumRareEarthConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFAA5A3C)
@@ -23484,8 +23260,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NeodymiumRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NeodymiumRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NeodymiumRareEarthConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11117))
-            .setProperty(GTMaterialProperties.FORMULA, "LaNd")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("LaNd"))
             .build();
         Materials.LanthanumChloride = MaterialLibAPI.newMaterial("gregtech", "LanthanumChloride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF527066)
@@ -23503,8 +23278,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11121))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "LaCl₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("LaCl₃"))
             .build();
         Materials.NeodymiumOxide = MaterialLibAPI.newMaterial("gregtech", "NeodymiumOxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF527066)
@@ -23523,8 +23297,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11122))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Neodymium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Nd₂O₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Nd₂O₃"))
             .build();
         Materials.FluorinatedSamaricConcentrate = MaterialLibAPI.newMaterial("gregtech", "FluorinatedSamaricConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFB6C1)
@@ -23538,8 +23311,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.FluorinatedSamaricConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.FluorinatedSamaricConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.FluorinatedSamaricConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11123))
-            .setProperty(GTMaterialProperties.FORMULA, "SmHoTb??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmHoTb??"))
             .build();
         Materials.CalciumFluoride = MaterialLibAPI.newMaterial("gregtech", "CalciumFluoride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFAFA)
@@ -23559,8 +23331,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11124))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 2L)))
-            .setProperty(GTMaterialProperties.FORMULA, "CaF₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CaF₂"))
             .build();
         Materials.SamariumTerbiumMixture = MaterialLibAPI.newMaterial("gregtech", "Samarium-TerbiumMixture", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFDFB6C1)
@@ -23574,8 +23345,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumTerbiumMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumTerbiumMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumTerbiumMixture), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11125))
-            .setProperty(GTMaterialProperties.FORMULA, "SmTb??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmTb??"))
             .build();
         Materials.NitrogenatedSamariumTerbiumMixture = MaterialLibAPI.newMaterial("gregtech", "NitrogenatedSamarium-TerbiumMixture", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFDFB6C1)
@@ -23589,8 +23359,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NitrogenatedSamariumTerbiumMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitrogenatedSamariumTerbiumMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NitrogenatedSamariumTerbiumMixture), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11126))
-            .setProperty(GTMaterialProperties.FORMULA, "SmTbNH₄NO₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmTbNH₄NO₃"))
             .build();
         Materials.TerbiumNitrate = MaterialLibAPI.newMaterial("gregtech", "TerbiumNitrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA7FC00)
@@ -23607,8 +23376,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11127))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Terbium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "TbNO₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("TbNO₃"))
             .build();
         Materials.SamariumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "SamariumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFC8E6)
@@ -23622,8 +23390,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11128))
-            .setProperty(GTMaterialProperties.FORMULA, "Sm??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Sm??"))
             .build();
         Materials.DephosphatedSamariumConcentrate = MaterialLibAPI.newMaterial("gregtech", "DephosphatedSamariumConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFAADC)
@@ -23637,8 +23404,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.DephosphatedSamariumConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DephosphatedSamariumConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DephosphatedSamariumConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11129))
-            .setProperty(GTMaterialProperties.FORMULA, "Sm??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Sm??"))
             .build();
         Materials._14Butanediol = MaterialLibAPI.newMaterial("gregtech", "1,4-Butanediol", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFB94E48)
@@ -23654,8 +23420,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials._14Butanediol), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials._14Butanediol), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials._14Butanediol), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11301))
-            .setProperty(GTMaterialProperties.FORMULA, "HO(CH₂)₄OH")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("HO(CH₂)₄OH"))
             .build();
         Materials.TelluriumMolybdenumOxideCatalyst = MaterialLibAPI.newMaterial("gregtech", "Tellurium-Molybdenum-OxideCatalyst", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFEE83EE)
@@ -23669,8 +23434,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.TelluriumMolybdenumOxideCatalyst), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TelluriumMolybdenumOxideCatalyst), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TelluriumMolybdenumOxideCatalyst), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11303))
-            .setProperty(GTMaterialProperties.FORMULA, "(MoO₂)(TeO₂)")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("(MoO₂)(TeO₂)"))
             .build();
         Materials.TelluriumIVOxide = MaterialLibAPI.newMaterial("gregtech", "Tellurium(IV)Oxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFE5C7BB)
@@ -23684,8 +23448,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.TelluriumIVOxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TelluriumIVOxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TelluriumIVOxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11304))
-            .setProperty(GTMaterialProperties.FORMULA, "TeO₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("TeO₂"))
             .build();
         Materials.MolybdenumIVOxide = MaterialLibAPI.newMaterial("gregtech", "Molybdenum(IV)Oxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF343539)
@@ -23699,8 +23462,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MolybdenumIVOxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MolybdenumIVOxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MolybdenumIVOxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11305))
-            .setProperty(GTMaterialProperties.FORMULA, "MoO₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("MoO₂"))
             .build();
         Materials.Dinitrotoluene = MaterialLibAPI.newMaterial("gregtech", "Dinitrotoluene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFD8BFD8)
@@ -23716,8 +23478,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Dinitrotoluene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Dinitrotoluene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Dinitrotoluene), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11309))
-            .setProperty(GTMaterialProperties.FORMULA, "C₇H₆N₂O₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("C₇H₆N₂O₄"))
             .build();
         Materials.Diaminotoluene = MaterialLibAPI.newMaterial("gregtech", "Diaminotoluene", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE3DAC9)
@@ -23733,8 +23494,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Diaminotoluene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Diaminotoluene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Diaminotoluene), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11310))
-            .setProperty(GTMaterialProperties.FORMULA, "C₆H₃(NH₂)₂CH₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("C₆H₃(NH₂)₂CH₃"))
             .build();
         Materials.PotassiumChlorate = MaterialLibAPI.newMaterial("gregtech", "PotassiumChlorate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF0FFFF)
@@ -23751,8 +23511,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PotassiumChlorate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PotassiumChlorate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PotassiumChlorate), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11314))
-            .setProperty(GTMaterialProperties.FORMULA, "KClO₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("KClO₃"))
             .build();
         Materials.DilutedAcetone = MaterialLibAPI.newMaterial("gregtech", "DilutedAcetone", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFEFEFA)
@@ -23768,8 +23527,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedAcetone), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedAcetone), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedAcetone), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11316))
-            .setProperty(GTMaterialProperties.FORMULA, "C₃H₆O")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("C₃H₆O"))
             .build();
         Materials.MolybdenumTrioxide = MaterialLibAPI.newMaterial("gregtech", "MolybdenumTrioxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFECFFF8)
@@ -23783,8 +23541,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MolybdenumTrioxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MolybdenumTrioxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MolybdenumTrioxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11317))
-            .setProperty(GTMaterialProperties.FORMULA, "MoO₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("MoO₃"))
             .build();
         Materials.MuddySamariumRareEarthSolution = MaterialLibAPI.newMaterial("gregtech", "MuddySamariumRareEarthSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE2B46C)
@@ -23800,8 +23557,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.MuddySamariumRareEarthSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MuddySamariumRareEarthSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.MuddySamariumRareEarthSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11461))
-            .setProperty(GTMaterialProperties.FORMULA, "Sm??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Sm??"))
             .build();
         Materials.SamariumRareEarthMud = MaterialLibAPI.newMaterial("gregtech", "SamariumRareEarthMud", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE2B480)
@@ -23817,8 +23573,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumRareEarthMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumRareEarthMud), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumRareEarthMud), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11462))
-            .setProperty(GTMaterialProperties.FORMULA, "Sm??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Sm??"))
             .build();
         Materials.DilutedSamariumRareEarthSolution = MaterialLibAPI.newMaterial("gregtech", "DilutedSamariumRareEarthSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE2B494)
@@ -23834,8 +23589,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedSamariumRareEarthSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedSamariumRareEarthSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DilutedSamariumRareEarthSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11463))
-            .setProperty(GTMaterialProperties.FORMULA, "Sm??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Sm??"))
             .build();
         Materials.SamariumIIIOxalate = MaterialLibAPI.newMaterial("gregtech", "Samarium(III)Oxalate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF8F8B4)
@@ -23849,8 +23603,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumIIIOxalate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumIIIOxalate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumIIIOxalate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11464))
-            .setProperty(GTMaterialProperties.FORMULA, "Sm₂(C₂O₄)₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Sm₂(C₂O₄)₃"))
             .build();
         Materials.SamariumIIIChloride = MaterialLibAPI.newMaterial("gregtech", "Samarium(III)-Chloride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF8F878)
@@ -23867,8 +23620,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumIIIChloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumIIIChloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumIIIChloride), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11465))
-            .setProperty(GTMaterialProperties.FORMULA, "SmCl₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmCl₃"))
             .build();
         Materials.SamariumChlorideSodiumChlorideBlend = MaterialLibAPI.newMaterial("gregtech", "SamariumChloride-SodiumChlorideBlend", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFC8E6)
@@ -23882,8 +23634,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumChlorideSodiumChlorideBlend), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumChlorideSodiumChlorideBlend), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumChlorideSodiumChlorideBlend), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11466))
-            .setProperty(GTMaterialProperties.FORMULA, "SmCl₃NaCl")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmCl₃NaCl"))
             .build();
         Materials.ImpureLanthanumChloride = MaterialLibAPI.newMaterial("gregtech", "ImpureLanthanumChloride", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF5A641E)
@@ -23897,8 +23648,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ImpureLanthanumChloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ImpureLanthanumChloride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ImpureLanthanumChloride), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11467))
-            .setProperty(GTMaterialProperties.FORMULA, "LaCl₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("LaCl₃"))
             .build();
         Materials.SamariumOxide = MaterialLibAPI.newMaterial("gregtech", "SamariumOxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFDFB6C1)
@@ -23916,8 +23666,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11468))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Samarium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Sm₂O₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Sm₂O₃"))
             .build();
         // spotless:on
     }
@@ -23938,8 +23687,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ChlorinatedRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ChlorinatedRareEarthConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ChlorinatedRareEarthConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11469))
-            .setProperty(GTMaterialProperties.FORMULA, "Cl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Cl??"))
             .build();
         Materials.ChlorinatedRareEarthEnrichedSolution = MaterialLibAPI.newMaterial("gregtech", "ChlorinatedRareEarthEnrichedSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF825A3C)
@@ -23955,8 +23703,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ChlorinatedRareEarthEnrichedSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ChlorinatedRareEarthEnrichedSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ChlorinatedRareEarthEnrichedSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11470))
-            .setProperty(GTMaterialProperties.FORMULA, "Cl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Cl??"))
             .build();
         Materials.ChlorinatedRareEarthDilutedSolution = MaterialLibAPI.newMaterial("gregtech", "ChlorinatedRareEarthDilutedSolution", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFD8B464)
@@ -23972,8 +23719,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ChlorinatedRareEarthDilutedSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ChlorinatedRareEarthDilutedSolution), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ChlorinatedRareEarthDilutedSolution), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11471))
-            .setProperty(GTMaterialProperties.FORMULA, "Cl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Cl??"))
             .build();
         Materials.RarestEarthResidue = MaterialLibAPI.newMaterial("gregtech", "RarestEarthResidue", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFE0D3D3)
@@ -23987,8 +23733,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.RarestEarthResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RarestEarthResidue), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.RarestEarthResidue), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11472))
-            .setProperty(GTMaterialProperties.FORMULA, "")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized(""))
             .build();
         Materials.LanthanumExtractingNanoResin = MaterialLibAPI.newMaterial("gregtech", "LanthanumExtractingNanoResin", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF325028)
@@ -24452,8 +24197,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LanthanumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LanthanumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LanthanumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11431))
-            .setProperty(GTMaterialProperties.FORMULA, "LaCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("LaCl??"))
             .build();
         Materials.PraseodymiumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "PraseodymiumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF8CC082)
@@ -24469,8 +24213,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PraseodymiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PraseodymiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PraseodymiumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11432))
-            .setProperty(GTMaterialProperties.FORMULA, "PrCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("PrCl??"))
             .build();
         Materials.CeriumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "CeriumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFA0F0B4)
@@ -24486,8 +24229,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11433))
-            .setProperty(GTMaterialProperties.FORMULA, "CeCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CeCl??"))
             .build();
         Materials.NeodymiumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "NeodymiumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF969696)
@@ -24503,8 +24245,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NeodymiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NeodymiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NeodymiumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11434))
-            .setProperty(GTMaterialProperties.FORMULA, "NdCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("NdCl??"))
             .build();
         Materials.PromethiumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "PromethiumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF96FF8C)
@@ -24520,8 +24261,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PromethiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PromethiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PromethiumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11435))
-            .setProperty(GTMaterialProperties.FORMULA, "PmCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("PmCl??"))
             .build();
         Materials.SamariumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "SamariumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFF0C4)
@@ -24537,8 +24277,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamariumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11436))
-            .setProperty(GTMaterialProperties.FORMULA, "SmCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SmCl??"))
             .build();
         Materials.EuropiumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "EuropiumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFF0C8F0)
@@ -24554,8 +24293,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11437))
-            .setProperty(GTMaterialProperties.FORMULA, "EuCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("EuCl??"))
             .build();
         Materials.GadoliniumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "GadoliniumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFA0FF8C)
@@ -24571,8 +24309,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GadoliniumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.GadoliniumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.GadoliniumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11438))
-            .setProperty(GTMaterialProperties.FORMULA, "GdCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("GdCl??"))
             .build();
         Materials.TerbiumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "TerbiumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
@@ -24588,8 +24325,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.TerbiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TerbiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TerbiumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11439))
-            .setProperty(GTMaterialProperties.FORMULA, "TbCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("TbCl??"))
             .build();
         Materials.DysprosiumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "DysprosiumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF96F0B4)
@@ -24605,8 +24341,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.DysprosiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DysprosiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DysprosiumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11440))
-            .setProperty(GTMaterialProperties.FORMULA, "DyCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("DyCl??"))
             .build();
         Materials.HolmiumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "HolmiumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF3C5AFF)
@@ -24622,8 +24357,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.HolmiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HolmiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HolmiumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11441))
-            .setProperty(GTMaterialProperties.FORMULA, "HoCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("HoCl??"))
             .build();
         Materials.ErbiumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "ErbiumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFE9AA64)
@@ -24639,8 +24373,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ErbiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ErbiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ErbiumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11442))
-            .setProperty(GTMaterialProperties.FORMULA, "ErCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("ErCl??"))
             .build();
         Materials.ThuliumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "ThuliumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFA0C8FF)
@@ -24656,8 +24389,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ThuliumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThuliumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThuliumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11443))
-            .setProperty(GTMaterialProperties.FORMULA, "TmCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("TmCl??"))
             .build();
         // spotless:on
     }
@@ -24678,8 +24410,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.YtterbiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.YtterbiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.YtterbiumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11444))
-            .setProperty(GTMaterialProperties.FORMULA, "YbCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("YbCl??"))
             .build();
         Materials.LutetiumChlorideConcentrate = MaterialLibAPI.newMaterial("gregtech", "LutetiumChlorideConcentrate", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFF064F0)
@@ -24695,8 +24426,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LutetiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LutetiumChlorideConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LutetiumChlorideConcentrate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11445))
-            .setProperty(GTMaterialProperties.FORMULA, "LuCl??")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("LuCl??"))
             .build();
         Materials.LanthanumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "LanthanumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF808060)
@@ -24710,8 +24440,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LanthanumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LanthanumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LanthanumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11446))
-            .setProperty(GTMaterialProperties.FORMULA, "La")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("La"))
             .build();
         Materials.PraseodymiumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "PraseodymiumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF8CC082)
@@ -24725,8 +24454,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PraseodymiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PraseodymiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PraseodymiumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11447))
-            .setProperty(GTMaterialProperties.FORMULA, "Pr")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Pr"))
             .build();
         Materials.NeodymiumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "NeodymiumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF808080)
@@ -24740,8 +24468,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NeodymiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NeodymiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.NeodymiumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11449))
-            .setProperty(GTMaterialProperties.FORMULA, "Nd")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Nd"))
             .build();
         Materials.PromethiumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "PromethiumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF96FF8C)
@@ -24755,8 +24482,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PromethiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PromethiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.PromethiumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11450))
-            .setProperty(GTMaterialProperties.FORMULA, "Pm")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Pm"))
             .build();
         Materials.EuropiumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "EuropiumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF0C8F0)
@@ -24770,8 +24496,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.EuropiumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11451))
-            .setProperty(GTMaterialProperties.FORMULA, "Eu")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Eu"))
             .build();
         Materials.GadoliniumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "GadoliniumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA0FF8C)
@@ -24785,8 +24510,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.GadoliniumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.GadoliniumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.GadoliniumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11452))
-            .setProperty(GTMaterialProperties.FORMULA, "Gd")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Gd"))
             .build();
         Materials.TerbiumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "TerbiumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFFFFFFF)
@@ -24800,8 +24524,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.TerbiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TerbiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.TerbiumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11453))
-            .setProperty(GTMaterialProperties.FORMULA, "Tb")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Tb"))
             .build();
         Materials.DysprosiumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "DysprosiumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF96F0B4)
@@ -24815,8 +24538,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.DysprosiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DysprosiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.DysprosiumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11454))
-            .setProperty(GTMaterialProperties.FORMULA, "Dy")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Dy"))
             .build();
         Materials.HolmiumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "HolmiumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF3C5AFF)
@@ -24830,8 +24552,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.HolmiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HolmiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.HolmiumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11455))
-            .setProperty(GTMaterialProperties.FORMULA, "Ho")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ho"))
             .build();
         Materials.ErbiumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "ErbiumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFE9AA64)
@@ -24845,8 +24566,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ErbiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ErbiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ErbiumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11456))
-            .setProperty(GTMaterialProperties.FORMULA, "Er")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Er"))
             .build();
         Materials.ThuliumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "ThuliumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFA0C8FF)
@@ -24860,8 +24580,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ThuliumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThuliumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThuliumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11457))
-            .setProperty(GTMaterialProperties.FORMULA, "Tm")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Tm"))
             .build();
         Materials.YtterbiumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "YtterbiumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF64FF64)
@@ -24875,8 +24594,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.YtterbiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.YtterbiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.YtterbiumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11458))
-            .setProperty(GTMaterialProperties.FORMULA, "Yb")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Yb"))
             .build();
         Materials.LutetiumOreConcentrate = MaterialLibAPI.newMaterial("gregtech", "LutetiumOreConcentrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFF064F0)
@@ -24890,8 +24608,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LutetiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LutetiumOreConcentrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LutetiumOreConcentrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11459))
-            .setProperty(GTMaterialProperties.FORMULA, "Lu")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Lu"))
             .build();
         Materials.CeriumdopedLutetiumAluminiumOxygenBlend = MaterialLibAPI.newMaterial("gregtech", "Cerium-dopedLutetiumAluminiumOxygenBlend", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF80C050)
@@ -24909,8 +24626,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumdopedLutetiumAluminiumOxygenBlend), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumdopedLutetiumAluminiumOxygenBlend), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.CeriumdopedLutetiumAluminiumOxygenBlend), 1L)))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11498))
-            .setProperty(GTMaterialProperties.FORMULA, "CeLu₃(Al₂O₃)₅")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CeLu₃(Al₂O₃)₅"))
             .build();
         Materials.CeriumdopedLutetiumAluminiumGarnetCeLuAG = MaterialLibAPI.newMaterial("gregtech", "Cerium-dopedLutetiumAluminiumGarnet(CeLuAG)", TextureSet.of("gregtech", "GEM_VERTICAL"))
             .setTint(0xFF90FF3F)
@@ -24934,8 +24650,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.NO_SMASHING, GTMaterialFlag.TRANSPARENT, GTMaterialFlag.CRYSTAL, GTMaterialFlag.CRYSTALLISABLE))
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11499))
-            .setProperty(GTMaterialProperties.FORMULA, "CeLu₃(Al₂O₃)₅")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CeLu₃(Al₂O₃)₅"))
             .build();
         Materials.Permalloy = MaterialLibAPI.newMaterial("gregtech", "Permalloy", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFC3E6E1)
@@ -24970,8 +24685,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(3))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Molybdenum), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "Ni₄FeMo")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Ni₄FeMo"))
             .build();
         Materials.Mumetal = MaterialLibAPI.newMaterial("gregtech", "Mu-metal", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFD2E6E1)
@@ -25002,7 +24716,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE, true)
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Permalloy), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 1L)))
-            .setProperty(GTMaterialProperties.FORMULA, "(Ni₄FeMo)₉CuCr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Ni₄FeMo)₉CuCr"))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .build();
@@ -25023,8 +24737,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.TOOL_ENCHANTMENT_LEVEL, 3)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11352))
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
-            .setProperty(GTMaterialProperties.FORMULA, "Th")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Th"))
             .setProperty(GTMaterialProperties.ELEMENT, Element.Th_234)
             .build();
         Materials.SiliconNitride = MaterialLibAPI.newMaterial("gregtech", "SiliconNitride", TextureSet.of("gregtech", "DULL"))
@@ -25053,8 +24766,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconNitride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconNitride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconNitride), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11353))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
-            .setProperty(GTMaterialProperties.FORMULA, "Si₃N₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Si₃N₄"))
             .build();
         Materials.Fluoroform = MaterialLibAPI.newMaterial("gregtech", "Fluoroform", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF000000)
@@ -25072,8 +24784,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11354))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "CHF₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CHF₃"))
             .build();
         Materials.ReactiveIonEtchingMixture = MaterialLibAPI.newMaterial("gregtech", "Reactive-IonEtchingMixture", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF000000)
@@ -25089,8 +24800,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.ReactiveIonEtchingMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ReactiveIonEtchingMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ReactiveIonEtchingMixture), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11355))
-            .setProperty(GTMaterialProperties.FORMULA, "CHF₃/O₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CHF₃/O₂"))
             .build();
         Materials.BoronTrioxide = MaterialLibAPI.newMaterial("gregtech", "BoronTrioxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFFEEDED1)
@@ -25106,8 +24816,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11356))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "B₂O₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("B₂O₃"))
             .build();
         Materials.BoronTrichloride = MaterialLibAPI.newMaterial("gregtech", "BoronTrichloride", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF9A60D0)
@@ -25126,8 +24835,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11357))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "BCl₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("BCl₃"))
             .build();
         Materials.LanthanumHexaboride = MaterialLibAPI.newMaterial("gregtech", "LanthanumHexaboride", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
             .setTint(0xFF8C6E78)
@@ -25152,8 +24860,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeRed)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11358))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Boron), 6L)))
-            .setProperty(GTMaterialProperties.FORMULA, "LaB₆")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("LaB₆"))
             .build();
         Materials.LanthanumOxide = MaterialLibAPI.newMaterial("gregtech", "LanthanumOxide", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF69D1B4)
@@ -25167,8 +24874,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LanthanumOxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LanthanumOxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.LanthanumOxide), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11359))
-            .setProperty(GTMaterialProperties.FORMULA, "La₂O₃")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("La₂O₃"))
             .build();
         Materials.SilaneNitrogenPlasmaMixture = MaterialLibAPI.newMaterial("gregtech", "Silane-NitrogenPlasmaMixture", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF8C7DDC)
@@ -25184,8 +24890,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SilaneNitrogenPlasmaMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SilaneNitrogenPlasmaMixture), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SilaneNitrogenPlasmaMixture), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(11360))
-            .setProperty(GTMaterialProperties.FORMULA, "SiH₄/N")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("SiH₄/N"))
             .build();
         Materials.HotSuperCoolant = MaterialLibAPI.newMaterial("gregtech", "HotSuperCoolant", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF9B111E)
@@ -25217,7 +24922,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(29900))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tungsten), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
-            .setProperty(GTMaterialProperties.FORMULA, "H₂WO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("H₂WO₄"))
             .build();
         Materials.TungstenTrioxide = MaterialLibAPI.newMaterial("gregtech", "TungstenTrioxide", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF0F0516)
@@ -25235,7 +24940,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(29901))
             .setProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Tungsten), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "WO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("WO₃"))
             .build();
         Materials.AmmoniumNitrate = MaterialLibAPI.newMaterial("gregtech", "AmmoniumNitrate", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFF81CC00)
@@ -25250,7 +24955,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.AmmoniumNitrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AmmoniumNitrate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.AmmoniumNitrate), 1L)))
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(29903))
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
-            .setProperty(GTMaterialProperties.FORMULA, "NH₄NO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NH₄NO₃"))
             .build();
         Materials.SodiumTungstate = MaterialLibAPI.newMaterial("gregtech", "SodiumTungstate", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFF0CEDD7)
@@ -25266,8 +24971,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumTungstate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumTungstate), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumTungstate), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(29904))
-            .setProperty(GTMaterialProperties.FORMULA, "Na₂WO₄")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("Na₂WO₄"))
             .build();
         Materials.Phosgene = MaterialLibAPI.newMaterial("gregtech", "Phosgene", TextureSet.of("gregtech", "FINE"))
             .setTint(0xFF15A11A)
@@ -25283,8 +24987,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Phosgene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Phosgene), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Phosgene), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(29905))
-            .setProperty(GTMaterialProperties.FORMULA, "COCl₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("COCl₂"))
             .build();
         Materials.Nitromethane = MaterialLibAPI.newMaterial("gregtech", "Nitromethane", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF877D60)
@@ -25300,8 +25003,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nitromethane), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nitromethane), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nitromethane), 1L)))
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .setProperty(GTMaterialProperties.WERKSTOFF_IDS, List.of(29914))
-            .setProperty(GTMaterialProperties.FORMULA, "CH₃NO₂")
-            .setProperty(GTMaterialProperties.FORMULA_LOCALIZED, true)
+            .setProperty(GTMaterialProperties.FORMULA, Formula.localized("CH₃NO₂"))
             .build();
         Materials.AbyssalAlloy = MaterialLibAPI.newMaterial("gregtech", "AbyssalAlloy", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFBB9BB6)
@@ -25327,7 +25029,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1966080L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1966080)
             .setProperty(GTMaterialProperties.DURABILITY, 1454000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₆CrMnNi)₅(WC)₅(Ni₄Cr)₅(SnCu₃)₅(Fe₁₆Al₃Cr₅Y)₅IRnGe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₆CrMnNi)₅(WC)₅(Ni₄Cr)₅(SnCu₃)₅(Fe₁₆Al₃Cr₅Y)₅IRnGe"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 9925)
@@ -25346,7 +25048,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 200)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
             .setProperty(GTMaterialProperties.DURABILITY, 58000)
-            .setProperty(GTMaterialProperties.FORMULA, "(CH3CO)2O")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(CH3CO)2O"))
             .build();
         Materials.AdvancedNitinol = MaterialLibAPI.newMaterial("gregtech", "AdvancedNitinol", TextureSet.of("gregtech", "FIERY"))
             .setTint(0xFFD2B4F5)
@@ -25377,7 +25079,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 491520L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 491520)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "⚷⚙⚷Ni₄Ti₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("⚷⚙⚷Ni₄Ti₆"))
             .setProperty(GTMaterialProperties.PROTONS, 40L)
             .setProperty(GTMaterialProperties.MASS, 91L)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
@@ -25394,7 +25096,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 975)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cadmium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 7L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 21L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 11L)))
             .setProperty(GTMaterialProperties.DURABILITY, 614000)
-            .setProperty(GTMaterialProperties.FORMULA, "CdCaCu₇As₄O₂₁H₁₁")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CdCaCu₇As₄O₂₁H₁₁"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -25409,7 +25111,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1075)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 19L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 10L)))
             .setProperty(GTMaterialProperties.DURABILITY, 666000)
-            .setProperty(GTMaterialProperties.FORMULA, "LaCaCu₅As₂O₁₉H₁")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LaCaCu₅As₂O₁₉H₁"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -25424,7 +25126,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1095)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Neodymium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 21L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 12L)))
             .setProperty(GTMaterialProperties.DURABILITY, 678000)
-            .setProperty(GTMaterialProperties.FORMULA, "NdCaCu₆As₆O₂₁H₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NdCaCu₆As₆O₂₁H₁₂"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Neodymium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -25439,7 +25141,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1175)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 21L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 12L)))
             .setProperty(GTMaterialProperties.DURABILITY, 568000)
-            .setProperty(GTMaterialProperties.FORMULA, "YCaCu₅As₆O₂₁H₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("YCaCu₅As₆O₂₁H₁₂"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -25454,7 +25156,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1050)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Gold), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Germanium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tellurium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 4L)))
             .setProperty(GTMaterialProperties.DURABILITY, 858000)
-            .setProperty(GTMaterialProperties.FORMULA, "Au₈GeTe₂S₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Au₈GeTe₂S₄"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Gold), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Germanium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -25472,7 +25174,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 400)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Ammonium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 52000)
-            .setProperty(GTMaterialProperties.FORMULA, "(NH₄)HF₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(NH₄)HF₂"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -25486,7 +25188,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 555)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Ammonium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Beryllium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 4L)))
             .setProperty(GTMaterialProperties.DURABILITY, 68000)
-            .setProperty(GTMaterialProperties.FORMULA, "(NH₄)₂BeF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(NH₄)₂BeF₄"))
             .build();
         // spotless:on
     }
@@ -25522,7 +25224,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_VOLTAGE, 16)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 16L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.SiliconDioxide), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminiumoxide), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ytterbium), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 772000)
-            .setProperty(GTMaterialProperties.FORMULA, "«»")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("«»"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L)))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -25552,7 +25254,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 7680L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 7680)
             .setProperty(GTMaterialProperties.DURABILITY, 1116000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Th)₄()₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Th)₄()₄"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -25586,7 +25288,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 122880L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 122880)
             .setProperty(GTMaterialProperties.DURABILITY, 1040000)
-            .setProperty(GTMaterialProperties.FORMULA, "₃((Fe₅C)₁₆AlMoNi₄Co₂)₄(Fe₅CW)₂(Ir₃Os)Sr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("₃((Fe₅C)₁₆AlMoNi₄Co₂)₄(Fe₅CW)₂(Ir₃Os)Sr"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 7830)
@@ -25620,7 +25322,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1966080L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1966080)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "✧◇✧")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("✧◇✧"))
             .setProperty(GTMaterialProperties.PROTONS, 145L)
             .setProperty(GTMaterialProperties.MASS, 278L)
             .generateShape(TEBlockShapes.frameGt)
@@ -25656,7 +25358,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.BLAST_REQUIRED, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Tin), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lead), 72L), new MaterialRefStack(MaterialRef.of(() -> Materials.Antimony), 16L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1042000)
-            .setProperty(GTMaterialProperties.FORMULA, "Sn₅Pb₃₆Sb₈As")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sn₅Pb₃₆Sb₈As"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
             .setProperty(GTMaterialProperties.BLAST_TEMP, 540)
@@ -25671,7 +25373,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 810)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Barium), 32L), new MaterialRefStack(MaterialRef.of(() -> Materials.Radium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 16L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 15L)))
             .setProperty(GTMaterialProperties.DURABILITY, 822000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ba₃₂RaS₁₆O₁₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ba₃₂RaS₁₆O₁₅"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Radium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -25689,7 +25391,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 1080)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Beryllium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 54000)
-            .setProperty(GTMaterialProperties.FORMULA, "BeF₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("BeF₂"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -25706,7 +25408,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 815)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Beryllium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 52000)
-            .setProperty(GTMaterialProperties.FORMULA, "Be(OH)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Be(OH)₂"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -25735,7 +25437,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 120)
             .setProperty(GTMaterialProperties.DURABILITY, 548000)
-            .setProperty(GTMaterialProperties.FORMULA, "҈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("҈"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(13))
@@ -25768,7 +25470,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 491520L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 491520)
             .setProperty(GTMaterialProperties.DURABILITY, 1506000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ti₅₅La₁₂W₈Co₆Mn₄P₄Pd₄Nb₂Ar₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ti₅₅La₁₂W₈Co₆Mn₄P₄Pd₄Nb₂Ar₅"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 8035)
             .setProperty(GTMaterialProperties.BLAST_VOLTAGE, 491520)
@@ -25798,7 +25500,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 120)
             .setProperty(GTMaterialProperties.DURABILITY, 308000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅C)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅C)"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -25826,7 +25528,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 491520L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 491520)
             .setProperty(GTMaterialProperties.DURABILITY, 1038000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Ni₂Ti₃)Os₆Ru₆Tl₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Ni₂Ti₃)Os₆Ru₆Tl₃"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -25847,7 +25549,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 485)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SaltWater), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumChloride), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 92000)
-            .setProperty(GTMaterialProperties.FORMULA, "((H₂O)₃(NaCl))(NaCl)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((H₂O)₃(NaCl))(NaCl)₂"))
             .build();
         Materials.Bromine = MaterialLibAPI.newMaterial("gregtech", "Bromine", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
             .setTint(0xFFC81919)
@@ -25861,7 +25563,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 265)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Br)
-            .setProperty(GTMaterialProperties.FORMULA, "Br")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Br"))
             .setProperty(GTMaterialProperties.MASS, 80L)
             .build();
         Materials.BurntReactorFuelI = MaterialLibAPI.newMaterial("gregtech", "BurntReactorFuelI", TextureSet.of("gregtech", "SHINY"))
@@ -25874,7 +25576,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 1130)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lithium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BerylliumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumTetrafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Protactinium), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 752000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiBeF₂UF₄FP")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiBeF₂UF₄FP"))
             .build();
         Materials.BurntReactorFuelII = MaterialLibAPI.newMaterial("gregtech", "BurntReactorFuelII", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFA8CDAC)
@@ -25886,7 +25588,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 1130)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lithium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BerylliumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumTetrafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Protactinium), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 752000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiBeF₂UF₄FP")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiBeF₂UF₄FP"))
             .build();
         Materials.CelestialTungsten = MaterialLibAPI.newMaterial("gregtech", "CelestialTungsten", TextureSet.of("gregtech", "CUSTOM/celestialtungsten"))
             .setTint(0xFFFFFFFF)
@@ -25911,7 +25613,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1966080L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1966080)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "✦◆✦")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("✦◆✦"))
             .setProperty(GTMaterialProperties.PROTONS, 160L)
             .setProperty(GTMaterialProperties.MASS, 261L)
             .generateShape(TEBlockShapes.frameGt)
@@ -25931,7 +25633,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1330)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 7L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 20L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 4L)))
             .setProperty(GTMaterialProperties.DURABILITY, 886000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ce₉La₉Ca₉Mg₃Fe₃Si₇O₂H₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ce₉La₉Ca₉Mg₃Fe₃Si₇O₂H₄"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
@@ -25947,7 +25649,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 335)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 128000)
-            .setProperty(GTMaterialProperties.FORMULA, "ClCH2COOH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ClCH2COOH"))
             .build();
         Materials.ChloroaceticMixture = MaterialLibAPI.newMaterial("gregtech", "ChloroaceticMixture", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFD2A00A)
@@ -25959,7 +25661,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 315)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 6L)))
             .setProperty(GTMaterialProperties.DURABILITY, 128000)
-            .setProperty(GTMaterialProperties.FORMULA, "Cl?H?CCOOH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cl?H?CCOOH"))
             .build();
         Materials.ChromaticGlass = MaterialLibAPI.newMaterial("gregtech", "ChromaticGlass", TextureSet.of("gregtech", "CUSTOM/chromaticglass"))
             .setTint(0xFFFFFFFF)
@@ -25985,7 +25687,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1966080L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1966080)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "⌘☯𓍰𓍱𓍲𓍳𓍴𓍵𓍶𓍷𓍸☯⌘")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("⌘☯𓍰𓍱𓍲𓍳𓍴𓍵𓍶𓍷𓍸☯⌘"))
             .setProperty(GTMaterialProperties.PROTONS, 40L)
             .setProperty(GTMaterialProperties.MASS, 91L)
             .generateShape(TEBlockShapes.frameGt)
@@ -26015,7 +25717,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 122880L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 122880)
             .setProperty(GTMaterialProperties.DURABILITY, 1746000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Cr₁₃Ni₃Mo₂Cu₁W₂(Fe₅C)₂)₁₆₇Gd₅Al₃Hg₂Sn₂Ti₁₂(Ir₃Os)₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Cr₁₃Ni₃Mo₂Cu₁W₂(Fe₅C)₂)₁₆₇Gd₅Al₃Hg₂Sn₂Ti₁₂(Ir₃Os)₆"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 7625)
@@ -26034,7 +25736,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 360)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Mercury), 13L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 7L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Bromine), 8L)))
             .setProperty(GTMaterialProperties.DURABILITY, 692000)
-            .setProperty(GTMaterialProperties.FORMULA, "Hg₁₃N₇H₃O₂Cl₈Br₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Hg₁₃N₇H₃O₂Cl₈Br₈"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -26050,7 +25752,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 865)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
             .setProperty(GTMaterialProperties.DURABILITY, 222000)
-            .setProperty(GTMaterialProperties.FORMULA, "CuSO4")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CuSO4"))
             .build();
         Materials.CopperIISulfatePentahydrate = MaterialLibAPI.newMaterial("gregtech", "CopperIISulfatePentahydrate", TextureSet.of("gregtech", "DULL"))
             .setTint(0xFF5AAAFF)
@@ -26063,7 +25765,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 865)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Copper), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
             .setProperty(GTMaterialProperties.DURABILITY, 222000)
-            .setProperty(GTMaterialProperties.FORMULA, "CuSO4∙(H2O)5")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CuSO4∙(H2O)5"))
             .build();
         Materials.Crocoite = MaterialLibAPI.newMaterial("gregtech", "Crocoite", TextureSet.of("gregtech", "GEM_VERTICAL"))
             .setTint(0xFF8E9CC6)
@@ -26075,7 +25777,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1055)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lead), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Caesium), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 814000)
-            .setProperty(GTMaterialProperties.FORMULA, "Pb₂Cr₂O₃Cs")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pb₂Cr₂O₃Cs"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lead), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -26090,7 +25792,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 725)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 6L)))
             .setProperty(GTMaterialProperties.DURABILITY, 132000)
-            .setProperty(GTMaterialProperties.FORMULA, "Na₃AlF₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Na₃AlF₆"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -26127,7 +25829,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 3)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Cm)
-            .setProperty(GTMaterialProperties.FORMULA, "Cm")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cm"))
             .setProperty(GTMaterialProperties.MASS, 247L)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
@@ -26142,7 +25844,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 340)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 86000)
-            .setProperty(GTMaterialProperties.FORMULA, "C3H3NO2")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C3H3NO2"))
             .build();
         Materials.CyanoacrylatePolymer = MaterialLibAPI.newMaterial("gregtech", "CyanoacrylatePolymer", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF8C96A0)
@@ -26154,7 +25856,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 250)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 3L)))
             .setProperty(GTMaterialProperties.DURABILITY, 128000)
-            .setProperty(GTMaterialProperties.FORMULA, "(C6H7NO2)n")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(C6H7NO2)n"))
             .build();
         Materials.DemicheleiteBr = MaterialLibAPI.newMaterial("gregtech", "DemicheleiteBr", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFA6803D)
@@ -26166,7 +25868,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 580)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Bismuth), 13L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 11L), new MaterialRefStack(MaterialRef.of(() -> Materials.Bromine), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 640000)
-            .setProperty(GTMaterialProperties.FORMULA, "Bi₁₃S₁₁Br")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Bi₁₃S₁₁Br"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Bismuth), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -26181,7 +25883,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 285)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 128000)
-            .setProperty(GTMaterialProperties.FORMULA, "Cl2CHCOOH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cl2CHCOOH"))
             .build();
         Materials.Dragonblood = MaterialLibAPI.newMaterial("gregtech", "Dragonblood", TextureSet.of("gregtech", "CUSTOM/hypogen"))
             .setTint(0xFFDC2814)
@@ -26208,7 +25910,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 7864320L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 7864320)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "۞")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("۞"))
             .setProperty(GTMaterialProperties.PROTONS, 96L)
             .setProperty(GTMaterialProperties.MASS, 201L)
             .generateShape(TEBlockShapes.frameGt)
@@ -26242,7 +25944,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30)
             .setProperty(GTMaterialProperties.DURABILITY, 246000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₄(FeAlCr)(Fe₂Ni)₅)₁SSi₄C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₄(FeAlCr)(Fe₂Ni)₅)₁SSi₄C"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -26257,7 +25959,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1475)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.Kanthal), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Invar), 15L)))
             .setProperty(GTMaterialProperties.DURABILITY, 312000)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₄(FeAlCr)(Fe₂Ni)₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₄(FeAlCr)(Fe₂Ni)₅"))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(20))
             .build();
         Materials.EnergyCrystal = MaterialLibAPI.newMaterial("gregtech", "EnergyCrystal", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
@@ -26285,7 +25987,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.DURABILITY, 784000)
-            .setProperty(GTMaterialProperties.FORMULA, "")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of(""))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -26305,7 +26007,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 250)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 3L)))
             .setProperty(GTMaterialProperties.DURABILITY, 128000)
-            .setProperty(GTMaterialProperties.FORMULA, "C5H7NO2")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C5H7NO2"))
             .build();
         Materials.EthylCyanoacrylateSuperGlue = MaterialLibAPI.newMaterial("gregtech", "EthylCyanoacrylateSuperGlue", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFAABEC8)
@@ -26317,7 +26019,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 250)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 3L)))
             .setProperty(GTMaterialProperties.DURABILITY, 128000)
-            .setProperty(GTMaterialProperties.FORMULA, "C6H7NO2")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("C6H7NO2"))
             .build();
         Materials.Fermium = MaterialLibAPI.newMaterial("gregtech", "Fermium", TextureSet.of("gregtech", "NUCLEAR"))
             .setTint(0xFF4B5A19)
@@ -26351,7 +26053,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 5)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Fm)
-            .setProperty(GTMaterialProperties.FORMULA, "Fm")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fm"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
         Materials.Florencite = MaterialLibAPI.newMaterial("gregtech", "Florencite", TextureSet.of("gregtech", "METALLIC"))
@@ -26364,7 +26066,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 805)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Samarium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Phosphorus), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 6L)))
             .setProperty(GTMaterialProperties.DURABILITY, 446000)
-            .setProperty(GTMaterialProperties.FORMULA, "SmAl₃PO₁H₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SmAl₃PO₁H₆"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Samarium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
@@ -26380,7 +26082,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 775)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.StrontiumOxide), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Phosphorus), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 6L)))
             .setProperty(GTMaterialProperties.DURABILITY, 634000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₅(SrO)₅Ce₅Na₅P₃O₁₂F₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₅(SrO)₅Ce₅Na₅P₃O₁₂F₆"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
@@ -26396,7 +26098,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 460)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumHexafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 178000)
-            .setProperty(GTMaterialProperties.FORMULA, "UF₆F₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("UF₆F₂"))
             .build();
         Materials.FluorineSpargedTBSalt = MaterialLibAPI.newMaterial("gregtech", "FluorineSpargedTBSalt", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF94B29C)
@@ -26408,7 +26110,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 985)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LithiumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BerylliumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumTetrafluoride), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 298000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFBeF₂ThF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFBeF₂ThF₄"))
             .build();
         Materials.FluorineSpargedTSalt = MaterialLibAPI.newMaterial("gregtech", "FluorineSpargedTSalt", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFA5B2AF)
@@ -26420,7 +26122,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 940)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LithiumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumTetrafluoride), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 272000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFThF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFThF₄"))
             .build();
         Materials.FluoriteF = MaterialLibAPI.newMaterial("gregtech", "FluoriteF", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF307D5D)
@@ -26434,7 +26136,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 325)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 16L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 32L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 252000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₈F₁₆Fe₂C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₈F₁₆Fe₂C"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L)))
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
             .build();
@@ -26453,7 +26155,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1675)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Erbium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Neodymium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Gadolinium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Beryllium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 7L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 14L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1776000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ce₄Er₂La₂Nd₂Y₂GdBe₂Si₇O₁₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ce₄Er₂La₂Nd₂Y₂GdBe₂Si₇O₁₄"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Erbium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
@@ -26469,7 +26171,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1675)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Erbium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Neodymium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Gadolinium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Beryllium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 9L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1776000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ce₂Er₂La₂Nd₂Y₄Gd₂Be₃Si₄O₉")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ce₂Er₂La₂Nd₂Y₄Gd₂Be₃Si₄O₉"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Erbium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
@@ -26485,7 +26187,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1245)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L)))
             .setProperty(GTMaterialProperties.DURABILITY, 176000)
-            .setProperty(GTMaterialProperties.FORMULA, "MgTiO₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("MgTiO₃"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -26514,7 +26216,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_VOLTAGE, 16)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Ge)
-            .setProperty(GTMaterialProperties.FORMULA, "Ge")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ge"))
             .setProperty(GTMaterialProperties.MASS, 73L)
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
@@ -26532,7 +26234,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30)
             .setProperty(GTMaterialProperties.DURABILITY, 288000)
-            .setProperty(GTMaterialProperties.FORMULA, "CdS")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CdS"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -26561,7 +26263,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.DURABILITY, 278000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ti₉C₉K₉Li₉S₉H₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ti₉C₉K₉Li₉S₉H₅"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 4125)
@@ -26597,7 +26299,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30720L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30720)
             .setProperty(GTMaterialProperties.DURABILITY, 912000)
-            .setProperty(GTMaterialProperties.FORMULA, "HgBa₂Ca₂Cu₃O₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HgBa₂Ca₂Cu₃O₈"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
         Materials.HS188A = MaterialLibAPI.newMaterial("gregtech", "HS188A", TextureSet.of("gregtech", "SHINY"))
@@ -26625,7 +26327,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 7680L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 7680)
             .setProperty(GTMaterialProperties.DURABILITY, 1392000)
-            .setProperty(GTMaterialProperties.FORMULA, "Co₁Hf₁(Co₄Cr₃P₂Mo)₈Re₅(NbC)₅(Fe₉MnSiMo₄Cr₁₁Ni₂₄)₄(Fe₅CW)₄(ZrC)₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Co₁Hf₁(Co₄Cr₃P₂Mo)₈Re₅(NbC)₅(Fe₉MnSiMo₄Cr₁₁Ni₂₄)₄(Fe₅CW)₄(ZrC)₄"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 5145)
@@ -26659,7 +26361,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.DURABILITY, 1020000)
-            .setProperty(GTMaterialProperties.FORMULA, "CoMo₈WCuCr₇Ni₃₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CoMo₈WCuCr₇Ni₃₂"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 4625)
@@ -26693,7 +26395,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.DURABILITY, 684000)
-            .setProperty(GTMaterialProperties.FORMULA, "Y₂Mo₄Cr₂Ti₂Ni₁₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Y₂Mo₄Cr₂Ti₂Ni₁₅"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 4625)
@@ -26727,7 +26429,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 640000)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₃CoMo₁₂Cr₃Ni₃₁")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₃CoMo₁₂Cr₃Ni₃₁"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 3625)
@@ -26761,7 +26463,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 688000)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₉MnSiMo₄Cr₁₁Ni₂₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₉MnSiMo₄Cr₁₁Ni₂₄"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 3625)
@@ -26795,7 +26497,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30720L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30720)
             .setProperty(GTMaterialProperties.DURABILITY, 864000)
-            .setProperty(GTMaterialProperties.FORMULA, "HeLiCoPtEr")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HeLiCoPtEr"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 6035)
@@ -26814,7 +26516,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 1075)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LithiumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BerylliumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumTetrafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Protactinium), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 762000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFBeF₂UF₄FP")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFBeF₂UF₄FP"))
             .build();
         Materials.Hibonite = MaterialLibAPI.newMaterial("gregtech", "Hibonite", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFA3BAD3)
@@ -26826,7 +26528,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1280)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.Magnesium), 12L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 19L)))
             .setProperty(GTMaterialProperties.DURABILITY, 588000)
-            .setProperty(GTMaterialProperties.FORMULA, "CaCeAl₁₂Ti₁₂Mg₁₂O₁₉")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaCeAl₁₂Ti₁₂Mg₁₂O₁₉"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
@@ -26842,7 +26544,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 970)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Gold), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thallium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tellurium), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1056000)
-            .setProperty(GTMaterialProperties.FORMULA, "Au₃TlTe₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Au₃TlTe₂"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Gold), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thallium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -26857,7 +26559,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 365)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 72000)
-            .setProperty(GTMaterialProperties.FORMULA, "HCl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HCl"))
             .build();
         Materials.HydrogenCyanide = MaterialLibAPI.newMaterial("gregtech", "HydrogenCyanide", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF06389E)
@@ -26869,7 +26571,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 275)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 54000)
-            .setProperty(GTMaterialProperties.FORMULA, "HCN")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("HCN"))
             .build();
         Materials.Hypogen = PipeMaterials.newMaterial("Hypogen", TextureSet.of("gregtech", "CUSTOM/hypogen"))
             .setTint(0xFFFFFFFF)
@@ -26894,7 +26596,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 7864320L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 7864320)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Hy⚶")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Hy⚶"))
             .setProperty(GTMaterialProperties.PROTONS, 240L)
             .setProperty(GTMaterialProperties.MASS, 491L)
             .generateShape(TEBlockShapes.frameGt)
@@ -26930,7 +26632,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 458000)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₁CuCr₅Ni₉")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₁CuCr₅Ni₉"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -26965,7 +26667,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 450000)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₂₃Co₉Cr₉Ni₉")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₂₃Co₉Cr₉Ni₉"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -27000,7 +26702,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.DURABILITY, 446000)
-            .setProperty(GTMaterialProperties.FORMULA, "Fe₁₆Al₃Cr₅Y")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fe₁₆Al₃Cr₅Y"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -27035,7 +26737,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 120)
             .setProperty(GTMaterialProperties.DURABILITY, 634000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ni₃Cr₇Mo₁(Fe₂Ni)₁(Ni₄Cr)₁₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ni₃Cr₇Mo₁(Fe₂Ni)₁(Ni₄Cr)₁₃"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 2700)
@@ -27068,7 +26770,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 594000)
-            .setProperty(GTMaterialProperties.FORMULA, "CrNb₂Mo₂(Ni₄Cr)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CrNb₂Mo₂(Ni₄Cr)₃"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -27103,7 +26805,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 468000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ni₂NbAl₂(Ni₄Cr)")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ni₂NbAl₂(Ni₄Cr)"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -27142,7 +26844,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 7680L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 7680)
             .setProperty(GTMaterialProperties.DURABILITY, 1518000)
-            .setProperty(GTMaterialProperties.FORMULA, "Bi₄₇Pb₂₅Sn₁₃Cd₁In₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Bi₄₇Pb₂₅Sn₁₃Cd₁In₅"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
         Materials.Irarsite = MaterialLibAPI.newMaterial("gregtech", "Irarsite", TextureSet.of("gregtech", "FIERY"))
@@ -27155,7 +26857,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1775)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iridium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ruthenium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Rhodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Platinum), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1428000)
-            .setProperty(GTMaterialProperties.FORMULA, "IrRuRhPtAsSO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("IrRuRhPtAsSO"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iridium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ruthenium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -27170,7 +26872,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1965)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iridium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Rhodium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 3L)))
             .setProperty(GTMaterialProperties.DURABILITY, 654000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ir₂Rh₂S₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ir₂Rh₂S₃"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Iridium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Rhodium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -27192,7 +26894,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.BLAST_REQUIRED, true)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 35L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thaumium), 30L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 35L)))
             .setProperty(GTMaterialProperties.DURABILITY, 340000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ni₇(FeMa)₆Fe₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ni₇(FeMa)₆Fe₇"))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 1450)
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thaumium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
@@ -27214,7 +26916,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 628000)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 5)
             .setProperty(GTMaterialProperties.PROTONS, 32L)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFBeF₂ZrF₄U")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFBeF₂ZrF₄U"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -27233,7 +26935,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 408000)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 5)
             .setProperty(GTMaterialProperties.PROTONS, 21L)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFBeF₂ZrF₄UF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFBeF₂ZrF₄UF₄"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -27252,7 +26954,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 548000)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 5)
             .setProperty(GTMaterialProperties.PROTONS, 27L)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFBeF₂ThF₄UF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFBeF₂ThF₄UF₄"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -27266,7 +26968,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 835)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.StableMoltenSaltBase), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumTetrafluoride), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 274000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFBeF₂UF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFBeF₂UF₄"))
             .build();
         Materials.LafiumCompound = MaterialLibAPI.newMaterial("gregtech", "LafiumCompound", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF8FA89C)
@@ -27292,7 +26994,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30720L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30720)
             .setProperty(GTMaterialProperties.DURABILITY, 1658000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Y₂Mo₄Cr₂Ti₂Ni₁₅)₄Nq₂SmW₂ArAl₃Ni₄C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Y₂Mo₄Cr₂Ti₂Ni₁₅)₄Nq₂SmW₂ArAl₃Ni₄C"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 6625)
@@ -27311,7 +27013,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 430)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Bromine), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thallium), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 638000)
-            .setProperty(GTMaterialProperties.FORMULA, "ClBrTl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ClBrTl"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thallium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -27326,7 +27028,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 735)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 17L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 16L)))
             .setProperty(GTMaterialProperties.DURABILITY, 426000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ce₂C₃O₁₇H₁₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ce₂C₃O₁₇H₁₆"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
@@ -27342,7 +27044,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 760)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 17L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 16L)))
             .setProperty(GTMaterialProperties.DURABILITY, 422000)
-            .setProperty(GTMaterialProperties.FORMULA, "La₂C₃O₁₇H₁₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("La₂C₃O₁₇H₁₆"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lanthanum), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -27357,7 +27059,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 780)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Neodymium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 17L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 16L)))
             .setProperty(GTMaterialProperties.DURABILITY, 434000)
-            .setProperty(GTMaterialProperties.FORMULA, "Nd₂C₃O₁₇H₁₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Nd₂C₃O₁₇H₁₆"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Neodymium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Stone), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -27385,7 +27087,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 122880L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 122880)
             .setProperty(GTMaterialProperties.DURABILITY, 1058000)
-            .setProperty(GTMaterialProperties.FORMULA, "((Fe₄(FeAlCr)(Fe₂Ni)₅)₁SSi₄C)₈In₂Cr₄DyRe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((Fe₄(FeAlCr)(Fe₂Ni)₅)₁SSi₄C)₈In₂Cr₄DyRe"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 7100)
@@ -27404,7 +27106,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 700)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iodine), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 6L)))
             .setProperty(GTMaterialProperties.DURABILITY, 366000)
-            .setProperty(GTMaterialProperties.FORMULA, "CaI₂O₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaI₂O₆"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iodine), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -27419,7 +27121,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1225)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ytterbium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Gadolinium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Dysprosium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium235), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 29L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 24L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1570000)
-            .setProperty(GTMaterialProperties.FORMULA, "CaYb₃Gd₂Dy₂(U₂₃₅)₂O₂₉H₂₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaYb₃Gd₂Dy₂(U₂₃₅)₂O₂₉H₂₄"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ytterbium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -27451,7 +27153,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_VOLTAGE, 16)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Li_7)
-            .setProperty(GTMaterialProperties.FORMULA, "Li")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Li"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
         Materials.LithiumFluoride = MaterialLibAPI.newMaterial("gregtech", "LithiumFluoride", TextureSet.of("gregtech", "SHINY"))
@@ -27467,7 +27169,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 525)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Lithium7), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 50000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiF")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiF"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -27487,7 +27189,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LithiumFluoride), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.BerylliumFluoride), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 50000)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 4)
-            .setProperty(GTMaterialProperties.FORMULA, "Li₂BeF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Li₂BeF₄"))
             .build();
         Materials.MaragingSteel250 = MaterialLibAPI.newMaterial("gregtech", "MaragingSteel250", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFA195D9)
@@ -27513,7 +27215,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 120)
             .setProperty(GTMaterialProperties.DURABILITY, 632000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅C)₁₆MoTiNi₄Co₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅C)₁₆MoTiNi₄Co₂"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 2685)
@@ -27551,7 +27253,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 120)
             .setProperty(GTMaterialProperties.DURABILITY, 494000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅C)₁₆TiAlNi₄Co₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅C)₁₆TiAlNi₄Co₂"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 2685)
@@ -27584,7 +27286,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 120)
             .setProperty(GTMaterialProperties.DURABILITY, 588000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅C)₁₆AlMoNi₄Co₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅C)₁₆AlMoNi₄Co₂"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 2685)
@@ -27602,7 +27304,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1105)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Palladium), 11L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tellurium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Selenium), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 626000)
-            .setProperty(GTMaterialProperties.FORMULA, "Pd₁₁Te₂Se₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pd₁₁Te₂Se₂"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Palladium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tellurium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -27617,7 +27319,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 75)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Tin), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Bismuth), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 652000)
-            .setProperty(GTMaterialProperties.FORMULA, "?Sn?Bi?If?")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("?Sn?Bi?If?"))
             .build();
         Materials.Neptunium = MaterialLibAPI.newMaterial("gregtech", "Neptunium", TextureSet.of("gregtech", "NUCLEAR"))
             .setTint(0xFFC8DCCD)
@@ -27648,7 +27350,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 2)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Np)
-            .setProperty(GTMaterialProperties.FORMULA, "Np")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Np"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
         Materials.NeptuniumHexafluoride = MaterialLibAPI.newMaterial("gregtech", "NeptuniumHexafluoride", TextureSet.of("gregtech", "SHINY"))
@@ -27666,7 +27368,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 510000)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 1)
             .setProperty(GTMaterialProperties.PROTONS, 51L)
-            .setProperty(GTMaterialProperties.FORMULA, "NpF₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NpF₆"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -27680,7 +27382,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1685)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cobalt), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Aluminium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chrome), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 8L)))
             .setProperty(GTMaterialProperties.DURABILITY, 534000)
-            .setProperty(GTMaterialProperties.FORMULA, "NiCoFe₃Al₂Cr₂O₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NiCoFe₃Al₂Cr₂O₈"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cobalt), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -27710,7 +27412,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 120)
             .setProperty(GTMaterialProperties.DURABILITY, 212000)
-            .setProperty(GTMaterialProperties.FORMULA, "NbC")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NbC"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -27742,7 +27444,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 7680L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 7680)
             .setProperty(GTMaterialProperties.DURABILITY, 212000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ni₂Ti₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ni₂Ti₃"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -27777,7 +27479,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1966080L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1966080)
             .setProperty(GTMaterialProperties.DURABILITY, 708000)
-            .setProperty(GTMaterialProperties.FORMULA, "((Th)₄()₄)₆(((WC)₇Ti₃)₃)₆()(NiAuAgCu₃Fe₅C₃)₂(FeMa)₅")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((Th)₄()₄)₆(((WC)₇Ti₃)₃)₆()(NiAuAgCu₃Fe₅C₃)₂(FeMa)₅"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 9395)
@@ -27796,7 +27498,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 630)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silver), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iodine), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Mercury), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Bromine), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1162000)
-            .setProperty(GTMaterialProperties.FORMULA, "S₅Ag₄I₂Hg₅Br₂Cl₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("S₅Ag₄I₂Hg₅Br₂Cl₂"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silver), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -27811,7 +27513,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 505)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumHexafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Phosphorus), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 238000)
-            .setProperty(GTMaterialProperties.FORMULA, "UF₆F₂FP")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("UF₆F₂FP"))
             .build();
         Materials.Pikyonium64B = MaterialLibAPI.newMaterial("gregtech", "Pikyonium64B", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF3467BA)
@@ -27837,7 +27539,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 122880L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 122880)
             .setProperty(GTMaterialProperties.DURABILITY, 1772000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Ni₂NbAl₂(Ni₄Cr))₈((Fe₄(FeAlCr)(Fe₂Ni)₅)₁SSi₄C)₅₄Ce₃Sb₂Pt₂Yb(Fe₅CW)₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Ni₂NbAl₂(Ni₄Cr))₈((Fe₄(FeAlCr)(Fe₂Ni)₅)₁SSi₄C)₅₄Ce₃Sb₂Pt₂Yb(Fe₅CW)₄"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 7125)
@@ -27874,7 +27576,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_VOLTAGE, 16)
             .setProperty(GTMaterialProperties.DURABILITY, 512)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 2)
-            .setProperty(GTMaterialProperties.FORMULA, "Pu")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pu"))
             .setProperty(GTMaterialProperties.ELEMENT, Element.Pu_238)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
@@ -27907,7 +27609,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 1)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Po)
-            .setProperty(GTMaterialProperties.FORMULA, "Po")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Po"))
             .setProperty(GTMaterialProperties.MASS, 209L)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
@@ -27921,7 +27623,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 2000)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium235), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Niobium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tantalum), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 6L)))
             .setProperty(GTMaterialProperties.DURABILITY, 2148000)
-            .setProperty(GTMaterialProperties.FORMULA, "YCaCe(U₂₃₅)ThTi₂Nb₂Ta₂O₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("YCaCe(U₂₃₅)ThTi₂Nb₂Ta₂O₆"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
@@ -27952,7 +27654,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30)
             .setProperty(GTMaterialProperties.DURABILITY, 802000)
-            .setProperty(GTMaterialProperties.FORMULA, "Pb₂(SnCu₃)₂Sn")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pb₂(SnCu₃)₂Sn"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(13))
@@ -27989,7 +27691,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 1)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Pa)
-            .setProperty(GTMaterialProperties.FORMULA, "Pa")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Pa"))
             .setProperty(GTMaterialProperties.MASS, 231L)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
@@ -28015,7 +27717,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 7864320L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 7864320)
             .setProperty(GTMaterialProperties.DURABILITY, 1750000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Co₇Cr₇Mn₄Ti₂)₃()(SiC)GaAmPdBiGe")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Co₇Cr₇Mn₄Ti₂)₃()(SiC)GaAmPdBiGe"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 10775)
@@ -28037,7 +27739,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Radon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Radium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium235), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 25L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium232), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorcaphite), 6L), new MaterialRefStack(MaterialRef.of(() -> Materials.SamarskiteY), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanite), 4L)))
             .setProperty(GTMaterialProperties.DURABILITY, 3292000)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 4)
-            .setProperty(GTMaterialProperties.FORMULA, "Rn₂Ra(U₂₃₅)U₁Th₂₅(Th)₄(Ca₅(SrO)₅Ce₅Na₅P₃O₁₂F₆)₆(Y₂Fe₁(U₂₃₅)₂Th₃Nb₂Ta₃)₈(Ca₂Ti₂Si₂ThO₁)₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Rn₂Ra(U₂₃₅)U₁Th₂₅(Th)₄(Ca₅(SrO)₅Ce₅Na₅P₃O₁₂F₆)₆(Y₂Fe₁(U₂₃₅)₂Th₃Nb₂Ta₃)₈(Ca₂Ti₂Si₂ThO₁)₄"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Radium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium235), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -28071,7 +27773,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 1)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Ra)
-            .setProperty(GTMaterialProperties.FORMULA, "Ra")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ra"))
             .setProperty(GTMaterialProperties.MASS, 226L)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
@@ -28088,7 +27790,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30)
             .setProperty(GTMaterialProperties.DURABILITY, 1256000)
-            .setProperty(GTMaterialProperties.FORMULA, "??????")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??????"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.NetherQuartz), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -28106,7 +27808,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 1150000)
-            .setProperty(GTMaterialProperties.FORMULA, "??????")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??????"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Runite), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Neodymium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 3)
@@ -28124,7 +27826,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 7680L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 7680)
             .setProperty(GTMaterialProperties.DURABILITY, 1540000)
-            .setProperty(GTMaterialProperties.FORMULA, "??????")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("??????"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Erbium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 5)
@@ -28156,7 +27858,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Re)
-            .setProperty(GTMaterialProperties.FORMULA, "Re")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Re"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
@@ -28191,7 +27893,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1966080L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1966080)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Fs⚶")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Fs⚶"))
             .setProperty(GTMaterialProperties.PROTONS, 184L)
             .setProperty(GTMaterialProperties.MASS, 326L)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
@@ -28231,7 +27933,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 122880L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 122880)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
-            .setProperty(GTMaterialProperties.FORMULA, "Rt*")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Rt*"))
             .setProperty(GTMaterialProperties.PROTONS, 73L)
             .setProperty(GTMaterialProperties.MASS, 160L)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
@@ -28249,7 +27951,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 2470)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 10L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium235), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Niobium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tantalum), 3L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1772000)
-            .setProperty(GTMaterialProperties.FORMULA, "Y₂Fe₁(U₂₃₅)₂Th₃Nb₂Ta₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Y₂Fe₁(U₂₃₅)₂Th₃Nb₂Ta₃"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -28264,7 +27966,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 2350)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Ytterbium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 9L), new MaterialRefStack(MaterialRef.of(() -> Materials.Uranium235), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Niobium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tantalum), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1940000)
-            .setProperty(GTMaterialProperties.FORMULA, "Yb₂Fe₉(U₂₃₅)₃Th₂Nb₃Ta₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Yb₂Fe₉(U₂₃₅)₃Th₂Nb₃Ta₂"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Ytterbium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -28279,7 +27981,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 340)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.SeleniumDioxide), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
             .setProperty(GTMaterialProperties.DURABILITY, 128000)
-            .setProperty(GTMaterialProperties.FORMULA, "(SeO₂)H₈O₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(SeO₂)H₈O₄"))
             .build();
         Materials.Selenium = MaterialLibAPI.newMaterial("gregtech", "Selenium", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
             .setTint(0xFFBEBEBE)
@@ -28305,7 +28007,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_VOLTAGE, 16)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Se)
-            .setProperty(GTMaterialProperties.FORMULA, "Se")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Se"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
@@ -28320,7 +28022,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 410)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Selenium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 190000)
-            .setProperty(GTMaterialProperties.FORMULA, "SeO₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SeO₂"))
             .build();
         Materials.SeleniumHexafluoride = MaterialLibAPI.newMaterial("gregtech", "SeleniumHexafluoride", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFDEDEDE)
@@ -28335,7 +28037,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 410)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Selenium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 6L)))
             .setProperty(GTMaterialProperties.DURABILITY, 194000)
-            .setProperty(GTMaterialProperties.FORMULA, "SeF₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SeF₆"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -28364,7 +28066,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30)
             .setProperty(GTMaterialProperties.DURABILITY, 80000)
-            .setProperty(GTMaterialProperties.FORMULA, "SiC")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiC"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -28377,7 +28079,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 545)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 114000)
-            .setProperty(GTMaterialProperties.FORMULA, "NaCl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaCl"))
             .build();
         Materials.SodiumCyanide = MaterialLibAPI.newMaterial("gregtech", "SodiumCyanide", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFFB4BEFF)
@@ -28390,7 +28092,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 835)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 96000)
-            .setProperty(GTMaterialProperties.FORMULA, "NaCN")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaCN"))
             .build();
         Materials.SodiumFluoride = MaterialLibAPI.newMaterial("gregtech", "SodiumFluoride", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF7F7FCA)
@@ -28403,7 +28105,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 485)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 80000)
-            .setProperty(GTMaterialProperties.FORMULA, "NaF")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("NaF"))
             .build();
         Materials.SolarSaltCold = MaterialLibAPI.newMaterial("gregtech", "SolarSaltCold", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF2669C1)
@@ -28415,7 +28117,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 430)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.PotassiumNitrade), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.SodiumNitrate), 6L)))
             .setProperty(GTMaterialProperties.DURABILITY, 76000)
-            .setProperty(GTMaterialProperties.FORMULA, "(KNO₃)₂(NaNO₃)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(KNO₃)₂(NaNO₃)₃"))
             .build();
         Materials.SolarSaltHot = MaterialLibAPI.newMaterial("gregtech", "SolarSaltHot", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFC81919)
@@ -28430,7 +28132,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30)
             .setProperty(GTMaterialProperties.DURABILITY, 76000)
-            .setProperty(GTMaterialProperties.FORMULA, "(KNO₃)₂(NaNO₃)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(KNO₃)₂(NaNO₃)₃"))
             .build();
         Materials.SolidAcidCatalystMixture = MaterialLibAPI.newMaterial("gregtech", "SolidAcidCatalystMixture", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF502800)
@@ -28442,7 +28144,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 265)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sulfur), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
             .setProperty(GTMaterialProperties.DURABILITY, 98000)
-            .setProperty(GTMaterialProperties.FORMULA, "?H2SO4?")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("?H2SO4?"))
             .build();
         Materials.Staballoy = PipeMaterials.newMaterial("Staballoy", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF444B42)
@@ -28468,7 +28170,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 572000)
-            .setProperty(GTMaterialProperties.FORMULA, "U₉Ti")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("U₉Ti"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -28488,7 +28190,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 800)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LithiumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BerylliumFluoride), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 50000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFBeF₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFBeF₂"))
             .build();
         Materials.Stellite = MaterialLibAPI.newMaterial("gregtech", "Stellite", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFC9B4F2)
@@ -28515,7 +28217,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.DURABILITY, 428000)
-            .setProperty(GTMaterialProperties.FORMULA, "Co₇Cr₇Mn₄Ti₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Co₇Cr₇Mn₄Ti₂"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -28536,7 +28238,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 645)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Strontium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 208000)
-            .setProperty(GTMaterialProperties.FORMULA, "Sr(OH)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Sr(OH)₂"))
             .build();
         Materials.StrontiumOxide = MaterialLibAPI.newMaterial("gregtech", "StrontiumOxide", TextureSet.of("gregtech", "METALLIC"))
             .setTint(0xFF739B9B)
@@ -28549,7 +28251,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 825)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Strontium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 206000)
-            .setProperty(GTMaterialProperties.FORMULA, "SrO")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("SrO"))
             .build();
         // spotless:on
     }
@@ -28581,7 +28283,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 472000)
-            .setProperty(GTMaterialProperties.FORMULA, "Co₄Cr₃P₂Mo")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Co₄Cr₃P₂Mo"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -28616,7 +28318,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 726000)
-            .setProperty(GTMaterialProperties.FORMULA, "W₂Ta₂₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("W₂Ta₂₃"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -28651,7 +28353,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 636000)
-            .setProperty(GTMaterialProperties.FORMULA, "(W₂Ta₂₃)Ti₆Y₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(W₂Ta₂₃)Ti₆Y₄"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(13))
@@ -28686,7 +28388,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 480L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 480)
             .setProperty(GTMaterialProperties.DURABILITY, 384000)
-            .setProperty(GTMaterialProperties.FORMULA, "TaC")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("TaC"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -28727,7 +28429,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 2)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Tc)
-            .setProperty(GTMaterialProperties.FORMULA, "Tc")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Tc"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
         Materials.TechnetiumHexafluoride = MaterialLibAPI.newMaterial("gregtech", "TechnetiumHexafluoride", TextureSet.of("gregtech", "SHINY"))
@@ -28745,7 +28447,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 232000)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 1)
             .setProperty(GTMaterialProperties.PROTONS, 26L)
-            .setProperty(GTMaterialProperties.FORMULA, "TcF₆")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("TcF₆"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -28773,7 +28475,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_VOLTAGE, 16)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.ELEMENT, Element.Tl)
-            .setProperty(GTMaterialProperties.FORMULA, "Tl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Tl"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
@@ -28787,7 +28489,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 985)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LithiumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BerylliumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumTetrafluoride), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 298000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFBeF₂ThF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFBeF₂ThF₄"))
             .build();
         Materials.ThoriumDepletedMoltenSaltTSalt = MaterialLibAPI.newMaterial("gregtech", "ThoriumDepletedMoltenSaltTSalt", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFA5B2AF)
@@ -28799,7 +28501,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 940)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LithiumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.ThoriumTetrafluoride), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 272000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFThF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFThF₄"))
             .build();
         Materials.ThoriumHexafluoride = MaterialLibAPI.newMaterial("gregtech", "ThoriumHexafluoride", TextureSet.of("gregtech", "NUCLEAR"))
             .setTint(0xFF5A735A)
@@ -28814,7 +28516,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 1700)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium232), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 12L)))
             .setProperty(GTMaterialProperties.DURABILITY, 964000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Th)ThF₁₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Th)ThF₁₂"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -28828,7 +28530,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1770)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 10L)))
             .setProperty(GTMaterialProperties.DURABILITY, 728000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₂Ti₂Si₂ThO₁")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₂Ti₂Si₂ThO₁"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -28857,7 +28559,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 491520L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 491520)
             .setProperty(GTMaterialProperties.DURABILITY, 732000)
-            .setProperty(GTMaterialProperties.FORMULA, "((WC)₇Ti₃)₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((WC)₇Ti₃)₃"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
@@ -28877,7 +28579,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 330)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 3L)))
             .setProperty(GTMaterialProperties.DURABILITY, 128000)
-            .setProperty(GTMaterialProperties.FORMULA, "Cl3CCOOH")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cl3CCOOH"))
             .build();
         Materials.TriniumNaquadahAlloy = MaterialLibAPI.newMaterial("gregtech", "TriniumNaquadahAlloy", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF7D7D82)
@@ -28908,7 +28610,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.DURABILITY, 856000)
-            .setProperty(GTMaterialProperties.FORMULA, "₅Nq₉")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("₅Nq₉"))
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
             .build();
@@ -28937,7 +28639,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30720L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30720)
             .setProperty(GTMaterialProperties.DURABILITY, 194000)
-            .setProperty(GTMaterialProperties.FORMULA, "(₅Nq₉)₉C")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(₅Nq₉)₉C"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -28972,7 +28674,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.DURABILITY, 292000)
-            .setProperty(GTMaterialProperties.FORMULA, "₃Ti₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("₃Ti₇"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -29007,7 +28709,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30)
             .setProperty(GTMaterialProperties.DURABILITY, 518000)
-            .setProperty(GTMaterialProperties.FORMULA, "Au₇Cu₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Au₇Cu₃"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -29037,7 +28739,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 1920L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 1920)
             .setProperty(GTMaterialProperties.DURABILITY, 290000)
-            .setProperty(GTMaterialProperties.FORMULA, "(CW)₇Ti₃")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(CW)₇Ti₃"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -29077,7 +28779,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 4)
-            .setProperty(GTMaterialProperties.FORMULA, "U")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("U"))
             .setProperty(GTMaterialProperties.ELEMENT, Element.U_232)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
@@ -29111,7 +28813,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 2)
-            .setProperty(GTMaterialProperties.FORMULA, "U")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("U"))
             .setProperty(GTMaterialProperties.ELEMENT, Element.U_233)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .build();
@@ -29125,7 +28827,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 1075)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.LithiumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.BerylliumFluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumTetrafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Protactinium), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 762000)
-            .setProperty(GTMaterialProperties.FORMULA, "LiFBeF₂UF₄FP")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("LiFBeF₂UF₄FP"))
             .build();
         Materials.UraniumHexafluoride = MaterialLibAPI.newMaterial("gregtech", "UraniumHexafluoride", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFA4EDA9)
@@ -29140,7 +28842,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 595)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.UraniumTetrafluoride), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 286000)
-            .setProperty(GTMaterialProperties.FORMULA, "((U)F₄)F₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("((U)F₄)F₂"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -29159,7 +28861,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DURABILITY, 502000)
             .setProperty(GTMaterialProperties.RADIATION_LEVEL, 1)
             .setProperty(GTMaterialProperties.PROTONS, 50L)
-            .setProperty(GTMaterialProperties.FORMULA, "(U)F₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(U)F₄"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -29186,7 +28888,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 120L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 120)
             .setProperty(GTMaterialProperties.DURABILITY, 478000)
-            .setProperty(GTMaterialProperties.FORMULA, "(Fe₅C)₁₂C₂MnSi₂PSAl")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("(Fe₅C)₁₂C₂MnSi₂PSAl"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 2945)
@@ -29206,7 +28908,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1615)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 40L), new MaterialRefStack(MaterialRef.of(() -> Materials.Barium), 30L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 20L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nickel), 10L)))
             .setProperty(GTMaterialProperties.DURABILITY, 490000)
-            .setProperty(GTMaterialProperties.FORMULA, "Si4Ba3Na2Ni")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Si4Ba3Na2Ni"))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, MixerRecipe.NO_CIRCUIT)
             .build();
         Materials.Xenotime = MaterialLibAPI.newMaterial("gregtech", "Xenotime", TextureSet.of("gregtech", "OPAL"))
@@ -29219,7 +28921,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1300)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ytterbium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Erbium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Europium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Phosphorus), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 8L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1252000)
-            .setProperty(GTMaterialProperties.FORMULA, "Y₂Yb₂Er₂EuP₂O₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Y₂Yb₂Er₂EuP₂O₈"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Ytterbium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -29234,7 +28936,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1120)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tin), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 2L)))
             .setProperty(GTMaterialProperties.DURABILITY, 586000)
-            .setProperty(GTMaterialProperties.FORMULA, "YO₃Fe₄SnN₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("YO₃Fe₄SnN₂"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -29249,7 +28951,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1835)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 7L)))
             .setProperty(GTMaterialProperties.DURABILITY, 730000)
-            .setProperty(GTMaterialProperties.FORMULA, "Y₂Th₂Si₂O₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Y₂Th₂Si₂O₇"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -29264,7 +28966,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1280)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 5L), new MaterialRefStack(MaterialRef.of(() -> Materials.Yttrium), 1L)))
             .setProperty(GTMaterialProperties.DURABILITY, 574000)
-            .setProperty(GTMaterialProperties.FORMULA, "CeCaF₅Y")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CeCaF₅Y"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
@@ -29295,7 +28997,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30720L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30720)
             .setProperty(GTMaterialProperties.DURABILITY, 1014000)
-            .setProperty(GTMaterialProperties.FORMULA, "Cr₁₃Ni₃Mo₂Cu₁W₂(Fe₅C)₂")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cr₁₃Ni₃Mo₂Cu₁W₂(Fe₅C)₂"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.BLAST_TEMP, 6375)
@@ -29314,7 +29016,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1670)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lead), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Arsenic), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Niobium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Tantalum), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 18L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1398000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₂K₂PbAs₄Nb₄Ta₄Ti₄O₁₈")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₂K₂PbAs₄Nb₄Ta₄Ti₄O₁₈"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Lead), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -29329,7 +29031,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1665)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 4L)))
             .setProperty(GTMaterialProperties.DURABILITY, 270000)
-            .setProperty(GTMaterialProperties.FORMULA, "ZrSiO₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ZrSiO₄"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -29359,7 +29061,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.PROCESSING_MATERIAL_TIER_EU, 30)
             .setProperty(GTMaterialProperties.DURABILITY, 206000)
-            .setProperty(GTMaterialProperties.FORMULA, "ZrC")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ZrC"))
             .generateShape(TEBlockShapes.frameGt)
             .setProperty(GTMaterialProperties.FLAGS, EnumSet.of(GTMaterialFlag.METAL, GTMaterialFlag.SMELTING_TO_FLUID))
             .setProperty(GTMaterialProperties.MIXER_RECIPE, new MixerRecipe(12))
@@ -29378,7 +29080,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FLUID_TEMPERATURE, 500)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 4L)))
             .setProperty(GTMaterialProperties.DURABILITY, 218000)
-            .setProperty(GTMaterialProperties.FORMULA, "ZrF₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("ZrF₄"))
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .setProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID, true)
             .build();
@@ -29392,7 +29094,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1480)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 4L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 14L)))
             .setProperty(GTMaterialProperties.DURABILITY, 670000)
-            .setProperty(GTMaterialProperties.FORMULA, "Ca₂Zr₂Ti₄CeO₁₄")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("Ca₂Zr₂Ti₄CeO₁₄"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)
@@ -29408,7 +29110,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1570)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Potassium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Sodium), 3L), new MaterialRefStack(MaterialRef.of(() -> Materials.Manganese), 7L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 7L), new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Niobium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Silicon), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 13L), new MaterialRefStack(MaterialRef.of(() -> Materials.Fluorine), 7L)))
             .setProperty(GTMaterialProperties.DURABILITY, 934000)
-            .setProperty(GTMaterialProperties.FORMULA, "K₃Na₃Mn₇Fe₇Zr₂Ti₂Nb₂Si₈O₁₃F₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("K₃Na₃Mn₇Fe₇Zr₂Ti₂Nb₂Si₈O₁₃F₇"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Manganese), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Iron), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.ORE_HARVEST_LEVEL, 1)
@@ -29423,7 +29125,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.MELTING_POINT, 1830)
             .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Cerium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Zirconium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Titanium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Niobium), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 7L)))
             .setProperty(GTMaterialProperties.DURABILITY, 1322000)
-            .setProperty(GTMaterialProperties.FORMULA, "CaThCeZrTi₂Nb₂O₇")
+            .setProperty(GTMaterialProperties.FORMULA, Formula.of("CaThCeZrTi₂Nb₂O₇"))
             .setProperty(GTMaterialProperties.ORE_BYPRODUCTS, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Calcium), 1L), new MaterialRefStack(MaterialRef.of(() -> Materials.Thorium), 1L)))
             .setProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE, true)
             .setProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION, true)

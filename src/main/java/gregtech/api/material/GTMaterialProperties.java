@@ -47,11 +47,8 @@ public class GTMaterialProperties {
     public static final Property<Float> GAS_MULTIPLIER = Property.of("gregtech", "gasMultiplier");
     public static final Property<Integer> FUEL_POWER = Property.of("gregtech", "fuelPower", 0);
     public static final Property<Integer> FUEL_TYPE = Property.of("gregtech", "fuelType", 0);
-    /// The chemical formula display string, read through [MaterialFormulas].
-    public static final Property<String> FORMULA = Property.of("gregtech", "formula");
-    /// Whether the formula is translated from the material's `.ChemicalFormula` lang key instead of shown as
-    /// [#FORMULA]'s literal text (see [MaterialFormulas]).
-    public static final Property<Boolean> FORMULA_LOCALIZED = Property.of("gregtech", "formulaLocalized");
+    /// The chemical formula, read through [MaterialFormulas].
+    public static final Property<Formula> FORMULA = Property.of("gregtech", "formula");
     /// The literal flavor line shown in italics under the formula on every stack of the material.
     public static final Property<String> FLAVOR_TEXT = Property.of("gregtech", "flavorText");
     /// The light level of the material's fluids, in place of each fluid shape's own.
