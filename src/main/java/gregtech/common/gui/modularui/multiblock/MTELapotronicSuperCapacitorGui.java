@@ -5,7 +5,6 @@ import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 
@@ -26,8 +25,11 @@ import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
+import cpw.mods.fml.client.event.ConfigChangedEvent;
+import cpw.mods.fml.common.FMLCommonHandler;
 import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.Mods;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.net.GTPacketClientPreference;
 import gregtech.api.util.GTClientPreference;
@@ -273,7 +275,7 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
         BooleanSyncValue wirelessMode = new BooleanSyncValue(multiblock::isWireless_mode, multiblock::setWireless_mode)
             .allowC2S();
         BooleanSyncValue warningSync = new BooleanSyncValue(
-            () -> getShowWarning(syncManager.getPlayer()),
+            () -> getShowWarning(syncManager),
             (showWarning) -> setShowWarning(syncManager, showWarning)).allowC2S();
         BooleanSyncValue canRebalance = new BooleanSyncValue(multiblock::getCanRebalance, multiblock::setCanRebalance)
             .allowC2S();
@@ -321,10 +323,9 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
 
     }
 
-    public boolean getShowWarning(EntityPlayer player) {
-        if (player == null) {
-            return true;
-        }
+    public boolean getShowWarning(PanelSyncManager syncManager) {
+        if (syncManager.getContainer() == null || syncManager.getPlayer() == null) return true;
+        var player = syncManager.getPlayer();
         var clientPref = GTMod.proxy.getClientPreference(player.getPersistentID());
         return clientPref == null || clientPref.enableLSCWirelessWarning();
     }
@@ -339,5 +340,14 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
         Client.preference.enableLSCWirelessWarningDialog = showWarning;
         ConfigurationManager.save(Client.class);
         GTValues.NW.sendToServer(new GTPacketClientPreference(new GTClientPreference()));
+        // config ID always seems null via GUI, tested with a debugger in SP with no & one world running, and MP
+        ConfigChangedEvent event = new ConfigChangedEvent.OnConfigChangedEvent(
+            Mods.ModIDs.GREG_TECH,
+            null,
+            true,
+            false);
+        FMLCommonHandler.instance()
+            .bus()
+            .post(event);
     }
 }
