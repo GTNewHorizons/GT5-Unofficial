@@ -354,6 +354,11 @@ public class MaterialUtils {
         return chaseRef(material, GTMaterialProperties.ARC_SMELT_INTO);
     }
 
+    /// A material's [GTMaterialProperties#ARC_SMELT_IN_GAS], or null when it has none or `material` is null.
+    public static @Nullable GasArcSmelt gasArcSmelt(@Nullable Material material) {
+        return material == null ? null : material.getProperty(GTMaterialProperties.ARC_SMELT_IN_GAS);
+    }
+
     /// [#smeltInto(Material)], for [GTMaterialProperties#DIRECT_SMELTING].
     public static @Nullable Material directSmelting(@Nullable Material material) {
         return chaseRef(material, GTMaterialProperties.DIRECT_SMELTING);

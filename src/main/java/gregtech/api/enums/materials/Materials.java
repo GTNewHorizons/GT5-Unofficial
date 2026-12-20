@@ -23,6 +23,7 @@ import gregtech.api.material.AspectRefStack;
 import gregtech.api.material.Formula;
 import gregtech.api.material.GTMaterialFlag;
 import gregtech.api.material.GTMaterialProperties;
+import gregtech.api.material.GasArcSmelt;
 import gregtech.api.material.MaterialRefStack;
 import gregtech.api.material.MixerRecipe;
 import gregtech.api.material.ProcessingSubstitute;
@@ -2315,6 +2316,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.VOLTAGE_MULTIPLIER, 30L)
             .setProperty(GTMaterialProperties.DURABILITY, 51200)
             .setProperty(GTMaterialProperties.FORMULA, Formula.of("Cu"))
+            .setProperty(GTMaterialProperties.ARC_SMELT_IN_GAS, new GasArcSmelt(MaterialRef.of(() -> Materials.Oxygen), MaterialRef.of(() -> Materials.AnnealedCopper)))
             .generateShape(TEBlockShapes.frameGt)
             .generateShape(BlockShapes.sheetmetal)
             .generateShape(Shapes.nanite)

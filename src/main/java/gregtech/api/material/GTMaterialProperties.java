@@ -19,6 +19,9 @@ public class GTMaterialProperties {
     /// The lang key of the NEI search alias every oredict-registered item of the material carries.
     public static final Property<String> ALIAS_KEY = Property.of("gregtech", "aliasKey");
     public static final Property<MaterialRef> ARC_SMELT_INTO = Property.of("gregtech", "arcSmeltInto");
+    /// Arc furnace recycling recipes that output this material also get a variant run in [GasArcSmelt#gas], which
+    /// outputs [GasArcSmelt#into] instead.
+    public static final Property<GasArcSmelt> ARC_SMELT_IN_GAS = Property.of("gregtech", "arcSmeltInGas");
     public static final Property<List<AspectRefStack>> ASPECTS = Property.of("gregtech", "aspects");
     public static final Property<Boolean> AUTO_BLAST_FURNACE_RECIPES = Property
         .of("gregtech", "autoBlastFurnaceRecipes", true);

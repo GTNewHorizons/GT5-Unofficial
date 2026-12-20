@@ -76,6 +76,17 @@ public final class MaterialDeclarationValidator {
                 errors.add(describe(material, property) + " does not resolve");
             }
         }
+        GasArcSmelt gasArcSmelt = material.getProperty(GTMaterialProperties.ARC_SMELT_IN_GAS);
+        if (gasArcSmelt != null) {
+            try {
+                gasArcSmelt.gas()
+                    .resolve();
+                gasArcSmelt.into()
+                    .resolve();
+            } catch (IllegalStateException e) {
+                errors.add(describe(material, GTMaterialProperties.ARC_SMELT_IN_GAS) + " does not resolve");
+            }
+        }
         for (Property<List<MaterialRefStack>> property : REF_STACK_PROPERTIES) {
             List<MaterialRefStack> entries = material.getProperty(property);
             if (entries == null) continue;
