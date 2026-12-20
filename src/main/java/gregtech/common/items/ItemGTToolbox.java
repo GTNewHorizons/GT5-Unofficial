@@ -435,6 +435,7 @@ public class ItemGTToolbox extends GTGenericItem implements IGuiHolder<PlayerInv
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public ModularScreen createScreen(final PlayerInventoryGuiData data, final ModularPanel mainPanel) {
         return new ModularScreen(GregTech.ID, mainPanel);
     }
