@@ -988,7 +988,7 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
 
             // Place/configure Cover, sneak can also be: screwdriver, wrench, side cutter, soldering iron
             if (aPlayer.isSneaking()) {
-                return predictSneakRightclick(tCurrentItemClient, effectiveSide, effectiveSideCover);
+                return predictSneakRightclick(tCurrentItemClient, effectiveSideCover);
             }
         }
         if (isServerSide()) {
@@ -1107,43 +1107,15 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     }
 
     /**
-     * Client-side prediction of whether a sneak rightclick with this item will be handled by
-     * {@code isServerSide()} above, so callers relying on the return value (e.g. Backhand) don't see a false
-     * failure.
+     * Client-side prediction of whether a sneak rightclick will be handled by {@code isServerSide()} above, so
+     * callers relying on the return value (e.g. Backhand) don't see a false failure. GT tools are already covered by
+     * {@link #isAlwaysHandledGtTool}, and cover placement/removal is predicted at the top of {@code onRightclick}.
      */
-    private boolean predictSneakRightclick(ItemStack tCurrentItem, ForgeDirection effectiveSide,
-        Cover effectiveSideCover) {
-        if (tCurrentItem == null) {
-            return effectiveSideCover.hasCoverGUI();
-        }
-
-        if (getColorization() >= 0 && GTUtility.areStacksEqual(new ItemStack(Items.water_bucket, 1), tCurrentItem)) {
+    private boolean predictSneakRightclick(ItemStack tCurrentItem, Cover effectiveSideCover) {
+        if (tCurrentItem != null && getColorization() >= 0
+            && GTUtility.areStacksEqual(new ItemStack(Items.water_bucket, 1), tCurrentItem)) {
             return true;
         }
-
-        if (GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWrenchList)
-            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sScrewdriverList)
-            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sHardHammerList)
-            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSoftMalletList)
-            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSolderingToolList)
-            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWireCutterList)) {
-            return true;
-        }
-
-        if (hasCoverAtSide(effectiveSide)) {
-            if (GTUtility.isStackInList(tCurrentItem, GregTechAPI.sCrowbarList)) {
-                return true;
-            }
-            return effectiveSideCover.hasCoverGUI();
-        }
-
-        if (CoverRegistry.isCover(tCurrentItem)) {
-            // Checks the real placement conditions so an unplaceable cover correctly reports failure.
-            return CoverRegistry.getCoverPlacer(tCurrentItem)
-                .isCoverPlaceable(effectiveSide, tCurrentItem, this)
-                && mMetaTileEntity.allowCoverOnSide(effectiveSide, tCurrentItem);
-        }
-
         return effectiveSideCover.hasCoverGUI();
     }
 

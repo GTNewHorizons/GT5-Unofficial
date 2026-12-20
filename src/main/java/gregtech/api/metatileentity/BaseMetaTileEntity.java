@@ -1724,9 +1724,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     }
 
     /**
-     * Client-side prediction of whether a sneak rightclick with this item will be handled by
-     * {@code isServerSide()} above, so callers relying on the return value (e.g. Backhand) don't see a false
-     * failure.
+     * Client-side prediction of whether a sneak rightclick will be handled by {@code isServerSide()} above, so
+     * callers relying on the return value (e.g. Backhand) don't see a false failure. Other GT tools are already
+     * covered by {@link #isAlwaysHandledGtTool}, and cover placement/removal is predicted at the top of
+     * {@code onRightclick}.
      */
     private boolean predictSneakRightclick(ItemStack tCurrentItem, ForgeDirection effectiveSide,
         Cover effectiveSideCover) {
@@ -1738,36 +1739,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
             return true;
         }
 
-        if (GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWrenchList)
-            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sScrewdriverList)
-            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSoftMalletList)
-            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSolderingToolList)
-            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWireCutterList)) {
-            return true;
-        }
-
-        final boolean isHardHammer = GTUtility.isStackInList(tCurrentItem, GregTechAPI.sHardHammerList);
-        final boolean isJackhammer = GTUtility.isStackInList(tCurrentItem, GregTechAPI.sJackhammerList);
-
-        if (hasCoverAtSide(effectiveSide)) {
-            if (GTUtility.isStackInList(tCurrentItem, GregTechAPI.sCrowbarList)) {
-                return true;
-            }
-            if (isHardHammer || isJackhammer) {
-                return effectiveSideCover.isValid();
-            }
-            return effectiveSideCover.hasCoverGUI();
-        }
-
-        if (isHardHammer || isJackhammer) {
-            return true;
-        }
-
-        if (CoverRegistry.isCover(tCurrentItem)) {
-            // Checks the real placement conditions so an unplaceable cover correctly reports failure.
-            return CoverRegistry.getCoverPlacer(tCurrentItem)
-                .isCoverPlaceable(effectiveSide, tCurrentItem, this)
-                && mMetaTileEntity.allowCoverOnSide(effectiveSide, tCurrentItem);
+        // Hammers toggle machine I/O without a cover, or adjust the cover's tick rate with one.
+        if (GTUtility.isStackInList(tCurrentItem, GregTechAPI.sHardHammerList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sJackhammerList)) {
+            return !hasCoverAtSide(effectiveSide) || effectiveSideCover.isValid();
         }
 
         return effectiveSideCover.hasCoverGUI();
