@@ -26,33 +26,44 @@ public class BlockRubberLog extends BlockLog {
     public static final int AXIS_X = 0x4;
     public static final int AXIS_Z = 0x8;
 
+    private final String name;
+    private final String sideTexture;
+    private final String topTexture;
+
     private IIcon sideIcon;
     private IIcon topIcon;
 
     public BlockRubberLog() {
-        super();
+        this(NAME, "gregtech:rubbertree/rubber_log_side", "gregtech:rubbertree/rubber_log_top");
+    }
 
-        setBlockName(NAME);
+    protected BlockRubberLog(String name, String sideTexture, String topTexture) {
+        super();
+        this.name = name;
+        this.sideTexture = sideTexture;
+        this.topTexture = topTexture;
+
+        setBlockName(name);
         setCreativeTab(GregTechAPI.TAB_GREGTECH);
         setStepSound(soundTypeWood);
         setHardness(2.0F);
         setResistance(5.0F);
         setHarvestLevel("axe", 0);
 
-        GameRegistry.registerBlock(this, ItemBlockRubberLog.class, NAME);
+        GameRegistry.registerBlock(this, ItemBlockRubberLog.class, name);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(@NotNull IIconRegister iconRegister) {
-        this.sideIcon = iconRegister.registerIcon("gregtech:rubbertree/rubber_log_side");
-        this.topIcon = iconRegister.registerIcon("gregtech:rubbertree/rubber_log_top");
+        this.sideIcon = iconRegister.registerIcon(this.sideTexture);
+        this.topIcon = iconRegister.registerIcon(this.topTexture);
         this.blockIcon = this.sideIcon;
     }
 
     @Override
     public String getUnlocalizedName() {
-        return NAME;
+        return this.name;
     }
 
     @Override

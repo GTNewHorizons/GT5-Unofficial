@@ -224,7 +224,6 @@ public final class RubberTreeResinLogic {
             spawnResinAtTap(world, x, y, z, side, remaining);
         }
 
-        RubberTreeEffects.playResinHarvestSound(world, x, y, z);
         return true;
     }
 

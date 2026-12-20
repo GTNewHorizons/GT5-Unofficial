@@ -5,8 +5,10 @@ import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import cpw.mods.fml.common.registry.GameRegistry;
+import ganymedes01.etfuturum.api.StrippedLogRegistry;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
+import gregtech.api.enums.Mods;
 import gregtech.common.items.ItemRubberTreeTap;
 import gregtech.common.items.ItemStickyResin;
 
@@ -20,6 +22,7 @@ public final class RubberTreeRegistrator {
 
     public static void initBlocks() {
         GregTechAPI.sBlockRubberLog = new BlockRubberLog();
+        GregTechAPI.sBlockRubberLogStripped = new BlockRubberLogStripped();
         GregTechAPI.sBlockRubberLogNatural = new BlockRubberLogNatural();
         GregTechAPI.sBlockRubberLeaves = new BlockRubberLeaves();
         GregTechAPI.sBlockRubberSapling = new BlockRubberSapling();
@@ -30,6 +33,13 @@ public final class RubberTreeRegistrator {
             .registerOre("logRubber", new ItemStack(GregTechAPI.sBlockRubberLog, 1, OreDictionary.WILDCARD_VALUE));
         OreDictionary
             .registerOre("woodRubber", new ItemStack(GregTechAPI.sBlockRubberLog, 1, OreDictionary.WILDCARD_VALUE));
+        // Same ore dictionary entries as the regular log, so every log recipe also accepts the stripped one.
+        OreDictionary.registerOre(
+            "logRubber",
+            new ItemStack(GregTechAPI.sBlockRubberLogStripped, 1, OreDictionary.WILDCARD_VALUE));
+        OreDictionary.registerOre(
+            "woodRubber",
+            new ItemStack(GregTechAPI.sBlockRubberLogStripped, 1, OreDictionary.WILDCARD_VALUE));
         OreDictionary
             .registerOre("treeLeaves", new ItemStack(GregTechAPI.sBlockRubberLeaves, 1, OreDictionary.WILDCARD_VALUE));
         OreDictionary.registerOre(
@@ -37,6 +47,16 @@ public final class RubberTreeRegistrator {
             new ItemStack(GregTechAPI.sBlockRubberSapling, 1, OreDictionary.WILDCARD_VALUE));
 
         GameRegistry.registerFuelHandler(new RubberTreeFuelHandler());
+
+        if (Mods.EtFuturumRequiem.isModLoaded()) {
+            registerEtFuturumStrippedLog();
+        }
+    }
+
+    // Kept in its own method so the Et Futurum class is only loaded when the mod is present.
+    private static void registerEtFuturumStrippedLog() {
+        // Only the placed log: the natural log stores the tapped hole side in its metadata and holds resin logic.
+        StrippedLogRegistry.addLog(GregTechAPI.sBlockRubberLog, 0, GregTechAPI.sBlockRubberLogStripped, 0);
     }
 
     public static void initItems() {

@@ -46,6 +46,7 @@ public class BlockRubberLogNatural extends Block {
     private IIcon sideIcon;
     private IIcon topIcon;
     private IIcon tappedSideIcon;
+    private IIcon resinousSideIcon;
     @SideOnly(Side.CLIENT)
     private static IIcon treeTapWoodenRenderIcon;
     @SideOnly(Side.CLIENT)
@@ -89,6 +90,7 @@ public class BlockRubberLogNatural extends Block {
         this.topIcon = iconRegister.registerIcon("gregtech:rubbertree/rubber_log_top");
 
         this.tappedSideIcon = iconRegister.registerIcon("gregtech:rubbertree/rubber_log_tap_side");
+        this.resinousSideIcon = iconRegister.registerIcon("gregtech:rubbertree/rubber_log_resinous");
         treeTapWoodenRenderIcon = iconRegister.registerIcon("gregtech:rubbertree/tree_tap_wooden");
         treeTapBronzeRenderIcon = iconRegister.registerIcon("gregtech:rubbertree/tree_tap_bronze");
         treeTapSteelRenderIcon = iconRegister.registerIcon("gregtech:rubbertree/tree_tap_steel");
@@ -129,7 +131,23 @@ public class BlockRubberLogNatural extends Block {
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(@NotNull IBlockAccess world, int x, int y, int z, int side) {
-        return getIcon(side, world.getBlockMetadata(x, y, z));
+        int meta = world.getBlockMetadata(x, y, z);
+
+        if (isTappedHoleSide(meta, side) && hasResinReady(world, x, y, z)) {
+            return this.resinousSideIcon;
+        }
+
+        return getIcon(side, meta);
+    }
+
+    /**
+     * Whether the tree still has resin to give from this hole. The remaining resin is synced to the client with the
+     * tile entity's description packet.
+     */
+    @SideOnly(Side.CLIENT)
+    private static boolean hasResinReady(@NotNull IBlockAccess world, int x, int y, int z) {
+        TileEntity tile = world.getTileEntity(x, y, z);
+        return tile instanceof TileEntityRubberLogTapped && ((TileEntityRubberLogTapped) tile).getRemainingResin() > 0;
     }
 
     @SuppressWarnings({ "rawtypes" })

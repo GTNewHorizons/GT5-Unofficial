@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.BlockLeaves;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
@@ -24,8 +23,6 @@ public class BlockRubberLeaves extends BlockLeaves {
 
     public static final String NAME = "gt.block_rubber_leaves";
 
-    private final IIcon[][] icons = new IIcon[2][1];
-
     public BlockRubberLeaves() {
         super();
 
@@ -43,9 +40,7 @@ public class BlockRubberLeaves extends BlockLeaves {
     @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(@NotNull IIconRegister iconRegister) {
-        this.icons[0][0] = iconRegister.registerIcon("gregtech:rubbertree/rubber_leaves_fancy");
-        this.icons[1][0] = iconRegister.registerIcon("gregtech:rubbertree/rubber_leaves_fast");
-        this.blockIcon = this.icons[0][0];
+        this.blockIcon = iconRegister.registerIcon("gregtech:rubbertree/rubber_leaves");
     }
 
     @Override
@@ -56,15 +51,40 @@ public class BlockRubberLeaves extends BlockLeaves {
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
-        this.setGraphicsLevel(Minecraft.getMinecraft().gameSettings.fancyGraphics);
-        return this.icons[this.field_150127_b][0];
+        return this.blockIcon;
+    }
+
+    // The texture has transparent pixels and there is no opaque "fast" variant, so always render like fancy leaves
+    // (otherwise the holes would show the sky through the tree).
+    @Override
+    public boolean isOpaqueCube() {
+        return false;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void setGraphicsLevel(boolean fancy) {
-        super.setGraphicsLevel(fancy);
-        this.blockIcon = this.icons[this.field_150127_b][0];
+    public boolean shouldSideBeRendered(IBlockAccess world, int x, int y, int z, int side) {
+        this.field_150121_P = true;
+        return super.shouldSideBeRendered(world, x, y, z, side);
+    }
+
+    // The texture is already colored: don't apply the vanilla biome foliage tint on top of it.
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int getBlockColor() {
+        return 0xFFFFFF;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int getRenderColor(int meta) {
+        return 0xFFFFFF;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
+        return 0xFFFFFF;
     }
 
     @Override
