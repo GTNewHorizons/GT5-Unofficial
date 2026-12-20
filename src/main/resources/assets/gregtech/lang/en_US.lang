@@ -1131,7 +1131,7 @@ gt.blockmachines.basicmachine.sifter.tier.10.name=Epic Pulsation Filter II
 gt.blockmachines.basicmachine.sifter.tier.11.name=Epic Pulsation Filter III
 gt.blockmachines.basicmachine.sifter.tier.12.name=Epic Pulsation Filter IV
 gt.blockmachines.basicmachine.teleporter.name=Teleporter
-gt.blockmachines.basicmachine.teleporter.tooltip=Teleport long distances with this little device.\nUse a Dragon Egg or Nitrogen Plasma\nfor Inter-dimensional transmission
+gt.blockmachines.basicmachine.teleporter.tooltip=Teleport entities or items across dimensions with this device.
 gt.blockmachines.basicmachine.thermalcentrifuge.tier.01.name=Basic Thermal Centrifuge
 gt.blockmachines.basicmachine.thermalcentrifuge.tier.02.name=Advanced Thermal Centrifuge
 gt.blockmachines.basicmachine.thermalcentrifuge.tier.03.name=Advanced Thermal Centrifuge II
@@ -8837,6 +8837,11 @@ GT5U.infodata.cable.failed=§cFailed to get Power Node info§r
 GT5U.infodata.cable.voltage=Voltage: %s / %s V
 GT5U.infodata.cable.throughput=Throughput: %s / %s EU/t (%s / %s A)
 GT5U.infodata.cable.avg=Avg (20t): %s EU/t (%s A)
+
+GT5U.infodata.hatch.magical_maintenance.vis=%s: %s / %s vis (%s)
+GT5U.infodata.hatch.magical_maintenance.rate=+%s vis/s
+GT5U.infodata.hatch.magical_maintenance.full=Full
+GT5U.infodata.hatch.magical_maintenance.cost=Repair costs %s vis of each
 
 GT5U.infodata.hatch.output=§9Output Hatch§r
 GT5U.infodata.hatch.output.fluid=Stored Fluid: §6%s§r

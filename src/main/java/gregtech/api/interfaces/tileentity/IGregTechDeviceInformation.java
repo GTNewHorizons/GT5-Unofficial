@@ -6,10 +6,11 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
+
+import gregtech.api.util.StringUtils;
 
 /**
  * You are allowed to include this File in your Download, as i will not change it.
@@ -63,7 +64,7 @@ public interface IGregTechDeviceInformation {
     static List<String> toPlainText(List<IChatComponent> lines) {
         final List<String> text = new ArrayList<>(lines.size());
         for (IChatComponent line : lines) {
-            text.add(EnumChatFormatting.getTextWithoutFormattingCodes(line.getUnformattedText()));
+            text.add(StringUtils.getTextWithoutFormattingCodes(line.getUnformattedText()));
         }
         return text;
     }
