@@ -359,8 +359,7 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             .eut(calculateRecipeEU(material, 6 * tVoltageMultiplier))
                             .addTo(extruderRecipes);
                     }
-                    if (MaterialUtils.unifiable(material)
-                        && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING)) {
+                    if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING)) {
                         // If material tier < IV then add manual recipe.
                         if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV
                             && material.hasShape(Shapes.ring)) {

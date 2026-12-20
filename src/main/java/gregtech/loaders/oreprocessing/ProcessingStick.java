@@ -169,17 +169,15 @@ public class ProcessingStick implements PartRecipeGenerator {
                     .addTo(cutterRecipes);
             }
 
-            if (MaterialUtils.unifiable(material)) {
-                if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.stick, 2),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "s", "X", 'X', OrePrefixes.stickLong.ingredient(material) });
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.stick, 1),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "f ", " X", 'X', OrePrefixes.ingot.ingredient(material) });
-                }
+            if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.stick, 2),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "s", "X", 'X', OrePrefixes.stickLong.ingredient(material) });
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.stick, 1),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "f ", " X", 'X', OrePrefixes.ingot.ingredient(material) });
             }
         }
         if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING)) {

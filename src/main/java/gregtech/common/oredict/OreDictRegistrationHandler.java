@@ -380,7 +380,7 @@ public final class OreDictRegistrationHandler {
         }
     }
 
-    /// Returns true when the registration stops here: an unknown material name or a material that never unifies.
+    /// Returns true when the registration stops here, for an unknown material name.
     private static boolean processMaterialRegistration(String oreName, ItemStack stack, OrePrefixes prefix,
         @Nullable Material material, String materialName) {
 
@@ -412,7 +412,7 @@ public final class OreDictRegistrationHandler {
                 .registerThaumcraftAspectsToItem(GTUtility.copyAmount(1, stack), aspects, oreName);
         }
 
-        return prefix.isUnifiable() && !MaterialUtils.unifiable(material);
+        return false;
     }
 
     @SuppressWarnings("deprecation")

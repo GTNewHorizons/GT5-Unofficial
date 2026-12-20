@@ -24,10 +24,6 @@ public class ProcessingBolt implements PartRecipeGenerator {
             return;
         }
 
-        if (!MaterialUtils.unifiable(material)) {
-            return;
-        }
-
         if (MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
             return;
         }

@@ -122,35 +122,32 @@ public class ProcessingPlate implements PartRecipeGenerator {
             }
         }
 
-        if (MaterialUtils.unifiable(material)) {
+        boolean belowTierIV = MaterialUtils.processingMaterialTierEU(material) < TierEU.IV;
 
-            boolean belowTierIV = MaterialUtils.processingMaterialTierEU(material) < TierEU.IV;
+        if (!noSmashing) {
 
-            if (!noSmashing) {
+            if (belowTierIV) {
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.plate, 1),
+                    BITS_STD,
+                    new Object[] { "h", // craftingToolHardHammer
+                        "X", "X", 'X', OrePrefixes.ingot.ingredient(material) });
 
-                if (belowTierIV) {
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.plate, 1),
-                        BITS_STD,
-                        new Object[] { "h", // craftingToolHardHammer
-                            "X", "X", 'X', OrePrefixes.ingot.ingredient(material) });
-
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.plate, 1),
-                        BITS_STD,
-                        new Object[] { "h", // craftingToolHardHammer
-                            "X", 'X', OrePrefixes.gem.ingredient(material) });
-                }
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.plate, 1),
+                    BITS_STD,
+                    new Object[] { "h", // craftingToolHardHammer
+                        "X", 'X', OrePrefixes.gem.ingredient(material) });
             }
+        }
 
-            if (MaterialUtils.hasFlag(material, GTMaterialFlag.MORTAR_GRINDABLE)) {
+        if (MaterialUtils.hasFlag(material, GTMaterialFlag.MORTAR_GRINDABLE)) {
 
-                if (belowTierIV) {
-                    GTModHandler.addShapelessCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.dust, 1),
-                        BITS_STD,
-                        new Object[] { ToolDictNames.craftingToolMortar, OrePrefixes.plate.ingredient(material) });
-                }
+            if (belowTierIV) {
+                GTModHandler.addShapelessCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.dust, 1),
+                    BITS_STD,
+                    new Object[] { ToolDictNames.craftingToolMortar, OrePrefixes.plate.ingredient(material) });
             }
         }
     }
@@ -381,7 +378,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .addTo(fluidSolidifierRecipes);
         }
 
-        if (MaterialUtils.unifiable(material) && !noSmashing) {
+        if (!noSmashing) {
 
             if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
                 GTModHandler.addCraftingRecipe(

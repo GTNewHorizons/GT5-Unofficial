@@ -16,7 +16,6 @@ public class GTMaterialPropertyDefaultsTest {
 
     private static Map<Property<?>, Object> declaredDefaults() {
         Map<Property<?>, Object> expected = new LinkedHashMap<>();
-        expected.put(GTMaterialProperties.UNIFIABLE, true);
         expected.put(GTMaterialProperties.BLAST_TEMP, 0);
         expected.put(GTMaterialProperties.DURABILITY, 0);
         expected.put(GTMaterialProperties.FUEL_POWER, 0);
@@ -42,7 +41,6 @@ public class GTMaterialPropertyDefaultsTest {
 
     @Test
     void nullMaterialAgreesWithTheDeclaredDefault() {
-        assertEquals(GTMaterialProperties.UNIFIABLE.getDefaultValue(), MaterialUtils.unifiable(null));
         assertEquals(GTMaterialProperties.BLAST_TEMP.getDefaultValue(), MaterialUtils.blastFurnaceTemp(null));
         assertEquals(GTMaterialProperties.DURABILITY.getDefaultValue(), MaterialUtils.durability(null));
         assertEquals(GTMaterialProperties.FUEL_POWER.getDefaultValue(), MaterialUtils.fuelPower(null));

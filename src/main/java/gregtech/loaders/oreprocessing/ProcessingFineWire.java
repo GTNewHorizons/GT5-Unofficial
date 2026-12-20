@@ -23,7 +23,7 @@ public class ProcessingFineWire implements PartRecipeGenerator {
         if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING)) {
             GTRecipeRegistrator.registerWiremillRecipes(material, 100, 4);
         }
-        if (MaterialUtils.unifiable(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
+        if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
             GTModHandler.addCraftingRecipe(
                 GTUtility.copyAmount(1, stack),
                 GTModHandler.RecipeBits.BITS_STD,

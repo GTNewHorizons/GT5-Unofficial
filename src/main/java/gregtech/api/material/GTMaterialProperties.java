@@ -120,7 +120,6 @@ public class GTMaterialProperties {
     public static final Property<Integer> TOOL_ENCHANTMENT_LEVEL = Property.of("gregtech", "toolEnchantmentLevel");
     public static final Property<Integer> TOOL_QUALITY = Property.of("gregtech", "toolQuality", 0);
     public static final Property<Float> TOOL_SPEED = Property.of("gregtech", "toolSpeed", 1.0f);
-    public static final Property<Boolean> UNIFIABLE = Property.of("gregtech", "unifiable", true);
     /// The duration in ticks of the vacuum freezer recipe cooling this material's hot ingot, in place of three ticks
     /// per unit of mass.
     public static final Property<Integer> VACUUM_FREEZER_DURATION = Property.of("gregtech", "vacuumFreezerDuration");

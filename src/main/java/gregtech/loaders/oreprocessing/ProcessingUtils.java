@@ -45,10 +45,8 @@ public class ProcessingUtils {
     }
 
     /// Adds the crafting-table hammer recipe crushing a `prefix` part of `material` into `into` of the material it
-    /// macerates into, through [ProcessingSubstitutes#crafting] when `substituted`. Skipped for a material that is not
-    /// unifiable.
+    /// macerates into, through [ProcessingSubstitutes#crafting] when `substituted`.
     static void addHammerRecipe(OrePrefixes prefix, Material material, Shape into, boolean substituted) {
-        if (!MaterialUtils.unifiable(material)) return;
         Material crushed = MaterialUtils.macerateInto(material);
         ItemStack output = MaterialLibAPI.getStack(crushed, into, 1);
         GTModHandler.addCraftingRecipe(
@@ -59,7 +57,6 @@ public class ProcessingUtils {
 
     /// Adds the crafting recipes splitting a dust of `material` into four small dusts or nine tiny dusts, and back.
     static void addDustSplitRecipes(Material material, Shape smaller) {
-        if (!MaterialUtils.unifiable(material)) return;
         boolean small = smaller == Shapes.dustSmall;
         OrePrefixes part = small ? OrePrefixes.dustSmall : OrePrefixes.dustTiny;
         GTModHandler.addCraftingRecipe(

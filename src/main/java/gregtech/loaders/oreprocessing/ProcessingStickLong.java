@@ -109,17 +109,15 @@ public class ProcessingStickLong implements PartRecipeGenerator {
                     .addTo(cutterRecipes);
             }
 
-            if (MaterialUtils.unifiable(material)) {
-                if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.stickLong, 1),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "sf", "G ", 'G', OrePrefixes.gemFlawless.ingredient(material) });
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.stickLong, 2),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "sf", "G ", 'G', OrePrefixes.gemExquisite.ingredient(material) });
-                }
+            if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.stickLong, 1),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "sf", "G ", 'G', OrePrefixes.gemFlawless.ingredient(material) });
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.stickLong, 2),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "sf", "G ", 'G', OrePrefixes.gemExquisite.ingredient(material) });
             }
         }
         if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING)) {
@@ -136,13 +134,11 @@ public class ProcessingStickLong implements PartRecipeGenerator {
                 }
             }
 
-            if (MaterialUtils.unifiable(material)) {
-                if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.stickLong, 1),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "ShS", 'S', OrePrefixes.stick.ingredient(material) });
-                }
+            if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.stickLong, 1),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "ShS", 'S', OrePrefixes.stick.ingredient(material) });
             }
         }
     }

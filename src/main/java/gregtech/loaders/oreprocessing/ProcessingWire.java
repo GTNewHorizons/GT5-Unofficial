@@ -95,7 +95,7 @@ public class ProcessingWire implements PartRecipeGenerator {
                 }
 
                 // crafting recipe
-                if (!material.getProperty(GTMaterialProperties.IS_SUPERCONDUCTOR) && MaterialUtils.unifiable(material)
+                if (!material.getProperty(GTMaterialProperties.IS_SUPERCONDUCTOR)
                     && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)
                     && (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV)) {
                     GTModHandler.addCraftingRecipe(

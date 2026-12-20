@@ -34,7 +34,7 @@ public class ProcessingRotor implements PartRecipeGenerator {
 
     @Override
     public void generate(OrePrefixes prefix, Material material, Shape shape, ItemStack stack) {
-        if (MaterialUtils.unifiable(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
+        if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
             ItemStack tPlate = MaterialLibAPI.findStack(material, Shapes.plate, 4);
             ItemStack tRing = MaterialLibAPI.findStack(material, Shapes.ring, 1);
             if (GTUtility.isStackValid(tPlate) && GTUtility.isStackValid(tRing)) {

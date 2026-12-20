@@ -49,7 +49,7 @@ public class ProcessingGear implements PartRecipeGenerator {
                             .addTo(fluidSolidifierRecipes);
                     }
                 }
-                if (MaterialUtils.unifiable(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
+                if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
                     switch (MaterialUtils.internalName(material)) {
                         case "Wood" -> GTModHandler.addCraftingRecipe(
                             MaterialLibAPI.getStack(material, Shapes.gearGt, 1),
@@ -86,7 +86,7 @@ public class ProcessingGear implements PartRecipeGenerator {
                             .addTo(fluidSolidifierRecipes);
                     }
                 }
-                if (MaterialUtils.unifiable(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
+                if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
                     switch (MaterialUtils.internalName(material)) {
                         case "Wood" -> GTModHandler.addCraftingRecipe(
                             MaterialLibAPI.getStack(material, Shapes.gearGtSmall, 1),

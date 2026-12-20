@@ -45,8 +45,7 @@ public class ProcessingIngot implements PartRecipeGenerator {
         boolean stretchy = MaterialUtils.hasFlag(material, GTMaterialFlag.STRETCHY);
         boolean noSmelting = MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMELTING);
         long materialMass = MaterialUtils.mass(material);
-        boolean specialRecipeReq = MaterialUtils.unifiable(material)
-            && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING);
+        boolean specialRecipeReq = !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING);
 
         switch (prefix.getName()) {
             case "ingot" -> {
@@ -98,7 +97,7 @@ public class ProcessingIngot implements PartRecipeGenerator {
                 if ((tStack != null) && ((MaterialUtils.blastFurnaceRequired(material)) || noSmelting)) {
                     GTModHandler.removeFurnaceSmelting(tStack);
                 }
-                if (MaterialUtils.unifiable(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)
+                if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)
                     && !MaterialUtils.hasFlag(material, GTMaterialFlag.SMELTING_TO_GEM)
                     && MaterialUtils.hasFlag(material, GTMaterialFlag.MORTAR_GRINDABLE)) {
                     GTModHandler.addShapelessCraftingRecipe(

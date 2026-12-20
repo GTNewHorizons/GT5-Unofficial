@@ -317,12 +317,6 @@ public class MaterialUtils {
         return material == null ? 0f : material.getProperty(GTMaterialProperties.HEAT_DAMAGE);
     }
 
-    /// Whether a material's items unify by oredict -- `true` unless
-    /// [GTMaterialProperties#UNIFIABLE] is explicitly `false`.
-    public static boolean unifiable(@Nullable Material material) {
-        return material == null || material.getProperty(GTMaterialProperties.UNIFIABLE);
-    }
-
     /// The fuel power for a material -- [GTMaterialProperties#FUEL_POWER], or `0` if unset.
     public static int fuelPower(@Nullable Material material) {
         return material == null ? 0 : material.getProperty(GTMaterialProperties.FUEL_POWER);
