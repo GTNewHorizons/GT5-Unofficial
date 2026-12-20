@@ -2,6 +2,7 @@ package gregtech.api.enums;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -15,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
+import gregtech.api.render.PipeFaceState;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
 import gregtech.client.iconContainers.blocks.GTBlockIconContainer;
@@ -2045,6 +2047,12 @@ public class Textures {
         OVERLAY_VACUUM_PIPE_PORT_OUTPUT = createOptional("OVERLAY_VACUUM_PIPE_PORT_OUTPUT")
         // semicolon after the comment to reduce merge conflicts
         ;
+
+        /// [#INSULATION_FULL] in each [PipeFaceState], as `INSULATION_FULL_<state>`. A state with no file draws the
+        /// invisible icon.
+        public static final IIconContainer[] INSULATION_FULL_STATES = IntStream.range(0, PipeFaceState.COUNT)
+            .mapToObj(state -> createOptional("INSULATION_FULL_" + state))
+            .toArray(IIconContainer[]::new);
 
         /**
          * Machine Casings by Tier 0 = 8V, 1 = LV, 2 = MV, 3 = HV, 4 = EV, 5 = IV, 6 = IV, 7 = IV, 8 = IV, 9 = IV

@@ -907,7 +907,7 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
         return mMetaTileEntity.getTexture(
             this,
             sideDirection,
-            tConnections,
+            connexions,
             getColorization(),
             tConnections == 0 || (tConnections & sideDirection.flag) != 0,
             getOutputRedstoneSignal(sideDirection) > 0);

@@ -59,6 +59,7 @@ import gregtech.api.material.PipeStats;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.render.PipeFaceState;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTGCCompat;
 import gregtech.api.util.GTModHandler;
@@ -120,8 +121,8 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
     }
 
     @Override
-    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection,
-        int facingDirection, int colorIndex, boolean active, boolean redstoneLevel) {
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection, int connections,
+        int colorIndex, boolean active, boolean redstoneLevel) {
         final Material material = getMaterial();
         final short[] materialRgba = MaterialUtils.rgba(material);
         if (material == null || materialRgba == null) {
@@ -130,10 +131,17 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
                 Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
             return Textures.BlockIcons.ERROR_RENDERING;
         }
+        final boolean end = drawsEndFace(connections, active);
+        if (!mInsulated) {
+            final IIconContainer bare = end
+                ? GTMaterialIcons.blockOrFallback(getShapeHost().getName(), "wire", material)
+                : GTMaterialIcons.faceState("wire", sideDirection, connections, material);
+            final short[] rgba = bare.drawsUntinted() ? UNCOLORED_RGBA : materialRgba;
+            return new ITexture[] { TextureFactory.of(bare, Dyes.getModulation(colorIndex, rgba)) };
+        }
         final IIconContainer wire = GTMaterialIcons.block(getShapeHost().getName(), material);
         final short[] rgba = wire.drawsUntinted() ? UNCOLORED_RGBA : materialRgba;
-        if (!mInsulated) return new ITexture[] { TextureFactory.of(wire, Dyes.getModulation(colorIndex, rgba)) };
-        if (active) {
+        if (end) {
             float tThickNess = getThickness();
             if (tThickNess < 0.124F) return new ITexture[] { TextureFactory.of(
                 Textures.BlockIcons.INSULATION_FULL,
@@ -168,8 +176,14 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
                     Textures.BlockIcons.INSULATION_HUGE,
                     Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
         }
-        return new ITexture[] { TextureFactory
-            .of(Textures.BlockIcons.INSULATION_FULL, Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
+        return new ITexture[] { TextureFactory.of(
+            insulationFace(sideDirection, connections),
+            Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
+    }
+
+    private static IIconContainer insulationFace(ForgeDirection side, int connections) {
+        IIconContainer state = Textures.BlockIcons.INSULATION_FULL_STATES[PipeFaceState.of(side, connections)];
+        return state.getIcon() == Textures.InvisibleIcon.INVISIBLE_ICON ? Textures.BlockIcons.INSULATION_FULL : state;
     }
 
     @Override

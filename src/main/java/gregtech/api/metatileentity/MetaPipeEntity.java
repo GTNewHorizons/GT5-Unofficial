@@ -629,6 +629,13 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
      */
     public abstract boolean renderInside(ForgeDirection side);
 
+    /// Whether a face given `connections` and the `connected` flag of
+    /// [#getTexture(IGregTechTileEntity, ForgeDirection, int, int, boolean, boolean)] draws the pipe's end art. A pipe
+    /// with no connections draws its unconnected art on every face.
+    protected static boolean drawsEndFace(int connections, boolean connected) {
+        return connected && connections != 0;
+    }
+
     @Override
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
         int colorIndex, boolean active, boolean redstoneLevel) {

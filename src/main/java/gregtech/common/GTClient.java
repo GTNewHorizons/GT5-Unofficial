@@ -86,6 +86,7 @@ import gregtech.api.items.CircuitComponentFakeItem;
 import gregtech.api.items.MetaGeneratedItem;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.material.GTMaterialIconSets;
+import gregtech.api.material.GTMaterialIcons;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.CommonBaseMetaTileEntity;
@@ -564,6 +565,7 @@ public class GTClient extends GTProxy {
     public void onFinishTextureStitch(TextureStitchEvent.Post event) {
         ResourceUtils.clearCache();
         GTStitchedMaterialTexture.onAtlasStitched();
+        GTMaterialIcons.onAtlasStitched();
     }
 
     private void addNEIFluidTooltip(ItemTooltipEvent event) {
