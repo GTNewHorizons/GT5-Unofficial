@@ -24,7 +24,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.util.GTUtility;
-import gtPlusPlus.core.item.ModItems;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
@@ -143,7 +142,7 @@ public class PlasmaForgeRecipes implements Runnable {
         // Quantum anomaly recipe bypass for UEV+. Avoids RNG.
         GTValues.RA.stdBuilder()
             .itemInputs(
-                new ItemStack(ModItems.itemStandarParticleBase, 1, 24),
+                ItemList.UnknownParticle.get(1),
                 getModItem(NewHorizonsCoreMod.ID, "ChromaticLens", 0),
                 new ItemStack(huiCircuit, 0, 4))
             .fluidInputs(

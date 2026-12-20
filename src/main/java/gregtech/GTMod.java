@@ -26,7 +26,6 @@ import net.minecraftforge.common.MinecraftForge;
 
 import com.falsepattern.chunk.api.DataRegistry;
 import com.google.common.base.Stopwatch;
-import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.MaterialRegistrationEvent;
@@ -63,10 +62,12 @@ import gregtech.api.enums.MaterialSystem;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.StoneType;
+import gregtech.api.enums.materials.BlockShapes;
 import gregtech.api.enums.materials.LegacyMaterialIDIndex;
 import gregtech.api.enums.materials.LegacyWerkstoffIndex;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
+import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.gui.modularui.GTUIInfos;
 import gregtech.api.material.MaterialData;
 import gregtech.api.material.MaterialDeclarationValidator;
@@ -203,53 +204,6 @@ import ic2.api.recipe.RecipeOutput;
         + "before:computronics;")
 public class GTMod {
 
-    static {
-        try {
-            // Client
-            ConfigurationManager.registerConfig(Client.class);
-
-            // GregTech.cfg
-            ConfigurationManager.registerConfig(Gregtech.class);
-
-            // MachineStats.cfg
-            ConfigurationManager.registerConfig(MachineStats.class);
-
-            // OverPoweredStuff
-            ConfigurationManager.registerConfig(OPStuff.class);
-
-            // Other
-            ConfigurationManager.registerConfig(Other.class);
-
-            // WorldGeneration
-            ConfigurationManager.registerConfig(Worldgen.class);
-
-        } catch (ConfigException e) {
-            throw new RuntimeException(e);
-        }
-
-        File minecraftHome = Launch.minecraftHome == null ? new File(".") : Launch.minecraftHome;
-        try {
-            GTLog.configureExplosionLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure explosion logger", e);
-        }
-        try {
-            GTLog.configureOreDictLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure ore dictionary logger", e);
-        }
-        try {
-            GTLog.configureIconLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure icon logger", e);
-        }
-        try {
-            GTLog.configureRecipeRemovalLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure recipe removal logger", e);
-        }
-    }
-
     public static final int NBT_VERSION = calculateTotalGTVersion(VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
 
     @Mod.Instance(Mods.ModIDs.GREG_TECH)
@@ -273,6 +227,34 @@ public class GTMod {
     public static GTAchievements achievements;
 
     public GTMod() {
+        ConfigurationManager.registerConfig(Client.class);
+        ConfigurationManager.registerConfig(Gregtech.class);
+        ConfigurationManager.registerConfig(MachineStats.class);
+        ConfigurationManager.registerConfig(OPStuff.class);
+        ConfigurationManager.registerConfig(Other.class);
+        ConfigurationManager.registerConfig(Worldgen.class);
+        final File minecraftHome = Launch.minecraftHome == null ? new File(".") : Launch.minecraftHome;
+        try {
+            GTLog.configureExplosionLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure explosion logger", e);
+        }
+        try {
+            GTLog.configureOreDictLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure ore dictionary logger", e);
+        }
+        try {
+            GTLog.configureIconLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure icon logger", e);
+        }
+        try {
+            GTLog.configureRecipeRemovalLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure recipe removal logger", e);
+        }
+
         GTValues.DW = new GTDummyWorld();
         GTValues.NW = new GTNetwork();
         GTValues.RA = new RecipeAdder();
@@ -344,6 +326,12 @@ public class GTMod {
         if (GregTechAPI.sPreloadStarted) {
             return;
         }
+
+        BlockShapes.registerWithGame();
+        TEBlockShapes.registerWithGame();
+        GregTechAPI.registerMachineBlock(MaterialLibAPI.getBlock(BlockShapes.block), -1);
+        GregTechAPI.registerMachineBlock(MaterialLibAPI.getBlock(BlockShapes.blockCasing), -1);
+        GregTechAPI.registerMachineBlock(MaterialLibAPI.getBlock(BlockShapes.blockCasingAdvanced), -1);
 
         for (Runnable tRunnable : GregTechAPI.sBeforeGTPreload) {
             tRunnable.run();

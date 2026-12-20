@@ -24,7 +24,6 @@ import static gregtech.api.recipe.RecipeMaps.maceratorRecipes;
 import static gregtech.api.recipe.RecipeMaps.mixerRecipes;
 import static gregtech.api.recipe.RecipeMaps.multiblockChemicalReactorRecipes;
 import static gregtech.api.recipe.RecipeMaps.thermalBoilerRecipes;
-import static gregtech.api.recipe.RecipeMaps.unpackagerRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.EIGHTH_INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.HALF_INGOTS;
@@ -79,7 +78,6 @@ import gregtech.api.util.recipe.Scanning;
 import gregtech.loaders.postload.chains.AcidRecipes;
 import gregtech.loaders.postload.chains.NetheriteRecipes;
 import gtPlusPlus.core.fluids.GTPPFluids;
-import gtPlusPlus.core.item.chemistry.Particle;
 import gtPlusPlus.core.item.crafting.ItemDummyResearch;
 import gtPlusPlus.core.item.crafting.ItemDummyResearch.ASSEMBLY_LINE_RESEARCH;
 import gtPlusPlus.core.util.minecraft.ItemUtils;
@@ -110,7 +108,6 @@ public class RecipesGregTech {
         extruderRecipes();
         breweryRecipes();
         laserEngraverRecipes();
-        unpackagerRecipes();
         assemblyLineRecipes();
         fluidHeaterRecipes();
         chemplantRecipes();
@@ -374,7 +371,7 @@ public class RecipesGregTech {
 
         // Containment Unit I
         GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, Particle.getBaseParticle(Particle.UNKNOWN))
+            .metadata(RESEARCH_ITEM, ItemList.UnknownParticle.get(1))
             .metadata(SCANNING, new Scanning(50 * SECONDS, TierEU.RECIPE_IV))
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Inconel625, Shapes.plate, 16),
@@ -742,82 +739,6 @@ public class RecipesGregTech {
             .eut(TierEU.RECIPE_UV)
             .duration(3 * MINUTES)
             .addTo(AssemblyLine);
-    }
-
-    private static void unpackagerRecipes() {
-        // Reclaim the parts from deprecated Transmission Components.
-
-        // LV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_LV.get(1))
-            .itemOutputs(ItemList.Sensor_LV.get(2), ItemList.Emitter_LV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // MV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_MV.get(1))
-            .itemOutputs(ItemList.Sensor_MV.get(2), ItemList.Emitter_MV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // HV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_HV.get(1))
-            .itemOutputs(ItemList.Sensor_HV.get(2), ItemList.Emitter_HV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // EV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_EV.get(1))
-            .itemOutputs(ItemList.Sensor_EV.get(2), ItemList.Emitter_EV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // IV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_IV.get(1))
-            .itemOutputs(ItemList.Sensor_IV.get(2), ItemList.Emitter_IV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // LuV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_LuV.get(1))
-            .itemOutputs(ItemList.Sensor_LuV.get(2), ItemList.Emitter_LuV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // ZPM
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_ZPM.get(1))
-            .itemOutputs(ItemList.Sensor_ZPM.get(2), ItemList.Emitter_ZPM.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // UV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_UV.get(1))
-            .itemOutputs(ItemList.Sensor_UV.get(2), ItemList.Emitter_UV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // UHV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_UHV.get(1))
-            .itemOutputs(ItemList.Sensor_UHV.get(2), ItemList.Emitter_UHV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
     }
 
     private static void laserEngraverRecipes() {

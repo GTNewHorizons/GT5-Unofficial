@@ -7,8 +7,6 @@ import com.ruling_0.materiallib.api.EmptyContainerHandle;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
 
-import gregtech.common.items.GTSolidCellShapeItem;
-
 /// Cell [Shape] declarations. Every cell drains to [#emptyCell].
 ///
 /// Two oredict prefixes span several shapes, since a MaterialLib container has one volume and binds one fluid
@@ -66,8 +64,12 @@ public class CellShapes {
                 .emptyIcon(CELL_BASE)
                 .build());
         cellSolid = reg(
-            MaterialLibAPI.registerItemShape(new GTSolidCellShapeItem("gregtech", "cellSolid", CELL_BASE, "cell"))
-                .setLocalizationFormatKey("gt.oreprefix.material_cell"));
+            MaterialLibAPI.newItemShape("gregtech", "cellSolid")
+                .localizationFormatKey("gt.oreprefix.material_cell")
+                .oreDict("cell")
+                .iconName("cell")
+                .containerItem(emptyCell, CELL_BASE)
+                .build());
 
         cellPlasma = reg(
             MaterialLibAPI.newFluidInContainerShape("gregtech", "cellPlasma")

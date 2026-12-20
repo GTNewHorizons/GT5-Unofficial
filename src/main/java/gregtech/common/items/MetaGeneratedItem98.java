@@ -320,7 +320,7 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
             .equals(localizedName)) {
             nameKey = localizedName;
         }
-        return OrePrefixes.getLocalizedNameForItemWithInflection(prefixKey, nameKey);
+        return OrePrefixes.getLocalizedNameForItemWithInflectionForKey(prefixKey, nameKey);
     }
 
     private void registerOreDict() {

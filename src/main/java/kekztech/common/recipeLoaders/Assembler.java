@@ -267,7 +267,7 @@ public class Assembler implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
-                craftingItem.getStackOfAmountFromDamage(Items.GDCCeramicPlate.getMetaID(), 8),
+                craftingItem.getStackOfAmountFromDamage(Items.GDCCeramicPlate.getMetaID(), 4),
                 MaterialLibAPI.getStack(Materials.Gadolinium, TEBlockShapes.frameGt, 1),
                 MaterialLibAPI.getStack(Materials.Desh, Shapes.rotor, 1),
                 ItemList.Electric_Motor_IV.get(1L))

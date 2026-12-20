@@ -1,5 +1,6 @@
 package bartworks.common.loaders.recipes;
 
+import static gregtech.api.enums.GTValues.M;
 import static gregtech.api.enums.MetaTileEntityIDs.BioLab_EV;
 import static gregtech.api.enums.MetaTileEntityIDs.BioLab_HV;
 import static gregtech.api.enums.MetaTileEntityIDs.BioLab_IV;
@@ -10,7 +11,6 @@ import static gregtech.api.enums.MetaTileEntityIDs.BioLab_UIV;
 import static gregtech.api.enums.MetaTileEntityIDs.BioLab_UMV;
 import static gregtech.api.enums.MetaTileEntityIDs.BioLab_UV;
 import static gregtech.api.enums.MetaTileEntityIDs.BioLab_ZPM;
-import static gregtech.api.enums.MetaTileEntityIDs.LESU;
 import static gregtech.api.enums.MetaTileEntityIDs.ManualTrafo;
 import static gregtech.api.enums.MetaTileEntityIDs.RadioHatch_HV;
 import static gregtech.api.enums.MetaTileEntityIDs.Windmill;
@@ -28,7 +28,6 @@ import com.ruling_0.materiallib.api.MaterialLibAPI;
 import bartworks.common.loaders.BioItemList;
 import bartworks.common.loaders.ItemRegistry;
 import bartworks.common.loaders.RecipeLoader;
-import bartworks.common.tileentities.multis.MTELESU;
 import bartworks.common.tileentities.multis.MTEManualTrafo;
 import bartworks.common.tileentities.multis.MTEWindmill;
 import bartworks.common.tileentities.tiered.MTEBioLab;
@@ -43,6 +42,8 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.enums.materials.Wildcard;
+import gregtech.api.material.MaterialData;
+import gregtech.api.objects.ItemData;
 import gregtech.api.util.GTModHandler;
 
 public class CraftingRecipes implements Runnable {
@@ -80,8 +81,6 @@ public class CraftingRecipes implements Runnable {
         ItemStack[] chreac = { ItemList.Machine_MV_ChemicalReactor.get(1L), ItemList.Machine_HV_ChemicalReactor.get(1L),
             ItemList.Machine_EV_ChemicalReactor.get(1L), ItemList.Machine_IV_ChemicalReactor.get(1L) };
 
-        new MTELESU(LESU.ID, "LESU", "L.E.S.U.");
-
         GTModHandler.addCraftingRecipe(
             new ItemStack(ItemRegistry.ROCKCUTTER_MV),
             RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
@@ -113,23 +112,24 @@ public class CraftingRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.SuperconductorUHV, TEBlockShapes.wireGt16, 1), 'B',
                 ItemList.Energy_LapotronicOrb.get(1L), 'P', "plateAlloyIridium", });
 
+        // GT glass tubes carry no ItemData, so declare the tube part's glass composition
+        // explicitly (3 tubes at 1 ingot of molten glass each).
+        MaterialData.add(new ItemStack(ItemRegistry.PUMPPARTS, 1, 0), new ItemData(Materials.Glass, M * 3));
+
         GTModHandler.addCraftingRecipe(
             new ItemStack(ItemRegistry.PUMPPARTS, 1, 0), // tube
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.BUFFERED
-                | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { " fG", " G ", "G  ", 'G', ItemList.Circuit_Parts_Glass_Tube.get(1L) });
         GTModHandler.addCraftingRecipe(
             new ItemStack(ItemRegistry.PUMPPARTS, 1, 1), // motor
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.BUFFERED
-                | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "GLP", "LSd", "PfT", 'G', MaterialLibAPI.getStack(Materials.Steel, Shapes.gearGtSmall, 1),
                 'L', MaterialLibAPI.getStack(Materials.Steel, Shapes.stickLong, 1), 'S',
                 MaterialLibAPI.getStack(Materials.Steel, Shapes.screw, 1), 'P', new ItemStack(Blocks.piston), 'T',
                 new ItemStack(ItemRegistry.PUMPPARTS, 1, 0) });
         GTModHandler.addCraftingRecipe(
             new ItemStack(ItemRegistry.PUMPBLOCK, 1, 0),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.BUFFERED
-                | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "IPI", "PMP", "ISI", 'I', MaterialLibAPI.getStack(Materials.Iron, Shapes.plate, 1), 'P',
                 MaterialLibAPI.getStack(Materials.Wood, TEBlockShapes.pipeLarge, 1), 'M',
                 new ItemStack(ItemRegistry.PUMPPARTS, 1, 1), 'S', "craftingBlastFurnace" });

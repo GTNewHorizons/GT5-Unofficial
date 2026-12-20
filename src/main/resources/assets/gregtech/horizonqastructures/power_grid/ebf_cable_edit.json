@@ -7,7 +7,7 @@
     "C": {"name": "gregtech:gt.blockmachines", "meta": 1, "label": "Bronze Hull"},
     "D": {"name": "gregtech:gt.blockmachines", "meta": 2, "label": "Bricked Bronze Hull"},
     "E": {"name": "gregtech:gt.blockmachines", "meta": 3, "label": "Steel Hull"},
-    "F": {"name": "materiallib:wireGt16", "meta": 1173, "label": "16x Superconductor EV Wire"}
+    "F": {"name": "gregtech:wireGt16", "meta": 1173, "label": "16x Superconductor EV Wire"}
   },
   "layers": [
     [

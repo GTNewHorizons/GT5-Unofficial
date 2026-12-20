@@ -86,6 +86,41 @@ public class TEBlockShapes {
         // spotless:on
     }
 
+    /// Registers every shape declared here with the game under the `gregtech` domain. Call at the start of GregTech's
+    /// preInit, before its oredict catch-up.
+    public static void registerWithGame() {
+        MaterialLibAPI.registerShapeWithGame(wireGt01);
+        MaterialLibAPI.registerShapeWithGame(wireGt02);
+        MaterialLibAPI.registerShapeWithGame(wireGt04);
+        MaterialLibAPI.registerShapeWithGame(wireGt08);
+        MaterialLibAPI.registerShapeWithGame(wireGt12);
+        MaterialLibAPI.registerShapeWithGame(wireGt16);
+        MaterialLibAPI.registerShapeWithGame(cableGt01);
+        MaterialLibAPI.registerShapeWithGame(cableGt02);
+        MaterialLibAPI.registerShapeWithGame(cableGt04);
+        MaterialLibAPI.registerShapeWithGame(cableGt08);
+        MaterialLibAPI.registerShapeWithGame(cableGt12);
+        MaterialLibAPI.registerShapeWithGame(cableGt16);
+        MaterialLibAPI.registerShapeWithGame(pipeTiny);
+        MaterialLibAPI.registerShapeWithGame(pipeSmall);
+        MaterialLibAPI.registerShapeWithGame(pipeMedium);
+        MaterialLibAPI.registerShapeWithGame(pipeLarge);
+        MaterialLibAPI.registerShapeWithGame(pipeHuge);
+        MaterialLibAPI.registerShapeWithGame(pipeQuadruple);
+        MaterialLibAPI.registerShapeWithGame(pipeNonuple);
+        MaterialLibAPI.registerShapeWithGame(itemPipeTiny);
+        MaterialLibAPI.registerShapeWithGame(itemPipeSmall);
+        MaterialLibAPI.registerShapeWithGame(itemPipeMedium);
+        MaterialLibAPI.registerShapeWithGame(itemPipeLarge);
+        MaterialLibAPI.registerShapeWithGame(itemPipeHuge);
+        MaterialLibAPI.registerShapeWithGame(itemPipeRestrictiveTiny);
+        MaterialLibAPI.registerShapeWithGame(itemPipeRestrictiveSmall);
+        MaterialLibAPI.registerShapeWithGame(itemPipeRestrictiveMedium);
+        MaterialLibAPI.registerShapeWithGame(itemPipeRestrictiveLarge);
+        MaterialLibAPI.registerShapeWithGame(itemPipeRestrictiveHuge);
+        MaterialLibAPI.registerShapeWithGame(frameGt);
+    }
+
     private static Shape register(ShapeBlock block) {
         return reg(MaterialLibAPI.registerBlockShape(block));
     }

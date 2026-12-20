@@ -33,13 +33,13 @@ import org.apache.commons.lang3.tuple.Pair;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import bartworks.common.configs.Configuration;
+import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.objects.XSTR;
-import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.common.blocks.PipeShapeBlock;
 import gregtech.loaders.postload.LegacyPipeCutoverTable;
 
@@ -108,9 +108,10 @@ public abstract class MapGenRuins extends WorldGenerator {
     }
 
     private TileEntity setGTMachineBlock(World worldObj, int x, int y, int z, int meta) {
-        boolean isEnabled = true;
+        boolean isEnabled;
         try {
-            isEnabled = RunnableMachineUpdate.isEnabled();
+            isEnabled = GTMod.proxy.getRunnableUpdateManager()
+                .isEnabled();
         } catch (Exception ignored) {
             isEnabled = false;
         }
@@ -150,7 +151,8 @@ public abstract class MapGenRuins extends WorldGenerator {
     protected void setGTMachine(World worldObj, int x, int y, int z, int meta, String ownerName,
         ForgeDirection facing) {
         try {
-            RunnableMachineUpdate.setDisabled();
+            GTMod.proxy.getRunnableUpdateManager()
+                .setDisabled();
         } catch (Exception ignored) {}
         this.setGTMachineBlock(worldObj, x, y, z, meta);
         BaseMetaTileEntity BTE = (BaseMetaTileEntity) worldObj.getTileEntity(x, y, z);
@@ -159,7 +161,8 @@ public abstract class MapGenRuins extends WorldGenerator {
         BTE = (BaseMetaTileEntity) worldObj.getTileEntity(x, y, z);
         this.checkTile(BTE, worldObj, x, y, z, meta, ownerName, facing, 0);
         try {
-            RunnableMachineUpdate.setEnabled();
+            GTMod.proxy.getRunnableUpdateManager()
+                .setEnabled();
         } catch (Exception ignored) {}
     }
 
@@ -188,7 +191,8 @@ public abstract class MapGenRuins extends WorldGenerator {
     /// tile entity sits there.
     protected void setGTCable(World worldObj, int x, int y, int z, LegacyPipeCutoverTable.Entry cable) {
         try {
-            RunnableMachineUpdate.setDisabled();
+            GTMod.proxy.getRunnableUpdateManager()
+                .setDisabled();
         } catch (Exception ignored) {}
         PipeShapeBlock block = (PipeShapeBlock) MaterialLibAPI.getBlock(cable.shape());
         this.setBlockAndNotifyAdequately(
@@ -211,7 +215,8 @@ public abstract class MapGenRuins extends WorldGenerator {
         }
         ((MetaPipeEntity) BTE.getMetaTileEntity()).mConnections = BTE.mConnections;
         try {
-            RunnableMachineUpdate.setEnabled();
+            GTMod.proxy.getRunnableUpdateManager()
+                .setEnabled();
         } catch (Exception ignored) {}
     }
 
