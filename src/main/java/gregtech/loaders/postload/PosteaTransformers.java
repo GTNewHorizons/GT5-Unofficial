@@ -467,4 +467,9 @@ public class PosteaTransformers implements Runnable {
             return true;
         });
     }
+    private void registerLFTRControlCircuitTransformer() {
+        ItemStackReplacementManager.addSimpleReplacement(
+            "miscutils:itemCircuitLFTR",
+            GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 1L));
+    }
 }
