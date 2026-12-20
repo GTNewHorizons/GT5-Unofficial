@@ -16,6 +16,7 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -407,6 +408,12 @@ public class MTEPurificationUnitPlasmaHeater extends MTEPurificationUnitBase<MTE
         if (ruinedCycle) return 0.0f;
         // Success chance directly depends on number of cycles completed.
         return cyclesCompleted * SUCCESS_PER_CYCLE + currentRecipeChance;
+    }
+
+    @Override
+    public void addWaterLineData(Map<String, Object> data) {
+        data.put("temperature", currentTemperature);
+        data.put("phase", state == CycleState.Heating ? "heating" : "cooling");
     }
 
     @Override

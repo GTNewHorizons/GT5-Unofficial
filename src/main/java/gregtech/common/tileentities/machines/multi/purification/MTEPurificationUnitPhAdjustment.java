@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 import net.minecraft.item.ItemStack;
@@ -476,6 +477,11 @@ public class MTEPurificationUnitPhAdjustment extends MTEPurificationUnitBase<MTE
             throw new IllegalArgumentException(
                 "This should not happen, since the structure definition included mandatory hatches...");
         }
+    }
+
+    @Override
+    public void addWaterLineData(Map<String, Object> data) {
+        data.put("ph", currentpHValue);
     }
 
     @Override

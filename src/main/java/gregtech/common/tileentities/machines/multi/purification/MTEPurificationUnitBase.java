@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
@@ -632,6 +633,37 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
         }
         super.onBlockDestroyed();
     }
+
+    boolean lackedRecipeFluid() {
+        if (storedFluids == null) return false;
+        var recipes = getRecipeMap().getAllRecipes();
+        if (recipes.isEmpty()) return false;
+        for (GTRecipe recipe : recipes) {
+            if (recipe.mFluidInputs == null) return false;
+            boolean missing = false;
+            for (FluidStack required : recipe.mFluidInputs) {
+                if (required == null || required.amount <= 0) continue;
+                long remaining = required.amount;
+                for (FluidStack input : storedFluids) {
+                    if (input == null || !required.isFluidEqual(input)) continue;
+                    remaining -= GTUtility.getFluidAmount(input);
+                    if (remaining <= 0) break;
+                }
+                if (remaining > 0) {
+                    missing = true;
+                    break;
+                }
+            }
+            if (!missing) return false;
+        }
+        return true;
+    }
+
+    public float getWaterLineSuccessChance() {
+        return calculateFinalSuccessChance();
+    }
+
+    public void addWaterLineData(Map<String, Object> data) {}
 
     @Override
     public void getInfoData(List<IChatComponent> info) {
