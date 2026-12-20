@@ -40,8 +40,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
@@ -61,7 +60,6 @@ import gregtech.api.util.GTLog;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.pollution.Pollution;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
@@ -84,6 +82,17 @@ public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclear
         { "CCC~CCC", "COOOOOC", "COOOOOC", "COOOOOC", "COOOOOC", "COOOOOC", "CCCCCCC" }, };
     // spotless:on
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTENuclearReactor> SPEC = MachineSpec.builder(MTENuclearReactor.class)
+        .withoutEnergyHatches()
+        .noOverclocks()
+        .recipeRule("gregtech.spec.lftr.output_power", (machine, knobs, calculator, recipe) -> {
+            final long outputEUt = recipe.getMetadataOrDefault(LFTR_OUTPUT_POWER, 0) * 4L;
+            return calculator.setRecipeEUt(outputEUt)
+                .setEUt(outputEUt);
+        })
+        .build();
+
     private static IStructureDefinition<MTENuclearReactor> STRUCTURE_DEFINITION = null;
 
     private static final int U233_CHANCE_TICKS = 300;
@@ -122,6 +131,7 @@ public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclear
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.molten_salt_reactor"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nuclear-reactor"),
                 ImmutableMap.<String, Object>builder()
@@ -283,18 +293,6 @@ public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclear
     }
 
     // the reactor doesn't have energy hatches
-    @Override
-    protected void declareKnobs(KnobList knobs) {}
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return new OverclockCalculator().setNoOverclock(true)
-            .setRecipeRule((calculator, recipe) -> {
-                final long outputEUt = recipe.getMetadataOrDefault(LFTR_OUTPUT_POWER, 0) * 4L;
-                return calculator.setRecipeEUt(outputEUt)
-                    .setEUt(outputEUt);
-            });
-    }
 
     @Override
     protected ProcessingLogic createProcessingLogic() {

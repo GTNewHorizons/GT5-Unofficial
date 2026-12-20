@@ -15,8 +15,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
@@ -24,7 +22,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
@@ -40,31 +37,34 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.Behaviour;
+import gregtech.api.logic.spec.EnergyLines;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.logic.spec.Stat;
+import gregtech.api.logic.spec.StatTotals;
+import gregtech.api.logic.spec.Stats;
+import gregtech.api.logic.spec.Survey;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.metatileentity.implementations.MTEHatchOutputBus;
 import gregtech.api.metatileentity.implementations.MTEHatchVoidBus;
+import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
-import gregtech.api.objects.overclockdescriber.SteamOverclockDescriber;
 import gregtech.api.recipe.RecipeMap;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTWaila;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.IGTHatchAdder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
+import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.base.MTESteamMultiBlockBaseGui;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchSteamBusInput;
@@ -75,8 +75,6 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>>
     extends MTEExtendedPowerMultiBlockBase<T> implements IOverclockDescriptionProvider, ICasingTextureProvider {
 
-    private final OverclockDescriber overclockDescriber;
-
     public ArrayList<MTEHatchSteamBusInput> mSteamInputs = new ArrayList<>();
     public ArrayList<MTEHatchOutputBus> mSteamOutputs = new ArrayList<>();
     public ArrayList<MTEHatchCustomFluidBase> mSteamInputFluids = new ArrayList<>();
@@ -84,14 +82,53 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
     public static final Casings bronzeCasing = Casings.BronzePlatedBricks;
     public static final Casings steelCasing = Casings.SolidSteelMachineCasing;
 
+    protected static final Knob<Integer> MACHINE_TIER = Knob.ofInt("gregtech:steam_machine_tier", 1, 2);
+    /**
+     * A single-block steam machine runs at {@code SINGLE_BLOCK_FACTOR} times the EU/t and the duration of the recipe.
+     * The tooltip lines of the steam stats compare the bronze tier with a single-block bronze machine.
+     */
+    private static final double SINGLE_BLOCK_FACTOR = 2;
+    private static final double DURATION_PER_TIER = 1.6;
+    private static final double EU_USAGE_PER_TIER = 1.25;
+
+    public static final MachineSpec<?> SPEC = MachineSpec
+        .<MTESteamMultiBlockBase<?>>builder(MTESteamMultiBlockBase.class)
+        .withoutEnergyHatches()
+        .knob(Knobs.STEAM_TIER, MTESteamMultiBlockBase::getTieredVariant)
+        .voltage((machine, knobs) -> V[machine.getTierRecipes()])
+        // the parallel helper runs a parallel only when the calculator has an amp for the parallel
+        .amperagePerParallel()
+        .noAmperageOverclocks()
+        .hidden(
+            stats -> stats.noTierSkips()
+                .requires(
+                    "gregtech.spec.steam.recipe_voltage",
+                    (machine, knobs, recipe) -> V[machine.getTierRecipes()] >= recipe.mEUt
+                        ? CheckRecipeResultRegistry.SUCCESSFUL
+                        : CheckRecipeResultRegistry.insufficientPower(recipe.mEUt)))
+        .catalyst(
+            machine -> new KnobValues().with(Knobs.STEAM_TIER, TieredVariant.BRONZE)
+                .with(MACHINE_TIER, 1),
+            machine -> StatCollector.translateToLocal("GT5U.nei.display.steam_variant." + TieredVariant.BRONZE),
+            EnergyLines.STEAM)
+        .build();
+
+    /** The parent spec of the steam machines with a {@link #MACHINE_TIER}. */
+    protected static final MachineSpec<?> TIERED_SPEC = MachineSpec
+        .<MTESteamMultiBlockBase<?>>builder(MTESteamMultiBlockBase.class, SPEC)
+        .pinParallelBudget()
+        .hidden(Stats::noOverclocks)
+        .parallels(8)
+        .add(new SteamSpeed())
+        .add(new SteamUsage())
+        .buildParent();
+
     public MTESteamMultiBlockBase(String aName) {
         super(aName);
-        this.overclockDescriber = createOverclockDescriber();
     }
 
     public MTESteamMultiBlockBase(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
-        this.overclockDescriber = createOverclockDescriber();
     }
 
     public abstract String getMachineType();
@@ -176,35 +213,6 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
     @Override
     public TieredVariant getTieredVariant() {
         return isHighPressure() ? TieredVariant.STEEL : TieredVariant.BRONZE;
-    }
-
-    protected static final Knob<Integer> MACHINE_TIER = Knob.ofInt("gregtech:steam_machine_tier", 1, 2);
-
-    // steam multis don't have energy hatches
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(Knobs.STEAM_TIER, this::getTieredVariant);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int parallel = getMaxParallel(knobs);
-        // We need to trick the GT_ParallelHelper we have enough amps for all recipe parallels.
-        return new OverclockCalculator().setEUt(V[getTierRecipes()])
-            .setAmperage(parallel)
-            .setParallel(parallel)
-            .setAmperageOC(false)
-            .setMaxTierSkips(0);
-    }
-
-    protected abstract int getMaxParallel(KnobValues knobs);
-
-    @Override
-    @Nonnull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        final boolean hasPower = V[getTierRecipes()] >= recipe.mEUt;
-        return hasPower ? CheckRecipeResultRegistry.SUCCESSFUL
-            : CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
     }
 
     public ArrayList<FluidStack> getAllSteamStacks() {
@@ -610,15 +618,6 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
             .shouldReject(t -> !t.mSteamInputFluids.isEmpty());
     }
 
-    protected static OverclockDescriber createOverclockDescriber() {
-        return new SteamOverclockDescriber(TieredVariant.BRONZE, 1, 2);
-    }
-
-    @Override
-    public @Nullable OverclockDescriber getOverclockDescriber() {
-        return overclockDescriber;
-    }
-
     protected enum SteamHatchElement implements IHatchElement<MTESteamMultiBlockBase<?>> {
 
         InputBus_Steam("hatch.input_bus.tier.steam") {
@@ -672,6 +671,34 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
         @Override
         public String getDisplayName() {
             return StatCollector.translateToLocal(langKey);
+        }
+    }
+
+    private record SteamSpeed() implements Behaviour<MTEMultiBlockBase> {
+
+        @Override
+        public void contribute(StatTotals totals, MTEMultiBlockBase machine, KnobValues knobs) {
+            totals.add(Stat.DURATION, DURATION_PER_TIER / knobs.get(MACHINE_TIER));
+        }
+
+        @Override
+        public String describe(Survey survey) {
+            final float speed = (float) (SINGLE_BLOCK_FACTOR / DURATION_PER_TIER);
+            return translateToLocalFormatted("GT5U.MBTT.Speed.Base", TooltipHelper.speedText(speed));
+        }
+    }
+
+    private record SteamUsage() implements Behaviour<MTEMultiBlockBase> {
+
+        @Override
+        public void contribute(StatTotals totals, MTEMultiBlockBase machine, KnobValues knobs) {
+            totals.add(Stat.EU_USAGE, EU_USAGE_PER_TIER * knobs.get(MACHINE_TIER));
+        }
+
+        @Override
+        public String describe(Survey survey) {
+            final float steamUsage = (float) (EU_USAGE_PER_TIER / SINGLE_BLOCK_FACTOR);
+            return translateToLocalFormatted("GT5U.MBTT.SteamDiscount.Base", TooltipHelper.effText(steamUsage));
         }
     }
 }

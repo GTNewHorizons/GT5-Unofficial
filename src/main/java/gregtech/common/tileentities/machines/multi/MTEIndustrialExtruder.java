@@ -34,15 +34,13 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchExtrusion;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -58,6 +56,13 @@ public class MTEIndustrialExtruder extends MTEExtendedPowerMultiBlockBase<MTEInd
 
     private int casingAmount;
     private int casingAmountExtrusion;
+
+    public static final MachineSpec<MTEIndustrialExtruder> SPEC = MachineSpec.builder(MTEIndustrialExtruder.class)
+        .speed(3.5)
+        .euUsage(1)
+        .parallelsPerVoltageTier(6)
+        .build();
+
     private static final IStructureDefinition<MTEIndustrialExtruder> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIndustrialExtruder>builder()
         .addShape(
@@ -102,7 +107,7 @@ public class MTEIndustrialExtruder extends MTEExtendedPowerMultiBlockBase<MTEInd
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.extruder"))
-            .addBulkMachineInfo(6, 3.5f, 1f)
+            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(4, 4, 9, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_right_2nd_layer"))
@@ -192,12 +197,6 @@ public class MTEIndustrialExtruder extends MTEExtendedPowerMultiBlockBase<MTEInd
     @Override
     public int getRecipeCatalystPriority() {
         return -1;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / 3.5D)
-            .setParallel(6 * GTUtility.getTier(knobs.maxInputVoltage()));
     }
 
     @Override

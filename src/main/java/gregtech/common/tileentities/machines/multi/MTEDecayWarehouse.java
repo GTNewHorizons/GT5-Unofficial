@@ -16,8 +16,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
@@ -55,6 +53,7 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.logic.MachineMode;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMaps;
@@ -87,7 +86,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
         RecipeMaps.isotopeDecay,
         "GT5U.DECAY_WAREHOUSE.mode.exporting",
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_UNPACKAGER);
-    private static final List<MachineMode> MODES = List.of(NORMAL, EXPORT);
+
     public static final double EPSILON = 0.00001;
     public static final long EU_PER_IO = 512L;
     public static final int CAPACITY_DIVISOR = 400;
@@ -102,6 +101,10 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
     private final ArrayList<ItemStack> pendingInputs = new ArrayList<>();
 
     private MTEDigitalChestBase superChest;
+
+    public static final MachineSpec<MTEDecayWarehouse> SPEC = MachineSpec.builder(MTEDecayWarehouse.class)
+        .modes(NORMAL, EXPORT)
+        .build();
 
     public MTEDecayWarehouse(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -220,6 +223,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.decay_warehouse"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "decay-warehouse"),
                 ImmutableMap.<String, Object>builder()
@@ -281,12 +285,6 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
     @Override
     public ITexture getCasingTexture() {
         return RadiationProofMachineCasing.getCasingTexture();
-    }
-
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
     }
 
     @Override

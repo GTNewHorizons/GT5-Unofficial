@@ -25,8 +25,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -64,8 +62,7 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.objects.XSTR;
@@ -77,7 +74,6 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import it.unimi.dsi.fastutil.ints.Int2LongMap;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
@@ -110,6 +106,18 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
         createOreFactoryMode(4, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_BATH),
         createOreFactoryMode(5, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_THERMAL),
         createOreFactoryMode(6, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_FORGE));
+
+    public static final MachineSpec<MTEIntegratedOreFactory> SPEC = MachineSpec.builder(MTEIntegratedOreFactory.class)
+        .modes(MODES)
+        .knob(ORE_COUNT, machine -> machine.maxParallel)
+        .noOverclocks()
+        .setting(
+            "gregtech.spec.ore_factory.recipe",
+            (machine, knobs, calculator) -> calculator.setRecipeEUt(RECIPE_EUT)
+                .setDuration(getRecipeTickTime(ProcessingMode.fromOrdinal(MODES.indexOf(knobs.mode())))))
+        .parallels(
+            (machine, knobs) -> Math.min(GTUtility.safeInt(knobs.maxInputEu() / RECIPE_EUT), knobs.get(ORE_COUNT)))
+        .build();
 
     private static final IStructureDefinition<MTEIntegratedOreFactory> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIntegratedOreFactory>builder()
@@ -421,22 +429,6 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
     }
 
     @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(ORE_COUNT, () -> maxParallel);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int parallelFromPower = GTUtility.safeInt(knobs.maxInputEu() / RECIPE_EUT);
-        final ProcessingMode mode = ProcessingMode.fromOrdinal(MODES.indexOf(knobs.mode()));
-        return super.createCalculator(knobs).setNoOverclock(true)
-            .setRecipeEUt(RECIPE_EUT)
-            .setDuration(getRecipeTickTime(mode))
-            .setParallel(Math.min(parallelFromPower, knobs.get(ORE_COUNT)));
-    }
-
-    @Override
     protected void runMachine(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (mProgresstime >= mMaxProgresstime - 1 && mMaxProgresstime > 0) {
             // MTEExtendedPowerMultiBlockBase already counts 1 parallel; add the rest.
@@ -668,6 +660,7 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.ore_processor"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "integrated-ore-factory"),
                 ImmutableMap.<String, Object>builder()
@@ -773,12 +766,6 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
             .appendSibling(new ChatComponentTranslation("GT5U.machines.oreprocessor2", getRecipeTickTime(mode) / 20));
 
         return result;
-    }
-
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
     }
 
     private ProcessingMode getProcessingMode() {

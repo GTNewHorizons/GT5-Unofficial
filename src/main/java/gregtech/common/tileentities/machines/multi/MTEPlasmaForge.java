@@ -19,7 +19,6 @@ import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
 import static gregtech.api.util.GTRecipeBuilder.HOURS;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 
 import java.util.HashMap;
 import java.util.List;
@@ -57,7 +56,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.CoilLeaseType;
-import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.SoundResource;
@@ -70,16 +68,15 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
@@ -89,11 +86,9 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.data.GTCoilTracker;
 import gregtech.common.gui.modularui.multiblock.MTEPlasmaForgeGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -161,7 +156,6 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     private int mCasing = 0;
     private long running_time = 0;
     private boolean convergence = false;
-    private HeatingCoilLevel mCoilLevel = HeatingCoilLevel.None;
 
     @SuppressWarnings("SpellCheckingInspection")
     private static final String[][] structure_string = new String[][] { { "                                 ",
@@ -563,13 +557,25 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     protected static final int DIM_BRIDGE_CASING = 14;
 
     protected static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTEPlasmaForge> SPEC = MachineSpec.builder(MTEPlasmaForge.class)
+        .knob(Knobs.COIL)
+        .knob(CONVERGENCE, MTEPlasmaForge::getConvergenceStatus)
+        .knob(RUNNING_TIME, machine -> (int) Math.min(machine.running_time, max_efficiency_time_in_ticks))
+        .knob(CATALYST_TYPE, MTEPlasmaForge::getCatalystTypeForRecipesWithoutCatalyst)
+        .unlimitedTierSkips()
+        .coilHeat(Knobs.COIL)
+        .requiresRecipeHeat()
+        .when(
+            CONVERGENCE,
+            true,
+            converged -> converged.when(RUNNING_TIME, max_efficiency_time_in_ticks, stats -> stats.perfectOverclocks()))
+        .build();
+
     private static final IStructureDefinition<MTEPlasmaForge> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEPlasmaForge>builder()
         .addShape(STRUCTURE_PIECE_MAIN, structure_string)
-        .addElement(
-            'C',
-            GTStructureChannels.HEATING_COIL
-                .use(activeCoils(ofCoil(MTEPlasmaForge::setCoilLevel, MTEPlasmaForge::getCoilLevel))))
+        .addElement('C', activeCoils(Knobs.COIL.element()))
         .addElement(
             'b',
             ofChain(
@@ -610,7 +616,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
                     .put("max_discount", formatNumber(100 * maximum_discount))
                     .put("decay_rate", formatNumber(efficiency_decay_rate))
                     .build())
-            .addUnlimitedTierSkips()
+            .addSpecLines(describeSpec())
             .addSupportAny()
             .beginStructureBlock(33, 24, 33, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.middle_3rd_layer"))
@@ -693,15 +699,6 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     }
 
     @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(Knobs.COIL, this::getCoilLevel)
-            .add(CONVERGENCE, this::getConvergenceStatus)
-            .add(RUNNING_TIME, () -> (int) Math.min(running_time, max_efficiency_time_in_ticks))
-            .add(CATALYST_TYPE, this::getCatalystTypeForRecipesWithoutCatalyst);
-    }
-
-    @Override
     public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
         final boolean isConverged = knobs.get(CONVERGENCE) && knobs.get(RUNNING_TIME) == max_efficiency_time_in_ticks;
         final boolean hasCatalyst = findCatalyst(recipe) != null;
@@ -762,26 +759,6 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     private static double computeDiscount(long runningTicks) {
         final double runningShare = Math.min((double) runningTicks / max_efficiency_time_in_ticks, 1);
         return 1 - runningShare * (1 - maximum_discount);
-    }
-
-    @Nonnull
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        final long coilHeat = knobs.get(Knobs.COIL)
-            .getHeat();
-        return recipe.mSpecialValue <= coilHeat ? CheckRecipeResultRegistry.SUCCESSFUL
-            : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int coilHeat = (int) knobs.get(Knobs.COIL)
-            .getHeat();
-        final OverclockCalculator calculator = super.createCalculator(knobs).setUnlimitedTierSkips()
-            .setMachineHeat(coilHeat)
-            .setRecipeRule((recipeCalculator, recipe) -> recipeCalculator.setRecipeHeat(recipe.mSpecialValue));
-        final boolean isConverged = knobs.get(CONVERGENCE) && knobs.get(RUNNING_TIME) == max_efficiency_time_in_ticks;
-        return isConverged ? calculator.enablePerfectOC() : calculator;
     }
 
     @Override
@@ -862,9 +839,8 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         mHeatingCapacity = 0;
         mCasing = 0;
-        setCoilLevel(HeatingCoilLevel.None);
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 16, 21, 16, errors)) return;
-        if (getCoilLevel() == HeatingCoilLevel.None) {
+        if (getKnob(Knobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
         if (!mExoticEnergyHatches.isEmpty()) {
@@ -891,7 +867,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
         checkHasAnyInput(errors);
         checkHasAnyOutput(errors);
         if (errors.isEmpty()) {
-            mHeatingCapacity = (int) getCoilLevel().getHeat();
+            mHeatingCapacity = (int) getKnob(Knobs.COIL).getHeat();
         }
     }
 
@@ -1069,14 +1045,6 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
         if (aNBT.hasKey("catalystType")) catalystTypeForRecipesWithoutCatalyst = aNBT.getInteger("catalystType");
         convergence = aNBT.getBoolean("convergence");
         super.loadNBTData(aNBT);
-    }
-
-    public HeatingCoilLevel getCoilLevel() {
-        return mCoilLevel;
-    }
-
-    public void setCoilLevel(HeatingCoilLevel aCoilLevel) {
-        mCoilLevel = aCoilLevel;
     }
 
     @Override

@@ -46,8 +46,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -74,14 +74,19 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
     private int casingAmountThermalContainment;
     private int casingAmountThermalProcessing;
     private int casingAmountRobust;
+    private static final Knob<Boolean> LAVA_FILTER = Knob.ofBoolean("gregtech:thermal_boiler_lava_filter")
+        .inItem("gt.knob.place.controller", isPresent -> isPresent ? ItemList.Component_LavaFilter.get(1) : null);
+    public static final MachineSpec<MTEThermalBoiler> SPEC = MachineSpec.builder(MTEThermalBoiler.class)
+        .knob(
+            LAVA_FILTER,
+            machine -> ItemList.Component_LavaFilter.isStackEqual(machine.getControllerSlot(), true, true))
+        .build();
+
     private static IStructureDefinition<MTEThermalBoiler> STRUCTURE_DEFINITION = null;
 
     private static final int lavaFilterResilience = 30;
     private int dryHeatCounter = 0;
     private static final int dryHeatMaximum = 10;
-
-    private static final Knob<Boolean> LAVA_FILTER = Knob.ofBoolean("gregtech:thermal_boiler_lava_filter")
-        .inItem("gt.knob.place.controller", isPresent -> isPresent ? ItemList.Component_LavaFilter.get(1) : null);
 
     private static final Item itemObsidian = Item.getItemFromBlock(Blocks.obsidian);
     private static final Fluid fluidWater = FluidRegistry.WATER;
@@ -118,12 +123,6 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
     @Override
     protected boolean filtersFluid() {
         return false;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(LAVA_FILTER, () -> ItemList.Component_LavaFilter.isStackEqual(getControllerSlot(), true, true));
     }
 
     @Override
@@ -281,6 +280,7 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.heat_exchanger"))
+            .addSpecLines(describeSpec())
             // dryHeatMaximum counts recipe runs, each recipe takes 1 second
             .addMarkdown(new ResourceLocation("gregtech", "thermal-boiler"), ImmutableMap.of("explode_seconds", formatNumber(dryHeatMaximum)))
             .beginStructureBlock(5, 5, 5, false)

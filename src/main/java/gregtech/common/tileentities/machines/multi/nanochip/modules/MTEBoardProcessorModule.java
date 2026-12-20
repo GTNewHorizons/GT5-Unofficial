@@ -36,8 +36,8 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -64,6 +64,10 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
             .mapToObj(percent -> percent / 100.0)
             .toList(),
         impurity -> Math.round(impurity * 100) + "%");
+    public static final MachineSpec<MTEBoardProcessorModule> SPEC = MachineSpec
+        .builder(MTEBoardProcessorModule.class, MTENanochipAssemblyModuleBase.SPEC)
+        .knob(IMPURITY, MTEBoardProcessorModule::getImpurityPercentage)
+        .build();
 
     protected static final int BOARD_OFFSET_X = 3;
     protected static final int BOARD_OFFSET_Y = 4;
@@ -143,6 +147,7 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-board-processor"),
                 ImmutableMap.<String, Object>builder()
@@ -233,12 +238,6 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
         } else {
             impurityFluidStack = null;
         }
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(IMPURITY, this::getImpurityPercentage);
     }
 
     @Override

@@ -15,7 +15,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MASS_SOLIDIFI
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MASS_SOLIDIFIER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MASS_SOLIDIFIER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 
 import java.util.List;
 import java.util.Set;
@@ -49,8 +48,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -64,7 +63,6 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
@@ -88,9 +86,17 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
 
     private double speedup = 1.0D;
     private int runningTickCounter = 0;
-    private int glassTier = -1;
     private final static int MAX_CASINGS = 77;
     private final static int MIN_CASINGS = MAX_CASINGS - 53; // = 24.
+
+    private static final Knob<Double> SPEEDUP = Knob
+        .ofValues("gregtech:mass_solidifier_speedup", List.of(1.0D, MAX_SPEEDUP), String::valueOf);
+    public static final MachineSpec<MTEMassSolidifier> SPEC = MachineSpec.builder(MTEMassSolidifier.class)
+        .knob(SPEEDUP, machine -> machine.speedup)
+        .speed((machine, knobs) -> knobs.get(SPEEDUP))
+        .euUsage(EU_MODIFIER)
+        .parallelsPerVoltageTier(PARALLELS_PER_TIER)
+        .build();
 
     private static final IStructureDefinition<MTEMassSolidifier> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEMassSolidifier>builder()
@@ -104,7 +110,7 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
                     { "bdddb", "a c a", "accca", "a c a", "accca", "a c a", "accca", "a c a", "bdddb" },
                     { "bb~bb", "bdbdb", "bbbbb", "bdbdb", "bbbbb", "bdbdb", "bbbbb", "bdbdb", "bbbbb" } }))
         // spotless:off
-        .addElement('a', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+        .addElement('a', Knobs.GLASS.element())
         .addElement(
             'b',
             buildHatchAdder(MTEMassSolidifier.class)
@@ -162,15 +168,14 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.fluid_solidifier"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "mass-solidifier"),
                 ImmutableMap.<String, Object>builder()
-                    .put("parallels", formatNumber(PARALLELS_PER_TIER))
                     .put("min_speedup", formatNumber(100))
                     .put("max_speedup", formatNumber(MAX_SPEEDUP * 100))
                     .put("speed_increase", formatNumber(DECAY_RATE * 200))
                     .put("speed_decrease", formatNumber(DECAY_RATE * 400))
-                    .put("eu_modifier", formatNumber(EU_MODIFIER * 100))
                     .build())
             .beginStructureBlock(5, 6, 9, false)
             .addEnergyHatchGlassTier()
@@ -255,10 +260,9 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
-        glassTier = -1;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET, errors)) return;
         for (MTEHatchEnergy mEnergyHatch : this.mEnergyHatches) {
-            if (mEnergyHatch.getTierForStructure() > glassTier) {
+            if (mEnergyHatch.getTierForStructure() > getKnob(Knobs.GLASS, -1)) {
                 errors.add(StructureErrorRegistry.ENERGY_TIER_EXCEED_GLASS);
                 break;
             }
@@ -268,22 +272,6 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
         checkHasMaintenanceHatch(errors);
         checkHasInputHatch(errors);
         checkHasOutputBus(errors);
-    }
-
-    private static final Knob<Double> SPEEDUP = Knob
-        .ofValues("gregtech:mass_solidifier_speedup", List.of(1.0D, MAX_SPEEDUP), String::valueOf);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(SPEEDUP, () -> speedup);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / knobs.get(SPEEDUP))
-            .setEUtDiscount(EU_MODIFIER)
-            .setParallel(PARALLELS_PER_TIER * GTUtility.getTier(knobs.maxInputVoltage()));
     }
 
     @Override

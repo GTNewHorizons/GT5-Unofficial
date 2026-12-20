@@ -8,7 +8,6 @@ import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
-import static gregtech.api.util.GTStructureUtility.chainItemPipeCasings;
 
 import java.util.List;
 
@@ -30,17 +29,13 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
-import gregtech.api.util.tooltip.TooltipTier;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -49,17 +44,23 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 public class MTEIndustrialWireMill extends MTEExtendedPowerMultiBlockBase<MTEIndustrialWireMill>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
+    private static final double SPEED_INCREASE_TIER = 0.5D;
+    private static final int PARALLEL_PER_TIER = 4;
+    private static final double EU_EFFICIENCY = 0.75D;
+    private static final double BASE_SPEED = 1.0D;
+    public static final MachineSpec<MTEIndustrialWireMill> SPEC = MachineSpec.builder(MTEIndustrialWireMill.class)
+        .knob(Knobs.ITEM_PIPE_CASING)
+        .speedPerUnit(Knobs.ITEM_PIPE_CASING, BASE_SPEED, SPEED_INCREASE_TIER)
+        .euUsage(EU_EFFICIENCY)
+        .parallelsPerVoltageTier(PARALLEL_PER_TIER)
+        .build();
+
     private static IStructureDefinition<MTEIndustrialWireMill> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     private static final int OFFSET_X = 3;
     private static final int OFFSET_Y = 2;
     private static final int OFFSET_Z = 0;
-
-    private static final int PARALLEL_PER_TIER = 4;
-    private static final double SPEED_INCREASE_TIER = 0.5D;
-    private static final double EU_EFFICIENCY = 0.75D;
-    private static final double BASE_SPEED = 1.0D;
 
     public MTEIndustrialWireMill(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -96,12 +97,7 @@ public class MTEIndustrialWireMill extends MTEExtendedPowerMultiBlockBase<MTEInd
                     }})
                 //spotless:on
                 .addElement('B', chainAllGlasses())
-                .addElement(
-                    'A',
-                    chainItemPipeCasings(
-                        -1,
-                        MTEIndustrialWireMill::setItemPipeTier,
-                        MTEIndustrialWireMill::getItemPipeTier))
+                .addElement('A', Knobs.ITEM_PIPE_CASING.element())
                 .addElement(
                     'C',
                     buildHatchAdder(MTEIndustrialWireMill.class)
@@ -138,9 +134,7 @@ public class MTEIndustrialWireMill extends MTEExtendedPowerMultiBlockBase<MTEInd
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.wiremill"))
-            .addVoltageParallelInfo(PARALLEL_PER_TIER)
-            .addDynamicSpeedBonusInfo((float) SPEED_INCREASE_TIER, TooltipTier.ITEM_PIPE_CASING)
-            .addStaticEuEffInfo((float) EU_EFFICIENCY)
+            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(3, 3, 7, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -158,34 +152,10 @@ public class MTEIndustrialWireMill extends MTEExtendedPowerMultiBlockBase<MTEInd
         return tt;
     }
 
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(Knobs.ITEM_PIPE_CASING, () -> itemPipeTier);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs)
-            .setDurationModifier(1.0D / (BASE_SPEED + SPEED_INCREASE_TIER * knobs.get(Knobs.ITEM_PIPE_CASING)))
-            .setEUtDiscount(EU_EFFICIENCY)
-            .setParallel(PARALLEL_PER_TIER * GTUtility.getTier(knobs.maxInputVoltage()));
-    }
-
     private int mCasingAmount;
 
     private void onCasingAdded() {
         mCasingAmount++;
-    }
-
-    private int itemPipeTier = -1;
-
-    private void setItemPipeTier(int tier) {
-        itemPipeTier = tier;
-    }
-
-    private int getItemPipeTier() {
-        return itemPipeTier;
     }
 
     @Override
@@ -210,7 +180,6 @@ public class MTEIndustrialWireMill extends MTEExtendedPowerMultiBlockBase<MTEInd
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        itemPipeTier = -1;
         mCasingAmount = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, OFFSET_X, OFFSET_Y, OFFSET_Z, errors)) return;
         checkCasingMin(errors, mCasingAmount, 14);

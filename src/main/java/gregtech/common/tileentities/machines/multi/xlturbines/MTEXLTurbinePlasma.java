@@ -180,6 +180,7 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocalFormatted("gt.mbtt.machine_type.plasma_turbine", "XLPT"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "xl-plasma-turbine"))
             .addSupportAny()
             .beginStructureBlock(9, 9, 26, true)

@@ -52,10 +52,10 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.logic.CalculatorCache;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
 import gregtech.api.logic.knob.TurbineRotor;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -63,7 +63,6 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTUtility;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.TurbineStatCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
@@ -91,6 +90,15 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     protected static final float MAX_FLOW_RATIO = 1.25f;
     private static final String TURBINE_HOLDER_NBT = "turbineHolder";
     private static final Knob<Integer> TURBINE_COUNT = Knob.ofInt("gregtech:xl_turbine_count", 0, TURBINE_SLOTS);
+
+    public static final MachineSpec<MTEXLTurbineBase> SPEC = MachineSpec.builder(MTEXLTurbineBase.class)
+        .withoutEnergyHatches()
+        .knob(Knobs.TURBINE_ROTOR, machine -> TurbineRotor.of(machine.getPrimaryTurbine()))
+        .knob(Knobs.LOOSE_FIT, machine -> machine.looseFit)
+        .knob(TURBINE_COUNT, MTEXLTurbineBase::getLoadedTurbineCount)
+        .parallelsPerUnit(TURBINE_COUNT, 1)
+        .build();
+
     private static final ClassValue<IStructureDefinition<MTEXLTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
         @Override
@@ -586,18 +594,6 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
             }
             markDirty();
         }
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(Knobs.TURBINE_ROTOR, () -> TurbineRotor.of(getPrimaryTurbine()))
-            .add(Knobs.LOOSE_FIT, () -> looseFit)
-            .add(TURBINE_COUNT, this::getLoadedTurbineCount);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return new OverclockCalculator().setParallel(knobs.get(TURBINE_COUNT));
     }
 
     protected FuelCalculator readFuelCalculator() {

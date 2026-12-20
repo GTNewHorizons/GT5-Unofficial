@@ -27,14 +27,13 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings2;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -42,6 +41,13 @@ public class MTEMultiCanner extends MTEExtendedPowerMultiBlockBase<MTEMultiCanne
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTEMultiCanner> SPEC = MachineSpec.builder(MTEMultiCanner.class)
+        .speed(2)
+        .euUsage(1)
+        .parallelsPerVoltageTier(8)
+        .build();
+
     private static final IStructureDefinition<MTEMultiCanner> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEMultiCanner>builder()
         .addShape(
@@ -104,7 +110,7 @@ public class MTEMultiCanner extends MTEExtendedPowerMultiBlockBase<MTEMultiCanne
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.canner"))
-            .addBulkMachineInfo(8, 2f, 1)
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "multi-canner"))
             .beginStructureBlock(7, 5, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
@@ -145,12 +151,6 @@ public class MTEMultiCanner extends MTEExtendedPowerMultiBlockBase<MTEMultiCanne
         checkHasMaintenanceHatch(errors);
         checkHasAnyInput(errors);
         checkHasAnyOutput(errors);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / 2.0D)
-            .setParallel(8 * GTUtility.getTier(knobs.maxInputVoltage()));
     }
 
     @Override

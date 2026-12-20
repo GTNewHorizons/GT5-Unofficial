@@ -70,14 +70,13 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
@@ -85,7 +84,6 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.render.RenderingTileEntityBlackhole;
@@ -96,6 +94,37 @@ import tectech.thing.metaTileEntity.multi.base.SoundLoopAnyBlock;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBlackHoleCompressor>
     implements ISurvivalConstructable, ICasingTextureProvider {
+
+    private static final int BLACK_HOLE_EU_MULTIPLIER = 128;
+    private static final Knob<Integer> BLACK_HOLE_STATUS = Knob.ofInt("gregtech:black_hole_status", 1, 5);
+    // 0 at a stability of 50 or more, 1 under 50, and 2 under 20
+    private static final Knob<Integer> BLACK_HOLE_INSTABILITY = Knob.ofInt("gregtech:black_hole_instability", 0, 2);
+
+    private static final double EU_MODIFIER = 0.7D;
+    public static final MachineSpec<MTEBlackHoleCompressor> SPEC = MachineSpec.builder(MTEBlackHoleCompressor.class)
+        .knob(BLACK_HOLE_STATUS, machine -> (int) machine.blackHoleStatus)
+        .knob(BLACK_HOLE_INSTABILITY, MTEBlackHoleCompressor::getBlackHoleInstability)
+        .speed(5)
+        .euUsage(EU_MODIFIER)
+        .parallels(
+            "gregtech.spec.black_hole_compressor.parallels",
+            (machine, knobs) -> getMaxParallel(knobs, GTUtility.getTierExtended(knobs.maxInputEu()), true))
+        .maxOverclocksUpToTier((machine, knobs) -> GTUtility.getTier(knobs.voltage()))
+        .recipeRule("gregtech.spec.black_hole_compressor.black_hole_recipes", (machine, knobs, calculator, recipe) -> {
+            final boolean isBlackHoleRecipe = recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) >= 2;
+            if (!isBlackHoleRecipe) return calculator;
+
+            final int tierExtended = GTUtility.getTierExtended(knobs.maxInputEu());
+            return calculator.setEUtDiscount(EU_MODIFIER * BLACK_HOLE_EU_MULTIPLIER)
+                .setParallel(getMaxParallel(knobs, tierExtended, false));
+        })
+        .when(
+            BLACK_HOLE_STATUS,
+            1,
+            stats -> stats.requires(
+                "gregtech.spec.black_hole_compressor.no_black_hole",
+                (machine, knobs, recipe) -> CheckRecipeResultRegistry.NO_BLACK_HOLE))
+        .build();
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final IStructureDefinition<MTEBlackHoleCompressor> STRUCTURE_DEFINITION = StructureDefinition
@@ -163,7 +192,6 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
     private float blackHoleStability = 100;
     private final ArrayList<MTEHatchInput> spacetimeHatches = new ArrayList<>();
     private final ArrayList<MTEHatchBlackHoleUtility> utilityHatches = new ArrayList<>();
-    private static final int BLACK_HOLE_EU_MULTIPLIER = 128;
 
     /**
      * 1: Off 2: On, stable 3: On, unstable 4: On, superstable 5: On, supermassive
@@ -371,6 +399,7 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.black_hole_compressor"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "black-hole-compressor"),
                 ImmutableMap.<String, Object>builder().put("bhc_eu", BLACK_HOLE_EU_MULTIPLIER).build())
             .addSupportAny()
@@ -538,34 +567,6 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
         super.setupProcessingLogic(logic);
     }
 
-    private static final Knob<Integer> BLACK_HOLE_STATUS = Knob.ofInt("gregtech:black_hole_status", 1, 5);
-    // 0 at a stability of 50 or more, 1 under 50, and 2 under 20
-    private static final Knob<Integer> BLACK_HOLE_INSTABILITY = Knob.ofInt("gregtech:black_hole_instability", 0, 2);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(BLACK_HOLE_STATUS, () -> (int) blackHoleStatus)
-            .add(BLACK_HOLE_INSTABILITY, this::getBlackHoleInstability);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int voltageTier = GTUtility.getTier(knobs.voltage());
-        final int tierExtended = GTUtility.getTierExtended(knobs.maxInputEu());
-        return super.createCalculator(knobs).setDurationModifier(0.2D)
-            .setEUtDiscount(0.7D)
-            .setParallel(getMaxParallel(knobs, tierExtended, true))
-            .setRecipeRule((calculator, recipe) -> {
-                final boolean isBlackHoleRecipe = recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) >= 2;
-                // black hole recipes use extra EU
-                final int euMultiplier = isBlackHoleRecipe ? BLACK_HOLE_EU_MULTIPLIER : 1;
-                return calculator.setMaxOverclocks(voltageTier - GTUtility.getTier(recipe.mEUt))
-                    .setEUtDiscount(0.7D * euMultiplier)
-                    .setParallel(getMaxParallel(knobs, tierExtended, !isBlackHoleRecipe));
-            });
-    }
-
     private int getBlackHoleInstability() {
         if (blackHoleStability < 20) return 2;
         return blackHoleStability < 50 ? 1 : 0;
@@ -589,14 +590,6 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
             }
         }
         return parallels;
-    }
-
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        if (knobs.get(BLACK_HOLE_STATUS) == 1) {
-            return CheckRecipeResultRegistry.NO_BLACK_HOLE;
-        }
-        return super.validateRecipe(knobs, recipe);
     }
 
     @Override

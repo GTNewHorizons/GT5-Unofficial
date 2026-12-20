@@ -125,6 +125,7 @@ public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBa
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-biological-coordinator"),
                 ImmutableMap.of("wetware_reduction", 100 - 100 / WETWARE_CATALYST_DIVISOR))

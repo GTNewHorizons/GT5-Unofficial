@@ -62,8 +62,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchBulkCatalystHousing;
 import gregtech.api.objects.ItemData;
@@ -79,7 +79,6 @@ import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
@@ -148,6 +147,21 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         { 7, -3.5, 3 }, { 7, 0.5, 3 },
         { 3, -3.5, 7 }, { 3, 0.5, 7 }
     };
+
+    public static final MachineSpec<MTEQuantumForceTransformer> SPEC = MachineSpec.builder(MTEQuantumForceTransformer.class)
+        .knob(CATALYST_COUNT, machine -> machine.mMaxParallel)
+        .knob(CRAFTING_TIER, MTEQuantumForceTransformer::getCraftingTier)
+        .knob(FOCUSING_TIER, MTEQuantumForceTransformer::getFocusingTier)
+        .knob(FOCUSED_OUTPUT, machine -> machine.focusedOutput)
+        .knob(NEPTUNIUM_PLASMA, machine -> machine.doNeptunium)
+        .knob(FERMIUM_PLASMA, machine -> machine.doFermium)
+        .knob(FLUID_MODE, machine -> machine.mFluidMode)
+        .amperage((machine, knobs) -> knobs.maxInputAmperage())
+        .unlimitedTierSkips()
+        .parallelsPerUnit(CATALYST_COUNT, 1)
+        .requires("gregtech.spec.quantum_force_transformer.crafting_tier", (machine, knobs, recipe) -> recipe.mSpecialValue <= knobs.get(CRAFTING_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL : CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue))
+        .build();
+
     // spotless:on
     private static final IStructureDefinition<MTEQuantumForceTransformer> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEQuantumForceTransformer>builder()
@@ -226,7 +240,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.quantum_force_transformer"))
             .addMarkdown(new ResourceLocation("gregtech", "quantum-force-transformer"), ImmutableMap.of("plasma", PLASMA_PER_FOCUS_TIER))
-            .addUnlimitedTierSkips()
+            .addSpecLines(describeSpec())
             .addSupportAny()
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(15, 21, 15, true)
@@ -376,31 +390,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
     @Override
     protected MaxSpecialValue getPatternRecipeFilter() {
         return new MaxSpecialValue(getCraftingTier());
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(CATALYST_COUNT, () -> mMaxParallel)
-            .add(CRAFTING_TIER, this::getCraftingTier)
-            .add(FOCUSING_TIER, this::getFocusingTier)
-            .add(FOCUSED_OUTPUT, () -> focusedOutput)
-            .add(NEPTUNIUM_PLASMA, () -> doNeptunium)
-            .add(FERMIUM_PLASMA, () -> doFermium)
-            .add(FLUID_MODE, () -> mFluidMode);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setAmperage(knobs.maxInputAmperage())
-            .setUnlimitedTierSkips()
-            .setParallel(knobs.get(CATALYST_COUNT));
-    }
-
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        return recipe.mSpecialValue <= knobs.get(CRAFTING_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL
-            : CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
     }
 
     @Override

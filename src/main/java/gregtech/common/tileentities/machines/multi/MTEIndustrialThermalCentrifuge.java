@@ -11,9 +11,7 @@ import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
-import static gregtech.api.util.GTStructureUtility.ofSolenoidCoil;
 
 import java.util.List;
 
@@ -42,16 +40,14 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -66,9 +62,6 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
     private static final int OFFSET_Y = 7;
     private static final int OFFSET_Z = 0;
 
-    private HeatingCoilLevel coilLevel = null;
-    private Byte solenoidLevel = null;
-
     private static final double SPEED_PER_COIL = 0.05;
     private static final int PARALLELS_PER_SOLENOID = 2;
     private static final double HEATING_COIL_EU_MULTIPLIER = 0.95;
@@ -76,6 +69,24 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
     private static final double BASE_SPEED_BONUS = 2.5;
     private static final double BASE_EU_MULTIPLIER = 0.8;
     private static final int BASE_PARALLELS = 8;
+
+    public static final MachineSpec<MTEIndustrialThermalCentrifuge> SPEC = MachineSpec
+        .builder(MTEIndustrialThermalCentrifuge.class)
+        .knob(Knobs.COIL)
+        .knob(Knobs.SOLENOID)
+        .speed((machine, knobs) -> BASE_SPEED_BONUS + getCoilSpeedBonus(knobs.get(Knobs.COIL)))
+        .euUsage(
+            (machine,
+                knobs) -> BASE_EU_MULTIPLIER * (knobs.get(Knobs.COIL) == null ? 0
+                    : GTUtility.powInt(
+                        HEATING_COIL_EU_MULTIPLIER,
+                        knobs.get(Knobs.COIL)
+                            .getTier())))
+        .parallels(
+            (machine, knobs) -> BASE_PARALLELS * GTUtility.getTier(knobs.maxInputVoltage())
+                + (knobs.get(Knobs.SOLENOID) == null ? 0 : PARALLELS_PER_SOLENOID * knobs.get(Knobs.SOLENOID)))
+        .build();
+
     private static IStructureDefinition<MTEIndustrialThermalCentrifuge> STRUCTURE_DEFINITION = null;
 
     public MTEIndustrialThermalCentrifuge(final int aID, final String aName, final String aNameRegional) {
@@ -148,19 +159,8 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
                         onElementPass(x -> ++x.casingAmount, Casings.ThermalProcessingCasing.asElement())))
                 .addElement('A', chainAllGlasses())
                 .addElement('B', Casings.HeatProofMachineCasing.asElement())
-                .addElement(
-                    'C',
-                    GTStructureChannels.SOLENOID.use(
-                        ofSolenoidCoil(
-                            MTEIndustrialThermalCentrifuge::setSolenoidLevel,
-                            MTEIndustrialThermalCentrifuge::getSolenoidLevel)))
-                .addElement(
-                    'D',
-                    GTStructureChannels.HEATING_COIL.use(
-                        activeCoils(
-                            ofCoil(
-                                MTEIndustrialThermalCentrifuge::setCoilLevel,
-                                MTEIndustrialThermalCentrifuge::getCoilLevel))))
+                .addElement('C', Knobs.SOLENOID.element())
+                .addElement('D', activeCoils(Knobs.COIL.element()))
                 .addElement('E', ofFrame(Materials.RedSteel))
                 .build();
         }
@@ -209,8 +209,6 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
-        coilLevel = null;
-        solenoidLevel = null;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, OFFSET_X, OFFSET_Y, OFFSET_Z, errors)) return;
         checkCasingMin(errors, casingAmount, 85);
         checkHasEnergyHatch(errors);
@@ -226,25 +224,6 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
     }
 
     @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(Knobs.COIL, () -> coilLevel)
-            .add(Knobs.SOLENOID, () -> solenoidLevel == null ? null : solenoidLevel.intValue());
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
-        final Integer solenoid = knobs.get(Knobs.SOLENOID);
-        final double heatingBonus = coil == null ? 0 : GTUtility.powInt(HEATING_COIL_EU_MULTIPLIER, coil.getTier());
-        return super.createCalculator(knobs).setDurationModifier(1.0D / (BASE_SPEED_BONUS + getCoilSpeedBonus(coil)))
-            .setEUtDiscount(BASE_EU_MULTIPLIER * heatingBonus)
-            .setParallel(
-                BASE_PARALLELS * GTUtility.getTier(knobs.maxInputVoltage())
-                    + (solenoid == null ? 0 : PARALLELS_PER_SOLENOID * solenoid));
-    }
-
-    @Override
     public int getPollutionPerSecond(final ItemStack aStack) {
         return PollutionConfig.pollutionPerSecondMultiIndustrialThermalCentrifuge;
     }
@@ -253,22 +232,6 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
     @Override
     protected SoundResource getActivitySoundLoop() {
         return SoundResource.GT_MACHINES_THERMAL_CENTRIFUGE_LOOP;
-    }
-
-    private HeatingCoilLevel getCoilLevel() {
-        return coilLevel;
-    }
-
-    private void setCoilLevel(HeatingCoilLevel level) {
-        coilLevel = level;
-    }
-
-    private Byte getSolenoidLevel() {
-        return solenoidLevel;
-    }
-
-    private void setSolenoidLevel(byte level) {
-        solenoidLevel = level;
     }
 
     public static double getCoilSpeedBonus(@Nullable HeatingCoilLevel coilLevel) {

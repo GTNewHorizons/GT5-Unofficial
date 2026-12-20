@@ -31,14 +31,12 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -51,6 +49,13 @@ public class MTEIndustrialBendingMachine extends MTEExtendedPowerMultiBlockBase<
     private static final int OFFSET_Y = 1;
     private static final int OFFSET_Z = 0;
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTEIndustrialBendingMachine> SPEC = MachineSpec
+        .builder(MTEIndustrialBendingMachine.class)
+        .speed(6)
+        .euUsage(1)
+        .parallelsPerVoltageTier(6)
+        .build();
 
     private static final IStructureDefinition<MTEIndustrialBendingMachine> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIndustrialBendingMachine>builder()
@@ -87,7 +92,7 @@ public class MTEIndustrialBendingMachine extends MTEExtendedPowerMultiBlockBase<
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.bending_machine"))
-            .addBulkMachineInfo(6, 6f, 1f)
+            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(6, 3, 3, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_left_2nd_layer"))
@@ -174,12 +179,6 @@ public class MTEIndustrialBendingMachine extends MTEExtendedPowerMultiBlockBase<
     @Override
     public int getRecipeCatalystPriority() {
         return -1;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / 6.0D)
-            .setParallel(6 * GTUtility.getTier(knobs.maxInputVoltage()));
     }
 
     @Override

@@ -33,8 +33,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -60,6 +59,24 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
 
     protected final StructureWrapper<MTEEntropicProcessor> structure;
     protected final StructureWrapperInstanceInfo<MTEEntropicProcessor> structureInstanceInfo;
+
+    private static final Knob<Integer> CONSTRUCT_TIER = Knob.ofInt("gregtech:entropic_construct_tier", 0, 1)
+        .inStructure(GTStructureChannels.ALCHEMICAL_CONSTRUCT, tier -> null);
+    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:entropic_casing_tier", 0, 2)
+        .inStructure(GTStructureChannels.ALCHEMICAL_CASING, tier -> null);
+    public static final MachineSpec<MTEEntropicProcessor> SPEC = MachineSpec.builder(MTEEntropicProcessor.class)
+        .knob(CASING_TIER, MTEEntropicProcessor::getCasingTier)
+        .knob(CONSTRUCT_TIER, MTEEntropicProcessor::getConstructTier)
+        .setting(
+            "gregtech.spec.entropic_processor.heat",
+            (machine, knobs, calculator) -> calculator
+                .setMachineHeat((knobs.get(CASING_TIER) + 1) * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD)
+                .setRecipeHeat(0)
+                .setHeatOC(true)
+                .setHeatDiscount(false))
+        .when(CONSTRUCT_TIER, 0, stats -> stats.parallels(BASE_PARALLELS))
+        .when(CONSTRUCT_TIER, 1, stats -> stats.parallels(CONSTRUCT_PARALLELS))
+        .build();
 
     public MTEEntropicProcessor(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -198,11 +215,10 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.entropic_processor"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "entropic-processor"),
                 ImmutableMap.<String, Object>builder()
-                    .put("base_parallels", BASE_PARALLELS)
-                    .put("advanced_parallels", CONSTRUCT_PARALLELS)
                     .build())
             .beginStructureBlock(7, 5, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center"))
@@ -262,28 +278,6 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
 
         return GTUtility
             .clamp(structureInstanceInfo.getCasingTier(ICasingGroup.ofCasing(AlchemicalConstructTiered), 0), 0, 1);
-    }
-
-    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:entropic_casing_tier", 0, 2)
-        .inStructure(GTStructureChannels.ALCHEMICAL_CASING, tier -> null);
-    private static final Knob<Integer> CONSTRUCT_TIER = Knob.ofInt("gregtech:entropic_construct_tier", 0, 1)
-        .inStructure(GTStructureChannels.ALCHEMICAL_CONSTRUCT, tier -> null);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(CASING_TIER, this::getCasingTier)
-            .add(CONSTRUCT_TIER, this::getConstructTier);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int heat = (knobs.get(CASING_TIER) + 1) * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD;
-        return super.createCalculator(knobs).setMachineHeat(heat)
-            .setRecipeHeat(0)
-            .setHeatOC(true)
-            .setHeatDiscount(false)
-            .setParallel(knobs.get(CONSTRUCT_TIER) == 1 ? CONSTRUCT_PARALLELS : BASE_PARALLELS);
     }
 
     @Override

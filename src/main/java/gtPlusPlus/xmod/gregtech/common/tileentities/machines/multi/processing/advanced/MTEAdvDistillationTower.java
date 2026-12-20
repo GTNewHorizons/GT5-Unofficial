@@ -17,8 +17,6 @@ import static gregtech.api.util.GTStructureUtility.ofHatchAdder;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -47,9 +45,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.modularui2.GTGuiTextures;
@@ -59,7 +56,6 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 
@@ -81,12 +77,30 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
         RecipeMaps.distilleryRecipes,
         "GT5U.GTPP_MULTI_ADV_DISTILLATION_TOWER.mode.1",
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_DISTILLING);
-    private static final List<MachineMode> MODES = List.of(TOWER, DISTILLERY);
 
     protected final List<List<MTEHatchOutput>> outputHatchesByLayer = new ArrayList<>();
     protected int casingAmount;
     protected int height;
     protected boolean topLayerFound;
+
+    private static final Knob<Integer> TOWER_HEIGHT = Knobs.HEIGHT.range(2, 11)
+        .inStructureSize(GTStructureChannels.STRUCTURE_HEIGHT, height -> height + 1);
+    public static final MachineSpec<MTEAdvDistillationTower> SPEC = MachineSpec.builder(MTEAdvDistillationTower.class)
+        .modes(TOWER, DISTILLERY)
+        .knob(TOWER_HEIGHT, machine -> machine.height)
+        .mode(
+            TOWER,
+            stats -> stats.speed(3)
+                .euUsage(1)
+                .parallels(DT_MODE_MAX_PARALLELS))
+        .mode(
+            DISTILLERY,
+            stats -> stats.speed(2)
+                .euUsage(0.15)
+                .parallels(
+                    (machine, knobs) -> 2 * Math.floor((knobs.get(TOWER_HEIGHT) + 1) / 3f)
+                        * GTUtility.getTier(knobs.maxInputVoltage())))
+        .build();
 
     private static IStructureDefinition<MTEAdvDistillationTower> STRUCTURE_DEFINITION = null;
 
@@ -203,12 +217,8 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.distillery"))
             .addMarkdown(new ResourceLocation("gregtech", "advanced-distillation-tower-distillery"))
-            .addStaticSpeedInfo(2f)
-            .addStaticEuEffInfo(0.15f)
             .addMarkdown(new ResourceLocation("gregtech", "advanced-distillation-tower-tower"))
-            .addStaticParallelInfo(DT_MODE_MAX_PARALLELS)
-            .addStaticSpeedInfo(3f)
-            .addStaticEuEffInfo(1f)
+            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginVariableStructureBlock(3, 3, 3, 12, 3, 3, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -320,12 +330,6 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
         checkHasInputHatch(errors);
     }
 
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
-    }
-
     @Override
     protected IAlignmentLimits getInitialAlignmentLimits() {
         // don't rotate a freaking tower, it won't work
@@ -392,25 +396,6 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     @Override
     public List<IOutputHatch> getOutputHatches(FluidStack[] toOutput) {
         return getOutputHatchesByLayers(toOutput, outputHatchesByLayer);
-    }
-
-    private static final Knob<Integer> TOWER_HEIGHT = Knobs.HEIGHT.range(2, 11)
-        .inStructureSize(GTStructureChannels.STRUCTURE_HEIGHT, height -> height + 1);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(TOWER_HEIGHT, () -> height);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final boolean isDistillery = knobs.mode() == DISTILLERY;
-        final int towerParallel = (int) (2 * Math.floor((knobs.get(TOWER_HEIGHT) + 1) / 3f))
-            * GTUtility.getTier(knobs.maxInputVoltage());
-        return super.createCalculator(knobs).setEUtDiscount(isDistillery ? 0.15D : 1.0D)
-            .setDurationModifier(isDistillery ? 1.0D / 2.0D : 1.0D / 3.0D)
-            .setParallel(knobs.mode() == TOWER ? DT_MODE_MAX_PARALLELS : towerParallel);
     }
 
     @Override

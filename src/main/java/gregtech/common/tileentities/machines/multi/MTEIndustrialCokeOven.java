@@ -1,7 +1,6 @@
 package gregtech.common.tileentities.machines.multi;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputBus;
@@ -13,11 +12,12 @@ import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.powInt;
 
 import java.util.List;
+
+import javax.annotation.Nullable;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -29,10 +29,8 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.apache.commons.lang3.tuple.Pair;
-
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -51,16 +49,14 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.core.block.ModBlocks;
@@ -72,10 +68,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEIndustrialCokeOven>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private int tier = 0;
-    private int width = 0;
     private int casingAmount;
-    private HeatingCoilLevel coilLevel;
     private static final int MAX_LENGTH = 16;
     private static final double EU_MODIFIER = 0.98D;
     private static final int PARALLELS_T1 = 16;
@@ -92,6 +85,32 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
     private static final int OFFSET_Z_SLICE = 1;
     private static final String STRUCTURE_PIECE_FIRST = "main";
     private static final String STRUCTURE_PIECE_NEXT = "slice";
+
+    private static final Knob<Integer> OVEN_TIER = Knob
+        .ofInt("gregtech:coke_oven_tier", 0, 1, tier -> createCasing(tier).getDisplayName())
+        .inStructure(GTStructureChannels.COKE_OVEN_CASING, MTEIndustrialCokeOven::createCasing);
+    // the hologram and the planner stop at 64 extra slices with Eternal Coils
+    private static final Knob<Integer> OVEN_WIDTH = Knob.ofInt("gregtech:coke_oven_width", 0, 64)
+        .upTo(Knobs.COIL, coil -> isCoilUnlimited(coil) ? 64 : MAX_LENGTH - 1);
+    // built on first use, because GT++ can create the casing blocks of ModBlocks after this class loads
+    private static final Supplier<IStructureDefinition<MTEIndustrialCokeOven>> STRUCTURE_DEFINITION = Suppliers
+        .memoize(MTEIndustrialCokeOven::createStructureDefinition);
+    public static final MachineSpec<MTEIndustrialCokeOven> SPEC = MachineSpec.builder(MTEIndustrialCokeOven.class)
+        .knob(Knobs.COIL)
+        .knob(OVEN_TIER)
+        .knob(OVEN_WIDTH)
+        .euDiscountPerTier(Knobs.COIL, EU_MODIFIER)
+        .when(
+            OVEN_TIER,
+            0,
+            stats -> stats.parallels(PARALLELS_T1)
+                .parallelsPerUnit(OVEN_WIDTH, SLICE_PARALLELS_T1))
+        .when(
+            OVEN_TIER,
+            1,
+            stats -> stats.parallels(PARALLELS_T2)
+                .parallelsPerUnit(OVEN_WIDTH, SLICE_PARALLELS_T2))
+        .build();
 
     public MTEIndustrialCokeOven(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -111,16 +130,8 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.industrial_coke_oven"))
-            .addMarkdown(
-                new ResourceLocation("gregtech", "industrial-coke-oven"),
-                ImmutableMap.<String, Object>builder()
-                    .put("base_para_t1", PARALLELS_T1)
-                    .put("slice_para_t1", SLICE_PARALLELS_T1)
-                    .put("base_para_t2", PARALLELS_T2)
-                    .put("slice_para_t2", SLICE_PARALLELS_T2)
-                    .put("eu_reduction", Math.round((1 - EU_MODIFIER) * 100))
-                    .put("max_slices", MAX_LENGTH - 1)
-                    .build())
+            .addSpecLines(describeSpec())
+            .addMarkdown(new ResourceLocation("gregtech", "industrial-coke-oven"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginVariableStructureBlock(6, 36, 7, 7, 5, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_left_center_2nd_layer"))
@@ -152,6 +163,10 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
 
     @Override
     public IStructureDefinition<MTEIndustrialCokeOven> getStructureDefinition() {
+        return STRUCTURE_DEFINITION.get();
+    }
+
+    private static IStructureDefinition<MTEIndustrialCokeOven> createStructureDefinition() {
         return StructureDefinition.<MTEIndustrialCokeOven>builder()
             .addShape(
                 STRUCTURE_PIECE_FIRST,
@@ -183,32 +198,17 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
                     .hint(1)
                     .buildAndChain(onElementPass(x -> ++x.casingAmount, Casings.StructuralCokeOvenCasing.asElement())))
             .addElement('A', Casings.SteelPipeCasing.asElement())
-            .addElement(
-                'B',
-                GTStructureChannels.HEATING_COIL
-                    .use(activeCoils(ofCoil(MTEIndustrialCokeOven::setCoilLevel, MTEIndustrialCokeOven::getCoilLevel))))
+            .addElement('B', activeCoils(Knobs.COIL.element()))
             .addElement('C', ofFrame(Materials.Steel))
-            .addElement('E', GTStructureChannels.COKE_OVEN_CASING.use(ofBlocksTiered((block, meta) -> {
-                if (block == ModBlocks.blockCasingsMisc && meta == 2) return 0;
-                if (block == ModBlocks.blockCasingsMisc && meta == 3) return 1;
-                return null;
-            },
-                ImmutableList.of(Pair.of(ModBlocks.blockCasingsMisc, 2), Pair.of(ModBlocks.blockCasingsMisc, 3)),
-                -1,
-                (t, tier1) -> t.tier = tier1,
-                t -> t.tier)))
+            .addElement('E', OVEN_TIER.element())
             .addElement('F', onElementPass(x -> ++x.casingAmount, Casings.StructuralCokeOvenCasing.asElement()))
             .build();
     }
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int extraSlices;
-        if (getCoilTier() >= HeatingCoilLevel.MAX.getTier() + 1) {
-            extraSlices = GTStructureChannels.STRUCTURE_LENGTH.getValue(stackSize);
-        } else {
-            extraSlices = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, 1, MAX_LENGTH);
-        }
+        final int extraSlices = GTStructureChannels.STRUCTURE_LENGTH
+            .getValueLimited(stackSize, 1, OVEN_WIDTH.maxValue(this) + 1);
         buildPiece(STRUCTURE_PIECE_FIRST, stackSize, hintsOnly, OFFSET_X_MAIN, OFFSET_Y_MAIN, OFFSET_Z_MAIN);
         for (int i = 1; i < extraSlices; i++) {
             buildPiece(
@@ -223,13 +223,8 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
-        int extraSlices;
-
-        if (getCoilTier() >= HeatingCoilLevel.MAX.getTier() + 1) {
-            extraSlices = GTStructureChannels.STRUCTURE_LENGTH.getValue(stackSize);
-        } else {
-            extraSlices = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, 1, MAX_LENGTH);
-        }
+        final int extraSlices = GTStructureChannels.STRUCTURE_LENGTH
+            .getValueLimited(stackSize, 1, OVEN_WIDTH.maxValue(this) + 1);
         int built = 0, temp;
 
         temp = survivalBuildPiece(
@@ -266,40 +261,28 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
-        tier = -1;
-        width = 0;
-        setCoilLevel(HeatingCoilLevel.None);
-
         if (!checkPiece(STRUCTURE_PIECE_FIRST, OFFSET_X_MAIN, OFFSET_Y_MAIN, OFFSET_Z_MAIN, errors)) {
             return;
         }
 
-        if (getCoilTier() >= HeatingCoilLevel.MAX.getTier() + 1) {
-            while (checkPiece(
-                STRUCTURE_PIECE_NEXT,
-                OFFSET_X_SLICE - (width + 1) * 2,
-                OFFSET_Y_SLICE,
-                OFFSET_Z_SLICE,
-                errors)) {
-                width++;
-            }
-        } else {
-            while (width < MAX_LENGTH - 1 && checkPiece(
-                STRUCTURE_PIECE_NEXT,
-                OFFSET_X_SLICE - (width + 1) * 2,
-                OFFSET_Y_SLICE,
-                OFFSET_Z_SLICE,
-                errors)) {
-                width++;
-            }
+        final int maxWidth = OVEN_WIDTH.maxValue(this);
+        int width = 0;
+        while (width < maxWidth && checkPiece(
+            STRUCTURE_PIECE_NEXT,
+            OFFSET_X_SLICE - (width + 1) * 2,
+            OFFSET_Y_SLICE,
+            OFFSET_Z_SLICE,
+            errors)) {
+            width++;
         }
+        setKnob(OVEN_WIDTH, width);
         errors.clear();
 
         checkCasingMin(errors, casingAmount, 35);
         if (!mExoticEnergyHatches.isEmpty()) {
             if (!mEnergyHatches.isEmpty()) errors.add(StructureErrorRegistry.ONE_ENERGY_HATCH_ON_MULTI_OR_LASER);
             if (mExoticEnergyHatches.size() != 1) errors.add(StructureErrorRegistry.ONE_ENERGY_HATCH_ON_MULTI_OR_LASER);
-            if (getCoilTier() < HeatingCoilLevel.UMV.getTier() + 1) {
+            if (getCoilTier() <= HeatingCoilLevel.UMV.getTier()) {
                 errors.add(StructureErrorRegistry.EXOTIC_HATCH_INSUFFICIENT_COIL_TIER);
             }
         } else {
@@ -346,51 +329,23 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
         return RecipeMaps.industrialCokeOvenRecipes;
     }
 
-    private static final Knob<Integer> OVEN_TIER = Knob.ofInt("gregtech:coke_oven_tier", 0, 1)
-        .inStructure(
-            GTStructureChannels.COKE_OVEN_CASING,
-            tier -> new ItemStack(ModBlocks.blockCasingsMisc, 1, tier + 2));
-    private static final Knob<Integer> OVEN_WIDTH = Knob.ofInt("gregtech:coke_oven_width", 0, 64);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(Knobs.COIL, () -> coilLevel)
-            .add(OVEN_TIER, () -> tier)
-            .add(OVEN_WIDTH, () -> width);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
-        final int coilTier = coil == null ? 0 : coil.getTier() + 1;
-        final boolean isTier1 = knobs.get(OVEN_TIER) == 0;
-        final int base = isTier1 ? PARALLELS_T1 : PARALLELS_T2;
-        final int perSlice = isTier1 ? SLICE_PARALLELS_T1 : SLICE_PARALLELS_T2;
-
-        return super.createCalculator(knobs).setEUtDiscount(powInt(EU_MODIFIER, coilTier))
-            .setParallel(base + knobs.get(OVEN_WIDTH) * perSlice);
-    }
-
-    public double getEuModifier() {
-        return powInt(EU_MODIFIER, getCoilTier());
-    }
-
     @Override
     public int getPollutionPerSecond(final ItemStack aStack) {
         return PollutionConfig.pollutionPerSecondMultiIndustrialCokeOven;
     }
 
-    public void setCoilLevel(HeatingCoilLevel coilLevel) {
-        this.coilLevel = coilLevel;
+    /** Returns 0 without a coil, and 1 for the LV coil. */
+    private int getCoilTier() {
+        final HeatingCoilLevel coil = getKnob(Knobs.COIL);
+        return coil == null ? 0 : (int) coil.getTier() + 1;
     }
 
-    public int getCoilTier() {
-        return this.coilLevel == null ? 0 : (int) this.coilLevel.getTier() + 1;
+    private static boolean isCoilUnlimited(@Nullable HeatingCoilLevel coil) {
+        return coil != null && coil.getTier() >= HeatingCoilLevel.MAX.getTier();
     }
 
-    public HeatingCoilLevel getCoilLevel() {
-        return this.coilLevel;
+    private static ItemStack createCasing(int ovenTier) {
+        return new ItemStack(ModBlocks.blockCasingsMisc, 1, ovenTier + 2);
     }
 
     public double euModifier(int coilTier) {

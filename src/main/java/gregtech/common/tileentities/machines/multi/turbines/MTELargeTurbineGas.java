@@ -87,6 +87,7 @@ public class MTELargeTurbineGas extends MTELargeTurbineBase {
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocalFormatted("gt.mbtt.machine_type.gas_turbine", "LGT"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "large-gas-turbine"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(3, 3, 6, false)

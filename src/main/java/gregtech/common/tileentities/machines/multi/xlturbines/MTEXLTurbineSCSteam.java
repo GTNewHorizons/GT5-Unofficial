@@ -57,6 +57,7 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocalFormatted("gt.mbtt.machine_type.steam_turbine", "XLST-SC"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "xl-sc-steam-turbine"))
             .addSupportAny()
             .beginStructureBlock(9, 9, 29, true)

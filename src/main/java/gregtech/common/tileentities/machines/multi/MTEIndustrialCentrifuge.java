@@ -30,8 +30,6 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -48,21 +46,17 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.metadata.CentrifugeRecipeKey;
 import gregtech.api.render.RenderOverlay;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtilityClient;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -73,6 +67,25 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final String MOMENTUM_NBT = "momentum";
+
+    private static final double EU_EFFICIENCY = 0.9D;
+    private static final double MOMENTUM_MAX = 100D;
+    // momentum grows while the centrifuge runs
+    private static final Knob<Integer> MOMENTUM = Knob.ofInt("gregtech:centrifuge_momentum", 0, (int) MOMENTUM_MAX);
+    public static final MachineSpec<MTEIndustrialCentrifuge> SPEC = MachineSpec.builder(MTEIndustrialCentrifuge.class)
+        .knob(MOMENTUM, machine -> machine.momentum)
+        .euUsage(EU_EFFICIENCY)
+        .speed((machine, knobs) -> 1 / getSpeedWithMomentum(knobs.get(MOMENTUM)))
+        .parallels(
+            (machine,
+                knobs) -> (int) (getParallelsPerTier(knobs.get(MOMENTUM)) * GTUtility.getTier(knobs.maxInputVoltage())))
+        .requires(
+            "gregtech.spec.centrifuge.no_heavy_recipes",
+            (machine, knobs, recipe) -> recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE)
+                ? CheckRecipeResultRegistry.NO_RECIPE
+                : CheckRecipeResultRegistry.SUCCESSFUL)
+        .build();
+
     private static IStructureDefinition<MTEIndustrialCentrifuge> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
     protected final List<RenderOverlay.OverlayTicket> overlayTickets = new ArrayList<>();
@@ -84,9 +97,6 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
     private static final int BASE_PARALLEL_PER_TIER = 4;
     private static final double SPEED = 2.0D;
     private static final double EXTRA_SPEED = 1.0D;
-    private static final double EU_EFFICIENCY = 0.9D;
-
-    private static final double MOMENTUM_MAX = 100D;
 
     private static final int TICKS_FOR_MOMENTUM_DECAY = 5;
     private static final int MOMENTUM_DECAY_AMOUNT = 2;
@@ -193,14 +203,10 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.centrifuge"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "industrial-centrifuge"),
                 ImmutableMap.<String, Object>builder()
-                    .put("base_parallels", (int) getParallelsPerTier(0))
-                    .put("max_parallels", (int) getParallelsPerTier((int) MOMENTUM_MAX))
-                    .put("min_speed", (1.0D / getSpeedWithMomentum(0)) * 100)
-                    .put("max_speed", (1.0D / getSpeedWithMomentum((int) MOMENTUM_MAX)) * 100)
-                    .put("eu_eff", EU_EFFICIENCY * 100)
                     .put("momentum_max", MOMENTUM_MAX)
                     .put("momentum_gain", MOMENTUM_GAIN_PER_SEC)
                     .put("momentum_decay", MOMENTUM_DECAY_PER_SEC)
@@ -218,32 +224,6 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .toolTipFinisher();
         return tt;
-    }
-
-    // momentum grows while the centrifuge runs
-    private static final Knob<Integer> MOMENTUM = Knob.ofInt("gregtech:centrifuge_momentum", 0, (int) MOMENTUM_MAX);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(MOMENTUM, () -> momentum);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int momentum = knobs.get(MOMENTUM);
-        final int parallel = (int) (getParallelsPerTier(momentum) * GTUtility.getTier(knobs.maxInputVoltage()));
-        return super.createCalculator(knobs).setEUtDiscount(EU_EFFICIENCY)
-            .setDurationModifier(getSpeedWithMomentum(momentum))
-            .setParallel(parallel);
-    }
-
-    @Override
-    @NotNull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        // heavy mode recipes can't run
-        final boolean isHeavy = recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE);
-        return isHeavy ? CheckRecipeResultRegistry.NO_RECIPE : CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     private static double getSpeedWithMomentum(int momentum) {

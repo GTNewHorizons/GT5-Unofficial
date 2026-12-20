@@ -51,8 +51,8 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.CalculatorCache;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -103,6 +103,12 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     private static List<Pair<FluidStack, Integer>> excitedLiquid;
 
     private static List<Pair<FluidStack, Integer>> coolant;
+
+    public static final MachineSpec<MTELargeNaquadahReactor> SPEC = MachineSpec.builder(MTELargeNaquadahReactor.class)
+        .withoutEnergyHatches()
+        .knob(COOLANT, machine -> findLiquid(machine.getCoolant(), machine.readStoredFluids()))
+        .knob(EXCITED_LIQUID, machine -> machine.getExcited(machine.readStoredFluids(), false))
+        .build();
 
     private static List<Pair<FluidStack, Integer>> getExcitedLiquid() {
         if (excitedLiquid == null) {
@@ -225,12 +231,6 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     @Override
     protected boolean filtersFluid() {
         return false;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(COOLANT, () -> findLiquid(getCoolant(), readStoredFluids()))
-            .add(EXCITED_LIQUID, () -> getExcited(readStoredFluids(), false));
     }
 
     @Override
@@ -427,6 +427,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.naquadah_reactor"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "large-naquadah-reactor"),
                 ImmutableMap.<String, Object>builder()

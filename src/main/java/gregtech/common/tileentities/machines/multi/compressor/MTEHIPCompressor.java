@@ -49,8 +49,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IHeatProducer;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -60,7 +59,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.misc.GTStructureChannels;
@@ -72,18 +70,36 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompressor>
     implements ISurvivalConstructable, IHeatProducer, ICasingTextureProvider {
 
-    private static final double SPEED_BONUS = 1.0D / 3.5D;
+    private static final double SPEED = 3.5D;
     private static final double EU_MODIFIER = 0.75D;
-    private static final double OVERHEATED_SPEED_BONUS = 2.5D;
+    private static final double OVERHEATED_SPEED = 0.4D;
     private static final double OVERHEATED_EU_MODIFIER = 1.1D;
     private static final int PARALLELS_PER_TIER = 4;
     private static final int OVERHEATED_PARALLELS_PER_TIER = 1;
+    private static final Knob<Boolean> OVERHEATED = Knob.ofBoolean("gregtech:hip_overheated");
     private static final int HEAT_PER_SECOND = 5;
     private static final double COIL_HEAT_FACTOR = 0.9;
     private static final int BASE_COOLING_PER_SECOND = 2;
     private static final int COOLING_INCREASE_PER_SECOND = 2;
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+    public static final MachineSpec<MTEHIPCompressor> SPEC = MachineSpec.builder(MTEHIPCompressor.class)
+        .knob(OVERHEATED, machine -> machine.overheated)
+        .when(
+            OVERHEATED,
+            false,
+            stats -> stats.speed(SPEED)
+                .euUsage(EU_MODIFIER)
+                .parallelsPerVoltageTier(PARALLELS_PER_TIER))
+        .when(
+            OVERHEATED,
+            true,
+            stats -> stats.speed(OVERHEATED_SPEED)
+                .euUsage(OVERHEATED_EU_MODIFIER)
+                .parallelsPerVoltageTier(OVERHEATED_PARALLELS_PER_TIER))
+        .requiresMetadataAtMost("gregtech.spec.no_black_hole_recipes", COMPRESSION_TIER, 1)
+        .build();
+
     private static final IStructureDefinition<MTEHIPCompressor> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEHIPCompressor>builder()
         .addShape(
@@ -195,13 +211,8 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
                     .put("coil_factor", formatNumber(COIL_HEAT_FACTOR))
                     .put("base_cooling", BASE_COOLING_PER_SECOND)
                     .put("cooling_increase", COOLING_INCREASE_PER_SECOND)
-                    .put("speed", Math.round(100 / SPEED_BONUS))
-                    .put("overheated_speed", Math.round(100 / OVERHEATED_SPEED_BONUS))
-                    .put("eu", Math.round(EU_MODIFIER * 100))
-                    .put("overheated_eu", Math.round(OVERHEATED_EU_MODIFIER * 100))
-                    .put("parallels", PARALLELS_PER_TIER)
-                    .put("overheated_parallels", OVERHEATED_PARALLELS_PER_TIER)
                     .build())
+            .addSpecLines(describeSpec())
             .beginStructureBlock(15, 10, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("95-124", Casings.ElectricCompressorCasing.getLocalizedName(), false)
@@ -290,32 +301,6 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
                     + tag.getInteger("heat")
                     + "%"
                     + EnumChatFormatting.RESET));
-    }
-
-    private static final Knob<Boolean> OVERHEATED = Knob.ofBoolean("gregtech:hip_overheated");
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(OVERHEATED, () -> overheated);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final boolean isOverheated = knobs.get(OVERHEATED);
-        final int parallelsPerTier = isOverheated ? OVERHEATED_PARALLELS_PER_TIER : PARALLELS_PER_TIER;
-        // nerf when heated
-        return super.createCalculator(knobs).setDurationModifier(isOverheated ? OVERHEATED_SPEED_BONUS : SPEED_BONUS)
-            .setEUtDiscount(isOverheated ? OVERHEATED_EU_MODIFIER : EU_MODIFIER)
-            .setParallel(parallelsPerTier * GTUtility.getTier(knobs.maxInputVoltage()));
-    }
-
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) == 2) {
-            return CheckRecipeResultRegistry.NO_RECIPE;
-        }
-        return super.validateRecipe(knobs, recipe);
     }
 
     @Override

@@ -35,14 +35,13 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.misc.GTStructureChannels;
 
@@ -51,6 +50,13 @@ public class MTEIndustrialBrewery extends MTEExtendedPowerMultiBlockBase<MTEIndu
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTEIndustrialBrewery> SPEC = MachineSpec.builder(MTEIndustrialBrewery.class)
+        .speed(1.5)
+        .euUsage(1)
+        .parallelsPerVoltageTier(4)
+        .build();
+
     private static final IStructureDefinition<MTEIndustrialBrewery> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIndustrialBrewery>builder()
         .addShape(
@@ -129,7 +135,7 @@ public class MTEIndustrialBrewery extends MTEExtendedPowerMultiBlockBase<MTEIndu
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.brewery"))
-            .addBulkMachineInfo(4, 1.5F, 1F)
+            .addSpecLines(describeSpec())
             .beginStructureBlock(3, 5, 3, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
             .addCasing("14-22", Casings.ReinforcedWoodenCasing.getLocalizedName(), false)
@@ -173,12 +179,6 @@ public class MTEIndustrialBrewery extends MTEExtendedPowerMultiBlockBase<MTEIndu
         checkHasInputBus(errors);
         checkHasInputHatch(errors);
         checkHasOutputHatch(errors);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / 1.5D)
-            .setParallel(4 * GTUtility.getTier(knobs.maxInputVoltage()));
     }
 
     @Override

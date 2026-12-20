@@ -95,6 +95,7 @@ public class MTESOFuelCellMK2 extends MTESOFuelCellBase<MTESOFuelCellMK2> {
         vars.put("oxygenPerSec", formatNumber(OXYGEN_PER_TICK));
         vars.put("gasFuelThreshold", formatNumber(GAS_FUEL_THRESHOLD));
         tt.addMachineType(StatCollector.translateToLocal("kekztech.multiblock.SOFuelCell.machine_type"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "so-fuel-cell-mk2"), vars)
             .beginStructureBlock(3, 3, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))

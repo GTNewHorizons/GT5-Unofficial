@@ -56,8 +56,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.RecipeMap;
@@ -68,7 +67,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.common.render.IMTERenderer;
@@ -155,6 +153,19 @@ public class MTEIndustrialCuttingMachine extends MTEExtendedPowerMultiBlockBase<
             return tooltip;
         }
     }
+
+    private static final Knob<SawbladeTiers> SAWBLADE = Knob
+        .ofValues("gregtech:sawblade", Arrays.asList(SawbladeTiers.values()), SawbladeTiers::name);
+
+    public static final MachineSpec<MTEIndustrialCuttingMachine> SPEC = MachineSpec
+        .builder(MTEIndustrialCuttingMachine.class)
+        .knob(SAWBLADE, machine -> getSawbladeTier(machine.getControllerSlot()))
+        .speed((machine, knobs) -> knobs.get(SAWBLADE) == null ? 1 : 1 / knobs.get(SAWBLADE).speedBoost)
+        .euUsage((machine, knobs) -> knobs.get(SAWBLADE) == null ? 1 : knobs.get(SAWBLADE).euModifier)
+        .parallels(
+            (machine, knobs) -> knobs.get(SAWBLADE) == null ? 0
+                : knobs.get(SAWBLADE).parallelPerVoltageTier * GTUtility.getTier(knobs.maxInputVoltage()))
+        .build();
 
     private static IStructureDefinition<MTEIndustrialCuttingMachine> STRUCTURE_DEFINITION = null;
 
@@ -286,27 +297,6 @@ public class MTEIndustrialCuttingMachine extends MTEExtendedPowerMultiBlockBase<
     @Override
     public int getRecipeCatalystPriority() {
         return -1;
-    }
-
-    private static final Knob<SawbladeTiers> SAWBLADE = Knob
-        .ofValues("gregtech:sawblade", Arrays.asList(SawbladeTiers.values()), SawbladeTiers::name);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(SAWBLADE, () -> getSawbladeTier(getControllerSlot()));
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final SawbladeTiers sawblade = knobs.get(SAWBLADE);
-        final OverclockCalculator calculator = super.createCalculator(knobs);
-        if (sawblade == null) return calculator.setParallel(0);
-
-        final int parallel = sawblade.parallelPerVoltageTier * GTUtility.getTier(knobs.maxInputVoltage());
-        return calculator.setDurationModifier(sawblade.speedBoost)
-            .setEUtDiscount(sawblade.euModifier)
-            .setParallel(parallel);
     }
 
     @Override

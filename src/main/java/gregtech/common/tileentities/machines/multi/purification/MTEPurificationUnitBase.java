@@ -36,8 +36,7 @@ import gregtech.api.enums.VoidingMode;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
@@ -47,7 +46,6 @@ import gregtech.api.recipe.metadata.PurificationPlantBaseChanceKey;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasingsAbstract;
 import gregtech.common.gui.modularui.multiblock.MTEPurificationUnitBaseGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -127,6 +125,19 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
     protected int effectiveParallel = 1;
 
     protected ArrayList<FluidStack> storedFluids = null;
+
+    public static final MachineSpec<?> SPEC = MachineSpec
+        .<MTEPurificationUnitBase<?>>builder(MTEPurificationUnitBase.class)
+        .withoutEnergyHatches()
+        .knob(PARALLEL, machine -> machine.maxParallel)
+        .voltage((machine, knobs) -> machine.getBasePowerUsage())
+        .noOverclocks()
+        .parallels((machine, knobs) -> knobs.get(PARALLEL))
+        .recipeRule(
+            "gregtech.spec.purification.cycle",
+            (machine, knobs, calculator, recipe) -> calculator.setRecipeEUt(machine.getBasePowerUsage())
+                .setDuration(CYCLE_TIME_TICKS))
+        .build();
 
     protected MTEPurificationUnitBase(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -215,20 +226,7 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
         return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(PARALLEL, () -> maxParallel);
-    }
-
     // the plant fixes the cycle time, and the unit's power doesn't depend on the recipe
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return OverclockCalculator.ofNoOverclock(getBasePowerUsage(), CYCLE_TIME_TICKS)
-            .setParallel(knobs.get(PARALLEL))
-            .setRecipeRule(
-                (calculator, recipe) -> calculator.setRecipeEUt(getBasePowerUsage())
-                    .setDuration(CYCLE_TIME_TICKS));
-    }
 
     /**
      * By default, only checks fluid input.

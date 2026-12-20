@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
@@ -43,17 +42,12 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTESteamMultiBlockBase;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -62,6 +56,12 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESteamAlloySmelter extends MTESteamMultiBlockBase<MTESteamAlloySmelter>
     implements ISurvivalConstructable {
+
+    public static final MachineSpec<MTESteamAlloySmelter> SPEC = MachineSpec
+        .builder(MTESteamAlloySmelter.class, TIERED_SPEC)
+        .knob(MACHINE_TIER, machine -> machine.tierMachine)
+        .requiresMetadataAtMost("gregtech.spec.no_black_hole_recipes", COMPRESSION_TIER, 0)
+        .build();
 
     public MTESteamAlloySmelter(String aName) {
         super(aName);
@@ -145,7 +145,7 @@ public class MTESteamAlloySmelter extends MTESteamMultiBlockBase<MTESteamAlloySm
         String anyTieredGlass = StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass");
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(getMachineType())
-            .addSteamBulkMachineInfo(8, 1.25f, 0.625f)
+            .addSpecLines(describeSpec())
             .addInfo(StatCollector.translateToLocal("GT5U.MBTT.Steam.HighPressure"))
             .beginStructureBlock(3, 3, 4, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
@@ -258,36 +258,6 @@ public class MTESteamAlloySmelter extends MTESteamMultiBlockBase<MTESteamAlloySm
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.alloySmelterRecipes;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(MACHINE_TIER, () -> tierMachine);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int machineTier = knobs.get(MACHINE_TIER);
-        // note that a basic steam machine has .setEUtDiscount(2F).setSpeedBoost(2F). So these are bonuses.
-        return super.createCalculator(knobs).pinParallelBudget()
-            .setNoOverclock(true)
-            .setEUtDiscount(1.25 * machineTier)
-            .setDurationModifier(1.6 / machineTier);
-    }
-
-    @Override
-    protected int getMaxParallel(KnobValues knobs) {
-        return 8;
-    }
-
-    @Override
-    @Nonnull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) > 0) {
-            return CheckRecipeResultRegistry.NO_RECIPE;
-        }
-        return super.validateRecipe(knobs, recipe);
     }
 
     @Override

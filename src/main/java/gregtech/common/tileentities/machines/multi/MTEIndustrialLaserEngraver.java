@@ -12,8 +12,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -46,8 +44,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -62,7 +60,6 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.render.RenderingTileEntityLaser;
@@ -79,6 +76,26 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
     private static final double EU_MODIFIER = 0.8D;
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    private static final Knob<Integer> LASER_TIER = Knob.ofInt("gregtech:laser_source_tier", 0, VoltageIndex.MAX);
+    private static final Knob<Integer> LASER_AMPS = Knob.ofInt("gregtech:laser_source_amps", 0, 64);
+    public static final MachineSpec<MTEIndustrialLaserEngraver> SPEC = MachineSpec
+        .builder(MTEIndustrialLaserEngraver.class)
+        .knob(LASER_TIER, machine -> machine.laserTier)
+        .knob(LASER_AMPS, machine -> machine.laserAmps)
+        .speed(SPEED_BONUS)
+        .euUsage(EU_MODIFIER)
+        .parallelsPerUnit(LASER_AMPS, 1)
+        .maxOverclocksUpToTier((machine, knobs) -> knobs.get(LASER_TIER) + 1)
+        .requires(
+            "gregtech.spec.laser_engraver.laser_tier",
+            (machine, knobs,
+                recipe) -> knobs.get(LASER_TIER) < VoltageIndex.UXV
+                    && recipe.mEUt > GTValues.V[knobs.get(LASER_TIER) + 1]
+                        ? SimpleCheckRecipeResult.ofFailure("laser_insufficient")
+                        : CheckRecipeResultRegistry.SUCCESSFUL)
+        .build();
+
     private static final IStructureDefinition<MTEIndustrialLaserEngraver> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIndustrialLaserEngraver>builder()
         .addShape(
@@ -95,7 +112,7 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
                 .buildAndChain(
                     onElementPass(MTEIndustrialLaserEngraver::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings10, 1))))
         .addElement('f', ofFrame(Materials.TungstenSteel))
-        .addElement('g', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+        .addElement('g', Knobs.GLASS.element())
         .addElement('r', ofBlock(GregTechAPI.sLaserRender, 0))
         .addElement(
             's',
@@ -107,7 +124,6 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
         .build();
 
     protected RenderingTileEntityLaser renderer;
-    private int glassTier = -1;
     private MTEHatchDynamoTunnel laserSource = null;
     private int laserAmps = 0;
     private int laserTier = 0;
@@ -292,7 +308,6 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         mCasingAmount = 0;
-        glassTier = -1;
         IGregTechTileEntity base = getBaseMetaTileEntity();
 
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 2, 4, 0, errors)) return;
@@ -313,7 +328,7 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
         checkHasAnyInput(errors);
         checkHasAnyOutput(errors);
 
-        if (glassTier < laserSource.mTier) {
+        if (getKnob(Knobs.GLASS, -1) < laserSource.mTier) {
             errors.add(StructureErrors.glassTierNotEnough(laserSource.mTier));
         }
         if (!errors.isEmpty()) return;
@@ -323,36 +338,6 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
     private static String getUniqueIdentifier(ItemStack is) {
         return is.getItem()
             .getUnlocalizedName() + is.getItemDamage();
-    }
-
-    private static final Knob<Integer> LASER_TIER = Knob.ofInt("gregtech:laser_source_tier", 0, VoltageIndex.MAX);
-    private static final Knob<Integer> LASER_AMPS = Knob.ofInt("gregtech:laser_source_amps", 0, 64);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(LASER_TIER, () -> laserTier)
-            .add(LASER_AMPS, () -> laserAmps);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int laserTier = knobs.get(LASER_TIER);
-        return super.createCalculator(knobs).setDurationModifier(1.0D / SPEED_BONUS)
-            .setEUtDiscount(EU_MODIFIER)
-            .setParallel(knobs.get(LASER_AMPS))
-            .setRecipeRule(
-                (calculator, recipe) -> calculator.setMaxOverclocks(laserTier + 1 - GTUtility.getTier(recipe.mEUt)));
-    }
-
-    @Override
-    @Nonnull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        final int laserTier = knobs.get(LASER_TIER);
-        if (laserTier < VoltageIndex.UXV && recipe.mEUt > GTValues.V[laserTier + 1]) {
-            return SimpleCheckRecipeResult.ofFailure("laser_insufficient");
-        }
-        return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     @Override

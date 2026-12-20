@@ -102,6 +102,7 @@ public class MTEEncasementWrapperModule extends MTENanochipAssemblyModuleBase<MT
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "nanochip-encasement-wrapper"))
             .beginStructureBlock(7, 9, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))

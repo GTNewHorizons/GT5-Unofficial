@@ -39,17 +39,14 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.misc.GTStructureChannels;
 
@@ -58,6 +55,16 @@ public class MTENeutroniumCompressor extends MTEExtendedPowerMultiBlockBase<MTEN
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTENeutroniumCompressor> SPEC = MachineSpec.builder(MTENeutroniumCompressor.class)
+        .parallels(8)
+        .requires(
+            "gregtech.spec.no_black_hole_recipes",
+            (machine, knobs, recipe) -> recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) > 0
+                ? CheckRecipeResultRegistry.NO_BLACK_HOLE
+                : CheckRecipeResultRegistry.SUCCESSFUL)
+        .build();
+
     private static final IStructureDefinition<MTENeutroniumCompressor> STRUCTURE_DEFINITION = StructureDefinition
         .<MTENeutroniumCompressor>builder()
         .addShape(
@@ -133,7 +140,7 @@ public class MTENeutroniumCompressor extends MTEExtendedPowerMultiBlockBase<MTEN
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.neutronium_compressor"))
-            .addStaticParallelInfo(8)
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "neutronium-compressor"))
             .beginStructureBlock(11, 11, 11, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
@@ -179,19 +186,6 @@ public class MTENeutroniumCompressor extends MTEExtendedPowerMultiBlockBase<MTEN
         checkHasMaintenanceHatch(errors);
         checkHasAnyInput(errors);
         checkHasOutputBus(errors);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setParallel(8);
-    }
-
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) > 0) {
-            return CheckRecipeResultRegistry.NO_BLACK_HOLE;
-        }
-        return super.validateRecipe(knobs, recipe);
     }
 
     @Override

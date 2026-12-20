@@ -13,15 +13,12 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.render.TextureFactory;
-import gregtech.api.util.AdvancedFusionOverclockDescriber;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.tileentities.machines.multi.MTEFusionComputer;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -29,17 +26,17 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEAdvFusionMk4 extends MTEFusionComputer {
 
+    public static final MachineSpec<MTEAdvFusionMk4> SPEC = MachineSpec
+        .builder(MTEAdvFusionMk4.class, MTEFusionComputer.SPEC)
+        .overclockFactors(4, 4)
+        .build();
+
     public MTEAdvFusionMk4(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
     }
 
     public MTEAdvFusionMk4(String aName) {
         super(aName);
-    }
-
-    @Override
-    protected OverclockDescriber createOverclockDescriber() {
-        return new AdvancedFusionOverclockDescriber((byte) tier(), capableStartupCanonical());
     }
 
     @Override
@@ -85,11 +82,6 @@ public class MTEAdvFusionMk4 extends MTEFusionComputer {
     @Override
     public int getFusionCoilMeta() {
         return 13;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).enablePerfectOC();
     }
 
     @Override

@@ -185,6 +185,7 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocalFormatted("gt.mbtt.machine_type.gas_turbine", "XLGT"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "xl-gas-turbine"))
             .addSupportAny()
             .addPollutionAmount(getPollutionPerSecond(null))

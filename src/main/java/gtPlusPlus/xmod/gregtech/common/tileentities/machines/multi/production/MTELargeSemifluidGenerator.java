@@ -36,9 +36,9 @@ import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.CalculatorCache;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -50,7 +50,6 @@ import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -75,6 +74,15 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
     // spotless:on
     private int casingAmount;
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTELargeSemifluidGenerator> SPEC = MachineSpec
+        .builder(MTELargeSemifluidGenerator.class)
+        .withoutEnergyHatches()
+        .knob(Knobs.ENGINE_BOOST, machine -> machine.boostEu)
+        .knob(Knobs.ENGINE_EFFICIENCY, machine -> machine.mEfficiency * 100 / machine.getMaxEfficiency(machine.boostEu))
+        .parallels(0)
+        .build();
+
     private static IStructureDefinition<MTELargeSemifluidGenerator> STRUCTURE_DEFINITION = null;
 
     public MTELargeSemifluidGenerator(int aID, String aName, String aNameRegional) {
@@ -149,12 +157,6 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
     @Override
     public @NotNull Collection<RecipeMap<?>> getAvailableRecipeMaps() {
         return Collections.singletonList(RecipeMaps.semiFluidFuels);
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(Knobs.ENGINE_BOOST, () -> boostEu)
-            .add(Knobs.ENGINE_EFFICIENCY, () -> mEfficiency * 100 / getMaxEfficiency(boostEu));
     }
 
     @Override
@@ -319,11 +321,6 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
         return PollutionConfig.pollutionPerSecondMultiLargeSemiFluidGenerator;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return new OverclockCalculator().setParallel(0);
     }
 
     @Override

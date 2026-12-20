@@ -51,8 +51,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -66,7 +66,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.recipe.SolarFactoryRecipeData;
 import gregtech.common.misc.GTStructureChannels;
@@ -88,7 +87,6 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     private static final int CASING_T3_INDEX = 183;
     int mTier;
     int casingAmount;
-    int casingTier;
     boolean hasEnoughCasings;
 
     /** 0 without a wafer. */
@@ -103,6 +101,32 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
         Pair.of(ItemList.Circuit_Silicon_Wafer5.get(1), 5),
         Pair.of(ItemList.Circuit_Silicon_Wafer6.get(1), 6),
         Pair.of(ItemList.Circuit_Silicon_Wafer7.get(1), 7));
+
+    private static final Knob<Integer> FACTORY_TIER = Knob.ofInt("gregtech:solar_factory_tier", 1, 3);
+    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:solar_factory_casing_tier", 0, 3)
+        .inStructure(GTStructureChannels.PRASS_UNIT_CASING, tier -> new ItemStack(Loaders.preciseUnitCasing, 1, tier));
+    private static final Knob<Integer> WAFER_TIER = Knob.ofInt("gregtech:solar_factory_wafer_tier", 1, 7)
+        .inItem(
+            "gt.knob.place.input_bus",
+            tier -> validWafers.get(tier - 1)
+                .getLeft());
+    public static final MachineSpec<MTESolarFactory> SPEC = MachineSpec.builder(MTESolarFactory.class)
+        .knob(FACTORY_TIER, machine -> machine.mTier)
+        .knob(CASING_TIER)
+        .knob(WAFER_TIER, machine -> machine.waferTier)
+        .parallels((machine, knobs) -> getMaxParallel(knobs.get(FACTORY_TIER), knobs.get(CASING_TIER)))
+        .requires("gregtech.spec.solar_factory.wafer", (machine, knobs, recipe) -> {
+            final SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
+            if (data == null || data.minimumWaferTier == 0) return CheckRecipeResultRegistry.SUCCESSFUL;
+            if (knobs.get(FACTORY_TIER) < data.tierRequired) {
+                return CheckRecipeResultRegistry.insufficientMachineTier(data.tierRequired);
+            }
+            final int waferTier = knobs.get(WAFER_TIER);
+            if (waferTier == 0) return SimpleCheckRecipeResult.ofFailure("no_wafer");
+            if (waferTier < data.minimumWaferTier) return SimpleCheckRecipeResult.ofFailure("low_wafer_tier");
+            return CheckRecipeResultRegistry.SUCCESSFUL;
+        })
+        .build();
 
     public MTESolarFactory(String aName) {
         super(aName);
@@ -120,6 +144,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     private static final String STRUCTURE_TIER_1 = "t1";
     private static final String STRUCTURE_TIER_2 = "t2";
     private static final String STRUCTURE_TIER_3 = "t3";
+
     private static final IStructureDefinition<MTESolarFactory> STRUCTURE_DEFINITION = StructureDefinition
         .<MTESolarFactory>builder()
         .addShape(
@@ -188,28 +213,8 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
         // Black plutonium item pipe
         .addElement('H', ofBlock(GregTechAPI.sBlockCasings11, 7))
         // P for Precise Electronic Unit Casing ^-^
-        .addElement(
-            'P',
-            GTStructureChannels.PRASS_UNIT_CASING.use(
-                ofBlocksTiered(
-                    (block, meta) -> block == Loaders.preciseUnitCasing ? meta : null,
-                    ImmutableList.of(
-                        Pair.of(Loaders.preciseUnitCasing, 0),
-                        Pair.of(Loaders.preciseUnitCasing, 1),
-                        Pair.of(Loaders.preciseUnitCasing, 2),
-                        Pair.of(Loaders.preciseUnitCasing, 3)),
-                    -3,
-                    MTESolarFactory::setCasingTier,
-                    MTESolarFactory::getCasingTier)))
+        .addElement('P', CASING_TIER.element())
         .build();
-
-    public int getCasingTier() {
-        return casingTier;
-    }
-
-    public void setCasingTier(int i) {
-        casingTier = i;
-    }
 
     private void onCasingAdded() {
         casingAmount++;
@@ -222,14 +227,12 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
-        casingTier = aNBT.getInteger("casingTier");
         mTier = aNBT.getInteger("multiTier");
         super.loadNBTData(aNBT);
     }
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
-        aNBT.setInteger("casingTier", casingTier);
         aNBT.setInteger("multiTier", mTier);
         super.saveNBTData(aNBT);
     }
@@ -238,7 +241,6 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
         hasEnoughCasings = false;
-        casingTier = -3;
         mTier = 0;
         if (checkPiece(STRUCTURE_TIER_1, 2, 4, 0, null)) {
             mTier = 1;
@@ -246,13 +248,13 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
         } else if (checkPiece(STRUCTURE_TIER_2, 4, 5, 0, null)) {
             mTier = 2;
             checkCasingMin(errors, casingAmount, 35);
-            if (casingTier < -1) {
+            if (getKnob(CASING_TIER, -3) < -1) {
                 errors.add(StructureErrors.of("GT5U.gui.text.structure_error.solar_factory_precise"));
             }
         } else if (checkPiece(STRUCTURE_TIER_3, 4, 8, 0, null)) {
             mTier = 3;
             checkCasingMin(errors, casingAmount, 50);
-            if (casingTier < -1) {
+            if (getKnob(CASING_TIER, -3) < -1) {
                 errors.add(StructureErrors.of("GT5U.gui.text.structure_error.solar_factory_precise"));
             }
         } else {
@@ -295,29 +297,6 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
         return 0;
     }
 
-    private static final Knob<Integer> FACTORY_TIER = Knob.ofInt("gregtech:solar_factory_tier", 1, 3);
-    private static final Knob<Integer> CASING_TIER = Knob.ofInt("gregtech:solar_factory_casing_tier", 0, 3)
-        .inStructure(GTStructureChannels.PRASS_UNIT_CASING, tier -> new ItemStack(Loaders.preciseUnitCasing, 1, tier));
-    private static final Knob<Integer> WAFER_TIER = Knob.ofInt("gregtech:solar_factory_wafer_tier", 1, 7)
-        .inItem(
-            "gt.knob.place.input_bus",
-            tier -> validWafers.get(tier - 1)
-                .getLeft());
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(FACTORY_TIER, () -> mTier)
-            .add(CASING_TIER, () -> casingTier)
-            .add(WAFER_TIER, () -> waferTier);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs)
-            .setParallel(getMaxParallel(knobs.get(FACTORY_TIER), knobs.get(CASING_TIER)));
-    }
-
     @Override
     public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
         final SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
@@ -342,21 +321,6 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     @Override
     protected int getPowerPanelParallelLimit() {
         return Integer.MAX_VALUE;
-    }
-
-    @Override
-    @Nonnull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        final SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
-        if (data == null || data.minimumWaferTier == 0) return CheckRecipeResultRegistry.SUCCESSFUL;
-
-        if (knobs.get(FACTORY_TIER) < data.tierRequired) {
-            return CheckRecipeResultRegistry.insufficientMachineTier(data.tierRequired);
-        }
-        final int waferTier = knobs.get(WAFER_TIER);
-        if (waferTier == 0) return SimpleCheckRecipeResult.ofFailure("no_wafer");
-        if (waferTier < data.minimumWaferTier) return SimpleCheckRecipeResult.ofFailure("low_wafer_tier");
-        return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     @Override
@@ -415,7 +379,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     }
 
     protected int getMaxParallel() {
-        return getMaxParallel(mTier, casingTier);
+        return getMaxParallel(mTier, getKnob(CASING_TIER, -3));
     }
 
     // 2^(casingTier + 3)
@@ -434,6 +398,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.solar_factory"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "solar-factory"),
                 ImmutableMap.<String, Object>builder()

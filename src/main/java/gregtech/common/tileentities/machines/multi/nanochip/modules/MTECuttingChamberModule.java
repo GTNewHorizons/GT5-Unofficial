@@ -112,6 +112,7 @@ public class MTECuttingChamberModule extends MTENanochipAssemblyModuleBase<MTECu
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "nanochip-cutting-chamber"))
             .beginStructureBlock(7, 8, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))

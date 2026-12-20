@@ -1,7 +1,6 @@
 package gregtech.common.tileentities.machines.multi;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.ExoticEnergy;
@@ -25,7 +24,6 @@ import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
@@ -33,9 +31,6 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
-import org.apache.commons.lang3.tuple.Pair;
-
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -54,9 +49,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -65,7 +60,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -78,6 +72,21 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final int CASING_INDEX = 176;
+    private static final Knob<Boolean> RUBBER_SINGULARITY = Knob.ofBoolean("gregtech:latex_rubber_singularity")
+        .inItem("gt.knob.place.controller", isPresent -> isPresent ? getSingularity() : null);
+    private static final int PARALLEL_PER_TIER = 8;
+
+    public static final MachineSpec<MTELatex> SPEC = MachineSpec.builder(MTELatex.class)
+        .knob(Knobs.ITEM_PIPE_CASING)
+        .knob(RUBBER_SINGULARITY, MTELatex::hasSingularity)
+        .speed(2)
+        .euUsage(0.85)
+        .parallels(
+            (machine, knobs) -> PARALLEL_PER_TIER
+                * (knobs.get(RUBBER_SINGULARITY) ? SINGULARITY_PARALLELS_MULTIPLIER : 1)
+                * GTUtility.getTier(knobs.maxInputVoltage()))
+        .build();
+
     private static final IStructureDefinition<MTELatex> STRUCTURE_DEFINITION = StructureDefinition.<MTELatex>builder()
         .addShape(
             STRUCTURE_PIECE_MAIN,
@@ -130,23 +139,7 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
             }} )
         //spotless:on
         .addElement('A', chainAllGlasses())
-        .addElement(
-            'B',
-            GTStructureChannels.ITEM_PIPE_CASING.use(
-                ofBlocksTiered(
-                    MTELatex::getItemPipeTierFromMeta,
-                    ImmutableList.of(
-                        Pair.of(GregTechAPI.sBlockCasings11, 0),
-                        Pair.of(GregTechAPI.sBlockCasings11, 1),
-                        Pair.of(GregTechAPI.sBlockCasings11, 2),
-                        Pair.of(GregTechAPI.sBlockCasings11, 3),
-                        Pair.of(GregTechAPI.sBlockCasings11, 4),
-                        Pair.of(GregTechAPI.sBlockCasings11, 5),
-                        Pair.of(GregTechAPI.sBlockCasings11, 6),
-                        Pair.of(GregTechAPI.sBlockCasings11, 7)),
-                    -1,
-                    MTELatex::setItemPipeTier,
-                    MTELatex::getItemPipeTier)))
+        .addElement('B', Knobs.ITEM_PIPE_CASING.element())
         .addElement(
             'C',
             buildHatchAdder(MTELatex.class)
@@ -157,30 +150,9 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
         .addElement('D', ofFrame(Materials.PolyvinylChloride))
         .build();
 
-    private int itemPipeTier = -1;
     private static final FluidStack[] valid_rubbers = { Materials.Rubber.getMolten(1L),
         Materials.RubberSilicone.getMolten(1L), Materials.StyreneButadieneRubber.getMolten(1L) };
     private static ItemStack SINGULARITY;
-
-    private static final int PARALLEL_PER_TIER = 8;
-    private static final Knob<Boolean> RUBBER_SINGULARITY = Knob.ofBoolean("gregtech:latex_rubber_singularity")
-        .inItem("gt.knob.place.controller", isPresent -> isPresent ? getSingularity() : null);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(Knobs.ITEM_PIPE_CASING, this::getItemPipeTier)
-            .add(RUBBER_SINGULARITY, this::hasSingularity);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int singularityMultiplier = knobs.get(RUBBER_SINGULARITY) ? SINGULARITY_PARALLELS_MULTIPLIER : 1;
-        final int voltageTier = GTUtility.getTier(knobs.maxInputVoltage());
-        return super.createCalculator(knobs).setDurationModifier(1.0D / 2.0D)
-            .setEUtDiscount(0.85D)
-            .setParallel(PARALLEL_PER_TIER * singularityMultiplier * voltageTier);
-    }
 
     @Override
     public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
@@ -232,21 +204,6 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
                 return copy;
             }
         };
-    }
-
-    @Nullable
-    private static Integer getItemPipeTierFromMeta(Block block, Integer metaID) {
-        if (block != GregTechAPI.sBlockCasings11) return null;
-        if (metaID < 0 || metaID > 7) return null;
-        return metaID + 1;
-    }
-
-    private void setItemPipeTier(int tier) {
-        itemPipeTier = tier;
-    }
-
-    private int getItemPipeTier() {
-        return itemPipeTier;
     }
 
     private boolean hasSingularity() {
@@ -304,11 +261,11 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.cable_coater"))
+            .addSpecLines(describeSpec())
             .addInfo(
                 EnumChatFormatting.DARK_GRAY + ""
                     + EnumChatFormatting.ITALIC
                     + StatCollector.translateToLocal("gt.mbtt.flavor.latex"))
-            .addBulkMachineInfo(8, 2F, 0.85F)
             .addMarkdown(
                 new ResourceLocation("gregtech", "latex"),
                 ImmutableMap.<String, Object>builder()
@@ -353,7 +310,6 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        itemPipeTier = -1;
         mCasingAmount = 0;
         clearHatches();
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 2, 7, 0, errors)) return;

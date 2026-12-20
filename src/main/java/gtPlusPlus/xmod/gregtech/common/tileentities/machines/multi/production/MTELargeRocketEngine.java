@@ -41,9 +41,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -96,6 +96,12 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
         { "CTC", "CTC", "CTC", "CTC", "CTC", "CTC", "CTC", "CTC", "CTC", "CTC" },
         { "C~C", "SIS", "SIS", "SIS", "SIS", "SIS", "SIS", "SIS", "SIS", "CMC" },
         { "CCC", "CSC", "CSC", "CSC", "CSC", "CSC", "CSC", "CSC", "CSC", "CCC" }, };
+
+    public static final MachineSpec<MTELargeRocketEngine> SPEC = MachineSpec.builder(MTELargeRocketEngine.class)
+        .withoutEnergyHatches()
+        .knob(Knobs.ENGINE_BOOST, machine -> machine.boostEu)
+        .build();
+
     // spotless:on
     private static IStructureDefinition<MTELargeRocketEngine> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -133,6 +139,7 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.rocket_engine"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "large-rocket-engine"),
                 ImmutableMap.<String, Object>builder()
@@ -356,11 +363,6 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
             energyEfficiency *= energy;
         }
         return (int) energyEfficiency * (isBoosted ? BOOST_MULTIPLIER : 1);
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(Knobs.ENGINE_BOOST, () -> boostEu);
     }
 
     @Override

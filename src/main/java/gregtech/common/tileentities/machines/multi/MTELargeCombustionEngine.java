@@ -43,9 +43,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.CalculatorCache;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.RecipeMap;
@@ -81,6 +81,12 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
     protected int fuelRemaining = 0;
     protected boolean boostEu = false;
     private final CalculatorCache<FuelCalculator> fuelCalculators = new CalculatorCache<>();
+
+    public static final MachineSpec<MTELargeCombustionEngine> SPEC = MachineSpec.builder(MTELargeCombustionEngine.class)
+        .withoutEnergyHatches()
+        .knob(Knobs.ENGINE_BOOST, machine -> machine.boostEu)
+        .knob(Knobs.ENGINE_EFFICIENCY, machine -> machine.mEfficiency * 100 / machine.getMaxEfficiency(null))
+        .build();
 
     @Override
     public IStructureDefinition<MTELargeCombustionEngine> getStructureDefinition() {
@@ -129,6 +135,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.multiblock.large_combustion_engine.machine_type"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "large-combustion-engine"),
                 ImmutableMap.<String, Object>builder()
@@ -233,11 +240,6 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
     }
 
     // an engine doesn't have energy hatches
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(Knobs.ENGINE_BOOST, () -> boostEu)
-            .add(Knobs.ENGINE_EFFICIENCY, () -> mEfficiency * 100 / getMaxEfficiency(null));
-    }
 
     @Override
     public FuelCalculator createFuelCalculator(KnobValues knobs) {

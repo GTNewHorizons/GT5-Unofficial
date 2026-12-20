@@ -87,6 +87,7 @@ public class MTELargeTurbinePlasma extends MTELargeTurbineBase {
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocalFormatted("gt.mbtt.machine_type.plasma_turbine", "LPT"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "large-plasma-turbine"))
             .beginStructureBlock(3, 3, 6, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))

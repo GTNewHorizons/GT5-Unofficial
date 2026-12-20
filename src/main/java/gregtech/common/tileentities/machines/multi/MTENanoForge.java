@@ -55,8 +55,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -73,7 +73,6 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings13;
 import gregtech.common.blocks.BlockCasings8;
 import gregtech.common.gui.modularui.multiblock.MTENanoForgeGui;
@@ -236,6 +235,30 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
     {"                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         "},
     {"                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         ","                                         "}
 });
+
+    private static final Knob<Integer> STRUCTURE_TIER = Knob.ofInt("gregtech:nano_forge_tier", 1, 4);
+    /** Litres of MagMatter that a tier 4 forge drains at the start of a recipe. */
+    private static final Knob<Integer> MAGMATTER_AMOUNT = Knob
+        .<Integer>ofInt("gregtech:nano_forge_magmatter_amount", 0, Integer.MAX_VALUE - 1)
+        .inItem(
+            "gt.knob.place.input_hatch",
+            amount -> GTUtility.getFluidDisplayStack(Materials.MagMatter.getMolten(amount), true));
+    public static final MachineSpec<MTENanoForge> SPEC = MachineSpec.builder(MTENanoForge.class)
+        .knob(STRUCTURE_TIER, machine -> (int) machine.mSpecialTier)
+        .knob(MAGMATTER_AMOUNT, machine -> machine.drainedMagmatter)
+        .totalInputVoltage()
+        .noAmperageOverclocks()
+        .recipeRule("gregtech.spec.nano_forge.magmatter", (machine, knobs, calculator, recipe) -> {
+            final int structureTier = knobs.get(STRUCTURE_TIER);
+            final int magmatter = structureTier >= 4 ? knobs.get(MAGMATTER_AMOUNT) : 0;
+            final int parallel = computeParallel(magmatter, recipe.mSpecialValue);
+            return calculator.setParallel(parallel)
+                .setDurationDecreasePerOC(hasPerfectOC(structureTier, recipe.mSpecialValue, parallel) ? 4.0 : 2.0)
+                .setDurationModifier(structureTier >= 4 ? GTUtility.powInt(0.9999, parallel) : 1);
+        })
+        .requires("gregtech.spec.nano_forge.tier", (machine, knobs, recipe) -> recipe.mSpecialValue <= knobs.get(STRUCTURE_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL : CheckRecipeResultRegistry.NO_RECIPE)
+        .build();
+
     private static final IStructureDefinition<MTENanoForge> STRUCTURE_DEFINITION = StructureDefinition
         .<MTENanoForge>builder()
                     .addShape(STRUCTURE_PIECE_MAIN, transpose(new String[][] {
@@ -358,13 +381,6 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
         .addElement('Y', ofBlock(GregTechAPI.sBlockCasings8, 10))
         .addElement('Z', isAir())
         .build();
-    private static final Knob<Integer> STRUCTURE_TIER = Knob.ofInt("gregtech:nano_forge_tier", 1, 4);
-    /** Litres of MagMatter that a tier 4 forge drains at the start of a recipe. */
-    private static final Knob<Integer> MAGMATTER_AMOUNT = Knob
-        .<Integer>ofInt("gregtech:nano_forge_magmatter_amount", 0, Integer.MAX_VALUE - 1)
-        .inItem(
-            "gt.knob.place.input_hatch",
-            amount -> GTUtility.getFluidDisplayStack(Materials.MagMatter.getMolten(amount), true));
     private byte mSpecialTier = 0;
     private boolean renderActive = false;
     private boolean renderDisabled = false;
@@ -432,27 +448,6 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
 
     int drainedMagmatter = 0;
 
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(STRUCTURE_TIER, () -> (int) mSpecialTier)
-            .add(MAGMATTER_AMOUNT, () -> drainedMagmatter);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int structureTier = knobs.get(STRUCTURE_TIER);
-        final int magmatter = structureTier >= 4 ? knobs.get(MAGMATTER_AMOUNT) : 0;
-        return createMaxInputCalculator(knobs).setAmperageOC(false)
-            .setRecipeRule((calculator, recipe) -> {
-                final int recipeTier = recipe.mSpecialValue;
-                final int parallel = computeParallel(magmatter, recipeTier);
-                return calculator.setParallel(parallel)
-                    .setDurationDecreasePerOC(hasPerfectOC(structureTier, recipeTier, parallel) ? 4.0 : 2.0)
-                    .setDurationModifier(structureTier >= 4 ? GTUtility.powInt(0.9999, parallel) : 1);
-            });
-    }
-
     private static int computeParallel(int magmatter, int recipeTier) {
         return Math.max((int) (magmatter / (288 / GTUtility.powInt(2, 4 - recipeTier))), 1);
     }
@@ -466,13 +461,6 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
     @Override
     protected int getPowerPanelParallelLimit() {
         return Integer.MAX_VALUE;
-    }
-
-    @Nonnull
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        return recipe.mSpecialValue <= knobs.get(STRUCTURE_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL
-            : CheckRecipeResultRegistry.NO_RECIPE;
     }
 
     @Override
@@ -776,7 +764,7 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.nanite_fabricator"))
             .addMarkdown(new ResourceLocation("gregtech", "nano-forge"))
-            .addUnlimitedTierSkips()
+            .addSpecLines(describeSpec())
             .addSupportAny()
             .beginStructureBlock(41, 52, 41, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))

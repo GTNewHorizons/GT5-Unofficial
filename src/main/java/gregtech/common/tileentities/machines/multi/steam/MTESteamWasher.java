@@ -49,10 +49,8 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -62,7 +60,6 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.multi.MTEOreWashingPlant;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTESteamMultiBlockBase;
@@ -71,6 +68,11 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> implements ISurvivalConstructable {
+
+    public static final MachineSpec<MTESteamWasher> SPEC = MachineSpec.builder(MTESteamWasher.class, TIERED_SPEC)
+        .modes(MTEOreWashingPlant.ORE_WASH, MTEOreWashingPlant.SIMPLE_WASH)
+        .knob(MACHINE_TIER, machine -> machine.tierMachine)
+        .build();
 
     public MTESteamWasher(String aName) {
         super(aName);
@@ -105,8 +107,6 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
     private static final int HORIZONTAL_OFF_SET = 1;
     private static final int VERTICAL_OFF_SET = 4;
     private static final int DEPTH_OFF_SET = 1;
-
-    private static final List<MachineMode> MODES = List.of(MTEOreWashingPlant.ORE_WASH, MTEOreWashingPlant.SIMPLE_WASH);
 
     private boolean isBroken = true;
 
@@ -283,32 +283,6 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
         checkHasSteamOutputBus(errors);
     }
 
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(MACHINE_TIER, () -> tierMachine);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int machineTier = knobs.get(MACHINE_TIER);
-        return super.createCalculator(knobs).pinParallelBudget()
-            .setNoOverclock(true)
-            .setEUtDiscount(1.25 * machineTier)
-            .setDurationModifier(1.6 / machineTier);
-    }
-
-    @Override
-    protected int getMaxParallel(KnobValues knobs) {
-        return 8;
-    }
-
     @Override
     protected ProcessingLogic createProcessingLogic() {
 
@@ -337,7 +311,7 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
         String anyTieredGlass = StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass");
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(getMachineType())
-            .addSteamBulkMachineInfo(8, 1.25f, 0.625f)
+            .addSpecLines(describeSpec())
             .addInfo(StatCollector.translateToLocal("GT5U.MBTT.Steam.HighPressure"))
             .addInfo(StatCollector.translateToLocal("GT5U.MBTT.Steam.ScrewdriverMode"))
             .beginStructureBlock(9, 6, 5, false)

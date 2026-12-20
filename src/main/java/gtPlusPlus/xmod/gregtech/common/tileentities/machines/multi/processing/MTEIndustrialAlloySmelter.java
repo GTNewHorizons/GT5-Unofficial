@@ -9,7 +9,6 @@ import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 
 import java.text.DecimalFormat;
 import java.util.List;
@@ -19,27 +18,23 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -49,8 +44,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.tooltip.TooltipHelper;
-import gregtech.api.util.tooltip.TooltipTier;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -62,7 +55,6 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
     /** Coil heat needed for each perfect overclock */
     private static final int HEAT_PER_PERFECT_OVERCLOCK = 900;
 
-    private HeatingCoilLevel heatingCapacity;
     private int coilLevel = 0;
 
     private int casingAmount;
@@ -74,6 +66,17 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
         { "VVV", "V-V", "VVV" },
         { "HHH", "H-H", "HHH" },
         { "C~C", "CCC", "CCC" }, };
+
+    public static final MachineSpec<MTEIndustrialAlloySmelter> SPEC = MachineSpec.builder(MTEIndustrialAlloySmelter.class)
+        .knob(Knobs.COIL)
+        .speed((machine, knobs) -> (100 + 5 * (knobs.get(Knobs.COIL).getTier() + 1)) / 100.0)
+        // every HEAT_PER_PERFECT_OVERCLOCK of coil heat counts as one heat overclock
+        .setting("gregtech.spec.industrial_alloy_smelter.heat", (machine, knobs, calculator) -> calculator.setHeatOC(true)
+            .setRecipeHeat(0)
+            .setMachineHeat((int) (knobs.get(Knobs.COIL).getHeat() * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD / HEAT_PER_PERFECT_OVERCLOCK)))
+        .parallels((machine, knobs) -> (knobs.get(Knobs.COIL).getTier() + 1) * GTUtility.getTier(knobs.maxInputVoltage()))
+        .build();
+
     // spotless:on
     private static IStructureDefinition<MTEIndustrialAlloySmelter> STRUCTURE_DEFINITION = null;
 
@@ -124,10 +127,9 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.alloy_smelter"))
+            .addSpecLines(describeSpec())
             .addInfo(StatCollector.translateToLocalFormatted("GT5U.MBTT.Parallel.Base", TooltipHelper.parallelText(StatCollector.translateToLocal("gt.mbtt.formula.voltage_tier_times_coil_tier"))))
-            .addDynamicSpeedBonusInfo(0.05f, TooltipTier.COIL)
-            .addMarkdown(new ResourceLocation("gregtech", "industrial-alloy-smelter"),
-                ImmutableMap.of("heat_per_poc", HEAT_PER_PERFECT_OVERCLOCK))
+            .addSeparator()
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(3, 5, 3, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -159,11 +161,7 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
                         .hint(1)
                         .buildAndChain(
                             onElementPass(x -> ++x.casingAmount, Casings.InconelReinforcedCasing.asElement())))
-                .addElement(
-                    'H',
-                    GTStructureChannels.HEATING_COIL.use(
-                        activeCoils(
-                            ofCoil(MTEIndustrialAlloySmelter::setCoilLevel, MTEIndustrialAlloySmelter::getCoilLevel))))
+                .addElement('H', activeCoils(Knobs.COIL.element()))
                 .addElement('V', Casings.IntegralEncasementEV.asElement())
                 .build();
         }
@@ -185,45 +183,17 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
         coilLevel = 0;
-        setCoilLevel(HeatingCoilLevel.None);
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 4, 0, errors)) return;
-        if (getCoilLevel() == HeatingCoilLevel.None) {
+        if (getKnob(Knobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
         checkCasingMin(errors, casingAmount, 5);
-        coilLevel = getCoilLevel().getTier() + 1;
+        coilLevel = getKnob(Knobs.COIL).getTier() + 1;
         checkHasEnergyHatch(errors);
         checkHasMaintenanceHatch(errors);
         checkHasMufflerHatch(errors);
         checkHasInputBus(errors);
         checkHasOutputBus(errors);
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(Knobs.COIL, this::getCoilLevel);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
-        final int coilTier = coil.getTier() + 1;
-        // every HEAT_PER_PERFECT_OVERCLOCK of coil heat counts as one heat overclock
-        final long heat = coil.getHeat() * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD / HEAT_PER_PERFECT_OVERCLOCK;
-        return super.createCalculator(knobs).setDurationModifier(100.0 / (100 + 5 * coilTier))
-            .setHeatOC(true)
-            .setRecipeHeat(0)
-            .setMachineHeat((int) heat)
-            .setParallel(coilTier * GTUtility.getTier(knobs.maxInputVoltage()));
-    }
-
-    public HeatingCoilLevel getCoilLevel() {
-        return heatingCapacity;
-    }
-
-    public void setCoilLevel(HeatingCoilLevel aCoilLevel) {
-        heatingCapacity = aCoilLevel;
     }
 
     public double getSpeedBonus() {

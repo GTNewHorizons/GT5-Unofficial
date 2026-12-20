@@ -30,17 +30,14 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.misc.GTStructureChannels;
 
@@ -49,6 +46,14 @@ public class MTEIndustrialCompressor extends MTEExtendedPowerMultiBlockBase<MTEI
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTEIndustrialCompressor> SPEC = MachineSpec.builder(MTEIndustrialCompressor.class)
+        .speed(2)
+        .euUsage(0.9)
+        .parallelsPerVoltageTier(2)
+        .requiresMetadataAtMost("gregtech.spec.no_black_hole_recipes", COMPRESSION_TIER, 0)
+        .build();
+
     private static final IStructureDefinition<MTEIndustrialCompressor> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIndustrialCompressor>builder()
         .addShape(
@@ -126,7 +131,7 @@ public class MTEIndustrialCompressor extends MTEExtendedPowerMultiBlockBase<MTEI
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.electric_compressor"))
-            .addBulkMachineInfo(2, 2f, 0.9f)
+            .addSpecLines(describeSpec())
             .beginStructureBlock(7, 8, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("95-103", Casings.ElectricCompressorCasing.getLocalizedName(), false)
@@ -178,21 +183,6 @@ public class MTEIndustrialCompressor extends MTEExtendedPowerMultiBlockBase<MTEI
     @Override
     protected Predicate<GTRecipe> getPatternRecipeFilter() {
         return PATTERN_RECIPE_FILTER;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / 2.0D)
-            .setEUtDiscount(0.9D)
-            .setParallel(2 * GTUtility.getTier(knobs.maxInputVoltage()));
-    }
-
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        if (!PATTERN_RECIPE_FILTER.test(recipe)) {
-            return CheckRecipeResultRegistry.NO_RECIPE;
-        }
-        return super.validateRecipe(knobs, recipe);
     }
 
     @Override

@@ -39,14 +39,13 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.core.material.MaterialsAlloy;
@@ -67,6 +66,12 @@ public class MTECryogenicFreezer extends MTEExtendedPowerMultiBlockBase<MTECryog
     private static final double SPEED_BONUS = 3.0D;
     private static final double EU_MODIFIER = 0.9D;
     private static final int CRYOTHEUM_PER_SECOND = 10;
+
+    public static final MachineSpec<MTECryogenicFreezer> SPEC = MachineSpec.builder(MTECryogenicFreezer.class)
+        .speed(SPEED_BONUS)
+        .euUsage(EU_MODIFIER)
+        .parallels(PARALLELS)
+        .build();
 
     private static IStructureDefinition<MTECryogenicFreezer> STRUCTURE_DEFINITION = null;
 
@@ -90,9 +95,7 @@ public class MTECryogenicFreezer extends MTEExtendedPowerMultiBlockBase<MTECryog
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.multiblock.VacuumFreezer.machine_type"))
-            .addStaticParallelInfo(PARALLELS)
-            .addStaticSpeedInfo((float)SPEED_BONUS)
-            .addStaticEuEffInfo((float)EU_MODIFIER)
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "cryogenic-freezer"),
                 ImmutableMap.<String, Object>builder()
@@ -202,13 +205,6 @@ public class MTECryogenicFreezer extends MTEExtendedPowerMultiBlockBase<MTECryog
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.vacuumFreezerRecipes;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / SPEED_BONUS)
-            .setEUtDiscount(EU_MODIFIER)
-            .setParallel(PARALLELS);
     }
 
     @Override

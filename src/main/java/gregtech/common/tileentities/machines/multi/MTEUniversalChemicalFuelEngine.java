@@ -51,8 +51,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -89,6 +89,7 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
     /** Litres of combustion promoter that one run burns. */
     private static final Knob<Integer> PROMOTER_AMOUNT = Knob
         .ofInt("gregtech:promoter_amount", 0, Integer.MAX_VALUE - 1);
+
     private static final int BURN_TICKS = 20;
     private static final double EFFICIENCY_CEILING = 1.5D;
     private static final int HEATING_TIMER = TickTime.SECOND * 10;
@@ -99,6 +100,14 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
     private int casingAmount;
 
     private IStructureDefinition<MTEUniversalChemicalFuelEngine> STRUCTURE_DEFINITION = null;
+
+    public static final MachineSpec<MTEUniversalChemicalFuelEngine> SPEC = MachineSpec
+        .builder(MTEUniversalChemicalFuelEngine.class)
+        .withoutEnergyHatches()
+        .knob(
+            PROMOTER_AMOUNT,
+            machine -> GTUtility.safeInt(machine.findLiquidAmount(machine.getPromoter(), machine.getStoredFluids())))
+        .build();
 
     public MTEUniversalChemicalFuelEngine(String name) {
         super(name);
@@ -202,11 +211,6 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
             .toolTipFinisher();
         // spotless:on
         return tt;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(PROMOTER_AMOUNT, () -> GTUtility.safeInt(findLiquidAmount(getPromoter(), getStoredFluids())));
     }
 
     @Override

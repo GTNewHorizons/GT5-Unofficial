@@ -17,7 +17,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
@@ -50,8 +49,7 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMaps;
@@ -59,7 +57,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTESteamMultiBlockBase;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -67,6 +64,29 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnaceMulti>
     implements ISurvivalConstructable {
+
+    private static final MachineMode FURNACE = new MachineMode(
+        RecipeMaps.furnaceRecipes,
+        "GT5U.GTPP_MULTI_STEAM_FURNACE.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
+    private static final MachineMode BLASTING = new MachineMode(
+        RecipeMaps.efrBlastingRecipes,
+        "GT5U.GTPP_MULTI_STEAM_FURNACE.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_METAL);
+    private static final MachineMode SMOKER = new MachineMode(
+        RecipeMaps.efrSmokingRecipes,
+        "GT5U.GTPP_MULTI_STEAM_FURNACE.mode.2",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM);
+    private static final List<MachineMode> MODES = EtFuturumRequiem.isModLoaded() ? List.of(FURNACE, BLASTING, SMOKER)
+        : List.of(FURNACE);
+
+    public static final MachineSpec<MTESteamFurnaceMulti> SPEC = MachineSpec
+        .builder(MTESteamFurnaceMulti.class, TIERED_SPEC)
+        .modes(MODES)
+        .knob(MACHINE_TIER, machine -> machine.tierMachine)
+        .mode(BLASTING, stats -> stats.euUsage(2))
+        .mode(SMOKER, stats -> stats.euUsage(2))
+        .build();
 
     public MTESteamFurnaceMulti(String aName) {
         super(aName);
@@ -94,20 +114,6 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
     private int tierGearboxCasing = -1;
     private int tierFireboxCasing = -1;
 
-    private static final MachineMode FURNACE = new MachineMode(
-        RecipeMaps.furnaceRecipes,
-        "GT5U.GTPP_MULTI_STEAM_FURNACE.mode.0",
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
-    private static final MachineMode BLASTING = new MachineMode(
-        RecipeMaps.efrBlastingRecipes,
-        "GT5U.GTPP_MULTI_STEAM_FURNACE.mode.1",
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_METAL);
-    private static final MachineMode SMOKER = new MachineMode(
-        RecipeMaps.efrSmokingRecipes,
-        "GT5U.GTPP_MULTI_STEAM_FURNACE.mode.2",
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM);
-    private static final List<MachineMode> MODES = EtFuturumRequiem.isModLoaded() ? List.of(FURNACE, BLASTING, SMOKER)
-        : List.of(FURNACE);
     private static final SoundResource startSound = Railcraft.isModLoaded() ? SoundResource.RAILCRAFT_STEAM_BURST
         : null;
 
@@ -187,7 +193,7 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
         String anyNormalCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_normal_casing");
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(getMachineType())
-            .addSteamBulkMachineInfo(8, 1.25f, 0.625f);
+            .addSpecLines(describeSpec());
         if (EtFuturumRequiem.isModLoaded()) {
             tt.addMarkdown(new ResourceLocation("gregtech", "steam-furnace-modes"))
                 .addSeparator();
@@ -335,37 +341,9 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
         checkHasSteamOutputBus(errors);
     }
 
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
-    }
-
     @Override
     protected SoundResource getProcessStartSound() {
         return startSound;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(MACHINE_TIER, () -> tierMachine);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int machineTier = knobs.get(MACHINE_TIER);
-        final boolean isFurnaceMode = knobs.mode() == FURNACE;
-        // note that a basic steam machine has .setEUtDiscount(2F).setSpeedBoost(2F). So these are bonuses.
-        return super.createCalculator(knobs).pinParallelBudget()
-            .setNoOverclock(true)
-            .setEUtDiscount(1.25 * machineTier * (isFurnaceMode ? 1 : 2))
-            .setDurationModifier(1.6 / machineTier);
-    }
-
-    @Override
-    protected int getMaxParallel(KnobValues knobs) {
-        return 8;
     }
 
     @Override

@@ -29,14 +29,12 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -45,16 +43,22 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 public class MTEIndustrialElectrolyzer extends MTEExtendedPowerMultiBlockBase<MTEIndustrialElectrolyzer>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
+    private static final double SPEED = 2.8D;
+    private static final int PARALLEL_PER_TIER = 4;
+    private static final double EU_EFFICIENCY = 0.9D;
+    public static final MachineSpec<MTEIndustrialElectrolyzer> SPEC = MachineSpec
+        .builder(MTEIndustrialElectrolyzer.class)
+        .speed(SPEED)
+        .euUsage(EU_EFFICIENCY)
+        .parallelsPerVoltageTier(PARALLEL_PER_TIER)
+        .build();
+
     private static IStructureDefinition<MTEIndustrialElectrolyzer> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     private static final int OFFSET_X = 2;
     private static final int OFFSET_Y = 2;
     private static final int OFFSET_Z = 1;
-
-    private static final int PARALLEL_PER_TIER = 4;
-    private static final double SPEED = 2.8D;
-    private static final double EU_EFFICIENCY = 0.9D;
 
     public MTEIndustrialElectrolyzer(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -149,7 +153,7 @@ public class MTEIndustrialElectrolyzer extends MTEExtendedPowerMultiBlockBase<MT
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.electrolyzer"))
-            .addBulkMachineInfo(PARALLEL_PER_TIER, (float) SPEED, (float) EU_EFFICIENCY)
+            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(5, 5, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
@@ -164,13 +168,6 @@ public class MTEIndustrialElectrolyzer extends MTEExtendedPowerMultiBlockBase<MT
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_electrolyzer_casing"), 1)
             .toolTipFinisher();
         return tt;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / SPEED)
-            .setEUtDiscount(EU_EFFICIENCY)
-            .setParallel(PARALLEL_PER_TIER * GTUtility.getTier(knobs.maxInputVoltage()));
     }
 
     private int casingAmount;

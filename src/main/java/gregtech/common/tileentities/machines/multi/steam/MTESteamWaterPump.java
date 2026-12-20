@@ -45,7 +45,7 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
@@ -59,6 +59,11 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump> implements ISurvivalConstructable {
+
+    public static final MachineSpec<MTESteamWaterPump> SPEC = MachineSpec
+        .builder(MTESteamWaterPump.class, MTESteamMultiBlockBase.SPEC)
+        .parallels(1)
+        .build();
 
     public MTESteamWaterPump(String aName) {
         super(aName);
@@ -237,6 +242,7 @@ public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump>
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(getMachineType())
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "steam-water-pump"),
                 ImmutableMap.<String, Object>of(
@@ -293,10 +299,6 @@ public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump>
     }
 
     // the pump doesn't run recipes
-    @Override
-    protected int getMaxParallel(KnobValues knobs) {
-        return 1;
-    }
 
     @Override
     protected boolean isHighPressure() {

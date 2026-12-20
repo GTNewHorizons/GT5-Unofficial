@@ -28,15 +28,13 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -49,6 +47,13 @@ public class MTEAutoCrafter extends MTEExtendedPowerMultiBlockBase<MTEAutoCrafte
         { "CCC", "CCC", "CCC" },
         { "C~C", "C-C", "CCC" },
         { "CCC", "CCC", "CCC" }, };
+
+    public static final MachineSpec<MTEAutoCrafter> SPEC = MachineSpec.builder(MTEAutoCrafter.class)
+        .speed(3)
+        .euUsage(1)
+        .parallelsPerVoltageTierFromLv(2)
+        .build();
+
     // spotless:on
     private static IStructureDefinition<MTEAutoCrafter> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -76,7 +81,7 @@ public class MTEAutoCrafter extends MTEExtendedPowerMultiBlockBase<MTEAutoCrafte
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.auto_assembler"))
             .addMarkdown(new ResourceLocation("gregtech", "auto-crafter"))
-            .addBulkMachineInfo(2, 3f, 1f)
+            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(3, 3, 3, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
@@ -154,12 +159,6 @@ public class MTEAutoCrafter extends MTEExtendedPowerMultiBlockBase<MTEAutoCrafte
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.assemblerRecipes;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1F / 3F)
-            .setParallel(2 * Math.max(1, GTUtility.getTier(knobs.maxInputVoltage())));
     }
 
     @Override

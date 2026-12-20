@@ -47,8 +47,7 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -75,6 +74,18 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
         { " CAC ", " ABA ", " ABA ", " ABA ", " ABA ", " ABA ", " CAC " } };
 
     private static final String STRUCTURE_PIECE_MAIN = "MAIN";
+    private static final Knob<Integer> PARALLEL = Knob.ofInt("gregtech:transcendent_plasma_mixer_parallel", 1, 1024);
+    public static final MachineSpec<MTETranscendentPlasmaMixer> SPEC = MachineSpec
+        .builder(MTETranscendentPlasmaMixer.class)
+        .withoutEnergyHatches()
+        .knob(PARALLEL, machine -> machine.multiplier)
+        // the voltage is only used for recipe finding
+        .voltage((machine, knobs) -> Long.MAX_VALUE)
+        .singleAmperage()
+        .noOverclocks()
+        .parallels((machine, knobs) -> knobs.get(PARALLEL))
+        .build();
+
     private static final IStructureDefinition<MTETranscendentPlasmaMixer> STRUCTURE_DEFINITION = StructureDefinition
         .<MTETranscendentPlasmaMixer>builder()
         .addShape(STRUCTURE_PIECE_MAIN, structure)
@@ -167,22 +178,6 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.transcendentPlasmaMixerRecipes;
-    }
-
-    private static final Knob<Integer> PARALLEL = Knob.ofInt("gregtech:transcendent_plasma_mixer_parallel", 1, 1024);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(PARALLEL, () -> multiplier);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        // the voltage is only used for recipe finding
-        return new OverclockCalculator().setEUt(Long.MAX_VALUE)
-            .setAmperage(1)
-            .setNoOverclock(true)
-            .setParallel(knobs.get(PARALLEL));
     }
 
     @Override

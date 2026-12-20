@@ -63,8 +63,8 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.CalculatorCache;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -148,6 +148,13 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
     private static final Knob<Integer> MAX_FLUID_USE = Knob.ofInt("gregtech:neutralization_fluid_use", 0, 300_000);
 
     private final ArrayList<MTEHatchToxicResidueSensor> sensorHatches = new ArrayList<>();
+
+    public static final MachineSpec<MTELargeNeutralizationEngine> SPEC = MachineSpec
+        .builder(MTELargeNeutralizationEngine.class)
+        .withoutEnergyHatches()
+        .knob(MAX_FLUID_USE, MTELargeNeutralizationEngine::getMaxFluidUse)
+        .knob(BOOSTER, machine -> Booster.of(machine.boosterEUBoost))
+        .build();
 
     public MTELargeNeutralizationEngine(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -547,12 +554,6 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
             aTotal += aDynamo.maxAmperesOut() * aVoltage;
         }
         return aTotal;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(MAX_FLUID_USE, this::getMaxFluidUse)
-            .add(BOOSTER, () -> Booster.of(boosterEUBoost));
     }
 
     @Override

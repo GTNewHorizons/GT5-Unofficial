@@ -46,7 +46,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -62,7 +62,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtilityClient;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.api.objects.minecraft.BlockPos;
 import gtPlusPlus.core.item.chemistry.general.ItemGenericChemBase;
@@ -84,6 +83,11 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         { "---", "DDD", "CCC", "CCC", "CCC", "CCC", "CCC", "CCC" }, };
     // spotless:on
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTEIsaMill> SPEC = MachineSpec.builder(MTEIsaMill.class)
+        .perfectOverclocks()
+        .build();
+
     private static IStructureDefinition<MTEIsaMill> STRUCTURE_DEFINITION = null;
 
     private static final Set<GTUtility.ItemId> MILLING_BALLS = new HashSet<>();
@@ -120,7 +124,7 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.grinding_machine"))
             .addMarkdown(new ResourceLocation("gregtech", "isamill"))
-            .addPerfectOCInfo()
+            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(3, 3, 8, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
@@ -471,11 +475,6 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
 
     private void setDamage(ItemStack stack, int amount) {
         ItemGenericChemBase.setMillingBallDamage(stack, amount);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).enablePerfectOC();
     }
 
     @Override

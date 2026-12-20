@@ -33,14 +33,13 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -54,6 +53,14 @@ public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MT
     private static final int OFFSET_Z = 0;
 
     private int casingAmount;
+
+    public static final MachineSpec<MTEAdvImplosionCompressor> SPEC = MachineSpec
+        .builder(MTEAdvImplosionCompressor.class)
+        .speed(2)
+        .euUsage(1)
+        .parallels((machine, knobs) -> GTUtility.getTier(knobs.maxInputVoltage()) / 2 + 1)
+        .build();
+
     private static final IStructureDefinition<MTEAdvImplosionCompressor> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEAdvImplosionCompressor>builder()
         .addShape(
@@ -100,8 +107,7 @@ public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MT
         final String anyCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_casing");
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.implosion_compressor_basic"))
             .addMarkdown(new ResourceLocation("gregtech", "adv-implosion-compressor"))
-            .addStaticSpeedInfo(2f)
-            .addStaticEuEffInfo(1f)
+            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(7, 9, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
@@ -183,12 +189,6 @@ public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MT
     @Override
     public int getRecipeCatalystPriority() {
         return -1;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / 2.0D)
-            .setParallel(GTUtility.getTier(knobs.maxInputVoltage()) / 2 + 1);
     }
 
     @Override

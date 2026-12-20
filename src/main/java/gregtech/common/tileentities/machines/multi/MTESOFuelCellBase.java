@@ -26,8 +26,8 @@ import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.CalculatorCache;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -57,6 +57,10 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
         { "CCC", "SSS", "SSS", "SSS", "CCC" },};
     // spotless:on
 
+    public static final MachineSpec<?> SPEC = MachineSpec.builder(MTESOFuelCellBase.class)
+        .withoutEnergyHatches()
+        .build();
+
     protected MTESOFuelCellBase(int id, String langKey, String regionalName, int steamPerTick, int oxygenPerTick,
         int aEUPerTick) {
         super(id, langKey, regionalName);
@@ -82,8 +86,6 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
     public abstract FluidStack getSteamOutput(long stackSize);
 
     // the generator doesn't have energy hatches
-    @Override
-    protected void declareKnobs(KnobList knobs) {}
 
     @Override
     public FuelCalculator createFuelCalculator(KnobValues knobs) {

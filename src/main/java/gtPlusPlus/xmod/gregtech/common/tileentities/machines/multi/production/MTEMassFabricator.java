@@ -46,6 +46,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
@@ -58,7 +59,6 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -74,11 +74,12 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
         RecipeMaps.recyclerRecipes,
         "GT5U.GTPP_MULTI_MASS_FABRICATOR.mode.1",
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_RECYCLING);
-    private static final List<MachineMode> MODES = List.of(MASS_FAB, SCRAP);
+
     private static final int SCRAP_PARALLELS = 64;
     private static final int SCRAP_DURATION_TICKS = 40;
     private static final int SCRAP_BASE_CHANCE = 1250;
     private static final int UU_PARALLELS_PER_TIER = 8;
+
     // Chance out of 10000, so 1000 is 10%
     private static final int SCRAP_CHANCE_PER_TIER = 1000;
 
@@ -89,6 +90,15 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
         { "CGGGC", "G---G", "G---G", "G---G", "CGGGC" },
         { "CGGGC", "G---G", "G---G", "G---G", "CGGGC" },
         { "CC~CC", "CHHHC", "CHHHC", "CHHHC", "CCCCC" }, };
+    public static final MachineSpec<MTEMassFabricator> SPEC = MachineSpec.builder(MTEMassFabricator.class)
+        .modes(MASS_FAB, SCRAP)
+        .speed(1)
+        .euUsage(0.8)
+        .perfectOverclocks()
+        .mode(MASS_FAB, stats -> stats.parallelsPerVoltageTierFromLv(UU_PARALLELS_PER_TIER))
+        .mode(SCRAP, stats -> stats.parallels(SCRAP_PARALLELS))
+        .build();
+
     // spotless:on
     private static IStructureDefinition<MTEMassFabricator> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -110,18 +120,10 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.mass_fabricator"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "mass-fabricator"),
-                ImmutableMap.of(
-                    "scrap_parallels",
-                    SCRAP_PARALLELS,
-                    "uu_parallels",
-                    UU_PARALLELS_PER_TIER,
-                    "scrap_chance",
-                    SCRAP_CHANCE_PER_TIER / 100))
-            .addStaticSpeedInfo(1f)
-            .addStaticEuEffInfo(0.8f)
-            .addPerfectOCInfo()
+                ImmutableMap.of("scrap_chance", SCRAP_CHANCE_PER_TIER / 100))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(5, 4, 5, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -203,20 +205,6 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
     @Override
     public ITexture getCasingTexture() {
         return Casings.MatterFabricatorCasing.getCasingTexture();
-    }
-
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int uuParallel = UU_PARALLELS_PER_TIER * Math.max(1, GTUtility.getTier(knobs.maxInputVoltage()));
-        return super.createCalculator(knobs).setEUtDiscount(0.8D)
-            .enablePerfectOC()
-            .setParallel(knobs.mode() == SCRAP ? SCRAP_PARALLELS : uuParallel);
     }
 
     @Override

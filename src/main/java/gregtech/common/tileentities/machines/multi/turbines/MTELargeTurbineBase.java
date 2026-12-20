@@ -40,9 +40,9 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.logic.CalculatorCache;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.Knobs;
 import gregtech.api.logic.knob.TurbineRotor;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -60,6 +60,13 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
     implements ISurvivalConstructable, INEIPreviewModifier, FuelGenerator {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTELargeTurbineBase> SPEC = MachineSpec.builder(MTELargeTurbineBase.class)
+        .withoutEnergyHatches()
+        .knob(Knobs.TURBINE_ROTOR, machine -> TurbineRotor.of(machine.getControllerSlot()))
+        .knob(Knobs.LOOSE_FIT, machine -> machine.looseFit)
+        .build();
+
     private static final ClassValue<IStructureDefinition<MTELargeTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
         @Override
@@ -254,12 +261,6 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
             this.mEfficiencyIncrease = 10;
             return CheckRecipeResultRegistry.GENERATING;
         }
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(Knobs.TURBINE_ROTOR, () -> TurbineRotor.of(getControllerSlot()))
-            .add(Knobs.LOOSE_FIT, () -> looseFit);
     }
 
     public abstract int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine,

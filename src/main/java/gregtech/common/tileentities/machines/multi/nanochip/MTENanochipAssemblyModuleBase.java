@@ -43,9 +43,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.EnergyHatch;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
@@ -91,6 +91,18 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
         threshold -> threshold == null ? "none" : threshold.title);
     /** The module's percentage of the EU/t of the complex. */
     private static final Knob<Integer> POWER_SHARE = Knob.ofInt("gregtech:nanochip_power_share", 1, 100);
+    public static final MachineSpec<?> SPEC = MachineSpec
+        .<MTENanochipAssemblyModuleBase<?>>builder(MTENanochipAssemblyModuleBase.class)
+        .knob(Knobs.ENERGY_HATCH, machine -> machine.getComplexEnergyHatch())
+        .knob(Knobs.ENERGY_HATCH_COUNT, machine -> machine.countComplexEnergyHatches())
+        .knob(CALIBRATION, machine -> machine.baseMulti == null ? null : machine.baseMulti.currentThreshold)
+        // getMaxInputEu() of a placed module returns the EU/t after the split
+        .knob(POWER_SHARE, machine -> 100)
+        .voltage("gregtech.spec.nanochip_module.power_share", (machine, knobs) -> computeAvailableEUt(knobs))
+        .singleAmperage()
+        .parallels(Integer.MAX_VALUE)
+        .recipeRule("gregtech.spec.nanochip_module.overclocks", MTENanochipAssemblyModuleBase::overclockForRecipe)
+        .build();
 
     // a recipe of fewer than 5 seconds requires sub-ticking
     private static final int MIN_OVERCLOCKED_DURATION = 5 * SECONDS;
@@ -455,13 +467,10 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
         return true;
     }
 
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(Knobs.ENERGY_HATCH, () -> baseMulti == null ? null : EnergyHatch.of(baseMulti.getEnergyHatch()))
-            .add(Knobs.ENERGY_HATCH_COUNT, this::countComplexEnergyHatches)
-            .add(CALIBRATION, () -> baseMulti == null ? null : baseMulti.currentThreshold)
-            // getMaxInputEu() of a placed module returns the EU/t after the split
-            .add(POWER_SHARE, () -> 100);
+    @Nullable
+    private EnergyHatch getComplexEnergyHatch() {
+        if (baseMulti == null) return null;
+        return EnergyHatch.of(baseMulti.getEnergyHatch());
     }
 
     // the energy hatches of the complex power the modules
@@ -476,20 +485,13 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
         return availableEUt;
     }
 
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final long availableEUt = computeAvailableEUt(knobs);
-
-        // the 2/2 overclocks of the recipe come first, and the 2/4 overclocks use the EU/t that the parallels leave
-        return new OverclockCalculator().setEUt(availableEUt)
-            .setAmperageOC(true)
-            .setParallel(Integer.MAX_VALUE)
-            .setRecipeRule((calculator, recipe) -> {
-                final GTRecipe overclocked = overclockRecipe(knobs, recipe);
-                return calculator.setRecipeEUt(overclocked.mEUt)
-                    .setDuration(overclocked.mDuration)
-                    .setMaxOverclocks(countMaxOverclocks(overclocked.mDuration));
-            });
+    // the 2/2 overclocks of the recipe come first, and the 2/4 overclocks use the EU/t that the parallels leave
+    private static OverclockCalculator overclockForRecipe(MTENanochipAssemblyModuleBase<?> machine, KnobValues knobs,
+        OverclockCalculator calculator, GTRecipe recipe) {
+        final GTRecipe overclocked = machine.overclockRecipe(knobs, recipe);
+        return calculator.setRecipeEUt(overclocked.mEUt)
+            .setDuration(overclocked.mDuration)
+            .setMaxOverclocks(countMaxOverclocks(overclocked.mDuration));
     }
 
     private static long computeAvailableEUt(KnobValues knobs) {

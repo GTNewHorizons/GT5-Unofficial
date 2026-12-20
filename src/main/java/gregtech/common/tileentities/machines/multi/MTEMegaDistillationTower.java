@@ -22,8 +22,6 @@ import static gregtech.api.util.GTStructureUtility.ofSheetMetal;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentTranslation;
@@ -54,9 +52,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.RecipeMaps;
@@ -64,7 +61,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -79,7 +75,6 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
         RecipeMaps.distilleryRecipes,
         "GT5U.MDT.mode.1",
         OVERLAY_BUTTON_MACHINEMODE_DISTILLING);
-    private static final List<MachineMode> MODES = List.of(TOWER, DISTILLERY);
 
     protected final List<List<MTEHatchOutput>> outputHatchesPerLayer = new ArrayList<>();
 
@@ -98,6 +93,7 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
 
     protected static final String STRUCTURE_PIECE_LAYER = "layer";
     protected static final String STRUCTURE_PIECE_TOP = "top";
+
     private static final IStructureDefinition<MTEMegaDistillationTower> STRUCTURE_DEFINITION;
 
     static {
@@ -214,6 +210,29 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
                     .buildAndChain(Casings.BronzePipeCasing.asElement()))
             .build();
     }
+
+    private static final Knob<Integer> TOWER_HEIGHT = Knobs.HEIGHT.range(2, 6)
+        .inStructureSize(GTStructureChannels.STRUCTURE_HEIGHT, height -> height - 1);
+    private static final double DISTILLERY_SPEED = 2.0D;
+    private static final double DISTILLERY_EU_EFFICIENCY = 0.5D;
+    private static final double TOWER_SPEED = 1.5D;
+    private static final double TOWER_EU_EFFICIENCY = 0.9D;
+    public static final MachineSpec<MTEMegaDistillationTower> SPEC = MachineSpec.builder(MTEMegaDistillationTower.class)
+        .modes(TOWER, DISTILLERY)
+        .knob(TOWER_HEIGHT, machine -> machine.height)
+        .totalInputVoltage()
+        .mode(
+            TOWER,
+            stats -> stats.speed(TOWER_SPEED)
+                .euUsage(TOWER_EU_EFFICIENCY)
+                .parallels((machine, knobs) -> Configuration.Multiblocks.megaMachinesMax))
+        .mode(
+            DISTILLERY,
+            stats -> stats.speed(DISTILLERY_SPEED)
+                .euUsage(DISTILLERY_EU_EFFICIENCY)
+                .parallels(
+                    (machine, knobs) -> Configuration.Multiblocks.megaMachinesMax * (1 + knobs.get(TOWER_HEIGHT) / 2)))
+        .build();
 
     public MTEMegaDistillationTower(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -516,48 +535,10 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
             .sendChatTrans(aPlayer, "GT5U.MULTI_MACHINE_CHANGE", new ChatComponentTranslation(getMachineModeKey()));
     }
 
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
-    }
-
     @Override
     public int getRecipeCatalystPriority() {
         return -1;
     }
-
-    private static final Knob<Integer> TOWER_HEIGHT = Knobs.HEIGHT.range(2, 6)
-        .inStructureSize(GTStructureChannels.STRUCTURE_HEIGHT, height -> height - 1);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(TOWER_HEIGHT, () -> height);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final OverclockCalculator calculator = createMaxInputCalculator(knobs);
-        final int megaMachinesMax = Configuration.Multiblocks.megaMachinesMax;
-        if (knobs.mode() == DISTILLERY) {
-            // make it compete with dangote somewhat. it will still be less eu efficient. numbers can be tweaked
-            return calculator.setDurationModifier(1.0D / DISTILLERY_SPEED)
-                .setEUtDiscount(DISTILLERY_EU_EFFICIENCY)
-                .setParallel(megaMachinesMax * (1 + knobs.get(TOWER_HEIGHT) / 2));
-        }
-
-        // same here, still worse than dangote but with laser
-        return calculator.setDurationModifier(1.0D / TOWER_SPEED)
-            .setEUtDiscount(TOWER_EU_EFFICIENCY)
-            .setParallel(megaMachinesMax);
-    }
-
-    private static final double DISTILLERY_SPEED = 2.0D;
-    private static final double DISTILLERY_EU_EFFICIENCY = 0.5D;
-
-    private static final double TOWER_SPEED = 1.5D;
-    private static final double TOWER_EU_EFFICIENCY = 0.9D;
 
     @Override
     public boolean supportsVoidProtection() {
@@ -584,17 +565,12 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.mega_distillation_tower"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "mega-distillation-tower"),
                 ImmutableMap.<String, Object>builder()
-                    .put("mega_max", Configuration.Multiblocks.megaMachinesMax)
-                    .put("distillery_speed", (int) (DISTILLERY_SPEED * 100))
-                    .put("distillery_eu_eff", (int) (DISTILLERY_EU_EFFICIENCY * 100))
-                    .put("tower_speed", (int) (TOWER_SPEED * 100))
-                    .put("tower_eu_eff", (int) (TOWER_EU_EFFICIENCY * 100))
                     .build())
             .addSupportAny()
-            .addUnlimitedTierSkips()
             .addInfo(EnumChatFormatting.GOLD + StatCollector.translateToLocal("gt.mbtt.flavor.mega_distillation_tower"))
             .beginVariableStructureBlock(15, 15, 30, 54, 9, 9, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))

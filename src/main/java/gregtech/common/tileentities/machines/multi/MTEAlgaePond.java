@@ -9,7 +9,6 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
@@ -46,12 +45,11 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
@@ -60,7 +58,6 @@ import gregtech.api.util.GTStreamUtil;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
@@ -75,7 +72,6 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
     private static final int OFFSET_Z = 0;
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private int tier = -1;
-    private int glassTier = -1;
     private int casingAmount;
     private boolean needsWaterFill = false;
     private static final String[][] structure = { { "BBB", "BCB", "BCB", "B~B", "BBB", "B B" },
@@ -84,6 +80,20 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
         { " A ", "AEA", "ADA", "AEA", " A ", "   " }, { " A ", "AEA", "ADA", "AEA", " A ", "   " },
         { " A ", "AEA", "ADA", "AEA", " A ", "   " }, { " A ", "AEA", "AEA", "AEA", " A ", "   " },
         { "BBB", "BCB", "BCB", "BCB", "BBB", "B B" } };
+
+    private static final Knob<Integer> POND_TIER = Knob.ofInt("gregtech:algae_pond_tier", 0, 13);
+    public static final MachineSpec<MTEAlgaePond> SPEC = MachineSpec.builder(MTEAlgaePond.class)
+        .knob(POND_TIER, machine -> machine.tier)
+        .noOverclocks()
+        .recipeRule(
+            "gregtech.spec.algae_pond.recipe_eut",
+            (machine, knobs, calculator, recipe) -> calculator.setRecipeEUt(getRecipeEUt(knobs.get(POND_TIER))))
+        .requires(
+            "gregtech.spec.algae_pond.power",
+            (machine, knobs, recipe) -> getRecipeEUt(knobs.get(POND_TIER)) > knobs.voltage() * knobs.amperage()
+                ? CheckRecipeResultRegistry.insufficientPower(getRecipeEUt(knobs.get(POND_TIER)))
+                : CheckRecipeResultRegistry.SUCCESSFUL)
+        .build();
 
     private static IStructureDefinition<MTEAlgaePond> STRUCTURE_DEFINITION = null;
 
@@ -110,6 +120,7 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.algae_pond"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "algae-pond"),
                 ImmutableMap.<String, Object>builder().build())
@@ -138,7 +149,7 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
         if (STRUCTURE_DEFINITION == null) {
             STRUCTURE_DEFINITION = StructureDefinition.<MTEAlgaePond>builder()
                 .addShape(STRUCTURE_PIECE_MAIN, structure)
-                .addElement('A', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+                .addElement('A', Knobs.GLASS.element())
                 .addElement(
                     'B',
                     buildHatchAdder(MTEAlgaePond.class).atLeast(InputBus, OutputBus, Energy, InputHatch, Maintenance)
@@ -180,7 +191,6 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         needsWaterFill = false;
         casingAmount = 0;
-        glassTier = -1;
         tier = -1;
 
         if (!checkPiece(STRUCTURE_PIECE_MAIN, OFFSET_X, OFFSET_Y, OFFSET_Z, errors)) {
@@ -201,7 +211,7 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
 
         if (!mEnergyHatches.isEmpty()) {
             int inputTier = (int) getInputVoltageTier();
-            if (glassTier < inputTier) {
+            if (getKnob(Knobs.GLASS, -1) < inputTier) {
                 errors.add(StructureErrors.glassTierNotEnough(inputTier));
                 return;
             }
@@ -274,29 +284,6 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
         if (aBaseMetaTileEntity.isClientSide()) {
             this.tier = (int) getInputVoltageTier();
         }
-    }
-
-    private static final Knob<Integer> POND_TIER = Knob.ofInt("gregtech:algae_pond_tier", 0, 13);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(POND_TIER, () -> tier);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final long recipeEUt = getRecipeEUt(knobs.get(POND_TIER));
-        return super.createCalculator(knobs).setNoOverclock(true)
-            .setRecipeRule((calculator, recipe) -> calculator.setRecipeEUt(recipeEUt));
-    }
-
-    @Override
-    @Nonnull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        final long recipeEUt = getRecipeEUt(knobs.get(POND_TIER));
-        return recipeEUt > knobs.voltage() * knobs.amperage() ? CheckRecipeResultRegistry.insufficientPower(recipeEUt)
-            : CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     @Override

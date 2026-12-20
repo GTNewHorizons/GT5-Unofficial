@@ -14,12 +14,9 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.HatchElement.PyrotheumHatch;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.List;
-
-import javax.annotation.Nonnull;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -42,29 +39,23 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
@@ -81,6 +72,16 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     /** Pyrotheum drained every second while running */
     private static final int PYROTHEUM_PER_SECOND = 10;
 
+    public static final MachineSpec<MTEAdvEBF> SPEC = MachineSpec.builder(MTEAdvEBF.class)
+        .knob(Knobs.COIL)
+        .speed(2.2)
+        .euUsage(0.9)
+        .coilHeat(Knobs.COIL)
+        .heatOverclocks()
+        .parallels(8)
+        .requiresRecipeHeat()
+        .build();
+
     private static IStructureDefinition<MTEAdvEBF> STRUCTURE_DEFINITION = null;
     // spotless:off
     private static final String[][] structure = {
@@ -91,8 +92,6 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     // spotless:on
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private int casingAmount;
-
-    private HeatingCoilLevel coilLevel = HeatingCoilLevel.None;
 
     public MTEAdvEBF(int id, String langKey, String regionalName) {
         super(id, langKey, regionalName);
@@ -112,9 +111,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.blast_furnace_volcanus"))
-            .addStaticParallelInfo(8)
-            .addStaticSpeedInfo(2.2f)
-            .addStaticEuEffInfo(0.9f)
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "volcanus"),
                 ImmutableMap.of(
@@ -161,10 +158,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
                             .hint(1)
                             .build(),
                         onElementPass(x -> ++x.casingAmount, Casings.VolcanusCasing.asElement())))
-                .addElement(
-                    'H',
-                    GTStructureChannels.HEATING_COIL
-                        .use(activeCoils(ofCoil(MTEAdvEBF::setCoilLevel, MTEAdvEBF::getCoilLevel))))
+                .addElement('H', activeCoils(Knobs.COIL.element()))
                 .build();
         }
         return STRUCTURE_DEFINITION;
@@ -184,11 +178,10 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     @Override
     public void checkMachine(IGregTechTileEntity igte, ItemStack stack, List<StructureError> errors) {
         casingAmount = 0;
-        setCoilLevel(HeatingCoilLevel.None);
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 3, 0, errors)) return;
         checkCasingMin(errors, casingAmount, 6);
 
-        if (getCoilLevel() == HeatingCoilLevel.None) {
+        if (getKnob(Knobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
 
@@ -232,33 +225,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
 
     @Override
     protected MaxSpecialValue getPatternRecipeFilter() {
-        return new MaxSpecialValue(getCoilLevel().getHeat());
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(Knobs.COIL, this::getCoilLevel);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / 2.2D)
-            .setEUtDiscount(0.9D)
-            .setHeatOC(true)
-            .setHeatDiscount(true)
-            .setMachineHeat(
-                (int) knobs.get(Knobs.COIL)
-                    .getHeat())
-            .setParallel(8);
-    }
-
-    @Override
-    @Nonnull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        return recipe.mSpecialValue <= knobs.get(Knobs.COIL)
-            .getHeat() ? CheckRecipeResultRegistry.SUCCESSFUL
-                : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
+        return new MaxSpecialValue(getKnob(Knobs.COIL).getHeat());
     }
 
     @Override
@@ -316,14 +283,6 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
         }
     }
 
-    public HeatingCoilLevel getCoilLevel() {
-        return coilLevel;
-    }
-
-    public void setCoilLevel(HeatingCoilLevel coilLevel) {
-        this.coilLevel = coilLevel;
-    }
-
     @Override
     public boolean supportsInputSeparation() {
         return true;
@@ -348,7 +307,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setInteger("heatingCapacity", (int) coilLevel.getHeat());
+        tag.setInteger("heatingCapacity", (int) getKnob(Knobs.COIL).getHeat());
     }
 
     @Override

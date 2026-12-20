@@ -19,7 +19,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_HEARTH_GLOW;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
@@ -49,7 +48,6 @@ import bartworks.common.configs.Configuration;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
@@ -61,9 +59,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
@@ -77,7 +75,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEExothermicHearthGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -94,6 +91,22 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
     private static final int VERTICAL_OFFSET = 39;
     private static final int HORIZONTAL_OFFSET = 11;
     private static final int DEPTH_OFFSET = 1;
+
+    /** Highest parallel multiplier reachable by heating up */
+    private static final float MAX_PARALLEL_MULTIPLIER = 2;
+    private static final Knob<Float> PARALLEL_MODIFIER = Knob
+        .ofValues("gregtech:exothermic_parallel_modifier", List.of(1f, MAX_PARALLEL_MULTIPLIER), String::valueOf);
+    public static final MachineSpec<MTEExothermicHearth> SPEC = MachineSpec.builder(MTEExothermicHearth.class)
+        .knob(Knobs.COIL)
+        .knob(PARALLEL_MODIFIER, machine -> machine.parallelModifier)
+        .totalInputVoltage()
+        .heat((machine, knobs) -> getHeat(knobs))
+        .heatOverclocks()
+        .parallels(
+            (machine, knobs) -> Math.floor(knobs.get(PARALLEL_MODIFIER) * Configuration.Multiblocks.megaMachinesMax))
+        .requiresRecipeHeat()
+        .build();
+
     private static final IStructureDefinition<MTEExothermicHearth> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEExothermicHearth>builder()
         .addShape(
@@ -149,10 +162,7 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
         .addElement('B', Casings.HeatProofMachineCasing.asElement())
         .addElement('C', Casings.BlackPlutoniumItemPipeCasing.asElement())
         .addElement('D', Casings.TungstensteelPipeCasing.asElement())
-        .addElement(
-            'E',
-            GTStructureChannels.HEATING_COIL
-                .use(activeCoils(ofCoil(MTEExothermicHearth::setCoilLevel, MTEExothermicHearth::getCoilLevel))))
+        .addElement('E', activeCoils(Knobs.COIL.element()))
         .addElement('F', Casings.RadiantNaquadahAlloyCasing.asElement())
         .addElement('G', ofFrame(Materials.PrismaticNaquadah))
         .addElement('H', Casings.ThermalContainmentCasing.asElement())
@@ -198,22 +208,18 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.blast_furnace_exh"))
-            .addStaticParallelInfo(Configuration.Multiblocks.megaMachinesMax)
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "exothermic-hearth"),
                 ImmutableMap.<String, Object>builder()
-                    .put("discount_heat", OverclockCalculator.HEAT_DISCOUNT_THRESHOLD)
                     .put("heat_per_tier", MTEElectricBlastFurnace.HEAT_PER_VOLTAGE_TIER)
                     .put("start_tier", MTEElectricBlastFurnace.BASE_TIER_FOR_HEAT_INCREASE)
-                    .put("perfect_oc_heat", OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD)
                     .put("max_multiplier", MAX_PARALLEL_MULTIPLIER)
                     .put("heatup_minutes", HEATUP_MINUTES)
                     .put("pyrotheum", PYROTHEUM_DRAIN_BASE)
                     .put("max_pyrotheum", PYROTHEUM_DRAIN_BASE * MAX_PARALLEL_MULTIPLIER)
                     .put("pyrotheum_speedup", PYROTHEUM_HEATUP_SPEEDUP)
-                    .put("eu_discount_percent", OverclockCalculator.DEFAULT_HEAT_DISCOUNT_PERCENT_FOR_TOOLTIPS)
                     .build())
-            .addUnlimitedTierSkips()
             .addSupportAny()
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(23, 43, 23, true)
@@ -241,7 +247,6 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
         return tt;
     }
 
-    private HeatingCoilLevel coilLevel;
     private int heatingCapacity;
     private int glassTier = -1;
 
@@ -264,29 +269,6 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
     private boolean checkFluid(int amount) {
         final FluidStack fluidToDrain = new FluidStack(TFFluids.fluidPyrotheum, amount);
         return this.depleteInput(fluidToDrain, true);
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(Knobs.COIL, this::getCoilLevel)
-            .add(PARALLEL_MODIFIER, () -> parallelModifier);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int parallel = (int) Math.floor(knobs.get(PARALLEL_MODIFIER) * Configuration.Multiblocks.megaMachinesMax);
-        return createMaxInputCalculator(knobs).setMachineHeat(getHeat(knobs))
-            .setHeatOC(true)
-            .setHeatDiscount(true)
-            .setParallel(parallel);
-    }
-
-    @Override
-    @Nonnull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        return recipe.mSpecialValue <= getHeat(knobs) ? CheckRecipeResultRegistry.SUCCESSFUL
-            : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
     }
 
     private static int getHeat(KnobValues knobs) {
@@ -316,8 +298,6 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
     private float parallelModifier = 1;
     public boolean isPyroSupplied = false;
     private static final int PYROTHEUM_DRAIN_BASE = 250;
-    /** Highest parallel multiplier reachable by heating up */
-    private static final float MAX_PARALLEL_MULTIPLIER = 2;
     /** Minutes of constant running (without pyrotheum) to go from 1x to {@link #MAX_PARALLEL_MULTIPLIER} */
     private static final int HEATUP_MINUTES = 30;
     /** How much faster the machine heats up while pyrotheum is supplied */
@@ -327,8 +307,6 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
     private static final float INCREMENT_BASE = (MAX_PARALLEL_MULTIPLIER - 1)
         / (HEATUP_MINUTES * 60f * 20 / HEATUP_INTERVAL_TICKS);
     private static final float INCREMENT_PYRO = INCREMENT_BASE * PYROTHEUM_HEATUP_SPEEDUP;
-    private static final Knob<Float> PARALLEL_MODIFIER = Knob
-        .ofValues("gregtech:exothermic_parallel_modifier", List.of(1f, MAX_PARALLEL_MULTIPLIER), String::valueOf);
 
     @Override
     public boolean onRunningTick(ItemStack aStack) {
@@ -449,7 +427,6 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
         if (this.mMachine) return -1;
         int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 5);
         this.glassTier = -1;
-        this.setCoilLevel(HeatingCoilLevel.None);
         return this.survivalBuildPiece(
             STRUCTURE_PIECE_MAIN,
             stackSize,
@@ -462,22 +439,13 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
             true);
     }
 
-    public void setCoilLevel(HeatingCoilLevel aCoilLevel) {
-        this.coilLevel = aCoilLevel;
-    }
-
-    public HeatingCoilLevel getCoilLevel() {
-        return this.coilLevel;
-    }
-
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         this.heatingCapacity = 0;
         this.glassTier = -1;
         this.casingAmount = 0;
-        this.setCoilLevel(HeatingCoilLevel.None);
         if (!this.checkPiece(STRUCTURE_PIECE_MAIN, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET, errors)) return;
-        if (this.getCoilLevel() == HeatingCoilLevel.None) {
+        if (getKnob(Knobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
         checkCasingMin(errors, casingAmount, 1800);
@@ -501,7 +469,7 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
             }
         }
         if (errors.isEmpty()) {
-            this.heatingCapacity = (int) getCoilLevel().getHeat()
+            this.heatingCapacity = (int) getKnob(Knobs.COIL).getHeat()
                 + MTEElectricBlastFurnace.HEAT_PER_VOLTAGE_TIER * (GTUtility.getTierExtended(this.getMaxInputEu())
                     - MTEElectricBlastFurnace.BASE_TIER_FOR_HEAT_INCREASE);
         }

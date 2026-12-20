@@ -12,11 +12,8 @@ import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 
 import java.util.List;
-
-import javax.annotation.Nonnull;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -36,7 +33,6 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -44,21 +40,16 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -67,7 +58,6 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEIndustrialDehydrator>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private HeatingCoilLevel heatingCapacity;
     private int casingCount;
     private static final String STRUCTURE_PIECE_MAIN = "main";
     // spotless:off
@@ -81,7 +71,7 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
     private static final int OFFSET_X = 1;
     private static final int OFFSET_Y = 4;
     private static final int OFFSET_Z = 0;
-    private static IStructureDefinition<MTEIndustrialDehydrator> STRUCTURE_DEFINITION = null;
+
     private static final MachineMode VACUUM_FURNACE = new MachineMode(
         RecipeMaps.vacuumFurnaceRecipes,
         "GT5U.GTPP_MULTI_INDUSTRIAL_DEHYDRATOR.mode.0",
@@ -90,7 +80,18 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
         RecipeMaps.chemicalDehydratorNonCellRecipes,
         "GT5U.GTPP_MULTI_INDUSTRIAL_DEHYDRATOR.mode.1",
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
-    private static final List<MachineMode> MODES = List.of(VACUUM_FURNACE, DEHYDRATOR);
+    public static final MachineSpec<MTEIndustrialDehydrator> SPEC = MachineSpec.builder(MTEIndustrialDehydrator.class)
+        .modes(VACUUM_FURNACE, DEHYDRATOR)
+        .knob(Knobs.COIL)
+        .speed(2.2)
+        .euUsage(0.5)
+        .coilHeat(Knobs.COIL)
+        .heatOverclocks()
+        .parallels(4)
+        .requiresRecipeHeat()
+        .build();
+
+    private static IStructureDefinition<MTEIndustrialDehydrator> STRUCTURE_DEFINITION = null;
 
     public MTEIndustrialDehydrator(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -110,9 +111,7 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.vacuum_furnace_dehydrator"))
-            .addStaticParallelInfo(4)
-            .addStaticSpeedInfo(2.2f)
-            .addStaticEuEffInfo(0.5f)
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "industrial-dehydrator"),
                 ImmutableMap.of(
@@ -147,11 +146,7 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
                         .casingIndex(Casings.VacuumCasing.textureId)
                         .hint(1)
                         .buildAndChain(onElementPass(x -> ++x.casingCount, Casings.VacuumCasing.asElement())))
-                .addElement(
-                    'H',
-                    GTStructureChannels.HEATING_COIL.use(
-                        activeCoils(
-                            ofCoil(MTEIndustrialDehydrator::setCoilLevel, MTEIndustrialDehydrator::getCoilLevel))))
+                .addElement('H', activeCoils(Knobs.COIL.element()))
                 .build();
         }
         return STRUCTURE_DEFINITION;
@@ -180,10 +175,9 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingCount = 0;
-        setCoilLevel(HeatingCoilLevel.None);
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 4, 0, errors)) return;
         checkCasingMin(errors, casingCount, 4);
-        if (getCoilLevel() == HeatingCoilLevel.None) {
+        if (getKnob(Knobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
         checkHasEnergyHatch(errors);
@@ -212,41 +206,9 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
         return Casings.VacuumCasing.getCasingTexture();
     }
 
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
-    }
-
     @Override
     protected MaxSpecialValue getPatternRecipeFilter() {
-        return new MaxSpecialValue(getCoilLevel().getHeat());
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(Knobs.COIL, this::getCoilLevel);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).setDurationModifier(1.0D / 2.2D)
-            .setEUtDiscount(0.5D)
-            .setHeatOC(true)
-            .setHeatDiscount(true)
-            .setMachineHeat(
-                (int) knobs.get(Knobs.COIL)
-                    .getHeat())
-            .setParallel(4);
-    }
-
-    @Override
-    @Nonnull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        return recipe.mSpecialValue <= knobs.get(Knobs.COIL)
-            .getHeat() ? CheckRecipeResultRegistry.SUCCESSFUL
-                : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
+        return new MaxSpecialValue(getKnob(Knobs.COIL).getHeat());
     }
 
     @Override
@@ -257,14 +219,6 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
         return PollutionConfig.pollutionPerSecondMultiIndustrialDehydrator;
-    }
-
-    public HeatingCoilLevel getCoilLevel() {
-        return heatingCapacity;
-    }
-
-    public void setCoilLevel(HeatingCoilLevel coilLevel) {
-        heatingCapacity = coilLevel;
     }
 
     @Override

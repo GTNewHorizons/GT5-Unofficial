@@ -65,9 +65,9 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
@@ -81,7 +81,6 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.blocks.BlockCasings12;
@@ -143,6 +142,34 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
 
     private boolean staticAnimations = false;
     // spotless:off
+
+    private static final Knob<Integer> SPIN_MODE = Knob.ofInt("gregtech:spinmatron_mode", 0, 2);
+    private static final Knob<Boolean> TIER2_FLUID = Knob.ofBoolean("gregtech:spinmatron_tier2_fluid");
+    private static final Knob<Integer> ROTOR_LEVELS = Knob.ofInt("gregtech:spinmatron_rotor_levels", 0, 64);
+    public static final MachineSpec<MTESpinmatron> SPEC = MachineSpec.builder(MTESpinmatron.class)
+        .knob(SPIN_MODE, machine -> (int) machine.mode)
+        .knob(TIER2_FLUID, machine -> machine.tier2Fluid)
+        .knob(ROTOR_LEVELS, MTESpinmatron::getSumRotorLevels)
+        .knob(Knobs.EXOTIC_ENERGY_HATCH, machine -> !machine.mExoticEnergyHatches.isEmpty() || machine.debugEnergyPresent)
+        .when(Knobs.EXOTIC_ENERGY_HATCH, false, stats -> stats.voltage((machine, knobs) -> GTUtility.roundUpVoltage(knobs.maxInputVoltage())).amperage((machine, knobs) -> 1))
+        .unlimitedTierSkips()
+        .euUsage(BASE_EU_MODIFIER)
+        .when(SPIN_MODE, 0, stats -> stats.speed(LIGHT_MODE_SPEED))
+        .when(SPIN_MODE, 1, stats -> stats.speed(BASE_SPEED))
+        .when(SPIN_MODE, 2, stats -> stats.speed(BASE_SPEED).euUsage(HEAVY_MODE_EU_MULTIPLIER))
+        .parallels((machine, knobs) -> getMaxParallel(knobs, knobs.get(SPIN_MODE) == 2))
+        // the machine overclocks one tier above the energy hatch
+        .recipeRule("gregtech.spec.spinmatron.overclocks", (machine, knobs, calculator, recipe) -> calculator.setMaxOverclocks(knobs.get(SPIN_MODE) == 2 ? Integer.MAX_VALUE : GTUtility.getTier(knobs.voltage()) - GTUtility.getTier(recipe.mEUt) + 1))
+        .requires("gregtech.spec.spinmatron.mode", (machine, knobs, recipe) -> {
+            final int spinMode = knobs.get(SPIN_MODE);
+            final int tierDifference = GTUtility.getTier(knobs.voltage()) - GTUtility.getTier(recipe.mEUt);
+            if (spinMode == 0 && tierDifference < LIGHT_MODE_TIER_OFFSET) return CheckRecipeResultRegistry.NO_RECIPE;
+            if (spinMode == 2 && !knobs.get(TIER2_FLUID)) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
+        
+            final boolean needsHeavyMode = recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE);
+            return needsHeavyMode && spinMode != 2 ? CheckRecipeResultRegistry.NO_RECIPE : CheckRecipeResultRegistry.SUCCESSFUL;
+        })
+        .build();
 
     private static final IStructureDefinition<MTESpinmatron> STRUCTURE_DEFINITION = StructureDefinition.<MTESpinmatron>builder()
         .addShape(
@@ -410,7 +437,7 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
                     .build())
             .addSeparator()
             .addSupportAny()
-            .addUnlimitedTierSkips()
+            .addSpecLines(describeSpec())
             .addSeparator()
             .addInfo(
                 EnumChatFormatting.DARK_RED + "" + EnumChatFormatting.ITALIC + "" + EnumChatFormatting.BOLD
@@ -564,64 +591,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
         turbineRotorHatchList.clear();
     }
 
-    private static final Knob<Integer> SPIN_MODE = Knob.ofInt("gregtech:spinmatron_mode", 0, 2);
-    private static final Knob<Boolean> TIER2_FLUID = Knob.ofBoolean("gregtech:spinmatron_tier2_fluid");
-    private static final Knob<Integer> ROTOR_LEVELS = Knob.ofInt("gregtech:spinmatron_rotor_levels", 0, 64);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(SPIN_MODE, () -> (int) mode)
-            .add(TIER2_FLUID, () -> tier2Fluid)
-            .add(ROTOR_LEVELS, this::getSumRotorLevels)
-            .add(Knobs.EXOTIC_ENERGY_HATCH, () -> !mExoticEnergyHatches.isEmpty() || debugEnergyPresent);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final boolean isHeavy = knobs.get(SPIN_MODE) == 2;
-        final double speed = knobs.get(SPIN_MODE) == 0 ? LIGHT_MODE_SPEED : BASE_SPEED;
-        final double euMultiplier = isHeavy ? HEAVY_MODE_EU_MULTIPLIER : 1;
-        final int voltageTier = GTUtility.getTier(knobs.voltage());
-
-        final OverclockCalculator calculator = knobs.get(Knobs.EXOTIC_ENERGY_HATCH) ? super.createCalculator(knobs)
-            : new OverclockCalculator().setEUt(GTUtility.roundUpVoltage(knobs.maxInputVoltage()))
-                .setAmperage(1)
-                .setAmperageOC(true);
-        // the machine overclocks one tier above the energy hatch
-        return calculator.setUnlimitedTierSkips()
-            .setDurationModifier(1.0D / speed)
-            .setEUtDiscount(BASE_EU_MODIFIER * euMultiplier)
-            .setParallel(getMaxParallel(knobs, isHeavy))
-            .setRecipeRule(
-                (recipeCalculator, recipe) -> recipeCalculator
-                    .setMaxOverclocks(isHeavy ? Integer.MAX_VALUE : voltageTier - GTUtility.getTier(recipe.mEUt) + 1));
-    }
-
-    private static int getMaxParallel(KnobValues knobs, boolean isHeavy) {
-        int parallels = PARALLELS_PER_ROTOR_LEVEL * knobs.get(ROTOR_LEVELS);
-        if (knobs.get(TIER2_FLUID)) {
-            parallels = (int) Math.floor(parallels * TIER2_FLUID_PARALLEL_MULTIPLIER);
-        }
-        if (isHeavy) {
-            parallels /= HEAVY_MODE_PARALLEL_DIVISOR;
-        }
-        return Math.max(1, parallels);
-    }
-
-    @NotNull
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        final int spinMode = knobs.get(SPIN_MODE);
-        final int tierDifference = GTUtility.getTier(knobs.voltage()) - GTUtility.getTier(recipe.mEUt);
-        if (spinMode == 0 && tierDifference < LIGHT_MODE_TIER_OFFSET) return CheckRecipeResultRegistry.NO_RECIPE;
-        if (spinMode == 2 && !knobs.get(TIER2_FLUID)) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
-
-        final boolean needsHeavyMode = recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE);
-        return needsHeavyMode && spinMode != 2 ? CheckRecipeResultRegistry.NO_RECIPE
-            : CheckRecipeResultRegistry.SUCCESSFUL;
-    }
-
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -660,6 +629,17 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
 
         Materials material = MetaGeneratedTool.getPrimaryMaterial(aStack);
         return material != null && material.mToolSpeed > 0;
+    }
+
+    private static int getMaxParallel(KnobValues knobs, boolean isHeavy) {
+        int parallels = PARALLELS_PER_ROTOR_LEVEL * knobs.get(ROTOR_LEVELS);
+        if (knobs.get(TIER2_FLUID)) {
+            parallels = (int) Math.floor(parallels * TIER2_FLUID_PARALLEL_MULTIPLIER);
+        }
+        if (isHeavy) {
+            parallels /= HEAVY_MODE_PARALLEL_DIVISOR;
+        }
+        return Math.max(1, parallels);
     }
 
     private int getSumRotorLevels() {

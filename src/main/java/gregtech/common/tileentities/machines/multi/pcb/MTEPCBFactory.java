@@ -69,8 +69,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -143,6 +143,38 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     private int mCoolingTowerZ;
     private final ArrayList<MTEHatchNanite> naniteBuses = new ArrayList<>();
     private static final byte mTextureBitmap = 0b1;
+
+    public static final MachineSpec<MTEPCBFactory> SPEC = MachineSpec.builder(MTEPCBFactory.class)
+        .knob(STRUCTURE_TIER, machine -> (int) machine.mTier)
+        .knob(NANITE_COUNT, machine -> machine.naniteCount)
+        .knob(
+            BIO_CHAMBER,
+            machine -> machine.compatMode.isSet ? machine.compatMode.bioUpgrade : machine.mBioChamber != null)
+        .knob(COOLING_TOWER_TIER, MTEPCBFactory::getCoolingTowerTier)
+        .knob(TRACE_SIZE, machine -> Math.round(100f / machine.mRoughnessMultiplier))
+        .setting("gregtech.spec.pcb_factory.structures", (machine, knobs, calculator) -> {
+            final double discount = Math
+                .sqrt(countStructures(knobs.get(BIO_CHAMBER), knobs.get(COOLING_TOWER_TIER) > 0));
+            // `ParallelHelper` gets the discount as a float, and the overclock gets the discount as a double
+            calculator.setEUtDiscount((float) discount)
+                .pinParallelBudget()
+                .setEUtDiscount(discount);
+        })
+        .when(COOLING_TOWER_TIER, 0, stats -> stats.noOverclocks())
+        .when(COOLING_TOWER_TIER, 2, stats -> stats.perfectOverclocks())
+        .speed((machine, knobs) -> Math.pow(knobs.get(TRACE_SIZE) / 100.0, 2))
+        .parallels((machine, knobs) -> computeNaniteParallel(knobs.get(NANITE_COUNT)))
+        .requires("gregtech.spec.pcb_factory.upgrades", (machine, knobs, recipe) -> {
+            final PCBFactoryUpgrade requiredUpgrade = recipe.getMetadata(PCBFactoryUpgradeKey.INSTANCE);
+            if (requiredUpgrade == PCBFactoryUpgrade.BIO && !knobs.get(BIO_CHAMBER)) {
+                return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
+            }
+            final int requiredTier = recipe.getMetadataOrDefault(PCBFactoryTierKey.INSTANCE, 1);
+            return requiredTier <= knobs.get(STRUCTURE_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL
+                : CheckRecipeResultRegistry.insufficientMachineTier(requiredTier);
+        })
+        .build();
+
     private static final IStructureDefinition<MTEPCBFactory> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEPCBFactory>builder()
         .addShape(
@@ -396,37 +428,10 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         return RecipeMaps.pcbFactoryRecipes;
     }
 
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(STRUCTURE_TIER, () -> (int) mTier)
-            .add(NANITE_COUNT, () -> naniteCount)
-            .add(BIO_CHAMBER, () -> compatMode.isSet ? compatMode.bioUpgrade : mBioChamber != null)
-            .add(COOLING_TOWER_TIER, this::getCoolingTowerTier)
-            .add(TRACE_SIZE, () -> Math.round(100f / mRoughnessMultiplier));
-    }
-
     private int getCoolingTowerTier() {
         if (compatMode.isSet && compatMode.OCTier != 0) return compatMode.OCTier;
         if (mCoolingTower == null) return 0;
         return compatMode.isSet || mCoolingTower.isTier1 ? 1 : 2;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int coolingTowerTier = knobs.get(COOLING_TOWER_TIER);
-        final boolean hasCoolingTower = coolingTowerTier > 0;
-        final int structures = countStructures(knobs.get(BIO_CHAMBER), hasCoolingTower);
-        final float roughness = 100f / knobs.get(TRACE_SIZE);
-
-        // `ParallelHelper` gets the discount as a float, and the overclock gets the discount as a double
-        return super.createCalculator(knobs).setEUtDiscount((float) Math.sqrt(structures))
-            .pinParallelBudget()
-            .setEUtDiscount(Math.sqrt(structures))
-            .setNoOverclock(!hasCoolingTower)
-            .setDurationDecreasePerOC(coolingTowerTier == 2 ? 4.0 : 2.0)
-            .setDurationModifier(roughness * roughness)
-            .setParallel(computeNaniteParallel(knobs.get(NANITE_COUNT)));
     }
 
     @Override
@@ -456,18 +461,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     @Override
     protected int getPowerPanelParallelLimit() {
         return Integer.MAX_VALUE;
-    }
-
-    @Nonnull
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        final PCBFactoryUpgrade requiredUpgrade = recipe.getMetadata(PCBFactoryUpgradeKey.INSTANCE);
-        if (requiredUpgrade == PCBFactoryUpgrade.BIO && !knobs.get(BIO_CHAMBER)) {
-            return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
-        }
-        final int requiredTier = recipe.getMetadataOrDefault(PCBFactoryTierKey.INSTANCE, 1);
-        return requiredTier <= knobs.get(STRUCTURE_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL
-            : CheckRecipeResultRegistry.insufficientMachineTier(requiredTier);
     }
 
     @Override
@@ -794,6 +787,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             .translateToLocal("gt.mbtt.structure.any_photolithographic_casing");
         String naniteBus = StatCollector.translateToLocal("GT5U.MBTT.NaniteContainmentBus");
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.circuit_board_fabricator"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "pcb-factory"),
                 ImmutableMap.of(

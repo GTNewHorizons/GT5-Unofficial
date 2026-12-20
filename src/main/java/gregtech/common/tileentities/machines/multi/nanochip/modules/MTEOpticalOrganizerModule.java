@@ -29,8 +29,8 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -52,6 +52,29 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
     protected static final int OPTICAL_OFFSET_X = 3;
     protected static final int OPTICAL_OFFSET_Y = 7;
     protected static final int OPTICAL_OFFSET_Z = 0;
+    private static final float GRADE_3_WATER_DISCOUNT = 0.8f;
+    private static final float GRADE_4_WATER_DISCOUNT = 0.6f;
+    private static final float GRADE_5_SPEED_MODIFIER = 0.9f;
+    private static final float GRADE_6_SPEED_MODIFIER = 0.7f;
+    private static final float GRADE_7_EU_MULTIPLIER = 0.9f;
+    private static final float GRADE_8_EU_MULTIPLIER = 0.7f;
+
+    private static final List<BoostingWater> WATER_LIST = ImmutableList.of(
+        new BoostingWater(Materials.Grade3PurifiedWater, 1000, GRADE_3_WATER_DISCOUNT, 1, 1),
+        new BoostingWater(Materials.Grade4PurifiedWater, 800, GRADE_4_WATER_DISCOUNT, 1, 1),
+        new BoostingWater(Materials.Grade5PurifiedWater, 800, 1, GRADE_5_SPEED_MODIFIER, 1),
+        new BoostingWater(Materials.Grade6PurifiedWater, 600, 1, GRADE_6_SPEED_MODIFIER, 1),
+        new BoostingWater(Materials.Grade7PurifiedWater, 600, 1, 1, GRADE_7_EU_MULTIPLIER),
+        new BoostingWater(Materials.Grade8PurifiedWater, 400, 1, 1, GRADE_8_EU_MULTIPLIER));
+
+    private static final Knob<BoostingWater> FIRST_WATER = createWaterKnob("gregtech:optical_organizer_first_water");
+    private static final Knob<BoostingWater> SECOND_WATER = createWaterKnob("gregtech:optical_organizer_second_water");
+    public static final MachineSpec<MTEOpticalOrganizerModule> SPEC = MachineSpec
+        .builder(MTEOpticalOrganizerModule.class, MTENanochipAssemblyModuleBase.SPEC)
+        .knob(FIRST_WATER, machine -> machine.firstWater)
+        .knob(SECOND_WATER, machine -> machine.secondWater)
+        .build();
+
     protected static final String[][] OPTICAL_STRING = new String[][] {
         { "       ", " BBCBB ", " AACAA ", "   C   ", "   C   ", "   C   ", " AACAA " },
         { " AAAAA ", "BBBCBBB", "ABD DBA", " BD DB ", " BD DB ", " BD DB ", "ABD DBA" },
@@ -131,6 +154,7 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-optical-organizer"),
                 ImmutableMap.<String, Object>builder()
@@ -178,13 +202,6 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
     }
 
     private float waterDiscount = 1;
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(FIRST_WATER, () -> firstWater)
-            .add(SECOND_WATER, () -> secondWater);
-    }
 
     @Override
     protected float getModuleDurationModifier(KnobValues knobs) {
@@ -254,24 +271,6 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
             }
         }
     }
-
-    private static final float GRADE_3_WATER_DISCOUNT = 0.8f;
-    private static final float GRADE_4_WATER_DISCOUNT = 0.6f;
-    private static final float GRADE_5_SPEED_MODIFIER = 0.9f;
-    private static final float GRADE_6_SPEED_MODIFIER = 0.7f;
-    private static final float GRADE_7_EU_MULTIPLIER = 0.9f;
-    private static final float GRADE_8_EU_MULTIPLIER = 0.7f;
-
-    private static final List<BoostingWater> WATER_LIST = ImmutableList.of(
-        new BoostingWater(Materials.Grade3PurifiedWater, 1000, GRADE_3_WATER_DISCOUNT, 1, 1),
-        new BoostingWater(Materials.Grade4PurifiedWater, 800, GRADE_4_WATER_DISCOUNT, 1, 1),
-        new BoostingWater(Materials.Grade5PurifiedWater, 800, 1, GRADE_5_SPEED_MODIFIER, 1),
-        new BoostingWater(Materials.Grade6PurifiedWater, 600, 1, GRADE_6_SPEED_MODIFIER, 1),
-        new BoostingWater(Materials.Grade7PurifiedWater, 600, 1, 1, GRADE_7_EU_MULTIPLIER),
-        new BoostingWater(Materials.Grade8PurifiedWater, 400, 1, 1, GRADE_8_EU_MULTIPLIER));
-
-    private static final Knob<BoostingWater> FIRST_WATER = createWaterKnob("gregtech:optical_organizer_first_water");
-    private static final Knob<BoostingWater> SECOND_WATER = createWaterKnob("gregtech:optical_organizer_second_water");
 
     private static Knob<BoostingWater> createWaterKnob(String id) {
         return Knob.ofValues(id, WATER_LIST, boostingWater -> boostingWater.water.getLocalizedName())

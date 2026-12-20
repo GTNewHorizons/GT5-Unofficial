@@ -33,8 +33,8 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
@@ -58,6 +58,11 @@ public class MTEEtchingArrayModule extends MTENanochipAssemblyModuleBase<MTEEtch
         .ofInt("gregtech:etching_array_laser_tier", 0, VoltageIndex.MAX);
     private static final Knob<Integer> LASER_AMPERAGE = Knob
         .ofInt("gregtech:etching_array_laser_amperage", 1, Integer.MAX_VALUE);
+    public static final MachineSpec<MTEEtchingArrayModule> SPEC = MachineSpec
+        .builder(MTEEtchingArrayModule.class, MTENanochipAssemblyModuleBase.SPEC)
+        .knob(LASER_TIER, machine -> machine.laserTier)
+        .knob(LASER_AMPERAGE, machine -> machine.laserAmps)
+        .build();
 
     protected static final int ETCHING_OFFSET_X = 3;
     protected static final int ETCHING_OFFSET_Y = 4;
@@ -167,13 +172,6 @@ public class MTEEtchingArrayModule extends MTENanochipAssemblyModuleBase<MTEEtch
     }
 
     @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(LASER_TIER, () -> laserTier)
-            .add(LASER_AMPERAGE, () -> laserAmps);
-    }
-
-    @Override
     protected float getEUDiscountModifier(KnobValues knobs, GTRecipe recipe) {
         final int calibrationBonus = knobs.get(CALIBRATION) == CircuitCalibration.CRYSTAL.tier3 ? 1 : 0;
         return 1f / (GTUtility.log4ceil(knobs.get(LASER_AMPERAGE)) - 3 + calibrationBonus);
@@ -189,6 +187,7 @@ public class MTEEtchingArrayModule extends MTENanochipAssemblyModuleBase<MTEEtch
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "nanochip-etching-array"))
             .beginStructureBlock(7, 7, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))

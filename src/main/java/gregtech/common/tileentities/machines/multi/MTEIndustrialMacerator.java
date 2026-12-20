@@ -56,16 +56,13 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.common.tileentities.machines.IDualInputHatch;
@@ -101,6 +98,22 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
     private static final double SPEED_T1 = 1.6D;
     private static final double SPEED_T2 = SPEED_T1 * (2 * 2);
 
+    private static final Knob<Boolean> UPGRADE_CHIP = Knob.ofBoolean("gregtech:maceration_upgrade_chip")
+        .inItem("gt.knob.place.controller", chip -> chip ? GregtechItemList.Maceration_Upgrade_Chip.get(1) : null);
+    public static final MachineSpec<MTEIndustrialMacerator> SPEC = MachineSpec.builder(MTEIndustrialMacerator.class)
+        .knob(UPGRADE_CHIP, machine -> machine.controllerTier == 2)
+        .when(
+            UPGRADE_CHIP,
+            false,
+            stats -> stats.speed(SPEED_T1)
+                .parallelsPerVoltageTierFromLv(PARALLEL_T1))
+        .when(
+            UPGRADE_CHIP,
+            true,
+            stats -> stats.speed(SPEED_T2)
+                .parallelsPerVoltageTierFromLv(PARALLEL_T2))
+        .build();
+
     // Lazy allocation since GTPP blocks are not loaded during init
     private static IStructureDefinition<MTEIndustrialMacerator> STRUCTURE_DEFINITION = null;
 
@@ -121,11 +134,10 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.macerator_ims"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "industrial-maceration-stack"),
                 ImmutableMap.<String, Object>builder()
-                    .put("parallel_base", PARALLEL_T1)
-                    .put("speed_base", SPEED_T1 * 100)
                     .put(
                         "chip",
                         GregtechItemList.Maceration_Upgrade_Chip.get(1)
@@ -406,23 +418,6 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
     public void setItemNBT(NBTTagCompound aNBT) {
         super.setItemNBT(aNBT);
         if (controllerTier > 1) aNBT.setByte(TIER, (byte) controllerTier);
-    }
-
-    private static final Knob<Boolean> UPGRADE_CHIP = Knob.ofBoolean("gregtech:maceration_upgrade_chip")
-        .inItem("gt.knob.place.controller", chip -> chip ? GregtechItemList.Maceration_Upgrade_Chip.get(1) : null);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(UPGRADE_CHIP, () -> controllerTier == 2);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final boolean hasChip = knobs.get(UPGRADE_CHIP);
-        final int tier = Math.max(1, GTUtility.getTier(knobs.maxInputVoltage()));
-        return super.createCalculator(knobs).setParallel((hasChip ? PARALLEL_T2 : PARALLEL_T1) * tier)
-            .setDurationModifier(1.0D / (hasChip ? SPEED_T2 : SPEED_T1));
     }
 
     @Override

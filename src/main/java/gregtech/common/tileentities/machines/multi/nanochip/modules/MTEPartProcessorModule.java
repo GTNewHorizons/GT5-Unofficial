@@ -101,6 +101,7 @@ public class MTEPartProcessorModule extends MTENanochipAssemblyModuleBase<MTEPar
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "nanochip-part-processor"))
             .beginStructureBlock(7, 6, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))

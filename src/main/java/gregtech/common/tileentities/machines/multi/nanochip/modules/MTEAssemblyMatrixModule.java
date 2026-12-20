@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.multi.nanochip.modules;
 
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_MATRIX;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_MATRIX_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_MATRIX_ACTIVE_GLOW;
@@ -11,8 +10,6 @@ import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -22,9 +19,6 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-
-import org.apache.commons.lang3.tuple.Pair;
-import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -38,8 +32,8 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -65,6 +59,11 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
         .inStructure(
             GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING,
             tier -> new ItemStack(Loaders.componentAssemblylineCasing, 1, tier - 1));
+    public static final MachineSpec<MTEAssemblyMatrixModule> SPEC = MachineSpec
+        .builder(MTEAssemblyMatrixModule.class, MTENanochipAssemblyModuleBase.SPEC)
+        .knob(CASING_TIER)
+        .requires("gregtech.spec.assembly_matrix.casing_tier", MTEAssemblyMatrixModule::checkCasingTier)
+        .build();
 
     protected static final int ASSEMBLY_OFFSET_X = 3;
     protected static final int ASSEMBLY_OFFSET_Y = 4;
@@ -90,22 +89,11 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
         { "  CFC  ", " D   D ", "DB   BD", " DEEED " }, { " CFFFC ", "B     B", "D     D", "BE   EB" },
         { " FFDFF ", "F  G  F", "F  G  F", "FE G EF" }, { " CFFFC ", "B     B", "D     D", "BE   EB" },
         { "  CFC  ", " D   D ", "DB   BD", " DEEED " }, { "       ", "  BFB  ", " DDFDD ", "  BFB  " } };
-    private int machineTier = -1;
     public static final IStructureDefinition<MTEAssemblyMatrixModule> STRUCTURE_DEFINITION = ModuleStructureDefinition
         .<MTEAssemblyMatrixModule>builder()
         .addShape(STRUCTURE_PIECE_MAIN, ASSEMBLY_STRING)
         // CoAL casing
-        .addElement(
-            'B',
-            GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING.use(
-                ofBlocksTiered(
-                    (block, meta) -> block == Loaders.componentAssemblylineCasing ? meta + 1 : null,
-                    IntStream.range(0, 14)
-                        .mapToObj(i -> Pair.of(Loaders.componentAssemblylineCasing, i))
-                        .collect(Collectors.toList()),
-                    -1,
-                    MTEAssemblyMatrixModule::setCasingTier,
-                    MTEAssemblyMatrixModule::getCasingTier)))
+        .addElement('B', CASING_TIER.element())
         // Nanochip Mesh Interface Casing
         .addElement('C', Casings.NanochipMeshInterfaceCasing.asElement())
         // Nanochip Reinforcement Casing
@@ -117,14 +105,6 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
         .addElement('G', ofSheetMetal(Materials.NaquadahAlloy))
 
         .build();
-
-    private void setCasingTier(int tier) {
-        this.machineTier = tier;
-    }
-
-    private int getCasingTier() {
-        return this.machineTier;
-    }
 
     @Override
     public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
@@ -166,7 +146,6 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        this.machineTier = -1;
         super.checkMachine(aBaseMetaTileEntity, aStack, errors);
         if (!errors.isEmpty()) return;
         checkHasInputHatch(errors);
@@ -219,6 +198,7 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-assembly-matrix"),
                 ImmutableMap.of(
@@ -254,18 +234,12 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
     }
 
     @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(CASING_TIER, () -> machineTier);
-    }
-
-    @Override
     public int getRecipeTier(GTRecipe recipe) {
         return recipe.getMetadataOrDefault(NanochipAssemblyMatrixTierKey.INSTANCE, 1);
     }
 
-    @Override
-    public @NotNull CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+    private static CheckRecipeResult checkCasingTier(MTEAssemblyMatrixModule machine, KnobValues knobs,
+        GTRecipe recipe) {
         int recipeTier = recipe.getMetadataOrDefault(NanochipAssemblyMatrixTierKey.INSTANCE, 1);
         if (knobs.get(CASING_TIER) >= recipeTier) return CheckRecipeResultRegistry.SUCCESSFUL;
         return CheckRecipeResultRegistry.insufficientMachineTier(recipeTier);
@@ -291,7 +265,7 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setInteger("tier", machineTier);
+        tag.setInteger("tier", getKnob(CASING_TIER, -1));
     }
 
     @Override
@@ -311,20 +285,19 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
         System.arraycopy(origin, 0, ret, 0, origin.length);
         ret[origin.length] = translateToLocalFormatted(
             "scanner.info.CASS.tier",
-            (machineTier >= 0 ? GTValues.VN[machineTier] : translateToLocal("scanner.info.CASS.tier.none")));
+            (getKnob(CASING_TIER, -1) >= 0 ? GTValues.VN[getKnob(CASING_TIER, -1)]
+                : translateToLocal("scanner.info.CASS.tier.none")));
         return ret;
     }
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
-        aNBT.setInteger("machineTier", machineTier);
     }
 
     @Override
     public void loadNBTData(final NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        machineTier = aNBT.getInteger("machineTier");
     }
 
     @Override

@@ -10,7 +10,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_G
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.ArrayList;
@@ -37,16 +36,14 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.HatchElement;
-import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchMultiInput;
@@ -57,8 +54,6 @@ import gregtech.api.recipe.maps.OilCrackerBackend;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
 
@@ -74,6 +69,17 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
 
     private static final byte CASING_INDEX = 49;
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTEOilCracker> SPEC = MachineSpec.builder(MTEOilCracker.class)
+        .knob(Knobs.COIL)
+        .euUsage(
+            (machine, knobs) -> 1.0 - Math.min(
+                EU_USAGE_REDUCTION_PERCENT / 100.0
+                    * (knobs.get(Knobs.COIL)
+                        .getTier() + 1),
+                MAX_DISCOUNT_PERCENT / 100.0))
+        .build();
+
     private static final IStructureDefinition<MTEOilCracker> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEOilCracker>builder()
         .addShape(
@@ -81,10 +87,7 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
             transpose(
                 new String[][] { { "lcmcr", "lcmcr", "lcmcr" }, { "lc~cr", "l---r", "lcmcr" },
                     { "lcmcr", "lcmcr", "lcmcr" }, }))
-        .addElement(
-            'c',
-            GTStructureChannels.HEATING_COIL
-                .use(activeCoils(ofCoil(MTEOilCracker::setCoilLevel, MTEOilCracker::getCoilLevel))))
+        .addElement('c', activeCoils(Knobs.COIL.element()))
         .addElement(
             'l',
             buildHatchAdder(MTEOilCracker.class)
@@ -118,7 +121,6 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
                 .casingIndex(CASING_INDEX)
                 .buildAndChain(onElementPass(MTEOilCracker::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings4, 1))))
         .build();
-    private HeatingCoilLevel heatLevel;
     protected final List<MTEHatchInput> mMiddleInputHatches = new ArrayList<>();
     // 0 -> left, 1 -> right, any other -> not found
     protected int mInputOnSide;
@@ -139,6 +141,7 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
         // spotless:off
         final String anyCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_casing");
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.oil_cracker"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "oil-cracker"),
                 ImmutableMap.<String, Object>builder()
@@ -190,30 +193,8 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
     }
 
     @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(Knobs.COIL, () -> heatLevel);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final HeatingCoilLevel coil = knobs.get(Knobs.COIL);
-        final double maxDiscount = MAX_DISCOUNT_PERCENT / 100.0;
-        final double discount = Math.min(EU_USAGE_REDUCTION_PERCENT / 100.0 * (coil.getTier() + 1), maxDiscount);
-        return super.createCalculator(knobs).setEUtDiscount(1.0 - discount);
-    }
-
-    @Override
     public IStructureDefinition<MTEOilCracker> getStructureDefinition() {
         return STRUCTURE_DEFINITION;
-    }
-
-    public HeatingCoilLevel getCoilLevel() {
-        return heatLevel;
-    }
-
-    public void setCoilLevel(HeatingCoilLevel aCoilLevel) {
-        heatLevel = aCoilLevel;
     }
 
     private boolean addMiddleInputToMachineList(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
@@ -281,7 +262,6 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        setCoilLevel(HeatingCoilLevel.None);
         mCasingAmount = 0;
         mMiddleInputHatches.clear();
         mInputOnSide = -1;
