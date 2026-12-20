@@ -1015,6 +1015,8 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
             String key = "module" + (i + 1) + "OR";
             this.foundryData.modules[i] = FoundryModule.values()[nbt.getInteger(key)];
         }
+        // revalidate modules like setModule does
+        setStructureUpdateTime(1);
         return true;
     }
 
