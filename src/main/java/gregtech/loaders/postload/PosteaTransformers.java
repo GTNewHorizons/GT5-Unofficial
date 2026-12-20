@@ -47,6 +47,7 @@ public class PosteaTransformers implements Runnable {
         registerExtruderShapeTransformers();
         registerBartworksMaterialBlockTransformers();
         registerSolarReflectorTransformers();
+        registerLFTRControlCircuitTransformer();
     }
 
     private static NBTTagCompound passthrough(NBTTagCompound tag) {
