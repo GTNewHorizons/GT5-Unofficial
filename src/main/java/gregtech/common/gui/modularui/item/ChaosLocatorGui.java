@@ -6,7 +6,6 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.InteractionSyncHandler;
-import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.TextWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
@@ -19,7 +18,7 @@ import gregtech.api.util.GTUtility;
 
 public class ChaosLocatorGui {
 
-    public static ModularPanel build(GuiData guiData, PanelSyncManager guiSyncManager) {
+    public static ModularPanel build(GuiData guiData) {
         ModularPanel panel = ModularPanel.defaultPanel("chaos_locator");
         IntSyncValue xSyncer = new IntSyncValue(
             () -> Math.clamp(ItemStackNBT.getInteger(guiData.getMainHandItem(), "xCoordinate"), -1000, 1000),
@@ -40,13 +39,7 @@ public class ChaosLocatorGui {
             double x = xSyncer.getIntValue() * 10_000 + 0.5;
             double z = zSyncer.getIntValue() * 10_000 + 0.5;
 
-            final var player = guiData.getPlayer();
-            player.mountEntity(null);
-            if (player.dimension != 1) {
-                GTUtility.moveEntityToDimensionAtCoords(player, 1, x, 201, z);
-            } else {
-                player.setPositionAndUpdate(x, 201, z);
-            }
+            GTUtility.moveEntityToDimensionAtCoords(guiData.getPlayer(), 1, x, 201, z);
         });
 
         panel.resizer()

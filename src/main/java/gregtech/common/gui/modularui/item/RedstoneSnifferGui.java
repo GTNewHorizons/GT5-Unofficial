@@ -385,14 +385,8 @@ public class RedstoneSnifferGui {
     }
 
     private static void teleportPlayerToCover(EntityPlayer player, CoverPosition cover) {
-        player.mountEntity(null);
-        if (player.dimension == cover.dim) {
-            player.setPosition(cover.x + 0.5, cover.y + 1, cover.z + 0.5);
+        if (GTUtility.moveEntityToDimensionAtCoords(player, cover.dim, cover.x + 0.5, cover.y + 1, cover.z + 0.5)) {
             rotatePlayerToCover(player, cover);
-        } else {
-            if (GTUtility.moveEntityToDimensionAtCoords(player, cover.dim, cover.x + 0.5, cover.y + 1, cover.z + 0.5)) {
-                rotatePlayerToCover(player, cover);
-            }
         }
     }
 

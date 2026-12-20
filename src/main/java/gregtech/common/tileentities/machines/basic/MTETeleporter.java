@@ -12,10 +12,10 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TELEPORTER_SIDES_GL
 
 import java.util.List;
 
+import net.minecraft.command.IEntitySelector;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityHanging;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.boss.EntityDragonPart;
 import net.minecraft.entity.effect.EntityWeatherEffect;
 import net.minecraft.entity.item.EntityBoat;
@@ -302,89 +302,74 @@ public class MTETeleporter extends MTEBasicTank {
 
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-
         if (mFluid != null) { // Was if null -> Materials.Nitrogen.getPlasma(0);
             mFluid = null;
         }
+
         super.onPostTick(aBaseMetaTileEntity, aTick);
-        if (getBaseMetaTileEntity().isServerSide()) {
-            if ((getBaseMetaTileEntity().isAllowedToWork()) && (getBaseMetaTileEntity().getRedstone())) {
-                if (getBaseMetaTileEntity().decreaseStoredEnergyUnits(sPassiveEnergyDrain, false)) {
-                    int tDistance = distanceCalculation();
-                    if (mInventory[0] != null) {
-                        TileEntity tTile = null;
-                        if (this.mTargetD == getBaseMetaTileEntity().getWorld().provider.dimensionId) {
-                            tTile = getBaseMetaTileEntity().getTileEntity(this.mTargetX, this.mTargetY, this.mTargetZ);
-                        } else {
-                            World tWorld = DimensionManager.getWorld(this.mTargetD);
-                            if (tWorld != null) {
-                                tTile = tWorld.getTileEntity(this.mTargetX, this.mTargetY, this.mTargetZ);
-                            }
+
+        final IGregTechTileEntity mte = getBaseMetaTileEntity();
+        if (!mte.isServerSide()) return;
+
+        if (mte.isAllowedToWork() && mte.getRedstone()) {
+            if (mte.decreaseStoredEnergyUnits(sPassiveEnergyDrain, false)) {
+                int tDistance = distanceCalculation();
+                boolean interdimensional = this.mTargetD != mte.getWorld().provider.dimensionId;
+
+                if (mInventory[0] != null) {
+                    TileEntity tTile = null;
+                    if (interdimensional) {
+                        World tWorld = DimensionManager.getWorld(this.mTargetD);
+                        if (tWorld != null) {
+                            tTile = tWorld.getTileEntity(this.mTargetX, this.mTargetY, this.mTargetZ);
                         }
-
-                        GTItemTransfer transfer = new GTItemTransfer();
-
-                        transfer.source(this, ForgeDirection.UNKNOWN);
-                        transfer.sink(tTile, ForgeDirection.UNKNOWN);
-
-                        int transferred = transfer.transfer();
-
-                        getBaseMetaTileEntity().decreaseStoredEnergyUnits(
-                            (long) (Math.pow(tDistance, 1.5) * tDistance * transferred * sFPowerMultiplyer),
-                            false);
+                    } else {
+                        tTile = mte.getTileEntity(this.mTargetX, this.mTargetY, this.mTargetZ);
                     }
 
-                    List<Entity> entities_in_box = getBaseMetaTileEntity().getWorld()
-                        .getEntitiesWithinAABB(
-                            Entity.class,
-                            AxisAlignedBB.getBoundingBox(
-                                getBaseMetaTileEntity().getOffsetX(getBaseMetaTileEntity().getFrontFacing(), 2) - 1,
-                                getBaseMetaTileEntity().getOffsetY(getBaseMetaTileEntity().getFrontFacing(), 2) - 1,
-                                getBaseMetaTileEntity().getOffsetZ(getBaseMetaTileEntity().getFrontFacing(), 2) - 1,
-                                getBaseMetaTileEntity().getOffsetX(getBaseMetaTileEntity().getFrontFacing(), 2) + 2,
-                                getBaseMetaTileEntity().getOffsetY(getBaseMetaTileEntity().getFrontFacing(), 2) + 2,
-                                getBaseMetaTileEntity().getOffsetZ(getBaseMetaTileEntity().getFrontFacing(), 2) + 2));
+                    GTItemTransfer transfer = new GTItemTransfer();
 
-                    for (Object tObject : entities_in_box) {
-                        if (((tObject instanceof Entity tEntity)) && (!((Entity) tObject).isDead)) {
-                            if (getBaseMetaTileEntity().decreaseStoredEnergyUnits(
-                                (long) (Math.pow(tDistance, 1.5) * calculateWeight(tEntity) * sFPowerMultiplyer),
-                                false)) {
+                    transfer.source(this, ForgeDirection.UNKNOWN);
+                    transfer.sink(tTile, ForgeDirection.UNKNOWN);
 
-                                if (tEntity.ridingEntity != null) {
-                                    tEntity.mountEntity(null);
-                                }
-                                if (tEntity.riddenByEntity != null) {
-                                    tEntity.riddenByEntity.mountEntity(null);
-                                }
-                                if ((this.mTargetD == getBaseMetaTileEntity().getWorld().provider.dimensionId)
-                                    || (!isDimensionalTeleportAvailable())
-                                    || (!GTUtility.moveEntityToDimensionAtCoords(
-                                        tEntity,
-                                        this.mTargetD,
-                                        this.mTargetX + 0.5D,
-                                        this.mTargetY + 0.5D,
-                                        this.mTargetZ + 0.5D))) {
-                                    if ((tEntity instanceof EntityLivingBase)) {
-                                        ((EntityLivingBase) tEntity).setPositionAndUpdate(
-                                            this.mTargetX + 0.5D,
-                                            this.mTargetY + 0.5D,
-                                            this.mTargetZ + 0.5D);
-                                    } else {
-                                        tEntity.setPosition(
-                                            this.mTargetX + 0.5D,
-                                            this.mTargetY + 0.5D,
-                                            this.mTargetZ + 0.5D);
-                                    }
-                                }
-                            }
+                    int transferred = transfer.transfer();
+
+                    mte.decreaseStoredEnergyUnits(
+                        (long) (Math.pow(tDistance, 1.5) * tDistance * transferred * sFPowerMultiplyer),
+                        false);
+                }
+
+                List<Entity> entities_in_box = mte.getWorld()
+                    .selectEntitiesWithinAABB(
+                        Entity.class,
+                        AxisAlignedBB.getBoundingBox(
+                            mte.getOffsetX(mte.getFrontFacing(), 2) - 1,
+                            mte.getOffsetY(mte.getFrontFacing(), 2) - 1,
+                            mte.getOffsetZ(mte.getFrontFacing(), 2) - 1,
+                            mte.getOffsetX(mte.getFrontFacing(), 2) + 2,
+                            mte.getOffsetY(mte.getFrontFacing(), 2) + 2,
+                            mte.getOffsetZ(mte.getFrontFacing(), 2) + 2),
+                        IEntitySelector.selectAnything);
+
+                for (Entity tEntity : entities_in_box) {
+                    if (mte.decreaseStoredEnergyUnits(
+                        (long) (Math.pow(tDistance, 1.5) * calculateWeight(tEntity) * sFPowerMultiplyer),
+                        false)) {
+
+                        if (interdimensional && isDimensionalTeleportAvailable()) {
+                            GTUtility.moveEntityToDimensionAtCoords(
+                                tEntity,
+                                this.mTargetD,
+                                this.mTargetX + 0.5D,
+                                this.mTargetY + 0.5D,
+                                this.mTargetZ + 0.5D);
                         }
                     }
                 }
-                getBaseMetaTileEntity().setActive(true);
-            } else {
-                getBaseMetaTileEntity().setActive(false);
             }
+            mte.setActive(true);
+        } else {
+            mte.setActive(false);
         }
     }
 
