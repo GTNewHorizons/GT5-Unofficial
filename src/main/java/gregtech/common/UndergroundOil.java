@@ -36,6 +36,14 @@ public class UndergroundOil {
     private static final ChunkData NIL_FLUID_STACK = new ChunkData(-1, null, null, false);
 
     /**
+     * Converts a reservoir amount, as returned by the read-only queries, to the unit shown to players: what a drilling
+     * rig at its minimum voltage tier pumps from the chunk per operation. The prospecting map uses the same unit.
+     */
+    public static int toAmountPerOperation(int reservoirAmount) {
+        return reservoirAmount / 2;
+    }
+
+    /**
      * Effectively just call {@code undergroundOil(te, -1)} for you
      *
      * @see #undergroundOil(World, int, int, float)
