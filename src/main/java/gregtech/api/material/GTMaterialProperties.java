@@ -7,6 +7,7 @@ import com.ruling_0.materiallib.api.MaterialRef;
 import com.ruling_0.materiallib.api.Property;
 
 import gregtech.api.enums.Dyes;
+import gregtech.api.enums.Element;
 
 /// Typed property keys GregTech attaches to MaterialLib materials. Values referencing other materials use
 /// [MaterialRef], since registration order across mods is unspecified.
@@ -41,7 +42,7 @@ public class GTMaterialProperties {
     /// and solidifies from. See [#HAS_CORRESPONDING_FLUID].
     public static final Property<Integer> DUST_FLUID_AMOUNT = Property.of("gregtech", "dustFluidAmount", 1000);
     public static final Property<Dyes> DYE = Property.of("gregtech", "dye");
-    public static final Property<String> ELEMENT = Property.of("gregtech", "element");
+    public static final Property<Element> ELEMENT = Property.of("gregtech", "element");
     public static final Property<EnumSet<GTMaterialFlag>> FLAGS = Property.of("gregtech", "flags");
     public static final Property<Float> GAS_MULTIPLIER = Property.of("gregtech", "gasMultiplier");
     public static final Property<Integer> FUEL_POWER = Property.of("gregtech", "fuelPower", 0);

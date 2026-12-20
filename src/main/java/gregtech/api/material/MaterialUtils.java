@@ -400,11 +400,10 @@ public class MaterialUtils {
         return localName != null ? localName : material.getName();
     }
 
-    /// The [Element] a MaterialLib material's [GTMaterialProperties#ELEMENT] names, or null when it carries none.
+    /// A material's [GTMaterialProperties#ELEMENT], or null when it carries none.
     public static @Nullable Element element(@Nullable Material material) {
         if (material == null) return null;
-        String elementName = material.getProperty(GTMaterialProperties.ELEMENT);
-        return elementName == null ? null : Element.get(elementName);
+        return material.getProperty(GTMaterialProperties.ELEMENT);
     }
 
     /// Same as [MaterialFormulas#forSearch], with the empty string in place of null.

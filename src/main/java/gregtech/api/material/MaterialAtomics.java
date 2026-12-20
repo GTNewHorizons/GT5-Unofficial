@@ -34,8 +34,8 @@ public final class MaterialAtomics {
     }
 
     private static long compute(Material material, ToLongFunction<Element> value) {
-        String elementName = material.getProperty(GTMaterialProperties.ELEMENT);
-        if (elementName != null) return value.applyAsLong(Element.get(elementName));
+        Element element = material.getProperty(GTMaterialProperties.ELEMENT);
+        if (element != null) return value.applyAsLong(element);
         List<MaterialRefStack> composition = material.getProperty(GTMaterialProperties.COMPOSITION);
         if (composition == null || composition.isEmpty()) return value.applyAsLong(Element.Tc);
         long totalAmount = 0;

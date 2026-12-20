@@ -12,15 +12,14 @@ import com.ruling_0.materiallib.api.MaterialRef;
 import com.ruling_0.materiallib.api.Property;
 import com.ruling_0.materiallib.api.StandardProperties;
 
-import gregtech.api.enums.Element;
 import gregtech.api.enums.materials.CellShapes;
 import gregtech.api.enums.materials.FluidShapes;
 
 /// Checks every GregTech material declaration once at boot and throws one aggregated error for what it finds.
 ///
 /// Catches what the compiler cannot: a [MaterialRef] that does not resolve, a composition whose amounts sum to
-/// zero, an unknown [Element] name, a zero density divider, a missing [StandardProperties#LOCALIZATION_KEY], a plasma
-/// cell that breaks [CellShapes]' molten-fluid rule, and composition cycles.
+/// zero, a zero density divider, a missing [StandardProperties#LOCALIZATION_KEY], a plasma cell that breaks
+/// [CellShapes]' molten-fluid rule, and composition cycles.
 public final class MaterialDeclarationValidator {
 
     private static final int MAX_REPORTED = 20;
@@ -47,7 +46,6 @@ public final class MaterialDeclarationValidator {
             if (!"gregtech".equals(material.getModId())) continue;
             materials.add(material);
             checkRefs(material, errors);
-            checkElement(material, errors);
             checkDensity(material, errors);
             checkLocalizationKey(material, errors);
             checkPlasmaCell(material, errors);
@@ -94,15 +92,6 @@ public final class MaterialDeclarationValidator {
             if (property == GTMaterialProperties.COMPOSITION && !entries.isEmpty() && total == 0) {
                 errors.add(describe(material, property) + " amounts sum to 0");
             }
-        }
-    }
-
-    private static void checkElement(Material material, List<String> errors) {
-        String name = material.getProperty(GTMaterialProperties.ELEMENT);
-        if (name == null) return;
-        if (Element.get(name) == Element._NULL && !Element._NULL.name()
-            .equals(name)) {
-            errors.add(describe(material, GTMaterialProperties.ELEMENT) + " names unknown element " + name);
         }
     }
 
