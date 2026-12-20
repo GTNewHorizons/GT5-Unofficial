@@ -175,6 +175,11 @@ public class Client {
         @Config.Comment("Which cape to use")
         @Config.DefaultString("cape_mc")
         public String selectedCape;
+
+        @Config.Comment("If true, shows the GUI warning when enabling LSC wireless mode for the first LSC.")
+        @Config.DefaultBoolean(true)
+        @Config.Name("Enable LSC Wireless Warning Dialog")
+        public boolean enableLSCWirelessWarningDialog;
     }
 
     @Config.LangKey("GT5U.gui.config.client.blockoverlay")
