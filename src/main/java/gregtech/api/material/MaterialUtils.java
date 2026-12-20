@@ -92,9 +92,8 @@ public class MaterialUtils {
 
     /// Same as [#anyFluid], as a bare [Fluid].
     public static @Nullable Fluid anyFluidOf(@Nullable Material material) {
-        if (material == null) return null;
         for (Shape shape : ANY_FLUID_SHAPES) {
-            Fluid fluid = MaterialLibAPI.getFluid(material, shape);
+            Fluid fluid = MaterialLibAPI.findFluid(material, shape);
             if (fluid != null) return fluid;
         }
         return null;
@@ -138,8 +137,7 @@ public class MaterialUtils {
     /// Returns the cracked fluid of `material`'s `type` family at `severity` (0/1/2 = light/moderate/severe), or
     /// null when the material carries none.
     public static @Nullable Fluid crackedFluid(@Nullable Material material, CrackType type, int severity) {
-        if (material == null) return null;
-        return MaterialLibAPI.getFluid(material, CRACKED_SHAPES.get(type)[severity]);
+        return MaterialLibAPI.findFluid(material, CRACKED_SHAPES.get(type)[severity]);
     }
 
     /// The material's legacy generated-material id ([GTMaterialProperties#OLD_SUB_ID]), which old saves encode in

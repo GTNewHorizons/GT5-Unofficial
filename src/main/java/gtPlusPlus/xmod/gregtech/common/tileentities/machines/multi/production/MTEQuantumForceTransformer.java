@@ -415,10 +415,10 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                         ItemData data = getAssociation(item);
                         Material mat = data != null ? data.material.material : null;
                         if (mat != null) {
-                            if (MaterialLibAPI.getFluid(mat, FluidShapes.fluidMolten) != null) {
+                            if (MaterialLibAPI.findFluid(mat, FluidShapes.fluidMolten) != null) {
                                 fluidModeItems[i] = MaterialLibAPI
                                     .findFluidStack(mat, FluidShapes.fluidMolten, (int) (1 * INGOTS));
-                            } else if (MaterialLibAPI.getFluid(mat, FluidShapes.fluidGt) != null) {
+                            } else if (MaterialLibAPI.findFluid(mat, FluidShapes.fluidGt) != null) {
                                 fluidModeItems[i] = MaterialLibAPI.findFluidStack(mat, FluidShapes.fluidGt, 1_000);
                             }
                         }

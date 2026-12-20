@@ -25,7 +25,6 @@ import javax.annotation.Nullable;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -1072,7 +1071,7 @@ public class Godforge implements Runnable {
             if (mat.hasShape(FluidShapes.fluidMolten)) {
                 return MaterialLibAPI
                     .findFluidStack(mat, FluidShapes.fluidMolten, (int) (INGOTS * data.material.amount / GTValues.M));
-            } else if (MaterialLibAPI.getFluid(mat, FluidShapes.fluidGt) != null) {
+            } else if (MaterialLibAPI.findFluid(mat, FluidShapes.fluidGt) != null) {
                 return MaterialLibAPI.findFluidStack(
                     mat,
                     FluidShapes.fluidGt,
@@ -1094,9 +1093,8 @@ public class Godforge implements Runnable {
             strippedOreDict = dict.substring(11);
         }
         if (strippedOreDict != null) {
-            Fluid molten = MaterialLibAPI
-                .getFluid(MaterialUtils.byLegacyName(strippedOreDict), FluidShapes.fluidMolten);
-            return molten == null ? null : new FluidStack(molten, 1 * INGOTS);
+            return MaterialLibAPI
+                .findFluidStack(MaterialUtils.byLegacyName(strippedOreDict), FluidShapes.fluidMolten, 1 * INGOTS);
         }
         return null;
     }

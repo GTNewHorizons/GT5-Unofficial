@@ -39,14 +39,10 @@ public final class CrackingRecipes {
             (shape, material) -> addSteamCrackingRecipes(material));
     }
 
-    /// Adds the hydrocracking recipes turning a material's liquid, or else its gas, into its three cracked fluids.
+    /// Adds the hydrocracking recipes turning a material's fluid into its three cracked fluids.
     private static void addHydroCrackingRecipes(Material material) {
-        final Fluid uncrackedFluid;
-        if (MaterialLibAPI.getFluid(material, FluidShapes.fluidGt) != null) {
-            uncrackedFluid = MaterialLibAPI.getFluid(material, FluidShapes.fluidGt);
-        } else if (MaterialLibAPI.getFluid(material, FluidShapes.fluidGt) != null) {
-            uncrackedFluid = MaterialLibAPI.getFluid(material, FluidShapes.fluidGt);
-        } else return;
+        Fluid uncrackedFluid = MaterialLibAPI.findFluid(material, FluidShapes.fluidGt);
+        if (uncrackedFluid == null) return;
         for (int i = 0; i < 3; i++) {
             Fluid crackedFluid = MaterialUtils.crackedFluid(material, MaterialUtils.CrackType.HYDRO, i);
             int hydrogenAmount = 2 * i + 2;
@@ -95,14 +91,10 @@ public final class CrackingRecipes {
         }
     }
 
-    /// Adds the steamcracking recipes turning a material's liquid, or else its gas, into its three cracked fluids.
+    /// Adds the steamcracking recipes turning a material's fluid into its three cracked fluids.
     private static void addSteamCrackingRecipes(Material material) {
-        final Fluid uncrackedFluid;
-        if (MaterialLibAPI.getFluid(material, FluidShapes.fluidGt) != null) {
-            uncrackedFluid = MaterialLibAPI.getFluid(material, FluidShapes.fluidGt);
-        } else if (MaterialLibAPI.getFluid(material, FluidShapes.fluidGt) != null) {
-            uncrackedFluid = MaterialLibAPI.getFluid(material, FluidShapes.fluidGt);
-        } else return;
+        Fluid uncrackedFluid = MaterialLibAPI.findFluid(material, FluidShapes.fluidGt);
+        if (uncrackedFluid == null) return;
         for (int i = 0; i < 3; i++) {
             Fluid crackedFluid = MaterialUtils.crackedFluid(material, MaterialUtils.CrackType.STEAM, i);
             GTValues.RA.stdBuilder()
