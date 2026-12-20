@@ -191,7 +191,7 @@ public class AutoclaveRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.NetherStar, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.NetherStar, Shapes.gem, 1))
             .outputChances(3333)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 4 * INGOTS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 4 * INGOTS))
             .duration(60 * MINUTES)
             .eut((int) TierEU.RECIPE_HV)
             .addTo(autoclaveRecipes);
@@ -271,12 +271,13 @@ public class AutoclaveRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(GardenOfGrind)
+            .recipeID("autoclave/asbestos")
             .itemInputs(MaterialLibAPI.getStack(Materials.Olivine, Shapes.dust, 15))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Asbestos, Shapes.dust, 18),
                 MaterialLibAPI.getStack(Materials.Magnetite, Shapes.dust, 7))
             .fluidInputs(GTModHandler.getDistilledWater(9_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 14_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 14_000))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(autoclaveRecipes);
@@ -302,7 +303,7 @@ public class AutoclaveRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.nanite, 1),
                 MaterialLibAPI.getStack(Materials.Mellion, Shapes.dust, 32))
             .itemOutputs(ItemList.Phononic_Seed_Crystal.get(8L))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 32_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidGt, 32_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_UMV)
             .addTo(autoclaveRecipes);
@@ -310,7 +311,7 @@ public class AutoclaveRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.MagMatter, Shapes.round, 1))
             .itemOutputs(ItemList.Phononic_Seed_Crystal.get(5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhononCrystalSolution, FluidShapes.fluidLiquid, 250))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhononCrystalSolution, FluidShapes.fluidGt, 250))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_UXV)
             .addTo(autoclaveRecipes);

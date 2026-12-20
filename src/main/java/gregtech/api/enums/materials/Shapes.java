@@ -8,6 +8,8 @@ import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
 
 import gregtech.api.enums.NaniteTier;
+import gregtech.api.enums.OrePrefixes;
+import gregtech.common.items.CauldronWashing;
 import kubatech.loaders.ArcFurnaceElectrode;
 
 /// Item [Shape] declarations for GregTech's material parts, from dusts and ingots to tool heads.
@@ -74,6 +76,8 @@ public class Shapes {
         crushed = reg(
             MaterialLibAPI.newItemShape("gregtech", "crushed")
                 .localizationFormatKey("gt.oreprefix.crushed_material_ore")
+                .onEntityItemUpdate(CauldronWashing.washesDropped(OrePrefixes.crushed))
+                .onItemUse(CauldronWashing.washesHeld(OrePrefixes.crushed))
                 .build());
         crushedCentrifuged = reg(
             MaterialLibAPI.newItemShape("gregtech", "crushedCentrifuged")
@@ -86,14 +90,20 @@ public class Shapes {
         dust = reg(
             MaterialLibAPI.newItemShape("gregtech", "dust")
                 .localizationFormatKey("gt.oreprefix.material_dust")
+                .onEntityItemUpdate(CauldronWashing.washesDropped(OrePrefixes.dust))
+                .onItemUse(CauldronWashing.washesHeld(OrePrefixes.dust))
                 .build());
         dustImpure = reg(
             MaterialLibAPI.newItemShape("gregtech", "dustImpure")
                 .localizationFormatKey("gt.oreprefix.impure_pile_of_material_dust")
+                .onEntityItemUpdate(CauldronWashing.washesDropped(OrePrefixes.dustImpure))
+                .onItemUse(CauldronWashing.washesHeld(OrePrefixes.dustImpure))
                 .build());
         dustPure = reg(
             MaterialLibAPI.newItemShape("gregtech", "dustPure")
                 .localizationFormatKey("gt.oreprefix.purified_pile_of_material_dust")
+                .onEntityItemUpdate(CauldronWashing.washesDropped(OrePrefixes.dustPure))
+                .onItemUse(CauldronWashing.washesHeld(OrePrefixes.dustPure))
                 .build());
         dustSmall = reg(
             MaterialLibAPI.newItemShape("gregtech", "dustSmall")

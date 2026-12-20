@@ -17,6 +17,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -27,6 +30,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -42,7 +46,6 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -59,6 +62,7 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.ExoticEnergyInputHelper;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.AntimatterForgeGui;
@@ -165,15 +169,15 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
         }
         // spotless:off
         UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.TengamPurified, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(MAGNETIC_ID, 1));
-        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, 1).getFluidID(), new UpgradeInformation(MAGNETIC_ID, 2));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, 1).getFluidID(), new UpgradeInformation(MAGNETIC_ID, 2));
         UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.MagMatter, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(MAGNETIC_ID, 3));
         UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(GRAVITY_ID, 1));
-        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, 1).getFluidID(), new UpgradeInformation(GRAVITY_ID, 2));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 1).getFluidID(), new UpgradeInformation(GRAVITY_ID, 2));
         UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.Eternity, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(GRAVITY_ID, 3));
         UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.Shirabon, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(CONTAINMENT_ID, 1));
         UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(CONTAINMENT_ID, 2));
-        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVDepleted, FluidShapes.fluidLiquid, 1).getFluidID(), new UpgradeInformation(ACTIVATION_ID, 1));
-        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVIDepleted, FluidShapes.fluidLiquid, 1).getFluidID(), new UpgradeInformation(ACTIVATION_ID, 2));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVDepleted, FluidShapes.fluidGt, 1).getFluidID(), new UpgradeInformation(ACTIVATION_ID, 1));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVIDepleted, FluidShapes.fluidGt, 1).getFluidID(), new UpgradeInformation(ACTIVATION_ID, 2));
         //spotless:on
     }
 
@@ -383,11 +387,11 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
 
         // We didn't have enough protomatter, reduce antimatter by 10% and stop the machine.
         if (!this.depleteInput(
-            MaterialLibAPI.getFluidStack(Materials.Protomatter, FluidShapes.fluidLiquid, Math.abs(antimatterChange)))) {
+            MaterialLibAPI.getFluidStack(Materials.Protomatter, FluidShapes.fluidGt, Math.abs(antimatterChange)))) {
             decimateAntimatter();
             stopMachine(
                 ShutDownReasonRegistry
-                    .outOfFluid(MaterialLibAPI.getFluidStack(Materials.Protomatter, FluidShapes.fluidLiquid, 1)));
+                    .outOfFluid(MaterialLibAPI.getFluidStack(Materials.Protomatter, FluidShapes.fluidGt, 1)));
             setProtoRender(false);
             return CheckRecipeResultRegistry.NO_FUEL_FOUND;
         }
@@ -461,7 +465,7 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
             int change = (int) (Math.ceil((r.nextGaussian() + BASE_SKEW + modifiers[ACTIVATION_ID]) * (coeff / 16)));
             difference += change;
             if (change > 0) {
-                hatch.fill(MaterialLibAPI.getFluidStack(Materials.Antimatter, FluidShapes.fluidLiquid, change), true);
+                hatch.fill(MaterialLibAPI.getFluidStack(Materials.Antimatter, FluidShapes.fluidGt, change), true);
             } else if (change < 0) {
                 hatch.drain(-change, true);
             }
@@ -550,20 +554,26 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
-        info.add("gg.infodata.antimatter_forge.header");
+    public void getExtraInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("gg.infodata.antimatter_forge.header"));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_forge.antimatter", formatNumber(getAntimatterAmount())));
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.antimatter",
+                ChatComponentFluidUnit.amount(getAntimatterAmount(), EnumChatFormatting.BLUE)));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_forge.passive", formatNumber(getPassiveConsumption())));
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.passive",
+                new ChatComponentNumber(getPassiveConsumption())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_forge.active", formatNumber(getActiveConsumption())));
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.active",
+                new ChatComponentNumber(getActiveConsumption())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
         info.add(
-            IGregTechDeviceInformation
-                .encode("gg.infodata.antimatter_forge.change", formatNumber(getAntimatterChange())));
+            new ChatComponentTranslation(
+                "gg.infodata.antimatter_forge.change",
+                ChatComponentFluidUnit.amount(getAntimatterChange(), EnumChatFormatting.AQUA)));
     }
 
     public long getAntimatterAmount() {

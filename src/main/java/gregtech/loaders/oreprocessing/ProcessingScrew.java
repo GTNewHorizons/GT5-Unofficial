@@ -36,13 +36,11 @@ public class ProcessingScrew implements PartRecipeGenerator {
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(latheRecipes);
             }
-            if (MaterialUtils.unifiable(material)) {
-                if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.screw, 1),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "fX", "X ", 'X', OrePrefixes.bolt.ingredient(material) });
-                }
+            if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.screw, 1),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "fX", "X ", 'X', OrePrefixes.bolt.ingredient(material) });
             }
         }
     }

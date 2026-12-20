@@ -279,7 +279,7 @@ public class GTPostLoad {
         if (!MTEMassfabricator.sRequiresUUA) {
 
             MTEMassfabricator.nonUUARecipe = GTValues.RA.stdBuilder()
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 1))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 1))
                 .duration(MTEMassfabricator.sDurationMultiplier)
                 .eut(MTEMassfabricator.BASE_EUT)
                 .ignoreCollision()
@@ -294,11 +294,9 @@ public class GTPostLoad {
         MTEMassfabricator.uuaRecipe = GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(
-                    Materials.UUAmplifier,
-                    FluidShapes.fluidLiquid,
-                    (int) (MTEMassfabricator.sUUAperUUM)))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 1))
+                MaterialLibAPI
+                    .getFluidStack(Materials.UUAmplifier, FluidShapes.fluidGt, (int) (MTEMassfabricator.sUUAperUUM)))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 1))
             .duration(MTEMassfabricator.sDurationMultiplier / MTEMassfabricator.sUUASpeedBonus)
             .eut(MTEMassfabricator.BASE_EUT)
             .ignoreCollision()

@@ -63,7 +63,6 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchBulkCatalystHousing;
 import gregtech.api.objects.ItemData;
@@ -416,10 +415,11 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                         ItemData data = getAssociation(item);
                         Material mat = data != null ? data.material.material : null;
                         if (mat != null) {
-                            if (MaterialUtils.moltenOf(mat) != null) {
-                                fluidModeItems[i] = MaterialUtils.molten(mat, 1 * INGOTS);
-                            } else if (MaterialUtils.fluidOf(mat) != null) {
-                                fluidModeItems[i] = MaterialUtils.fluid(mat, 1_000);
+                            if (MaterialLibAPI.findFluid(mat, FluidShapes.fluidMolten) != null) {
+                                fluidModeItems[i] = MaterialLibAPI
+                                    .findFluidStack(mat, FluidShapes.fluidMolten, (int) (1 * INGOTS));
+                            } else if (MaterialLibAPI.findFluid(mat, FluidShapes.fluidGt) != null) {
+                                fluidModeItems[i] = MaterialLibAPI.findFluidStack(mat, FluidShapes.fluidGt, 1_000);
                             }
                         }
                     }

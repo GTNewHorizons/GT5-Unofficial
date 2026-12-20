@@ -55,7 +55,7 @@ public class PurifiedWaterRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.ActivatedCarbonFilterMesh.get(1))
             .fluidInputs(GTUtility.getWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidLiquid, 900))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidGt, 900))
             .itemOutputs(
                 new ItemStack(Items.stick, 1),
                 MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1),
@@ -69,7 +69,7 @@ public class PurifiedWaterRecipes {
         // Activated Carbon Line
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidGt, 1_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.PreActivatedCarbon, Shapes.dust, 1))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_LuV)
@@ -85,7 +85,7 @@ public class PurifiedWaterRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.DirtyActivatedCarbon, Shapes.dust, 1))
             .fluidInputs(GTUtility.getWater(1_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.ActivatedCarbon, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidGt, 1_000))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(chemicalBathRecipes);
@@ -102,8 +102,8 @@ public class PurifiedWaterRecipes {
         for (ItemStack lens : OreDictionary.getOres("craftingLensBlue")) {
             GTValues.RA.stdBuilder()
                 .itemInputs(GTUtility.copyAmount(0, lens))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 10_000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ozone, FluidShapes.fluidGas, 2_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 10_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ozone, FluidShapes.fluidGt, 2_000))
                 .duration(1 * SECONDS)
                 .eut(TierEU.RECIPE_LuV)
                 .addTo(laserEngraverRecipes);
@@ -115,12 +115,12 @@ public class PurifiedWaterRecipes {
         for (int tier = 1; tier <= 4; ++tier) {
             GTValues.RA.stdBuilder()
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidLiquid, 1_000),
+                    MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidGt, 1_000),
                     MaterialLibAPI.getFluidStack(
                         Materials.Ozone,
-                        FluidShapes.fluidGas,
+                        FluidShapes.fluidGt,
                         (int) (1000 * (long) GTUtility.powInt(2, (tier + 6)))))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidLiquid, 900))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidGt, 900))
                 .itemOutputs(
                     MaterialLibAPI.getStack(Materials.Manganese, Shapes.dust, 1),
                     MaterialLibAPI.getStack(Materials.Iron, Shapes.dust, 1),
@@ -136,11 +136,11 @@ public class PurifiedWaterRecipes {
         // Grade 3 - Flocculation.
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.PolyAluminiumChloride, FluidShapes.fluidLiquid, 100_000))
+                MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.PolyAluminiumChloride, FluidShapes.fluidGt, 100_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidLiquid, 900),
-                MaterialLibAPI.getFluidStack(Materials.FlocculationWasteLiquid, FluidShapes.fluidLiquid, 100_000))
+                MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidGt, 900),
+                MaterialLibAPI.getFluidStack(Materials.FlocculationWasteLiquid, FluidShapes.fluidGt, 100_000))
             .itemOutputs(
                 new ItemStack(Items.clay_ball, 1),
                 MaterialLibAPI.getStack(Materials.QuartzSand, Shapes.dust, 1),
@@ -153,8 +153,8 @@ public class PurifiedWaterRecipes {
             .addTo(purificationFlocculationRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidLiquid, 900))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidGt, 900))
             .itemOutputs(
                 new ItemStack(Items.clay_ball, 1),
                 MaterialLibAPI.getStack(Materials.QuartzSand, Shapes.dust, 1),
@@ -169,21 +169,20 @@ public class PurifiedWaterRecipes {
         // 2 Al(OH)3 + 3 HCl -> Al2(OH)3 Cl3 + 3 H2O
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Aluminiumhydroxide, Shapes.dust, 8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 3_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PolyAluminiumChloride, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.PolyAluminiumChloride, FluidShapes.fluidGt, 1_000),
                 GTUtility.getWater(3_000))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.FlocculationWasteLiquid, FluidShapes.fluidLiquid, 10_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FlocculationWasteLiquid, FluidShapes.fluidGt, 10_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Aluminium, Shapes.dust, 20))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 30_000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 30_000))
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 30_000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 30_000))
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(distillationTowerRecipes);
@@ -192,9 +191,9 @@ public class PurifiedWaterRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 64))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidLiquid, 900))
+                MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidGt, 900))
             .ignoreCollision()
             .duration(duration)
             .eut(TierEU.RECIPE_ZPM)
@@ -203,8 +202,8 @@ public class PurifiedWaterRecipes {
             .addTo(purificationPhAdjustmentRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidLiquid, 900))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidGt, 900))
             .ignoreCollision()
             .duration(duration)
             .eut(TierEU.RECIPE_ZPM)
@@ -215,10 +214,10 @@ public class PurifiedWaterRecipes {
         // Grade 5 - Plasma Heating
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidPlasma, 10),
-                MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, 100))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidLiquid, 900))
+                MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidGt, 900))
             .ignoreCollision()
             .duration(duration)
             .eut(TierEU.RECIPE_UV)
@@ -227,8 +226,8 @@ public class PurifiedWaterRecipes {
             .addTo(purificationPlasmaHeatingRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidLiquid, 900))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidGt, 900))
             .ignoreCollision()
             .duration(duration)
             .eut(TierEU.RECIPE_UV)
@@ -250,8 +249,8 @@ public class PurifiedWaterRecipes {
         // Grade 6 - UV treatment
         GTValues.RA.stdBuilder()
             .itemInputs(MTEPurificationUnitUVTreatment.LENS_ITEMS.toArray(new ItemStack[9]))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidLiquid, 900))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidGt, 900))
             .ignoreCollision()
             .duration(duration)
             .eut(TierEU.RECIPE_UV)
@@ -260,8 +259,8 @@ public class PurifiedWaterRecipes {
             .addTo(purificationUVTreatmentRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidLiquid, 900))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidGt, 900))
             .ignoreCollision()
             .duration(duration)
             .eut(TierEU.RECIPE_UV)
@@ -271,8 +270,8 @@ public class PurifiedWaterRecipes {
 
         // Grade 7 - Degasification
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidLiquid, 900))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidGt, 900))
             .ignoreCollision()
             .duration(duration)
             .eut(TierEU.RECIPE_UHV)
@@ -300,8 +299,7 @@ public class PurifiedWaterRecipes {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Quark_Creation_Catalyst_Unaligned.get(1))
                 .circuit(i + 1)
-                .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, 1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, 1_000))
                 .itemOutputs(catalystInputs[i])
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_UHV)
@@ -341,11 +339,10 @@ public class PurifiedWaterRecipes {
         GTValues.RA.stdBuilder()
             // Fake item inputs
             .itemInputs(catalystInputs)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 900),
-                MaterialLibAPI
-                    .getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, extraBaryonicOutput))
+                MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidGt, 900),
+                MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, extraBaryonicOutput))
             .itemOutputs(ItemList.Quark_Creation_Catalyst_Unaligned.get(2L), ItemList.UnknownParticle.get(1))
             .outputChances(10000, 100)
             .ignoreCollision()
@@ -357,11 +354,10 @@ public class PurifiedWaterRecipes {
 
         // real recipe
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 900),
-                MaterialLibAPI
-                    .getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, extraBaryonicOutput))
+                MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidGt, 900),
+                MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, extraBaryonicOutput))
             .itemOutputs(ItemList.Quark_Creation_Catalyst_Unaligned.get(2L), ItemList.UnknownParticle.get(1))
             .outputChances(10000, 100)
             .ignoreCollision()

@@ -1,9 +1,19 @@
 package gregtech.api.enums.materials;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Consumer;
+
 import com.ruling_0.materiallib.api.Material;
-import com.ruling_0.materiallib.api.MaterialEdit;
+import com.ruling_0.materiallib.api.MaterialBuilder;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
+import com.ruling_0.materiallib.api.TextureSet;
 
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
@@ -16,7 +26,9 @@ import gregtech.api.enums.TierEU;
 /// per-size constants here instead of [PipeProperties#BASE_PIPE_FLOW]. High Pressure pipes use Redstone's pipe
 /// shapes but contain no Redstone and are never recycled ([#isHighPressurePipe]).
 ///
-/// Rows reference [Materials] fields, so [#init] runs after [Materials#init].
+/// Rows are keyed by material name. The declarations of these materials in [Materials] start from [#newMaterial],
+/// which applies the rows to the builder, and [#checkDeclared] fails preInit for a row whose material was declared any
+/// other way.
 public class PipeMaterials {
 
     /// Fluid capacities (small, medium, large) of the wooden fluid pipes.
@@ -34,142 +46,171 @@ public class PipeMaterials {
             && (prefix == OrePrefixes.pipeSmall || prefix == OrePrefixes.pipeMedium || prefix == OrePrefixes.pipeLarge);
     }
 
-    private record WireCable(Material material, int cableLoss, int amperage, long voltage) {}
+    private record WireCable(String name, int cableLoss, int amperage, long voltage) {}
 
-    private record WireOnly(Material material, int wireLoss, int amperage, long voltage, boolean shock) {}
+    private record WireOnly(String name, int wireLoss, int amperage, long voltage, boolean shock) {}
 
-    private record FluidPipe(Material material, int baseCapacity, int heatResistance) {}
+    private record FluidPipe(String name, int baseCapacity, int heatResistance) {}
 
-    private record ItemPipe(Material material, int hugeSlots, boolean smallPipes) {}
+    private record ItemPipe(String name, int hugeSlots, boolean smallPipes) {}
 
-    public static void init() {
-        applyWireCables();
-        applyFluidPipes();
-        applyItemPipes();
+    private static final Map<String, List<Consumer<MaterialBuilder>>> ROWS = new HashMap<>();
+    private static final Set<String> DECLARED = new HashSet<>();
+
+    static {
+        addWireCables();
+        addFluidPipes();
+        addItemPipes();
+    }
+
+    /// Starts the declaration of GregTech material `name` with its pipe rows applied.
+    static MaterialBuilder newMaterial(String name, TextureSet textureSet) {
+        List<Consumer<MaterialBuilder>> rows = ROWS.get(name);
+        if (rows == null) throw new IllegalArgumentException(name + " has no pipe rows");
+        MaterialBuilder builder = MaterialLibAPI.newMaterial(Mods.GregTech.ID, name, textureSet);
+        rows.forEach(row -> row.accept(builder));
+        DECLARED.add(name);
+        return builder;
+    }
+
+    /// Throws when a material with pipe rows was not declared through [#newMaterial].
+    public static void checkDeclared() {
+        Set<String> missing = new TreeSet<>(ROWS.keySet());
+        missing.removeAll(DECLARED);
+        if (!missing.isEmpty()) {
+            throw new IllegalStateException("Materials with pipe rows not declared through PipeMaterials: " + missing);
+        }
+    }
+
+    private static void add(String name, Consumer<MaterialBuilder> row) {
+        ROWS.computeIfAbsent(name, k -> new ArrayList<>())
+            .add(row);
     }
 
     // spotless:off
-    private static void applyWireCables() {
+    private static void addWireCables() {
         WireCable[] wireCables = {
-            new WireCable(Materials.RedAlloy, 0, 1, TierEU.ULV),
-            new WireCable(Materials.Cobalt, 1, 2, TierEU.LV),
-            new WireCable(Materials.Lead, 2, 2, TierEU.LV),
-            new WireCable(Materials.Tin, 1, 1, TierEU.LV),
-            new WireCable(Materials.Zinc, 1, 1, TierEU.LV),
-            new WireCable(Materials.SolderingAlloy, 1, 1, TierEU.LV),
-            new WireCable(Materials.RedstoneAlloy, 0, 1, TierEU.LV),
-            new WireCable(Materials.Iron, 3, 2, TierEU.MV),
-            new WireCable(Materials.Nickel, 3, 3, TierEU.MV),
-            new WireCable(Materials.Cupronickel, 3, 4, TierEU.MV),
-            new WireCable(Materials.Copper, 2, 1, TierEU.MV),
-            new WireCable(Materials.AnnealedCopper, 1, 1, TierEU.MV),
-            new WireCable(Materials.ElectricalSteel, 1, 3, TierEU.MV),
-            new WireCable(Materials.Kanthal, 3, 5, TierEU.HV),
-            new WireCable(Materials.Gold, 2, 3, TierEU.HV),
-            new WireCable(Materials.Electrum, 1, 2, TierEU.HV),
-            new WireCable(Materials.Silver, 1, 1, TierEU.HV),
-            new WireCable(Materials.BlueAlloy, 1, 2, TierEU.HV),
-            new WireCable(Materials.EnergeticAlloy, 1, 4, TierEU.HV),
-            new WireCable(Materials.Nichrome, 4, 6, TierEU.EV),
-            new WireCable(Materials.Steel, 3, 2, TierEU.EV),
-            new WireCable(Materials.BlackSteel, 1, 4, TierEU.EV),
-            new WireCable(Materials.Titanium, 2, 4, TierEU.EV),
-            new WireCable(Materials.Aluminium, 1, 1, TierEU.EV),
-            new WireCable(Materials.TPV, 1, 6, TierEU.EV),
-            new WireCable(Materials.VibrantAlloy, 3, 6, TierEU.EV),
-            new WireCable(Materials.Platinum, 1, 2, TierEU.IV),
-            new WireCable(Materials.TungstenSteel, 4, 4, TierEU.IV),
-            new WireCable(Materials.Tungsten, 2, 6, TierEU.IV),
-            new WireCable(Materials.EndSteel, 3, 6, TierEU.IV),
-            new WireCable(Materials.Osmium, 2, 4, TierEU.LuV),
-            new WireCable(Materials.HSSG, 2, 4, TierEU.LuV),
-            new WireCable(Materials.NiobiumTitanium, 2, 4, TierEU.LuV),
-            new WireCable(Materials.VanadiumGallium, 4, 4, TierEU.LuV),
-            new WireCable(Materials.YttriumBariumCuprate, 3, 6, TierEU.LuV),
-            new WireCable(Materials.MelodicAlloy, 2, 4, TierEU.LuV),
-            new WireCable(Materials.HSSE, 4, 6, TierEU.LuV),
-            new WireCable(Materials.Naquadah, 2, 2, TierEU.ZPM),
-            new WireCable(Materials.Signalium, 8, 12, TierEU.ZPM),
-            new WireCable(Materials.Trinium, 3, 6, TierEU.ZPM),
-            new WireCable(Materials.Osmiridium, 1, 16, TierEU.ZPM),
-            new WireCable(Materials.NaquadahAlloy, 4, 6, TierEU.UV),
-            new WireCable(Materials.Duranium, 2, 4, TierEU.UV),
-            new WireCable(Materials.Lumiium, 16, 8, TierEU.UV),
-            new WireCable(Materials.StellarAlloy, 12, 12, TierEU.UV),
-            new WireCable(Materials.ElectrumFlux, 3, 6, TierEU.UV),
-            new WireCable(Materials.Bedrockium, 6, 3, TierEU.UHV),
-            new WireCable(Materials.HSSS, 4, 8, TierEU.UHV),
-            new WireCable(Materials.Draconium, 32, 8, TierEU.UEV),
-            new WireCable(Materials.NetherStar, 16, 4, TierEU.UIV),
-            new WireCable(Materials.Quantium, 32, 4, TierEU.UMV),
-            new WireCable(Materials.BlackPlutonium, 8, 8, TierEU.UXV),
+            new WireCable("RedAlloy", 0, 1, TierEU.ULV),
+            new WireCable("Cobalt", 1, 2, TierEU.LV),
+            new WireCable("Lead", 2, 2, TierEU.LV),
+            new WireCable("Tin", 1, 1, TierEU.LV),
+            new WireCable("Zinc", 1, 1, TierEU.LV),
+            new WireCable("SolderingAlloy", 1, 1, TierEU.LV),
+            new WireCable("RedstoneAlloy", 0, 1, TierEU.LV),
+            new WireCable("Iron", 3, 2, TierEU.MV),
+            new WireCable("Nickel", 3, 3, TierEU.MV),
+            new WireCable("Cupronickel", 3, 4, TierEU.MV),
+            new WireCable("Copper", 2, 1, TierEU.MV),
+            new WireCable("AnnealedCopper", 1, 1, TierEU.MV),
+            new WireCable("ElectricalSteel", 1, 3, TierEU.MV),
+            new WireCable("Kanthal", 3, 5, TierEU.HV),
+            new WireCable("Gold", 2, 3, TierEU.HV),
+            new WireCable("Electrum", 1, 2, TierEU.HV),
+            new WireCable("Silver", 1, 1, TierEU.HV),
+            new WireCable("BlueAlloy", 1, 2, TierEU.HV),
+            new WireCable("EnergeticAlloy", 1, 4, TierEU.HV),
+            new WireCable("Nichrome", 4, 6, TierEU.EV),
+            new WireCable("Steel", 3, 2, TierEU.EV),
+            new WireCable("BlackSteel", 1, 4, TierEU.EV),
+            new WireCable("Titanium", 2, 4, TierEU.EV),
+            new WireCable("Aluminium", 1, 1, TierEU.EV),
+            new WireCable("TPVAlloy", 1, 6, TierEU.EV),
+            new WireCable("VibrantAlloy", 3, 6, TierEU.EV),
+            new WireCable("Platinum", 1, 2, TierEU.IV),
+            new WireCable("TungstenSteel", 4, 4, TierEU.IV),
+            new WireCable("Tungsten", 2, 6, TierEU.IV),
+            new WireCable("EndSteel", 3, 6, TierEU.IV),
+            new WireCable("Osmium", 2, 4, TierEU.LuV),
+            new WireCable("HSSG", 2, 4, TierEU.LuV),
+            new WireCable("NiobiumTitanium", 2, 4, TierEU.LuV),
+            new WireCable("VanadiumGallium", 4, 4, TierEU.LuV),
+            new WireCable("YttriumBariumCuprate", 3, 6, TierEU.LuV),
+            new WireCable("MelodicAlloy", 2, 4, TierEU.LuV),
+            new WireCable("HSSE", 4, 6, TierEU.LuV),
+            new WireCable("Naquadah", 2, 2, TierEU.ZPM),
+            new WireCable("Signalium", 8, 12, TierEU.ZPM),
+            new WireCable("Trinium", 3, 6, TierEU.ZPM),
+            new WireCable("Osmiridium", 1, 16, TierEU.ZPM),
+            new WireCable("NaquadahAlloy", 4, 6, TierEU.UV),
+            new WireCable("Duranium", 2, 4, TierEU.UV),
+            new WireCable("Lumiium", 16, 8, TierEU.UV),
+            new WireCable("StellarAlloy", 12, 12, TierEU.UV),
+            new WireCable("ElectrumFlux", 3, 6, TierEU.UV),
+            new WireCable("Bedrockium", 6, 3, TierEU.UHV),
+            new WireCable("HSSS", 4, 8, TierEU.UHV),
+            new WireCable("Draconium", 32, 8, TierEU.UEV),
+            new WireCable("NetherStar", 16, 4, TierEU.UIV),
+            new WireCable("Quantium", 32, 4, TierEU.UMV),
+            new WireCable("BlackPlutonium", 8, 8, TierEU.UXV),
         };
 
         WireOnly[] wireOnly = {
-            new WireOnly(Materials.Graphene, 2, 1, TierEU.IV, false),
-            new WireOnly(Materials.Ichorium, 8, 12, TierEU.UHV, false),
-            new WireOnly(Materials.Hypogen, 0, 8, TierEU.UIV, false),
-            new WireOnly(Materials.DraconiumAwakened, 64, 8, TierEU.MAX, true),
-            new WireOnly(Materials.Infinity, 0, 8192, TierEU.MAX, false),
-            new WireOnly(Materials.SpaceTime, 0, 1_000_000, TierEU.MAX, false),
+            new WireOnly("Graphene", 2, 1, TierEU.IV, false),
+            new WireOnly("Ichorium", 8, 12, TierEU.UHV, false),
+            new WireOnly("Hypogen", 0, 8, TierEU.UIV, false),
+            new WireOnly("DraconiumAwakened", 64, 8, TierEU.MAX, true),
+            new WireOnly("Infinity", 0, 8192, TierEU.MAX, false),
+            new WireOnly("SpaceTime", 0, 1_000_000, TierEU.MAX, false),
         };
 
         WireOnly[] superconductorBases = {
-            new WireOnly(Materials.SuperconductorMVBase, 2, 1, TierEU.MV, true),
-            new WireOnly(Materials.SuperconductorHVBase, 8, 2, TierEU.HV, true),
-            new WireOnly(Materials.SuperconductorEVBase, 16, 3, TierEU.EV, true),
-            new WireOnly(Materials.SuperconductorIVBase, 64, 4, TierEU.IV, true),
-            new WireOnly(Materials.SuperconductorLuVBase, 256, 6, TierEU.LuV, true),
-            new WireOnly(Materials.SuperconductorZPMBase, 1024, 8, TierEU.ZPM, true),
-            new WireOnly(Materials.SuperconductorUVBase, 4096, 12, TierEU.UV, true),
-            new WireOnly(Materials.SuperconductorUHVBase, 16384, 16, TierEU.UHV, true),
-            new WireOnly(Materials.SuperconductorUEVBase, 65536, 24, TierEU.UEV, true),
-            new WireOnly(Materials.SuperconductorUIVBase, 262144, 32, TierEU.UIV, true),
-            new WireOnly(Materials.SuperconductorUMVBase, 1_048_576, 32, TierEU.UMV, true),
+            new WireOnly("Pentacadmiummagnesiumhexaoxid", 2, 1, TierEU.MV, true),
+            new WireOnly("Titaniumonabariumdecacoppereikosaoxid", 8, 2, TierEU.HV, true),
+            new WireOnly("Uraniumtriplatinid", 16, 3, TierEU.EV, true),
+            new WireOnly("Vanadiumtriindinid", 64, 4, TierEU.IV, true),
+            new WireOnly("Tetraindiumditindibariumtitaniumheptacoppertetrakaidekaoxid", 256, 6, TierEU.LuV, true),
+            new WireOnly("Tetranaquadahdiindiumhexaplatiumosminid", 1024, 8, TierEU.ZPM, true),
+            new WireOnly("Longasssuperconductornameforuvwire", 4096, 12, TierEU.UV, true),
+            new WireOnly("Longasssuperconductornameforuhvwire", 16384, 16, TierEU.UHV, true),
+            new WireOnly("SuperconductorUEVBase", 65536, 24, TierEU.UEV, true),
+            new WireOnly("SuperconductorUIVBase", 262144, 32, TierEU.UIV, true),
+            new WireOnly("SuperconductorUMVBase", 1_048_576, 32, TierEU.UMV, true),
         };
 
         WireOnly[] superconductorMarkers = {
-            new WireOnly(Materials.SuperconductorMV, 0, 4, TierEU.MV, false),
-            new WireOnly(Materials.SuperconductorHV, 0, 6, TierEU.HV, false),
-            new WireOnly(Materials.SuperconductorEV, 0, 8, TierEU.EV, false),
-            new WireOnly(Materials.SuperconductorIV, 0, 12, TierEU.IV, false),
-            new WireOnly(Materials.SuperconductorLuV, 0, 16, TierEU.LuV, false),
-            new WireOnly(Materials.SuperconductorZPM, 0, 24, TierEU.ZPM, false),
-            new WireOnly(Materials.SuperconductorUV, 0, 32, TierEU.UV, false),
-            new WireOnly(Materials.SuperconductorUHV, 0, 48, TierEU.UHV, false),
-            new WireOnly(Materials.SuperconductorUEV, 0, 64, TierEU.UEV, false),
-            new WireOnly(Materials.SuperconductorUIV, 0, 64, TierEU.UIV, false),
-            new WireOnly(Materials.SuperconductorUMV, 0, 64, TierEU.UMV, false),
+            new WireOnly("SuperconductorMV", 0, 4, TierEU.MV, false),
+            new WireOnly("SuperconductorHV", 0, 6, TierEU.HV, false),
+            new WireOnly("SuperconductorEV", 0, 8, TierEU.EV, false),
+            new WireOnly("SuperconductorIV", 0, 12, TierEU.IV, false),
+            new WireOnly("SuperconductorLuV", 0, 16, TierEU.LuV, false),
+            new WireOnly("SuperconductorZPM", 0, 24, TierEU.ZPM, false),
+            new WireOnly("SuperconductorUV", 0, 32, TierEU.UV, false),
+            new WireOnly("Superconductor", 0, 48, TierEU.UHV, false),
+            new WireOnly("SuperconductorUEV", 0, 64, TierEU.UEV, false),
+            new WireOnly("SuperconductorUIV", 0, 64, TierEU.UIV, false),
+            new WireOnly("SuperconductorUMV", 0, 64, TierEU.UMV, false),
         };
         // spotless:on
 
         for (WireCable row : wireCables) {
-            edit(row.material()).setProperty(PipeProperties.BASE_CABLE_AMP, row.amperage())
-                .setProperty(PipeProperties.BASE_CABLE_VOLT, row.voltage())
-                .setProperty(PipeProperties.BASE_CABLE_LOSS, row.cableLoss())
-                .generateShapes(wireShapes())
-                .generateShapes(cableShapes());
+            add(
+                row.name(),
+                builder -> builder.setProperty(PipeProperties.BASE_CABLE_AMP, row.amperage())
+                    .setProperty(PipeProperties.BASE_CABLE_VOLT, row.voltage())
+                    .setProperty(PipeProperties.BASE_CABLE_LOSS, row.cableLoss())
+                    .generateShapes(wireShapes())
+                    .generateShapes(cableShapes()));
         }
         // These wires break the twice-cable-loss default: the two redstone alloys pair lossless cables with
         // lossy wires, and the rest carry at least four times their cable loss.
-        edit(Materials.RedAlloy).setProperty(PipeProperties.WIRE_LOSS, 1);
-        edit(Materials.RedstoneAlloy).setProperty(PipeProperties.WIRE_LOSS, 2);
-        edit(Materials.Signalium).setProperty(PipeProperties.WIRE_LOSS, 32);
-        edit(Materials.Lumiium).setProperty(PipeProperties.WIRE_LOSS, 64);
-        edit(Materials.Bedrockium).setProperty(PipeProperties.WIRE_LOSS, 48);
-        edit(Materials.Quantium).setProperty(PipeProperties.WIRE_LOSS, 128);
-        edit(Materials.BlackPlutonium).setProperty(PipeProperties.WIRE_LOSS, 32);
+        add("RedAlloy", builder -> builder.setProperty(PipeProperties.WIRE_LOSS, 1));
+        add("RedstoneAlloy", builder -> builder.setProperty(PipeProperties.WIRE_LOSS, 2));
+        add("Signalium", builder -> builder.setProperty(PipeProperties.WIRE_LOSS, 32));
+        add("Lumiium", builder -> builder.setProperty(PipeProperties.WIRE_LOSS, 64));
+        add("Bedrockium", builder -> builder.setProperty(PipeProperties.WIRE_LOSS, 48));
+        add("Quantium", builder -> builder.setProperty(PipeProperties.WIRE_LOSS, 128));
+        add("BlackPlutonium", builder -> builder.setProperty(PipeProperties.WIRE_LOSS, 32));
 
         for (WireOnly[] rows : new WireOnly[][] { wireOnly, superconductorBases, superconductorMarkers }) {
             for (WireOnly row : rows) {
-                MaterialEdit edit = edit(row.material()).setProperty(PipeProperties.BASE_CABLE_AMP, row.amperage())
-                    .setProperty(PipeProperties.BASE_CABLE_VOLT, row.voltage())
-                    .setProperty(PipeProperties.WIRE_LOSS, row.wireLoss())
-                    .setProperty(PipeProperties.NO_CABLE, true)
-                    .generateShapes(wireShapes());
-                if (!row.shock()) {
-                    edit.setProperty(PipeProperties.NO_SHOCK, true);
-                }
+                add(row.name(), builder -> {
+                    builder.setProperty(PipeProperties.BASE_CABLE_AMP, row.amperage())
+                        .setProperty(PipeProperties.BASE_CABLE_VOLT, row.voltage())
+                        .setProperty(PipeProperties.WIRE_LOSS, row.wireLoss())
+                        .setProperty(PipeProperties.NO_CABLE, true)
+                        .generateShapes(wireShapes());
+                    if (!row.shock()) builder.setProperty(PipeProperties.NO_SHOCK, true);
+                });
             }
         }
     }
@@ -186,118 +227,124 @@ public class PipeMaterials {
     }
 
     // spotless:off
-    private static void applyFluidPipes() {
+    private static void addFluidPipes() {
         FluidPipe[] fluidPipes = {
-            new FluidPipe(Materials.Copper, 20, 1000),
-            new FluidPipe(Materials.Bronze, 120, 2000),
-            new FluidPipe(Materials.Steel, 240, 2500),
-            new FluidPipe(Materials.StainlessSteel, 360, 3000),
-            new FluidPipe(Materials.Titanium, 480, 5000),
-            new FluidPipe(Materials.TungstenSteel, 600, 7500),
-            new FluidPipe(Materials.Polybenzimidazole, 600, 1000),
-            new FluidPipe(Materials.Polyethylene, 360, 350),
-            new FluidPipe(Materials.NiobiumTitanium, 900, 2900),
-            new FluidPipe(Materials.Enderium, 1800, 15000),
-            new FluidPipe(Materials.Naquadah, 9000, 19000),
-            new FluidPipe(Materials.Neutronium, 16800, 1_000_000),
-            new FluidPipe(Materials.NetherStar, 19200, 1_000_000),
-            new FluidPipe(Materials.MysteriousCrystal, 24000, 1_000_000),
-            new FluidPipe(Materials.DraconiumAwakened, 45000, 10_000_000),
-            new FluidPipe(Materials.Infinity, 60000, 10_000_000),
-            new FluidPipe(Materials.CastIron, 180, 2250),
-            new FluidPipe(Materials.Polytetrafluoroethylene, 480, 600),
-            new FluidPipe(Materials.SpaceTime, 250000, Integer.MAX_VALUE),
-            new FluidPipe(Materials.TranscendentMetal, 220000, Integer.MAX_VALUE),
-            new FluidPipe(Materials.RadoxPolymer, 5000, 1500),
+            new FluidPipe("Copper", 20, 1000),
+            new FluidPipe("Bronze", 120, 2000),
+            new FluidPipe("Steel", 240, 2500),
+            new FluidPipe("StainlessSteel", 360, 3000),
+            new FluidPipe("Titanium", 480, 5000),
+            new FluidPipe("TungstenSteel", 600, 7500),
+            new FluidPipe("Polybenzimidazole", 600, 1000),
+            new FluidPipe("Plastic", 360, 350),
+            new FluidPipe("NiobiumTitanium", 900, 2900),
+            new FluidPipe("Enderium", 1800, 15000),
+            new FluidPipe("Naquadah", 9000, 19000),
+            new FluidPipe("Neutronium", 16800, 1_000_000),
+            new FluidPipe("NetherStar", 19200, 1_000_000),
+            new FluidPipe("MysteriousCrystal", 24000, 1_000_000),
+            new FluidPipe("DraconiumAwakened", 45000, 10_000_000),
+            new FluidPipe("Infinity", 60000, 10_000_000),
+            new FluidPipe("CastIron", 180, 2250),
+            new FluidPipe("Polytetrafluoroethylene", 480, 600),
+            new FluidPipe("SpaceTime", 250000, Integer.MAX_VALUE),
+            new FluidPipe("TranscendentMetal", 220000, Integer.MAX_VALUE),
+            new FluidPipe("RadoxPoly", 5000, 1500),
             // These capacities are the medium pipe's per-tick share of a per-second throughput,
             // 12 * (throughput / 20) with truncating division.
-            new FluidPipe(Materials.Staballoy, 7500, 7500),
-            new FluidPipe(Materials.Tantalloy60, 6000, 4250),
-            new FluidPipe(Materials.Tantalloy61, 7200, 5800),
-            new FluidPipe(Materials.Void, 960, 25000),
-            new FluidPipe(Materials.Europium, 7200, 7500),
-            new FluidPipe(Materials.Potin, 300, 2000),
-            new FluidPipe(Materials.MaragingSteel300, 8400, 2500),
-            new FluidPipe(Materials.MaragingSteel350, 9600, 2500),
-            new FluidPipe(Materials.Inconel690, 9000, 4800),
-            new FluidPipe(Materials.Inconel792, 9600, 5500),
-            new FluidPipe(Materials.HastelloyX, 12000, 4200),
-            new FluidPipe(Materials.TriniumNaquadahCarbonite, 12, 250000),
-            new FluidPipe(Materials.Tungsten, 2592, 7200),
-            new FluidPipe(Materials.DarkSteel, 1392, 2750),
-            new FluidPipe(Materials.Clay, 60, 500),
-            new FluidPipe(Materials.Lead, 204, 1200),
-            new FluidPipe(Materials.Incoloy903, 15000, 8000),
+            new FluidPipe("Staballoy", 7500, 7500),
+            new FluidPipe("Tantalloy60", 6000, 4250),
+            new FluidPipe("Tantalloy61", 7200, 5800),
+            new FluidPipe("Void", 960, 25000),
+            new FluidPipe("Europium", 7200, 7500),
+            new FluidPipe("Potin", 300, 2000),
+            new FluidPipe("MaragingSteel300", 8400, 2500),
+            new FluidPipe("MaragingSteel350", 9600, 2500),
+            new FluidPipe("Inconel690", 9000, 4800),
+            new FluidPipe("Inconel792", 9600, 5500),
+            new FluidPipe("HastelloyX", 12000, 4200),
+            new FluidPipe("TriniumNaquadahCarbonite", 12, 250000),
+            new FluidPipe("Tungsten", 2592, 7200),
+            new FluidPipe("DarkSteel", 1392, 2750),
+            new FluidPipe("Clay", 60, 500),
+            new FluidPipe("Lead", 204, 1200),
+            new FluidPipe("Incoloy-903", 15000, 8000),
         };
         // spotless:on
 
         for (FluidPipe row : fluidPipes) {
-            MaterialEdit edit = edit(row.material()).setProperty(PipeProperties.BASE_PIPE_FLOW, row.baseCapacity())
-                .setProperty(PipeProperties.PIPE_HEAT_RESISTANCE, row.heatResistance());
-            // The properties stay unconditional. Only the shapes need the parent mod.
-            if (row.material() == Materials.Void && !Mods.Thaumcraft.isModLoaded()) continue;
-            if (row.material() == Materials.DarkSteel && !Mods.EnderIO.isModLoaded()) continue;
-            edit.generateShapes(
-                TEBlockShapes.pipeTiny,
-                TEBlockShapes.pipeSmall,
-                TEBlockShapes.pipeMedium,
-                TEBlockShapes.pipeLarge,
-                TEBlockShapes.pipeHuge,
-                TEBlockShapes.pipeQuadruple,
-                TEBlockShapes.pipeNonuple);
+            add(row.name(), builder -> {
+                builder.setProperty(PipeProperties.BASE_PIPE_FLOW, row.baseCapacity())
+                    .setProperty(PipeProperties.PIPE_HEAT_RESISTANCE, row.heatResistance());
+                // The properties stay unconditional. Only the shapes need the parent mod.
+                if (row.name()
+                    .equals("Void") && !Mods.Thaumcraft.isModLoaded()) return;
+                if (row.name()
+                    .equals("DarkSteel") && !Mods.EnderIO.isModLoaded()) return;
+                builder.generateShapes(
+                    TEBlockShapes.pipeTiny,
+                    TEBlockShapes.pipeSmall,
+                    TEBlockShapes.pipeMedium,
+                    TEBlockShapes.pipeLarge,
+                    TEBlockShapes.pipeHuge,
+                    TEBlockShapes.pipeQuadruple,
+                    TEBlockShapes.pipeNonuple);
+            });
         }
 
-        edit(Materials.Wood).setProperty(PipeProperties.PIPE_HEAT_RESISTANCE, WOOD_FLUID_PIPE_HEAT_RESISTANCE)
-            .setProperty(PipeProperties.PIPE_GAS_PROOF, false)
-            .generateShapes(TEBlockShapes.pipeSmall, TEBlockShapes.pipeMedium, TEBlockShapes.pipeLarge);
-        edit(Materials.Clay).setProperty(PipeProperties.PIPE_GAS_PROOF, false);
-        edit(Materials.Redstone)
-            .setProperty(PipeProperties.PIPE_HEAT_RESISTANCE, HIGH_PRESSURE_FLUID_PIPE_HEAT_RESISTANCE)
-            .generateShapes(TEBlockShapes.pipeSmall, TEBlockShapes.pipeMedium, TEBlockShapes.pipeLarge);
+        add(
+            "Wood",
+            builder -> builder.setProperty(PipeProperties.PIPE_HEAT_RESISTANCE, WOOD_FLUID_PIPE_HEAT_RESISTANCE)
+                .setProperty(PipeProperties.PIPE_GAS_PROOF, false)
+                .generateShapes(TEBlockShapes.pipeSmall, TEBlockShapes.pipeMedium, TEBlockShapes.pipeLarge));
+        add("Clay", builder -> builder.setProperty(PipeProperties.PIPE_GAS_PROOF, false));
+        add(
+            "Redstone",
+            builder -> builder
+                .setProperty(PipeProperties.PIPE_HEAT_RESISTANCE, HIGH_PRESSURE_FLUID_PIPE_HEAT_RESISTANCE)
+                .generateShapes(TEBlockShapes.pipeSmall, TEBlockShapes.pipeMedium, TEBlockShapes.pipeLarge));
     }
 
     // spotless:off
-    private static void applyItemPipes() {
+    private static void addItemPipes() {
         ItemPipe[] itemPipes = {
-            new ItemPipe(Materials.Tin, 2, true),
-            new ItemPipe(Materials.Brass, 4, true),
-            new ItemPipe(Materials.Electrum, 8, true),
-            new ItemPipe(Materials.Platinum, 16, true),
-            new ItemPipe(Materials.Osmium, 32, true),
-            new ItemPipe(Materials.ElectrumFlux, 64, true),
-            new ItemPipe(Materials.BlackPlutonium, 128, true),
-            new ItemPipe(Materials.Bedrockium, 256, true),
-            new ItemPipe(Materials.PolyvinylChloride, 16, false),
-            new ItemPipe(Materials.Nickel, 4, false),
-            new ItemPipe(Materials.Cobalt, 8, false),
-            new ItemPipe(Materials.Aluminium, 8, false),
-            new ItemPipe(Materials.Quantium, 512, true),
+            new ItemPipe("Tin", 2, true),
+            new ItemPipe("Brass", 4, true),
+            new ItemPipe("Electrum", 8, true),
+            new ItemPipe("Platinum", 16, true),
+            new ItemPipe("Osmium", 32, true),
+            new ItemPipe("ElectrumFlux", 64, true),
+            new ItemPipe("BlackPlutonium", 128, true),
+            new ItemPipe("Bedrockium", 256, true),
+            new ItemPipe("PolyvinylChloride", 16, false),
+            new ItemPipe("Nickel", 4, false),
+            new ItemPipe("Cobalt", 8, false),
+            new ItemPipe("Aluminium", 8, false),
+            new ItemPipe("Quantium", 512, true),
         };
         // spotless:on
 
         for (ItemPipe row : itemPipes) {
-            MaterialEdit edit = edit(row.material()).setProperty(PipeProperties.BASE_ITEM_PIPE_SLOTS, row.hugeSlots())
-                .generateShapes(
-                    TEBlockShapes.itemPipeMedium,
-                    TEBlockShapes.itemPipeLarge,
-                    TEBlockShapes.itemPipeHuge,
-                    TEBlockShapes.itemPipeRestrictiveMedium,
-                    TEBlockShapes.itemPipeRestrictiveLarge,
-                    TEBlockShapes.itemPipeRestrictiveHuge);
-            if (row.smallPipes()) {
-                edit.generateShapes(
-                    TEBlockShapes.itemPipeTiny,
-                    TEBlockShapes.itemPipeSmall,
-                    TEBlockShapes.itemPipeRestrictiveTiny,
-                    TEBlockShapes.itemPipeRestrictiveSmall);
-            } else {
-                edit.setProperty(PipeProperties.NO_SMALL_ITEM_PIPES, true);
-            }
+            add(row.name(), builder -> {
+                builder.setProperty(PipeProperties.BASE_ITEM_PIPE_SLOTS, row.hugeSlots())
+                    .generateShapes(
+                        TEBlockShapes.itemPipeMedium,
+                        TEBlockShapes.itemPipeLarge,
+                        TEBlockShapes.itemPipeHuge,
+                        TEBlockShapes.itemPipeRestrictiveMedium,
+                        TEBlockShapes.itemPipeRestrictiveLarge,
+                        TEBlockShapes.itemPipeRestrictiveHuge);
+                if (row.smallPipes()) {
+                    builder.generateShapes(
+                        TEBlockShapes.itemPipeTiny,
+                        TEBlockShapes.itemPipeSmall,
+                        TEBlockShapes.itemPipeRestrictiveTiny,
+                        TEBlockShapes.itemPipeRestrictiveSmall);
+                } else {
+                    builder.setProperty(PipeProperties.NO_SMALL_ITEM_PIPES, true);
+                }
+            });
         }
-    }
-
-    private static MaterialEdit edit(Material material) {
-        return MaterialLibAPI.editMaterial(Mods.GregTech.ID, material.getName());
     }
 
     private PipeMaterials() {}

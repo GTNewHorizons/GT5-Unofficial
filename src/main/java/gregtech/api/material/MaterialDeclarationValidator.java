@@ -12,13 +12,14 @@ import com.ruling_0.materiallib.api.MaterialRef;
 import com.ruling_0.materiallib.api.Property;
 import com.ruling_0.materiallib.api.StandardProperties;
 
-import gregtech.api.enums.Element;
+import gregtech.api.enums.materials.CellShapes;
+import gregtech.api.enums.materials.FluidShapes;
 
 /// Checks every GregTech material declaration once at boot and throws one aggregated error for what it finds.
 ///
 /// Catches what the compiler cannot: a [MaterialRef] that does not resolve, a composition whose amounts sum to
-/// zero, an unknown [Element] name, a zero density divider, a missing [StandardProperties#LOCALIZATION_KEY], and
-/// composition cycles.
+/// zero, a zero density divider, a missing [StandardProperties#LOCALIZATION_KEY], a plasma cell that breaks
+/// [CellShapes]' molten-fluid rule, and composition cycles.
 public final class MaterialDeclarationValidator {
 
     private static final int MAX_REPORTED = 20;
@@ -45,9 +46,9 @@ public final class MaterialDeclarationValidator {
             if (!"gregtech".equals(material.getModId())) continue;
             materials.add(material);
             checkRefs(material, errors);
-            checkElement(material, errors);
             checkDensity(material, errors);
             checkLocalizationKey(material, errors);
+            checkPlasmaCell(material, errors);
         }
 
         Set<Material> settled = new HashSet<>();
@@ -75,6 +76,17 @@ public final class MaterialDeclarationValidator {
                 errors.add(describe(material, property) + " does not resolve");
             }
         }
+        GasArcSmelt gasArcSmelt = material.getProperty(GTMaterialProperties.ARC_SMELT_IN_GAS);
+        if (gasArcSmelt != null) {
+            try {
+                gasArcSmelt.gas()
+                    .resolve();
+                gasArcSmelt.into()
+                    .resolve();
+            } catch (IllegalStateException e) {
+                errors.add(describe(material, GTMaterialProperties.ARC_SMELT_IN_GAS) + " does not resolve");
+            }
+        }
         for (Property<List<MaterialRefStack>> property : REF_STACK_PROPERTIES) {
             List<MaterialRefStack> entries = material.getProperty(property);
             if (entries == null) continue;
@@ -94,15 +106,6 @@ public final class MaterialDeclarationValidator {
         }
     }
 
-    private static void checkElement(Material material, List<String> errors) {
-        String name = material.getProperty(GTMaterialProperties.ELEMENT);
-        if (name == null) return;
-        if (Element.get(name) == Element._NULL && !Element._NULL.name()
-            .equals(name)) {
-            errors.add(describe(material, GTMaterialProperties.ELEMENT) + " names unknown element " + name);
-        }
-    }
-
     private static void checkDensity(Material material, List<String> errors) {
         Integer divider = material.getProperty(GTMaterialProperties.DENSITY_DIVIDER);
         if (divider != null && divider == 0) {
@@ -113,6 +116,16 @@ public final class MaterialDeclarationValidator {
     private static void checkLocalizationKey(Material material, List<String> errors) {
         if (material.getProperty(StandardProperties.LOCALIZATION_KEY) == null) {
             errors.add(describe(material, StandardProperties.LOCALIZATION_KEY) + " is not declared");
+        }
+    }
+
+    private static void checkPlasmaCell(Material material, List<String> errors) {
+        boolean molten = material.hasShape(FluidShapes.fluidMolten);
+        if (molten && material.hasShape(CellShapes.cellPlasmaLight)) {
+            errors.add(material.getName() + " has a molten fluid but declares cellPlasmaLight instead of cellPlasma");
+        }
+        if (!molten && material.hasShape(CellShapes.cellPlasma)) {
+            errors.add(material.getName() + " has no molten fluid but declares cellPlasma instead of cellPlasmaLight");
         }
     }
 

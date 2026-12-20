@@ -23,6 +23,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.collect.MapMaker;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.sinthoras.visualprospecting.VisualProspecting_API;
 
@@ -197,6 +198,18 @@ public class BehaviourDetravToolElectricProspector extends BehaviourDetravToolPr
         return new ChatComponentTranslation("detrav.scanner.found.texts.6", name).appendText(" " + value);
     }
 
+    private void sendFluidAmount(EntityPlayer aPlayer, FluidStack fluid) {
+        if (fluid.amount < 1) {
+            addChatMassageByValue(aPlayer, fluid.amount, fluidName(fluid));
+            return;
+        }
+        aPlayer.addChatMessage(
+            new ChatComponentTranslation(
+                "detrav.scanner.found.fluid_per_operation",
+                fluidName(fluid),
+                new ChatComponentFluid(UndergroundOil.toAmountPerOperation(fluid.amount))));
+    }
+
     /** Returns the fluid name in brackets, localized on the client like ChatComponentItemName. */
     private static IChatComponent fluidName(FluidStack fluid) {
         return new ChatComponentText("[").appendSibling(new ChatComponentFluidName(fluid))
@@ -211,7 +224,7 @@ public class BehaviourDetravToolElectricProspector extends BehaviourDetravToolPr
             if (aWorld.getBlock(aX, aY, aZ) == Blocks.bedrock) {
                 if (!aWorld.isRemote) {
                     FluidStack fStack = UndergroundOil.undergroundOil(aWorld.getChunkFromBlockCoords(aX, aZ), -1);
-                    addChatMassageByValue(aPlayer, fStack.amount, fluidName(fStack));
+                    sendFluidAmount(aPlayer, fStack);
                     if (!aPlayer.capabilities.isCreativeMode)
                         ((DetravMetaGeneratedTool01) aItem).doDamage(aStack, this.mCosts);
                 }
@@ -224,7 +237,7 @@ public class BehaviourDetravToolElectricProspector extends BehaviourDetravToolPr
         }
         if (data < 3) if (!aWorld.isRemote) {
             FluidStack fStack = UndergroundOil.undergroundOil(aWorld.getChunkFromBlockCoords(aX, aZ), -1);
-            addChatMassageByValue(aPlayer, fStack.amount, fluidName(fStack));
+            sendFluidAmount(aPlayer, fStack);
             if (!aPlayer.capabilities.isCreativeMode) ((DetravMetaGeneratedTool01) aItem).doDamage(aStack, this.mCosts);
             return true;
         }

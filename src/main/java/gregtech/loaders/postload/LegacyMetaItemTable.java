@@ -11,6 +11,9 @@ import gregtech.api.enums.OrePrefixes;
 /// The oredict prefix each saved damage value of a legacy GregTech meta-item material range stood for. The material is
 /// the legacy id `damage % 1000` (see [gregtech.api.enums.materials.LegacyMaterialIDIndex]).
 /// [gregtech.loaders.postload.postea.GregTechTransformers] reads this to turn saved stacks into MaterialLib items.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class LegacyMetaItemTable {
 
     private LegacyMetaItemTable() {}

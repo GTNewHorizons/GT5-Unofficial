@@ -176,7 +176,7 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
                     if (super.depleteInput(liquid)) {
 
                         if (!super.depleteInput(
-                            MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, OXYGEN_PER_SEC))) {
+                            MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, OXYGEN_PER_SEC))) {
                             super.mEUt = 0;
                             super.mEfficiency = 0;
                             return CheckRecipeResultRegistry.NO_FUEL_FOUND;
@@ -187,7 +187,7 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
                         super.mEfficiencyIncrease = 40;
                         if (super.mEfficiency == getMaxEfficiency(null)) {
                             super.addOutputPartial(
-                                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, STEAM_PER_SEC));
+                                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, STEAM_PER_SEC));
                         }
                         return CheckRecipeResultRegistry.GENERATING;
                     }

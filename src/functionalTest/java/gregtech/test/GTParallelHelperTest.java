@@ -12,9 +12,9 @@ import org.junit.jupiter.api.Test;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.ParallelHelper;
@@ -41,7 +41,7 @@ public class GTParallelHelperTest {
             null,
             null,
             null,
-            new FluidStack[] { MaterialUtils.molten(Materials.Rubber, 1_000) },
+            new FluidStack[] { MaterialLibAPI.findFluidStack(Materials.Rubber, FluidShapes.fluidMolten, 1_000) },
             1,
             1,
             0);

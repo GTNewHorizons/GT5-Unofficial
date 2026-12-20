@@ -36,6 +36,9 @@ import gregtech.common.ores.OreInfo;
 ///
 /// [#resolveTileEntityOre] and [#resolveWerkstoffTileEntityOre] answer the same question for callers that read
 /// saved chunks before Postea migrates them.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class OreTransformers {
 
     private static final int SMALL_ORE_META_OFFSET = 16000;

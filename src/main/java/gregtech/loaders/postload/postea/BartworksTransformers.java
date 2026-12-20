@@ -29,6 +29,8 @@ import gregtech.api.enums.materials.BlockShapes;
 import gregtech.api.enums.materials.LegacyWerkstoffIndex;
 import gregtech.api.material.MaterialParts;
 
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 final class BartworksTransformers {
 
     // Legacy bartworks werkstoff id offset (see LegacyWerkstoffIndex)

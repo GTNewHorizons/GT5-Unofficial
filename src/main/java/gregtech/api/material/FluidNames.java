@@ -1,10 +1,8 @@
 package gregtech.api.material;
 
-import com.github.bsideup.jabel.Desugar;
-
-/// The Forge fluid a [gregtech.api.enums.materials.MaterialFluidNames] entry declares for each state. A null slot
-/// means GregTech's fluid lookups find no fluid for the material in that state.
-/// [gregtech.api.enums.materials.FluidShapes] registers fluids under exactly these names, and saved fluid stacks
-/// resolve against them.
-@Desugar
-public record FluidNames(FluidRef fluid, FluidRef gas, FluidRef plasma, FluidRef molten) {}
+/// The legacy Forge fluid names of one [gregtech.api.enums.materials.MaterialFluidNames] entry, per state. A slot is
+/// null where the material had no fluid in that state.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
+public record FluidNames(String fluid, String gas, String plasma, String molten) {}

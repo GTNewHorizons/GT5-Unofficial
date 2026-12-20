@@ -1,5 +1,6 @@
 package gregtech.api.items;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static net.minecraft.util.StatCollector.canTranslate;
 import static net.minecraft.util.StatCollector.translateToLocal;
@@ -555,9 +556,9 @@ public abstract class MetaGeneratedTool extends MetaBaseItem
                         + EnumChatFormatting.GRAY
                         + " | "
                         + String.format(
-                            "%s L/t > %s EU/t | %s",
+                            "%s/t > %s EU/t | %s",
                             EnumChatFormatting.GOLD
-                                + formatNumber(GTUtility.safeInt((long) (turbine.getOptimalSteamFlow())))
+                                + formatFluid(GTUtility.safeInt((long) (turbine.getOptimalSteamFlow())))
                                 + EnumChatFormatting.GRAY,
                             EnumChatFormatting.DARK_GREEN
                                 + formatNumber(GTUtility.safeInt((long) (turbine.getOptimalSteamEUt())))
@@ -573,9 +574,9 @@ public abstract class MetaGeneratedTool extends MetaBaseItem
                         + EnumChatFormatting.GRAY
                         + " | "
                         + String.format(
-                            "%s L/t > %s EU/t | %s",
+                            "%s/t > %s EU/t | %s",
                             EnumChatFormatting.GOLD
-                                + formatNumber(GTUtility.safeInt((long) (turbine.getOptimalLooseSteamFlow())))
+                                + formatFluid(GTUtility.safeInt((long) (turbine.getOptimalLooseSteamFlow())))
                                 + EnumChatFormatting.GRAY,
                             EnumChatFormatting.DARK_GREEN
                                 + formatNumber(GTUtility.safeInt((long) (turbine.getOptimalLooseSteamEUt())))

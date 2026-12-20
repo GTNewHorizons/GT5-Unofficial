@@ -95,8 +95,8 @@ public final class PlatinumSludgeRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 1))
             .circuit(1)
             .itemOutputs(GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidLiquid, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidGt, 3_000))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(mixerRecipes);
@@ -105,7 +105,7 @@ public final class PlatinumSludgeRecipes {
             .circuit(1)
             .itemOutputs(GTUtility.getEmptyCell(2))
             .fluidInputs(GTUtility.getWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidLiquid, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidGt, 3_000))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(mixerRecipes);
@@ -114,7 +114,7 @@ public final class PlatinumSludgeRecipes {
         // CO + NaOH = CHO2Na
         GTValues.RA.stdBuilder()
             .itemInputs(
-                MaterialLibAPI.getStack(Materials.CarbonMonoxide, CellShapes.cellGas, 1),
+                MaterialLibAPI.getStack(Materials.CarbonMonoxide, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 3))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumFormate, CellShapes.cell, 1))
             .duration(15 * TICKS)
@@ -127,7 +127,7 @@ public final class PlatinumSludgeRecipes {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.FormicAcid, CellShapes.cell, 2),
                 MaterialLibAPI.getStack(Materials.SodiumSulfate, Shapes.dust, 7))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
             .duration(15 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -135,8 +135,8 @@ public final class PlatinumSludgeRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.SulfuricAcid, CellShapes.cell, 1))
             .circuit(1)
             .itemOutputs(GTUtility.getEmptyCell(1), MaterialLibAPI.getStack(Materials.SodiumSulfate, Shapes.dust, 7))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumFormate, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FormicAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumFormate, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FormicAcid, FluidShapes.fluidGt, 2_000))
             .duration(15 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(chemicalReactorRecipes);
@@ -157,7 +157,7 @@ public final class PlatinumSludgeRecipes {
                 MaterialLibAPI.getStack(Materials.NitricAcid, CellShapes.cell, 1))
             .circuit(2)
             .itemOutputs(GTUtility.getEmptyCell(4))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidLiquid, 4_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidGt, 4_000))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(mixerRecipes);
@@ -165,8 +165,8 @@ public final class PlatinumSludgeRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.NitricAcid, CellShapes.cell, 1))
             .circuit(3)
             .itemOutputs(GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 3_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidGt, 4_000))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(mixerRecipes);
@@ -174,8 +174,8 @@ public final class PlatinumSludgeRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.HydrochloricAcid, CellShapes.cell, 3))
             .circuit(4)
             .itemOutputs(GTUtility.getEmptyCell(3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidGt, 4_000))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(mixerRecipes);
@@ -183,10 +183,10 @@ public final class PlatinumSludgeRecipes {
         // AmmoniumChloride
         // NH3 + HCl = NH4Cl
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Ammonia, CellShapes.cellGas, 1))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Ammonia, CellShapes.cell, 1))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.AmmoniumChloride, CellShapes.cell, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
             .duration(15 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -194,17 +194,17 @@ public final class PlatinumSludgeRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.HydrochloricAcid, CellShapes.cell, 1))
             .circuit(1)
             .itemOutputs(GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidGt, 1_000))
             .duration(15 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(chemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .circuit(9)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 64_000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 64_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidLiquid, 64_000))
+                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 64_000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 64_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidGt, 64_000))
             .duration(3 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -218,16 +218,16 @@ public final class PlatinumSludgeRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(material, Shapes.crushedPurified, 1))
             .circuit(1)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidLiquid, 300))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidLiquid, 300))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidGt, 300))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidGt, 300))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(material, Shapes.crushedPurified, 9))
             .circuit(9)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidLiquid, 2_700))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidLiquid, 2_700))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidGt, 2_700))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidGt, 2_700))
             .duration(1 * MINUTES + 52 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -236,8 +236,8 @@ public final class PlatinumSludgeRecipes {
                 MaterialLibAPI.getStack(material, Shapes.crushedPurified, 9),
                 MaterialLibAPI.getStack(Materials.PlatinumMetallicPowder, Shapes.dust, 9))
             .itemOutputs(MaterialLibAPI.getStack(Materials.PlatinumResidue, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidLiquid, 20_700))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidLiquid, 20_700))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidGt, 20_700))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidGt, 20_700))
             .duration(1 * MINUTES + 52 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -257,8 +257,8 @@ public final class PlatinumSludgeRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.PlatinumMetallicPowder, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.PlatinumResidue, Shapes.dustTiny, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidGt, 2_000))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -266,8 +266,8 @@ public final class PlatinumSludgeRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.PlatinumMetallicPowder, Shapes.dust, 9))
             .circuit(9)
             .itemOutputs(MaterialLibAPI.getStack(Materials.PlatinumResidue, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidLiquid, 18_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidLiquid, 18_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AquaRegia, FluidShapes.fluidGt, 18_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidGt, 18_000))
             .duration(1 * MINUTES + 52 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -276,11 +276,10 @@ public final class PlatinumSludgeRecipes {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.PlatinumSalt, Shapes.dustTiny, 16),
                 MaterialLibAPI.getStack(Materials.ReprecipitatedPlatinum, Shapes.dustTiny, 4),
-                MaterialLibAPI.getStack(Materials.NitrogenDioxide, CellShapes.cellGas, 1),
+                MaterialLibAPI.getStack(Materials.NitrogenDioxide, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.HydrochloricAcid, CellShapes.cell, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidLiquid, 400))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidLiquid, 400))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidGt, 400))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidGt, 400))
             .duration(1 * MINUTES + 4 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(centrifugeRecipes);
@@ -290,12 +289,12 @@ public final class PlatinumSludgeRecipes {
                 MaterialLibAPI.getStack(Materials.PlatinumSalt, Shapes.dustTiny, 16),
                 MaterialLibAPI.getStack(Materials.ReprecipitatedPlatinum, Shapes.dustTiny, 4))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidLiquid, 4_000),
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidLiquid, 400))
+                MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidGt, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidGt, 400))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidLiquid, 400),
-                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGas, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 3_000))
             .duration(1 * MINUTES + 4 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -305,12 +304,12 @@ public final class PlatinumSludgeRecipes {
                 MaterialLibAPI.getStack(Materials.PlatinumSalt, Shapes.dust, 16),
                 MaterialLibAPI.getStack(Materials.ReprecipitatedPlatinum, Shapes.dust, 4))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidLiquid, 36_000),
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidLiquid, 3_600))
+                MaterialLibAPI.getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidGt, 36_000),
+                MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidGt, 3_600))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidLiquid, 3_600),
-                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGas, 9_000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 27_000))
+                MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidGt, 3_600),
+                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGt, 9_000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 27_000))
             .duration(700)
             .eut(TierEU.RECIPE_HV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -334,7 +333,7 @@ public final class PlatinumSludgeRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.RefinedPlatinumSalt, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.PlatinumMetallicPowder, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 87))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 87))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 900)
@@ -357,9 +356,8 @@ public final class PlatinumSludgeRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.PalladiumMetallicPowder, Shapes.dust, 1))
             .circuit(1)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidGt, 1_000))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -369,8 +367,7 @@ public final class PlatinumSludgeRecipes {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.PalladiumSalt, Shapes.dustTiny, 16),
                 MaterialLibAPI.getStack(Materials.ReprecipitatedPalladium, Shapes.dustTiny, 2))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidGt, 1_000))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -380,16 +377,14 @@ public final class PlatinumSludgeRecipes {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.PalladiumSalt, Shapes.dust, 16),
                 MaterialLibAPI.getStack(Materials.ReprecipitatedPalladium, Shapes.dust, 2))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidLiquid, 9_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidGt, 9_000))
             .duration(1 * MINUTES + 52 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
         GTValues.RA.stdBuilder()
             .circuit(2)
             .itemOutputs(MaterialLibAPI.getStack(Materials.PalladiumSalt, Shapes.dust, 1))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PalladiumEnrichedAmmonia, FluidShapes.fluidGt, 1_000))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -415,19 +410,19 @@ public final class PlatinumSludgeRecipes {
                 GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Palladium, Shapes.dust, 2),
-                MaterialLibAPI.getStack(Materials.Ethylene, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FormicAcid, FluidShapes.fluidLiquid, 4_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 4_000))
+                MaterialLibAPI.getStack(Materials.Ethylene, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FormicAcid, FluidShapes.fluidGt, 4_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 4_000))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(chemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.ReprecipitatedPalladium, Shapes.dust, 4))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Palladium, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FormicAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FormicAcid, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 4_000),
-                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGas, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 1_000),
                 GTUtility.getWater(1_000))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
@@ -439,9 +434,9 @@ public final class PlatinumSludgeRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SodiumSulfate, Shapes.dust, 7),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 2))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 2))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 2), GTUtility.getEmptyCell(2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -453,7 +448,7 @@ public final class PlatinumSludgeRecipes {
             .fluidInputs(
                 MaterialLibAPI
                     .getFluidStack(Materials.PotassiumDisulfate, FluidShapes.fluidMolten, 2 * INGOTS + 1 * HALF_INGOTS))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RhodiumSulfate, FluidShapes.fluidLiquid, 360))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RhodiumSulfate, FluidShapes.fluidGt, 360))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 775)
@@ -466,8 +461,8 @@ public final class PlatinumSludgeRecipes {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.SodiumRuthenate, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.RarestMetalResidue, Shapes.dust, 6))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 775)
@@ -475,28 +470,27 @@ public final class PlatinumSludgeRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.SodiumRuthenate, Shapes.dust, 6),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 3))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 3))
             .itemOutputs(GTUtility.getEmptyCell(3))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.RutheniumTetroxideSolution, FluidShapes.fluidLiquid, 9_000))
+                MaterialLibAPI.getFluidStack(Materials.RutheniumTetroxideSolution, FluidShapes.fluidGt, 9_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
         GTValues.RA.stdBuilder()
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.RutheniumTetroxideSolution, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RutheniumTetroxideSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.HotRutheniumTetroxideSolution, FluidShapes.fluidLiquid, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.HotRutheniumTetroxideSolution, FluidShapes.fluidGt, 2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(fluidHeaterRecipes);
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 6))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.HotRutheniumTetroxideSolution, FluidShapes.fluidLiquid, 9_000))
+                MaterialLibAPI.getFluidStack(Materials.HotRutheniumTetroxideSolution, FluidShapes.fluidGt, 9_000))
             .fluidOutputs(
                 GTUtility.getWater(1_800),
-                MaterialLibAPI.getFluidStack(Materials.RutheniumTetroxide, FluidShapes.fluidLiquid, 7_200))
+                MaterialLibAPI.getFluidStack(Materials.RutheniumTetroxide, FluidShapes.fluidGt, 7_200))
             .duration(1 * MINUTES + 15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(distillationTowerRecipes);
@@ -506,7 +500,7 @@ public final class PlatinumSludgeRecipes {
                 MaterialLibAPI.getStack(Materials.HydrochloricAcid, CellShapes.cell, 6))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Ruthenium, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 6))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 6))
             .fluidOutputs(GTUtility.getWater(2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -519,16 +513,16 @@ public final class PlatinumSludgeRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.RarestMetalResidue, Shapes.dust, 2))
             .circuit(11)
             .itemOutputs(MaterialLibAPI.getStack(Materials.IridiumMetalResidue, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 500))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AcidicOsmiumSolution, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 500))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AcidicOsmiumSolution, FluidShapes.fluidGt, 1_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 775)
             .addTo(blastFurnaceRecipes);
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AcidicOsmiumSolution, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AcidicOsmiumSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.OsmiumSolution, FluidShapes.fluidLiquid, 100),
+                MaterialLibAPI.getFluidStack(Materials.OsmiumSolution, FluidShapes.fluidGt, 100),
                 GTUtility.getWater(900))
             .duration(7 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_IV)
@@ -539,7 +533,7 @@ public final class PlatinumSludgeRecipes {
                 MaterialLibAPI.getStack(Materials.HydrochloricAcid, CellShapes.cell, 6))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Osmium, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 7))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 7))
             .fluidOutputs(GTUtility.getWater(2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -563,7 +557,7 @@ public final class PlatinumSludgeRecipes {
                 MaterialLibAPI.getStack(Materials.IridiumDioxide, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.HydrochloricAcid, CellShapes.cell, 1))
             .itemOutputs(GTUtility.getEmptyCell(1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AcidicIridiumSolution, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AcidicIridiumSolution, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -572,7 +566,7 @@ public final class PlatinumSludgeRecipes {
                 MaterialLibAPI.getStack(Materials.AcidicIridiumSolution, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.AmmoniumChloride, CellShapes.cell, 3))
             .itemOutputs(GTUtility.getEmptyCell(4), MaterialLibAPI.getStack(Materials.IridiumChloride, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 3_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -583,7 +577,7 @@ public final class PlatinumSludgeRecipes {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.MetallicSludgeDustResidue, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Iridium, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CalciumChloride, FluidShapes.fluidLiquid, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CalciumChloride, FluidShapes.fluidGt, 3_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(UniversalChemical);
@@ -607,10 +601,10 @@ public final class PlatinumSludgeRecipes {
             .itemOutputs(MaterialLibAPI.getStack(Materials.LeachResidue, Shapes.dust, 4))
             .fluidInputs(
                 GTUtility.getWater(36_000),
-                MaterialLibAPI.getFluidStack(Materials.RhodiumSulfate, FluidShapes.fluidLiquid, 39_600))
+                MaterialLibAPI.getFluidStack(Materials.RhodiumSulfate, FluidShapes.fluidGt, 39_600))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.Potassium, FluidShapes.fluidMolten, 50 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.RhodiumSulfateSolution, FluidShapes.fluidLiquid, 39_600))
+                MaterialLibAPI.getFluidStack(Materials.RhodiumSulfateSolution, FluidShapes.fluidGt, 39_600))
             .duration(1 * MINUTES)
             .eut(TierEU.RECIPE_LV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -619,7 +613,7 @@ public final class PlatinumSludgeRecipes {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.ZincSulfate, Shapes.dust, 6),
                 MaterialLibAPI.getStack(Materials.CrudeRhodiumMetal, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RhodiumSulfateSolution, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RhodiumSulfateSolution, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -628,7 +622,7 @@ public final class PlatinumSludgeRecipes {
                 MaterialLibAPI.getStack(Materials.CrudeRhodiumMetal, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.RhodiumSalt, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 600)
@@ -636,7 +630,7 @@ public final class PlatinumSludgeRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.RhodiumSalt, Shapes.dust, 1))
             .fluidInputs(GTUtility.getWater(200))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RhodiumSaltSolution, FluidShapes.fluidLiquid, 200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RhodiumSaltSolution, FluidShapes.fluidGt, 200))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(mixerRecipes);
@@ -646,7 +640,7 @@ public final class PlatinumSludgeRecipes {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.RhodiumNitrate, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RhodiumSaltSolution, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RhodiumSaltSolution, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -654,8 +648,8 @@ public final class PlatinumSludgeRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumNitrate, Shapes.dust, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
             .duration(8 * TICKS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(UniversalChemical);
@@ -663,7 +657,7 @@ public final class PlatinumSludgeRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 3))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumNitrate, Shapes.dust, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(GTUtility.getWater(1_000))
             .circuit(7)
             .duration(1 * SECONDS)
@@ -688,15 +682,13 @@ public final class PlatinumSludgeRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.RhodiumFilterCake, Shapes.dust, 1))
             .fluidInputs(GTUtility.getWater(1_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.RhodiumFilterCakeSolution, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RhodiumFilterCakeSolution, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(mixerRecipes);
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.ReprecipitatedRhodium, Shapes.dust, 1))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.RhodiumFilterCakeSolution, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RhodiumFilterCakeSolution, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -706,9 +698,9 @@ public final class PlatinumSludgeRecipes {
                 GTUtility.getEmptyCell(1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Rhodium, Shapes.dust, 1),
-                MaterialLibAPI.getStack(Materials.Ammonia, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getStack(Materials.Ammonia, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);

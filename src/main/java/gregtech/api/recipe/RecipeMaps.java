@@ -1455,12 +1455,12 @@ public final class RecipeMaps {
             int aDuration = b.getDuration(), aEUt = b.getEUt();
             Collection<GTRecipe> ret = new ArrayList<>();
             b.copy()
-                .fluidInputs(GTUtility.getWater(clamp(aDuration * aEUt / 320, 4, 1000)))
+                .fluidInputs(GTUtility.getWater(clamp((long) aDuration * aEUt / 320, 4, 1000)))
                 .duration(aDuration * 2)
                 .build()
                 .ifPresent(ret::add);
             b.copy()
-                .fluidInputs(GTModHandler.getDistilledWater(clamp(aDuration * aEUt / 426, 3, 750)))
+                .fluidInputs(GTModHandler.getDistilledWater(clamp((long) aDuration * aEUt / 426, 3, 750)))
                 .duration(aDuration * 2)
                 .build()
                 .ifPresent(ret::add);
@@ -1468,16 +1468,16 @@ public final class RecipeMaps {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.Lubricant,
-                        FluidShapes.fluidLiquid,
-                        (int) (clamp(aDuration * aEUt / 1280, 1, 250))))
+                        FluidShapes.fluidGt,
+                        (int) clamp((long) aDuration * aEUt / 1280, 1, 250)))
                 .duration(aDuration)
                 .build()
                 .ifPresent(ret::add);
             b.fluidInputs(
                 MaterialLibAPI.getFluidStack(
                     Materials.DimensionallyShiftedSuperfluid,
-                    FluidShapes.fluidLiquid,
-                    clamp(aDuration * aEUt / 4000, 1, 10)))
+                    FluidShapes.fluidGt,
+                    (int) clamp((long) aDuration * aEUt / 4000, 1, 10)))
                 .duration((int) (aDuration / 2.5))
                 .build()
                 .ifPresent(ret::add);

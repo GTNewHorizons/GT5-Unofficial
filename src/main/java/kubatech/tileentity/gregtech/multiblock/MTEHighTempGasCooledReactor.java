@@ -37,6 +37,11 @@ import java.util.Map;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -47,6 +52,8 @@ import org.apache.commons.lang3.tuple.Triple;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -66,7 +73,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -84,6 +90,7 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.SyncedChatText;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.blocks.BlockCasings13;
 import gregtech.common.blocks.BlockCasings2;
@@ -524,7 +531,7 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
                 this.startRecipeProcessing();
                 FluidStack fluidStack = this.getInputFromHatch(
                     heliumInputHatch,
-                    MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1));
+                    MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1));
                 if (fluidStack != null) {
                     int toGet = Math
                         .min(MTEHighTempGasCooledReactor.HELIUM_NEEDED - this.heliumSupply, fluidStack.amount);
@@ -740,7 +747,7 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
             if (drainedAmount > 0) {
                 addOutputToHatch(
                     steamOutputHatch,
-                    MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, drainedAmount * 160));
+                    MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, drainedAmount * 160));
 
                 double eff = drainedAmount / ((double) this.watertaking);
                 double addedTime = (int) (this.mMaxProgresstime * WATER_SPEEDUP
@@ -762,66 +769,87 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
         return new MTEHighTempGasCooledReactor(this.mName);
     }
 
-    public String getReactorInfoText() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("kubatech.infodata.htgr.stored_fuel")
-            .append("\n");
+    /** The reactor's fuel and coolant lines, shown by the scanner and the controller GUI. */
+    public List<IChatComponent> getReactorInfo() {
+        final List<IChatComponent> info = new ArrayList<>();
+        info.add(new ChatComponentTranslation("kubatech.infodata.htgr.stored_fuel"));
         for (Map.Entry<Material, Double> entry : mStoredFuels.entrySet()) {
             Triple<Double, Double, Double> prop = HTGRItem.getFuelProperties(entry.getKey());
-            sb.append(
-                IGregTechDeviceInformation.encode(
+            info.add(
+                new ChatComponentTranslation(
                     "kubatech.infodata.htgr.stored_fuel_entry",
-                    MaterialUtils.localizedName(entry.getKey()),
-                    formatNumber(entry.getValue()),
-                    formatNumber(prop.getLeft()),
-                    formatNumber(prop.getMiddle()),
-                    formatNumber(prop.getRight())))
-                .append("\n");
+                    new ChatComponentTranslation(MaterialUtils.localizedNameKey(entry.getKey()))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)),
+                    new ChatComponentNumber(entry.getValue())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                    new ChatComponentNumber(prop.getLeft())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                    new ChatComponentNumber(prop.getMiddle())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                    new ChatComponentNumber(prop.getRight())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
         }
-        sb.append(
-            IGregTechDeviceInformation.encode(
+        info.add(
+            new ChatComponentTranslation(
                 "kubatech.infodata.htgr.fuel_supply",
-                formatNumber(this.fuelsupply),
-                formatNumber(MAX_CAPACITY)))
-            .append("\n");
-        sb.append(
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(this.fuelsupply)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE)),
+                new ChatComponentNumber(MAX_CAPACITY)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE))));
+        info.add(
+            new ChatComponentTranslation(
                 "kubatech.infodata.htgr.fuel_properties",
-                formatNumber(this.fuelBase),
-                formatNumber(this.fuelMultiplier),
-                formatNumber(this.fuelExponent)))
-            .append("\n");
-        sb.append("kubatech.infodata.htgr.burned_fuel")
-            .append("\n");
+                new ChatComponentNumber(this.fuelBase).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE)),
+                new ChatComponentNumber(this.fuelMultiplier)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE)),
+                new ChatComponentNumber(this.fuelExponent)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE))));
+        info.add(new ChatComponentTranslation("kubatech.infodata.htgr.burned_fuel"));
         for (Map.Entry<Material, Double> entry : mStoredBurnedFuels.entrySet()) {
-            sb.append(
-                IGregTechDeviceInformation.encode(
+            info.add(
+                new ChatComponentTranslation(
                     "kubatech.infodata.htgr.burned_fuel_entry",
-                    MaterialUtils.localizedName(entry.getKey()),
-                    formatNumber(entry.getValue() * 100d)))
-                .append("\n");
+                    new ChatComponentTranslation(MaterialUtils.localizedNameKey(entry.getKey()))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)),
+                    new ChatComponentNumber(entry.getValue() * 100d)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
         }
-        sb.append(
-            IGregTechDeviceInformation.encode("kubatech.infodata.htgr.helium_supply", formatNumber(this.heliumSupply)))
-            .append("\n");
-        sb.append(
-            IGregTechDeviceInformation
-                .encode("kubatech.infodata.htgr.coolant_per_tick", formatNumber(this.coolanttaking)))
-            .append("\n");
-        sb.append(
-            IGregTechDeviceInformation.encode("kubatech.infodata.htgr.water_per_tick", formatNumber(this.watertaking)))
-            .append("\n");
-        return sb.toString();
+        info.add(
+            new ChatComponentTranslation(
+                "kubatech.infodata.htgr.helium_supply",
+                new ChatComponentFluid(this.heliumSupply)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
+        info.add(
+            new ChatComponentTranslation(
+                "kubatech.infodata.htgr.coolant_per_tick",
+                new ChatComponentFluid(this.coolanttaking)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
+        info.add(
+            new ChatComponentTranslation(
+                "kubatech.infodata.htgr.water_per_tick",
+                new ChatComponentFluid(this.watertaking)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
+        return info;
+    }
+
+    /** {@link #getReactorInfo()} as one string for the GUI sync, read back with {@link SyncedChatText#format}. */
+    public String getReactorInfoText() {
+        final IChatComponent text = new ChatComponentText("");
+        final List<IChatComponent> info = getReactorInfo();
+        for (int i = 0; i < info.size(); i++) {
+            if (i > 0) text.appendText("\n");
+            text.appendSibling(info.get(i));
+        }
+        return SyncedChatText.encode(text);
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> ll = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> ll) {
+        super.getInfoData(ll);
         ll.add(
-            empty ? "kubatech.infodata.mia.running_mode.output"
-                : "kubatech.infodata.mia.running_mode.operating.normal");
-        ll.addAll(Arrays.asList(getReactorInfoText().split("\n")));
-        return ll.toArray(new String[0]);
+            empty ? new ChatComponentTranslation("kubatech.infodata.mia.running_mode.output")
+                : new ChatComponentTranslation("kubatech.infodata.mia.running_mode.operating.normal"));
+        ll.addAll(getReactorInfo());
     }
 
     @Override

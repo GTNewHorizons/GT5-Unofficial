@@ -18,13 +18,13 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -32,12 +32,14 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
@@ -45,12 +47,12 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.RecipeMap;
@@ -58,6 +60,7 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -324,7 +327,8 @@ public class MTEPurificationUnitFlocculation extends MTEPurificationUnitBase<MTE
         // NOTE: If this process ever PRODUCES excess chlorine, there is a recipe bug.
         int levels = calculateBoostLevels();
         long amount = levels * WASTE_WATER_PER_LEVEL;
-        this.addFluidOutputs(new FluidStack[] { MaterialUtils.fluid(OUTPUT_WASTE, amount) });
+        this.addFluidOutputs(
+            new FluidStack[] { MaterialLibAPI.findFluidStack(OUTPUT_WASTE, FluidShapes.fluidGt, (int) amount) });
         // Make sure to reset consumed fluid (again)
         this.inputFluidConsumed = 0;
     }
@@ -340,7 +344,7 @@ public class MTEPurificationUnitFlocculation extends MTEPurificationUnitBase<MTE
             for (FluidStack fluid : fluids) {
                 // If this FluidStack is the input chemical, consume it all
                 if (fluid.getFluid()
-                    .equals(MaterialUtils.fluidOf(INPUT_CHEMICAL))) {
+                    .equals(MaterialLibAPI.getFluid(INPUT_CHEMICAL, FluidShapes.fluidGt))) {
                     this.inputFluidConsumed += fluid.amount;
                     if (!this.depleteInput(fluid)) {
                         stopMachine(ShutDownReasonRegistry.outOfFluid(fluid));
@@ -391,14 +395,13 @@ public class MTEPurificationUnitFlocculation extends MTEPurificationUnitBase<MTE
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> infoData = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> infoData) {
+        super.getInfoData(infoData);
         infoData.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.purification_unit_flocculation.consumed",
-                MaterialUtils.localizedName(INPUT_CHEMICAL),
-                "" + EnumChatFormatting.RED + inputFluidConsumed));
-        return infoData.toArray(new String[] {});
+                new ChatComponentFluidName(MaterialLibAPI.findFluidStack(INPUT_CHEMICAL, FluidShapes.fluidGt, 1)),
+                ChatComponentFluidUnit.amount(inputFluidConsumed, EnumChatFormatting.RED)));
     }
 
     @Override

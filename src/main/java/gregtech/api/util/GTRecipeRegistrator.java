@@ -61,7 +61,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.enums.materials.BlockShapes;
-import gregtech.api.enums.materials.MaterialArcSmeltHelper;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
@@ -69,6 +69,7 @@ import gregtech.api.interfaces.IRecipeMap;
 import gregtech.api.interfaces.internal.IGTCraftingRecipe;
 import gregtech.api.material.GTMaterialFlag;
 import gregtech.api.material.GTMaterialProperties;
+import gregtech.api.material.GasArcSmelt;
 import gregtech.api.material.MaterialData;
 import gregtech.api.material.MaterialParts;
 import gregtech.api.material.MaterialUtils;
@@ -232,7 +233,10 @@ public class GTRecipeRegistrator {
         if (recipeOutput != null) {
             builder.itemOutputs(recipeOutput);
         }
-        FluidStack moltenFluid = MaterialUtils.molten(smeltTarget, (materialAmount * INGOTS) / (M * stack.stackSize));
+        FluidStack moltenFluid = MaterialLibAPI.findFluidStack(
+            smeltTarget,
+            FluidShapes.fluidMolten,
+            (int) ((materialAmount * INGOTS) / (M * stack.stackSize)));
         builder.fluidOutputs(moltenFluid)
             .duration((int) Math.max(1, (24 * materialAmount) / M))
             .eut(meltingVoltage(smeltTarget, moltenFluid));
@@ -243,8 +247,8 @@ public class GTRecipeRegistrator {
     /// Whether [#registerReverseFluidSmelting] melts parts of `material` into its smelt-into material's molten
     /// fluid.
     public static boolean hasReverseFluidSmeltingRecipe(Material material) {
-        return material != null && MaterialUtils.hasMolten(MaterialUtils.smeltInto(material))
-            && MaterialUtils.hasFlag(material, GTMaterialFlag.SMELTING_TO_FLUID);
+        return material != null && MaterialUtils.smeltInto(material)
+            .hasShape(FluidShapes.fluidMolten) && MaterialUtils.hasFlag(material, GTMaterialFlag.SMELTING_TO_FLUID);
     }
 
     /// The EU/t of melting into `material`'s molten `fluid`: the material's declared
@@ -306,8 +310,7 @@ public class GTRecipeRegistrator {
         if (material == null) return false;
         Material arcSmeltingMaterial = MaterialUtils.arcSmeltInto(MaterialUtils.smeltInto(material));
         if (arcSmeltingMaterial != material) return true;
-        return !MaterialArcSmeltHelper.withGas(arcSmeltingMaterial)
-            .isEmpty();
+        return MaterialUtils.gasArcSmelt(arcSmeltingMaterial) != null;
     }
 
     static void setArcFurnaceRecyclingCategorySupplier(Supplier<RecipeCategory> supplier) {
@@ -324,7 +327,12 @@ public class GTRecipeRegistrator {
 
     static void registerReverseArcSmelting(ItemStack stack, ItemData data, IRecipeMap universalArcFurnace,
         IRecipeMap arcFurnaceRecipes) {
-        registerReverseArcSmelting(stack, data, universalArcFurnace, arcFurnaceRecipes, MaterialUtils::gas);
+        registerReverseArcSmelting(
+            stack,
+            data,
+            universalArcFurnace,
+            arcFurnaceRecipes,
+            (gas, amount) -> MaterialLibAPI.findFluidStack(gas, FluidShapes.fluidGt, (int) (long) amount));
     }
 
     static void registerReverseArcSmelting(ItemStack stack, ItemData data, IRecipeMap universalArcFurnace,
@@ -437,12 +445,17 @@ public class GTRecipeRegistrator {
     private static Set<Material> getArcSmeltingGases(List<ItemStack> outputs) {
         Set<Material> gases = new LinkedHashSet<>();
         for (ItemStack output : outputs) {
-            ItemData outputData = MaterialData.getAssociation(output);
-            if (outputData != null) gases.addAll(
-                MaterialArcSmeltHelper.withGas(outputData.material.material)
-                    .keySet());
+            GasArcSmelt gasArcSmelt = gasArcSmeltOf(output);
+            if (gasArcSmelt != null) gases.add(
+                gasArcSmelt.gas()
+                    .resolve());
         }
         return gases;
+    }
+
+    private static @Nullable GasArcSmelt gasArcSmeltOf(ItemStack output) {
+        ItemData data = MaterialData.getAssociation(output);
+        return data == null ? null : MaterialUtils.gasArcSmelt(data.material.material);
     }
 
     private static ItemStack[] getArcSmeltingOutputsWithGas(List<ItemStack> outputs, Material gas) {
@@ -450,13 +463,14 @@ public class GTRecipeRegistrator {
         boolean replacedOutput = false;
         for (int i = 0; i < outputs.size(); i++) {
             ItemStack output = outputs.get(i);
-            ItemData outputData = MaterialData.getAssociation(output);
-            Material gasSmeltingMaterial = outputData == null ? null
-                : MaterialArcSmeltHelper.withGas(outputData.material.material)
-                    .get(gas);
-            if (gasSmeltingMaterial != null) {
-                long materialAmount = outputData.material.amount * output.stackSize;
-                gasOutputs[i] = MaterialParts.ingotOrDustOf(gasSmeltingMaterial, materialAmount);
+            GasArcSmelt gasArcSmelt = gasArcSmeltOf(output);
+            if (gasArcSmelt != null && gasArcSmelt.gas()
+                .resolve() == gas) {
+                long materialAmount = MaterialData.getAssociation(output).material.amount * output.stackSize;
+                gasOutputs[i] = MaterialParts.ingotOrDustOf(
+                    gasArcSmelt.into()
+                        .resolve(),
+                    materialAmount);
                 if (gasOutputs[i] == null) return null;
                 replacedOutput = true;
             } else {

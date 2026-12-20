@@ -17,6 +17,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.GTMaterialFlag;
@@ -33,7 +34,7 @@ public class ProcessingRotor implements PartRecipeGenerator {
 
     @Override
     public void generate(OrePrefixes prefix, Material material, Shape shape, ItemStack stack) {
-        if (MaterialUtils.unifiable(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
+        if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
             ItemStack tPlate = MaterialLibAPI.findStack(material, Shapes.plate, 4);
             ItemStack tRing = MaterialLibAPI.findStack(material, Shapes.ring, 1);
             if (GTUtility.isStackValid(tPlate) && GTUtility.isStackValid(tRing)) {
@@ -68,13 +69,13 @@ public class ProcessingRotor implements PartRecipeGenerator {
                     .eut(calculateRecipeEU(material, 24))
                     .addTo(extruderRecipes);
             }
-            if (MaterialUtils.hasMolten(material)) {
+            if (material.hasShape(FluidShapes.fluidMolten)) {
                 if (!(material == Materials.AnnealedCopper || material == Materials.CastIron)) {
 
                     GTValues.RA.stdBuilder()
                         .itemInputs(ItemList.Shape_Mold_Rotor.get(0L))
                         .itemOutputs(MaterialLibAPI.getStack(material, Shapes.rotor, 1))
-                        .fluidInputs(MaterialUtils.molten(material, 612L))
+                        .fluidInputs(MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) 612L))
                         .duration(((int) Math.max(MaterialUtils.mass(material), 1L)) * TICKS)
                         .eut(calculateRecipeEU(material, 24))
                         .addTo(fluidSolidifierRecipes);

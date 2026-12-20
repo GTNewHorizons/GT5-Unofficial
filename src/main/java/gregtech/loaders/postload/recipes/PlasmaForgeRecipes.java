@@ -46,16 +46,16 @@ public class PlasmaForgeRecipes implements Runnable {
             // but gives 4x the output.
             GTValues.RA.stdBuilder()
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, 8_000),
+                    MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, 8_000),
                     MaterialLibAPI.getFluidStack(Materials.MetastableOganesson, FluidShapes.fluidMolten, 4 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 12_800),
+                    MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidGt, 12_800),
                     new FluidStack(celestialTungstenPlasma, 1 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.RadoxHeavy, FluidShapes.fluidLiquid, 32_000),
-                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTSC, FluidShapes.fluidLiquid, 2_000))
+                    MaterialLibAPI.getFluidStack(Materials.RadoxHeavy, FluidShapes.fluidGt, 32_000),
+                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTSC, FluidShapes.fluidGt, 2_000))
                 .fluidOutputs(
                     MaterialLibAPI
-                        .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 360_000),
-                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 4_000))
+                        .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 360_000),
+                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 4_000))
                 .duration(7 * SECONDS + 10 * TICKS)
                 .eut((int) TierEU.RECIPE_UXV)
                 .metadata(COIL_HEAT, 13500)
@@ -67,16 +67,15 @@ public class PlasmaForgeRecipes implements Runnable {
             // Switches to Heavy Radox, which can be mass-produced with the QFT.
             GTValues.RA.stdBuilder()
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, 2_000),
+                    MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, 2_000),
                     MaterialLibAPI.getFluidStack(Materials.MetastableOganesson, FluidShapes.fluidMolten, 2 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 3_200),
+                    MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidGt, 3_200),
                     new FluidStack(celestialTungstenPlasma, 48 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.RadoxHeavy, FluidShapes.fluidLiquid, 4_000),
-                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 2_000))
+                    MaterialLibAPI.getFluidStack(Materials.RadoxHeavy, FluidShapes.fluidGt, 4_000),
+                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidGt, 2_000))
                 .fluidOutputs(
-                    MaterialLibAPI
-                        .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 90_000),
-                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 2_000))
+                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 90_000),
+                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 2_000))
                 .duration(30 * SECONDS)
                 .eut((int) TierEU.RECIPE_UMV)
                 .metadata(COIL_HEAT, 13500)
@@ -89,16 +88,15 @@ public class PlasmaForgeRecipes implements Runnable {
             // over the original recipe. Only increases the cost of baryonic and water, making the ratio much cheaper.
             GTValues.RA.stdBuilder()
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, 1_000),
+                    MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, 1_000),
                     MaterialLibAPI.getFluidStack(Materials.MetastableOganesson, FluidShapes.fluidMolten, INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 1_600),
+                    MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidGt, 1_600),
                     new FluidStack(celestialTungstenPlasma, 24 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.RadoxSuperHeavy, FluidShapes.fluidLiquid, 2_000),
-                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidLiquid, 2_000))
+                    MaterialLibAPI.getFluidStack(Materials.RadoxSuperHeavy, FluidShapes.fluidGt, 2_000),
+                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidGt, 2_000))
                 .fluidOutputs(
-                    MaterialLibAPI
-                        .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 30_000),
-                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 1_000))
+                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 30_000),
+                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 1_000))
                 .duration(30 * SECONDS)
                 .eut((int) TierEU.RECIPE_UMV)
                 .metadata(COIL_HEAT, 12600)
@@ -108,17 +106,51 @@ public class PlasmaForgeRecipes implements Runnable {
             // First recipe using AwDr coil and super heavy radox
             GTValues.RA.stdBuilder()
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, 250),
+                    MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, 250),
                     MaterialLibAPI.getFluidStack(Materials.MetastableOganesson, FluidShapes.fluidMolten, INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 400),
+                    MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidGt, 400),
                     new FluidStack(celestialTungstenPlasma, 24 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.RadoxSuperHeavy, FluidShapes.fluidLiquid, 2_000),
-                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTPC, FluidShapes.fluidLiquid, 1_000))
+                    MaterialLibAPI.getFluidStack(Materials.RadoxSuperHeavy, FluidShapes.fluidGt, 2_000),
+                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTPC, FluidShapes.fluidGt, 1_000))
                 .fluidOutputs(
-                    MaterialLibAPI
-                        .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 7_500),
-                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 250))
+                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 7_500),
+                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 250))
                 .duration(30 * SECONDS)
+                .eut((int) TierEU.RECIPE_UIV)
+                .metadata(COIL_HEAT, 10800)
+                .addTo(plasmaForgeRecipes);
+
+            // Tier 3 - Grade 7 water. these recipes use more water + radox and take more time but aren't
+            // gated behind grade 8 water, allowing players to put it if they wish.
+            // Better recipe, unlocks with Hypogen coil.
+            GTValues.RA.stdBuilder()
+                .fluidInputs(
+                    MaterialLibAPI.getFluidStack(Materials.MetastableOganesson, FluidShapes.fluidMolten, INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidGt, 3_200),
+                    new FluidStack(celestialTungstenPlasma, 24 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.RadoxSuperHeavy, FluidShapes.fluidGt, 3_000),
+                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidGt, 2_000))
+                .fluidOutputs(
+                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 30_000),
+                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 1_000))
+                .duration(60 * SECONDS)
+                .eut((int) TierEU.RECIPE_UMV)
+                .metadata(COIL_HEAT, 12600)
+                .addTo(plasmaForgeRecipes);
+
+            // Tier 2 - Grade 7 Water
+            // First recipe using AwDr coil and super heavy radox
+            GTValues.RA.stdBuilder()
+                .fluidInputs(
+                    MaterialLibAPI.getFluidStack(Materials.MetastableOganesson, FluidShapes.fluidMolten, INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidGt, 800),
+                    new FluidStack(celestialTungstenPlasma, 24 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.RadoxSuperHeavy, FluidShapes.fluidGt, 3_000),
+                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTPC, FluidShapes.fluidGt, 1_000))
+                .fluidOutputs(
+                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 7_500),
+                    MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 250))
+                .duration(60 * SECONDS)
                 .eut((int) TierEU.RECIPE_UIV)
                 .metadata(COIL_HEAT, 10800)
                 .addTo(plasmaForgeRecipes);
@@ -131,7 +163,7 @@ public class PlasmaForgeRecipes implements Runnable {
                 ItemList.Field_Generator_UIV.get(64),
                 ItemList.Field_Generator_UMV.get(64))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 100_000_000),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidGt, 100_000_000),
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 18 * STACKS))
             .itemOutputs(ItemList.GigaChad.get(1))
             .duration(86400 * 20 * 2)
@@ -146,10 +178,10 @@ public class PlasmaForgeRecipes implements Runnable {
                 getModItem(NewHorizonsCoreMod.ID, "ChromaticLens", 0),
                 new ItemStack(huiCircuit, 0, 4))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidLiquid, 92),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidGt, 92),
                 MaterialLibAPI.getFluidStack(Materials.Duranium, FluidShapes.fluidMolten, INGOTS))
             .itemOutputs(GregtechItemList.Laser_Lens_Special.get(1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 46))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 46))
             .duration(60 * SECONDS)
             .eut((int) TierEU.RECIPE_UEV)
             .metadata(COIL_HEAT, 10800)
@@ -189,10 +221,10 @@ public class PlasmaForgeRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Sapphire, Shapes.gemExquisite, 64),
                 MaterialLibAPI.getStack(Materials.Opal, Shapes.gemExquisite, 64))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.StargateCrystalSlurry, FluidShapes.fluidLiquid, 5_000),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTSC, FluidShapes.fluidLiquid, 72_000))
+                MaterialLibAPI.getFluidStack(Materials.StargateCrystalSlurry, FluidShapes.fluidGt, 5_000),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTSC, FluidShapes.fluidGt, 72_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Amalgatite, Shapes.gemChipped, 64))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 144_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 144_000))
             .duration(420 * SECONDS)
             .eut((int) TierEU.RECIPE_MAX)
             .metadata(COIL_HEAT, 13500)

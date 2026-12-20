@@ -23,13 +23,17 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -47,7 +51,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -278,7 +281,7 @@ public class MTEPurificationUnitBaryonicPerfection
                     .put("extra_output", PurifiedWaterRecipes.extraBaryonicOutput)
                     .put(
                         "output_fluid",
-                        MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidLiquid, 1)
+                        MaterialLibAPI.getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, 1)
                             .getLocalizedName())
                     .build())
             .beginStructureBlock(17, 17, 17, false)
@@ -423,10 +426,8 @@ public class MTEPurificationUnitBaryonicPerfection
             correctStartIndex = checkSequence();
             // If we found something, immediately output stable baryonic matter
             if (correctStartIndex != -1) addOutputPartial(
-                MaterialLibAPI.getFluidStack(
-                    Materials.StableBaryonicMatter,
-                    FluidShapes.fluidLiquid,
-                    (int) BARYONIC_MATTER_OUTPUT));
+                MaterialLibAPI
+                    .getFluidStack(Materials.StableBaryonicMatter, FluidShapes.fluidGt, (int) BARYONIC_MATTER_OUTPUT));
         }
     }
 
@@ -468,11 +469,13 @@ public class MTEPurificationUnitBaryonicPerfection
         super.loadNBTData(aNBT);
     }
 
-    private String getCorrectlyDecodedString() {
+    private IChatComponent getCorrectlyDecodedString() {
         if (correctStartIndex != -1) {
-            return EnumChatFormatting.GREEN + "Yes";
+            return new ChatComponentTranslation("GT5U.infodata.yes")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN));
         }
-        return EnumChatFormatting.RED + "No";
+        return new ChatComponentTranslation("GT5U.infodata.no")
+            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
     }
 
     public EnumChatFormatting getQuarkColor(ItemStack stack) {
@@ -487,20 +490,18 @@ public class MTEPurificationUnitBaryonicPerfection
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        info.add(IGregTechDeviceInformation.encode("GT5U.infodata.pubp.catalyst_history"));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        info.add(new ChatComponentTranslation("GT5U.infodata.pubp.catalyst_history"));
         for (int i = 0; i < insertedCatalysts.size(); ++i) {
             ItemStack stack = insertedCatalysts.get(i);
             info.add(
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
                     "GT5U.infodata.pubp.catalyst_entry",
                     "" + EnumChatFormatting.YELLOW + (i + 1),
-                    getQuarkColor(stack) + stack.getDisplayName()));
+                    new ChatComponentItemName(stack).setChatStyle(new ChatStyle().setColor(getQuarkColor(stack)))));
         }
-        info.add(
-            IGregTechDeviceInformation.encode("GT5U.infodata.pubp.quark_combination", getCorrectlyDecodedString()));
-        return info.toArray(new String[] {});
+        info.add(new ChatComponentTranslation("GT5U.infodata.pubp.quark_combination", getCorrectlyDecodedString()));
     }
 
     @Override

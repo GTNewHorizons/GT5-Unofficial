@@ -65,6 +65,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV motor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_motor")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Motor_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -75,7 +76,7 @@ public class AssemblyLineRecipes implements Runnable {
                     MaterialLibAPI.getStack(Materials.YttriumBariumCuprate, TEBlockShapes.cableGt01, 2))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 250))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 250))
                 .itemOutputs(ItemList.Electric_Motor_LuV.get(1))
                 .eut(TierEU.RECIPE_IV)
                 .duration(30 * SECONDS)
@@ -84,6 +85,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM motor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_motor")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Motor_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -97,7 +99,7 @@ public class AssemblyLineRecipes implements Runnable {
                     MaterialLibAPI.getStack(Materials.VanadiumGallium, TEBlockShapes.cableGt04, 2))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 2 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 750))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 750))
                 .itemOutputs(ItemList.Electric_Motor_ZPM.get(1))
                 .eut(TierEU.RECIPE_LuV)
                 .duration(30 * SECONDS)
@@ -106,6 +108,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV motor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_motor")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Motor_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -123,7 +126,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 9 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 9 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 2_000))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 2_000))
                 .itemOutputs(ItemList.Electric_Motor_UV.get(1))
                 .eut(TierEU.RECIPE_ZPM)
                 .duration(30 * SECONDS)
@@ -135,6 +138,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Pump
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_pump")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Pump_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -147,7 +151,7 @@ public class AssemblyLineRecipes implements Runnable {
                     MaterialLibAPI.getStack(Materials.YttriumBariumCuprate, TEBlockShapes.cableGt01, 2))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 250))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 250))
                 .itemOutputs(ItemList.Electric_Pump_LuV.get(1))
                 .eut(TierEU.RECIPE_IV)
                 .duration(30 * SECONDS)
@@ -156,6 +160,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Pump
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_pump")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Pump_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -168,7 +173,7 @@ public class AssemblyLineRecipes implements Runnable {
                     MaterialLibAPI.getStack(Materials.VanadiumGallium, TEBlockShapes.cableGt04, 2))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 2 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 750))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 750))
                 .itemOutputs(ItemList.Electric_Pump_ZPM.get(1))
                 .eut(TierEU.RECIPE_LuV)
                 .duration(30 * SECONDS)
@@ -177,6 +182,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Pump
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_pump")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Pump_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -191,7 +197,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 9 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 9 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 2_000))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 2_000))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_ZPM)
                 .addTo(AssemblyLine);
@@ -202,6 +208,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Conveyor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_conveyor")
                 .metadata(RESEARCH_ITEM, ItemList.Conveyor_Module_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -214,7 +221,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .itemOutputs(ItemList.Conveyor_Module_LuV.get(1))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 250))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 250))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(AssemblyLine);
@@ -222,6 +229,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Conveyor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_conveyor")
                 .metadata(RESEARCH_ITEM, ItemList.Conveyor_Module_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -234,7 +242,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .itemOutputs(ItemList.Conveyor_Module_ZPM.get(1))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 2 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 750))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 750))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_LuV)
                 .addTo(AssemblyLine);
@@ -242,6 +250,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Conveyor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_conveyor")
                 .metadata(RESEARCH_ITEM, ItemList.Conveyor_Module_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -255,7 +264,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 9 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 9 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 2_000))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 2_000))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_ZPM)
                 .addTo(AssemblyLine);
@@ -266,6 +275,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Piston
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_piston")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Piston_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -280,7 +290,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .itemOutputs(ItemList.Electric_Piston_LuV.get(1))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 250))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 250))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(AssemblyLine);
@@ -288,6 +298,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Pistons
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_piston")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Piston_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -302,7 +313,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .itemOutputs(ItemList.Electric_Piston_ZPM.get(1))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 2 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 750))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 750))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_LuV)
                 .addTo(AssemblyLine);
@@ -310,6 +321,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Piston
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_piston")
                 .metadata(RESEARCH_ITEM, ItemList.Electric_Piston_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -325,7 +337,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 9 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 9 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 2_000))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 2_000))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_ZPM)
                 .addTo(AssemblyLine);
@@ -336,6 +348,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Robot Arm
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_robot_arm")
                 .metadata(RESEARCH_ITEM, ItemList.Robot_Arm_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -351,7 +364,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .itemOutputs(ItemList.Robot_Arm_LuV.get(1))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 4 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 250))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 250))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(AssemblyLine);
@@ -359,6 +372,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Robot Arm
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_robot_arm")
                 .metadata(RESEARCH_ITEM, ItemList.Robot_Arm_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -374,7 +388,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .itemOutputs(ItemList.Robot_Arm_ZPM.get(1))
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 8 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 750))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 750))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_LuV)
                 .addTo(AssemblyLine);
@@ -382,6 +396,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Robot Arm
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_robot_arm")
                 .metadata(RESEARCH_ITEM, ItemList.Robot_Arm_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -398,7 +413,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 9 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 16 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 2_000))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 2_000))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_ZPM)
                 .addTo(AssemblyLine);
@@ -409,6 +424,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Emitter
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_emitter")
                 .metadata(RESEARCH_ITEM, ItemList.Emitter_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -430,6 +446,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Emitter
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_emitter")
                 .metadata(RESEARCH_ITEM, ItemList.Emitter_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -451,6 +468,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Emitter
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_emitter")
                 .metadata(RESEARCH_ITEM, ItemList.Emitter_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -477,6 +495,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Sensor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_sensor")
                 .metadata(RESEARCH_ITEM, ItemList.Sensor_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -498,6 +517,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Sensor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_sensor")
                 .metadata(RESEARCH_ITEM, ItemList.Sensor_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -519,6 +539,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Sensor
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_sensor")
                 .metadata(RESEARCH_ITEM, ItemList.Sensor_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -545,6 +566,7 @@ public class AssemblyLineRecipes implements Runnable {
             // LuV Field Generator
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/luv_field_gen")
                 .metadata(RESEARCH_ITEM, ItemList.Field_Generator_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_EV))
                 .itemInputs(
@@ -567,6 +589,7 @@ public class AssemblyLineRecipes implements Runnable {
             // ZPM Field Generator
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/zpm_field_gen")
                 .metadata(RESEARCH_ITEM, ItemList.Field_Generator_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -589,6 +612,7 @@ public class AssemblyLineRecipes implements Runnable {
             // UV Field Generator
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assemblyLine/uv_field_gen")
                 .metadata(RESEARCH_ITEM, ItemList.Field_Generator_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -1106,7 +1130,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .fluidInputs(
                     MaterialLibAPI
                         .getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 15 * STACKS + 40 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.EthylCyanoacrylateSuperGlue, FluidShapes.fluidLiquid, 2_000))
+                    MaterialLibAPI.getFluidStack(Materials.EthylCyanoacrylateSuperGlue, FluidShapes.fluidGt, 2_000))
                 .duration(60 * SECONDS)
                 .eut(TierEU.RECIPE_UHV)
                 .addTo(AssemblyLine);
@@ -1128,8 +1152,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .fluidInputs(
                     MaterialLibAPI
                         .getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 15 * STACKS + 40 * INGOTS),
-                    MaterialLibAPI
-                        .getFluidStack(Materials.EthylCyanoacrylateSuperGlue, FluidShapes.fluidLiquid, 64_000))
+                    MaterialLibAPI.getFluidStack(Materials.EthylCyanoacrylateSuperGlue, FluidShapes.fluidGt, 64_000))
                 .duration(60 * SECONDS)
                 .eut(TierEU.RECIPE_UHV)
                 .addTo(AssemblyLine);
@@ -1149,8 +1172,8 @@ public class AssemblyLineRecipes implements Runnable {
                     ItemList.SpaceElevatorMotorT3.get(64))
                 .itemOutputs(ItemList.TierdDrone3.get(1))
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTCC, FluidShapes.fluidLiquid, 8_000),
-                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 8_000))
+                    MaterialLibAPI.getFluidStack(Materials.ExcitedDTCC, FluidShapes.fluidGt, 8_000),
+                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 8_000))
                 .duration(60 * SECONDS)
                 .eut(TierEU.RECIPE_UEV)
                 .addTo(AssemblyLine);
@@ -1177,7 +1200,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .fluidInputs(
                     new FluidStack(TFFluids.fluidCryotheum, 256_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 16_000))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 16_000))
                 .itemOutputs(ItemList.EndothermicFridge.get(1))
                 .eut(TierEU.RECIPE_ZPM / 2)
                 .duration(1 * MINUTES)
@@ -1202,7 +1225,7 @@ public class AssemblyLineRecipes implements Runnable {
                 .fluidInputs(
                     new FluidStack(GTPPFluids.Pyrotheum, 256_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 16_000))
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 16_000))
                 .itemOutputs(ItemList.ExothermicHearth.get(1))
                 .eut(TierEU.RECIPE_ZPM / 2)
                 .duration(1 * MINUTES)
@@ -1222,7 +1245,7 @@ public class AssemblyLineRecipes implements Runnable {
                     ItemList.Machine_IV_Distillery.get(2),
                     MaterialLibAPI.getStack(Materials.SuperconductorLuV, TEBlockShapes.wireGt02, 16))
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 16_000),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 16_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Naquadah, FluidShapes.fluidMolten, 4 * INGOTS))
                 .itemOutputs(ItemList.MegaDistillationTower.get(1))
@@ -1244,7 +1267,7 @@ public class AssemblyLineRecipes implements Runnable {
                     ItemList.Machine_IV_ChemicalReactor.get(2),
                     MaterialLibAPI.getStack(Materials.SuperconductorLuV, TEBlockShapes.wireGt02, 16))
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 16_000),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 16_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Naquadah, FluidShapes.fluidMolten, 4 * INGOTS))
                 .itemOutputs(ItemList.MegaChemicalReactor.get(1))
@@ -1287,7 +1310,7 @@ public class AssemblyLineRecipes implements Runnable {
                     ItemList.Casing_Coil_Naquadah.get(8),
                     MaterialLibAPI.getStack(Materials.SuperconductorLuV, TEBlockShapes.wireGt02, 16))
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 16_000),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 16_000),
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Naquadah, FluidShapes.fluidMolten, 4 * INGOTS))
                 .itemOutputs(ItemList.MegaOilCracker.get(1))

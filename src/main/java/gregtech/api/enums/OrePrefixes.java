@@ -2031,10 +2031,8 @@ public class OrePrefixes {
         return true;
     }
 
-    /// Whether unification ignores this (prefix, material) pair: an explicitly ignored material
-    /// ([#ignoreMaterials]), or one that is not unifiable at all.
+    /// Whether unification ignores this (prefix, material) pair, a material passed to [#ignoreMaterials].
     public boolean isIgnored(@Nullable Material material) {
-        if (material != null && !MaterialUtils.unifiable(material)) return true;
         return ignoredMaterials.contains(material);
     }
 

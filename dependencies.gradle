@@ -43,10 +43,10 @@ dependencies {
     api("com.github.GTNewHorizons:ModularUI:1.4.0:dev")
     api("com.github.GTNewHorizons:ModularUI2:2.4.2-1.7.10:dev")
     api("com.github.GTNewHorizons:waila:1.20.1:dev")
-    api("com.github.GTNewHorizons:Applied-Energistics-2-NH:1.0.14:dev")
-    api("com.github.GTNewHorizons:Postea:1.4.0-mu:dev")
+    api("com.github.GTNewHorizons:Applied-Energistics-2-NH:1.0.27:dev")
+    api("com.github.GTNewHorizons:Postea:1.4.0:dev")
     api("com.github.GTNewHorizons:Draconic-Evolution:1.6.2-GTNH:dev")
-    api("com.ruling_0:MaterialLib:0.27.1-mu:dev")
+    api("com.ruling_0:MaterialLib:0.1.1:dev")
 
     compileOnlyApi('com.github.GTNewHorizons:ThaumicTinkerer:2.13.2:dev')
     compileOnlyApi("com.github.GTNewHorizons:Mobs-Info:0.6.0-GTNH:dev")
@@ -99,7 +99,6 @@ dependencies {
     compileOnlyApi rfg.deobf('curse.maven:advsolar-362768:2885953')
     compileOnly("com.github.GTNewHorizons:BloodMagic:1.10.0:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:CraftTweaker:3.5.0:dev") { transitive = false }
-    compileOnly("com.github.GTNewHorizons:Variable-Horizons:0.1.10:dev") { transitive = false }
     compileOnly rfg.deobf("curse.maven:biomes-o-plenty-220318:2499612")
 
     compileOnly('com.github.GTNewHorizons:SC2:2.4.0:dev') {transitive=false}
@@ -163,7 +162,7 @@ dependencies {
     // For testing involving the quantum computer
     // runtimeOnlyNonPublishable(deobf('https://forum.industrial-craft.net/core/attachment/4519-gravisuite-1-7-10-2-0-3-jar'))
 
-    devOnlyNonPublishable("com.github.GTNewHorizons:Horizon-QA:0.15.0:dev")
+    devOnlyNonPublishable("com.github.GTNewHorizons:Horizon-QA:0.15.1:dev")
     // jvmDowngrader
     compileOnly 'javax.xml.bind:jaxb-api:2.3.1'
 

@@ -311,8 +311,7 @@ public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclear
                 for (FluidStack fluidInput : recipe.mFluidInputs) {
                     if (!fluidInput.getFluid()
                         .equals(
-                            MaterialLibAPI
-                                .getFluid(Materials.LithiumTetrafluoroberyllateLFTB, FluidShapes.fluidLiquid))) {
+                            MaterialLibAPI.getFluid(Materials.LithiumTetrafluoroberyllateLFTB, FluidShapes.fluidGt))) {
                         fuelFluid = fluidInput;
                         break;
                     }
@@ -324,7 +323,7 @@ public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclear
                         } else if (fluidStack.getFluid()
                             .equals(
                                 MaterialLibAPI
-                                    .getFluid(Materials.LithiumTetrafluoroberyllateLFTB, FluidShapes.fluidLiquid))) {
+                                    .getFluid(Materials.LithiumTetrafluoroberyllateLFTB, FluidShapes.fluidGt))) {
                                         li2bef4 += fluidStack.amount;
                                     }
                     }

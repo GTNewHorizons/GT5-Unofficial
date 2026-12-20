@@ -235,7 +235,7 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
         if (GTModHandler.isSteam(this.mSteam)) {
             this.mSteam.amount += aAmount;
         } else {
-            this.mSteam = MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, aAmount);
+            this.mSteam = MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, aAmount);
         }
     }
 
@@ -531,7 +531,7 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
 
     public boolean isValidFluidInputSlotItem(@NotNull ItemStack stack) {
         return GTUtility.fillFluidContainer(
-            MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, getSteamCapacity()),
+            MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, getSteamCapacity()),
             stack,
             false,
             true) != null || isFluidInputAllowed(GTUtility.getFluidForFilledItem(stack, true));

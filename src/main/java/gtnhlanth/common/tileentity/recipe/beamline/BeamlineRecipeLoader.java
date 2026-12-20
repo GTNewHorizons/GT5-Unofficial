@@ -42,23 +42,23 @@ public class BeamlineRecipeLoader {
          */
 
         coolantMap.put(
-            MaterialLibAPI.getFluidStack(Materials.LiquidNitrogen, FluidShapes.fluidLiquid, 1)
+            MaterialLibAPI.getFluidStack(Materials.LiquidNitrogen, FluidShapes.fluidGt, 1)
                 .getFluid()
                 .getName(),
-            MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 1)
+            MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 1)
                 .getFluid());
         coolantMap.put(
-            MaterialLibAPI.getFluidStack(Materials.LiquidOxygen, FluidShapes.fluidLiquid, 1)
+            MaterialLibAPI.getFluidStack(Materials.LiquidOxygen, FluidShapes.fluidGt, 1)
                 .getFluid()
                 .getName(),
-            MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1)
+            MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1)
                 .getFluid());
         coolantMap.put("ic2coolant", FluidRegistry.getFluid("ic2hotcoolant"));
         coolantMap.put(
-            MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, 1)
+            MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, 1)
                 .getFluid()
                 .getName(),
-            MaterialLibAPI.getFluidStack(Materials.HotSuperCoolant, FluidShapes.fluidLiquid, 1_000)
+            MaterialLibAPI.getFluidStack(Materials.HotSuperCoolant, FluidShapes.fluidGt, 1_000)
                 .getFluid());
 
         /*
@@ -145,7 +145,7 @@ public class BeamlineRecipeLoader {
          * PROTON
          */
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1000))
             .metadata(
                 SOURCE_CHAMBER_METADATA,
                 SourceChamberMetadata.builder()

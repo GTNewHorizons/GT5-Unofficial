@@ -22,6 +22,8 @@ import gregtech.loaders.postload.GtppFrameCutoverTable;
 import gregtech.loaders.postload.GtppItemCutoverTable;
 import gregtech.loaders.postload.GtppOreCutoverTable;
 
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 final class GTPlusPlusTransformers {
 
     private GTPlusPlusTransformers() {}

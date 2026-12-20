@@ -67,6 +67,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
@@ -77,6 +78,7 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.TAE;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.ITexture;
@@ -1041,9 +1043,9 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
         }
 
         public FluidStack getStack() {
-            FluidStack stack = MaterialUtils.fluid(material, amount);
+            FluidStack stack = MaterialLibAPI.findFluidStack(material, FluidShapes.fluidGt, (int) amount);
             if (stack == null) {
-                return MaterialUtils.molten(material, amount);
+                return MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) amount);
             }
             return stack;
         }

@@ -107,7 +107,7 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
 
     public static void setAir() {
         if (airFluidStack == null) {
-            airFluidStack = MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 1);
+            airFluidStack = MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 1);
         }
     }
 
@@ -261,7 +261,7 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
         if (airCount < airToConsume) {
             stopMachine(
                 ShutDownReasonRegistry
-                    .outOfFluid(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, airToConsume)));
+                    .outOfFluid(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, airToConsume)));
             return SimpleCheckRecipeResult.ofFailure("no_air");
         }
 
@@ -285,7 +285,7 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
                 if (!this.depleteInput(
                     MaterialLibAPI.getFluidStack(
                         Materials.CarbonDioxide,
-                        FluidShapes.fluidGas,
+                        FluidShapes.fluidGt,
                         this.boostEu ? BOOST_MULTIPLIER : 1))) {
                     this.freeFuelTicks = 0;
                     return SimpleCheckRecipeResult.ofFailure("no_co2");

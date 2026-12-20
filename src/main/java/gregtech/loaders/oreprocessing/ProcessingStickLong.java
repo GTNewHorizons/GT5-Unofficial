@@ -53,9 +53,9 @@ public class ProcessingStickLong implements PartRecipeGenerator {
                                 4,
                                 Math.min(
                                     1000,
-                                    ((int) Math.max(MaterialUtils.mass(material), 1L)) * calculateRecipeEU(material, 4)
+                                    Math.max(MaterialUtils.mass(material), 1L) * calculateRecipeEU(material, 4)
                                         / 320))))
-                    .duration(2 * ((int) Math.max(MaterialUtils.mass(material), 1L)) * TICKS)
+                    .duration(2 * Math.max(MaterialUtils.mass(material), 1L) * TICKS)
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(cutterRecipes);
 
@@ -68,9 +68,9 @@ public class ProcessingStickLong implements PartRecipeGenerator {
                                 3,
                                 Math.min(
                                     750,
-                                    ((int) Math.max(MaterialUtils.mass(material), 1L)) * calculateRecipeEU(material, 4)
+                                    Math.max(MaterialUtils.mass(material), 1L) * calculateRecipeEU(material, 4)
                                         / 426))))
-                    .duration(2 * ((int) Math.max(MaterialUtils.mass(material), 1L)) * TICKS)
+                    .duration(2 * Math.max(MaterialUtils.mass(material), 1L) * TICKS)
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(cutterRecipes);
 
@@ -80,14 +80,14 @@ public class ProcessingStickLong implements PartRecipeGenerator {
                     .fluidInputs(
                         MaterialLibAPI.getFluidStack(
                             Materials.Lubricant,
-                            FluidShapes.fluidLiquid,
+                            FluidShapes.fluidGt,
                             (int) (Math.max(
                                 1,
                                 Math.min(
                                     250,
-                                    ((int) Math.max(MaterialUtils.mass(material), 1L)) * calculateRecipeEU(material, 4)
+                                    Math.max(MaterialUtils.mass(material), 1L) * calculateRecipeEU(material, 4)
                                         / 1280)))))
-                    .duration(((int) Math.max(MaterialUtils.mass(material), 1L)) * TICKS)
+                    .duration(Math.max(MaterialUtils.mass(material), 1L) * TICKS)
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(cutterRecipes);
 
@@ -95,30 +95,29 @@ public class ProcessingStickLong implements PartRecipeGenerator {
                     .itemInputs(GTUtility.copyAmount(1, stack))
                     .itemOutputs(MaterialLibAPI.getStack(material, Shapes.stick, 2))
                     .fluidInputs(
-                        MaterialUtils.fluid(
+                        MaterialLibAPI.findFluidStack(
                             Materials.DimensionallyShiftedSuperfluid,
-                            Math.max(
+                            FluidShapes.fluidGt,
+                            (int) (Math.max(
                                 1,
                                 Math.min(
                                     10,
-                                    ((int) Math.max(MaterialUtils.mass(material), 1L)) * calculateRecipeEU(material, 4)
-                                        / 4000))))
+                                    Math.max(MaterialUtils.mass(material), 1L) * calculateRecipeEU(material, 4)
+                                        / 4000)))))
                     .duration((int) ((Math.max(MaterialUtils.mass(material) / 2.5, 1L)) * TICKS))
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(cutterRecipes);
             }
 
-            if (MaterialUtils.unifiable(material)) {
-                if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.stickLong, 1),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "sf", "G ", 'G', OrePrefixes.gemFlawless.ingredient(material) });
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.stickLong, 2),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "sf", "G ", 'G', OrePrefixes.gemExquisite.ingredient(material) });
-                }
+            if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.stickLong, 1),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "sf", "G ", 'G', OrePrefixes.gemFlawless.ingredient(material) });
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.stickLong, 2),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "sf", "G ", 'G', OrePrefixes.gemExquisite.ingredient(material) });
             }
         }
         if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING)) {
@@ -135,13 +134,11 @@ public class ProcessingStickLong implements PartRecipeGenerator {
                 }
             }
 
-            if (MaterialUtils.unifiable(material)) {
-                if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.stickLong, 1),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "ShS", 'S', OrePrefixes.stick.ingredient(material) });
-                }
+            if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.stickLong, 1),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "ShS", 'S', OrePrefixes.stick.ingredient(material) });
             }
         }
     }

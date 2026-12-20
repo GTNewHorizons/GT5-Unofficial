@@ -222,7 +222,7 @@ public class GTModHandler {
      */
     public static FluidStack getDistilledWater(long aAmount) {
         return GTUtility
-            .createFluidStack(MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidLiquid), aAmount);
+            .createFluidStack(MaterialLibAPI.getFluid(Materials.DistilledWater, FluidShapes.fluidGt), aAmount);
     }
 
     /**
@@ -238,7 +238,7 @@ public class GTModHandler {
      */
     public static FluidStack getLiquidDNA(long aAmount) {
         if (Gendustry.isModLoaded()) return FluidRegistry.getFluidStack("liquiddna", (int) aAmount);
-        else return MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidLiquid, (int) (aAmount));
+        else return MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidGt, (int) (aAmount));
     }
 
     /**
@@ -264,7 +264,7 @@ public class GTModHandler {
      */
     public static boolean isSteam(FluidStack aFluid) {
         if (aFluid == null) return false;
-        return aFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1));
+        return aFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1));
     }
 
     /**
@@ -284,11 +284,11 @@ public class GTModHandler {
     /**
      * Returns a Liquid Stack with given amount of Steam.
      *
-     * @deprecated Use {@link MaterialLibAPI#getFluidStack} with {@link FluidShapes#fluidGas} instead.
+     * @deprecated Use {@link MaterialLibAPI#getFluidStack} with {@link FluidShapes#fluidGt} instead.
      */
     @Deprecated
     public static FluidStack getSteam(long aAmount) {
-        return MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, (int) aAmount);
+        return MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, (int) aAmount);
     }
 
     /**
@@ -298,7 +298,7 @@ public class GTModHandler {
      */
     @Deprecated
     public static FluidStack getMilk(long aAmount) {
-        return MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidLiquid, (int) (aAmount));
+        return MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidGt, (int) (aAmount));
     }
 
     /**

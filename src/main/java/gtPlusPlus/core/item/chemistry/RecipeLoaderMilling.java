@@ -225,7 +225,7 @@ public class RecipeLoaderMilling {
                 MaterialLibAPI.getStack(Materials.Ardite, Shapes.dust, 32),
                 MaterialLibAPI.getStack(Materials.Cobalt, Shapes.dust, 32))
             .fluidInputs(new FluidStack(GTPPFluids.NetherrackFlotationFroth, 3_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PoorNetherWaste, FluidShapes.fluidLiquid, 16_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PoorNetherWaste, FluidShapes.fluidGt, 16_000))
             .eut((int) TierEU.RECIPE_LuV)
             .metadata(COIL_HEAT, 7200)
             .duration(1 * MINUTES)
@@ -394,7 +394,7 @@ public class RecipeLoaderMilling {
                 MaterialLibAPI.getStack(Materials.Netherrack, Shapes.milled, 64),
                 MaterialLibAPI.getStack(Materials.Netherrack, Shapes.milled, 64),
                 MaterialLibAPI.getStack(Materials.Netherrack, Shapes.milled, 64))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NefariousOil, FluidShapes.fluidLiquid, 8_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NefariousOil, FluidShapes.fluidGt, 8_000))
             .fluidOutputs(new FluidStack(GTPPFluids.NetherrackFlotationFroth, 8_000))
             .duration(2 * MINUTES)
             .eut(TierEU.RECIPE_LuV)
@@ -432,7 +432,7 @@ public class RecipeLoaderMilling {
                 MaterialLibAPI.getStack(Materials.Ash, Shapes.dustTiny, 5),
                 MaterialLibAPI.getStack(Materials.AshDark, Shapes.dustTiny, 5),
                 MaterialLibAPI.getStack(Materials.AshDark, Shapes.dustTiny, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 5_000))
             .fluidOutputs(new FluidStack(GTPPFluids.PineOil, 500))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_MV)

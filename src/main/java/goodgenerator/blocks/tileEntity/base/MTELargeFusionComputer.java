@@ -1,6 +1,5 @@
 package goodgenerator.blocks.tileEntity.base;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.alignment.enumerable.Rotation.CLOCKWISE;
 import static com.gtnewhorizon.structurelib.alignment.enumerable.Rotation.COUNTER_CLOCKWISE;
 import static com.gtnewhorizon.structurelib.alignment.enumerable.Rotation.NORMAL;
@@ -32,7 +31,10 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -43,6 +45,7 @@ import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL20;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.client.model.wavefront.WavefrontVBOBuilder;
 import com.gtnewhorizon.gtnhlib.client.renderer.postprocessing.I3DGeometryRenderer;
 import com.gtnewhorizon.gtnhlib.client.renderer.postprocessing.PostProcessingManager;
@@ -66,7 +69,6 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
@@ -89,6 +91,7 @@ import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTELargeFusionComputerGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -634,7 +637,7 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         IGregTechTileEntity baseMetaTileEntity = getBaseMetaTileEntity();
         String tier = switch (tier()) {
             case 6 -> EnumChatFormatting.RED + "I" + EnumChatFormatting.RESET;
@@ -646,15 +649,31 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
         double plasmaOut = 0;
         if (mMaxProgresstime > 0) plasmaOut = (double) mOutputFluids[0].amount / mMaxProgresstime;
 
-        return new String[] { IGregTechDeviceInformation.encode("gg.infodata.fusion.header", tier),
-            IGregTechDeviceInformation.encode("gg.infodata.fusion.parallel", formatNumber(this.para)),
-            IGregTechDeviceInformation.encode("gg.infodata.fusion.req", formatNumber(-lEUt)),
-            IGregTechDeviceInformation.encode(
+        info.add(new ChatComponentTranslation("gg.infodata.fusion.header", tier));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.fusion.parallel",
+                new ChatComponentNumber(this.para)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.fusion.req",
+                new ChatComponentNumber(-lEUt).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.energy.fmt",
-                formatNumber(baseMetaTileEntity != null ? baseMetaTileEntity.getStoredEU() : 0),
-                formatNumber(maxEUStore())),
-            IGregTechDeviceInformation.encode("gg.infodata.fusion.plasma", formatNumber(plasmaOut)),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+                new ChatComponentNumber(baseMetaTileEntity != null ? baseMetaTileEntity.getStoredEU() : 0)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEUStore())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.fusion.plasma",
+                ChatComponentFluidUnit.amount(plasmaOut, EnumChatFormatting.YELLOW)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

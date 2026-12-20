@@ -61,14 +61,13 @@ public final class NaquadahRecipePatches {
     private static FluidStack replaceNaquadahOutput(FluidStack output) {
         if (output == null) return null;
         if (output.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Naquadah, FluidShapes.fluidMolten, 1))) {
-            return MaterialLibAPI.getFluidStack(Materials.NaquadahGoo, FluidShapes.fluidLiquid, output.amount * 2);
+            return MaterialLibAPI.getFluidStack(Materials.NaquadahGoo, FluidShapes.fluidGt, output.amount * 2);
         }
         if (output.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.NaquadahEnriched, FluidShapes.fluidMolten, 1))) {
-            return MaterialLibAPI
-                .getFluidStack(Materials.EnrichedNaquadahGoo, FluidShapes.fluidLiquid, output.amount * 2);
+            return MaterialLibAPI.getFluidStack(Materials.EnrichedNaquadahGoo, FluidShapes.fluidGt, output.amount * 2);
         }
         if (output.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 1))) {
-            return MaterialLibAPI.getFluidStack(Materials.NaquadriaGoo, FluidShapes.fluidLiquid, output.amount * 2);
+            return MaterialLibAPI.getFluidStack(Materials.NaquadriaGoo, FluidShapes.fluidGt, output.amount * 2);
         }
         return null;
     }

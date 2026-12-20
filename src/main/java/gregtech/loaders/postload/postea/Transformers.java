@@ -20,6 +20,9 @@ import com.gtnewhorizons.postea.api.ItemStackReplacementManager;
 import com.gtnewhorizons.postea.utility.BlockConversionInfo;
 
 /// Each helper that takes a legacy registry name also claims the FML missing mapping of that name.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 final class Transformers {
 
     private static final Set<String> claimedIds = new HashSet<>();

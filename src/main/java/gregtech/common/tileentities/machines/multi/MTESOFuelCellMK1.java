@@ -136,6 +136,6 @@ public class MTESOFuelCellMK1 extends MTESOFuelCellBase<MTESOFuelCellMK1> {
 
     @Override
     public FluidStack getSteamOutput(long stackSize) {
-        return MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, (int) stackSize);
+        return MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, (int) stackSize);
     }
 }

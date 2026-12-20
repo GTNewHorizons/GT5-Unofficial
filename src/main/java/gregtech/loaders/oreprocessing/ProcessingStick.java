@@ -49,8 +49,9 @@ public class ProcessingStick implements PartRecipeGenerator {
         if (ProcessingShaping.shapesFromIngots(material) || !MaterialParts.isMinted(prefix, material)) return;
         ItemStack part = GTUtility.copyAmount(1, stack);
         FluidStack fluid;
-        if (MaterialUtils.hasMolten(material)) {
-            fluid = MaterialUtils.molten(material, INGOTS * prefix.getMaterialAmount() / M);
+        if (material.hasShape(FluidShapes.fluidMolten)) {
+            fluid = MaterialLibAPI
+                .findFluidStack(material, FluidShapes.fluidMolten, (int) (INGOTS * prefix.getMaterialAmount() / M));
         } else {
             fluid = ProcessingDust.dustFluid(material);
             if (fluid == null) return;
@@ -94,7 +95,7 @@ public class ProcessingStick implements PartRecipeGenerator {
                     .itemOutputs(
                         MaterialLibAPI.getStack(material, Shapes.stick, 1),
                         MaterialLibAPI.getStack(dustTarget, Shapes.dustSmall, 2))
-                    .duration(((int) Math.max(MaterialUtils.mass(material) * 5L, 1L)) * TICKS)
+                    .duration(Math.max(MaterialUtils.mass(material) * 5L, 1L) * TICKS)
                     .eut(calculateRecipeEU(material, 16))
                     .addTo(latheRecipes);
             }
@@ -110,10 +111,10 @@ public class ProcessingStick implements PartRecipeGenerator {
                                 4,
                                 Math.min(
                                     1000,
-                                    2 * ((int) Math.max(MaterialUtils.mass(material) * 2L, 1L))
+                                    2 * Math.max(MaterialUtils.mass(material) * 2L, 1L)
                                         * calculateRecipeEU(material, 4)
                                         / 320))))
-                    .duration(2 * ((int) Math.max(MaterialUtils.mass(material) * 2L, 1L)) * TICKS)
+                    .duration(2 * Math.max(MaterialUtils.mass(material) * 2L, 1L) * TICKS)
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(cutterRecipes);
 
@@ -126,10 +127,10 @@ public class ProcessingStick implements PartRecipeGenerator {
                                 3,
                                 Math.min(
                                     750,
-                                    2 * ((int) Math.max(MaterialUtils.mass(material) * 2L, 1L))
+                                    2 * Math.max(MaterialUtils.mass(material) * 2L, 1L)
                                         * calculateRecipeEU(material, 4)
                                         / 426))))
-                    .duration(2 * ((int) Math.max(MaterialUtils.mass(material) * 2L, 1L)) * TICKS)
+                    .duration(2 * Math.max(MaterialUtils.mass(material) * 2L, 1L) * TICKS)
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(cutterRecipes);
 
@@ -139,15 +140,14 @@ public class ProcessingStick implements PartRecipeGenerator {
                     .fluidInputs(
                         MaterialLibAPI.getFluidStack(
                             Materials.Lubricant,
-                            FluidShapes.fluidLiquid,
+                            FluidShapes.fluidGt,
                             (int) (Math.max(
                                 1,
                                 Math.min(
                                     250,
-                                    ((int) Math.max(MaterialUtils.mass(material) * 2, 1))
-                                        * calculateRecipeEU(material, 4)
+                                    Math.max(MaterialUtils.mass(material) * 2L, 1L) * calculateRecipeEU(material, 4)
                                         / 1280)))))
-                    .duration(((int) Math.max(MaterialUtils.mass(material) * 2L, 1L)) * TICKS)
+                    .duration(Math.max(MaterialUtils.mass(material) * 2L, 1L) * TICKS)
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(cutterRecipes);
 
@@ -155,31 +155,29 @@ public class ProcessingStick implements PartRecipeGenerator {
                     .itemInputs(GTUtility.copyAmount(1, stack))
                     .itemOutputs(MaterialLibAPI.getStack(material, Shapes.bolt, 4))
                     .fluidInputs(
-                        MaterialUtils.fluid(
+                        MaterialLibAPI.findFluidStack(
                             Materials.DimensionallyShiftedSuperfluid,
-                            Math.max(
+                            FluidShapes.fluidGt,
+                            (int) (Math.max(
                                 1,
                                 Math.min(
                                     10,
-                                    ((int) Math.max(MaterialUtils.mass(material) * 2L, 1L))
-                                        * calculateRecipeEU(material, 4)
-                                        / 4000))))
+                                    Math.max(MaterialUtils.mass(material) * 2L, 1L) * calculateRecipeEU(material, 4)
+                                        / 4000)))))
                     .duration(((int) Math.max(MaterialUtils.mass(material) * 2L / 2.5, 1L)) * TICKS)
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(cutterRecipes);
             }
 
-            if (MaterialUtils.unifiable(material)) {
-                if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.stick, 2),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "s", "X", 'X', OrePrefixes.stickLong.ingredient(material) });
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.stick, 1),
-                        GTModHandler.RecipeBits.BITS_STD,
-                        new Object[] { "f ", " X", 'X', OrePrefixes.ingot.ingredient(material) });
-                }
+            if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.stick, 2),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "s", "X", 'X', OrePrefixes.stickLong.ingredient(material) });
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.stick, 1),
+                    GTModHandler.RecipeBits.BITS_STD,
+                    new Object[] { "f ", " X", 'X', OrePrefixes.ingot.ingredient(material) });
             }
         }
         if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING)) {

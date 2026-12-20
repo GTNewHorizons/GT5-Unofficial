@@ -516,7 +516,7 @@ public class GTProxy implements IFuelHandler {
         ItemList.Cell_Empty.set(CellShapes.emptyCell.getStack(1));
         ItemList.Cell_Water.set(MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 1));
         ItemList.Cell_Lava.set(MaterialLibAPI.getStack(Materials.Lava, CellShapes.cell, 1));
-        ItemList.Cell_Air.set(MaterialLibAPI.getStack(Materials.Air, CellShapes.cellGas, 1));
+        ItemList.Cell_Air.set(MaterialLibAPI.getStack(Materials.Air, CellShapes.cell, 1));
 
         ItemList.IC2_Mixed_Metal_Ingot.set(GTModHandler.getIC2Item("mixedMetalIngot", 1L));
         ItemList.IC2_Resin.set(GTModHandler.getIC2Item("resin", 1L));
@@ -548,8 +548,6 @@ public class GTProxy implements IFuelHandler {
         ItemList.Tool_Hoe_Bronze.set(GTModHandler.getIC2Item("bronzeHoe", 1L));
         ItemList.IC2_ForgeHammer.set(GTModHandler.getIC2Item("ForgeHammer", 1L));
         ItemList.IC2_WireCutter.set(GTModHandler.getIC2Item("cutter", 1L));
-
-        ItemList.Credit_Iron.set(GTModHandler.getIC2Item("coin", 1L));
 
         ItemList.Circuit_Basic.set(GTModHandler.getIC2Item("electronicCircuit", 1L));
         ItemList.Circuit_Advanced.set(GTModHandler.getIC2Item("advancedCircuit", 1L));
@@ -668,7 +666,7 @@ public class GTProxy implements IFuelHandler {
 
             FluidContainerRegistry.registerFluidContainer(
                 new FluidContainerRegistry.FluidContainerData(
-                    MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidLiquid, 1_000),
+                    MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidGt, 1_000),
                     GTModHandler.getModItem(IguanaTweaksTinkerConstruct.ID, "clayBucketMilk", 1L, 0),
                     GTModHandler.getModItem(IguanaTweaksTinkerConstruct.ID, "clayBucketFired", 1L, 0)));
         }

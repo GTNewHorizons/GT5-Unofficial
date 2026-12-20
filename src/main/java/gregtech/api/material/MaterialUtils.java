@@ -8,12 +8,10 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.Nullable;
@@ -30,8 +28,8 @@ import gregtech.api.enums.Element;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.StoneCategory;
 import gregtech.api.enums.StoneType;
+import gregtech.api.enums.TCAspects;
 import gregtech.api.enums.materials.FluidShapes;
-import gregtech.api.enums.materials.MaterialFluidNames;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.interfaces.IStoneType;
@@ -75,135 +73,43 @@ public class MaterialUtils {
     }
 
     /// Returns the gas stack for a [GTMaterialProperties#COMPOSITION] entry, at 1000 mB per unit of the entry's
-    /// amount. Null when the material carries no `fluidGas` shape.
+    /// amount. Null when the material is not [GTMaterialProperties#GASEOUS].
     public static @Nullable FluidStack compositionGas(MaterialRefStack entry) {
         Material material = entry.material()
             .resolve();
-        if (!material.hasShape(FluidShapes.fluidGas)) return null;
-        return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidGas, (int) (1000 * entry.amount()));
+        if (!material.getProperty(GTMaterialProperties.GASEOUS)) return null;
+        return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidGt, (int) (1000 * entry.amount()));
     }
 
-    /// Returns whether the material carries the [FluidShapes#fluidMolten] shape.
-    public static boolean hasMolten(@Nullable Material material) {
-        return material != null && material.hasShape(FluidShapes.fluidMolten);
-    }
-
-    /// Returns the molten fluid at `amount`, or null when [#hasMolten] is false.
-    public static @Nullable FluidStack molten(@Nullable Material material, long amount) {
-        if (!hasMolten(material)) return null;
-        return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidMolten, (int) amount);
-    }
-
-    /// Same as [#fluidOf], as a stack of `amount`.
-    public static @Nullable FluidStack fluid(@Nullable Material material, long amount) {
-        Fluid fluid = fluidOf(material);
-        return fluid == null ? null : new FluidStack(fluid, (int) amount);
-    }
-
-    /// Returns the fluid for the material's liquid slot, or null when it has none. A material listed in
-    /// [MaterialFluidNames] answers null unless it declares a `fluid()` slot.
-    public static @Nullable Fluid fluidOf(@Nullable Material material) {
-        return resolveSlotFluid(material, FluidState.LIQUID, FluidNames::fluid);
-    }
-
-    /// Same as [#fluid], for the `gas()` slot.
-    public static @Nullable FluidStack gas(@Nullable Material material, long amount) {
-        Fluid fluid = resolveSlotFluid(material, FluidState.GAS, FluidNames::gas);
-        return fluid == null ? null : new FluidStack(fluid, (int) amount);
-    }
-
-    /// Same as [#fluid], for the `plasma()` slot.
-    public static @Nullable FluidStack plasma(@Nullable Material material, long amount) {
-        Fluid fluid = resolveSlotFluid(material, FluidState.PLASMA, FluidNames::plasma);
-        return fluid == null ? null : new FluidStack(fluid, (int) amount);
-    }
-
-    /// Returns the material's [GTMaterialProperties#SOLID_FLUID] as a stack of `amount`, or null when it declares
-    /// none.
-    public static @Nullable FluidStack solid(@Nullable Material material, long amount) {
-        String name = material == null ? null : material.getProperty(GTMaterialProperties.SOLID_FLUID);
-        return name == null ? null : FluidRegistry.getFluidStack(name, (int) amount);
-    }
-
-    /// Returns the first of the material's molten, liquid and gas fluids as a stack of `amount`. Null when it
-    /// carries none of the three shapes.
+    /// Returns the first of the material's molten and `fluidGt` fluids as a stack of `amount`. Null when it
+    /// carries neither shape.
     public static @Nullable FluidStack anyFluid(@Nullable Material material, long amount) {
         Fluid fluid = anyFluidOf(material);
         return fluid == null ? null : new FluidStack(fluid, (int) amount);
     }
 
-    /// The shapes [#anyFluidOf] tries, in fixed order: molten, then liquid, then gas.
-    private static final Shape[] ANY_FLUID_SHAPES = { FluidShapes.fluidMolten, FluidShapes.fluidLiquid,
-        FluidShapes.fluidGas };
+    /// The shapes [#anyFluidOf] tries, in fixed order.
+    private static final Shape[] ANY_FLUID_SHAPES = { FluidShapes.fluidMolten, FluidShapes.fluidGt };
 
     /// Same as [#anyFluid], as a bare [Fluid].
     public static @Nullable Fluid anyFluidOf(@Nullable Material material) {
-        if (material == null) return null;
         for (Shape shape : ANY_FLUID_SHAPES) {
-            Fluid fluid = MaterialLibAPI.getFluid(material, shape);
+            Fluid fluid = MaterialLibAPI.findFluid(material, shape);
             if (fluid != null) return fluid;
         }
         return null;
     }
 
-    /// Same as [#fluidOf], for the `gas()` slot.
-    public static @Nullable Fluid gasOf(@Nullable Material material) {
-        return resolveSlotFluid(material, FluidState.GAS, FluidNames::gas);
+    /// A stack of `amount` of the fluid a plasma of `material` cools into, or null if it has none. Prefers its
+    /// [FluidShapes#fluidGt] fluid, then its molten form.
+    public static @Nullable FluidStack depletedPlasma(@Nullable Material material, long amount) {
+        FluidStack cooled = MaterialLibAPI.findFluidStack(material, FluidShapes.fluidGt, (int) amount);
+        return cooled != null ? cooled : MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) amount);
     }
 
-    /// Same as [#fluidOf], for the `molten()` slot. Unlike [#molten], null when a material listed in
-    /// [MaterialFluidNames] declares no `molten()` slot, even if it carries the [FluidShapes#fluidMolten] shape.
-    public static @Nullable Fluid moltenOf(@Nullable Material material) {
-        return resolveSlotFluid(material, FluidState.MOLTEN, FluidNames::molten);
-    }
-
-    /// Whether a material has a corresponding registered fluid -- [GTMaterialProperties#HAS_CORRESPONDING_FLUID],
-    /// `false` when absent.
+    /// Whether a material has a corresponding registered fluid -- [GTMaterialFlag#HAS_CORRESPONDING_FLUID].
     public static boolean hasCorrespondingFluid(@Nullable Material material) {
-        return material != null && material.getProperty(GTMaterialProperties.HAS_CORRESPONDING_FLUID);
-    }
-
-    /// [#hasCorrespondingFluid], for [GTMaterialProperties#HAS_CORRESPONDING_GAS].
-    public static boolean hasCorrespondingGas(@Nullable Material material) {
-        return material != null && material.getProperty(GTMaterialProperties.HAS_CORRESPONDING_GAS);
-    }
-
-    /// The fluid states a material can carry.
-    private enum FluidState {
-        LIQUID,
-        GAS,
-        MOLTEN,
-        PLASMA
-    }
-
-    /// The shapes that can back each fluid state, in resolution order. A material whose liquid and gas share a
-    /// Forge fluid name registers only one MaterialLib fluid, so liquid and gas each fall back to the other's shape.
-    private static final EnumMap<FluidState, Shape[]> STATE_SHAPES = new EnumMap<>(
-        Map.of(
-            FluidState.LIQUID,
-            new Shape[] { FluidShapes.fluidLiquid, FluidShapes.fluidGas },
-            FluidState.GAS,
-            new Shape[] { FluidShapes.fluidGas, FluidShapes.fluidLiquid },
-            FluidState.MOLTEN,
-            new Shape[] { FluidShapes.fluidMolten },
-            FluidState.PLASMA,
-            new Shape[] { FluidShapes.fluidPlasma }));
-
-    /// Returns the fluid backing `state`. A material listed in [MaterialFluidNames] must declare the slot, and the
-    /// fluid is the one MaterialLib registered for the first shape in [#STATE_SHAPES] that the material generates.
-    /// Any other material resolves through the state's own shape alone.
-    private static @Nullable Fluid resolveSlotFluid(@Nullable Material material, FluidState state,
-        Function<FluidNames, FluidRef> slot) {
-        if (material == null) return null;
-        Shape[] shapes = STATE_SHAPES.get(state);
-        FluidNames legacyFluids = MaterialFluidNames.of(material.getName());
-        if (legacyFluids == null) return MaterialLibAPI.getFluid(material, shapes[0]);
-        if (slot.apply(legacyFluids) == null) return null;
-        for (Shape shape : shapes) {
-            Fluid fluid = MaterialLibAPI.getFluid(material, shape);
-            if (fluid != null) return fluid;
-        }
-        return null;
+        return hasFlag(material, GTMaterialFlag.HAS_CORRESPONDING_FLUID);
     }
 
     /// Returns the material that owns `fluid` per [MaterialLibAPI#lookupFluid], or null when no material does.
@@ -231,8 +137,7 @@ public class MaterialUtils {
     /// Returns the cracked fluid of `material`'s `type` family at `severity` (0/1/2 = light/moderate/severe), or
     /// null when the material carries none.
     public static @Nullable Fluid crackedFluid(@Nullable Material material, CrackType type, int severity) {
-        if (material == null) return null;
-        return MaterialLibAPI.getFluid(material, CRACKED_SHAPES.get(type)[severity]);
+        return MaterialLibAPI.findFluid(material, CRACKED_SHAPES.get(type)[severity]);
     }
 
     /// The material's legacy generated-material id ([GTMaterialProperties#OLD_SUB_ID]), which old saves encode in
@@ -260,10 +165,9 @@ public class MaterialUtils {
             .getName();
     }
 
-    /// Whether a material requires a blast furnace to smelt -- [GTMaterialProperties#BLAST_REQUIRED],
-    /// `false` when absent.
+    /// Whether a material requires a blast furnace to smelt -- [GTMaterialFlag#BLAST_REQUIRED].
     public static boolean blastFurnaceRequired(@Nullable Material material) {
-        return material != null && material.getProperty(GTMaterialProperties.BLAST_REQUIRED);
+        return hasFlag(material, GTMaterialFlag.BLAST_REQUIRED);
     }
 
     /// A material's density -- [MaterialAtomics#density]. `GTValues.M` is returned for a null `material`,
@@ -297,39 +201,37 @@ public class MaterialUtils {
         return list;
     }
 
-    /// Whether a material has an electrolyzer recipe -- [GTMaterialProperties#HAS_ELECTROLYZER_RECIPE],
-    /// `false` when absent.
+    /// Whether a material has an electrolyzer recipe -- [GTMaterialFlag#HAS_ELECTROLYZER_RECIPE].
     public static boolean hasElectrolyzerRecipe(@Nullable Material material) {
-        return material != null && material.getProperty(GTMaterialProperties.HAS_ELECTROLYZER_RECIPE);
+        return hasFlag(material, GTMaterialFlag.HAS_ELECTROLYZER_RECIPE);
     }
 
-    /// [#hasElectrolyzerRecipe], for [GTMaterialProperties#HAS_CENTRIFUGE_RECIPE].
+    /// [#hasElectrolyzerRecipe], for [GTMaterialFlag#HAS_CENTRIFUGE_RECIPE].
     public static boolean hasCentrifugeRecipe(@Nullable Material material) {
-        return material != null && material.getProperty(GTMaterialProperties.HAS_CENTRIFUGE_RECIPE);
+        return hasFlag(material, GTMaterialFlag.HAS_CENTRIFUGE_RECIPE);
     }
 
     /// A material's [Dyes] -- [GTMaterialProperties#DYE], or [Dyes#_NULL] when absent or for a null `material`.
     public static Dyes dye(@Nullable Material material) {
         if (material == null) return Dyes._NULL;
-        String dye = material.getProperty(GTMaterialProperties.DYE);
-        return dye == null ? Dyes._NULL : Dyes.valueOf(dye);
+        Dyes dye = material.getProperty(GTMaterialProperties.DYE);
+        return dye == null ? Dyes._NULL : dye;
     }
 
-    /// Whether a material auto-generates blast furnace recipes --
-    /// [GTMaterialProperties#AUTO_BLAST_FURNACE_RECIPES], `true` when absent.
+    /// Whether a material auto-generates blast furnace recipes -- true unless it carries
+    /// [GTMaterialFlag#NO_AUTO_BLAST_FURNACE_RECIPES].
     public static boolean autoGenerateBlastFurnaceRecipes(@Nullable Material material) {
-        return material == null || material.getProperty(GTMaterialProperties.AUTO_BLAST_FURNACE_RECIPES);
+        return !hasFlag(material, GTMaterialFlag.NO_AUTO_BLAST_FURNACE_RECIPES);
     }
 
-    /// [#autoGenerateBlastFurnaceRecipes], for [GTMaterialProperties#AUTO_VACUUM_FREEZER_RECIPES].
+    /// [#autoGenerateBlastFurnaceRecipes], for [GTMaterialFlag#NO_AUTO_VACUUM_FREEZER_RECIPES].
     public static boolean autoGenerateVacuumFreezerRecipes(@Nullable Material material) {
-        return material == null || material.getProperty(GTMaterialProperties.AUTO_VACUUM_FREEZER_RECIPES);
+        return !hasFlag(material, GTMaterialFlag.NO_AUTO_VACUUM_FREEZER_RECIPES);
     }
 
-    /// Whether a material auto-generates recycle recipes -- [GTMaterialProperties#AUTO_RECYCLE_RECIPES],
-    /// `true` when absent.
+    /// [#autoGenerateBlastFurnaceRecipes], for [GTMaterialFlag#NO_AUTO_RECYCLE_RECIPES].
     public static boolean autoGenerateRecycleRecipes(@Nullable Material material) {
-        return material == null || material.getProperty(GTMaterialProperties.AUTO_RECYCLE_RECIPES);
+        return !hasFlag(material, GTMaterialFlag.NO_AUTO_RECYCLE_RECIPES);
     }
 
     /// The Kelvin melting point: the declared [GTMaterialProperties#MELTING_POINT], else the average over a
@@ -415,12 +317,6 @@ public class MaterialUtils {
         return material == null ? 0f : material.getProperty(GTMaterialProperties.HEAT_DAMAGE);
     }
 
-    /// Whether a material's items unify by oredict -- `true` unless
-    /// [GTMaterialProperties#UNIFIABLE] is explicitly `false`.
-    public static boolean unifiable(@Nullable Material material) {
-        return material == null || material.getProperty(GTMaterialProperties.UNIFIABLE);
-    }
-
     /// The fuel power for a material -- [GTMaterialProperties#FUEL_POWER], or `0` if unset.
     public static int fuelPower(@Nullable Material material) {
         return material == null ? 0 : material.getProperty(GTMaterialProperties.FUEL_POWER);
@@ -446,6 +342,11 @@ public class MaterialUtils {
     /// [#smeltInto(Material)], for [GTMaterialProperties#ARC_SMELT_INTO].
     public static @Nullable Material arcSmeltInto(@Nullable Material material) {
         return chaseRef(material, GTMaterialProperties.ARC_SMELT_INTO);
+    }
+
+    /// A material's [GTMaterialProperties#ARC_SMELT_IN_GAS], or null when it has none or `material` is null.
+    public static @Nullable GasArcSmelt gasArcSmelt(@Nullable Material material) {
+        return material == null ? null : material.getProperty(GTMaterialProperties.ARC_SMELT_IN_GAS);
     }
 
     /// [#smeltInto(Material)], for [GTMaterialProperties#DIRECT_SMELTING].
@@ -495,11 +396,10 @@ public class MaterialUtils {
         return localName != null ? localName : material.getName();
     }
 
-    /// The [Element] a MaterialLib material's [GTMaterialProperties#ELEMENT] names, or null when it carries none.
+    /// A material's [GTMaterialProperties#ELEMENT], or null when it carries none.
     public static @Nullable Element element(@Nullable Material material) {
         if (material == null) return null;
-        String elementName = material.getProperty(GTMaterialProperties.ELEMENT);
-        return elementName == null ? null : Element.get(elementName);
+        return material.getProperty(GTMaterialProperties.ELEMENT);
     }
 
     /// Same as [MaterialFormulas#forSearch], with the empty string in place of null.
@@ -579,7 +479,7 @@ public class MaterialUtils {
         if (aspects != null) return aspects;
         List<MaterialRefStack> composition = material.getProperty(GTMaterialProperties.COMPOSITION);
         if (composition == null || composition.isEmpty()) return Collections.emptyList();
-        Map<String, Long> merged = new LinkedHashMap<>();
+        Map<TCAspects, Long> merged = new LinkedHashMap<>();
         long components = 0;
         for (MaterialRefStack entry : composition) {
             Material component = entry.material()
@@ -587,7 +487,7 @@ public class MaterialUtils {
             components += entry.amount();
             for (AspectRefStack aspect : aspects(component)) {
                 if (aspect.amount() == 0) continue;
-                merged.merge(aspect.name(), (long) aspect.amount(), Long::sum);
+                merged.merge(aspect.aspect(), (long) aspect.amount(), Long::sum);
             }
         }
         Integer multiplier = material.getProperty(GTMaterialProperties.DENSITY_MULTIPLIER);
@@ -595,7 +495,7 @@ public class MaterialUtils {
         components = components * (multiplier == null ? 1 : multiplier) / (divider == null ? 1 : divider);
         long divisor = Math.max(1, components);
         List<AspectRefStack> list = new ArrayList<>(merged.size());
-        for (Map.Entry<String, Long> entry : merged.entrySet()) {
+        for (Map.Entry<TCAspects, Long> entry : merged.entrySet()) {
             list.add(new AspectRefStack(entry.getKey(), (int) Math.max(1, entry.getValue() / divisor)));
         }
         return list;
@@ -633,14 +533,13 @@ public class MaterialUtils {
         if (tooltip != null && !tooltip.isEmpty()) list.add(tooltip);
     }
 
-    /// Appends the material's [GTMaterialProperties#RADIATION_LEVEL] and [GTMaterialProperties#TOXIC] warnings to
+    /// Appends the material's [GTMaterialProperties#RADIATION_LEVEL] and [GTMaterialFlag#TOXIC] warnings to
     /// `list`, each behind its own `Client.tooltip` toggle, followed by one shared hazmat line.
     public static void addHazardTooltips(@Nullable Material material, List<String> list) {
         if (material == null) return;
         boolean radioactive = Client.tooltip.showRadioactiveText
             && material.getProperty(GTMaterialProperties.RADIATION_LEVEL) != null;
-        boolean toxic = Client.tooltip.showToxicText
-            && Boolean.TRUE.equals(material.getProperty(GTMaterialProperties.TOXIC));
+        boolean toxic = Client.tooltip.showToxicText && hasFlag(material, GTMaterialFlag.TOXIC);
         if (radioactive) list.add(StatCollector.translateToLocal("GTPP.core.GT_Tooltip_Radioactive"));
         if (toxic) list.add(StatCollector.translateToLocal("GTPP.core.GT_Tooltip_Toxic"));
         if (radioactive || toxic) list.add(StatCollector.translateToLocal("GTPP.core.GT_Tooltip_HazmatWarning"));

@@ -39,8 +39,8 @@ public class FusionReactorRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGas, 125),
-                MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGas, 125))
+                MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGt, 125))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidPlasma, 125))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_IV / 2)
@@ -49,8 +49,8 @@ public class FusionReactorRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGas, 125),
-                MaterialLibAPI.getFluidStack(Materials.Helium3, FluidShapes.fluidGas, 125))
+                MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Helium3, FluidShapes.fluidGt, 125))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidPlasma, 125))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_EV)
@@ -70,7 +70,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Beryllium, FluidShapes.fluidMolten, NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGas, 375))
+                MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGt, 375))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidPlasma, 125))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_LuV / 2)
@@ -90,7 +90,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Potassium, FluidShapes.fluidMolten, NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, INGOTS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nickel, FluidShapes.fluidPlasma, INGOTS))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_LuV)
@@ -110,7 +110,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Neodymium, FluidShapes.fluidMolten, NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 3 * NUGGETS))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 3 * NUGGETS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Europium, FluidShapes.fluidMolten, NUGGETS))
             .duration(1 * SECONDS + 12 * TICKS)
             .eut(24576)
@@ -181,7 +181,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Tungsten, FluidShapes.fluidMolten, NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, NUGGETS))
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, NUGGETS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Osmium, FluidShapes.fluidMolten, NUGGETS))
             .duration(12 * SECONDS + 16 * TICKS)
             .eut(24578)
@@ -191,7 +191,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Manganese, FluidShapes.fluidMolten, NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, NUGGETS))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, NUGGETS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Iron, FluidShapes.fluidMolten, NUGGETS))
             .duration(3 * SECONDS + 4 * TICKS)
             .eut(TierEU.RECIPE_IV)
@@ -201,7 +201,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Magnesium, FluidShapes.fluidMolten, 8 * NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 8 * NUGGETS))
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 8 * NUGGETS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Calcium, FluidShapes.fluidPlasma, NUGGETS))
             .duration(6 * SECONDS + 8 * TICKS)
             .eut(TierEU.RECIPE_IV)
@@ -210,7 +210,7 @@ public class FusionReactorRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidLiquid, NUGGETS),
+                MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidGt, NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Magnesium, FluidShapes.fluidMolten, NUGGETS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Uranium, FluidShapes.fluidMolten, NUGGETS))
             .duration(3 * SECONDS + 4 * TICKS)
@@ -231,7 +231,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Uranium, FluidShapes.fluidMolten, NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, NUGGETS))
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, NUGGETS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Plutonium, FluidShapes.fluidMolten, NUGGETS))
             .duration(6 * SECONDS + 8 * TICKS)
             .eut(49152)
@@ -241,7 +241,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Vanadium, FluidShapes.fluidMolten, NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 125))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 125))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chrome, FluidShapes.fluidMolten, NUGGETS))
             .duration(3 * SECONDS + 4 * TICKS)
             .eut(24576)
@@ -251,7 +251,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Gallium, FluidShapes.fluidMolten, NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGas, 125))
+                MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGt, 125))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Duranium, FluidShapes.fluidMolten, NUGGETS))
             .duration(3 * SECONDS + 4 * TICKS)
             .eut(TierEU.RECIPE_LuV / 2)
@@ -271,7 +271,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Tantalum, FluidShapes.fluidMolten, NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGas, NUGGETS))
+                MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGt, NUGGETS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Tungsten, FluidShapes.fluidMolten, NUGGETS))
             .duration(16 * TICKS)
             .eut(24576)
@@ -291,7 +291,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Copper, FluidShapes.fluidMolten, HALF_INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGas, 250))
+                MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGt, 250))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Zinc, FluidShapes.fluidPlasma, HALF_INGOTS))
             .duration(16 * TICKS)
             .eut(49152)
@@ -321,7 +321,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Silver, FluidShapes.fluidMolten, INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Helium3, FluidShapes.fluidGas, 375))
+                MaterialLibAPI.getFluidStack(Materials.Helium3, FluidShapes.fluidGt, 375))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Tin, FluidShapes.fluidPlasma, 2 * INGOTS))
             .duration(16 * TICKS)
             .eut(49152)
@@ -341,7 +341,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Iridium, FluidShapes.fluidMolten, INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 500))
+                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 500))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidPlasma, INGOTS))
             .duration(1 * SECONDS + 12 * TICKS)
             .eut(98304)
@@ -351,7 +351,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Plutonium241, FluidShapes.fluidMolten, INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Americium, FluidShapes.fluidPlasma, INGOTS))
             .duration(3 * SECONDS + 4 * TICKS)
             .eut(98304)
@@ -363,7 +363,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidPlasma, 4000),
-                MaterialLibAPI.getFluidStack(Materials.OrikalkicReagent, FluidShapes.fluidLiquid, 100))
+                MaterialLibAPI.getFluidStack(Materials.OrikalkicReagent, FluidShapes.fluidGt, 100))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Orikalkum, FluidShapes.fluidPlasma, 4000))
             .duration(5 * TICKS)
             .eut(1_966_080)
@@ -373,7 +373,7 @@ public class FusionReactorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Cobalt, FluidShapes.fluidMolten, INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 1 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidGt, 1 * INGOTS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Rubidium, FluidShapes.fluidMolten, INGOTS))
             .duration(1 * SECONDS + 4 * TICKS)
             .eut(98304)
@@ -414,7 +414,7 @@ public class FusionReactorRecipes implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Redstone, FluidShapes.fluidPlasma, 4 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Ichorium, FluidShapes.fluidMolten, 4 * INGOTS))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.UnformedHexanite, FluidShapes.fluidLiquid, 4 * INGOTS))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.UnformedHexanite, FluidShapes.fluidGt, 4 * INGOTS))
             .duration(32 * TICKS)
             .eut(TierEU.RECIPE_UEV / 2)
             .metadata(FUSION_THRESHOLD, 6_000_000_000L)

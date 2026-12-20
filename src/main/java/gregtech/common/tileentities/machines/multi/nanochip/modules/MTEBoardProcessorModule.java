@@ -255,18 +255,18 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
 
     protected static final HashSet<Fluid> LEGAL_FLUIDS = new HashSet<>(
         Arrays.asList(
-            MaterialLibAPI.getFluid(Materials.IronIIIChloride, FluidShapes.fluidLiquid),
-            MaterialLibAPI.getFluid(Materials.GrowthMediumSterilized, FluidShapes.fluidLiquid),
-            MaterialLibAPI.getFluid(Materials.BioMediumSterilized, FluidShapes.fluidLiquid),
-            MaterialLibAPI.getFluid(Materials.PrismaticAcid, FluidShapes.fluidLiquid),
-            MaterialLibAPI.getFluid(Materials.UUMatter, FluidShapes.fluidLiquid)));
+            MaterialLibAPI.getFluid(Materials.IronIIIChloride, FluidShapes.fluidGt),
+            MaterialLibAPI.getFluid(Materials.GrowthMediumSterilized, FluidShapes.fluidGt),
+            MaterialLibAPI.getFluid(Materials.BioMediumSterilized, FluidShapes.fluidGt),
+            MaterialLibAPI.getFluid(Materials.PrismaticAcid, FluidShapes.fluidGt),
+            MaterialLibAPI.getFluid(Materials.UUMatter, FluidShapes.fluidGt)));
 
     private static boolean holds(FluidStack stack, Material material) {
-        return stack.isFluidEqual(MaterialLibAPI.getFluidStack(material, FluidShapes.fluidLiquid, 0));
+        return stack.isFluidEqual(MaterialLibAPI.getFluidStack(material, FluidShapes.fluidGt, 0));
     }
 
     private static FluidStack liquid(Material material) {
-        return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidLiquid, 0);
+        return MaterialLibAPI.getFluidStack(material, FluidShapes.fluidGt, 0);
     }
 
     @NotNull
@@ -400,10 +400,9 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
             impurityFluidAmount = fluidAmount;
             FluidStack toFlush = new FluidStack(
                 impurityFluidStack.getFluid(),
-                impurityFluidStack.getFluid()
-                    == MaterialLibAPI.getFluid(Materials.PrismaticGas, FluidShapes.fluidLiquid)
-                        ? impurityFluidAmount / 4
-                        : impurityFluidAmount);
+                impurityFluidStack.getFluid() == MaterialLibAPI.getFluid(Materials.PrismaticGas, FluidShapes.fluidGt)
+                    ? impurityFluidAmount / 4
+                    : impurityFluidAmount);
             addOutputPartial(toFlush);
             storedFluidStack = null;
             impurityFluidStack = null;

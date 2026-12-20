@@ -64,7 +64,7 @@ public class PurificationUnitFlocculatorFrontend extends PurificationUnitRecipeM
         FluidStack fluid = StackInfo.getFluid(stack);
         if (fluid != null) {
             if (fluid.isFluidEqual(
-                MaterialLibAPI.getFluidStack(Materials.PolyAluminiumChloride, FluidShapes.fluidLiquid, 1_000))) {
+                MaterialLibAPI.getFluidStack(Materials.PolyAluminiumChloride, FluidShapes.fluidGt, 1_000))) {
                 currentTip.add(StatCollector.translateToLocal("GT5U.nei.purified_water.grade_3.0"));
                 currentTip.add(
                     StatCollector.translateToLocalFormatted(
@@ -72,7 +72,7 @@ public class PurificationUnitFlocculatorFrontend extends PurificationUnitRecipeM
                         formatNumber(MTEPurificationUnitFlocculation.SUCCESS_PER_LEVEL),
                         formatFluid(MTEPurificationUnitFlocculation.INPUT_CHEMICAL_PER_LEVEL)));
             } else if (fluid.isFluidEqual(
-                MaterialLibAPI.getFluidStack(Materials.FlocculationWasteLiquid, FluidShapes.fluidLiquid, 1_000))) {
+                MaterialLibAPI.getFluidStack(Materials.FlocculationWasteLiquid, FluidShapes.fluidGt, 1_000))) {
                     currentTip.add(StatCollector.translateToLocal("GT5U.nei.purified_water.grade_3.2"));
                 }
         }

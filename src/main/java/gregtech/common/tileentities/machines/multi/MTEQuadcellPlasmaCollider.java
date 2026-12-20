@@ -298,8 +298,7 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
         if (FORCE_CURRENT_DR > 0 && RUNITE_CURRENT_DR > 0 && CELESTIAL_TUNGSTEN_CURRENT_DR > 0) {
             if (residueCycles == CYCLES_FOR_RESIDUE) {
                 int residueOutput = Math.floorDiv(drainedSinceLastOutput, RESIDUE_CONVERSION_DIVISOR);
-                addOutput(
-                    MaterialLibAPI.getFluidStack(Materials.CollisionResidue, FluidShapes.fluidLiquid, residueOutput));
+                addOutput(MaterialLibAPI.getFluidStack(Materials.CollisionResidue, FluidShapes.fluidGt, residueOutput));
                 residueCycles = 0;
                 drainedSinceLastOutput = 0;
             }

@@ -112,7 +112,7 @@ public class GregtechCustomHatches {
         // Steam Hatch
         GregtechItemList.Hatch_Input_Steam.set(
             new MTEHatchCustomFluidBase(
-                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1)
+                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1)
                     .getFluid(), // Fluid to restrict hatch to
                 64000, // Capacity
                 Hatch_Input_Steam.ID, // ID
@@ -123,7 +123,7 @@ public class GregtechCustomHatches {
         // Debug Steam Hatch
         GregtechItemList.Hatch_Input_Debug_Steam.set(
             new MTEHatchCustomFluidBaseDebug(
-                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1)
+                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1)
                     .getFluid(), // Fluid to restrict hatch
                 Hatch_Input_Debug_Steam.ID, // ID
                 "hatch.steam.input.debug", // unlocal name

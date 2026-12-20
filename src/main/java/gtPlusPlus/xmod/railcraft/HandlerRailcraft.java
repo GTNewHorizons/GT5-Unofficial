@@ -22,7 +22,6 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.OreDictUtils;
 import gtPlusPlus.core.item.base.BaseItemBurnable;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
@@ -78,7 +77,7 @@ public class HandlerRailcraft {
         // Taken from the Railcraft code
         if (Railcraft.isModLoaded()) {
             int bioheat = (int) (16000 * RailcraftConfig.boilerBiofuelMultiplier());
-            FuelManager.addBoilerFuel(MaterialUtils.fluidOf(BioDiesel), bioheat);
+            FuelManager.addBoilerFuel(MaterialLibAPI.getFluid(BioDiesel, FluidShapes.fluidGt), bioheat);
         }
     }
 
@@ -89,7 +88,7 @@ public class HandlerRailcraft {
             .itemInputs(plant)
             .circuit(3)
             .itemOutputs(charcoal)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidLiquid, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 100))
             .eut(TierEU.RECIPE_LV / 2)
             .duration(1 * SECONDS)
             .addTo(industrialCokeOvenRecipes);
@@ -98,8 +97,8 @@ public class HandlerRailcraft {
             .itemInputs(plant)
             .circuit(4)
             .itemOutputs(charcoal)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 100))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGas, 200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGt, 200))
             .eut(TierEU.RECIPE_LV / 2)
             .duration(10 * TICKS)
             .addTo(industrialCokeOvenRecipes);
@@ -108,7 +107,7 @@ public class HandlerRailcraft {
             .itemInputs(charcoal)
             .circuit(3)
             .itemOutputs(coke)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidLiquid, 200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 200))
             .eut(TierEU.RECIPE_LV / 2)
             .duration(2 * SECONDS)
             .addTo(industrialCokeOvenRecipes);
@@ -117,8 +116,8 @@ public class HandlerRailcraft {
             .itemInputs(charcoal)
             .circuit(4)
             .itemOutputs(coke)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 50))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGas, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 50))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGt, 100))
             .eut(TierEU.RECIPE_LV / 2)
             .duration(1 * SECONDS)
             .addTo(industrialCokeOvenRecipes);
@@ -128,8 +127,8 @@ public class HandlerRailcraft {
             .itemInputs(coke)
             .circuit(5)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Ash, Shapes.dustSmall, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 100))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidLiquid, 200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 200))
             .eut(TierEU.RECIPE_HV / 2)
             .duration(3 * SECONDS)
             .addTo(industrialCokeOvenRecipes);
@@ -138,8 +137,8 @@ public class HandlerRailcraft {
             .itemInputs(coke)
             .circuit(6)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Ash, Shapes.dustSmall, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 100))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WoodGas, FluidShapes.fluidGas, 300))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WoodGas, FluidShapes.fluidGt, 300))
             .eut(TierEU.RECIPE_HV / 2)
             .duration(3 * SECONDS)
             .addTo(industrialCokeOvenRecipes);
@@ -149,7 +148,7 @@ public class HandlerRailcraft {
             .itemInputs(charcoal)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Ash, Shapes.dust, 1))
             .outputChances(1000)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidLiquid, 50))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 50))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(fluidExtractionRecipes);
@@ -160,8 +159,8 @@ public class HandlerRailcraft {
             .itemInputs(charcoal)
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Ash, Shapes.dustTiny, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 500))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 500))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGt, 500))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(UniversalChemical);
@@ -171,8 +170,8 @@ public class HandlerRailcraft {
             .itemInputs(charcoal)
             .circuit(2)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Ash, Shapes.dustTiny, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 1_000))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(UniversalChemical);
@@ -183,14 +182,14 @@ public class HandlerRailcraft {
                 true,
                 true,
                 charcoal,
-                MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidLiquid, 30),
+                MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 30),
                 500);
             RailcraftUtils.addCokeOvenRecipe(
                 charcoal,
                 true,
                 true,
                 coke,
-                MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidLiquid, 30),
+                MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 30),
                 500);
 
             if (NewHorizonsCoreMod.isModLoaded()) {

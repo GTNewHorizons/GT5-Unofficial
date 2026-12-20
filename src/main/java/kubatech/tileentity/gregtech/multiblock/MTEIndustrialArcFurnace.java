@@ -67,6 +67,7 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.materials.BlockShapes;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
@@ -705,7 +706,8 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                             .equals(" Ore")) {
                         ItemData outputData = MaterialData.get(smeltedOutput);
                         if (outputData != null) {
-                            FluidStack output = MaterialUtils.molten(outputData.material.material, 1);
+                            FluidStack output = MaterialLibAPI
+                                .findFluidStack(outputData.material.material, FluidShapes.fluidMolten, 1);
                             long amount = outputData.prefix.getMaterialAmount() / (GTValues.M / 144L)
                                 * smeltedOutput.stackSize;
                             if (output != null) {

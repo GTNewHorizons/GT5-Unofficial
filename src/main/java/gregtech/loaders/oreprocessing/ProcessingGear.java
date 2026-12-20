@@ -17,6 +17,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.GTMaterialFlag;
@@ -36,18 +37,19 @@ public class ProcessingGear implements PartRecipeGenerator {
         switch (prefix.getName()) {
             case "gearGt" -> {
                 GTModHandler.removeRecipeByOutputDelayed(stack);
-                if (MaterialUtils.hasMolten(material)) {
+                if (material.hasShape(FluidShapes.fluidMolten)) {
                     if (!(material == Materials.AnnealedCopper || material == Materials.CastIron)) {
                         GTValues.RA.stdBuilder()
                             .itemInputs(ItemList.Shape_Mold_Gear.get(0L))
                             .itemOutputs(MaterialParts.stack(prefix, material, 1L))
-                            .fluidInputs(MaterialUtils.molten(material, 4 * INGOTS))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) (4 * INGOTS)))
                             .duration(6 * SECONDS + 8 * TICKS)
                             .eut(calculateRecipeEU(material, 8))
                             .addTo(fluidSolidifierRecipes);
                     }
                 }
-                if (MaterialUtils.unifiable(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
+                if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
                     switch (MaterialUtils.internalName(material)) {
                         case "Wood" -> GTModHandler.addCraftingRecipe(
                             MaterialLibAPI.getStack(material, Shapes.gearGt, 1),
@@ -72,18 +74,19 @@ public class ProcessingGear implements PartRecipeGenerator {
                 }
             }
             case "gearGtSmall" -> {
-                if (MaterialUtils.hasMolten(material)) {
+                if (material.hasShape(FluidShapes.fluidMolten)) {
                     if (!(material == Materials.AnnealedCopper || material == Materials.CastIron)) {
                         GTValues.RA.stdBuilder()
                             .itemInputs(ItemList.Shape_Mold_Gear_Small.get(0L))
                             .itemOutputs(GTUtility.copyAmount(1, stack))
-                            .fluidInputs(MaterialUtils.molten(material, 1 * INGOTS))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * INGOTS)))
                             .duration(16 * TICKS)
                             .eut(calculateRecipeEU(material, 8))
                             .addTo(fluidSolidifierRecipes);
                     }
                 }
-                if (MaterialUtils.unifiable(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
+                if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)) {
                     switch (MaterialUtils.internalName(material)) {
                         case "Wood" -> GTModHandler.addCraftingRecipe(
                             MaterialLibAPI.getStack(material, Shapes.gearGtSmall, 1),

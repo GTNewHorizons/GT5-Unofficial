@@ -14,6 +14,9 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 /// The material occupying each werkstoff id addressed by saved bartworks blocks and items, built from every
 /// material's [GTMaterialProperties#WERKSTOFF_IDS]. The werkstoff counterpart of [LegacyMaterialIDIndex].
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public class LegacyWerkstoffIndex {
 
     private static final Int2ObjectMap<Material> INDEX = new Int2ObjectOpenHashMap<>();

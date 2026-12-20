@@ -60,7 +60,7 @@ public class ProcessingOre implements PartRecipeGenerator {
             .itemInputs(GTUtility.copyAmount(1, ore))
             .itemOutputs(new ItemStack(Blocks.sand, 1, 0))
             .outputChances(rich ? 2000 : 4000)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.OilHeavy, FluidShapes.fluidLiquid, rich ? 4000 : 2000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.OilHeavy, FluidShapes.fluidGt, rich ? 4000 : 2000))
             .duration(rich ? 30 * SECONDS : 15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(centrifugeRecipes);

@@ -157,7 +157,7 @@ public abstract class MTEBasicMachineBronze extends MTEBasicMachine {
     public FluidTankInfo[] getTankInfo(ForgeDirection side) {
         int steamAmount = (int) getBaseMetaTileEntity().getStoredSteam() * 2;
         int steamCapacity = (int) getBaseMetaTileEntity().getSteamCapacity() * 2;
-        FluidStack steam = MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, steamAmount);
+        FluidStack steam = MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, steamAmount);
         return new FluidTankInfo[] { new FluidTankInfo(steam, steamCapacity) };
     }
 

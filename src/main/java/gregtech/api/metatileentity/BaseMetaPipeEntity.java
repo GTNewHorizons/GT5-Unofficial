@@ -21,6 +21,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
@@ -513,7 +514,8 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
             components.add(
                 new ChatComponentTranslation(
                     "GT5U.scanner.debug.meta_id.v2",
-                    GTUtility.styledComp(new ChatComponentText(String.valueOf(mID)), EnumChatFormatting.BLUE),
+                    new ChatComponentText(String.valueOf(mID))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)),
                     new ChatComponentTranslation(
                         hasValidMetaTileEntity() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid"),
                     (mMetaTileEntity == null
@@ -539,8 +541,10 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     }
 
     @Override
-    public String[] getInfoData() {
-        return canAccessData() ? getMetaTileEntity().getInfoData() : GTValues.emptyStringArray;
+    public void getInfoData(List<IChatComponent> info) {
+        if (canAccessData()) {
+            getMetaTileEntity().getInfoData(info);
+        }
     }
 
     @Override
@@ -903,7 +907,7 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
         return mMetaTileEntity.getTexture(
             this,
             sideDirection,
-            tConnections,
+            connexions,
             getColorization(),
             tConnections == 0 || (tConnections & sideDirection.flag) != 0,
             getOutputRedstoneSignal(sideDirection) > 0);

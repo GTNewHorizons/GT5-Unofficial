@@ -81,10 +81,10 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
 
     private void setFluids() {
         if (lubricant == null) {
-            lubricant = MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 0);
+            lubricant = MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 0);
         }
         if (oxygen == null) {
-            oxygen = MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 0);
+            oxygen = MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 0);
         }
     }
 
@@ -184,15 +184,14 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
                 // We checked beforehand, so both of these depletions should succeed.
                 // But check the return values anyway just to be safe.
                 if (boostEu) {
-                    if (!depleteInput(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 4))) {
+                    if (!depleteInput(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 4))) {
                         return SimpleCheckRecipeResult.ofFailure("no_oxygen");
                     }
                 }
                 // Deplete Lubricant. 2000L should = 1 hour of runtime (if baseEU = 2048)
                 if (mRuntime % 72 == 0 || mRuntime == 0) {
                     if (!depleteInput(
-                        MaterialLibAPI
-                            .getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, (int) lubricantCost))) {
+                        MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, (int) lubricantCost))) {
                         return SimpleCheckRecipeResult.ofFailure("no_lubricant");
                     }
                 }

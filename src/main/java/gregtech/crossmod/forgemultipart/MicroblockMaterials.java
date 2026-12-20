@@ -69,12 +69,18 @@ public final class MicroblockMaterials {
     }
 
     /// Points the microblock material saves recorded for a legacy storage block slot at `material`'s name.
+    ///
+    /// @deprecated Migration support -- remove for 2.11
+    @Deprecated
     public static void remapLegacy(String legacyBlock, int meta, Material material) {
         String name = name(material);
         if (name != null) MicroMaterialRegistry.remapName(BlockMicroMaterial.materialKey(legacyBlock, meta), name);
     }
 
     /// Points the microblock material saves recorded for a legacy block slot at another block's slot.
+    ///
+    /// @deprecated Migration support -- remove for 2.11
+    @Deprecated
     public static void remapLegacy(String legacyBlock, int legacyMeta, String block, int meta) {
         MicroMaterialRegistry.remapName(
             BlockMicroMaterial.materialKey(legacyBlock, legacyMeta),

@@ -14,6 +14,9 @@ import gregtech.api.enums.materials.TEBlockShapes;
 /// material it becomes. See [gregtech.loaders.postload.postea.GregTechTransformers] for the migration.
 ///
 /// Rows are never removed or renumbered. Ids absent from the table have no migration and must stay untouched.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class LegacyPipeCutoverTable {
 
     public record Entry(Shape shape, Material material) {}

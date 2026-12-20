@@ -10,6 +10,9 @@ import gregtech.api.material.MaterialUtils;
 /// machine items.
 ///
 /// Rows are those materials, in ascending order of legacy id.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class LegacyMetalItemsTable {
 
     private static final boolean[] IDS = build();

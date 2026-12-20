@@ -31,8 +31,14 @@ import gregtech.loaders.postload.LegacyMetaItemTable;
 import gregtech.loaders.postload.LegacyMetalItemsTable;
 import gregtech.loaders.postload.LegacyPipeCutoverTable;
 import gregtech.loaders.postload.LegacyStorageBlockTable;
+import gtPlusPlus.core.block.ModBlocks;
 
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 final class GregTechTransformers {
+
+    private static final int SOLAR_REFLECTOR_ID = 864;
+    private static final int SOLAR_REFLECTOR_CASING_META = 8;
 
     private GregTechTransformers() {}
 
@@ -43,6 +49,7 @@ final class GregTechTransformers {
         registerStorageBlockCutoverTransformers();
         registerFrameAndSheetmetalCutoverTransformers();
         registerPipeCutoverTransformers();
+        registerSolarReflectorTransformers();
     }
 
     // spotless:off
@@ -75,6 +82,13 @@ final class GregTechTransformers {
         replaceItem("gregtech:gt.metaitem.01", 32375, ItemList.Shape_Extruder_Small_Gear.get(1));
         replaceItem("gregtech:gt.metaitem.01", 32376, ItemList.Shape_Extruder_Turbine_Blade.get(1));
         replaceItem("gregtech:gt.metaitem.01", 32377, ItemList.Shape_Extruder_Drill.get(1));
+
+        // The Industrial Credits merged into the Greg credits (#9146)
+        replaceItem("gregtech:gt.metaitem.01", 32011, ItemList.Credit_Greg_Copper.get(1));
+        replaceItem("gregtech:gt.metaitem.01", 32013, ItemList.Credit_Greg_Silver.get(1));
+        replaceItem("gregtech:gt.metaitem.01", 32014, ItemList.Credit_Greg_Gold.get(1));
+        replaceItem("gregtech:gt.metaitem.01", 32015, ItemList.Credit_Greg_Platinum.get(1));
+        replaceItem("gregtech:gt.metaitem.01", 32016, ItemList.Credit_Greg_Osmium.get(1));
     }
     // spotless:on
 
@@ -204,5 +218,19 @@ final class GregTechTransformers {
 
         GT_FML_LOGGER
             .debug("PosteaTransformers: registered pipe-family transformers for {} legacy MTE ids", table.size());
+    }
+
+    /// Solar Reflectors were machines and are now casings of the Solar Tower (#8634).
+    private static void registerSolarReflectorTransformers() {
+        TileEntityReplacementManager.tileEntityTransformer(
+            "BaseMetaTileEntity",
+            (tag, world, chunk) -> tag.getInteger("mID") == SOLAR_REFLECTOR_ID
+                ? new BlockInfo(ModBlocks.blockSpecialMultiCasings2, SOLAR_REFLECTOR_CASING_META)
+                : null);
+        remapItem(
+            "gregtech:gt.blockmachines",
+            damage -> damage == SOLAR_REFLECTOR_ID
+                ? new ItemStack(ModBlocks.blockSpecialMultiCasings2, 1, SOLAR_REFLECTOR_CASING_META)
+                : null);
     }
 }

@@ -167,7 +167,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         boolean connected, boolean redstoneLevel) {
         List<ITexture> textures = new ArrayList<>();
 
-        textures.add(getBaseTexture(connected, colorIndex));
+        textures.add(getBaseTexture(side, connections, connected, colorIndex));
 
         if (mDisableInput != 0) {
             int borderMask = 0;
@@ -182,13 +182,15 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         return textures.toArray(new ITexture[0]);
     }
 
-    /// The pipe body, or the smaller end-face art when this side connects to nothing.
-    protected ITexture getBaseTexture(boolean connected, int colorIndex) {
+    /// The pipe's end art on a connected face, or its side art in the face's [gregtech.api.render.PipeFaceState]
+    /// otherwise.
+    protected ITexture getBaseTexture(ForgeDirection side, int connections, boolean connected, int colorIndex) {
         Material material = getMaterial();
         short[] materialRgba = MaterialUtils.rgba(material);
         if (material == null || materialRgba == null) return Textures.BlockIcons.ERROR_RENDERING[0];
-        String iconName = connected ? getShapeHost().getName() : "pipeSide";
-        IIconContainer body = GTMaterialIcons.block(iconName, material);
+        IIconContainer body = drawsEndFace(connections, connected)
+            ? GTMaterialIcons.block(getShapeHost().getName(), material)
+            : GTMaterialIcons.faceState("pipeSide", side, connections, material);
         short[] rgba = body.drawsUntinted() ? UNCOLORED_RGBA : materialRgba;
         return TextureFactory.of(body, Dyes.getModulation(colorIndex, rgba));
     }

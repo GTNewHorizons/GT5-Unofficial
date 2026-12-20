@@ -9,6 +9,9 @@ import gregtech.GTLoggers;
 import gregtech.api.material.GTMaterialProperties;
 
 /// The materials occupying each legacy id slot, indexed by [GTMaterialProperties#OLD_SUB_ID].
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public class LegacyMaterialIDIndex {
 
     private static final Material[] INDEX = new Material[1000];

@@ -31,7 +31,7 @@ import gregtech.common.gui.modularui.hatch.AntimatterOutputHatchGui;
 public class AntimatterOutputHatch extends MTEHatchOutput {
 
     private static final FluidStack ANTIMATTER = MaterialLibAPI
-        .getFluidStack(Materials.Antimatter, FluidShapes.fluidLiquid, 1);
+        .getFluidStack(Materials.Antimatter, FluidShapes.fluidGt, 1);
 
     private static final String DATA_STICK_DATA_TYPE = "AntimatterOutputHatch";
 
