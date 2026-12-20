@@ -32,7 +32,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW;
 import static gregtech.api.util.GTRecipeConstants.GLASS;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -94,9 +93,9 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -137,7 +136,6 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
     private BioCulture mCulture;
     private ItemStack mStack;
     private boolean needsVisualUpdate = true;
-    private int glassTier = -1;
     private int mSievert;
     private int mNeededSievert;
     private int mCasing = 0;
@@ -145,6 +143,22 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
     private int mTimes = 0;
     private boolean isVisibleFluid = false;
     private final Sievert defaultSievertData = new Sievert(0, false);
+
+    public static final MachineSpec<MTEBioVat> SPEC = MachineSpec.builder(MTEBioVat.class)
+        .knob(FLUID_MULTIPLIER, machine -> Math.max(machine.mTimes, 1))
+        .knob(Knobs.GLASS)
+        .knob(SIEVERT, machine -> machine.mSievert)
+        .requires("bartworks.spec.bio_vat.glass_and_sievert", (machine, knobs, recipe) -> {
+            final int glass = recipe.getMetadataOrDefault(GLASS, 0);
+            if (knobs.get(Knobs.GLASS) < glass) return CheckRecipeResultRegistry.insufficientMachineTier(glass);
+
+            final Sievert needed = recipe.getMetadataOrDefault(GTRecipeConstants.SIEVERT, machine.defaultSievertData);
+            final int sievert = knobs.get(SIEVERT);
+            if (needed.isExact && sievert != needed.sievert) return ResultWrongSievert.wrongSievert(needed.sievert);
+            if (sievert < needed.sievert) return ResultWrongSievert.insufficientSievert(needed.sievert);
+            return CheckRecipeResultRegistry.SUCCESSFUL;
+        })
+        .build();
 
     public MTEBioVat(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -156,6 +170,7 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
 
     private static final int CASING_INDEX = 49;
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
     private static final IStructureDefinition<MTEBioVat> STRUCTURE_DEFINITION = StructureDefinition.<MTEBioVat>builder()
         .addShape(
             STRUCTURE_PIECE_MAIN,
@@ -180,7 +195,7 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
                     .build(),
                 onElementPass(e -> e.mCasing++, ofBlock(GregTechAPI.sBlockCasings4, 1))))
         .addElement('a', ofChain(ofBlockAnyMeta(FluidLoader.bioFluidBlock), isAir()))
-        .addElement('g', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+        .addElement('g', Knobs.GLASS.element())
         .build();
 
     @Override
@@ -194,6 +209,7 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
         final String anyCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_casing");
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.bacterial_vat"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "bio-vat"),
             ImmutableMap.of(
                 "eff_mult", formatNumber(Configuration.Multiblocks.bioVatMaxParallelBonus + 1)))
@@ -263,14 +279,6 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
         return MathUtils.clamp(1, ret, Configuration.Multiblocks.bioVatMaxParallelBonus);
     }
 
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(FLUID_MULTIPLIER, () -> Math.max(mTimes, 1))
-            .add(Knobs.GLASS, () -> glassTier)
-            .add(SIEVERT, () -> mSievert);
-    }
-
     /** Returns the weakest rod with {@code sievert} or more. */
     @Nullable
     private static ItemStack findRadioactiveRod(int sievert) {
@@ -289,19 +297,6 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
         adjusted.mFluidInputs[0].amount *= multiplier;
         adjusted.mFluidOutputs[0].amount *= multiplier;
         return adjusted;
-    }
-
-    @Override
-    @NotNull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        final int glass = recipe.getMetadataOrDefault(GLASS, 0);
-        if (knobs.get(Knobs.GLASS) < glass) return CheckRecipeResultRegistry.insufficientMachineTier(glass);
-
-        final Sievert needed = recipe.getMetadataOrDefault(GTRecipeConstants.SIEVERT, defaultSievertData);
-        final int sievert = knobs.get(SIEVERT);
-        if (needed.isExact && sievert != needed.sievert) return ResultWrongSievert.wrongSievert(needed.sievert);
-        if (sievert < needed.sievert) return ResultWrongSievert.insufficientSievert(needed.sievert);
-        return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     @Override
@@ -403,7 +398,6 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack itemStack,
         List<StructureError> errors) {
         this.mRadHatches.clear();
-        this.glassTier = -1;
         this.mCasing = 0;
 
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 2, 3, 0, errors)) return;

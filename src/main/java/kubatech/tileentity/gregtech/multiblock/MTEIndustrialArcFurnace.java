@@ -34,8 +34,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -75,8 +73,8 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMap;
@@ -133,7 +131,6 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
         furnaceRecipes,
         "kubatech.arcfurnace.mode.ore",
         GTGuiTextures.TT_OVERLAY_BUTTON_FURNACE_MODE);
-    private static final List<MachineMode> MODES = List.of(NORMAL, BLAST, ORE);
     /** The value is {@code null} when the electrode hatch is empty. */
     private static final Knob<ArcFurnaceElectrode> ELECTRODE = Knob
         .<ArcFurnaceElectrode>ofValues(
@@ -144,6 +141,14 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
     /** The parallel of the Infinity Electrode doubles after each run. */
     private static final Knob<Integer> INFINITY_ELECTRODE_PARALLEL = Knob
         .ofInt("kubatech:infinity_electrode_parallel", 1, Integer.MAX_VALUE);
+
+    public static final MachineSpec<MTEIndustrialArcFurnace> SPEC = MachineSpec.builder(MTEIndustrialArcFurnace.class)
+        .modes(NORMAL, BLAST, ORE)
+        .knob(ELECTRODE, machine -> machine.electrode)
+        .knob(
+            INFINITY_ELECTRODE_PARALLEL,
+            machine -> ArcFurnaceElectrode.getInfinityTargetParallel(machine.getEffectState()))
+        .build();
 
     public MTEIndustrialArcFurnace(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -194,6 +199,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
     private static final byte LOOP_ARC_SOUND_INDEX = 12;
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
     private static final IStructureDefinition<MTEIndustrialArcFurnace> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIndustrialArcFurnace>builder()
         .addShape(
@@ -388,6 +394,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(translateToLocal("gt.mbtt.machine_type.arc_furnace_iaf"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "industrial-arc-furnace"),
                 ImmutableMap.of(
@@ -516,12 +523,6 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
         effectState = new NBTTagCompound();
     }
 
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
-    }
-
     @Override
     public boolean supportsSingleRecipeLocking() {
         return false;
@@ -573,13 +574,6 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
         final List<ArcFurnaceElectrode> electrodes = new ArrayList<>(Arrays.asList(ArcFurnaceElectrode.values()));
         electrodes.add(0, null);
         return electrodes;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(ELECTRODE, () -> electrode)
-            .add(INFINITY_ELECTRODE_PARALLEL, () -> ArcFurnaceElectrode.getInfinityTargetParallel(getEffectState()));
     }
 
     @Override

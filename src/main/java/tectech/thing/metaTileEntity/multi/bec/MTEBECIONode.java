@@ -56,8 +56,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -70,7 +69,6 @@ import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ReasonMissingCondensate;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.SimpleShutDownReason;
@@ -119,6 +117,7 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
             .toList(),
         voltage -> VN[GTUtility.getTier(voltage)]);
     private static final Knob<Integer> PARALLEL = Knob.ofInt("tectech:bec_io_node_parallel", 1, Integer.MAX_VALUE);
+
     public static final String SPEED_DIVISOR_PARAMETER = "speedDivisor";
 
     private final List<MTEHatchNaniteDetector> naniteDetectors = new ArrayList<>();
@@ -135,6 +134,17 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
         Crafting,
         InternalError,
     }
+
+    public static final MachineSpec<MTEBECIONode> SPEC = MachineSpec.builder(MTEBECIONode.class)
+        .withoutEnergyHatches()
+        .knob(ASSEMBLER_VOLTAGE, MTEBECIONode::getAssemblerVoltage)
+        .knob(PARALLEL, MTEBECIONode::getControllerMaxParallel)
+        .voltage((machine, knobs) -> knobs.get(ASSEMBLER_VOLTAGE))
+        .singleAmperage()
+        .unlimitedTierSkips()
+        .noOverclocks()
+        .parallels((machine, knobs) -> knobs.get(PARALLEL))
+        .build();
 
     @Desugar
     public record RecipeStep(NaniteTier nanite, int start, int end, int index) {
@@ -221,6 +231,7 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
         StructureWrapperTooltipBuilder<MTEBECIONode> tt = new StructureWrapperTooltipBuilder<>(structure);
 
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.bec_io_node"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec/ionode"));
 
         // spotless:off
@@ -268,24 +279,9 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
         return true;
     }
 
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(ASSEMBLER_VOLTAGE, this::getAssemblerVoltage)
-            .add(PARALLEL, this::getControllerMaxParallel);
-    }
-
     private long getAssemblerVoltage() {
         final MTEBECAssembler assembler = getAssembler();
         return GTUtility.roundUpVoltage(assembler == null ? 0 : assembler.getMaxInputEu());
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return new OverclockCalculator().setEUt(knobs.get(ASSEMBLER_VOLTAGE))
-            .setAmperage(1)
-            .setUnlimitedTierSkips()
-            .setNoOverclock(true)
-            .setParallel(knobs.get(PARALLEL));
     }
 
     // `powerPanelMaxParallel` of the node doesn't apply to the parallel of the controller

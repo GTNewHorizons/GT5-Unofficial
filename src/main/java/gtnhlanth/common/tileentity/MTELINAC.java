@@ -13,7 +13,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_A
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase.BeamHatchElement.BeamlineInput;
 import static gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase.BeamHatchElement.BeamlineOutput;
 
@@ -49,6 +48,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -80,7 +80,6 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
 
     private static final int ShieldedAccCasingTextureID = Casings.ShieldedAcceleratorCasing.getTextureId();
 
-    private int glassTier = -1;
     private int machineTemp = 0;
     private int length;
 
@@ -124,7 +123,7 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
             .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 19, 83)
             .addElement('c', Casings.ShieldedAcceleratorCasing.asElement())
             .addElement('g', Casings.GrateMachineCasing.asElement())
-            .addElement('b', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+            .addElement('b', Knobs.GLASS.element())
             .addElement(
                 'i',
                 buildHatchAdder(MTELINAC.class).atLeast(BeamlineInput)
@@ -314,8 +313,6 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
         this.outputParticleID = 0;
         this.outputFocus = 0;
 
-        this.glassTier = -1;
-
         length = 8; // Base piece length
 
         if (!checkPiece(STRUCTURE_PIECE_BASE, 3, 6, 0, errors)) return;
@@ -336,7 +333,7 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
         checkHatchMax(errors, Energy, 2);
         checkHasMaintenanceHatch(errors);
 
-        if (glassTier < VoltageIndex.LuV) {
+        if (getKnob(Knobs.GLASS, -1) < VoltageIndex.LuV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.LuV));
         }
     }

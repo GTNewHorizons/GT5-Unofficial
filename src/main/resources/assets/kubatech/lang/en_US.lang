@@ -398,3 +398,5 @@ gt.blockmachines.htgr.name=High Temperature Gas-cooled Reactor
 gt.blockmachines.industrialarcfurnace.controller.tier.single.name=Industrial Arc Furnace
 gt.blockmachines.multimachine.defusioncrafter.name=Draconic Evolution Fusion Crafter
 gt.blockmachines.multimachine.extremegreenhouse.name=Extreme Industrial Greenhouse
+kubatech.spec.defc.overclocks=Performs §d4/4 Perfect Overclocks§7 per Casing Tier above Recipe Tier, and regular overclocks still apply
+kubatech.spec.defc.casing_tier=Runs recipes up to its casing tier

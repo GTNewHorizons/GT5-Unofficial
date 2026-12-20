@@ -20,7 +20,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -38,6 +38,11 @@ public class MTEMoltenModule extends MTEBaseModule {
 
     private long EUt = 0;
     private int currentParallel = 0;
+
+    public static final MachineSpec<MTEMoltenModule> SPEC = MachineSpec
+        .builder(MTEMoltenModule.class, MTEBaseModule.SPEC)
+        .requires("tectech.spec.godforge.heat_and_voltage", MTEMoltenModule::validateHeatAndVoltage)
+        .build();
 
     public MTEMoltenModule(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -60,12 +65,6 @@ public class MTEMoltenModule extends MTEBaseModule {
             .setRecipeRule(
                 (calculator, recipe) -> calculator.setRecipeHeat(recipe.mSpecialValue)
                     .setMachineHeat(Math.max(recipe.mSpecialValue, getHeatForOC())));
-    }
-
-    @NotNull
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        return validateHeatAndVoltage(knobs, recipe);
     }
 
     @Override
@@ -153,6 +152,7 @@ public class MTEMoltenModule extends MTEBaseModule {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.blast_smelter"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "godforge-molten-module"))
             .beginStructureBlock(7, 7, 13, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))

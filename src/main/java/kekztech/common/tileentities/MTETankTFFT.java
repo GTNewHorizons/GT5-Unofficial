@@ -9,7 +9,6 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
@@ -58,6 +57,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -234,7 +234,6 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
     private static final int MIN_CASING_AMOUNT = 20;
     private static final int MAX_LAYER_AMOUNT = 13;
     private static final int DEFAULT_LAYER_AMOUNT = 3;
-    private int glassTier = -1;
 
     private static final String STRUCTURE_PIECE_TOP = "top";
     private static final String STRUCTURE_PIECE_MID = "mid";
@@ -289,8 +288,8 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
                 .atLeast(InputHatch.or(TFFTMultiHatch.INSTANCE), OutputHatch.or(TFFTMultiHatch.INSTANCE))
                 .casingIndex(CASING_TEXTURE_ID_2)
                 .hint(3)
-                .buildAndChain(chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier)))
-        .addElement('g', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+                .buildAndChain(Knobs.GLASS.element()))
+        .addElement('g', Knobs.GLASS.element())
         .addElement('f', ofChain(TFFTStorageFieldElement.INSTANCE))
         .build();
 
@@ -463,7 +462,6 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
         this.capacityPerFluid = 0L;
         this.casingAmount = 0;
         this.runningCost = 0;
-        this.glassTier = -1;
 
         if (!checkPiece(STRUCTURE_PIECE_TOP, 2, 2, 0, errors)) return;
 
@@ -506,7 +504,7 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
             return;
         }
 
-        if (glassTier < VoltageIndex.EV) {
+        if (getKnob(Knobs.GLASS, -1) < VoltageIndex.EV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.EV));
         }
     }

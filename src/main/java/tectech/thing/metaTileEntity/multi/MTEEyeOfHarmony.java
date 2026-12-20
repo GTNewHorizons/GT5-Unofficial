@@ -71,8 +71,8 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -86,7 +86,6 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.misc.GTStructureChannels;
@@ -158,6 +157,22 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         .inItem("gt.knob.place.input_bus", GTUtility::getIntegratedCircuit);
     private static final Knob<Integer> ASTRAL_ARRAYS = Knob.ofInt("tectech:eoh_astral_arrays", 0, ASTRAL_ARRAY_LIMIT)
         .inItem("gt.knob.place.input_bus", count -> CustomItemList.astralArrayFabricator.get(1));
+    public static final MachineSpec<MTEEyeOfHarmony> SPEC = MachineSpec.builder(MTEEyeOfHarmony.class)
+        .withoutEnergyHatches()
+        .knob(COMPRESSION, machine -> machine.spacetimeCompressionFieldMetadata)
+        .knob(TIME_DILATION, machine -> machine.timeAccelerationFieldMetadata)
+        .knob(STABILISATION, machine -> machine.stabilisationFieldMetadata)
+        .knob(CIRCUIT, machine -> (int) machine.currentCircuitMultiplier)
+        .knob(ASTRAL_ARRAYS, machine -> (int) Math.min(machine.astralArrayAmount, ASTRAL_ARRAY_LIMIT))
+        .noOverclocks()
+        .unlimitedTierSkips()
+        .parallels("tectech.spec.eoh.parallels", (machine, knobs) -> computeParallel(knobs))
+        .recipeRule(
+            "tectech.spec.eoh.duration",
+            (machine, knobs, calculator, recipe) -> calculator
+                .setDuration(computeDuration(knobs, getEyeOfHarmonyRecipe(recipe))))
+        .requires("tectech.spec.eoh.compression_tier", MTEEyeOfHarmony::checkCompressionTier)
+        .build();
 
     private UUID userUUID;
     private BigInteger outputEU_BigInt = BigInteger.ZERO;
@@ -856,27 +871,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         return MathHelper.clamp_double(yield, 0.0, 1.0);
     }
 
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(COMPRESSION, () -> spacetimeCompressionFieldMetadata)
-            .add(TIME_DILATION, () -> timeAccelerationFieldMetadata)
-            .add(STABILISATION, () -> stabilisationFieldMetadata)
-            .add(CIRCUIT, () -> (int) currentCircuitMultiplier)
-            .add(ASTRAL_ARRAYS, () -> (int) Math.min(astralArrayAmount, ASTRAL_ARRAY_LIMIT));
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return new OverclockCalculator().setNoOverclock(true)
-            .setUnlimitedTierSkips()
-            .setParallel(computeParallel(knobs))
-            .setRecipeRule(
-                (calculator, recipe) -> calculator.setDuration(computeDuration(knobs, getEyeOfHarmonyRecipe(recipe))));
-    }
-
-    @Override
-    @Nonnull
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+    private static CheckRecipeResult checkCompressionTier(MTEEyeOfHarmony machine, KnobValues knobs, GTRecipe recipe) {
         final int requiredTier = (int) getEyeOfHarmonyRecipe(recipe).getSpacetimeCasingTierRequired();
         return knobs.get(COMPRESSION) < requiredTier ? CheckRecipeResultRegistry.insufficientMachineTier(requiredTier)
             : CheckRecipeResultRegistry.SUCCESSFUL;
@@ -1059,6 +1054,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.spacetime_manipulator"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "eye-of-harmony"))
             .beginStructureBlock(33, 33, 33, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_17th_layer"))

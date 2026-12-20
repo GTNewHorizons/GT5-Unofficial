@@ -1,5 +1,6 @@
 package gtnhintergalactic.tile.multi.elevatormodules;
 
+import static gregtech.api.enums.GTValues.TIER_COLORS;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 
@@ -25,19 +26,16 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gtnhintergalactic.recipe.IGRecipeMaps;
 import gtnhintergalactic.recipe.ResultNoSpaceProject;
 import gtnhintergalactic.tile.multi.elevator.ElevatorUtil;
@@ -52,11 +50,25 @@ import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTe
  *
  * @author minecraft7771
  */
-public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
-    implements IOverclockDescriptionProvider, IParametrized {
+public abstract class TileEntityModuleAssembler extends TileEntityModuleBase implements IParametrized {
 
-    /** Power object used for displaying in NEI */
-    protected final OverclockDescriber overclockDescriber;
+    private static final Knob<Integer> PARALLEL_SETTING = Knob.ofInt("gtnhintergalactic:assembler_parallel", 1, 64);
+    public static final MachineSpec<TileEntityModuleAssembler> SPEC = MachineSpec
+        .builder(TileEntityModuleAssembler.class)
+        .withoutEnergyHatches()
+        .knob(PARALLEL_SETTING, machine -> machine.parallelParameter.getValue())
+        .voltage((machine, knobs) -> V[machine.tTier])
+        .amperage((machine, knobs) -> machine.getMaxParallels())
+        .noAmperageOverclocks()
+        .speed((machine, knobs) -> machine.getSpeed())
+        .parallels(
+            "gtnhintergalactic.spec.assembler_module.parallels",
+            (machine, knobs) -> Math.min(machine.getMaxParallels(), knobs.get(PARALLEL_SETTING)))
+        .requires("gtnhintergalactic.spec.assembler_module.module_tier", TileEntityModuleAssembler::checkModuleTier)
+        .catalyst(
+            machine -> new KnobValues().with(PARALLEL_SETTING, 1),
+            TileEntityModuleAssembler::getCatalystTierLabel)
+        .build();
 
     private IntegerParameter parallelParameter;
 
@@ -74,7 +86,6 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
     public TileEntityModuleAssembler(int aID, String aName, String aNameRegional, int tTier, int tModuleTier,
         int tMinMotorTier, int bufferSizeMultiplier) {
         super(aID, aName, aNameRegional, tTier, tModuleTier, tMinMotorTier, bufferSizeMultiplier);
-        overclockDescriber = new ModuleOverclockDescriber((byte) tTier, tModuleTier);
     }
 
     /**
@@ -89,7 +100,6 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
     public TileEntityModuleAssembler(String aName, int tTier, int tModuleTier, int tMinMotorTier,
         int bufferSizeMultiplier) {
         super(aName, tTier, tModuleTier, tMinMotorTier, bufferSizeMultiplier);
-        overclockDescriber = new ModuleOverclockDescriber((byte) tTier, tModuleTier);
     }
 
     @Override
@@ -115,17 +125,11 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
      */
     protected abstract int getMaxParallels();
 
-    /**
-     * @return Speed bonus that this module possesses
-     */
-    protected abstract float getSpeedBonus();
-
-    /**
-     * @return Power object used for displaying in NEI
-     */
-    @Override
-    public OverclockDescriber getOverclockDescriber() {
-        return overclockDescriber;
+    private String getCatalystTierLabel() {
+        return StatCollector.translateToLocalFormatted(
+            "gtnhintergalactic.spec.assembler_module.catalyst_tier",
+            TIER_COLORS[tTier],
+            tModuleTier);
     }
 
     /**
@@ -136,34 +140,16 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
         return IGRecipeMaps.spaceAssemblerRecipes;
     }
 
-    private static final Knob<Integer> PARALLEL_SETTING = Knob.ofInt("gtnhintergalactic:assembler_parallel", 1, 64);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        super.declareKnobs(knobs);
-        knobs.add(PARALLEL_SETTING, () -> parallelParameter.getValue());
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final int parallel = Math.min(getMaxParallels(), knobs.get(PARALLEL_SETTING));
-        return new OverclockCalculator().setEUt(V[tTier])
-            .setAmperage(getMaxParallels())
-            .setDurationModifier(getSpeedBonus())
-            .setParallel(parallel);
-    }
-
     // the parallel setting of the module replaces the power panel
     @Override
     protected int getPowerPanelParallelLimit() {
         return Integer.MAX_VALUE;
     }
 
-    @NotNull
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+    private static CheckRecipeResult checkModuleTier(TileEntityModuleAssembler machine, KnobValues knobs,
+        GTRecipe recipe) {
         final int recipeTier = recipe.getMetadataOrDefault(IGRecipeMaps.MODULE_TIER, 1);
-        return tModuleTier >= recipeTier ? CheckRecipeResultRegistry.SUCCESSFUL
+        return machine.tModuleTier >= recipeTier ? CheckRecipeResultRegistry.SUCCESSFUL
             : CheckRecipeResultRegistry.insufficientMachineTier(recipeTier);
     }
 
@@ -244,7 +230,7 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
                 ImmutableMap.<String, Object>builder()
                     .put("voltageTier", this.getTier())
                     .put("moduleTier", this.tModuleTier)
-                    .put("speed", (int) (1 / this.getSpeedBonus() * 100))
+                    .put("speed", (int) (this.getSpeed() * 100))
                     .put("motorTier", this.getNeededMotorTier())
                     .put("parallels", this.getMaxParallels())
                     .build())
@@ -259,6 +245,8 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
         // spotless:on
         return tt;
     }
+
+    protected abstract double getSpeed();
 
     @Override
     protected boolean useMui2() {
@@ -336,8 +324,8 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
         }
 
         @Override
-        protected float getSpeedBonus() {
-            return 1.0F / SPEED_BONUS;
+        protected double getSpeed() {
+            return SPEED_BONUS;
         }
     }
 
@@ -397,8 +385,8 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
         }
 
         @Override
-        protected float getSpeedBonus() {
-            return 1.0F / SPEED_BONUS;
+        protected double getSpeed() {
+            return SPEED_BONUS;
         }
     }
 
@@ -458,8 +446,8 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase
         }
 
         @Override
-        protected float getSpeedBonus() {
-            return 1.0F / SPEED_BONUS;
+        protected double getSpeed() {
+            return SPEED_BONUS;
         }
     }
 }

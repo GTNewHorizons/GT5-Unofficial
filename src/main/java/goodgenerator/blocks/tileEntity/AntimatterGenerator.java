@@ -46,8 +46,8 @@ import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -92,6 +92,11 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     private float annihilationEfficiency = 0f;
     private float avgEffCache;
     private final List<Float> avgEff = new ArrayList<>(10);
+
+    public static final MachineSpec<AntimatterGenerator> SPEC = MachineSpec.builder(AntimatterGenerator.class)
+        .withoutEnergyHatches()
+        .knob(CATALYST, machine -> machine.lastCatalyst)
+        .build();
 
     private static final ClassValue<IStructureDefinition<AntimatterGenerator>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
@@ -145,11 +150,6 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     @Override
     public boolean supportsPowerPanel() {
         return false;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(CATALYST, () -> lastCatalyst);
     }
 
     /** The numbers are for equal litres of antimatter and catalyst, the mix with the highest efficiency. */
@@ -313,6 +313,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.antimatter_generator"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "antimatter-generator"),
                 ImmutableMap.of(

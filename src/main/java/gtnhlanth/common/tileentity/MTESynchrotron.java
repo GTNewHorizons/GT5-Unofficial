@@ -14,7 +14,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_A
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTUtility.max;
 import static gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase.BeamHatchElement.BeamlineInput;
 import static gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase.BeamHatchElement.BeamlineOutput;
@@ -56,6 +55,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -98,7 +98,6 @@ public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
     private int energyHatchTier;
     private boolean usingExotic = false;
     private int antennaeTier = -1;
-    private int glassTier = -1;
     private float machineFocus;
     private int machineTemp;
     private long energyHatchAmperage;
@@ -483,7 +482,7 @@ public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
                 .hint(6)
                 .exclusive()
                 .build())
-                .addElement('g', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+                .addElement('g', Knobs.GLASS.element())
                 .addElement('j',
                 		buildHatchAdder(MTESynchrotron.class).atLeast(Maintenance).hint(5).casingIndex(ShieldedAccCasingTextureID)
                 		.buildAndChain(Casings.ShieldedAcceleratorCasing.asElement()))
@@ -736,7 +735,6 @@ public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
         this.energyHatchAmperage = 0;
         this.usingExotic = false;
         this.antennaeTier = -1;
-        this.glassTier = -1;
 
         this.outputEnergy = 0;
         this.outputRate = 0;
@@ -759,7 +757,7 @@ public class MTESynchrotron extends MTEBeamMultiBase<MTESynchrotron>
         checkHasMaintenanceHatch(errors);
         checkHatchMin(errors, InputHatch, 2);
         checkHatchMin(errors, OutputHatch, 2);
-        if (glassTier < VoltageIndex.LuV) {
+        if (getKnob(Knobs.GLASS, -1) < VoltageIndex.LuV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.LuV));
         }
     }

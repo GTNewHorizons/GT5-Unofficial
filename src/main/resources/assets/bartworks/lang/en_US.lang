@@ -334,3 +334,5 @@ gt.blockmachines.megadistillationtower.name=Mega Distillation Tower
 gt.blockmachines.megaoilcracker.name=Mega Oil Cracker
 gt.blockmachines.megavacuumfreezer.name=Mega Vacuum Freezer
 gt.blockmachines.thtr.name=Thorium High Temperature Reactor
+bartworks.spec.bio_vat.glass_and_sievert=Requires the glass tier and the Sievert of the recipe
+bartworks.spec.cal.assembler_voltage=Runs recipes up to one voltage tier below the Energy Hatches

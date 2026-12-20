@@ -18,8 +18,6 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import java.util.Arrays;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -42,6 +40,7 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.structure.error.StructureError;
@@ -61,9 +60,12 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
         null,
         "GT5U.DEHP.mode.1",
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
-    private static final List<MachineMode> MODES = List.of(STEAM, COOLANT);
 
     private byte mMode;
+
+    public static final MachineSpec<MTEDeepEarthHeatingPump> SPEC = MachineSpec.builder(MTEDeepEarthHeatingPump.class)
+        .modes(STEAM, COOLANT)
+        .build();
 
     public MTEDeepEarthHeatingPump(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -101,6 +103,7 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
         final String anyBottomCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing");
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.geothermal_heat_pump"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "deep-earth-heating-pump"),
                 ImmutableMap.of(
@@ -136,12 +139,6 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
     @Override
     protected int getCasingTextureIndex() {
         return 11;
-    }
-
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
     }
 
     @Override

@@ -28,7 +28,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -46,6 +46,11 @@ public class MTESmeltingModule extends MTEBaseModule {
     private long EUt = 0;
     private long currentParallel = 0;
     private boolean furnaceMode = false;
+
+    public static final MachineSpec<MTESmeltingModule> SPEC = MachineSpec
+        .builder(MTESmeltingModule.class, MTEBaseModule.SPEC)
+        .requires("tectech.spec.godforge.heat_and_voltage", MTESmeltingModule::validateHeatAndVoltage)
+        .build();
 
     public MTESmeltingModule(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -84,12 +89,6 @@ public class MTESmeltingModule extends MTEBaseModule {
             .setRecipeRule(
                 (calculator, recipe) -> calculator.setRecipeHeat(recipe.mSpecialValue)
                     .setMachineHeat(Math.max(recipe.mSpecialValue, getHeatForOC())));
-    }
-
-    @NotNull
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        return validateHeatAndVoltage(knobs, recipe);
     }
 
     @Override
@@ -200,6 +199,7 @@ public class MTESmeltingModule extends MTEBaseModule {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.blast_furnace"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "godforge-smelting-module"))
             .beginStructureBlock(7, 7, 13, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))

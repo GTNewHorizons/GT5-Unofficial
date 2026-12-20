@@ -58,6 +58,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -109,7 +110,6 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
      */
     public FluidStack mLockedFluid = null;
     protected boolean isFluidLocked = false;
-    protected int glassTier = -1;
     protected int maxCell;
     protected final String YOTTANK_BOTTOM = mName + "buttom";
     protected final String YOTTANK_MID = mName + "mid";
@@ -281,7 +281,6 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         mStorage = BigInteger.ZERO;
-        glassTier = -1;
         maxCell = 0;
         if (!checkPiece(YOTTANK_BOTTOM, 2, 0, 0, errors)) return;
         int cnt = 0;
@@ -304,8 +303,8 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
             checkHasOutputHatch(errors);
         }
 
-        // maxCell+1 = Tier of highest Cell. glassTier is the glass voltage tier
-        if (maxCell + 3 > glassTier) {
+        // maxCell+1 = Tier of highest Cell. the glass tier is a voltage tier
+        if (maxCell + 3 > getKnob(Knobs.GLASS, -1)) {
             errors.add(StructureErrors.glassTierNotEnough(maxCell + 3));
         }
         if (!errors.isEmpty()) return;
@@ -331,7 +330,7 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
                         new String[][] { { "FFFFF", "F   F", "F   F", "F   F", "FFFFF" },
                             { "CCCCC", "CIIIC", "CIIIC", "CIIIC", "CCCCC" } }))
                 .addElement('C', ofBlock(Loaders.yottaFluidTankCasing, 0))
-                .addElement('G', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+                .addElement('G', Knobs.GLASS.element())
                 .addElement('R', ofChain(cells(10)))
                 .addElement('F', ofFrame(Materials.Steel))
                 .addElement(

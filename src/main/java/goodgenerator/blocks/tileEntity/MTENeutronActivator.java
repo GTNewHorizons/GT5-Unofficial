@@ -44,9 +44,8 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobList;
-import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -56,7 +55,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.multiblock.MTENeutronActivatorGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
@@ -80,6 +78,22 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
         .fromLimitsInclusiveOuterBoundary(p.get(), 1, 0, 32, 128);
     protected static final int WORLD_COORDINATE_LIMIT = 30_000_000;
     protected static final int MINIMUM_STRUCTURE_HEIGHT = 4;
+
+    public static final MachineSpec<MTENeutronActivator> SPEC = MachineSpec.builder(MTENeutronActivator.class)
+        .withoutEnergyHatches()
+        .knob(Knobs.HEIGHT.range(MINIMUM_STRUCTURE_HEIGHT, 256), machine -> machine.height)
+        // the activator doesn't take EU. The neutron accelerators take the EU
+        .voltage((machine, knobs) -> Long.MAX_VALUE)
+        .singleAmperage()
+        .unlimitedTierSkips()
+        .noOverclocks()
+        .recipeRule("goodgenerator.spec.neutron_activator.height", (machine, knobs, calculator, recipe) -> {
+            final double durationMultiplier = GTUtility.powInt(0.9f, knobs.get(Knobs.HEIGHT) - 4);
+            return calculator.setDuration((int) Math.ceil(recipe.mDuration * durationMultiplier))
+                .setDurationUnderOneTickSupplier(() -> recipe.mDuration * durationMultiplier);
+        })
+        .build();
+
     protected static IStructureDefinition<MTENeutronActivator> multiDefinition = null;
     protected final ArrayList<MTENeutronAccelerator> mNeutronAccelerator = new ArrayList<>();
     protected final ArrayList<MTEHatchNeutronSensor> mNeutronSensor = new ArrayList<>();
@@ -116,24 +130,6 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
 
     public int geteV() {
         return eV;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(Knobs.HEIGHT.range(MINIMUM_STRUCTURE_HEIGHT, 256), () -> height);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        final double durationMultiplier = GTUtility.powInt(0.9f, knobs.get(Knobs.HEIGHT) - 4);
-        // the activator doesn't take EU. The neutron accelerators take the EU
-        return new OverclockCalculator().setEUt(Long.MAX_VALUE)
-            .setAmperage(1)
-            .setUnlimitedTierSkips()
-            .setNoOverclock(true)
-            .setRecipeRule(
-                (calculator, recipe) -> calculator.setDuration((int) Math.ceil(recipe.mDuration * durationMultiplier))
-                    .setDurationUnderOneTickSupplier(() -> recipe.mDuration * durationMultiplier));
     }
 
     @Override
@@ -200,6 +196,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.neutron_activator"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "neutron-activator"))
             .beginVariableStructureBlock(5, 5, 6, 256, 5, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))

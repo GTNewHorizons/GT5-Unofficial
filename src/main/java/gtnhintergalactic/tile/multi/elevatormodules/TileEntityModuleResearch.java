@@ -11,13 +11,12 @@ import org.jetbrains.annotations.NotNull;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gtnhintergalactic.recipe.IGRecipeMaps;
 import gtnhintergalactic.recipe.ResultNoSpaceProject;
 import gtnhintergalactic.tile.multi.elevator.ElevatorUtil;
@@ -32,6 +31,12 @@ import gtnhintergalactic.tile.multi.elevator.ElevatorUtil;
  */
 @IMetaTileEntity.SkipGenerateDescription
 public class TileEntityModuleResearch extends TileEntityModuleBase {
+
+    public static final MachineSpec<TileEntityModuleResearch> SPEC = MachineSpec.builder(TileEntityModuleResearch.class)
+        .withoutEnergyHatches()
+        .voltage((machine, knobs) -> V[machine.tTier])
+        .singleAmperage()
+        .build();
 
     /** Voltage tier of this module */
     private static final int MODULE_VOLTAGE_TIER = 12;
@@ -70,6 +75,7 @@ public class TileEntityModuleResearch extends TileEntityModuleBase {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.module.name"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "space/research-module"))
             .beginStructureBlock(1, 5, 2, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
@@ -100,13 +106,6 @@ public class TileEntityModuleResearch extends TileEntityModuleBase {
     @Override
     public RecipeMap<?> getRecipeMap() {
         return IGRecipeMaps.spaceResearchRecipes;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return new OverclockCalculator().setEUt(V[tTier])
-            .setAmperage(1)
-            .setAmperageOC(true);
     }
 
     /**

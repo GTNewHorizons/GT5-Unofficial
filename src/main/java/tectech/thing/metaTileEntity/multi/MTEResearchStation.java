@@ -50,6 +50,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
@@ -96,7 +97,6 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
         scannerFakeRecipes,
         "gt.blockmachines.multimachine.em.research.mode.1",
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SCANNER);
-    private static final List<MachineMode> MODES = List.of(RESEARCH, SCANNER);
 
     public static final int PACKET_LOSS_GRACE_WINDOW = 20;
     public static final int PACKET_LOSS_DECAY_WINDOW = 80;
@@ -111,6 +111,10 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
     private long packetLossDecayFrom = 0;
 
     // endregion
+
+    public static final MachineSpec<MTEResearchStation> SPEC = MachineSpec.builder(MTEResearchStation.class)
+        .modes(RESEARCH, SCANNER)
+        .build();
 
     // region structure
     private static final IStructureDefinition<MTEResearchStation> STRUCTURE_DEFINITION = IStructureDefinition
@@ -263,6 +267,7 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.research.type"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "research-station"))
             .addSupportAny()
             .beginStructureBlock(3, 7, 7, false)
@@ -293,13 +298,7 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
         return new ITexture[] { Textures.BlockIcons.casingTexturePages[BlockGTCasingsTT.texturePage][3] };
     }
 
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
-    }
-
-    // checkProcessing() doesn't read a recipe from the recipe maps of MODES. Accept any fluid in the input hatches
+    // checkProcessing() doesn't read a recipe from the recipe maps of the modes. Accept any fluid in the input hatches
     @Override
     protected boolean filtersFluid() {
         return false;
@@ -653,9 +652,10 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
             // abort the recipe if one was ongoing, this just makes the migration infinitely simpler
             // since the old version didn't track any output values.
             this.resetProgress();
-            this.machineMode = MODES.indexOf(
-                aNBT.getString(NBT_OLD_MODE)
-                    .equals("Scanner") ? SCANNER : RESEARCH);
+            this.machineMode = SPEC.modes()
+                .indexOf(
+                    aNBT.getString(NBT_OLD_MODE)
+                        .equals("Scanner") ? SCANNER : RESEARCH);
         } else {
             computationRemaining = aNBT.getLong(NBT_COMP_REMAIN);
             computationRequired = aNBT.getLong(NBT_COMP_TOTAL);
@@ -794,7 +794,8 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
     public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
         IWailaDataAccessor accessor, IWailaConfigHandler config) {
         int modeIndex = tag.getInteger("machineMode");
-        MachineMode mode = MODES.get(modeIndex >= 0 && modeIndex < MODES.size() ? modeIndex : 0);
+        final List<MachineMode> modes = SPEC.modes();
+        MachineMode mode = modes.get(modeIndex >= 0 && modeIndex < modes.size() ? modeIndex : 0);
         list.add(StatCollector.translateToLocal(mode.nameKey()));
         list.add(
             StatCollector.translateToLocalFormatted(

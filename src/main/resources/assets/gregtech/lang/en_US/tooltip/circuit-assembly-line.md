@@ -9,4 +9,3 @@
 - Supports {color_name:Crafting Input Buffer/Bus} and allows input separation
 {hr}
 Right-click the controller with a {color_name:Screwdriver} to change mode
-{color_mechanic:Performs 4/4 Perfect Overclock}

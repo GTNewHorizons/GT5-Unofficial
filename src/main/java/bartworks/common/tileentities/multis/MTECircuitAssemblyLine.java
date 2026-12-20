@@ -26,7 +26,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.ArrayList;
@@ -73,7 +72,8 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -88,7 +88,6 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.multiblock.MTECircuitAssemblyLineGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
@@ -109,7 +108,6 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
         RecipeMaps.circuitAssemblerRecipes,
         "GT5U.CIRCUIT_ASSEMBLY_LINE.mode.1",
         GTGuiTextures.OVERLAY_BUTTON_CIRCUIT_ASSEMBLER_MODE);
-    private static final List<MachineMode> MODES = List.of(CAL, ASSEMBLER);
 
     private static final String STRUCTURE_PIECE_FIRST = "first";
     private static final String STRUCTURE_PIECE_NEXT = "next";
@@ -121,9 +119,20 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     protected static final String LENGTH_KEY = "Length";
 
     private int length;
-    private int glassTier = -1;
 
     private CircuitImprint circuitImprint;
+
+    public static final MachineSpec<MTECircuitAssemblyLine> SPEC = MachineSpec.builder(MTECircuitAssemblyLine.class)
+        .modes(CAL, ASSEMBLER)
+        .perfectOverclocks()
+        .mode(
+            ASSEMBLER,
+            stats -> stats.requires(
+                "bartworks.spec.cal.assembler_voltage",
+                (machine, knobs, recipe) -> recipe.mEUt > knobs.maxInputVoltage() / 4
+                    ? CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt * 4L)
+                    : CheckRecipeResultRegistry.SUCCESSFUL))
+        .build();
 
     private static final IStructureDefinition<MTECircuitAssemblyLine> STRUCTURE_DEFINITION = StructureDefinition
         .<MTECircuitAssemblyLine>builder()
@@ -146,7 +155,7 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
                 .casingIndex(CASING_INDEX)
                 .hint(3)
                 .buildAndChain(GregTechAPI.sBlockCasings3, 10))
-        .addElement('g', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+        .addElement('g', Knobs.GLASS.element())
         .addElement('l', ofBlock(GregTechAPI.sBlockCasings2, 5)) // assembly line casings
         .addElement(
             'b',
@@ -176,6 +185,7 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.circuit_assembly_line"))
+            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "circuit-assembly-line"),
                 ImmutableMap.<String, Object>builder()
@@ -310,27 +320,6 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
         setMachineMode(nextMachineMode());
         GTUtility
             .sendChatTrans(aPlayer, "GT5U.MULTI_MACHINE_CHANGE", new ChatComponentTranslation(getMachineModeKey()));
-    }
-
-    @Nonnull
-    @Override
-    public List<MachineMode> getMachineModes() {
-        return MODES;
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return super.createCalculator(knobs).enablePerfectOC();
-    }
-
-    @Nonnull
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        // limit CA mode recipes to hatch tier - 1
-        if (knobs.mode() == ASSEMBLER && recipe.mEUt > knobs.maxInputVoltage() / 4) {
-            return CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt * 4L);
-        }
-        return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     @Override
@@ -488,9 +477,8 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        this.glassTier = -1;
         if (!checkPiece(STRUCTURE_PIECE_FIRST, 0, 0, 0, errors)) return;
-        if (this.glassTier < VoltageIndex.EV) {
+        if (getKnob(Knobs.GLASS, -1) < VoltageIndex.EV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.EV));
         }
         int recognizedLayers = checkMachine(true, errors);

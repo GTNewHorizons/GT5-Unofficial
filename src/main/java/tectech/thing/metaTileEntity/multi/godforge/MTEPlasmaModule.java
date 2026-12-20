@@ -26,7 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -47,6 +47,18 @@ public class MTEPlasmaModule extends MTEBaseModule {
     private int currentParallel = 0;
     private int inputMaxParallel = 0;
 
+    public static final MachineSpec<MTEPlasmaModule> SPEC = MachineSpec
+        .builder(MTEPlasmaModule.class, MTEBaseModule.SPEC)
+        .requires("tectech.spec.godforge.plasma_upgrades", (machine, knobs, recipe) -> {
+            final MTEBaseModule module = machine.createModule(knobs);
+            final boolean hasPlasmaTier = module.getPlasmaTier() >= recipe.getMetadataOrDefault(FOG_PLASMA_TIER, 0);
+            final boolean canRunSteps = module.isMultiStepPlasma()
+                || !recipe.getMetadataOrDefault(FOG_PLASMA_MULTISTEP, false);
+            return hasPlasmaTier && canRunSteps ? CheckRecipeResultRegistry.SUCCESSFUL
+                : SimpleCheckRecipeResult.ofFailure("missing_upgrades");
+        })
+        .build();
+
     public MTEPlasmaModule(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
     }
@@ -58,17 +70,6 @@ public class MTEPlasmaModule extends MTEBaseModule {
     @Override
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
         return new MTEPlasmaModule(mName);
-    }
-
-    @NotNull
-    @Override
-    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
-        final MTEBaseModule module = createModule(knobs);
-        final boolean hasPlasmaTier = module.getPlasmaTier() >= recipe.getMetadataOrDefault(FOG_PLASMA_TIER, 0);
-        final boolean canRunSteps = module.isMultiStepPlasma()
-            || !recipe.getMetadataOrDefault(FOG_PLASMA_MULTISTEP, false);
-        return hasPlasmaTier && canRunSteps ? CheckRecipeResultRegistry.SUCCESSFUL
-            : SimpleCheckRecipeResult.ofFailure("missing_upgrades");
     }
 
     @Override
@@ -174,6 +175,7 @@ public class MTEPlasmaModule extends MTEBaseModule {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.plasma_fabricator"))
+            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "godforge-plasma-module"))
             .beginStructureBlock(7, 7, 13, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))

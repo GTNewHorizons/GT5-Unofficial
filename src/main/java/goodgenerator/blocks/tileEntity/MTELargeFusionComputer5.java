@@ -14,12 +14,11 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.render.TextureFactory;
-import gregtech.api.util.AdvancedFusionOverclockDescriber;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -28,17 +27,17 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeFusionComputer5 extends MTELargeFusionComputer {
 
+    public static final MachineSpec<MTELargeFusionComputer5> SPEC = MachineSpec
+        .builder(MTELargeFusionComputer5.class, PARENT_SPEC)
+        .perfectOverclocks()
+        .build();
+
     public MTELargeFusionComputer5(int id, String name, String nameRegional) {
         super(id, name, nameRegional);
     }
 
     public MTELargeFusionComputer5(String name) {
         super(name);
-    }
-
-    @Override
-    protected OverclockDescriber createOverclockDescriber() {
-        return new AdvancedFusionOverclockDescriber((byte) tier(), capableStartupCanonical());
     }
 
     @Override

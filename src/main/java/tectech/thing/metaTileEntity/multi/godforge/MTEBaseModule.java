@@ -38,8 +38,8 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.recipe.RecipeMap;
@@ -108,6 +108,8 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final int TEXTURE_INDEX = 960;
+
+    public static final MachineSpec<?> SPEC = createSpec();
 
     public MTEBaseModule(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -312,6 +314,19 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
         return GTValues.V[tier];
     }
 
+    private static MachineSpec<?> createSpec() {
+        final MachineSpec.Builder<MTEBaseModule> builder = MachineSpec.builder(MTEBaseModule.class)
+            .withoutEnergyHatches()
+            .knob(FUEL_FACTOR, module -> module.forgeData.getFuelConsumptionFactor())
+            .knob(RING_AMOUNT, module -> module.forgeData.getRingAmount())
+            .knob(MAX_BATTERY_CHARGE, module -> module.forgeData.getMaxBatteryCharge())
+            .knob(BATTERY_CHARGE, module -> module.forgeData.getInternalBattery())
+            .knob(PROCESSING_VOLTAGE, MTEBaseModule::getProcessingVoltage)
+            .knob(PARALLEL_LIMIT, MTEBaseModule::getPowerPanelParallelLimit);
+        UPGRADES.forEach((upgrade, knob) -> builder.knob(knob, module -> module.forgeData.isUpgradeActive(upgrade)));
+        return builder.build();
+    }
+
     private static Map<ForgeOfGodsUpgrade, Knob<Boolean>> createUpgradeKnobs() {
         final Map<ForgeOfGodsUpgrade, Knob<Boolean>> knobs = new EnumMap<>(ForgeOfGodsUpgrade.class);
         for (ForgeOfGodsUpgrade upgrade : ForgeOfGodsUpgrade.VALUES) {
@@ -320,17 +335,6 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
             knobs.put(upgrade, Knob.ofBoolean("tectech:godforge_upgrade_" + upgradeName));
         }
         return knobs;
-    }
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(FUEL_FACTOR, () -> forgeData.getFuelConsumptionFactor())
-            .add(RING_AMOUNT, () -> forgeData.getRingAmount())
-            .add(MAX_BATTERY_CHARGE, () -> forgeData.getMaxBatteryCharge())
-            .add(BATTERY_CHARGE, () -> forgeData.getInternalBattery())
-            .add(PROCESSING_VOLTAGE, this::getProcessingVoltage)
-            .add(PARALLEL_LIMIT, this::getPowerPanelParallelLimit);
-        UPGRADES.forEach((upgrade, knob) -> knobs.add(knob, () -> forgeData.isUpgradeActive(upgrade)));
     }
 
     @Override

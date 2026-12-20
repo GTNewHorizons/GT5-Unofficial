@@ -47,8 +47,8 @@ import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.CalculatorCache;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -70,6 +70,10 @@ public class MTESOFuelCellMK2Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
     private static final int DURATION = 20;
     private final CalculatorCache<FuelCalculator> fuelCalculators = new CalculatorCache<>();
     private final int GAS_FUEL_THRESHOLD = 1000;
+
+    public static final MachineSpec<MTESOFuelCellMK2Legacy> SPEC = MachineSpec.builder(MTESOFuelCellMK2Legacy.class)
+        .withoutEnergyHatches()
+        .build();
 
     public MTESOFuelCellMK2Legacy(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -93,6 +97,7 @@ public class MTESOFuelCellMK2Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
 
     private static final int CASING_TEXTURE_ID = 48;
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
     private static final IStructureDefinition<MTESOFuelCellMK2Legacy> STRUCTURE_DEFINITION = IStructureDefinition
         .<MTESOFuelCellMK2Legacy>builder()
         .addShape(
@@ -128,6 +133,7 @@ public class MTESOFuelCellMK2Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
         vars.put("oxygenPerSec", formatNumber(OXYGEN_PER_SEC));
         vars.put("gasFuelThreshold", formatNumber(GAS_FUEL_THRESHOLD));
         tt.addMachineType(StatCollector.translateToLocal("kekztech.multiblock.SOFuelCell.machine_type"))
+            .addSpecLines(describeSpec())
             .addStructureDeprecatedLine()
             .addMarkdown(new ResourceLocation("gregtech", "so-fuel-cell-mk2-legacy"), vars)
             .beginStructureBlock(3, 3, 5, false)
@@ -165,8 +171,6 @@ public class MTESOFuelCellMK2Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
     }
 
     // the generator doesn't have energy hatches
-    @Override
-    protected void declareKnobs(KnobList knobs) {}
 
     @Override
     public FuelCalculator createFuelCalculator(KnobValues knobs) {

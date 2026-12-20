@@ -40,7 +40,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
@@ -62,29 +61,26 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.EnergyLines;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.api.util.tooltip.MarkdownTooltipLoader;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.multiblock.MTEWindmillGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.nei.RecipeDisplayInfo;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
@@ -112,18 +108,31 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
     private static final int DEPTH_OFFSET = 0;
     private static final int RECIPE_DURATION_MULTI = 8;
 
-    private final OverclockDescriber overclockDescriber;
-
     private final Set<TileEntityDispenser> tileEntityDispensers = new HashSet<>();
+
+    private static final Knob<Integer> WIND_PARALLEL = Knob.ofInt("bartworks:windmill_parallel", 0, 64);
+    public static final MachineSpec<MTEWindmill> SPEC = MachineSpec.builder(MTEWindmill.class)
+        .withoutEnergyHatches()
+        .knob(WIND_PARALLEL, MTEWindmill::getParallels)
+        .voltage((machine, knobs) -> V[1])
+        .amperage((machine, knobs) -> MAX_PARALLELS)
+        .noAmperageOverclocks()
+        .noTierSkips()
+        .noOverclocks()
+        .speed(1.0 / RECIPE_DURATION_MULTI)
+        .parallelsPerUnit(WIND_PARALLEL, 1)
+        .catalyst(
+            machine -> new KnobValues().with(WIND_PARALLEL, 1),
+            machine -> StatCollector.translateToLocal("GT5U.nei.display.windmill"),
+            EnergyLines.NONE)
+        .build();
 
     public MTEWindmill(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
-        this.overclockDescriber = createOverclockDescriber();
     }
 
     private MTEWindmill(String aName) {
         super(aName);
-        this.overclockDescriber = createOverclockDescriber();
     }
 
     private static final IStructureElement<MTEWindmill> DISPENSER_OR_CLAY = new IStructureElement<>() {
@@ -298,6 +307,7 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
             TooltipHelper.recipeSlotLimit(getItemOutputLimit()));
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.windmill"))
+            .addSpecLines(describeSpec())
             .addInfoAll(windmillInfo.toArray(new String[0]))
             .beginStructureBlock(7, 12, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -341,24 +351,6 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
         return processingLogic.process();
     }
 
-    private static final Knob<Integer> WIND_PARALLEL = Knob.ofInt("bartworks:windmill_parallel", 0, 64);
-
-    @Override
-    protected void declareKnobs(KnobList knobs) {
-        knobs.add(WIND_PARALLEL, this::getParallels);
-    }
-
-    @Override
-    public OverclockCalculator createCalculator(KnobValues knobs) {
-        return new OverclockCalculator().setEUt(V[1])
-            .setAmperage(MAX_PARALLELS)
-            .setAmperageOC(false)
-            .setMaxTierSkips(0)
-            .setNoOverclock(true)
-            .setDurationModifier(RECIPE_DURATION_MULTI)
-            .setParallel(knobs.get(WIND_PARALLEL));
-    }
-
     // `powerPanelMaxParallel` doesn't apply to the windmill
     @Override
     protected int getPowerPanelParallelLimit() {
@@ -378,33 +370,6 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
     @Override
     public int getItemOutputLimit() {
         return 1;
-    }
-
-    @Override
-    public @Nullable OverclockDescriber getOverclockDescriber() {
-        return overclockDescriber;
-    }
-
-    private static OverclockDescriber createOverclockDescriber() {
-        return new OverclockDescriber((byte) 1) {
-
-            @Override
-            public @NotNull String getTierString() {
-                return StatCollector.translateToLocal("GT5U.nei.display.windmill");
-            }
-
-            @Override
-            public @NotNull OverclockCalculator createCalculator(@NotNull OverclockCalculator template,
-                @NotNull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(recipe)
-                    .setDurationModifier(RECIPE_DURATION_MULTI);
-            }
-
-            @Override
-            public void drawEnergyInfo(@NotNull RecipeDisplayInfo recipeInfo) {
-                return;
-            }
-        };
     }
 
     @Override
