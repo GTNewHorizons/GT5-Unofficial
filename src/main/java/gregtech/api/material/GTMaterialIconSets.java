@@ -2,6 +2,7 @@ package gregtech.api.material;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -33,15 +34,16 @@ public final class GTMaterialIconSets {
         "toolProspectorElectricZPM", "toolProspectorElectricUV", "toolProspectorElectricUHV");
     // spotless:on
 
-    /// The pipe side art and the wire art, each drawn per [PipeFaceState] as `<name>_<state>` on unconnected faces.
-    public static final Set<String> FACE_STATE_BASES = Set.of("pipeSide", "wire");
+    /// The pipe and wire side art, each drawn per [PipeFaceState] as `<name>_<state>` on unconnected faces.
+    public static final Set<String> FACE_STATE_BASES = Set.of("pipeSide", "wireSide");
 
-    /// The per-size art of connected wire faces, named after each wire shape.
-    public static final Set<String> WIRE_END_NAMES = Set
+    /// The per-size art of connected wire faces and of the wire inside connected cable faces, named after each wire
+    /// shape and indexed by [gregtech.common.blocks.PipeShapeBlock#getSizeIndex].
+    public static final List<String> WIRE_END_NAMES = List
         .of("wireGt01", "wireGt02", "wireGt04", "wireGt08", "wireGt12", "wireGt16");
 
-    /// The block-atlas names: the pipe side, its face states and the wire face states, the wire ends, the two
-    /// decorative cover faces, the block-atlas foil cover, and the two material casing faces.
+    /// The block-atlas names: the pipe and wire side face states, the wire ends, the two decorative cover faces, the
+    /// block-atlas foil cover, and the two material casing faces.
     public static final Set<String> BLOCK_NAMES = blockNames();
 
     private static final Map<String, IconSet> itemSets = new HashMap<>();
@@ -77,8 +79,7 @@ public final class GTMaterialIconSets {
     }
 
     private static Set<String> blockNames() {
-        Set<String> names = new HashSet<>(
-            Set.of("pipeSide", "block1", "block2", "foil", "blockCasing", "blockCasingAdvanced"));
+        Set<String> names = new HashSet<>(Set.of("block1", "block2", "foil", "blockCasing", "blockCasingAdvanced"));
         names.addAll(WIRE_END_NAMES);
         for (String base : FACE_STATE_BASES) {
             for (int state = 0; state < PipeFaceState.COUNT; state++) names.add(faceStateName(base, state));

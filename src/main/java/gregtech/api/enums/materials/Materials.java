@@ -3807,7 +3807,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .build();
 
-        Materials.Space = MaterialLibAPI.newMaterial("gregtech", "spatialFluid", TextureSet.of("gregtech", "FLUID"))
+        Materials.Space = MaterialLibAPI.newMaterial("gregtech", "SpatialFluid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF6401FF)
             .setFluidTint(0xFFFFFFFF)
             .addToFamily(Families.all)
@@ -10640,7 +10640,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.DUST_FLUID_AMOUNT, 144)
             .build();
 
-        Materials.Time = MaterialLibAPI.newMaterial("gregtech", "temporalFluid", TextureSet.of("gregtech", "FLUID"))
+        Materials.Time = MaterialLibAPI.newMaterial("gregtech", "TemporalFluid", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFF6401FF)
             .setFluidTint(0xFFFFFFFF)
             .addToFamily(Families.all)

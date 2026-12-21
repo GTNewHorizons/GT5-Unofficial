@@ -3,6 +3,7 @@ package gregtech.api.enums;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -192,13 +193,6 @@ public class Textures {
             OVERLAY_AUTOMAINTENANCE_IDLE_GLOW = createOptional("OVERLAY_AUTOMAINTENANCE_IDLE_GLOW"),
 
             PIPE_RESTRICTOR = create("PIPE_RESTRICTOR"),
-            INSULATION_FULL = create("INSULATION_FULL"),
-            INSULATION_TINY = create("INSULATION_TINY"),
-            INSULATION_SMALL = create("INSULATION_SMALL"),
-            INSULATION_MEDIUM = create("INSULATION_MEDIUM"),
-            INSULATION_MEDIUM_PLUS = create("INSULATION_MEDIUM_PLUS"),
-            INSULATION_LARGE = create("INSULATION_LARGE"),
-            INSULATION_HUGE = create("INSULATION_HUGE"),
 
             SOLARPANEL = create("SOLARPANEL"),
             SOLARPANEL_8V = create("SOLARPANEL_8V"),
@@ -2048,10 +2042,22 @@ public class Textures {
         // semicolon after the comment to reduce merge conflicts
         ;
 
-        /// [#INSULATION_FULL] in each [PipeFaceState], as `INSULATION_FULL_<state>`. A state with no file draws the
-        /// invisible icon.
-        public static final IIconContainer[] INSULATION_FULL_STATES = IntStream.range(0, PipeFaceState.COUNT)
-            .mapToObj(state -> createOptional("INSULATION_FULL_" + state))
+        /// The insulation of an unconnected cable face in each [PipeFaceState], as `insulationSide_<state>`.
+        public static final IIconContainer[] INSULATION_SIDES = IntStream.range(0, PipeFaceState.COUNT)
+            .mapToObj(state -> create("insulationSide_" + state))
+            .toArray(IIconContainer[]::new);
+
+        /// The insulation of a connected cable face, a ring around the wire, indexed by
+        /// [gregtech.common.blocks.PipeShapeBlock#getSizeIndex].
+        public static final IIconContainer[] INSULATION_ENDS = Stream
+            .of(
+                "insulationTiny",
+                "insulationSmall",
+                "insulationMedium",
+                "insulationMediumPlus",
+                "insulationLarge",
+                "insulationHuge")
+            .map(BlockIcons::create)
             .toArray(IIconContainer[]::new);
 
         /**
