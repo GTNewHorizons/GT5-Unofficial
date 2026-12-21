@@ -473,5 +473,6 @@ public class PosteaTransformers implements Runnable {
         ItemStackReplacementManager.addSimpleReplacement(
             "miscutils:itemCircuitLFTR",
             GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 1L));
+        ItemStackReplacementManager.ignoreMissingMapping("miscutils:itemCircuitLFTR");
     }
 }
