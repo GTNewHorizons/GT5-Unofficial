@@ -21,8 +21,6 @@ public class TerrasteelBehavior implements IArmorBehavior {
         return BehaviorName.Terrasteel;
     }
 
-    private static final int MANA_DISPATCH_INTERVAL_TICKS = 2000;
-
     @Override
     public void onArmorTick(@NotNull ArmorContext context) {
         if (context.isRemote()) return;
@@ -33,8 +31,8 @@ public class TerrasteelBehavior implements IArmorBehavior {
             player.heal(1F);
         }
 
-        if (Botania.isModLoaded() && player.ticksExisted % MANA_DISPATCH_INTERVAL_TICKS == 0) {
-            BotaniaCompat.dispatchMana(context.getArmorStack(), player, MANA_DISPATCH_INTERVAL_TICKS);
+        if (Botania.isModLoaded()) {
+            BotaniaCompat.dispatchMana(context.getArmorStack(), player);
         }
     }
 
@@ -46,7 +44,7 @@ public class TerrasteelBehavior implements IArmorBehavior {
 
 class BotaniaCompat {
 
-    public static void dispatchMana(ItemStack stack, EntityPlayer player, int manaToSend) {
-        vazkii.botania.api.mana.ManaItemHandler.dispatchManaExact(stack, player, manaToSend, true);
+    public static void dispatchMana(ItemStack stack, EntityPlayer player) {
+        vazkii.botania.api.mana.ManaItemHandler.dispatchManaExact(stack, player, 1, true);
     }
 }
