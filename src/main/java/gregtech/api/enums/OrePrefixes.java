@@ -3161,6 +3161,10 @@ public class OrePrefixes {
             case "Ash", "DarkAsh", "Gunpowder", "Sugar", "VolcanicAsh", "RareEarth" -> {
                 if (name.startsWith("dust")) return materialPrefix + "%material";
             }
+            case "Salt", "RockSalt" -> {
+                if (name.startsWith("dust")) return materialPrefix + "%material";
+                if (name.startsWith("gem")) return materialPrefix + "%material" + " Crystal";
+            }
             case "Vermiculite", "Bentonite", "Kaolinite", "Talc", "BasalticMineralSand", "GraniticMineralSand", "GlauconiteSand", "CassiteriteSand", "GarnetSand", "QuartzSand", "Pitchblende", "FullersEarth" -> {
                 if (name.startsWith("dust")) return materialPrefix + "%material";
                 if (this == crushed) return "Ground " + "%material" + materialPostfix;
