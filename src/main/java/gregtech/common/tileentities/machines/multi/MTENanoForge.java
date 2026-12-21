@@ -83,7 +83,7 @@ import gregtech.common.tileentities.render.RenderingTileEntityNanoForge;
 public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
     implements ISurvivalConstructable, INEIPreviewModifier, ICasingTextureProvider {
 
-    private static final int maxTier = 4;
+    private static final int MAX_TIER = 4;
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final String STRUCTURE_PIECE_TIER2 = "tier2";
     private static final String STRUCTURE_PIECE_TIER3 = "tier3";
@@ -357,7 +357,7 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
         .addElement('X', ofBlock(GregTechAPI.sBlockCasings8, 7))
         .addElement('Y', ofBlock(GregTechAPI.sBlockCasings8, 10))
         .addElement('Z', isAir())
-        .addChannel(GTStructureChannels.STRUCTURE_TIER.get(), 1, maxTier)
+        .addChannel(GTStructureChannels.STRUCTURE_TIER.get(), 1, MAX_TIER)
         .build();
     private byte mSpecialTier = 0;
     private boolean renderActive = false;
@@ -378,7 +378,7 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier)) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER)) {
             case 4:
                 buildPiece(STRUCTURE_PIECE_TIER4_BASE, stackSize, hintsOnly, 20, 33, 0);
                 buildPiece(STRUCTURE_PIECE_TIER4_RENDER, stackSize, hintsOnly, 20, 50, 0);
@@ -660,7 +660,7 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
-        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier);
+        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER);
         // Max 1000 blocks per placement
         int tier4Budget = elementBudget >= 1000 ? elementBudget : Math.min(1000, elementBudget * 5);
 
@@ -718,7 +718,7 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
 
     @Override
     public void onPreviewConstruct(@NotNull ItemStack trigger) {
-        mSpecialTier = (byte) GTStructureChannels.STRUCTURE_TIER.getValueLimited(trigger, 1, maxTier);
+        mSpecialTier = (byte) GTStructureChannels.STRUCTURE_TIER.getValueLimited(trigger, 1, MAX_TIER);
         ItemStack nanite = switch (mSpecialTier) {
             case 1 -> Materials.Carbon.getNanite(1);
             case 2 -> Materials.Neutronium.getNanite(1);

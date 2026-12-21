@@ -3264,15 +3264,6 @@ channels.gregtech.lhc_modules=Decides the number of modules in the LHC. §6E§r 
 channels.gregtech.width=Decides the width of the cleanroom. Use channel §6structure_length§r for other multiblocks.
 channels.gregtech.primary_tesla_windings=Decides the tier of Primary Tesla Windings.
 
-channels.gregtech.master.structuretier=Structure Tier
-channels.gregtech.master.casingtier=Casing Tier
-channels.gregtech.master.coiltier=Coil Tier
-channels.gregtech.master.windingtier=Primary Winding Tier
-channels.gregtech.master.size=Total Size
-channels.gregtech.master.length=Length
-channels.gregtech.master.height=Height
-channels.gregtech.master.modules=Number of Modules
-channels.gregtech.master.rings=Number of Rings
 channels.gregtech.subchannel.qft_manipulator=Manipulator Tier
 channels.gregtech.subchannel.qft_shielding=Shielding Tier
 channels.gregtech.subchannel.heating_coil=Heating Coil Tier

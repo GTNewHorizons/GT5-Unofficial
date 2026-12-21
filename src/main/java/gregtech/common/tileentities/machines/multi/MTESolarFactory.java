@@ -82,7 +82,6 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     private static final int CASING_T1_INDEX = 49;
     private static final int CASING_T2_INDEX = 48;
     private static final int CASING_T3_INDEX = 183;
-    private static final int MIN_TIER = 1;
     private static final int MAX_TIER = 3;
     int mTier;
     int casingAmount;
@@ -199,7 +198,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
                     -3,
                     MTESolarFactory::setCasingTier,
                     MTESolarFactory::getCasingTier)))
-        .addChannel(GTStructureChannels.STRUCTURE_TIER.get(), MIN_TIER, MAX_TIER)
+        .addChannel(GTStructureChannels.STRUCTURE_TIER.get(), 1, MAX_TIER)
         .build();
 
     public int getCasingTier() {
@@ -268,32 +267,24 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
 
     @Override
     public void construct(ItemStack holoStack, boolean hintsOnly) {
-        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, MIN_TIER, MAX_TIER);
-        if (tier == 1) {
-            buildPiece(STRUCTURE_TIER_1, holoStack, hintsOnly, 2, 4, 0);
-        }
-        if (tier == 2) {
-            buildPiece(STRUCTURE_TIER_2, holoStack, hintsOnly, 4, 5, 0);
-        }
-        if (tier >= 3) {
-            buildPiece(STRUCTURE_TIER_3, holoStack, hintsOnly, 4, 8, 0);
+        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, 1, MAX_TIER);
+        switch (tier) {
+            case 1 -> buildPiece(STRUCTURE_TIER_1, holoStack, hintsOnly, 2, 4, 0);
+            case 2 -> buildPiece(STRUCTURE_TIER_2, holoStack, hintsOnly, 4, 5, 0);
+            case 3 -> buildPiece(STRUCTURE_TIER_3, holoStack, hintsOnly, 4, 8, 0);
         }
     }
 
     @Override
     public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, MIN_TIER, MAX_TIER);
-        if (tier == 1) {
-            return survivalBuildPiece(STRUCTURE_TIER_1, holoStack, 2, 4, 0, elementBudget, env, false, true);
-        }
-        if (tier == 2) {
-            return survivalBuildPiece(STRUCTURE_TIER_2, holoStack, 4, 5, 0, elementBudget, env, false, true);
-        }
-        if (tier >= 3) {
-            return survivalBuildPiece(STRUCTURE_TIER_3, holoStack, 4, 8, 0, elementBudget, env, false, true);
-        }
-        return 0;
+        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, 1, MAX_TIER);
+        return switch (tier) {
+            case 1 -> survivalBuildPiece(STRUCTURE_TIER_1, holoStack, 2, 4, 0, elementBudget, env, false, true);
+            case 2 -> survivalBuildPiece(STRUCTURE_TIER_2, holoStack, 4, 5, 0, elementBudget, env, false, true);
+            case 3 -> survivalBuildPiece(STRUCTURE_TIER_3, holoStack, 4, 8, 0, elementBudget, env, false, true);
+            default -> 0;
+        };
     }
 
     protected ItemStack[] calculateNewOutput(ItemStack currentOutput, int seed) {

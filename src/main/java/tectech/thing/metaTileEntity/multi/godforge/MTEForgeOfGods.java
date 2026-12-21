@@ -135,7 +135,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         survivalBuildPiece(STRUCTURE_PIECE_SHAFT, stackSize, 63, 14, 1, realBudget, env, false, true);
 
         int ringCount = GTStructureChannels.RINGS.getValueLimited(stackSize, 1, 3);
-        if ((ringCount > 0 && !data.isRenderActive())) {
+        if (ringCount > 0 && !data.isRenderActive()) {
             built += survivalBuildPiece(
                 STRUCTURE_PIECE_FIRST_RING,
                 stackSize,

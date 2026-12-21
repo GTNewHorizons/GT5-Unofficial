@@ -76,7 +76,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
     implements ISurvivalConstructable, INEIPreviewModifier, ICasingTextureProvider {
 
     public static final String TIER = "mTier";
-    private static final int maxTier = 2;
+    private static final int MAX_TIER = 2;
     private int controllerTier = 1;
     private int structureTier;
     private int casingAmount;
@@ -206,7 +206,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier);
+        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER);
         String piece = tier == 2 ? STRUCTURE_PIECE_MAIN_T2 : STRUCTURE_PIECE_MAIN_T1;
         int offX = tier == 2 ? OFFSET_X_T2 : OFFSET_X_T1;
         int offY = tier == 2 ? OFFSET_Y_T2 : OFFSET_Y_T1;
@@ -217,7 +217,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (this.mMachine) return -1;
-        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier);
+        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER);
         String piece = tier == 2 ? STRUCTURE_PIECE_MAIN_T2 : STRUCTURE_PIECE_MAIN_T1;
         int offX = tier == 2 ? OFFSET_X_T2 : OFFSET_X_T1;
         int offY = tier == 2 ? OFFSET_Y_T2 : OFFSET_Y_T1;
@@ -475,7 +475,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
 
     @Override
     public void onPreviewConstruct(@NotNull ItemStack trigger) {
-        if (GTStructureChannels.STRUCTURE_TIER.getValueLimited(trigger, 1, maxTier) >= 2) {
+        if (GTStructureChannels.STRUCTURE_TIER.getValueLimited(trigger, 1, MAX_TIER) >= 2) {
             controllerTier = 2;
         }
     }

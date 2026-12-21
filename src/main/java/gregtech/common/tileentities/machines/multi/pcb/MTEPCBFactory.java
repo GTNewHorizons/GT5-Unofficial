@@ -112,7 +112,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     private static final String tier1 = "tier1";
     private static final String tier2 = "tier2";
     private static final String tier3 = "tier3";
-    private static final int maxTier = 3;
+    private static final int MAX_TIER = 3;
     private static final int COOLANT_CONSUMED_PER_SEC = 10;
     private static final double NANITE_PARALLEL_EXPONENT = 0.75;
     private static final int MAX_PARALLEL = 256;
@@ -243,12 +243,12 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                 .hint(1)
                 .casingIndex(((BlockCasings8) GregTechAPI.sBlockCasings8).getTextureIndex(11))
                 .buildAndChain(GregTechAPI.sBlockCasings8, 11))
-        .addChannel(GTStructureChannels.STRUCTURE_TIER.get(), 1, maxTier)
+        .addChannel(GTStructureChannels.STRUCTURE_TIER.get(), 1, MAX_TIER)
         .build();
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier)) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER)) {
             case 3:
                 buildPiece(tier3, stackSize, hintsOnly, 3, 21, 0);
                 break;
@@ -267,7 +267,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
         if (mMachine) return -1;
-        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, maxTier)) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER)) {
             case 3:
                 built += survivalBuildPiece(tier3, stackSize, 3, 21, 0, elementBudget, env, false, true);
                 break;
