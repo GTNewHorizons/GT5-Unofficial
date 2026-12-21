@@ -56,7 +56,6 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTESteamMultiBlockBase;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -146,7 +145,7 @@ public class MTESteamAlloySmelter extends MTESteamMultiBlockBase<MTESteamAlloySm
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         String anyNormalCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_normal_casing");
-        String anyTieredGlass = StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass");
+        String glass = StatCollector.translateToLocal("tile.glass.name");
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(getMachineType())
             .addSteamBulkMachineInfo(8, 1.25f, 0.625f)
@@ -159,16 +158,15 @@ public class MTESteamAlloySmelter extends MTESteamMultiBlockBase<MTESteamAlloySm
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Basic"))
             .addCasing("25-26", Casings.BronzePlatedBricks.getLocalizedName(), false)
-            .addCasing("4", anyTieredGlass, false)
+            .addCasing("4", glass, false)
             .addCasing("2", Casings.BronzePipeCasing.getLocalizedName(), false)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.HighPressure"))
             .addCasing("25-26", Casings.SolidSteelMachineCasing.getLocalizedName(), false)
-            .addCasing("4", anyTieredGlass, false)
+            .addCasing("4", glass, false)
             .addCasing("2", Casings.SteelPipeCasing.getLocalizedName(), false)
             .addStructureInfo("")
             .addSubChannel(STEAM_PRESSURE_TIER)
-            .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         return tt;
     }

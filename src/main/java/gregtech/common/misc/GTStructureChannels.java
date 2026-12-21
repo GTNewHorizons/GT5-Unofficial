@@ -38,6 +38,7 @@ public enum GTStructureChannels implements IStructureChannels {
     LSC_CAPACITOR("capacitor"),
     STRUCTURE_HEIGHT("height"),
     STRUCTURE_LENGTH("length"),
+    STRUCTURE_WIDTH("width"),
     PIPE_CASING("pipe"),
     ITEM_PIPE_CASING("item_pipe"),
     PSS_CELL("cell"),
