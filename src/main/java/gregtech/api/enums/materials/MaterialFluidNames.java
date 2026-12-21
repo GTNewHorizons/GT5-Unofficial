@@ -992,9 +992,9 @@ public final class MaterialFluidNames {
         m.put("MoltenProtoHalkoniteBase", new FluidNames("protohalkonitebase", null, null, null));
         m.put("RichNetherWaste", new FluidNames(RULE, null, null, null));
         m.put("StargateCrystalSlurry", new FluidNames("sgcrystalslurry", null, null, null));
-        m.put("spatialFluid", new FluidNames("spatialfluid", null, null, null));
+        m.put("SpatialFluid", new FluidNames("spatialfluid", null, null, null));
         m.put("StableBaryonicMatter", new FluidNames("stablebaryonicmatter", null, null, null));
-        m.put("temporalFluid", new FluidNames("temporalfluid", null, null, null));
+        m.put("TemporalFluid", new FluidNames("temporalfluid", null, null, null));
     }
 
 
