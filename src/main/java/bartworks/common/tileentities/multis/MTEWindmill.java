@@ -304,7 +304,6 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill> implemen
             TooltipHelper.recipeSlotLimit(getItemOutputLimit()));
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.windmill"))
-            .addSpecLines(describeSpec())
             .addInfoAll(windmillInfo.toArray(new String[0]))
             .beginStructureBlock(7, 12, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))

@@ -292,7 +292,6 @@ public class MTESteamCentrifuge extends MTESteamMultiBlockBase<MTESteamCentrifug
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(getMachineType())
-            .addSpecLines(describeSpec())
             .addInfo(StatCollector.translateToLocal("GT5U.MBTT.Steam.HighPressure"))
             .beginStructureBlock(5, 5, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))

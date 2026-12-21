@@ -134,7 +134,6 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.macerator_ims"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "industrial-maceration-stack"),
                 ImmutableMap.<String, Object>builder()

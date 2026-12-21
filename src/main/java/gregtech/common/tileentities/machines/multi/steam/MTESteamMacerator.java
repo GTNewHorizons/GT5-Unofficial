@@ -290,7 +290,6 @@ public class MTESteamMacerator extends MTESteamMultiBlockBase<MTESteamMacerator>
         String anyNormalCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_normal_casing");
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(getMachineType())
-            .addSpecLines(describeSpec())
             .addInfo(TooltipHelper.recipeSlotLimit(getItemOutputLimit()))
             .addInfo(StatCollector.translateToLocal("GT5U.MBTT.Steam.HighPressure"))
             .beginStructureBlock(3, 4, 3, true)

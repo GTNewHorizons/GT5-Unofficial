@@ -181,7 +181,6 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.naquadah_fuel_refinery"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "naquadah-fuel-refinery"))
             .addSupportAny()
             .beginStructureBlock(27, 27, 5, false)

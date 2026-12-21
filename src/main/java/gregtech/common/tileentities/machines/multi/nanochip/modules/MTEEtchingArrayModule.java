@@ -187,7 +187,6 @@ public class MTEEtchingArrayModule extends MTENanochipAssemblyModuleBase<MTEEtch
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "nanochip-etching-array"))
             .beginStructureBlock(7, 7, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))

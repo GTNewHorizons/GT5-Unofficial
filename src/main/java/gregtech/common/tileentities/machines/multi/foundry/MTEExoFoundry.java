@@ -485,7 +485,6 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
         // UNSET is not a selectable module, so it is not counted as an option
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.fluid_solidifier"))
-            .addSpecLines(describeSpec())
             .addBulkMachineInfo(foundryData.parallelScaleBase, foundryData.speedModifierBase, foundryData.euEffBase)
             .addMarkdown(new ResourceLocation("gregtech", "exo-foundry"), ImmutableMap.of(
                 "min_tier_where_modules_needed", MIN_TIER_WHERE_MODULES_NEEDED,

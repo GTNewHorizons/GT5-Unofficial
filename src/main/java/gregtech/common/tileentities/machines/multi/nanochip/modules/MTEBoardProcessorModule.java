@@ -147,7 +147,6 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-board-processor"),
                 ImmutableMap.<String, Object>builder()

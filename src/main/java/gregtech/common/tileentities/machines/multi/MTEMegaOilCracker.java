@@ -208,7 +208,6 @@ public class MTEMegaOilCracker extends MTEExtendedPowerMultiBlockBase<MTEMegaOil
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.cracker"))
             .addInfo(TooltipHelper.coloredText(TooltipHelper.italicText(StatCollector.translateToLocal("gt.mbtt.flavor.mega_oil_cracker")), EnumChatFormatting.DARK_GRAY))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "mega-oil-cracker"),
                 ImmutableMap.<String, Object>builder()

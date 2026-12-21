@@ -103,7 +103,6 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
         final String anyBottomCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing");
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.geothermal_heat_pump"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "deep-earth-heating-pump"),
                 ImmutableMap.of(

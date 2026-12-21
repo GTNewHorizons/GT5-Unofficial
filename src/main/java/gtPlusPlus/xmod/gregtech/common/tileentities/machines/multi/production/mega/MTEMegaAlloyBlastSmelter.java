@@ -254,7 +254,6 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.mega_fluid_alloy_cooker"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "mega-alloy-blast-smelter"),
                 ImmutableMap.of(

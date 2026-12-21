@@ -62,9 +62,7 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase imp
         .amperage((machine, knobs) -> machine.getMaxParallels())
         .noAmperageOverclocks()
         .speed((machine, knobs) -> machine.getSpeed())
-        .parallels(
-            "gtnhintergalactic.spec.assembler_module.parallels",
-            (machine, knobs) -> Math.min(machine.getMaxParallels(), knobs.get(PARALLEL_SETTING)))
+        .parallels((machine, knobs) -> Math.min(machine.getMaxParallels(), knobs.get(PARALLEL_SETTING)))
         .requires("gtnhintergalactic.spec.assembler_module.module_tier", TileEntityModuleAssembler::checkModuleTier)
         .neiRecipeView(TileEntityModuleAssembler::getNeiTierLabel, EnergyLines.EU)
         .build();
@@ -226,9 +224,7 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase imp
                 ImmutableMap.<String, Object>builder()
                     .put("voltageTier", this.getTier())
                     .put("moduleTier", this.tModuleTier)
-                    .put("speed", (int) (this.getSpeed() * 100))
                     .put("motorTier", this.getNeededMotorTier())
-                    .put("parallels", this.getMaxParallels())
                     .build())
             .beginStructureBlock(1, 5, 2, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))

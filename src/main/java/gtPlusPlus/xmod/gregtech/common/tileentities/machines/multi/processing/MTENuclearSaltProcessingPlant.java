@@ -88,7 +88,6 @@ public class MTENuclearSaltProcessingPlant extends MTEExtendedPowerMultiBlockBas
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.nuclear_salt_processing_plant"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "nuclear-salt-processing-plant"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(9, 5, 3, true)

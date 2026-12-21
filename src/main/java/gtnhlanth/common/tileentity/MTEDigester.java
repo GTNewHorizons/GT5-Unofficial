@@ -169,7 +169,6 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gtnhlanth.tt.digester.machinetype"))
             .addMarkdown(new ResourceLocation("gregtech", "digester"))
-            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(7, 4, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))

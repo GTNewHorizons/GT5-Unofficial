@@ -217,7 +217,6 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.distillery"))
             .addMarkdown(new ResourceLocation("gregtech", "advanced-distillation-tower-distillery"))
             .addMarkdown(new ResourceLocation("gregtech", "advanced-distillation-tower-tower"))
-            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginVariableStructureBlock(3, 3, 3, 12, 3, 3, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))

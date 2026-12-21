@@ -108,7 +108,6 @@ public class MTEMegaChemicalReactor extends MTEExtendedPowerMultiBlockBase<MTEMe
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.mega_chemical_reactor"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "mega-chemical-reactor"))
             .addSupportAny()
             .beginStructureBlock(5, 5, 9, false)

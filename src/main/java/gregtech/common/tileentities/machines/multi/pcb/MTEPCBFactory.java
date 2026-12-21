@@ -787,7 +787,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             .translateToLocal("gt.mbtt.structure.any_photolithographic_casing");
         String naniteBus = StatCollector.translateToLocal("GT5U.MBTT.NaniteContainmentBus");
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.circuit_board_fabricator"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "pcb-factory"),
                 ImmutableMap.of(

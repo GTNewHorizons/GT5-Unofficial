@@ -188,7 +188,6 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.chemical_plant"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "chemical-plant"),
                 ImmutableMap.<String, Object>builder()

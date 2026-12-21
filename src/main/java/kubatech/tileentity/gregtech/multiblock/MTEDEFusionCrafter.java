@@ -165,7 +165,6 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("kubatech.multiblock.DEFusionCrafter.machine_type"))
-            .addSpecLines(describeSpec())
             .beginStructureBlock(5, 10, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("19-45", StatCollector.translateToLocal("defc.casing.7.name"), false)

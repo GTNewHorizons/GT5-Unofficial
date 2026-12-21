@@ -141,7 +141,6 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
         // spotless:off
         final String anyCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_casing");
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.oil_cracker"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "oil-cracker"),
                 ImmutableMap.<String, Object>builder()

@@ -616,7 +616,6 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
                     .put("max_discount", formatNumber(100 * maximum_discount))
                     .put("decay_rate", formatNumber(efficiency_decay_rate))
                     .build())
-            .addSpecLines(describeSpec())
             .addSupportAny()
             .beginStructureBlock(33, 24, 33, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.middle_3rd_layer"))

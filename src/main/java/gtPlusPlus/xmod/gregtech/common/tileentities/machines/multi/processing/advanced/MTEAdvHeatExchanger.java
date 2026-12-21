@@ -144,7 +144,6 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
         putCoolantVars(vars, "coolant", "ic2hotcoolant");
         putCoolantVars(vars, "salt", "molten.solarsalthot");
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.extra_large_heat_exchanger"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "advanced-heat-exchanger"), vars.build())
             .beginStructureBlock(5, 9, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))

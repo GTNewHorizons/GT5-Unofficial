@@ -267,7 +267,6 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.research.type"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "research-station"))
             .addSupportAny()
             .beginStructureBlock(3, 7, 7, false)

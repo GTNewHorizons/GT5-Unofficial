@@ -93,7 +93,6 @@ public class MTEElementalDuplicator extends MTEExtendedPowerMultiBlockBase<MTEEl
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.replicator"))
             .addMarkdown(new ResourceLocation("gregtech", "elemental-duplicator"))
-            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(9, 6, 9, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.top_center_6th_layer"))

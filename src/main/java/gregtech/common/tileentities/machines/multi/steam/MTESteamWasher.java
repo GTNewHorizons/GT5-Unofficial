@@ -311,7 +311,6 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
         String anyTieredGlass = StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass");
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(getMachineType())
-            .addSpecLines(describeSpec())
             .addInfo(StatCollector.translateToLocal("GT5U.MBTT.Steam.HighPressure"))
             .addInfo(StatCollector.translateToLocal("GT5U.MBTT.Steam.ScrewdriverMode"))
             .beginStructureBlock(9, 6, 5, false)

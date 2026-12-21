@@ -118,6 +118,7 @@ public class MultiblockTooltipBuilder {
 
     private int tierNoteIndex = -1;
     private int knobChannelIndex;
+    private int specLineIndex;
 
     private boolean deprecated;
 
@@ -142,6 +143,7 @@ public class MultiblockTooltipBuilder {
      */
     public MultiblockTooltipBuilder addMachineType(String machine) {
         iLines.add(TT_machineType + COLON + EnumChatFormatting.YELLOW + machine + EnumChatFormatting.RESET);
+        specLineIndex = iLines.size();
         return this;
     }
 
@@ -153,12 +155,6 @@ public class MultiblockTooltipBuilder {
      */
     public MultiblockTooltipBuilder addInfo(String info) {
         iLines.add(info);
-        return this;
-    }
-
-    /** Adds the lines of {@code MTEMultiBlockBase.describeSpec()}. */
-    public MultiblockTooltipBuilder addSpecLines(List<String> specLines) {
-        iLines.addAll(specLines);
         return this;
     }
 
@@ -1739,6 +1735,14 @@ public class MultiblockTooltipBuilder {
         final List<String> lines = new ArrayList<>(Arrays.asList(sArray));
         lines.addAll(knobChannelIndex, channelLines);
         sArray = lines.toArray(new String[0]);
+        return this;
+    }
+
+    /** Inserts {@code specLines} after the machine type line of the finished tooltip. */
+    public MultiblockTooltipBuilder addSpecLines(List<String> specLines) {
+        final List<String> lines = new ArrayList<>(Arrays.asList(iArray));
+        lines.addAll(specLineIndex, specLines);
+        iArray = lines.toArray(new String[0]);
         return this;
     }
 

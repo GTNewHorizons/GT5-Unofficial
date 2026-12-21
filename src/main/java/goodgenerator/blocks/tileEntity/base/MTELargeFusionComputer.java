@@ -242,11 +242,6 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        final OverclockCalculator catalystCalculator = createCalculator(
-            MTEFusionComputer.createNeiKnobs(
-                new KnobValues().with(MTEFusionComputer.RUNNING_ON_LOAD, false),
-                tier(),
-                MAX_ENERGY_HATCHES));
         // spotless:off
         tt.addMachineType(translateToLocal("gt.mbtt.machine_type.fusion_reactor"))
             .addMarkdown(
@@ -255,10 +250,6 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
                     .put("power", getSingleHatchPower())
                     .put("capacity", capableStartupCanonical() / MAX_ENERGY_HATCHES)
                     .put("tier", tier())
-                    .put("base_para", getMaxPara())
-                    .put("per_tier_para", getMaxPara())
-                    .put("eu_per_oc", catalystCalculator.getEUtIncreasePerOC())
-                    .put("time_per_oc", catalystCalculator.getDurationDecreasePerOC())
                     .build())
             .addSupportMultiAmp()
             .beginStructureBlock(47, 7, 47, false)

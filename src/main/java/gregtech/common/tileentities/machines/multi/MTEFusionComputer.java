@@ -192,19 +192,14 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        final OverclockCalculator catalystCalculator = createCalculator(
-            createNeiKnobs(new KnobValues().with(RUNNING_ON_LOAD, false), tier(), MAX_ENERGY_HATCHES));
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.fusion_reactor"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "fusion-computer"),
                 ImmutableMap.<String, Object>builder()
                     .put("power", GTValues.V[tier()] / MAX_ENERGY_HATCHES)
                     .put("capacity", capableStartupCanonical() / MAX_ENERGY_HATCHES)
                     .put("tier", tier())
-                    .put("eu_per_oc", catalystCalculator.getEUtIncreasePerOC())
-                    .put("time_per_oc", catalystCalculator.getDurationDecreasePerOC())
                     .build())
             .beginStructureBlock(15, 3, 15, false)
             .addController(translateToLocal("gt.mbtt.structure.middle_center_2nd_layer"))

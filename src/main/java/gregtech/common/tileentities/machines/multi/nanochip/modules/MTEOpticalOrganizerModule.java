@@ -154,7 +154,6 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-optical-organizer"),
                 ImmutableMap.<String, Object>builder()

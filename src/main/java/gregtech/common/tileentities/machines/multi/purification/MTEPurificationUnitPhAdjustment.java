@@ -315,7 +315,6 @@ public class MTEPurificationUnitPhAdjustment extends MTEPurificationUnitBase<MTE
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.purification_unit_ph_adjustment"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "purification/unit-ph-adjustment"),
                 ImmutableMap.<String, Object>builder()

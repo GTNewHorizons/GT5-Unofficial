@@ -399,7 +399,6 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.black_hole_compressor"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "black-hole-compressor"),
                 ImmutableMap.<String, Object>builder().put("bhc_eu", BLACK_HOLE_EU_MULTIPLIER).build())
             .addSupportAny()

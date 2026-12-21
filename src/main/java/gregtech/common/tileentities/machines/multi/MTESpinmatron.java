@@ -425,19 +425,13 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
                 new ResourceLocation("gregtech", "spinmatron"),
                 ImmutableMap.<String, Object>builder()
                     .put("slots_per_tier", TURBINE_SLOTS_PER_TIER)
-                    .put("parallels", PARALLELS_PER_ROTOR_LEVEL)
-                    .put("speed", Math.round(BASE_SPEED * 100))
-                    .put("eu_eff", Math.round(BASE_EU_MODIFIER * 100))
                     .put("fluid_per_tier", FLUID_PER_RECIPE_TIER)
                     .put("tier2_mult", TIER2_FLUID_PARALLEL_MULTIPLIER)
-                    .put("light_speed", 100)
                     .put("light_offset", LIGHT_MODE_TIER_OFFSET)
                     .put("heavy_div", HEAVY_MODE_PARALLEL_DIVISOR)
-                    .put("heavy_eu", HEAVY_MODE_EU_MULTIPLIER)
                     .build())
             .addSeparator()
             .addSupportAny()
-            .addSpecLines(describeSpec())
             .addSeparator()
             .addInfo(
                 EnumChatFormatting.DARK_RED + "" + EnumChatFormatting.ITALIC + "" + EnumChatFormatting.BOLD

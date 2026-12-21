@@ -209,7 +209,6 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
         final String anyCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_casing");
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.bacterial_vat"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "bio-vat"),
             ImmutableMap.of(
                 "eff_mult", formatNumber(Configuration.Multiblocks.bioVatMaxParallelBonus + 1)))

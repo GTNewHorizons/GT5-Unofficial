@@ -280,7 +280,6 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.heat_exchanger"))
-            .addSpecLines(describeSpec())
             // dryHeatMaximum counts recipe runs, each recipe takes 1 second
             .addMarkdown(new ResourceLocation("gregtech", "thermal-boiler"), ImmutableMap.of("explode_seconds", formatNumber(dryHeatMaximum)))
             .beginStructureBlock(5, 5, 5, false)

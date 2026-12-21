@@ -452,5 +452,4 @@ gt.blockmachines.projectmodulepumpt2.name=Space Pumping Module Mk-II
 gt.blockmachines.projectmodulepumpt3.name=Space Pumping Module Mk-III
 gt.blockmachines.projectmoduleresearch.name=Space Research Module
 gt.blockmachines.spaceelevator.name=Space Elevator
-gtnhintergalactic.spec.assembler_module.parallels=Parallels up to the parallel setting
 gtnhintergalactic.spec.assembler_module.module_tier=Recipe module tier at most the module tier

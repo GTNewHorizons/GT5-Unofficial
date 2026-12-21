@@ -120,7 +120,6 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.mass_fabricator"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "mass-fabricator"),
                 ImmutableMap.of("scrap_chance", SCRAP_CHANCE_PER_TIER / 100))

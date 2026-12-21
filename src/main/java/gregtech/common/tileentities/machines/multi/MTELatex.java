@@ -260,7 +260,6 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.cable_coater"))
-            .addSpecLines(describeSpec())
             .addInfo(
                 EnumChatFormatting.DARK_GRAY + ""
                     + EnumChatFormatting.ITALIC

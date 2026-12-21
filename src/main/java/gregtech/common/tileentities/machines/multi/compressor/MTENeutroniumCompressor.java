@@ -140,7 +140,6 @@ public class MTENeutroniumCompressor extends MTEExtendedPowerMultiBlockBase<MTEN
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.neutronium_compressor"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "neutronium-compressor"))
             .beginStructureBlock(11, 11, 11, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))

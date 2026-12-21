@@ -192,7 +192,6 @@ public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBa
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nanochip-superconductor-splitter"),
                 // todo: maybe make this more interesting / use higher tier coolants for higher tier sc

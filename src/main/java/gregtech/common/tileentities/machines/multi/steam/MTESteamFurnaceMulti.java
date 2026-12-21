@@ -192,8 +192,7 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
     protected MultiblockTooltipBuilder createTooltip() {
         String anyNormalCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_normal_casing");
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(getMachineType())
-            .addSpecLines(describeSpec());
+        tt.addMachineType(getMachineType());
         if (EtFuturumRequiem.isModLoaded()) {
             tt.addMarkdown(new ResourceLocation("gregtech", "steam-furnace-modes"))
                 .addSeparator();

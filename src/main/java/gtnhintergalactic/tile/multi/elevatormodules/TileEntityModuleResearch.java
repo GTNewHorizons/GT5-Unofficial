@@ -75,7 +75,6 @@ public class TileEntityModuleResearch extends TileEntityModuleBase {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.module.name"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "space/research-module"))
             .beginStructureBlock(1, 5, 2, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))

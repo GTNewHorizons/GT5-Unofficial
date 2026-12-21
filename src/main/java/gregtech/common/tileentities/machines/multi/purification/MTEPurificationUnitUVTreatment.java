@@ -218,7 +218,6 @@ public class MTEPurificationUnitUVTreatment extends MTEPurificationUnitBase<MTEP
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.purification_unit_uv_treatment"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "purification/unit-uv-treatment"),
                 ImmutableMap.<String, Object>builder()

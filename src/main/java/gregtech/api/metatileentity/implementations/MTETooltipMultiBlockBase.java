@@ -56,7 +56,8 @@ public abstract class MTETooltipMultiBlockBase extends MTEMultiBlockBase impleme
         int tId = getBaseMetaTileEntity().getMetaTileID();
         MultiblockTooltipBuilder tooltip = tooltips.get(tId);
         if (tooltip == null) {
-            tooltip = createTooltip().addKnobChannels(getKnobs());
+            tooltip = createTooltip().addKnobChannels(getKnobs())
+                .addSpecLines(describeSpec());
             tooltips.set(tId, tooltip);
         }
         return tooltip;

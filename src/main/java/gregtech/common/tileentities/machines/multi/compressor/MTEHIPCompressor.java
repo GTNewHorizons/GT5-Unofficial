@@ -212,7 +212,6 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
                     .put("base_cooling", BASE_COOLING_PER_SECOND)
                     .put("cooling_increase", COOLING_INCREASE_PER_SECOND)
                     .build())
-            .addSpecLines(describeSpec())
             .beginStructureBlock(15, 10, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("95-124", Casings.ElectricCompressorCasing.getLocalizedName(), false)

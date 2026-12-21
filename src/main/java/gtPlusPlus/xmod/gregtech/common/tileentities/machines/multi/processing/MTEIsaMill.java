@@ -124,7 +124,6 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.grinding_machine"))
             .addMarkdown(new ResourceLocation("gregtech", "isamill"))
-            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(3, 3, 8, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))

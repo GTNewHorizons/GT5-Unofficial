@@ -81,7 +81,6 @@ public class MTEAutoCrafter extends MTEExtendedPowerMultiBlockBase<MTEAutoCrafte
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.auto_assembler"))
             .addMarkdown(new ResourceLocation("gregtech", "auto-crafter"))
-            .addSpecLines(describeSpec())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(3, 3, 3, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))

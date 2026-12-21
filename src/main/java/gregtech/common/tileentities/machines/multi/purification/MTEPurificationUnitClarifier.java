@@ -174,7 +174,6 @@ public class MTEPurificationUnitClarifier extends MTEPurificationUnitBase<MTEPur
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.purification_unit_clarifier"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "purification/unit-clarifier"),
                 ImmutableMap.of(

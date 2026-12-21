@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -18,11 +17,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -104,16 +101,6 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.thermal_centrifuge"))
-            .addMarkdown(
-                new ResourceLocation("gregtech", "industrial-thermal-centrifuge"),
-                ImmutableMap.<String, Object>builder()
-                    .put("parallels", formatNumber(BASE_PARALLELS))
-                    .put("parallels_bonus", formatNumber(PARALLELS_PER_SOLENOID))
-                    .put("speed", formatNumber(BASE_SPEED_BONUS * 100))
-                    .put("speed_bonus", formatNumber(SPEED_PER_COIL * 100))
-                    .put("eu_eff", formatNumber(BASE_EU_MULTIPLIER * 100))
-                    .put("eu_eff_bonus", formatNumber(HEATING_COIL_EU_MULTIPLIER))
-                    .build())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(5, 8, 6, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))

@@ -261,7 +261,6 @@ public class MTEPurificationUnitBaryonicPerfection
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.purification_unit_baryonic_perfection"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "purification/unit-baryonic-perfection"),
                 ImmutableMap.<String, Object>builder()

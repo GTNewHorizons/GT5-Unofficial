@@ -133,7 +133,6 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
             "oxygenPerSec",
             formatNumber(OXYGEN_PER_SEC));
         tt.addMachineType(StatCollector.translateToLocal("kekztech.multiblock.SOFuelCell.machine_type"))
-            .addSpecLines(describeSpec())
             .addStructureDeprecatedLine()
             .addMarkdown(new ResourceLocation("gregtech", "so-fuel-cell-mk1-legacy"), vars)
             .beginStructureBlock(3, 3, 5, false)

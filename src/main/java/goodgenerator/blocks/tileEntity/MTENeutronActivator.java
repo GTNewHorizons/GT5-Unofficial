@@ -195,7 +195,6 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.neutron_activator"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "neutron-activator"))
             .beginVariableStructureBlock(5, 5, 6, 256, 5, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))

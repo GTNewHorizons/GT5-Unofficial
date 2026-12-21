@@ -131,7 +131,6 @@ public class MTEIndustrialCompressor extends MTEExtendedPowerMultiBlockBase<MTEI
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.electric_compressor"))
-            .addSpecLines(describeSpec())
             .beginStructureBlock(7, 8, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("95-103", Casings.ElectricCompressorCasing.getLocalizedName(), false)

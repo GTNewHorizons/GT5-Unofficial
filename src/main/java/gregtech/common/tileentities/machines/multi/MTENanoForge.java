@@ -764,7 +764,6 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.nanite_fabricator"))
             .addMarkdown(new ResourceLocation("gregtech", "nano-forge"))
-            .addSpecLines(describeSpec())
             .addSupportAny()
             .beginStructureBlock(41, 52, 41, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))

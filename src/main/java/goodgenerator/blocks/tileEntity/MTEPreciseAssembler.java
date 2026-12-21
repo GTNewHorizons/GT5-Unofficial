@@ -228,7 +228,6 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.precise_assembler"))
             .addMarkdown(new ResourceLocation("gregtech", "precise-assembler"))
-            .addSpecLines(describeSpec())
             .addSupportAny()
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(9, 5, 5, true)

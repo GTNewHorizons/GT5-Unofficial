@@ -231,7 +231,6 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
         StructureWrapperTooltipBuilder<MTEBECIONode> tt = new StructureWrapperTooltipBuilder<>(structure);
 
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.bec_io_node"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec/ionode"));
 
         // spotless:off

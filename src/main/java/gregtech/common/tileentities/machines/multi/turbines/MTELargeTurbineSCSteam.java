@@ -149,7 +149,6 @@ public class MTELargeTurbineSCSteam extends MTELargeTurbineBase {
     protected MultiblockTooltipBuilder createTooltip() {
         return new MultiblockTooltipBuilder()
             .addMachineType(StatCollector.translateToLocalFormatted("gt.mbtt.machine_type.steam_turbine", "LST-SC"))
-            .addSpecLines(describeSpec())
             .addMarkdown(new ResourceLocation("gregtech", "large-sc-steam-turbine"))
             .beginStructureBlock(3, 3, 6, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))

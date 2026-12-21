@@ -236,7 +236,6 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType("Fluid Extractor, LFE")
-            .addSpecLines(describeSpec())            
             .beginStructureBlock(5, 9, 5, false)
             .addEnergyHatchGlassTier()
             .addController("Front bottom center")

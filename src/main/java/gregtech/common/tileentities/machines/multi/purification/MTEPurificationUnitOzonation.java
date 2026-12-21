@@ -185,7 +185,6 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.purification_unit_ozonation"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "purification/unit-ozonation"),
                 ImmutableMap.of(

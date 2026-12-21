@@ -131,7 +131,6 @@ public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclear
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.molten_salt_reactor"))
-            .addSpecLines(describeSpec())
             .addMarkdown(
                 new ResourceLocation("gregtech", "nuclear-reactor"),
                 ImmutableMap.<String, Object>builder()

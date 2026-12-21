@@ -117,7 +117,6 @@ public class MTELargeChemicalReactor extends MTEEnhancedMultiBlockBase<MTELargeC
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.large_chemical_reactor"))
             .addMarkdown(new ResourceLocation("gregtech", "large-chemical-reactor"))
-            .addSpecLines(describeSpec())
             .beginStructureBlock(3, 3, 3, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
             .addCasing("8-22", Casings.ChemicallyInertMachineCasing.getLocalizedName(), false)
