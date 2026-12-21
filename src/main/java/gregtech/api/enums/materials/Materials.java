@@ -4214,8 +4214,7 @@ public class Materials {
             .generateShape(Shapes.electrode)
             .build();
 
-        Materials.ActivatedNetherite = MaterialLibAPI.newMaterial("gregtech", "ActivatedNetherite", TextureSet.of("gregtech", "ROUGH"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/activatednetherite"), TextureSet.of("gregtech", "NONE"))
+        Materials.ActivatedNetherite = MaterialLibAPI.newMaterial("gregtech", "ActivatedNetherite", TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF9C575A)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -9563,8 +9562,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, Formula.of("SiO₂"))
             .build();
 
-        Materials.Lazurite = MaterialLibAPI.newMaterial("gregtech", "Lazurite", TextureSet.of("gregtech", "CUSTOM/GEM_LAPIS"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "ROUGH"), TextureSet.of("gregtech", "NONE"))
+        Materials.Lazurite = MaterialLibAPI.newMaterial("gregtech", "Lazurite", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF6478FF)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
@@ -9586,8 +9584,7 @@ public class Materials {
             .setProperty(GTMaterialProperties.FORMULA, Formula.of("Al₆Si₆Ca₈Na₈"))
             .build();
 
-        Materials.Sodalite = MaterialLibAPI.newMaterial("gregtech", "Sodalite", TextureSet.of("gregtech", "CUSTOM/GEM_LAPIS"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "ROUGH"), TextureSet.of("gregtech", "NONE"))
+        Materials.Sodalite = MaterialLibAPI.newMaterial("gregtech", "Sodalite", TextureSet.of("gregtech", "ROUGH"))
             .setTint(0xFF1414FF)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
@@ -12106,7 +12103,6 @@ public class Materials {
             .build();
 
         Materials.BisphenolA = MaterialLibAPI.newMaterial("gregtech", "BisphenolA", TextureSet.of("gregtech", "FLUID"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/bisphenola"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFD4AA00)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -12204,7 +12200,6 @@ public class Materials {
             .build();
 
         Materials.CharcoalByproducts = MaterialLibAPI.newMaterial("gregtech", "CharcoalByproducts", TextureSet.of("gregtech", "FLUID"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/charcoalbyproducts"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF784421)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
@@ -13204,7 +13199,6 @@ public class Materials {
             .build();
 
         Materials.Gas = MaterialLibAPI.newMaterial("gregtech", "Gas", TextureSet.of("gregtech", "FLUID"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/gas"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFFFF)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
@@ -13268,7 +13262,6 @@ public class Materials {
             .build();
 
         Materials.Naphtha = MaterialLibAPI.newMaterial("gregtech", "Naphtha", TextureSet.of("gregtech", "FLUID"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/naphtha"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFF00)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -13294,7 +13287,6 @@ public class Materials {
             .build();
 
         Materials.LightFuel = MaterialLibAPI.newMaterial("gregtech", "LightFuel", TextureSet.of("gregtech", "FLUID"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/lightfuel"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFF00)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
@@ -13323,7 +13315,6 @@ public class Materials {
     private static void initPart13() {
         // spotless:off
         Materials.HeavyFuel = MaterialLibAPI.newMaterial("gregtech", "HeavyFuel", TextureSet.of("gregtech", "FLUID"))
-            .setFallbackTextureSets(TextureSet.of("gregtech", "CUSTOM/heavyfuel"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFF00)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
