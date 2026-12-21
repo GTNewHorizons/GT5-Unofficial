@@ -1,7 +1,5 @@
 package gregtech.common.tileentities.machines.multi;
 
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.debugCleanroom;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -126,25 +124,12 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
     private final Set<ICleanroomReceiver> cleanroomReceivers = new HashSet<>();
     private int mHeight = -1;
 
-    // Definition just to include channels, no shapes
-    private static final IStructureDefinition<MTECleanroom> STRUCTURE_DEFINITION = StructureDefinition
-        .<MTECleanroom>builder()
-        .addChannel(GTStructureChannels.STRUCTURE_WIDTH.get(), 3, MAX_WIDTH)
-        .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 3, MAX_WIDTH)
-        .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 4, MAX_HEIGHT)
-        .build();
-
     public MTECleanroom(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
     }
 
     public MTECleanroom(String aName) {
         super(aName);
-    }
-
-    @Override
-    public IStructureDefinition<MTECleanroom> getStructureDefinition() {
-        return STRUCTURE_DEFINITION;
     }
 
     @Override
@@ -739,45 +724,6 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
     @Override
     public ITexture getCasingTexture() {
         return TextureFactory.of(BLOCK_PLASCRETE);
-    }
-
-    // Lazy because CASING_BLOCK / FILTER_BLOCK are only assigned in onConfigLoad().
-    private static final IStructureElement<MTECleanroom> CASING_ELEMENT = lazy(t -> ofBlock(CASING_BLOCK, CASING_META));
-    private static final IStructureElement<MTECleanroom> FILTER_ELEMENT = lazy(t -> ofBlock(FILTER_BLOCK, FILTER_META));
-
-    /**
-     * Offsets from the controller to each wall for the given hologram channel values.
-     * Width runs along X, length along Z, height is total height (floor + ceiling included).
-     * For even sizes the controller sits on the lower of the two middle blocks, which the
-     * structure check accepts (|min + max| <= 1).
-     */
-    private record BuildBounds(int xMin, int xMax, int zMin, int zMax, int yMin) {
-
-        static BuildBounds of(ItemStack holoStack) {
-            int width = GTStructureChannels.STRUCTURE_WIDTH.getValueLimited(holoStack, 3, MAX_WIDTH);
-            int length = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(holoStack, 3, MAX_WIDTH);
-            int height = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(holoStack, 4, MAX_HEIGHT);
-            return new BuildBounds(
-                -(width / 2),
-                width - 1 - width / 2,
-                -(length / 2),
-                length - 1 - length / 2,
-                -(height - 1));
-        }
-    }
-
-    /**
-     * Returns the element that belongs at the given offset, or null if nothing should be there
-     * (controller or interior air).
-     */
-    private static IStructureElement<MTECleanroom> getElementAt(BuildBounds b, int dx, int dy, int dz) {
-        if (dx == 0 && dy == 0 && dz == 0) return null; // controller
-
-        boolean edgeXZ = dx == b.xMin() || dx == b.xMax() || dz == b.zMin() || dz == b.zMax();
-
-        if (dy == b.yMin()) return CASING_ELEMENT; // floor
-        if (dy == 0) return edgeXZ ? CASING_ELEMENT : FILTER_ELEMENT; // ceiling
-        return edgeXZ ? CASING_ELEMENT : null; // walls, else interior space
     }
 
     @Override
