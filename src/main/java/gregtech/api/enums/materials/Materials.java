@@ -14365,7 +14365,6 @@ public class Materials {
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
             .removeShape(Shapes.ingotHot)
-            .removeShape(Shapes.plateDense)
             .removeShape(Shapes.plateDouble)
             .removeShape(Shapes.plateSuperdense)
             .removeShape(Shapes.spring)
