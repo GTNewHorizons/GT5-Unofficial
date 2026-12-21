@@ -14,27 +14,22 @@ import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 
 import gregtech.api.enums.HeatingCoilLevel;
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
-import gregtech.api.logic.spec.StandardBehaviours.CoilHeat;
-import gregtech.api.logic.spec.StandardBehaviours.DoublingPerTier;
 import gregtech.api.logic.spec.StandardBehaviours.EnergySetting;
-import gregtech.api.logic.spec.StandardBehaviours.Fixed;
 import gregtech.api.logic.spec.StandardBehaviours.MaxOverclocksUpToTier;
 import gregtech.api.logic.spec.StandardBehaviours.Measured;
 import gregtech.api.logic.spec.StandardBehaviours.MetadataAtMost;
-import gregtech.api.logic.spec.StandardBehaviours.PerUnit;
-import gregtech.api.logic.spec.StandardBehaviours.PerVoltageTier;
-import gregtech.api.logic.spec.StandardBehaviours.PowerPerTier;
 import gregtech.api.logic.spec.StandardBehaviours.RecipeTierAtMost;
 import gregtech.api.logic.spec.StandardBehaviours.RequiresRecipeHeat;
 import gregtech.api.logic.spec.StandardBehaviours.Setting;
-import gregtech.api.logic.spec.StandardBehaviours.SpeedPerUnit;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.OverclockCalculator;
 
 /** A lambda of a builder method takes the registered machine of the machine id and the knob values. */
@@ -53,7 +48,7 @@ public abstract sealed class Scope<M extends MTEMultiBlockBase, S extends Scope<
     }
 
     public S add(Behaviour<? super M> behaviour) {
-        return addPart(new BoundBehaviour<>(machineClass, behaviour), null);
+        return addBound(behaviour, null);
     }
 
     public S mode(MachineMode mode, Consumer<Stats<M>> body) {
@@ -77,8 +72,12 @@ public abstract sealed class Scope<M extends MTEMultiBlockBase, S extends Scope<
         return self();
     }
 
+    public S stat(Stat stat, ToDoubleBiFunction<M, KnobValues> value) {
+        return addMeasured(stat, null, value);
+    }
+
     public S parallels(int parallels) {
-        return addPart(new Fixed(Stat.PARALLELS, parallels), null);
+        return addMeasured(Stat.PARALLELS, null, (machine, knobs) -> parallels);
     }
 
     public S parallels(ToDoubleBiFunction<M, KnobValues> parallels) {
@@ -90,35 +89,47 @@ public abstract sealed class Scope<M extends MTEMultiBlockBase, S extends Scope<
     }
 
     public S parallelsPerVoltageTier(int parallelsPerTier) {
-        return addPart(new PerVoltageTier(Stat.PARALLELS, parallelsPerTier, 0, 0), null);
+        return addMeasured(
+            Stat.PARALLELS,
+            null,
+            (machine, knobs) -> parallelsPerTier * GTUtility.getTier(knobs.maxInputVoltage()));
     }
 
+    /** A ULV energy hatch counts as LV. */
     public S parallelsPerVoltageTierFromLv(int parallelsPerTier) {
-        return addPart(new PerVoltageTier(Stat.PARALLELS, parallelsPerTier, 0, 1), null);
+        return addMeasured(
+            Stat.PARALLELS,
+            null,
+            (machine, knobs) -> parallelsPerTier
+                * Math.max(VoltageIndex.LV, GTUtility.getTier(knobs.maxInputVoltage())));
     }
 
     public S parallelsPerUnit(Knob<Integer> knob, int parallelsPerUnit) {
-        return addPart(new PerUnit(Stat.PARALLELS, knob, parallelsPerUnit), null);
+        return addMeasured(Stat.PARALLELS, null, (machine, knobs) -> parallelsPerUnit * knobs.get(knob));
     }
 
     public S parallelsDoublingPerTier(Knob<?> knob, int baseParallels) {
-        return addPart(new DoublingPerTier(Stat.PARALLELS, knob, baseParallels), null);
+        return addMeasured(Stat.PARALLELS, null, (machine, knobs) -> baseParallels * (1L << knobs.index(knob)));
     }
 
     public S speed(double speed) {
-        return addPart(new Fixed(Stat.DURATION, 1 / speed), null);
+        return addMeasured(Stat.SPEED, null, (machine, knobs) -> speed);
     }
 
     public S speed(ToDoubleBiFunction<M, KnobValues> speed) {
-        return addMeasured(Stat.DURATION, null, (machine, knobs) -> 1 / speed.applyAsDouble(machine, knobs));
+        return addMeasured(Stat.SPEED, null, speed);
+    }
+
+    public S duration(ToDoubleBiFunction<M, KnobValues> factor) {
+        return addMeasured(Stat.DURATION, null, factor);
     }
 
     public S speedPerUnit(Knob<Integer> knob, double baseSpeed, double speedPerUnit) {
-        return addPart(new SpeedPerUnit(knob, baseSpeed, speedPerUnit), null);
+        return addMeasured(Stat.SPEED, null, (machine, knobs) -> baseSpeed + speedPerUnit * knobs.get(knob));
     }
 
     public S euUsage(double euUsage) {
-        return addPart(new Fixed(Stat.EU_USAGE, euUsage), null);
+        return addMeasured(Stat.EU_USAGE, null, (machine, knobs) -> euUsage);
     }
 
     public S euUsage(ToDoubleBiFunction<M, KnobValues> euUsage) {
@@ -126,11 +137,18 @@ public abstract sealed class Scope<M extends MTEMultiBlockBase, S extends Scope<
     }
 
     public S euDiscountPerTier(Knob<?> knob, double factorPerTier) {
-        return addPart(new PowerPerTier(Stat.EU_USAGE, knob, factorPerTier), null);
+        return addMeasured(
+            Stat.EU_USAGE,
+            null,
+            (machine, knobs) -> GTUtility.powInt(factorPerTier, knobs.index(knob) + 1));
     }
 
     public S coilHeat(Knob<HeatingCoilLevel> knob) {
-        return addPart(new CoilHeat(knob), null);
+        return addMeasured(
+            Stat.HEAT,
+            null,
+            (machine, knobs) -> knobs.get(knob)
+                .getHeat());
     }
 
     public S heat(ToDoubleBiFunction<M, KnobValues> heat) {
@@ -138,7 +156,10 @@ public abstract sealed class Scope<M extends MTEMultiBlockBase, S extends Scope<
     }
 
     public S heatPerVoltageTier(int heatPerTier, int fromTier) {
-        return addPart(new PerVoltageTier(Stat.HEAT, heatPerTier, fromTier, 0), null);
+        return addMeasured(
+            Stat.HEAT,
+            null,
+            (machine, knobs) -> heatPerTier * (GTUtility.getTier(knobs.maxInputVoltage()) - fromTier));
     }
 
     public S noOverclocks() {
@@ -147,6 +168,10 @@ public abstract sealed class Scope<M extends MTEMultiBlockBase, S extends Scope<
 
     public S perfectOverclocks() {
         return addSetting("gt.spec.setting.perfect_overclocks", OverclockCalculator::enablePerfectOC);
+    }
+
+    public S perfectOverclocks(ToDoubleBiFunction<M, KnobValues> count) {
+        return addMeasured(Stat.PERFECT_OVERCLOCKS, null, count);
     }
 
     public S heatOverclocks() {
@@ -219,68 +244,75 @@ public abstract sealed class Scope<M extends MTEMultiBlockBase, S extends Scope<
     }
 
     public S requiresRecipeHeat() {
-        return addPart(new RequiresRecipeHeat(), null);
+        return addBehaviour(new RequiresRecipeHeat(), null);
     }
 
-    public S requiresRecipeTierAtMost(ToIntBiFunction<M, KnobValues> machineTier) {
-        return addPart(new RecipeTierAtMost((machine, knobs) -> machineTier.applyAsInt(cast(machine), knobs)), null);
+    public S requiresRecipeTierAtMost(Knob<Integer> knob, int tierOffset) {
+        return addBehaviour(new RecipeTierAtMost(knob, tierOffset), null);
     }
 
     public S requiresMetadataAtMost(String langKey, RecipeMetadataKey<Integer> key, int maxValue) {
-        return addPart(new MetadataAtMost(key, maxValue), langKey);
+        return addBehaviour(new MetadataAtMost(key, maxValue), langKey);
     }
 
     public S requires(String langKey, Requirement<? super M> requirement) {
-        return addPart(
-            (Requirement<MTEMultiBlockBase>) (machine, knobs, recipe) -> requirement
-                .check(cast(machine), knobs, recipe),
-            langKey);
+        return addBound(new Behaviour<M>() {
+
+            @Override
+            public CheckRecipeResult check(StatTotals totals, M machine, KnobValues knobs, GTRecipe recipe) {
+                return requirement.check(machine, knobs, recipe);
+            }
+        }, langKey);
     }
 
     public S maxOverclocksUpToTier(ToIntBiFunction<M, KnobValues> machineTier) {
-        return addPart(
+        return addBehaviour(
             new MaxOverclocksUpToTier((machine, knobs) -> machineTier.applyAsInt(cast(machine), knobs)),
             null);
     }
 
     public S setting(String langKey, CalculatorSetting<? super M> setting) {
-        final Behaviour<MTEMultiBlockBase> behaviour = new Behaviour<>() {
+        return addBound(new Behaviour<M>() {
 
             @Override
-            public void contribute(StatTotals totals, MTEMultiBlockBase machine, KnobValues knobs) {}
-
-            @Override
-            public void configure(OverclockCalculator calculator, MTEMultiBlockBase machine, KnobValues knobs) {
-                setting.apply(cast(machine), knobs, calculator);
+            public void configure(OverclockCalculator calculator, M machine, KnobValues knobs) {
+                setting.apply(machine, knobs, calculator);
             }
-        };
-        return addPart(behaviour, langKey);
+        }, langKey);
     }
 
     public S recipeRule(String langKey, RecipeRule<? super M> rule) {
-        return addPart(
-            (RecipeRule<MTEMultiBlockBase>) (machine, knobs, calculator, recipe) -> rule
-                .apply(cast(machine), knobs, calculator, recipe),
-            langKey);
+        return addBound(new Behaviour<M>() {
+
+            @Override
+            public OverclockCalculator adjustForRecipe(OverclockCalculator calculator, M machine, KnobValues knobs,
+                GTRecipe recipe) {
+                return rule.apply(machine, knobs, calculator, recipe);
+            }
+        }, langKey);
     }
 
     private S addMeasured(Stat stat, @Nullable String langKey, ToDoubleBiFunction<M, KnobValues> value) {
-        return addPart(new Measured(stat, (machine, knobs) -> value.applyAsDouble(cast(machine), knobs)), langKey);
+        return addBehaviour(new Measured(stat, (machine, knobs) -> value.applyAsDouble(cast(machine), knobs)), langKey);
     }
 
     private S addSetting(@Nullable String langKey, UnaryOperator<OverclockCalculator> setting, Object... arguments) {
-        return addPart(new Setting(langKey, setting, List.of(arguments)), null);
+        return addBehaviour(new Setting(langKey, setting, List.of(arguments)), null);
     }
 
     private S addEnergySetting(@Nullable String langKey, ToLongBiFunction<M, KnobValues> value,
         ObjLongConsumer<OverclockCalculator> setter) {
         final ToLongBiFunction<MTEMultiBlockBase, KnobValues> bound = (machine, knobs) -> value
             .applyAsLong(cast(machine), knobs);
-        return addPart(new EnergySetting(bound, setter), langKey);
+        return addBehaviour(new EnergySetting(bound, setter), langKey);
     }
 
-    private S addPart(Part<MTEMultiBlockBase> part, @Nullable String langKey) {
-        entries.add(new Entry(conditions, part, langKey, isShown));
+    private S addBound(Behaviour<? super M> behaviour, @Nullable String langKey) {
+        return addBehaviour(new BoundBehaviour<>(machineClass, behaviour), langKey);
+    }
+
+    private S addBehaviour(Behaviour<MTEMultiBlockBase> behaviour, @Nullable String langKey) {
+        entries.add(new Entry(conditions, behaviour, langKey, isShown));
         return self();
     }
 
@@ -302,6 +334,12 @@ public abstract sealed class Scope<M extends MTEMultiBlockBase, S extends Scope<
         @Override
         public void configure(OverclockCalculator calculator, MTEMultiBlockBase machine, KnobValues knobs) {
             behaviour.configure(calculator, machineClass.cast(machine), knobs);
+        }
+
+        @Override
+        public OverclockCalculator adjustForRecipe(OverclockCalculator calculator, MTEMultiBlockBase machine,
+            KnobValues knobs, GTRecipe recipe) {
+            return behaviour.adjustForRecipe(calculator, machineClass.cast(machine), knobs, recipe);
         }
 
         @Override

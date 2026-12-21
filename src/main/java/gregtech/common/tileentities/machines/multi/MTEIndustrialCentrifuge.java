@@ -75,7 +75,7 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
     public static final MachineSpec<MTEIndustrialCentrifuge> SPEC = MachineSpec.builder(MTEIndustrialCentrifuge.class)
         .knob(MOMENTUM, machine -> machine.momentum)
         .euUsage(EU_EFFICIENCY)
-        .speed((machine, knobs) -> 1 / getSpeedWithMomentum(knobs.get(MOMENTUM)))
+        .speed((machine, knobs) -> getSpeedWithMomentum(knobs.get(MOMENTUM)))
         .parallels(
             (machine,
                 knobs) -> (int) (getParallelsPerTier(knobs.get(MOMENTUM)) * GTUtility.getTier(knobs.maxInputVoltage())))
@@ -226,7 +226,7 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
     }
 
     private static double getSpeedWithMomentum(int momentum) {
-        return 1.0D / (SPEED + EXTRA_SPEED * momentum / MOMENTUM_MAX);
+        return SPEED + EXTRA_SPEED * momentum / MOMENTUM_MAX;
     }
 
     public static double getParallelsPerTier(int momentum) {

@@ -13,6 +13,11 @@ public final class Knobs {
         .inItem("gt.knob.place.energy_hatch", EnergyHatch::getItem);
     public static final Knob<Integer> ENERGY_HATCH_COUNT = Knob.ofInt("gregtech:energy_hatch_count", 1, 16)
         .countOf(ENERGY_HATCH);
+    /**
+     * The axis of a tooltip line of a stat that changes with {@link KnobValues#inputEuTier}. The knob isn't in a spec.
+     * The log4 of a long is at most 31.
+     */
+    public static final Knob<Integer> INPUT_EU_TIER = Knob.ofInt("gregtech:input_eu_tier", 0, 31);
     public static final Knob<Boolean> EXOTIC_ENERGY_HATCH = Knob.ofBoolean("gregtech:exotic_energy_hatch");
     public static final Knob<Boolean> ENGINE_BOOST = Knob.ofBoolean("gregtech:engine_boost");
     /** The engine efficiency reaches 100 at {@code getMaxEfficiency()}. */

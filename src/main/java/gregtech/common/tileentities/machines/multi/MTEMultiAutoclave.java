@@ -70,7 +70,7 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
         .knob(StructureKnobs.ITEM_PIPE_CASING)
         .euUsage((machine, knobs) -> machine.euModifier(knobs.get(StructureKnobs.PIPE_CASING)))
         .speed(
-            (machine, knobs) -> 1 / machine.speedBoost(
+            (machine, knobs) -> machine.computeSpeed(
                 knobs.get(StructureKnobs.COIL)
                     .getTier() + 1))
         .parallelsPerUnit(StructureKnobs.ITEM_PIPE_CASING, 12)
@@ -216,8 +216,8 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
         return 1.0D - EU_USAGE_REDUCTION_PER_PIPE_CASING_TIER * fluidPipeTier;
     }
 
-    public double speedBoost(int coilTier) {
-        return 1.0D / (1.0D + 0.25D * coilTier);
+    public double computeSpeed(int coilTier) {
+        return 1.0D + 0.25D * coilTier;
     }
 
     @Override
@@ -254,7 +254,7 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
         list.add(
             StatCollector.translateToLocal("GT5U.multiblock.speed") + ": "
                 + EnumChatFormatting.WHITE
-                + dfNone.format(Math.max(0, 100 / speedBoost(tag.getInteger("coilTier"))))
+                + dfNone.format(Math.max(0, 100 * computeSpeed(tag.getInteger("coilTier"))))
                 + "%");
     }
 

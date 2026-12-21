@@ -74,7 +74,6 @@ import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEEndothermicFridgeGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -108,16 +107,7 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
         .totalInputVoltage()
         .speed((machine, knobs) -> knobs.get(SPEED_BOOST))
         .parallels((machine, knobs) -> Configuration.Multiblocks.megaMachinesMax)
-        .when(
-            FREEZER_TIER,
-            2,
-            stats -> stats.setting(
-                "gregtech.spec.endothermic_fridge.boosters",
-                (machine, knobs, calculator) -> calculator
-                    .setMachineHeat(knobs.get(BOOSTER_OVERCLOCKS) * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD)
-                    .setRecipeHeat(0)
-                    .setHeatOC(true)
-                    .setHeatDiscount(false)))
+        .when(FREEZER_TIER, 2, stats -> stats.perfectOverclocks((machine, knobs) -> knobs.get(BOOSTER_OVERCLOCKS)))
         .build();
 
     private static final IStructureDefinition<MTEEndothermicFridge> STRUCTURE_DEFINITION = StructureDefinition

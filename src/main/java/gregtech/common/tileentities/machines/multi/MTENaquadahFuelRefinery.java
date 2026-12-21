@@ -37,7 +37,6 @@ import gregtech.api.logic.knob.StructureKnob;
 import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
@@ -69,11 +68,7 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
             "gregtech.spec.naquadah_fuel_refinery.overclocks",
             (machine, knobs, calculator, recipe) -> calculator
                 .setMaxOverclocks(knobs.get(COIL_TIER) - recipe.mSpecialValue))
-        .requires(
-            "gregtech.spec.naquadah_fuel_refinery.coil_tier",
-            (machine, knobs, recipe) -> recipe.mSpecialValue <= knobs.get(COIL_TIER)
-                ? CheckRecipeResultRegistry.SUCCESSFUL
-                : CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue))
+        .requiresRecipeTierAtMost(COIL_TIER, 0)
         .build();
 
     public MTENaquadahFuelRefinery(String name) {

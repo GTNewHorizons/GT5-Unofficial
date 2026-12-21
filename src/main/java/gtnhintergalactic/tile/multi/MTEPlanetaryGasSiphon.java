@@ -10,7 +10,6 @@ import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gtnhintergalactic.recipe.GasSiphonRecipes.calculateEUt;
 
@@ -55,6 +54,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.objects.GTChunkManager;
@@ -86,11 +86,12 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
     private static final int OFFSET_X = 6;
     private static final int OFFSET_Y = 7;
     private static final int OFFSET_Z = 5;
+    private static final int BASE_CYCLE_TICKS = 20;
+    private static final double BASE_SPEED = 2;
     private static final double SPEED_PER_COIL = 0.10;
     private static final double LOG4 = Math.log10(4);
     private static final int MINING_PIPES_PER_DEPTH = 64;
 
-    private HeatingCoilLevel coilLevel;
     private int casingAmount;
 
     private static final IStructureDefinition<MTEPlanetaryGasSiphon> STRUCTURE_DEFINITION = StructureDefinition
@@ -171,10 +172,13 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
                     .casingIndex(IGTextures.CASING_INDEX_SIPHON)
                     .build(),
                 onElementPass(x -> ++x.casingAmount, ofBlock(GregTechAPI.sBlockCasingsSiphon, 0))))
-        .addElement(
-            'A',
-            StructureKnobs.COIL
-                .use(activeCoils(ofCoil(MTEPlanetaryGasSiphon::setCoilLevel, MTEPlanetaryGasSiphon::getCoilLevel))))
+        .addElement('A', activeCoils(StructureKnobs.COIL.element()))
+        .build();
+    public static final MachineSpec<MTEPlanetaryGasSiphon> SPEC = MachineSpec.builder(MTEPlanetaryGasSiphon.class)
+        .knob(StructureKnobs.COIL)
+        .speed(
+            (machine, knobs) -> BASE_SPEED + SPEED_PER_COIL * (knobs.get(StructureKnobs.COIL)
+                .getTier() + 1))
         .build();
 
     public MTEPlanetaryGasSiphon(int id, String name, String regionalName) {
@@ -231,10 +235,7 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
         }
         tt.addMarkdown(
             new ResourceLocation("gregtech", "planetary-gas-siphon"),
-            ImmutableMap.<String, Object>builder()
-                .put("speed", Math.round(SPEED_PER_COIL * 100))
-                .put("pipes_per_depth", MINING_PIPES_PER_DEPTH)
-                .build())
+            ImmutableMap.<String, Object>of("pipes_per_depth", MINING_PIPES_PER_DEPTH))
             .beginStructureBlock(13, 23, 13, false)
             .addController(StatCollector.translateToLocal("ig.siphon.structure.ControllerPos"))
             .addCasing("184", StatCollector.translateToLocal("ig.siphon.structure.SiphonCasing"), false)
@@ -246,7 +247,6 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
             .addInputBus("1", StatCollector.translateToLocal("ig.siphon.structure.AnySiphonCasing"), 1)
             .addOutputHatch("1", StatCollector.translateToLocal("ig.siphon.structure.AnySiphonCasing"), 1)
             .addStructureInfo("")
-            .addSubChannel(StructureKnobs.COIL)
             .toolTipFinisher();
         return tt;
     }
@@ -387,7 +387,10 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
             lEUt = -recipeEUt * (4 << (2 * ocLevel));
         }
 
-        int processTime = (int) (20 * speedBoost(getCoilTier()));
+        int processTime = createCalculator(readKnobs()).setDuration(BASE_CYCLE_TICKS)
+            .setNoOverclock(true)
+            .calculate()
+            .getDuration();
 
         int batchMultiplierMax = 1;
         if (isBatchModeEnabled()) {
@@ -406,7 +409,6 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
-        setCoilLevel(HeatingCoilLevel.None);
         if (!checkPiece(STRUCTURE_PIECE_MAIN, OFFSET_X, OFFSET_Y, OFFSET_Z, errors)) return;
         checkHatchExact(errors, HatchElement.InputBus, 1);
         checkHatchExact(errors, HatchElement.OutputHatch, 1);
@@ -493,22 +495,6 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
         return true;
     }
 
-    public void setCoilLevel(HeatingCoilLevel coilLevel) {
-        this.coilLevel = coilLevel;
-    }
-
-    public int getCoilTier() {
-        return this.coilLevel == null ? 0 : (int) this.coilLevel.getTier() + 1;
-    }
-
-    public HeatingCoilLevel getCoilLevel() {
-        return this.coilLevel;
-    }
-
-    public float speedBoost(int coilTier) {
-        return (float) 1 / (2 + (float) SPEED_PER_COIL * Math.max(1, coilTier));
-    }
-
     @Override
     public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
         IWailaDataAccessor accessor, IWailaConfigHandler config) {
@@ -519,14 +505,16 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
         list.add(
             StatCollector.translateToLocal("GT5U.multiblock.speed") + ": "
                 + EnumChatFormatting.WHITE
-                + formatNumber(Math.max(0, 100 / speedBoost(tag.getInteger("coilTier"))))
+                + formatNumber(100 * tag.getDouble("speed"))
                 + "%");
     }
 
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setInteger("coilTier", getCoilTier());
+        final HeatingCoilLevel coil = getKnob(StructureKnobs.COIL);
+        tag.setInteger("coilTier", coil == null ? 0 : coil.getTier() + 1);
+        tag.setDouble("speed", coil == null ? 0 : 1 / createCalculator(readKnobs()).getDurationModifier());
     }
 
     @Override

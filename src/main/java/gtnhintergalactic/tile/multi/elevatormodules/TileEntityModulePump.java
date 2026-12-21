@@ -28,6 +28,7 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -54,6 +55,10 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
 
     /** Energy consumption of the module (1A UHV) */
     public static final long ENERGY_CONSUMPTION = (int) GTValues.VP[9];
+    public static final MachineSpec<TileEntityModulePump> SPEC = MachineSpec.builder(TileEntityModulePump.class)
+        .withoutEnergyHatches()
+        .parallels((machine, knobs) -> machine.getParallels())
+        .build();
 
     /** New MUI2 parameters */
     private IntegerParameter batchParameter;
@@ -163,9 +168,10 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
      */
     @Override
     public @NotNull CheckRecipeResult checkProcessing_EM() {
-        if (ENERGY_CONSUMPTION * getParallelRecipes() * getParallels() > getEUVar()) {
+        final int maxParallels = createCalculator(readKnobs()).getParallel();
+        if (ENERGY_CONSUMPTION * getParallelRecipes() * maxParallels > getEUVar()) {
             return CheckRecipeResultRegistry
-                .insufficientPower(ENERGY_CONSUMPTION * getParallelRecipes() * getParallels());
+                .insufficientPower(ENERGY_CONSUMPTION * getParallelRecipes() * maxParallels);
         }
 
         ArrayList<FluidStack> outputs = new ArrayList<>();
@@ -191,7 +197,7 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
                         }
                     }
                 }
-                int parallels = Math.min(parallelParameters[i].getValue(), getParallels());
+                int parallels = Math.min(parallelParameters[i].getValue(), maxParallels);
                 if (targetOutput != null) {
                     int outputSpace = targetOutput.getCapacity() - targetOutput.getFluidAmount();
                     if (outputSpace < fluid.amount) {
@@ -335,8 +341,7 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
         ImmutableMap.Builder<String, Object> mapBuilder = ImmutableMap.<String, Object>builder()
             .put("voltageTier", this.getTier())
             .put("moduleTier", this.tModuleTier)
-            .put("motorTier", this.getNeededMotorTier())
-            .put("parallels", this.getParallels());
+            .put("motorTier", this.getNeededMotorTier());
         if (this.getParallelRecipes() > 1) {
             mapBuilder.put("parallel_recipes", this.getParallelRecipes());
         }

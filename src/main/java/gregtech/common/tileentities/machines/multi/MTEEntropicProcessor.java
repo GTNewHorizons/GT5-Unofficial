@@ -46,7 +46,6 @@ import gregtech.api.structure.StructureWrapperInstanceInfo;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import io.netty.buffer.ByteBuf;
 
@@ -65,13 +64,7 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
     public static final MachineSpec<MTEEntropicProcessor> SPEC = MachineSpec.builder(MTEEntropicProcessor.class)
         .knob(CASING_TIER, MTEEntropicProcessor::getCasingTier)
         .knob(CONSTRUCT_TIER, MTEEntropicProcessor::getConstructTier)
-        .setting(
-            "gregtech.spec.entropic_processor.heat",
-            (machine, knobs, calculator) -> calculator
-                .setMachineHeat((knobs.get(CASING_TIER) + 1) * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD)
-                .setRecipeHeat(0)
-                .setHeatOC(true)
-                .setHeatDiscount(false))
+        .perfectOverclocks((machine, knobs) -> knobs.get(CASING_TIER) + 1)
         .when(CONSTRUCT_TIER, 0, stats -> stats.parallels(BASE_PARALLELS))
         .when(CONSTRUCT_TIER, 1, stats -> stats.parallels(CONSTRUCT_PARALLELS))
         .build();

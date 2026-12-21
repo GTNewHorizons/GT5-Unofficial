@@ -675,7 +675,7 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
 
         @Override
         public void contribute(StatTotals totals, MTEMultiBlockBase machine, KnobValues knobs) {
-            totals.add(Stat.DURATION, DURATION_PER_TIER / knobs.get(MACHINE_TIER));
+            totals.add(Stat.SPEED, knobs.get(MACHINE_TIER) / DURATION_PER_TIER);
         }
 
         @Override

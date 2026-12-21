@@ -6,9 +6,9 @@ import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.util.GTRecipe;
 
-/** {@code check()} returns a failed result for a recipe that the machine can't run at the knob values. */
+/** The behaviour of {@link Scope#requires} calls the requirement from {@link Behaviour#check}. */
 @FunctionalInterface
-public non-sealed interface Requirement<M> extends Part<M> {
+public interface Requirement<M> {
 
     @Nonnull
     CheckRecipeResult check(M machine, KnobValues knobs, GTRecipe recipe);

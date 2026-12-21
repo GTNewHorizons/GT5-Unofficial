@@ -110,7 +110,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
             "goodgenerator.spec.precise_assembler.voltage_limit",
             (machine, knobs) -> getMachineVoltageLimit(knobs.get(MACHINE_TIER), knobs.get(ENERGY_HATCH_TIER)))
         .noTierSkips()
-        .mode(PRECISE, stats -> stats.requiresRecipeTierAtMost((machine, knobs) -> knobs.get(CASING_TIER) + 1))
+        .mode(PRECISE, stats -> stats.requiresRecipeTierAtMost(CASING_TIER, 1))
         .mode(
             ASSEMBLER,
             stats -> stats.speed(2)

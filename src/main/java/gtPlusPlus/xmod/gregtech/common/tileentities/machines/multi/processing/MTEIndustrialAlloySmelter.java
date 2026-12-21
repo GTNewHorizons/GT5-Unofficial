@@ -42,7 +42,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.pollution.PollutionConfig;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -70,10 +69,7 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
     public static final MachineSpec<MTEIndustrialAlloySmelter> SPEC = MachineSpec.builder(MTEIndustrialAlloySmelter.class)
         .knob(StructureKnobs.COIL)
         .speed((machine, knobs) -> (100 + 5 * (knobs.get(StructureKnobs.COIL).getTier() + 1)) / 100.0)
-        // every HEAT_PER_PERFECT_OVERCLOCK of coil heat counts as one heat overclock
-        .setting("gregtech.spec.industrial_alloy_smelter.heat", (machine, knobs, calculator) -> calculator.setHeatOC(true)
-            .setRecipeHeat(0)
-            .setMachineHeat((int) (knobs.get(StructureKnobs.COIL).getHeat() * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD / HEAT_PER_PERFECT_OVERCLOCK)))
+        .perfectOverclocks((machine, knobs) -> (double) knobs.get(StructureKnobs.COIL).getHeat() / HEAT_PER_PERFECT_OVERCLOCK)
         .parallels((machine, knobs) -> (knobs.get(StructureKnobs.COIL).getTier() + 1) * GTUtility.getTier(knobs.maxInputVoltage()))
         .build();
 

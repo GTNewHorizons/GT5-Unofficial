@@ -154,7 +154,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         .amperage((machine, knobs) -> knobs.maxInputAmperage())
         .unlimitedTierSkips()
         .parallelsPerUnit(CATALYST_COUNT, 1)
-        .requires("gregtech.spec.quantum_force_transformer.crafting_tier", (machine, knobs, recipe) -> recipe.mSpecialValue <= knobs.get(CRAFTING_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL : CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue))
+        .requiresRecipeTierAtMost(CRAFTING_TIER, 0)
         .build();
 
     // spotless:on

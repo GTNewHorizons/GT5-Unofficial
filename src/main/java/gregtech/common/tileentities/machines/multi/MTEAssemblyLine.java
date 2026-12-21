@@ -51,7 +51,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchDataAccess;
@@ -129,6 +131,11 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
                 ofHatchAdder(MTEAssemblyLine::addOutputToMachineList, 16, 3)))
         .addElement('i', InputBus.newAny(16, 2, ForgeDirection.DOWN))
         .addElement('o', OutputBus.newAny(16, 1, ForgeDirection.DOWN))
+        .build();
+    public static final MachineSpec<MTEAssemblyLine> SPEC = MachineSpec.builder(MTEAssemblyLine.class)
+        .knob(Knobs.ENERGY_HATCH_COUNT, machine -> machine.mEnergyHatches.size())
+        .amperage((machine, knobs) -> knobs.maxInputAmperage())
+        .when(Knobs.ENERGY_HATCH_COUNT, 1, stats -> stats.noAmperageOverclocks())
         .build();
 
     public MTEAssemblyLine(int aID, String aName, String aNameRegional) {
@@ -240,6 +247,7 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
         long maxAmp = getMaxInputAmps();
         Map<GTUtility.ItemId, ItemStack> inputsFromME = getStoredInputsFromME();
         Map<Fluid, FluidStack> fluidsFromME = getStoredFluidsFromME();
+        final OverclockCalculator machineCalculator = createCalculator(readKnobs());
 
         for (RecipeAssemblyLine tRecipe : availableRecipes) {
             // So here we check against the recipe found on the data stick.
@@ -261,10 +269,8 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
 
             int originalMaxParallel = 1;
             maxParallel = originalMaxParallel;
-            OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(tRecipe.mEUt)
-                .setEUt(averageVoltage)
-                .setAmperage(maxAmp)
-                .setAmperageOC(mEnergyHatches.size() != 1)
+            OverclockCalculator calculator = machineCalculator.copy()
+                .setRecipeEUt(tRecipe.mEUt)
                 .setDuration(tRecipe.mDuration)
                 .setParallel(originalMaxParallel);
             maxParallel = GTUtility.safeInt((long) (maxParallel * calculator.calculateMultiplierUnderOneTick()), 0);

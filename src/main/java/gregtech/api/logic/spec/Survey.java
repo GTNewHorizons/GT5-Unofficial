@@ -1,17 +1,13 @@
 package gregtech.api.logic.spec;
 
-import static gregtech.api.enums.GTValues.VN;
-import static net.minecraft.util.StatCollector.translateToLocal;
-import static net.minecraft.util.StatCollector.translateToLocalFormatted;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.ToDoubleBiFunction;
 
 import javax.annotation.Nullable;
-
-import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
 
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.knob.EnergyHatch;
@@ -52,42 +48,37 @@ public final class Survey {
         this.spec = spec;
     }
 
-    public String describeStat(Stat stat, ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value) {
+    public StatShape measureStat(Stat stat, ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value) {
         if (samples == null) samples = createSamples(spec.listSampledKnobs(), null);
 
-        return describeSamples(stat, value, samples, true);
+        return measureSamples(stat, value, samples, true);
     }
 
-    private String describeSamples(Stat stat, ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value,
+    private StatShape measureSamples(Stat stat, ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value,
         Samples knobSamples, boolean canFactorVoltageTier) {
         final List<Series> changingSeries = new ArrayList<>();
         for (KnobSamples samplesOfKnob : knobSamples.byKnob()) {
-            final Series series = measureSeries(stat, value, samplesOfKnob);
+            final Series series = measureSeries(value, samplesOfKnob);
             if (series.changes()) changingSeries.add(series);
         }
-        if (changingSeries.isEmpty()) return stat.describeShown(measureShown(stat, value, knobSamples.firstValues()));
+        if (changingSeries.isEmpty()) {
+            return new StatShape.Fixed(stat, value.applyAsDouble(machine, knobSamples.firstValues()));
+        }
         if (changingSeries.size() == 1) {
-            final String line = describeShape(stat, changingSeries.get(0));
-            if (line != null) return line;
+            final StatShape shape = fitSeries(stat, changingSeries.get(0));
+            if (shape != null) return shape;
         }
         if (canFactorVoltageTier) {
-            final String line = describePerVoltageTier(stat, value, changingSeries);
-            if (line != null) return line;
+            final StatShape shape = fitPerVoltageTier(stat, value, changingSeries);
+            if (shape != null) return shape;
         }
 
-        return describeRange(stat, value, knobSamples, changingSeries);
+        return measureRange(stat, value, knobSamples, changingSeries);
     }
 
-    /**
-     * Describes the value divided by the voltage tier, when the quotient doesn't change with the energy knobs. Returns
-     * {@code null} otherwise.
-     *
-     * <pre>
-     *     6 Parallels per Solenoid Coil Tier, per Voltage Tier
-     * </pre>
-     */
+    /** Returns {@code null} when the value divided by the voltage tier changes with the energy knobs. */
     @Nullable
-    private String describePerVoltageTier(Stat stat, ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value,
+    private StatShape fitPerVoltageTier(Stat stat, ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value,
         List<Series> changingSeries) {
         final Series energySeries = changingSeries.stream()
             .filter(series -> series.knob() == Knobs.ENERGY_HATCH)
@@ -98,24 +89,21 @@ public final class Survey {
         final List<Point> pointsPerTier = new ArrayList<>();
         for (Point point : energySeries.points()) {
             if (point.position() > 0) {
-                pointsPerTier.add(new Point(point.group(), point.position(), point.shown() / point.position()));
+                pointsPerTier.add(
+                    new Point(point.group(), point.position(), point.inputEuTier(), point.shown() / point.position()));
             }
         }
         if (new Series(Knobs.ENERGY_HATCH, pointsPerTier).changes()) return null;
 
-        final ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> valuePerTier = (sampleMachine, knobs) -> stat
-            .shownValue()
-            .applyAsDouble(
-                stat.shownValue()
-                    .applyAsDouble(value.applyAsDouble(sampleMachine, knobs))
-                    / GTUtility.getTier(knobs.maxInputVoltage()));
+        final ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> valuePerTier = (sampleMachine,
+            knobs) -> value.applyAsDouble(sampleMachine, knobs) / GTUtility.getTier(knobs.maxInputVoltage());
         final List<Knob<?>> otherKnobs = new ArrayList<>(spec.listSampledKnobs());
         otherKnobs.removeAll(List.of(Knobs.ENERGY_HATCH, Knobs.ENERGY_HATCH_COUNT));
         final KnobValues baseValues = findValuesAboveUlv();
         if (baseValues == null) return null;
 
-        final String linePerTier = describeSamples(stat, valuePerTier, createSamples(otherKnobs, baseValues), false);
-        return translateToLocalFormatted("gt.spec.times_voltage_tier", linePerTier);
+        return new StatShape.PerVoltageTier(
+            measureSamples(stat, valuePerTier, createSamples(otherKnobs, baseValues), false));
     }
 
     /** Returns the first values with an energy hatch above ULV, so a division by the voltage tier is defined. */
@@ -129,19 +117,15 @@ public final class Survey {
         return null;
     }
 
-    private double measureShown(Stat stat, ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value, KnobValues knobs) {
-        return stat.shownValue()
-            .applyAsDouble(value.applyAsDouble(machine, knobs));
-    }
-
-    private Series measureSeries(Stat stat, ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value,
-        KnobSamples knobSamples) {
+    private Series measureSeries(ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value, KnobSamples knobSamples) {
         final List<Point> points = new ArrayList<>();
         for (int group = 0; group < knobSamples.groups()
             .size(); group++) {
             for (KnobValues knobs : knobSamples.groups()
                 .get(group)) {
-                points.add(new Point(group, readPosition(knobSamples.knob(), knobs), measureShown(stat, value, knobs)));
+                final double position = readPosition(knobSamples.knob(), knobs);
+                final double inputEuTier = knobSamples.knob() == Knobs.ENERGY_HATCH ? knobs.inputEuTier() : position;
+                points.add(new Point(group, position, inputEuTier, value.applyAsDouble(machine, knobs)));
             }
         }
         return new Series(knobSamples.knob(), points);
@@ -153,15 +137,34 @@ public final class Survey {
         return knobs.index(knob);
     }
 
+    /**
+     * Fits the values of the energy knobs by the voltage tier of the hatches first, and then by the tier of the total
+     * input EU/t.
+     */
+    @Nullable
+    private static StatShape fitSeries(Stat stat, Series series) {
+        final List<Series> axes = series.knob() == Knobs.ENERGY_HATCH ? List.of(series, series.atInputEuTiers())
+            : List.of(series);
+        for (Series axis : axes) {
+            final StatShape shape = fitShape(stat, axis);
+            if (shape != null) return shape;
+        }
+        for (Series axis : axes) {
+            final StatShape shape = fitClamped(stat, axis);
+            if (shape != null) return shape;
+        }
+        return null;
+    }
+
     /** Returns {@code null} when the values don't fit a shape. */
     @Nullable
-    private static String describeShape(Stat stat, Series series) {
+    @SuppressWarnings("unchecked")
+    private static StatShape fitShape(Stat stat, Series series) {
         final Object firstValue = series.knob()
             .values()
             .get(0);
         if (firstValue instanceof MachineMode) return null;
 
-        final String knobName = readKnobName(series.knob());
         Point first = series.points()
             .get(0);
         Point last = first;
@@ -176,78 +179,93 @@ public final class Survey {
         if (span == 0) return null;
         if (firstValue instanceof Boolean) {
             if (!series.fits(position -> position == firstPosition ? firstShown : lastShown)) return null;
-            return translateToLocalFormatted(
-                "gt.spec.or_when",
-                stat.describeShown(firstShown),
-                stat.describeShown(lastShown),
-                knobName);
+            return new StatShape.Toggle(stat, (Knob<Boolean>) series.knob(), firstShown, lastShown);
         }
+
+        final Object firstSampled;
+        if (series.knob() == Knobs.ENERGY_HATCH) firstSampled = null;
+        else if (firstValue instanceof Integer) firstSampled = (int) firstPosition;
+        else firstSampled = series.knob()
+            .values()
+            .get((int) firstPosition);
+        final boolean isNamed = firstSampled != null && !String.valueOf(firstSampled)
+            .equals(((Knob<Object>) series.knob()).label(firstSampled));
+        final double stepsToFirst = isNamed ? 1 : firstPosition;
 
         final double step = (lastShown - firstShown) / span;
         if (series.fits(position -> firstShown + step * (position - firstPosition))) {
-            return describeLinear(stat, series.knob(), first, step);
+            return new StatShape.Linear(stat, series.knob(), firstShown - step * stepsToFirst, step);
         }
         if (firstShown <= 0 || lastShown <= 0) return null;
 
         final double factor = Math.pow(lastShown / firstShown, 1 / span);
         if (!series.fits(position -> firstShown * Math.pow(factor, position - firstPosition))) return null;
-        if (isClose(factor, 2)) {
-            return translateToLocalFormatted("gt.spec.doubling_per_tier", stat.describeShown(firstShown), knobName);
-        }
-        return translateToLocalFormatted(
-            "gt.spec.times_per_unit",
-            stat.describeShown(firstShown),
-            NumberFormatUtil.formatNumber(factor),
-            knobName);
+        final double base = isNamed ? firstShown / factor : firstShown;
+        return new StatShape.Geometric(stat, series.knob(), firstShown, base, factor);
     }
 
-    private static String readKnobName(Knob<?> knob) {
-        if (knob == Knobs.ENERGY_HATCH) return translateToLocal("gt.spec.voltage_tier");
-        return translateToLocal(knob.nameKey);
-    }
-
-    private static String describeLinear(Stat stat, Knob<?> knob, Point first, double step) {
-        final String knobName = readKnobName(knob);
-        final double shownAtZero = first.shown() - step * first.position();
-        if (isClose(shownAtZero, 0)) {
-            return translateToLocalFormatted("gt.spec.per_knob", stat.describeShown(step), knobName);
+    /**
+     * Fits the values between a plateau at the first positions and a plateau at the last positions. The edge of a
+     * plateau is part of the middle values when the middle shape continues into the plateau. Returns {@code null} when
+     * the values don't have a plateau, or the middle values don't fit a shape.
+     */
+    @Nullable
+    private static StatShape fitClamped(Stat stat, Series series) {
+        final SortedMap<Double, Double> valueAt = new TreeMap<>();
+        for (Point point : series.points()) {
+            final Double knownValue = valueAt.putIfAbsent(point.position(), point.shown());
+            if (knownValue != null && !isClose(knownValue, point.shown())) return null;
         }
+        final List<Double> positions = new ArrayList<>(valueAt.keySet());
+        final int lastIndex = positions.size() - 1;
+        final double lowValue = valueAt.get(positions.get(0));
+        final double highValue = valueAt.get(positions.get(lastIndex));
 
-        final double zeroTier = -shownAtZero / step;
-        final boolean isWholeTier = isClose(zeroTier, Math.rint(zeroTier)) && zeroTier > 0 && zeroTier < VN.length;
-        if (knob == Knobs.ENERGY_HATCH && isWholeTier) {
-            return translateToLocalFormatted(
-                "gt.spec.per_voltage_tier_above",
-                stat.describeShown(step),
-                VN[(int) Math.rint(zeroTier)]);
+        int lowEnd = 0;
+        while (lowEnd < lastIndex && isClose(valueAt.get(positions.get(lowEnd + 1)), lowValue)) lowEnd++;
+        int highStart = lastIndex;
+        while (highStart > lowEnd && isClose(valueAt.get(positions.get(highStart - 1)), highValue)) highStart--;
+        final boolean hasLow = lowEnd > 0;
+        final boolean hasHigh = highStart < lastIndex;
+        if (!(hasLow || hasHigh)) return null;
+
+        for (int lowSkip = 0; lowSkip <= (hasLow ? 1 : 0); lowSkip++) {
+            for (int highSkip = 0; highSkip <= (hasHigh ? 1 : 0); highSkip++) {
+                final int from = lowEnd + lowSkip;
+                final int to = highStart - highSkip;
+                if (to - from < 2) continue;
+
+                final StatShape middle = fitShape(stat, series.between(positions.get(from), positions.get(to)));
+                if (!(middle instanceof StatShape.Linear || middle instanceof StatShape.Geometric)) continue;
+                final StatShape.Plateau low = hasLow
+                    ? new StatShape.Plateau(lowValue, positions.get(lowEnd + 1), lowSkip == 0)
+                    : null;
+                final StatShape.Plateau high = hasHigh
+                    ? new StatShape.Plateau(highValue, positions.get(highStart), highSkip == 0)
+                    : null;
+                return new StatShape.Clamped(stat, middle, series.knob(), low, high);
+            }
         }
-
-        final String change = step > 0
-            ? translateToLocalFormatted("gt.spec.per_unit", stat.describeShown(step), knobName)
-            : translateToLocalFormatted("gt.spec.per_knob", stat.describeShown(step), knobName);
-        return translateToLocalFormatted("gt.spec.base_and_change", stat.describeShown(first.shown()), change);
+        return null;
     }
 
     /** The range has the samples of each changing knob, and the sample with each knob at the last value. */
-    private String describeRange(Stat stat, ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value,
+    private StatShape measureRange(Stat stat, ToDoubleBiFunction<MTEMultiBlockBase, KnobValues> value,
         Samples knobSamples, List<Series> changingSeries) {
-        double minShown = measureShown(stat, value, knobSamples.lastValues());
+        double minShown = value.applyAsDouble(machine, knobSamples.lastValues());
         double maxShown = minShown;
-        final List<String> knobNames = new ArrayList<>();
+        final List<Knob<?>> knobs = new ArrayList<>();
         for (Series series : changingSeries) {
             for (Point point : series.points()) {
                 minShown = Math.min(minShown, point.shown());
                 maxShown = Math.max(maxShown, point.shown());
             }
-            knobNames.add(translateToLocal(series.knob().nameKey));
+            knobs.add(series.knob());
         }
-        return translateToLocalFormatted(
-            "gt.spec.by_knobs",
-            stat.describeShownRange(minShown, maxShown),
-            String.join(", ", knobNames));
+        return new StatShape.Range(stat, minShown, maxShown, knobs);
     }
 
-    private static boolean isClose(double first, double second) {
+    static boolean isClose(double first, double second) {
         return Math.abs(first - second) <= TOLERANCE * Math.max(1, Math.max(Math.abs(first), Math.abs(second)));
     }
 
@@ -311,7 +329,8 @@ public final class Survey {
     /** The knob changes in each group, and the other knobs stay at one set of values. */
     private record KnobSamples(Knob<?> knob, List<List<KnobValues>> groups) {}
 
-    private record Point(int group, double position, double shown) {}
+    /** {@code inputEuTier} is the position of a point of the energy knobs by {@link KnobValues#inputEuTier}. */
+    private record Point(int group, double position, double inputEuTier, double shown) {}
 
     private record Series(Knob<?> knob, List<Point> points) {
 
@@ -323,6 +342,22 @@ public final class Survey {
                 if (!isClose(point.shown(), groupStart.shown())) return true;
             }
             return false;
+        }
+
+        Series atInputEuTiers() {
+            final List<Point> pointsByTier = new ArrayList<>();
+            for (Point point : points) {
+                pointsByTier.add(new Point(point.group(), point.inputEuTier(), point.inputEuTier(), point.shown()));
+            }
+            return new Series(Knobs.INPUT_EU_TIER, pointsByTier);
+        }
+
+        Series between(double firstPosition, double lastPosition) {
+            final List<Point> pointsBetween = new ArrayList<>();
+            for (Point point : points) {
+                if (point.position() >= firstPosition && point.position() <= lastPosition) pointsBetween.add(point);
+            }
+            return new Series(knob, pointsBetween);
         }
 
         boolean fits(DoubleUnaryOperator shape) {

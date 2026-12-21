@@ -38,6 +38,8 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.NeiRecipeView;
@@ -87,6 +89,17 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase impleme
 
     /** Max distance a mining drone can travel */
     public static final double MAX_DISTANCE = 300D;
+    private static final Knob<Integer> PLASMA_TIER = Knob.ofInt(
+        "gtnhintergalactic:plasma_tier",
+        1,
+        5,
+        tier -> StatCollector.translateToLocal("gt.knob.gtnhintergalactic.plasma_tier." + tier));
+    public static final MachineSpec<TileEntityModuleMiner> SPEC = MachineSpec.builder(TileEntityModuleMiner.class)
+        .withoutEnergyHatches()
+        .knob(PLASMA_TIER, machine -> machine.lastPlasmaTier)
+        .parallels((machine, knobs) -> machine.getMaxParallels())
+        .duration((machine, knobs) -> Math.max(1D - 0.1D * (knobs.get(PLASMA_TIER) - 1), MIN_RECIPE_TIME_MODIFIER))
+        .build();
 
     // Tiered plasmas, the mining operation uses one of them. Using higher tier plasmas boosts the mining operation
     /** Usage of helium plasma per mining operation */
@@ -140,6 +153,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase impleme
     // endregion
 
     protected final NeiRecipeView neiRecipeView;
+    private int lastPlasmaTier = 1;
 
     /** Asteroid outpost that the player can additionally build */
     protected ProjectAsteroidOutpost asteroidOutpost;
@@ -248,7 +262,6 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase impleme
                     .put("voltageTier", this.getTier())
                     .put("moduleTier", this.tModuleTier)
                     .put("motorTier", this.getNeededMotorTier())
-                    .put("parallels", this.getMaxParallels())
                     .build())
             .beginStructureBlock(1, 5, 2, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
@@ -381,6 +394,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase impleme
                         fluidStack,
                         getParallels(fluidStack, getPlasmaUsageFromTier(availablePlasmaTier)));
                     if (result.wasSuccessful()) {
+                        lastPlasmaTier = availablePlasmaTier;
                         cycleDistance();
                         return result;
                     }
@@ -750,7 +764,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase impleme
         }
         float plasmaModifier = asteroidOutpost != null ? 1f - asteroidOutpost.getPlasmaDiscount() : 1f;
         return Math.min(
-            Math.min(getMaxParallels(), parallelParameter.getValue()),
+            Math.min(createCalculator(readKnobs()).getParallel(), parallelParameter.getValue()),
             (int) (plasma.amount / (plasmaUsage * plasmaModifier)));
     }
 
@@ -761,10 +775,11 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase impleme
      * @return Boosted recipe time
      */
     protected int getRecipeTime(int unboostedTime, int plasmaTier) {
-        // Reduce recipe time by 10% for every plasma tier above T1
-        return plasmaTier > 0
-            ? (int) ((double) unboostedTime * Math.max((1D - 0.1D * (plasmaTier - 1)), MIN_RECIPE_TIME_MODIFIER))
-            : unboostedTime;
+        if (plasmaTier <= 0) return unboostedTime;
+        return createCalculator(readKnobs().with(PLASMA_TIER, plasmaTier)).setDuration(unboostedTime)
+            .setNoOverclock(true)
+            .calculate()
+            .getDuration();
     }
 
     /**

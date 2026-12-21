@@ -36,7 +36,6 @@ import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTStructureUtility;
@@ -59,11 +58,7 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
             "goodgenerator.spec.component_assembly_line.speed",
             (machine, knobs, calculator, recipe) -> calculator
                 .setDurationModifier(GTUtility.powInt(2, -(knobs.get(CASING_TIER) + 1 - recipe.mSpecialValue))))
-        .requires(
-            "goodgenerator.spec.component_assembly_line.casing_tier",
-            (machine, knobs, recipe) -> recipe.mSpecialValue <= knobs.get(CASING_TIER) + 1
-                ? CheckRecipeResultRegistry.SUCCESSFUL
-                : CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue))
+        .requiresRecipeTierAtMost(CASING_TIER, 1)
         .build();
 
     private static final IStructureDefinition<MTEComponentAssemblyLine> STRUCTURE_DEFINITION = StructureDefinition

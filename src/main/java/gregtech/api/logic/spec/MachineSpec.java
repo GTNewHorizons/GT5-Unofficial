@@ -19,6 +19,7 @@ import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.StandardBehaviours.Measured;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.recipe.EnergyLines;
 import gregtech.api.recipe.NeiRecipeView;
@@ -108,22 +109,14 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
         if (usesEnergyHatches) calculator.setEUt(knobs.voltage())
             .setAmperage(knobs.amperage())
             .setAmperageOC(true);
-        sumStats(machine, knobs).applyTo(calculator);
-
-        final List<RecipeRule<MTEMultiBlockBase>> rules = new ArrayList<>();
-        for (Entry entry : entries) {
-            if (!entry.isActive(knobs)) continue;
-            switch (entry.part()) {
-                case Behaviour < MTEMultiBlockBase > behaviour -> behaviour.configure(calculator, machine, knobs);
-                case RecipeRule < MTEMultiBlockBase > rule -> rules.add(rule);
-                case Requirement < MTEMultiBlockBase > requirement -> {}
-            }
-        }
-        if (rules.isEmpty()) return calculator;
-
+        final List<Behaviour<MTEMultiBlockBase>> behaviours = listActiveBehaviours(knobs);
+        sumStats(behaviours, machine, knobs).applyTo(calculator);
+        for (Behaviour<MTEMultiBlockBase> behaviour : behaviours) behaviour.configure(calculator, machine, knobs);
         return calculator.setRecipeRule((copy, recipe) -> {
             OverclockCalculator result = copy;
-            for (RecipeRule<MTEMultiBlockBase> rule : rules) result = rule.apply(machine, knobs, result, recipe);
+            for (Behaviour<MTEMultiBlockBase> behaviour : behaviours) {
+                result = behaviour.adjustForRecipe(result, machine, knobs, recipe);
+            }
             return result;
         });
     }
@@ -131,14 +124,10 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
     /** Returns the first failed check of the active parts. {@code machine} is the registered machine. */
     @Nonnull
     public CheckRecipeResult validateRecipe(MTEMultiBlockBase machine, KnobValues knobs, GTRecipe recipe) {
-        final StatTotals totals = sumStats(machine, knobs);
-        for (Entry entry : entries) {
-            if (!entry.isActive(knobs)) continue;
-            final CheckRecipeResult result = switch (entry.part()) {
-                case Behaviour < MTEMultiBlockBase > behaviour -> behaviour.check(totals, machine, knobs, recipe);
-                case Requirement < MTEMultiBlockBase > requirement -> requirement.check(machine, knobs, recipe);
-                case RecipeRule < MTEMultiBlockBase > rule -> CheckRecipeResultRegistry.SUCCESSFUL;
-            };
+        final List<Behaviour<MTEMultiBlockBase>> behaviours = listActiveBehaviours(knobs);
+        final StatTotals totals = sumStats(behaviours, machine, knobs);
+        for (Behaviour<MTEMultiBlockBase> behaviour : behaviours) {
+            final CheckRecipeResult result = behaviour.check(totals, machine, knobs, recipe);
             if (!result.wasSuccessful()) return result;
         }
         return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -152,13 +141,13 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
         final Survey survey = new Survey(machine, this);
         final List<ScopeLine> scopeLines = new ArrayList<>();
         final Map<List<Condition>, ScopeLine> standardLines = new HashMap<>();
-        for (Entry entry : entries) {
+        for (Entry entry : mergeMeasuredEntries(survey)) {
             if (!entry.isShown()) continue;
             if (entry.langKey() != null) {
                 scopeLines.add(new ScopeLine(entry.conditions(), List.of(translateToLocal(entry.langKey()))));
                 continue;
             }
-            final String text = entry.part()
+            final String text = entry.behaviour()
                 .describe(survey);
             if (text == null) continue;
             if (entry.conditions()
@@ -180,6 +169,70 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
         final List<String> lines = new ArrayList<>();
         for (ScopeLine line : scopeLines) lines.add(line.formatLine());
         return lines;
+    }
+
+    /** Returns the stat lines of the tooltip as numbers, such as for a table in a guide. */
+    public List<StatLine> measureStats(MTEMultiBlockBase machine) {
+        final Survey survey = new Survey(machine, this);
+        final List<StatLine> statLines = new ArrayList<>();
+        for (Entry entry : mergeMeasuredEntries(survey)) {
+            if (entry.behaviour() instanceof Measured measured) {
+                statLines.add(new StatLine(entry.conditions(), survey.measureStat(measured.stat(), measured.value())));
+            }
+        }
+        return statLines;
+    }
+
+    /**
+     * Returns the entries with the measured entries of one stat and conditions joined, when the survey fits the total
+     * of the stat to a shape. The total of {@code .parallels(16).parallelsPerUnit(OVEN_WIDTH, 8)} fits one line.
+     *
+     * <pre>
+     *     16 Parallels, +8 Parallels per Coke Oven Width
+     * </pre>
+     */
+    private List<Entry> mergeMeasuredEntries(Survey survey) {
+        final List<Entry> merged = new ArrayList<>();
+        for (Entry entry : entries) {
+            final int index = findMeasuredEntry(merged, entry);
+            if (index < 0) {
+                merged.add(entry);
+                continue;
+            }
+
+            final Measured first = (Measured) merged.get(index)
+                .behaviour();
+            final Measured second = (Measured) entry.behaviour();
+            final Measured total = new Measured(
+                first.stat(),
+                (machine, knobs) -> first.stat()
+                    .combine()
+                    .applyAsDouble(
+                        first.value()
+                            .applyAsDouble(machine, knobs),
+                        second.value()
+                            .applyAsDouble(machine, knobs)));
+            if (survey.measureStat(total.stat(), total.value()) instanceof StatShape.Range) merged.add(entry);
+            else merged.set(index, new Entry(entry.conditions(), total, null, true));
+        }
+        return merged;
+    }
+
+    /**
+     * Returns -1 when {@code entry} isn't a shown measured entry, or {@code merged} doesn't have a measured entry of
+     * the same stat and conditions.
+     */
+    private static int findMeasuredEntry(List<Entry> merged, Entry entry) {
+        if (!(entry.isShown() && entry.langKey() == null && entry.behaviour() instanceof Measured measured)) return -1;
+        for (int index = 0; index < merged.size(); index++) {
+            final Entry other = merged.get(index);
+            final boolean isSameStat = other.isShown() && other.langKey() == null
+                && other.behaviour() instanceof Measured otherMeasured
+                && otherMeasured.stat() == measured.stat();
+            if (isSameStat && other.conditions()
+                .equals(entry.conditions())) return index;
+        }
+        return -1;
     }
 
     List<Knob<?>> listSampledKnobs() {
@@ -210,13 +263,18 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
             .withEnergyLines(neiSettings.energyLines());
     }
 
-    private StatTotals sumStats(MTEMultiBlockBase machine, KnobValues knobs) {
-        final StatTotals totals = new StatTotals();
+    private List<Behaviour<MTEMultiBlockBase>> listActiveBehaviours(KnobValues knobs) {
+        final List<Behaviour<MTEMultiBlockBase>> behaviours = new ArrayList<>();
         for (Entry entry : entries) {
-            if (entry.isActive(knobs) && entry.part() instanceof Behaviour<MTEMultiBlockBase>behaviour) {
-                behaviour.contribute(totals, machine, knobs);
-            }
+            if (entry.isActive(knobs)) behaviours.add(entry.behaviour());
         }
+        return behaviours;
+    }
+
+    private static StatTotals sumStats(List<Behaviour<MTEMultiBlockBase>> behaviours, MTEMultiBlockBase machine,
+        KnobValues knobs) {
+        final StatTotals totals = new StatTotals();
+        for (Behaviour<MTEMultiBlockBase> behaviour : behaviours) behaviour.contribute(totals, machine, knobs);
         return totals;
     }
 
@@ -323,6 +381,9 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
 
     private record NeiSettings(BiFunction<MTEMultiBlockBase, KnobValues, KnobValues> knobs,
         Function<MTEMultiBlockBase, String> tierLabel, EnergyLines energyLines) {}
+
+    /** {@code conditions} are the conditions of the sub-builders around the stat. */
+    public record StatLine(List<Condition> conditions, StatShape shape) {}
 
     /** A line has the texts of the parts of one sub-builder, or the text of one lang key. */
     private record ScopeLine(List<Condition> conditions, List<String> texts) {

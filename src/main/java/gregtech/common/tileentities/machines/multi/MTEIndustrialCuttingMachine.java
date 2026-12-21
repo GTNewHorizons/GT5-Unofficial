@@ -120,14 +120,14 @@ public class MTEIndustrialCuttingMachine extends MTEExtendedPowerMultiBlockBase<
         TranscendentMetal(6, 4.5D, 0.6D, Integer.MAX_VALUE, true);
 
         final int parallelPerVoltageTier;
-        final double speedBoost, euModifier;
+        final double speed, euModifier;
         final int maxAllowedEnergyHatchTier;
         final boolean supportsExotic;
 
-        SawbladeTiers(int parallelPerVoltageTier, double speedBoost, double euModifier, int maxAllowedEnergyHatchTier,
+        SawbladeTiers(int parallelPerVoltageTier, double speed, double euModifier, int maxAllowedEnergyHatchTier,
             boolean supportsExotic) {
             this.parallelPerVoltageTier = parallelPerVoltageTier;
-            this.speedBoost = 1.0D / speedBoost;
+            this.speed = speed;
             this.euModifier = euModifier;
             this.maxAllowedEnergyHatchTier = maxAllowedEnergyHatchTier;
             this.supportsExotic = supportsExotic;
@@ -143,7 +143,7 @@ public class MTEIndustrialCuttingMachine extends MTEExtendedPowerMultiBlockBase<
                 "gt.sawblade.tooltip.base",
                 hatchTierLimit,
                 sawblade.parallelPerVoltageTier,
-                Math.round(1.0D / sawblade.speedBoost * 100D),
+                Math.round(sawblade.speed * 100D),
                 Math.round(sawblade.euModifier * 100D));
 
             if (sawblade.supportsExotic) {
@@ -160,7 +160,7 @@ public class MTEIndustrialCuttingMachine extends MTEExtendedPowerMultiBlockBase<
     public static final MachineSpec<MTEIndustrialCuttingMachine> SPEC = MachineSpec
         .builder(MTEIndustrialCuttingMachine.class)
         .knob(SAWBLADE, machine -> getSawbladeTier(machine.getControllerSlot()))
-        .speed((machine, knobs) -> knobs.get(SAWBLADE) == null ? 1 : 1 / knobs.get(SAWBLADE).speedBoost)
+        .speed((machine, knobs) -> knobs.get(SAWBLADE) == null ? 1 : knobs.get(SAWBLADE).speed)
         .euUsage((machine, knobs) -> knobs.get(SAWBLADE) == null ? 1 : knobs.get(SAWBLADE).euModifier)
         .parallels(
             (machine, knobs) -> knobs.get(SAWBLADE) == null ? 0

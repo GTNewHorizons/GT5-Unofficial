@@ -9,7 +9,9 @@ import java.util.Objects;
 
 import javax.annotation.Nullable;
 
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.logic.MachineMode;
+import gregtech.api.util.GTUtility;
 
 /**
  * One value for each knob of a machine, and the machine's energy numbers. A placed machine copies the energy numbers
@@ -81,6 +83,10 @@ public final class KnobValues {
 
     public long maxInputEu() {
         return getEnergy().maxInputEu();
+    }
+
+    public int inputEuTier() {
+        return (int) GTUtility.log4(maxInputEu() / V[VoltageIndex.ULV]);
     }
 
     private Energy getEnergy() {

@@ -74,13 +74,13 @@ public class MTEIndustrialElectromagneticSeparator
         Tengam(256, 0.5D, 2.5D, true);
 
         final int maxParallel;
-        final double euModifier, speedBoost;
+        final double euModifier, speed;
         final boolean supportsExotic;
 
-        MagnetTiers(int maxParallel, double euModifier, double speedBoost, boolean supportsExotic) {
+        MagnetTiers(int maxParallel, double euModifier, double speed, boolean supportsExotic) {
             this.maxParallel = maxParallel;
             this.euModifier = euModifier;
-            this.speedBoost = 1.0D / speedBoost;
+            this.speed = speed;
             this.supportsExotic = supportsExotic;
         }
 
@@ -88,7 +88,7 @@ public class MTEIndustrialElectromagneticSeparator
             String tooltip = StatCollector.translateToLocalFormatted(
                 "gt.magnet.tooltip.base",
                 EnumChatFormatting.LIGHT_PURPLE,
-                Math.round((1F / m.speedBoost * 100) - 100),
+                Math.round(m.speed * 100 - 100),
                 EnumChatFormatting.DARK_PURPLE,
                 Math.round(m.euModifier * 100),
                 EnumChatFormatting.AQUA,
@@ -130,7 +130,7 @@ public class MTEIndustrialElectromagneticSeparator
         .knob(MAGNET, MTEIndustrialElectromagneticSeparator::findMagnet)
         .knob(Knobs.EXOTIC_ENERGY_HATCH, machine -> !machine.mExoticEnergyHatches.isEmpty())
         .euUsage((machine, knobs) -> knobs.get(MAGNET) == null ? 1 : knobs.get(MAGNET).euModifier)
-        .speed((machine, knobs) -> knobs.get(MAGNET) == null ? 1 : 1 / knobs.get(MAGNET).speedBoost)
+        .speed((machine, knobs) -> knobs.get(MAGNET) == null ? 1 : knobs.get(MAGNET).speed)
         .parallels((machine, knobs) -> knobs.get(MAGNET) == null ? 1 : knobs.get(MAGNET).maxParallel)
         .requires("gregtech.spec.electromagnetic_separator.magnet", (machine, knobs, recipe) -> {
             final MagnetTiers magnet = knobs.get(MAGNET);

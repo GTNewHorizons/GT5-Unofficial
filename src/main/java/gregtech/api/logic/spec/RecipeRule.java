@@ -6,12 +6,9 @@ import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.OverclockCalculator;
 
-/**
- * Sets the numbers of the calculator that depend on the recipe, such as overclocks counted from the recipe tier.
- * {@link OverclockCalculator#forRecipe} calls the rule on a copy of the calculator for each recipe.
- */
+/** The behaviour of {@link Scope#recipeRule} calls the rule from {@link Behaviour#adjustForRecipe}. */
 @FunctionalInterface
-public non-sealed interface RecipeRule<M> extends Part<M> {
+public interface RecipeRule<M> {
 
     @Nonnull
     OverclockCalculator apply(M machine, KnobValues knobs, OverclockCalculator calculator, GTRecipe recipe);

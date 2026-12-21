@@ -85,7 +85,7 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
             "gregtech.spec.mega_alloy_blast_smelter.discount",
             (machine, knobs, calculator, recipe) -> calculator
                 .setEUtDiscount(getEnergyDiscount(knobs.get(StructureKnobs.COIL), recipe)))
-        .requiresRecipeTierAtMost((machine, knobs) -> knobs.get(StructureKnobs.GLASS))
+        .requiresRecipeTierAtMost(StructureKnobs.GLASS, 0)
         .build();
 
     private static final IStructureDefinition<MTEMegaAlloyBlastSmelter> STRUCTURE_DEFINITION = StructureDefinition
