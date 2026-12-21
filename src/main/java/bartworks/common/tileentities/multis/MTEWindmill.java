@@ -58,15 +58,13 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
-import gregtech.api.logic.knob.KnobValues;
-import gregtech.api.logic.spec.EnergyLines;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
+import gregtech.api.recipe.EnergyLines;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -83,8 +81,7 @@ import gregtech.common.gui.modularui.multiblock.MTEWindmillGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
-    implements ISurvivalConstructable, IOverclockDescriptionProvider {
+public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill> implements ISurvivalConstructable {
 
     private static final int MAX_PARALLELS = 16;
 
@@ -121,8 +118,8 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
         .noOverclocks()
         .speed(1.0 / RECIPE_DURATION_MULTI)
         .parallelsPerUnit(WIND_PARALLEL, 1)
-        .catalyst(
-            machine -> new KnobValues().with(WIND_PARALLEL, 1),
+        .neiRecipeView(
+            (machine, firstValues) -> firstValues.with(WIND_PARALLEL, 1),
             machine -> StatCollector.translateToLocal("GT5U.nei.display.windmill"),
             EnergyLines.NONE)
         .build();

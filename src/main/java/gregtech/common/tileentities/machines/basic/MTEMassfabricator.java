@@ -21,8 +21,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_MASSFAB_GLOW;
 
 import java.util.Arrays;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -34,6 +32,7 @@ import com.google.common.primitives.Ints;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.GTMod;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.MachineType;
 import gregtech.api.enums.Materials;
@@ -43,17 +42,16 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicMachine;
-import gregtech.api.objects.overclockdescriber.EUOverclockDescriber;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
+import gregtech.api.recipe.EnergyLines;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTRecipe;
-import gregtech.api.util.GTUtility;
-import gregtech.api.util.MethodsReturnNonnullByDefault;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.common.config.MachineStats;
 import gregtech.common.gui.modularui.singleblock.base.MTEBasicMachineBaseGui;
+import gregtech.nei.RecipeDisplayInfo;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEMassfabricator extends MTEBasicMachine {
@@ -141,8 +139,13 @@ public class MTEMassfabricator extends MTEBasicMachine {
     }
 
     @Override
-    protected OverclockDescriber createOverclockDescriber() {
-        return new MassfabricatorOverclockDescriber(mTier, mAmperage);
+    protected NeiRecipeView createNeiRecipeView() {
+        return NeiRecipeView.ofEU(mTier, mAmperage)
+            .withCalculator(
+                (template, recipe) -> template.setEUt(Ints.saturatedCast(V[mTier] * mAmperage))
+                    .setEUtIncreasePerOC(2.0)
+                    .setMaxOverclocks(mTier - 1))
+            .withEnergyLines(MTEMassfabricator::drawEnergyLines);
     }
 
     @Override
@@ -205,59 +208,34 @@ public class MTEMassfabricator extends MTEBasicMachine {
         return aFluid != null && aFluid.amount >= sUUAperUUM && aFluid.isFluidEqual(Materials.UUAmplifier.getFluid(1L));
     }
 
-    @ParametersAreNonnullByDefault
-    @MethodsReturnNonnullByDefault
-    protected class MassfabricatorOverclockDescriber extends EUOverclockDescriber {
+    private static void drawEnergyLines(RecipeDisplayInfo recipeInfo, NeiRecipeView recipeView) {
+        final OverclockCalculator calculator = recipeInfo.calculator;
+        if (calculator.getConsumption() <= 0) return;
 
-        protected MassfabricatorOverclockDescriber(byte tier, int amperage) {
-            super(tier, amperage);
-        }
-
-        @Override
-        public OverclockCalculator createCalculator(OverclockCalculator template, GTRecipe recipe) {
-            return super.createCalculator(template, recipe).setEUt(Ints.saturatedCast(V[tier] * amperage))
-                .setEUtIncreasePerOC(2.0)
-                .setMaxOverclocks(tier - 1);
-        }
-
-        @Override
-        protected boolean shouldShowAmperage(OverclockCalculator calculator) {
-            return true;
-        }
-
-        @Override
-        protected String getVoltageString(OverclockCalculator calculator) {
-            // standard amperage calculation doesn't work here
-            long voltage = V[mTier];
-            String voltageString = StatCollector.translateToLocalFormatted(
+        if (calculator.getDuration() > 0) EnergyLines.drawTotalEU(recipeInfo);
+        recipeInfo.drawText(
+            StatCollector
+                .translateToLocalFormatted("GT5U.nei.display.usage", formatNumber(calculator.getConsumption()), ""));
+        final long voltage = V[recipeView.tier()];
+        recipeInfo.drawText(
+            StatCollector.translateToLocalFormatted(
                 "GT5U.nei.display.voltage",
                 formatNumber(voltage),
-                GTUtility.getTierNameWithParentheses(voltage));
-
-            if (wasOverclocked(calculator)) {
-                voltageString += StatCollector.translateToLocal("GT5U.nei.display.overclock");
-            }
-            return voltageString;
+                EnergyLines.formatTierName(voltage, calculator)));
+        if (calculator.getPerformedOverclocks() > 0 && GTMod.proxy.mNEIOriginalVoltage) {
+            EnergyLines.drawOriginalUsage(recipeInfo, true);
         }
 
-        @Override
-        protected String getAmperageString(OverclockCalculator calculator) {
-            int amperage = this.amperage;
-            String amperageValue;
-            int denominator = 1;
-            for (int i = 1; i < mTier; i++) {
-                amperage >>= 1;
-                if (amperage == 0) {
-                    denominator <<= 1;
-                }
+        int amperage = recipeView.amperage();
+        int denominator = 1;
+        for (int i = 1; i < recipeView.tier(); i++) {
+            amperage >>= 1;
+            if (amperage == 0) {
+                denominator <<= 1;
             }
-            if (amperage > 0) {
-                amperageValue = formatNumber(amperage);
-            } else {
-                amperageValue = "1/" + denominator;
-            }
-            return StatCollector.translateToLocalFormatted("GT5U.nei.display.amperage", amperageValue);
         }
+        final String amperageValue = amperage > 0 ? formatNumber(amperage) : "1/" + denominator;
+        recipeInfo.drawText(StatCollector.translateToLocalFormatted("GT5U.nei.display.amperage", amperageValue));
     }
 
     @SideOnly(Side.CLIENT)

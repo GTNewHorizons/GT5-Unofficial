@@ -111,7 +111,7 @@ import gregtech.api.interfaces.modularui.IAddUIWidgets;
 import gregtech.api.interfaces.modularui.IBindPlayerInventoryUI;
 import gregtech.api.interfaces.modularui.IControllerWithOptionalFeatures;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
+import gregtech.api.interfaces.tileentity.INeiRecipeViewProvider;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.EnergyHatch;
@@ -122,7 +122,7 @@ import gregtech.api.logic.knob.Knobs;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -191,7 +191,7 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoTunnel;
 import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
 
 public abstract class MTEMultiBlockBase extends MetaTileEntity implements IControllerWithOptionalFeatures,
-    IAddGregtechLogo, IAddUIWidgets, IBindPlayerInventoryUI, IHatchWatcher, IOverclockDescriptionProvider {
+    IAddGregtechLogo, IAddUIWidgets, IBindPlayerInventoryUI, IHatchWatcher, INeiRecipeViewProvider {
 
     public static boolean disableMaintenance;
     public boolean hasMaintenanceChecks = getDefaultHasMaintenanceChecks();
@@ -1273,12 +1273,11 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
             .describe(getRegisteredMachine());
     }
 
-    /** Returns the NEI catalyst of the spec, or {@code null} when the spec doesn't have one. */
     @Nullable
     @Override
-    public OverclockDescriber getOverclockDescriber() {
+    public NeiRecipeView getNeiRecipeView() {
         return MachineSpec.of(getClass())
-            .createCatalyst(getRegisteredMachine());
+            .createNeiRecipeView(getRegisteredMachine());
     }
 
     public final List<Knob<?>> getKnobs() {

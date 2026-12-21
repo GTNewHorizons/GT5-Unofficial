@@ -47,8 +47,8 @@ import gregtech.api.metatileentity.BaseTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicMachine;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.recipe.BasicUIProperties;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.GTOreDictUnificator;
@@ -106,7 +106,7 @@ public class MTEIceCreamMachine extends MTEBasicMachine implements IMTERenderer,
 
     @Override
     @Nullable
-    public OverclockDescriber getOverclockDescriber() {
+    public NeiRecipeView getNeiRecipeView() {
         return null;
     }
 

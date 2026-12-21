@@ -37,8 +37,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
-import gregtech.api.objects.overclockdescriber.SteamOverclockDescriber;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
@@ -75,8 +74,8 @@ public abstract class MTEBasicMachineBronze extends MTEBasicMachine {
     }
 
     @Override
-    public OverclockDescriber createOverclockDescriber() {
-        return new SteamOverclockDescriber(TieredVariant.BRONZE, 1, 2);
+    public NeiRecipeView createNeiRecipeView() {
+        return NeiRecipeView.ofSteam(TieredVariant.BRONZE, 1, 2);
     }
 
     @Override

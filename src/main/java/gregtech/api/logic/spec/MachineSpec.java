@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import javax.annotation.Nonnull;
@@ -19,10 +20,12 @@ import gregtech.api.logic.knob.KnobList;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
+import gregtech.api.recipe.EnergyLines;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.OverclockCalculator;
 
 /**
@@ -53,7 +56,7 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
     private final List<Entry> entries;
     private final boolean usesEnergyHatches;
     @Nullable
-    private final Catalyst catalyst;
+    private final NeiSettings neiSettings;
 
     private MachineSpec(Builder<M> builder) {
         this.machineClass = builder.machineClass;
@@ -61,7 +64,7 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
         this.knobs = List.copyOf(builder.knobs);
         this.entries = List.copyOf(builder.entries);
         this.usesEnergyHatches = builder.usesEnergyHatches;
-        this.catalyst = builder.catalyst;
+        this.neiSettings = builder.neiSettings;
     }
 
     public static <M extends MTEMultiBlockBase> Builder<M> builder(Class<? super M> machineClass) {
@@ -186,17 +189,25 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
         return sampledKnobs;
     }
 
-    /** Returns the NEI catalyst at the knob values of {@link Builder#catalyst}, or {@code null} without a catalyst. */
+    /** Returns the NEI recipe view of {@link Builder#neiRecipeView}, or {@code null} when the spec doesn't have one. */
     @Nullable
-    public OverclockDescriber createCatalyst(MTEMultiBlockBase machine) {
-        if (catalyst == null) return null;
+    public NeiRecipeView createNeiRecipeView(MTEMultiBlockBase machine) {
+        if (neiSettings == null) return null;
 
-        final KnobValues catalystKnobs = catalyst.knobs()
-            .apply(machine);
-        final String tierLabel = catalyst.tierLabel()
-            .apply(machine);
-        final OverclockCalculator calculator = machine.createCalculator(catalystKnobs);
-        return new SpecCatalyst(machine, catalystKnobs, calculator, tierLabel, catalyst.energyLines());
+        KnobValues firstValues = new KnobValues();
+        for (Knob<?> knob : listSampledKnobs()) firstValues = Survey.withValueAt(firstValues, knob, 0);
+        final KnobValues neiKnobs = neiSettings.knobs()
+            .apply(machine, firstValues);
+        final OverclockCalculator neiCalculator = machine.createCalculator(neiKnobs);
+        return NeiRecipeView.ofNoOverclock((byte) GTUtility.getTier(neiCalculator.getEUt()), 1)
+            .withTierLabel(
+                neiSettings.tierLabel()
+                    .apply(machine))
+            .withCalculator((template, recipe) -> neiCalculator.forRecipe(recipe))
+            .withRecipeCheck(
+                recipe -> machine.validateRecipe(neiKnobs, recipe)
+                    .wasSuccessful())
+            .withEnergyLines(neiSettings.energyLines());
     }
 
     private StatTotals sumStats(MTEMultiBlockBase machine, KnobValues knobs) {
@@ -215,7 +226,7 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
         private final List<KnobEntry<?>> knobs;
         private boolean usesEnergyHatches;
         @Nullable
-        private Catalyst catalyst;
+        private NeiSettings neiSettings;
 
         // the class literal of a generic machine class, such as `MTEPurificationUnitBase.class`, is raw
         @SuppressWarnings("unchecked")
@@ -228,7 +239,7 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
             this.modes = parent == null ? List.of() : parent.modes;
             this.knobs = new ArrayList<>(parent == null ? ENERGY_HATCH_KNOBS : parent.knobs);
             this.usesEnergyHatches = parent == null || parent.usesEnergyHatches;
-            this.catalyst = parent == null ? null : parent.catalyst;
+            this.neiSettings = parent == null ? null : parent.neiSettings;
         }
 
         public Builder<M> modes(MachineMode... machineModes) {
@@ -272,19 +283,20 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
             return this;
         }
 
-        public Builder<M> catalyst(Function<M, KnobValues> catalystKnobs, Function<M, String> tierLabel) {
-            return catalyst(catalystKnobs, tierLabel, EnergyLines.EU);
+        public Builder<M> neiRecipeView(Function<M, String> tierLabel, EnergyLines energyLines) {
+            return neiRecipeView((machine, firstValues) -> firstValues, tierLabel, energyLines);
         }
 
         /**
-         * {@code catalystKnobs} returns the knob values of the NEI page for the registered machine, and
-         * {@code tierLabel} returns the tier in the title of the page. The page has the recipes with the overclocks of
-         * the machine, and {@code energyLines} below each recipe.
+         * Gives the machine an NEI page with the recipes that the machine runs at the knob values of {@code neiKnobs},
+         * and with the overclocks of the machine at those values. {@code neiKnobs} takes the registered machine and
+         * each knob at the first value. {@code tierLabel} returns the tier in the title of the page, and
+         * {@code energyLines} draws the lines below each recipe.
          */
-        public Builder<M> catalyst(Function<M, KnobValues> catalystKnobs, Function<M, String> tierLabel,
+        public Builder<M> neiRecipeView(BiFunction<M, KnobValues, KnobValues> neiKnobs, Function<M, String> tierLabel,
             EnergyLines energyLines) {
-            this.catalyst = new Catalyst(
-                machine -> catalystKnobs.apply(machineClass.cast(machine)),
+            this.neiSettings = new NeiSettings(
+                (machine, firstValues) -> neiKnobs.apply(machineClass.cast(machine), firstValues),
                 machine -> tierLabel.apply(machineClass.cast(machine)),
                 energyLines);
             return this;
@@ -309,7 +321,7 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
         }
     }
 
-    private record Catalyst(Function<MTEMultiBlockBase, KnobValues> knobs,
+    private record NeiSettings(BiFunction<MTEMultiBlockBase, KnobValues, KnobValues> knobs,
         Function<MTEMultiBlockBase, String> tierLabel, EnergyLines energyLines) {}
 
     /** A line has the texts of the parts of one sub-builder, or the text of one lang key. */

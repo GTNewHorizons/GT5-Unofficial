@@ -68,7 +68,6 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.logic.knob.EnergyHatch;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
@@ -77,6 +76,7 @@ import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
+import gregtech.api.recipe.EnergyLines;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -159,9 +159,10 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
             (machine, knobs, recipe) -> recipe.mEUt > GTValues.V[machine.tier()]
                 ? CheckRecipeResultRegistry.insufficientPower(recipe.mEUt)
                 : CheckRecipeResultRegistry.SUCCESSFUL)
-        .catalyst(
-            MTELargeFusionComputer::createCatalystKnobs,
-            machine -> MTEFusionComputer.getFusionTierLabel(machine.tier()))
+        .neiRecipeView(
+            (machine, firstValues) -> MTEFusionComputer.createNeiKnobs(firstValues, machine.tier(), MAX_ENERGY_HATCHES),
+            machine -> MTEFusionComputer.getFusionTierLabel(machine.tier()),
+            EnergyLines.EU)
         .buildParent();
     public static final MachineSpec<MTELargeFusionComputer> SPEC = MachineSpec
         .builder(MTELargeFusionComputer.class, PARENT_SPEC)
@@ -241,7 +242,11 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        final OverclockCalculator catalystCalculator = createCalculator(createCatalystKnobs());
+        final OverclockCalculator catalystCalculator = createCalculator(
+            MTEFusionComputer.createNeiKnobs(
+                new KnobValues().with(MTEFusionComputer.RUNNING_ON_LOAD, false),
+                tier(),
+                MAX_ENERGY_HATCHES));
         // spotless:off
         tt.addMachineType(translateToLocal("gt.mbtt.machine_type.fusion_reactor"))
             .addMarkdown(
@@ -270,20 +275,6 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
             .toolTipFinisher();
         // spotless:on
         return tt;
-    }
-
-    /**
-     * Sets the tier of the fusion reactor and the required (energy) hatch tier
-     */
-    private KnobValues createCatalystKnobs() {
-        final EnergyHatch hatch = Knobs.ENERGY_HATCH.values()
-            .stream()
-            .filter(registered -> registered.tier() == tier() && !registered.isExotic())
-            .findFirst()
-            .orElseThrow();
-        return new KnobValues().with(Knobs.ENERGY_HATCH, hatch)
-            .with(ENERGY_HATCH_COUNT, MAX_ENERGY_HATCHES)
-            .with(MTEFusionComputer.RUNNING_ON_LOAD, false);
     }
 
     private static CheckRecipeResult checkStartupPower(MTELargeFusionComputer machine, KnobValues knobs,

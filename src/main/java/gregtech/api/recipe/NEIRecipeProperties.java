@@ -14,7 +14,6 @@ import com.gtnewhorizons.modularui.api.math.Pos2d;
 import com.gtnewhorizons.modularui.api.math.Size;
 
 import codechicken.nei.recipe.HandlerInfo;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.util.FieldsAreNonnullByDefault;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MethodsReturnNonnullByDefault;
@@ -61,7 +60,7 @@ public final class NEIRecipeProperties {
      */
     public final boolean unificateOutput;
     /**
-     * If a custom filter method {@link OverclockDescriber#canHandle} should be used to limit the shown recipes when
+     * If a custom filter method {@link NeiRecipeView#canHandle} should be used to limit the shown recipes when
      * searching recipes with recipe catalyst. Else, the voltage of the recipe is the only factor to filter recipes.
      */
     public final boolean useCustomFilter;

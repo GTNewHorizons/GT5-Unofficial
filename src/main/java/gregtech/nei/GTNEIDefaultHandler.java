@@ -63,12 +63,11 @@ import gregtech.api.enums.TieredVariant;
 import gregtech.api.gui.GUIColorOverride;
 import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
+import gregtech.api.interfaces.tileentity.INeiRecipeViewProvider;
 import gregtech.api.objects.ItemData;
-import gregtech.api.objects.overclockdescriber.EUNoOverclockDescriber;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.recipe.BasicUIProperties;
 import gregtech.api.recipe.NEIRecipeProperties;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.RecipeCategory;
 import gregtech.api.recipe.RecipeCategorySetting;
 import gregtech.api.recipe.RecipeMap;
@@ -112,7 +111,7 @@ public class GTNEIDefaultHandler extends TemplateRecipeHandler {
     protected final ModularWindow modularWindow;
     protected final NEITemplateContext templateContext;
 
-    protected OverclockDescriber overclockDescriber;
+    protected NeiRecipeView neiRecipeView;
     /**
      * Localized name of this handler displayed on the top.
      */
@@ -233,12 +232,12 @@ public class GTNEIDefaultHandler extends TemplateRecipeHandler {
     @Override
     public void loadCraftingRecipes(String outputId, Object... results) {
         if (outputId.equals(recipeMap.unlocalizedName)) {
-            if (results.length > 0 && results[0] instanceof OverclockDescriber) {
-                overclockDescriber = (OverclockDescriber) results[0];
+            if (results.length > 0 && results[0] instanceof NeiRecipeView) {
+                neiRecipeView = (NeiRecipeView) results[0];
                 if (neiProperties.useCustomFilter) {
-                    loadTieredRecipesWithCustomFilter(overclockDescriber);
+                    loadTieredRecipesWithCustomFilter(neiRecipeView);
                 } else {
-                    loadTieredRecipesUpTo(overclockDescriber.getTier());
+                    loadTieredRecipesUpTo(neiRecipeView.tier());
                 }
             } else {
                 arecipes.addAll(getCache());
@@ -314,15 +313,15 @@ public class GTNEIDefaultHandler extends TemplateRecipeHandler {
         results.addAll(GTUtility.getContainersFromFluid(fluid));
     }
 
-    private void loadTieredRecipesWithCustomFilter(OverclockDescriber overclockDescriber) {
-        arecipes.addAll(getTieredRecipesWithCustomFilter(overclockDescriber));
+    private void loadTieredRecipesWithCustomFilter(NeiRecipeView neiRecipeView) {
+        arecipes.addAll(getTieredRecipesWithCustomFilter(neiRecipeView));
     }
 
-    private List<CachedDefaultRecipe> getTieredRecipesWithCustomFilter(OverclockDescriber overclockDescriber) {
+    private List<CachedDefaultRecipe> getTieredRecipesWithCustomFilter(NeiRecipeView neiRecipeView) {
         List<CachedDefaultRecipe> recipes = getCache();
         if (!recipes.isEmpty()) {
             recipes = recipes.stream()
-                .filter(recipe -> overclockDescriber.canHandle(recipe.mRecipe))
+                .filter(recipe -> neiRecipeView.canHandle(recipe.mRecipe))
                 .collect(Collectors.toList());
         }
         return recipes;
@@ -378,13 +377,13 @@ public class GTNEIDefaultHandler extends TemplateRecipeHandler {
             GTNEIDefaultHandler handler = (GTNEIDefaultHandler) newInstance();
             if (RecipeCatalysts.containsCatalyst(handler, candidate)) {
                 IMetaTileEntity metaTile = ItemMachines.getMetaTileEntity(candidate);
-                OverclockDescriber overclockDescriber;
-                if (metaTile instanceof IOverclockDescriptionProvider provider) {
-                    overclockDescriber = provider.getOverclockDescriber();
+                NeiRecipeView neiRecipeView;
+                if (metaTile instanceof INeiRecipeViewProvider provider) {
+                    neiRecipeView = provider.getNeiRecipeView();
                 } else {
-                    overclockDescriber = null;
+                    neiRecipeView = null;
                 }
-                handler.loadCraftingRecipes(recipeMap.unlocalizedName, overclockDescriber);
+                handler.loadCraftingRecipes(recipeMap.unlocalizedName, neiRecipeView);
                 return handler;
             }
         }
@@ -395,15 +394,15 @@ public class GTNEIDefaultHandler extends TemplateRecipeHandler {
     public ICraftingHandler getRecipeHandler(String outputId, Object... results) {
         GTNEIDefaultHandler handler;
         if (outputId.equals(recipeMap.unlocalizedName) && results.length > 0
-            && results[0] instanceof IOverclockDescriptionProvider provider
-            && provider.getOverclockDescriber() instanceof OverclockDescriber describer) {
+            && results[0] instanceof INeiRecipeViewProvider provider
+            && provider.getNeiRecipeView() instanceof NeiRecipeView recipeView) {
             handler = (GTNEIDefaultHandler) newInstance();
-            handler.overclockDescriber = describer;
-            handler.loadTieredRecipesUpTo(describer.getTier());
+            handler.neiRecipeView = recipeView;
+            handler.loadTieredRecipesUpTo(recipeView.tier());
         } else {
             handler = (GTNEIDefaultHandler) super.getRecipeHandler(outputId, results);
-            if (results.length > 0 && results[0] instanceof OverclockDescriber) {
-                handler.overclockDescriber = (OverclockDescriber) results[0];
+            if (results.length > 0 && results[0] instanceof NeiRecipeView) {
+                handler.neiRecipeView = (NeiRecipeView) results[0];
             }
         }
         return handler;
@@ -468,10 +467,9 @@ public class GTNEIDefaultHandler extends TemplateRecipeHandler {
 
     private String computeRecipeName() {
         String recipeName = StatCollector.translateToLocal(recipeCategory.unlocalizedName);
-        if (overclockDescriber != null) {
-            String suffix = StatCollector.translateToLocalFormatted(
-                "GT5U.gui.text.tier_name_with_parentheses",
-                overclockDescriber.getTierString());
+        if (neiRecipeView != null) {
+            String suffix = StatCollector
+                .translateToLocalFormatted("GT5U.gui.text.tier_name_with_parentheses", neiRecipeView.tierLabel());
             // Space will be cropped if title exceeds
             return shrinkRecipeName(recipeName + " ", suffix);
         } else {
@@ -586,15 +584,12 @@ public class GTNEIDefaultHandler extends TemplateRecipeHandler {
 
     private void drawDescription(CachedDefaultRecipe cachedRecipe, int recipeIndex) {
         GTRecipe recipe = cachedRecipe.mRecipe;
-        if (overclockDescriber == null) {
+        if (neiRecipeView == null) {
             // By default, assume generic LV EU with no overclocks
-            overclockDescriber = new EUNoOverclockDescriber((byte) 1, uiProperties.amperage);
+            neiRecipeView = NeiRecipeView.ofNoOverclock((byte) 1, uiProperties.amperage);
         }
 
-        OverclockCalculator calculator = overclockDescriber.createCalculator(
-            new OverclockCalculator().setRecipeEUt(recipe.mEUt)
-                .setDuration(recipe.mDuration),
-            recipe);
+        OverclockCalculator calculator = neiRecipeView.createCalculator(recipe);
         calculator.calculate();
 
         cachedRecipe.calculator = calculator;
@@ -602,7 +597,7 @@ public class GTNEIDefaultHandler extends TemplateRecipeHandler {
         RecipeDisplayInfo recipeInfo = new RecipeDisplayInfo(
             recipe,
             recipeMap,
-            overclockDescriber,
+            neiRecipeView,
             calculator,
             getDescriptionYOffset(),
             neiTextColorOverride);

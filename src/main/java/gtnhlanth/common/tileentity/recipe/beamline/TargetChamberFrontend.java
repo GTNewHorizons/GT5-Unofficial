@@ -42,7 +42,7 @@ public class TargetChamberFrontend extends RecipeMapFrontend {
 
     }
 
-    // todo: use an OverclockDescriber here
+    // todo: draw these lines with EnergyLines.EU
     private String getEUtDisplay(OverclockCalculator calculator, int amperage) {
         String tier = amperage == 1
             ? GTUtility.getTierNameWithParentheses(computeVoltageForEURate(calculator.getConsumption(), amperage))

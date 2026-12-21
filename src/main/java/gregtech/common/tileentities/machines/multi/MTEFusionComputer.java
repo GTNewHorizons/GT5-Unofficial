@@ -59,6 +59,7 @@ import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
+import gregtech.api.recipe.EnergyLines;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -80,6 +81,7 @@ import gregtech.nei.formatter.FusionSpecialValueFormatter;
 public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFusionComputer>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
+    private static final int MAX_ENERGY_HATCHES = 16;
     public static final Knob<Boolean> RUNNING_ON_LOAD = Knob.ofBoolean("gregtech:fusion_running_on_load");
     public static final MachineSpec<MTEFusionComputer> SPEC = MachineSpec.builder(MTEFusionComputer.class)
         .knob(RUNNING_ON_LOAD, machine -> machine.mRunningOnLoad)
@@ -96,10 +98,12 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
             RUNNING_ON_LOAD,
             false,
             stats -> stats.requires("gregtech.spec.fusion.startup", MTEFusionComputer::checkStartupPower))
-        .catalyst(MTEFusionComputer::createCatalystKnobs, machine -> getFusionTierLabel(machine.tier()))
+        .neiRecipeView(
+            (machine, firstValues) -> createNeiKnobs(firstValues, machine.tier(), MAX_ENERGY_HATCHES),
+            machine -> getFusionTierLabel(machine.tier()),
+            EnergyLines.EU)
         .build();
 
-    private static final int MAX_ENERGY_HATCHES = 16;
     public static final String STRUCTURE_PIECE_MAIN = "main";
     private static final ClassValue<IStructureDefinition<MTEFusionComputer>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
@@ -188,7 +192,8 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        final OverclockCalculator catalystCalculator = createCalculator(createCatalystKnobs());
+        final OverclockCalculator catalystCalculator = createCalculator(
+            createNeiKnobs(new KnobValues().with(RUNNING_ON_LOAD, false), tier(), MAX_ENERGY_HATCHES));
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.fusion_reactor"))
             .addSpecLines(describeSpec())
@@ -213,24 +218,21 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
         return tt;
     }
 
-    /** The NEI page has the recipes of a machine with 16 energy hatches of the voltage of the machine. */
-    private KnobValues createCatalystKnobs() {
+    /** Sets {@code hatchCount} regular energy hatches of {@code voltageTier}. */
+    public static KnobValues createNeiKnobs(KnobValues firstValues, int voltageTier, int hatchCount) {
         final EnergyHatch hatch = Knobs.ENERGY_HATCH.values()
             .stream()
-            .filter(registered -> registered.tier() == tier() && !registered.isExotic())
+            .filter(registered -> registered.tier() == voltageTier && !registered.isExotic())
             .findFirst()
             .orElseThrow();
-        return new KnobValues().with(Knobs.ENERGY_HATCH, hatch)
-            .with(Knobs.ENERGY_HATCH_COUNT, MAX_ENERGY_HATCHES)
-            .with(RUNNING_ON_LOAD, false);
+        return firstValues.with(Knobs.ENERGY_HATCH, hatch)
+            .with(Knobs.ENERGY_HATCH_COUNT, hatchCount);
     }
 
     public static String getFusionTierLabel(int voltageTier) {
         final int fusionTier = voltageTier - VoltageIndex.LuV + 1;
-        return StatCollector.translateToLocalFormatted(
-            "gregtech.spec.fusion.catalyst_tier",
-            GTValues.TIER_COLORS[voltageTier],
-            fusionTier);
+        return StatCollector
+            .translateToLocalFormatted("gt.spec.nei_mk_tier", GTValues.TIER_COLORS[voltageTier], fusionTier);
     }
 
     public abstract int tier();

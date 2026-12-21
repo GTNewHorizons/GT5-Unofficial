@@ -454,4 +454,3 @@ gt.blockmachines.projectmoduleresearch.name=Space Research Module
 gt.blockmachines.spaceelevator.name=Space Elevator
 gtnhintergalactic.spec.assembler_module.parallels=Parallels up to the parallel setting
 gtnhintergalactic.spec.assembler_module.module_tier=Recipe module tier at most the module tier
-gtnhintergalactic.spec.assembler_module.catalyst_tier=%sMK %s§r

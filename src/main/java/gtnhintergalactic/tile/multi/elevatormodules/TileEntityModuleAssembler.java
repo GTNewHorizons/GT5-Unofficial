@@ -30,6 +30,7 @@ import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.recipe.EnergyLines;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -65,9 +66,7 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase imp
             "gtnhintergalactic.spec.assembler_module.parallels",
             (machine, knobs) -> Math.min(machine.getMaxParallels(), knobs.get(PARALLEL_SETTING)))
         .requires("gtnhintergalactic.spec.assembler_module.module_tier", TileEntityModuleAssembler::checkModuleTier)
-        .catalyst(
-            machine -> new KnobValues().with(PARALLEL_SETTING, 1),
-            TileEntityModuleAssembler::getCatalystTierLabel)
+        .neiRecipeView(TileEntityModuleAssembler::getNeiTierLabel, EnergyLines.EU)
         .build();
 
     private IntegerParameter parallelParameter;
@@ -125,11 +124,8 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase imp
      */
     protected abstract int getMaxParallels();
 
-    private String getCatalystTierLabel() {
-        return StatCollector.translateToLocalFormatted(
-            "gtnhintergalactic.spec.assembler_module.catalyst_tier",
-            TIER_COLORS[tTier],
-            tModuleTier);
+    private String getNeiTierLabel() {
+        return StatCollector.translateToLocalFormatted("gt.spec.nei_mk_tier", TIER_COLORS[tTier], tModuleTier);
     }
 
     /**

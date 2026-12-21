@@ -282,7 +282,7 @@ public final class Survey {
         return new Samples(firstValues, lastValues, byKnob);
     }
 
-    private static <T> KnobValues withValueAt(KnobValues knobs, Knob<T> knob, int index) {
+    static <T> KnobValues withValueAt(KnobValues knobs, Knob<T> knob, int index) {
         return knobs.with(
             knob,
             knob.values()

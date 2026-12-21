@@ -15,6 +15,7 @@ import java.util.Map;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -37,10 +38,9 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.objects.XSTR;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -77,8 +77,7 @@ import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTe
  *
  * @author minecraft7771
  */
-public abstract class TileEntityModuleMiner extends TileEntityModuleBase
-    implements IOverclockDescriptionProvider, IParametrized {
+public abstract class TileEntityModuleMiner extends TileEntityModuleBase implements IParametrized {
 
     /** Max chance to get a bonus stack from space mining */
     protected static int BONUS_STACK_MAX_CHANCE = 7500;
@@ -140,8 +139,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
     public static final String STEP_PARAMETER = "step";
     // endregion
 
-    /** Power object used for displaying in NEI */
-    protected final OverclockDescriber overclockDescriber;
+    protected final NeiRecipeView neiRecipeView;
 
     /** Asteroid outpost that the player can additionally build */
     protected ProjectAsteroidOutpost asteroidOutpost;
@@ -176,7 +174,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
     public TileEntityModuleMiner(int aID, String aName, String aNameRegional, int tTier, int tModuleTier,
         int tMinMotorTier) {
         super(aID, aName, aNameRegional, tTier, tModuleTier, tMinMotorTier);
-        overclockDescriber = new ModuleOverclockDescriber((byte) tTier, tModuleTier);
+        neiRecipeView = createNeiRecipeView(tTier, tModuleTier);
     }
 
     /**
@@ -189,7 +187,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
      */
     public TileEntityModuleMiner(String aName, int tTier, int tModuleTier, int tMinMotorTier) {
         super(aName, tTier, tModuleTier, tMinMotorTier);
-        overclockDescriber = new ModuleOverclockDescriber((byte) tTier, tModuleTier);
+        neiRecipeView = createNeiRecipeView(tTier, tModuleTier);
     }
 
     @Override
@@ -270,9 +268,15 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
         return tt;
     }
 
+    private static NeiRecipeView createNeiRecipeView(int tier, int moduleTier) {
+        return NeiRecipeView.ofNoOverclock((byte) tier, 1)
+            .withTierLabel(GTValues.TIER_COLORS[tier] + "MK " + moduleTier + EnumChatFormatting.RESET)
+            .withRecipeCheck(recipe -> moduleTier >= recipe.getMetadataOrDefault(IGRecipeMaps.MODULE_TIER, 1));
+    }
+
     @Override
-    public OverclockDescriber getOverclockDescriber() {
-        return overclockDescriber;
+    public NeiRecipeView getNeiRecipeView() {
+        return neiRecipeView;
     }
 
     /**

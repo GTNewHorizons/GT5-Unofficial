@@ -12,8 +12,7 @@ import gregtech.api.enums.Dyes;
 import gregtech.api.enums.TieredVariant;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.modularui.IGetTitleColor;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
-import gregtech.api.objects.overclockdescriber.SteamOverclockDescriber;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.render.TextureFactory;
 
 /**
@@ -35,8 +34,8 @@ public abstract class MTEBasicMachineSteel extends MTEBasicMachineBronze impleme
     }
 
     @Override
-    public OverclockDescriber createOverclockDescriber() {
-        return new SteamOverclockDescriber(TieredVariant.STEEL, 2, 1);
+    public NeiRecipeView createNeiRecipeView() {
+        return NeiRecipeView.ofSteam(TieredVariant.STEEL, 2, 1);
     }
 
     @Override

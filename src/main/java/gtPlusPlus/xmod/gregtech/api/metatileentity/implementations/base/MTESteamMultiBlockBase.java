@@ -35,12 +35,10 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.logic.knob.Knobs;
 import gregtech.api.logic.spec.Behaviour;
-import gregtech.api.logic.spec.EnergyLines;
 import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.logic.spec.Stat;
 import gregtech.api.logic.spec.StatTotals;
@@ -55,6 +53,7 @@ import gregtech.api.metatileentity.implementations.MTEHatchVoidBus;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
+import gregtech.api.recipe.EnergyLines;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
@@ -73,7 +72,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>>
-    extends MTEExtendedPowerMultiBlockBase<T> implements IOverclockDescriptionProvider, ICasingTextureProvider {
+    extends MTEExtendedPowerMultiBlockBase<T> implements ICasingTextureProvider {
 
     public ArrayList<MTEHatchSteamBusInput> mSteamInputs = new ArrayList<>();
     public ArrayList<MTEHatchOutputBus> mSteamOutputs = new ArrayList<>();
@@ -106,9 +105,7 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
                     (machine, knobs, recipe) -> V[machine.getTierRecipes()] >= recipe.mEUt
                         ? CheckRecipeResultRegistry.SUCCESSFUL
                         : CheckRecipeResultRegistry.insufficientPower(recipe.mEUt)))
-        .catalyst(
-            machine -> new KnobValues().with(Knobs.STEAM_TIER, TieredVariant.BRONZE)
-                .with(MACHINE_TIER, 1),
+        .neiRecipeView(
             machine -> StatCollector.translateToLocal("GT5U.nei.display.steam_variant." + TieredVariant.BRONZE),
             EnergyLines.STEAM)
         .build();
