@@ -70,7 +70,7 @@ public class PipeShapeBlock extends ShapeBlock {
 
     /// `prefixKey` is the `gt.oreprefix.*` lang key of this shape's display-name format. `iconName` is the
     /// texture-set file of this shape's art, which several shapes can share (e.g. every wire and cable draws
-    /// `wire.png`).
+    /// `wireSide_15.png`).
     public PipeShapeBlock(String name, String prefixKey, int mteId, PipeFamily family, int sizeIndex, int pipeAmount,
         float thickness, String iconName, String... oreDicts) {
         super(new MaterialMachines(), "gregtech", name, oreDicts);
