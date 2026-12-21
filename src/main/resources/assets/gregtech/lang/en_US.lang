@@ -3173,6 +3173,7 @@ gt.knob.kekztech.tfft_field=Storage Field Tier
 gt.knob.kubatech.arc_furnace_electrode=Electrode
 gt.knob.kubatech.defc_casing_tier=Casing Tier
 gt.knob.kubatech.infinity_electrode_parallel=Infinity Electrode Parallel
+gt.knob.none=None
 gt.knob.place.catalyst_housing=Catalyst housing
 gt.knob.place.controller=Controller slot
 gt.knob.place.electrode_hatch=Electrode hatch

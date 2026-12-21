@@ -76,15 +76,13 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
         .speed((machine, knobs) -> BASE_SPEED_BONUS + getCoilSpeedBonus(knobs.get(StructureKnobs.COIL)))
         .euUsage(
             (machine,
-                knobs) -> BASE_EU_MULTIPLIER * (knobs.get(StructureKnobs.COIL) == null ? 0
-                    : GTUtility.powInt(
-                        HEATING_COIL_EU_MULTIPLIER,
-                        knobs.get(StructureKnobs.COIL)
-                            .getTier())))
+                knobs) -> BASE_EU_MULTIPLIER * GTUtility.powInt(
+                    HEATING_COIL_EU_MULTIPLIER,
+                    knobs.get(StructureKnobs.COIL)
+                        .getTier()))
         .parallels(
             (machine, knobs) -> BASE_PARALLELS * GTUtility.getTier(knobs.maxInputVoltage())
-                + (knobs.get(StructureKnobs.SOLENOID) == null ? 0
-                    : PARALLELS_PER_SOLENOID * knobs.get(StructureKnobs.SOLENOID)))
+                + PARALLELS_PER_SOLENOID * knobs.get(StructureKnobs.SOLENOID))
         .build();
 
     private static IStructureDefinition<MTEIndustrialThermalCentrifuge> STRUCTURE_DEFINITION = null;

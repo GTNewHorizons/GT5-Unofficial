@@ -131,15 +131,12 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
         .toList();
     /** The value is {@code null} when the foundry doesn't have a Hypercooler. */
     private static final Knob<CoolingFluid> COOLING_FLUID = Knob
-        .<CoolingFluid>ofValues(
+        .ofValuesOrNone(
             "gregtech:foundry_cooling_fluid",
-            () -> Arrays.asList(null, COOLING_FLUIDS.get(0), COOLING_FLUIDS.get(1), COOLING_FLUIDS.get(2)),
-            fluid -> fluid == null ? "none"
-                : fluid.getStack()
-                    .getLocalizedName())
-        .inItem(
-            "gt.knob.place.input_hatch",
-            fluid -> fluid == null ? null : GTUtility.getFluidDisplayStack(fluid.getStack(), true));
+            () -> COOLING_FLUIDS,
+            fluid -> fluid.getStack()
+                .getLocalizedName())
+        .inItem("gt.knob.place.input_hatch", fluid -> GTUtility.getFluidDisplayStack(fluid.getStack(), true));
     public static final MachineSpec<MTEExoFoundry> SPEC = createSpec();
 
     private final ArrayList<MTEHatchInput> coolantHatches = new ArrayList<>();

@@ -61,8 +61,7 @@ public class MTEIndustrialForgeHammer extends MTEExtendedPowerMultiBlockBase<MTE
         .speed(2)
         .euUsage(1)
         .parallels(
-            (machine, knobs) -> PARALLEL_PER_TIER
-                * (knobs.get(StructureKnobs.SOLENOID) == null ? 1 : knobs.get(StructureKnobs.SOLENOID))
+            (machine, knobs) -> PARALLEL_PER_TIER * knobs.get(StructureKnobs.SOLENOID)
                 * GTUtility.getTier(knobs.maxInputVoltage()))
         .build();
 

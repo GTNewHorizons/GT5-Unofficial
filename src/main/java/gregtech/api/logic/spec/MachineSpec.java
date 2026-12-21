@@ -346,9 +346,9 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
         // an unformed machine doesn't have the values of the structure knobs
         private T readValue(MTEMultiBlockBase placedMachine) {
             final T value = getter.apply(placedMachine);
-            return value != null ? value
-                : knob.values()
-                    .get(0);
+            if (value != null || knob.hasNone()) return value;
+            return knob.values()
+                .get(0);
         }
     }
 }

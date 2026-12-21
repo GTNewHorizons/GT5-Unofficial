@@ -123,7 +123,7 @@ public class MTEIndustrialElectromagneticSeparator
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     private static final Knob<MagnetTiers> MAGNET = Knob
-        .ofValues("gregtech:electromagnet", Arrays.asList(MagnetTiers.values()), MagnetTiers::name);
+        .ofValuesOrNone("gregtech:electromagnet", () -> Arrays.asList(MagnetTiers.values()), MagnetTiers::name);
     public static final MachineSpec<MTEIndustrialElectromagneticSeparator> SPEC = MachineSpec
         .builder(MTEIndustrialElectromagneticSeparator.class)
         .modes(SEPARATOR, POLARIZER)

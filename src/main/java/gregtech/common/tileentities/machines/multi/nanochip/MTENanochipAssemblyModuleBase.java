@@ -85,10 +85,10 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
     MTEExtendedPowerMultiBlockBase<T> implements ISurvivalConstructable, NanochipTooltipValues, ICasingTextureProvider {
 
     /** The value is {@code null} when the complex is below the first threshold. */
-    protected static final Knob<CircuitCalibration.CalibrationThreshold> CALIBRATION = Knob.ofValues(
+    protected static final Knob<CircuitCalibration.CalibrationThreshold> CALIBRATION = Knob.ofValuesOrNone(
         "gregtech:nanochip_calibration",
         CircuitCalibration::listThresholds,
-        threshold -> threshold == null ? "none" : threshold.title);
+        threshold -> threshold.title);
     /** The module's percentage of the EU/t of the complex. */
     private static final Knob<Integer> POWER_SHARE = Knob.ofInt("gregtech:nanochip_power_share", 1, 100);
     public static final MachineSpec<?> SPEC = MachineSpec

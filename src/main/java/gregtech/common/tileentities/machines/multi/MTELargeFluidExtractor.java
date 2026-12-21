@@ -76,11 +76,7 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
         .knob(StructureKnobs.SOLENOID)
         .speed((machine, knobs) -> BASE_SPEED_BONUS + getCoilSpeedBonus(knobs.get(StructureKnobs.COIL)))
         .euUsage((machine, knobs) -> getEUMultiplier(knobs.get(StructureKnobs.COIL)))
-        .parallels(
-            (machine, knobs) -> Math.max(
-                1,
-                knobs.get(StructureKnobs.SOLENOID) == null ? 0
-                    : PARALLELS_PER_SOLENOID * knobs.get(StructureKnobs.SOLENOID)))
+        .parallels((machine, knobs) -> PARALLELS_PER_SOLENOID * knobs.get(StructureKnobs.SOLENOID))
         .build();
 
     // spotless:off

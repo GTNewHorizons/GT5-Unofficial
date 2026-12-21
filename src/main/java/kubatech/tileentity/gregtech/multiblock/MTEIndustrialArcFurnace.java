@@ -133,11 +133,11 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
         GTGuiTextures.TT_OVERLAY_BUTTON_FURNACE_MODE);
     /** The value is {@code null} when the electrode hatch is empty. */
     private static final Knob<ArcFurnaceElectrode> ELECTRODE = Knob
-        .<ArcFurnaceElectrode>ofValues(
+        .ofValuesOrNone(
             "kubatech:arc_furnace_electrode",
-            MTEIndustrialArcFurnace::listElectrodes,
-            electrode -> electrode == null ? "none" : electrode.getUnlocalizedName() + ".name")
-        .inItem("gt.knob.place.electrode_hatch", electrode -> electrode == null ? null : electrode.getElectrodeItem(1));
+            () -> Arrays.asList(ArcFurnaceElectrode.values()),
+            electrode -> electrode.getUnlocalizedName() + ".name")
+        .inItem("gt.knob.place.electrode_hatch", electrode -> electrode.getElectrodeItem(1));
     /** The parallel of the Infinity Electrode doubles after each run. */
     private static final Knob<Integer> INFINITY_ELECTRODE_PARALLEL = Knob
         .ofInt("kubatech:infinity_electrode_parallel", 1, Integer.MAX_VALUE);
@@ -568,12 +568,6 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
         long para = (volts * amps) / eut;
         if (para > paraLimit) para = paraLimit;
         return (int) para;
-    }
-
-    private static List<ArcFurnaceElectrode> listElectrodes() {
-        final List<ArcFurnaceElectrode> electrodes = new ArrayList<>(Arrays.asList(ArcFurnaceElectrode.values()));
-        electrodes.add(0, null);
-        return electrodes;
     }
 
     @Override

@@ -1,6 +1,9 @@
 package gregtech.api.logic.knob;
 
+import static net.minecraft.util.StatCollector.translateToLocal;
+
 import java.util.AbstractList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -53,6 +56,24 @@ public sealed class Knob<T> permits StructureKnob {
 
     public static <T> Knob<T> ofValues(String id, List<T> values, Function<T, String> label) {
         return new Knob<>(id, values, label, KnobSource.NONE, new LastValue<>());
+    }
+
+    /** The first value, {@code null}, is the value of an empty slot. */
+    public static <T> Knob<T> ofValuesOrNone(String id, Supplier<List<T>> reader, Function<T, String> label) {
+        final Supplier<List<T>> readerWithNone = () -> {
+            final List<T> values = new ArrayList<>();
+            values.add(null);
+            values.addAll(reader.get());
+            return values;
+        };
+        return ofValues(
+            id,
+            readerWithNone,
+            value -> value == null ? translateToLocal("gt.knob.none") : label.apply(value));
+    }
+
+    public boolean hasNone() {
+        return values.get(0) == null;
     }
 
     public List<T> values() {

@@ -9,6 +9,6 @@ public record ItemSource<T> (String placeKey, Function<T, ItemStack> stackOf) im
 
     @Override
     public ItemStack item(T value) {
-        return stackOf.apply(value);
+        return value == null ? null : stackOf.apply(value);
     }
 }

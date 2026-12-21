@@ -73,10 +73,8 @@ public enum CircuitCalibration {
         this.tier3.calibrationType = this;
     }
 
-    /** Returns {@code null} for a complex without a threshold, and then each threshold of the calibrations. */
     public static List<CalibrationThreshold> listThresholds() {
         final List<CalibrationThreshold> thresholds = new ArrayList<>();
-        thresholds.add(null);
         for (CircuitCalibration type : List.of(PRIMITIVE, CRYSTAL, WETWARE, BIO, OPTICAL, SPECIAL)) {
             Collections.addAll(thresholds, type.tier1, type.tier2, type.tier3);
         }

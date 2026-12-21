@@ -155,7 +155,7 @@ public class MTEIndustrialCuttingMachine extends MTEExtendedPowerMultiBlockBase<
     }
 
     private static final Knob<SawbladeTiers> SAWBLADE = Knob
-        .ofValues("gregtech:sawblade", Arrays.asList(SawbladeTiers.values()), SawbladeTiers::name);
+        .ofValuesOrNone("gregtech:sawblade", () -> Arrays.asList(SawbladeTiers.values()), SawbladeTiers::name);
 
     public static final MachineSpec<MTEIndustrialCuttingMachine> SPEC = MachineSpec
         .builder(MTEIndustrialCuttingMachine.class)

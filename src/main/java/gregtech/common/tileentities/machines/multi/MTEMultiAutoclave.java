@@ -70,11 +70,9 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
         .knob(StructureKnobs.ITEM_PIPE_CASING)
         .euUsage((machine, knobs) -> machine.euModifier(knobs.get(StructureKnobs.PIPE_CASING)))
         .speed(
-            (machine,
-                knobs) -> 1 / machine.speedBoost(
-                    knobs.get(StructureKnobs.COIL) == null ? 0
-                        : knobs.get(StructureKnobs.COIL)
-                            .getTier() + 1))
+            (machine, knobs) -> 1 / machine.speedBoost(
+                knobs.get(StructureKnobs.COIL)
+                    .getTier() + 1))
         .parallelsPerUnit(StructureKnobs.ITEM_PIPE_CASING, 12)
         .build();
 
