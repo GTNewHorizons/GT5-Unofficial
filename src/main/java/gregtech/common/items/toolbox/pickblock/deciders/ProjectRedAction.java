@@ -1,4 +1,4 @@
-package gregtech.common.items.toolbox.pickblock;
+package gregtech.common.items.toolbox.pickblock.deciders;
 
 import java.util.List;
 
@@ -10,6 +10,8 @@ import codechicken.multipart.TMultiPart;
 import codechicken.multipart.TileMultipart;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.ToolboxSlot;
+import gregtech.common.items.toolbox.pickblock.DependentAction;
+import gregtech.common.items.toolbox.pickblock.SimpleAction;
 import mrtjp.projectred.integration.GatePart;
 
 public class ProjectRedAction extends DependentAction {
