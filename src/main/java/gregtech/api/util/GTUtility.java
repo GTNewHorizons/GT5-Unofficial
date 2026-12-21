@@ -168,6 +168,7 @@ import gregtech.api.enums.SubTag;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.ToolDictNames;
 import gregtech.api.hazards.HazardProtection;
+import gregtech.api.hazards.Radiation;
 import gregtech.api.interfaces.IBlockContainer;
 import gregtech.api.interfaces.IHasIndexedTexture;
 import gregtech.api.interfaces.IProjectileItem;
@@ -196,7 +197,6 @@ import ic2.api.recipe.IRecipeInput;
 import ic2.api.recipe.RecipeInputItemStack;
 import ic2.api.recipe.RecipeInputOreDict;
 import ic2.api.recipe.RecipeOutput;
-import ic2.core.IC2Potion;
 import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -2132,10 +2132,10 @@ public class GTUtility {
                     Math.max(0, (5 * aLevel) / 7)));
             aEntity.addPotionEffect(
                 new PotionEffect(
-                    IC2Potion.radiation.id,
+                    Radiation.INSTANCE.id,
                     aLevel * 180 * aAmountOfItems + Math.max(
                         0,
-                        ((tEffect = aEntity.getActivePotionEffect(IC2Potion.radiation)) == null ? 0
+                        ((tEffect = aEntity.getActivePotionEffect(Radiation.INSTANCE)) == null ? 0
                             : tEffect.getDuration())),
                     Math.max(0, (5 * aLevel) / 7)));
             return true;

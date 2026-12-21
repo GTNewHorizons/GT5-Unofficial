@@ -10165,6 +10165,9 @@ Material.uumatter.flavorText=Универсальная материя
 Material.whitedwarfmatter.flavorText=Сердце мёртвой звезды
 
 # Material inflection overrides
+gt.oreprefix.small_material_fluid_pipe.material.redstone.fluidpipe.newname=Маленькая жидкостная труба высокого давления
+gt.oreprefix.material_fluid_pipe.material.redstone.fluidpipe.newname=Жидкостная труба высокого давления
+gt.oreprefix.large_material_fluid_pipe.material.redstone.fluidpipe.newname=Большая жидкостная труба высокого давления
 
 # Fluid inflection overrides
 

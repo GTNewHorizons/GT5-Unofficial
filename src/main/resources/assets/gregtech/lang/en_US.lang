@@ -1881,6 +1881,8 @@ GT5U.providesbiologicalhazmatprotection=Provides biological hazard protection.
 GT5U.providesfrosthazmatprotection=Provides frost protection.
 GT5U.providesheathazmatprotection=Provides heat protection.
 GT5U.providesradiohazmatprotection=Provides radiation protection.
+potion.gregtech.radiation=Radiation
+death.attack.gregtech.radiation=%1$s died from radiation
 GT5U.provideselectricalhazmatprotection=Provides electrical protection.
 GT5U.providesgashazmatprotection=Provides gas protection.
 
