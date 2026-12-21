@@ -1498,7 +1498,7 @@ public class Materials {
             .build();
 
         Materials.Hydrogen = MaterialLibAPI.newMaterial("gregtech", "Hydrogen", TextureSet.of("gregtech", "FLUID"))
-            .setTint(0xF00000FF)
+            .setTint(0xF0FF6464)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
             .addToFamily(Families.plasmas)
@@ -1715,7 +1715,7 @@ public class Materials {
             .build();
 
         Materials.Nitrogen = MaterialLibAPI.newMaterial("gregtech", "Nitrogen", TextureSet.of("gregtech", "FLUID"))
-            .setTint(0xF00096C8)
+            .setTint(0xF0D90000)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
             .addToFamily(Families.plasmas)
@@ -1739,7 +1739,7 @@ public class Materials {
             .build();
 
         Materials.Oxygen = MaterialLibAPI.newMaterial("gregtech", "Oxygen", TextureSet.of("gregtech", "FLUID"))
-            .setTint(0xF00064C8)
+            .setTint(0xF022B0DA)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
             .addToFamily(Families.plasmas)
@@ -1911,7 +1911,7 @@ public class Materials {
             .build();
 
         Materials.Sulfur = MaterialLibAPI.newMaterial("gregtech", "Sulfur", TextureSet.of("gregtech", "DULL"))
-            .setTint(0xFFC8C800)
+            .setTint(0xFFD6CB57)
             .addToFamily(Families.all)
             .addToFamily(Families.ores)
             .addToFamily(Families.plasmas)
@@ -2191,7 +2191,7 @@ public class Materials {
             .build();
 
         Materials.Iron = PipeMaterials.newMaterial("Iron", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFFC8C8C8)
+            .setTint(0xFFA8A8A8)
             .addShapeOverride(Shapes.nugget, Mods.Thaumcraft.ID, "ItemNugget", 0)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -2232,7 +2232,7 @@ public class Materials {
             .build();
 
         Materials.Cobalt = PipeMaterials.newMaterial("Cobalt", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFF5050FA)
+            .setTint(0xFF1D62B8)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.multiPlates)
@@ -2305,7 +2305,7 @@ public class Materials {
             .build();
 
         Materials.Copper = PipeMaterials.newMaterial("Copper", TextureSet.of("gregtech", "DULL"))
-            .setTint(0xFFFF6400)
+            .setTint(0xFFE77C56)
             .addShapeOverride(Shapes.nugget, Mods.Thaumcraft.ID, "ItemNugget", 1)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -3428,7 +3428,7 @@ public class Materials {
             .build();
 
         Materials.Gold = PipeMaterials.newMaterial("Gold", TextureSet.of("gregtech", "SHINY"))
-            .setTint(0xFFFFFF1E)
+            .setTint(0xFFFFFF0B)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.multiPlates)
@@ -3471,7 +3471,7 @@ public class Materials {
 
         Materials.Mercury = MaterialLibAPI.newMaterial("gregtech", "Mercury", TextureSet.of("gregtech", "SHINY"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_CIRCLE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFFFDCDC)
+            .setTint(0xFFBDBDE0)
             .addToFamily(Families.all)
             .addToFamily(Families.liquids)
             .addToFamily(Families.plasmas)
@@ -3602,8 +3602,7 @@ public class Materials {
 
         Materials.Thorium = MaterialLibAPI.newMaterial("gregtech", "Thorium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF58DC67)
-            .setTint(0xFF001E00)
+            .setTint(0xFF001800)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.ores)
@@ -3637,7 +3636,7 @@ public class Materials {
 
         Materials.Uranium235 = MaterialLibAPI.newMaterial("gregtech", "Uranium235", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF58DC67)
+            .setTint(0xFF38C938)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.ores)
@@ -3706,8 +3705,7 @@ public class Materials {
 
         Materials.Plutonium = MaterialLibAPI.newMaterial("gregtech", "Plutonium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF58DC67)
-            .setTint(0xFFF03232)
+            .setTint(0xFFC12828)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.multiPlates)
@@ -3742,8 +3740,7 @@ public class Materials {
 
         Materials.Plutonium241 = MaterialLibAPI.newMaterial("gregtech", "Plutonium241", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF58DC67)
-            .setTint(0xFFFA4646)
+            .setTint(0xFFC93838)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.ores)
@@ -4059,7 +4056,7 @@ public class Materials {
 
         Materials.HellishMetal = MaterialLibAPI.newMaterial("gregtech", "HellishMetal", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFAAAAAA)
+            .setTint(0xFF898989)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -4906,7 +4903,7 @@ public class Materials {
 
         Materials.Hexanite = MaterialLibAPI.newMaterial("gregtech", "Hexanite", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF3FB094)
+            .setTint(0xFF31B090)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.gears)
@@ -5189,7 +5186,7 @@ public class Materials {
             .build();
 
         Materials.Manasteel = MaterialLibAPI.newMaterial("gregtech", "Manasteel", TextureSet.of("gregtech", "SHINY"))
-            .setTint(0xFF46AAE6)
+            .setTint(0xFFA1E0FF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -5221,7 +5218,7 @@ public class Materials {
             .build();
 
         Materials.Terrasteel = MaterialLibAPI.newMaterial("gregtech", "Terrasteel", TextureSet.of("gregtech", "SHINY"))
-            .setTint(0xFF46C800)
+            .setTint(0xFF65DA2E)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -5252,7 +5249,7 @@ public class Materials {
             .build();
 
         Materials.ElvenElementium = MaterialLibAPI.newMaterial("gregtech", "ElvenElementium", TextureSet.of("gregtech", "SHINY"))
-            .setTint(0xFFFF2DF0)
+            .setTint(0xFFF8A1FF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -5302,7 +5299,7 @@ public class Materials {
             .build();
 
         Materials.GaiaSpirit = MaterialLibAPI.newMaterial("gregtech", "GaiaSpirit", TextureSet.of("gregtech", "SHINY"))
-            .setTint(0xFFFFFFFF)
+            .setTint(0xFFDBDBDB)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -5373,7 +5370,7 @@ public class Materials {
 
         Materials.ManaDiamond = MaterialLibAPI.newMaterial("gregtech", "ManaDiamond", TextureSet.of("gregtech", "GEM_DIAMOND"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFFFFFFF)
+            .setTint(0xFFCDF4ED)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -5394,7 +5391,7 @@ public class Materials {
 
         Materials.Dragonstone = MaterialLibAPI.newMaterial("gregtech", "BotaniaDragonstone", TextureSet.of("gregtech", "GEM_DIAMOND"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFFFFFFF)
+            .setTint(0xFFFBB0FF)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -5505,7 +5502,7 @@ public class Materials {
     private static void initPart5() {
         // spotless:off
         Materials.Stone = MaterialLibAPI.newMaterial("gregtech", "Stone", TextureSet.of("gregtech", "ROUGH"))
-            .setTint(0xFFCDCDCD)
+            .setTint(0xFF7F7F7F)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
             .addToFamily(Families.gears)
@@ -6075,7 +6072,7 @@ public class Materials {
             .build();
 
         Materials.ElectrumFlux = PipeMaterials.newMaterial("ElectrumFlux", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFFFFFFFF)
+            .setTint(0xFFF3E656)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.ores)
@@ -6361,7 +6358,7 @@ public class Materials {
             .build();
 
         Materials.Thaumium = MaterialLibAPI.newMaterial("gregtech", "Thaumium", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFF9664C8)
+            .setTint(0xFF6957A3)
             .addShapeOverride(BlockShapes.block, Mods.Thaumcraft.ID, "blockCosmeticSolid", 4)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -6575,7 +6572,7 @@ public class Materials {
             .build();
 
         Materials.IronWood = MaterialLibAPI.newMaterial("gregtech", "IronWood", TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF968C6E)
+            .setTint(0xFF887C7C)
             .addShapeOverride(Shapes.ingot, Mods.TwilightForest.ID, "item.ironwoodIngot", 0)
             .addShapeOverride(BlockShapes.block, Mods.TwilightForest.ID, "tile.IronwoodBlock", 0)
             .addToFamily(Families.all)
@@ -6609,7 +6606,7 @@ public class Materials {
             .build();
 
         Materials.Steeleaf = MaterialLibAPI.newMaterial("gregtech", "Steeleaf", TextureSet.of("gregtech", "ROUGH"))//
-            .setTint(0xFF327F32)
+            .setTint(0xFF547949)
             .addShapeOverride(Shapes.ingot, Mods.TwilightForest.ID, "item.steeleafIngot", 0)
             .addShapeOverride(BlockShapes.block, Mods.TwilightForest.ID, "tile.SteeleafBlock", 0)
             .addToFamily(Families.all)
@@ -6782,7 +6779,7 @@ public class Materials {
             .build();
 
         Materials.AnnealedCopper = PipeMaterials.newMaterial("AnnealedCopper", TextureSet.of("gregtech", "SHINY"))
-            .setTint(0xFFFF7814)
+            .setTint(0xFFE39459)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.gears)
@@ -6808,7 +6805,7 @@ public class Materials {
         // spotless:off
         Materials.FierySteel = MaterialLibAPI.newMaterial("gregtech", "FierySteel", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF400000)
+            .setTint(0xFF2A1B1B)
             .addShapeOverride(Shapes.ingot, Mods.TwilightForest.ID, "item.fieryIngot", 0)
             .addShapeOverride(BlockShapes.block, Mods.TwilightForest.ID, "tile.FieryBlock", 0)
             .addToFamily(Families.all)
@@ -6844,7 +6841,7 @@ public class Materials {
 
         Materials.Firestone = MaterialLibAPI.newMaterial("gregtech", "Firestone", TextureSet.of("gregtech", "GEM_QUARTZ"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "ROUGH"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFC81400)
+            .setTint(0xFFB12E00)
             .addShapeOverride(Shapes.gem, Mods.Railcraft.ID, "firestone.raw", 0)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
@@ -7039,7 +7036,7 @@ public class Materials {
 
         Materials.IronMagnetic = MaterialLibAPI.newMaterial("gregtech", "IronMagnetic", TextureSet.of("gregtech", "ALT_MAGNETIC"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFC8C8C8)
+            .setTint(0xFFA8A8A8)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7238,7 +7235,7 @@ public class Materials {
             .build();
 
         Materials.Knightmetal = MaterialLibAPI.newMaterial("gregtech", "Knightmetal", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFFD2F0C8)
+            .setTint(0xFFA3B391)
             .addShapeOverride(Shapes.ingot, Mods.TwilightForest.ID, "item.knightMetal", 0)
             .addShapeOverride(BlockShapes.block, Mods.TwilightForest.ID, "tile.KnightmetalBlock", 0)
             .addToFamily(Families.all)
@@ -7299,7 +7296,7 @@ public class Materials {
 
         Materials.DarkSteel = PipeMaterials.newMaterial("DarkSteel", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF504650)
+            .setTint(0xFF5A5A5A)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7329,7 +7326,7 @@ public class Materials {
 
         Materials.ElectricalSteel = PipeMaterials.newMaterial("ElectricalSteel", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFD8D8D8)
+            .setTint(0xFFB9B9B9)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7357,7 +7354,7 @@ public class Materials {
 
         Materials.EnergeticAlloy = PipeMaterials.newMaterial("EnergeticAlloy", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFFF8C19)
+            .setTint(0xFFFFAC49)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7386,7 +7383,7 @@ public class Materials {
 
         Materials.VibrantAlloy = PipeMaterials.newMaterial("VibrantAlloy", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF95E011)
+            .setTint(0xFFE7D060)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7414,7 +7411,7 @@ public class Materials {
             .build();
 
         Materials.Shadow = MaterialLibAPI.newMaterial("gregtech", "Shadow", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFF100342)
+            .setTint(0xFF0A003E)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.multiPlates)
@@ -7444,7 +7441,7 @@ public class Materials {
 
         Materials.ConductiveIron = MaterialLibAPI.newMaterial("gregtech", "ConductiveIron", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFFFBFC3)
+            .setTint(0xFFD5ACA4)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7618,7 +7615,7 @@ public class Materials {
 
         Materials.Rutile = MaterialLibAPI.newMaterial("gregtech", "Rutile", TextureSet.of("gregtech", "GEM_VERTICAL"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_PRISM"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFD40D5C)
+            .setTint(0xFFCC1D50)
             .addToFamily(Families.all)
             .addToFamily(Families.ores)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Rutile")
@@ -7662,7 +7659,7 @@ public class Materials {
 
         Materials.PulsatingIron = MaterialLibAPI.newMaterial("gregtech", "PulsatingIron", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF80F69B)
+            .setTint(0xFF8EE5A3)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7690,7 +7687,7 @@ public class Materials {
 
         Materials.Soularium = MaterialLibAPI.newMaterial("gregtech", "Soularium", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF916D3E)
+            .setTint(0xFF786349)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7748,7 +7745,7 @@ public class Materials {
 
         Materials.RedstoneAlloy = PipeMaterials.newMaterial("RedstoneAlloy", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFFF4332)
+            .setTint(0xFFD73C3C)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7775,7 +7772,7 @@ public class Materials {
             .build();
 
         Materials.Ardite = MaterialLibAPI.newMaterial("gregtech", "Ardite", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFFFA8100)
+            .setTint(0xFFD36200)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.ores)
@@ -7805,7 +7802,7 @@ public class Materials {
             .build();
 
         Materials.Reinforced = MaterialLibAPI.newMaterial("gregtech", "Reinforced", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFF698DA5)
+            .setTint(0xFF84A5B8)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7832,7 +7829,7 @@ public class Materials {
             .build();
 
         Materials.Galgadorian = MaterialLibAPI.newMaterial("gregtech", "Galgadorian", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFF9A6977)
+            .setTint(0xFFAF8590)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7859,7 +7856,7 @@ public class Materials {
             .build();
 
         Materials.GalgadorianEnhanced = MaterialLibAPI.newMaterial("gregtech", "EnhancedGalgadorian", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFF985D85)
+            .setTint(0xFFAE7A9D)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -7886,7 +7883,7 @@ public class Materials {
             .build();
 
         Materials.Manyullyn = MaterialLibAPI.newMaterial("gregtech", "Manyullyn", TextureSet.of("gregtech", "SHINY"))
-            .setTint(0xFF9A4CB9)
+            .setTint(0xFF926AC3)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.ores)
@@ -8296,7 +8293,7 @@ public class Materials {
             .build();
 
         Materials.Alumite = MaterialLibAPI.newMaterial("gregtech", "Alumite", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFFFF69B4)
+            .setTint(0xFFF4CCEC)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -8325,7 +8322,7 @@ public class Materials {
 
         Materials.EndSteel = PipeMaterials.newMaterial("EndSteel", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFDBCE7D)
+            .setTint(0xFFDBD3AA)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -8354,7 +8351,7 @@ public class Materials {
 
         Materials.ClayCompound = MaterialLibAPI.newMaterial("gregtech", "CrudeSteel", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "ROUGH"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF9E9087)
+            .setTint(0xFFACA49F)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -8383,7 +8380,7 @@ public class Materials {
 
         Materials.CrystallineAlloy = MaterialLibAPI.newMaterial("gregtech", "CrystallineAlloy", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF4ADBDB)
+            .setTint(0xFF8DE0E0)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -8413,7 +8410,7 @@ public class Materials {
 
         Materials.MelodicAlloy = PipeMaterials.newMaterial("MelodicAlloy", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFC155C1)
+            .setTint(0xFFA578A5)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.multiPlates)
@@ -8444,7 +8441,7 @@ public class Materials {
 
         Materials.StellarAlloy = PipeMaterials.newMaterial("StellarAlloy", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFD3FFFF)
+            .setTint(0xFFD9DCCB)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -8473,7 +8470,7 @@ public class Materials {
 
         Materials.CrystallinePinkSlime = MaterialLibAPI.newMaterial("gregtech", "CrystallinePinkSlime", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFE56BDB)
+            .setTint(0xFFECAFE2)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.multiPlates)
@@ -8503,7 +8500,7 @@ public class Materials {
 
         Materials.EnergeticSilver = MaterialLibAPI.newMaterial("gregtech", "EnergeticSilver", TextureSet.of("gregtech", "ALT_ENDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF63A2C7)
+            .setTint(0xFF8EB1C8)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -8944,7 +8941,7 @@ public class Materials {
             .build();
 
         Materials.CarbonDioxide = MaterialLibAPI.newMaterial("gregtech", "CarbonDioxide", TextureSet.of("gregtech", "FLUID"))
-            .setTint(0xF0A9D0F5)
+            .setTint(0xF0636363)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
             .generateShape(OreShapes.ore)
@@ -8965,7 +8962,7 @@ public class Materials {
 
         Materials.Diamond = MaterialLibAPI.newMaterial("gregtech", "Diamond", TextureSet.of("gregtech", "GEM_DIAMOND"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2143879167)
+            .setTint(0x7F8CF4E2)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -8995,7 +8992,7 @@ public class Materials {
 
         Materials.Emerald = MaterialLibAPI.newMaterial("gregtech", "Emerald", TextureSet.of("gregtech", "GEM_EMERALD"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_PRISM"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2136014672)
+            .setTint(0x7F41F384)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -9022,7 +9019,7 @@ public class Materials {
 
         Materials.Ruby = MaterialLibAPI.newMaterial("gregtech", "Ruby", TextureSet.of("gregtech", "GEM_RUBY"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_CIRCLE"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2147443812)
+            .setTint(0x7FD41E37)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -9046,7 +9043,7 @@ public class Materials {
 
         Materials.Sapphire = MaterialLibAPI.newMaterial("gregtech", "Sapphire", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_CIRCLE"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2137285832)
+            .setTint(0x7F4180F3)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -9074,7 +9071,7 @@ public class Materials {
         // spotless:off
         Materials.GreenSapphire = MaterialLibAPI.newMaterial("gregtech", "GreenSapphire", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_CIRCLE"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2137311362)
+            .setTint(0x7F61F2B6)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -9098,7 +9095,7 @@ public class Materials {
 
         Materials.Olivine = MaterialLibAPI.newMaterial("gregtech", "Olivine", TextureSet.of("gregtech", "GEM_RUBY"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_CIRCLE"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2140602262)
+            .setTint(0x7F70BA05)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -9122,7 +9119,7 @@ public class Materials {
 
         Materials.NetherStar = PipeMaterials.newMaterial("NetherStar", TextureSet.of("gregtech", "GEM_STAR"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_CIRCLE"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFFFFFFF)
+            .setTint(0xFFDAE2E2)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9148,7 +9145,7 @@ public class Materials {
 
         Materials.Topaz = MaterialLibAPI.newMaterial("gregtech", "Topaz", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_PRISM"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2147450880)
+            .setTint(0x7FF38641)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -9172,7 +9169,7 @@ public class Materials {
 
         Materials.Tanzanite = MaterialLibAPI.newMaterial("gregtech", "Tanzanite", TextureSet.of("gregtech", "GEM_VERTICAL"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_PRISM"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2134900936)
+            .setTint(0x7FA241F3)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -9196,7 +9193,7 @@ public class Materials {
 
         Materials.Amethyst = MaterialLibAPI.newMaterial("gregtech", "Amethyst", TextureSet.of("gregtech", "GEM_PRISM"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_ARROW"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2144482002)
+            .setTint(0x7FCFA0F3)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -9265,7 +9262,7 @@ public class Materials {
 
         Materials.Spinel = MaterialLibAPI.newMaterial("gregtech", "FoolsRuby", TextureSet.of("gregtech", "GEM_RUBY"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "ORE_CUBIC"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xCC740C48)
+            .setTint(0xCCC10827)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -9286,7 +9283,7 @@ public class Materials {
 
         Materials.BlueTopaz = MaterialLibAPI.newMaterial("gregtech", "BlueTopaz", TextureSet.of("gregtech", "GEM_HORIZONTAL"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_PRISM"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2130706687)
+            .setTint(0x7F418FF3)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -9310,7 +9307,7 @@ public class Materials {
 
         Materials.Amber = MaterialLibAPI.newMaterial("gregtech", "Amber", TextureSet.of("gregtech", "GEM_DROPLET"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "ORE_CUBIC"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(2147450880)
+            .setTint(0x7FFEAE02)
             .addShapeOverride(BlockShapes.block, Mods.Thaumcraft.ID, "blockCosmeticOpaque", 0)
             .addShapeOverride(Shapes.gem, Mods.Thaumcraft.ID, "ItemResource", 6)
             .addToFamily(Families.all)
@@ -9361,7 +9358,7 @@ public class Materials {
 
         Materials.CertusQuartz = MaterialLibAPI.newMaterial("gregtech", "CertusQuartz", TextureSet.of("gregtech", "GEM_QUARTZ"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "ROUGH"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFD2D2E6)
+            .setTint(0xFFD8DCF0)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9386,7 +9383,7 @@ public class Materials {
 
         Materials.CertusQuartzCharged = MaterialLibAPI.newMaterial("gregtech", "ChargedCertusQuartz", TextureSet.of("gregtech", "GEM_QUARTZ"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "ROUGH"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFDDDDEC)
+            .setTint(0xFFD8DCF0)
             .addToFamily(Families.all)
             .addToFamily(Families.ores)
             .generateShape(Shapes.gem)
@@ -9415,7 +9412,7 @@ public class Materials {
 
         Materials.Forcicium = MaterialLibAPI.newMaterial("gregtech", "Forcicium", TextureSet.of("gregtech", "GEM_STAR"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF323246)
+            .setTint(0xFF171720)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9435,7 +9432,7 @@ public class Materials {
 
         Materials.Forcillium = MaterialLibAPI.newMaterial("gregtech", "Forcillium", TextureSet.of("gregtech", "GEM_STAR"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF323246)
+            .setTint(0xFF31314D)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9455,7 +9452,7 @@ public class Materials {
 
         Materials.Monazite = MaterialLibAPI.newMaterial("gregtech", "Monazite", TextureSet.of("gregtech", "GEM_DIAMOND"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_PRISM"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF324632)
+            .setTint(0xFFABAB52)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9518,7 +9515,7 @@ public class Materials {
 
         Materials.NetherQuartz = MaterialLibAPI.newMaterial("gregtech", "NetherQuartz", TextureSet.of("gregtech", "GEM_QUARTZ"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "ROUGH"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFE6D2D2)
+            .setTint(0xFFE5DCD4)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9563,7 +9560,7 @@ public class Materials {
             .build();
 
         Materials.Lazurite = MaterialLibAPI.newMaterial("gregtech", "Lazurite", TextureSet.of("gregtech", "ROUGH"))
-            .setTint(0xFF6478FF)
+            .setTint(0xFF5573B1)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9585,7 +9582,7 @@ public class Materials {
             .build();
 
         Materials.Sodalite = MaterialLibAPI.newMaterial("gregtech", "Sodalite", TextureSet.of("gregtech", "ROUGH"))
-            .setTint(0xFF1414FF)
+            .setTint(0xFF7C90AC)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9608,7 +9605,7 @@ public class Materials {
 
         Materials.Lapis = MaterialLibAPI.newMaterial("gregtech", "Lapis", TextureSet.of("gregtech", "ROUGH"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF4646DC)
+            .setTint(0xFF244392)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9763,7 +9760,7 @@ public class Materials {
 
         Materials.EnderPearl = MaterialLibAPI.newMaterial("gregtech", "EnderPearl", TextureSet.of("gregtech", "GEM_NONE"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF6CDCC8)
+            .setTint(0xFF30B39D)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .generateShape(BlockShapes.block)
@@ -9788,8 +9785,7 @@ public class Materials {
 
         Materials.EnderEye = MaterialLibAPI.newMaterial("gregtech", "EnderEye", TextureSet.of("gregtech", "GEM_NONE"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF6CDCC8)
-            .setTint(0xFFA0FAE6)
+            .setTint(0xFF649A73)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .generateShape(BlockShapes.block)
@@ -9835,7 +9831,7 @@ public class Materials {
             .build();
 
         Materials.Coal = MaterialLibAPI.newMaterial("gregtech", "Coal", TextureSet.of("gregtech", "ROUGH"))
-            .setTint(0xFF464646)
+            .setTint(0xFF232323)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9861,7 +9857,7 @@ public class Materials {
             .build();
 
         Materials.Charcoal = MaterialLibAPI.newMaterial("gregtech", "Charcoal", TextureSet.of("gregtech", "ROUGH"))
-            .setTint(0xFF644646)
+            .setTint(0xFF3B372E)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .generateShape(BlockShapes.block)
@@ -9881,7 +9877,7 @@ public class Materials {
 
         Materials.Jade = MaterialLibAPI.newMaterial("gregtech", "Jade", TextureSet.of("gregtech", "GEM_CIRCLE"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF006400)
+            .setTint(0xFF038035)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -9903,7 +9899,7 @@ public class Materials {
 
         Materials.Lignite = MaterialLibAPI.newMaterial("gregtech", "Lignite", TextureSet.of("gregtech", "ROUGH"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF644646)
+            .setTint(0xFF503D38)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.ores)
@@ -11771,7 +11767,7 @@ public class Materials {
             .build();
 
         Materials.SulfurDioxide = MaterialLibAPI.newMaterial("gregtech", "SulfurDioxide", TextureSet.of("gregtech", "FLUID"))
-            .setTint(0xFFC8C819)
+            .setTint(0xFFA8A814)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
             .generateShape(OreShapes.ore)
@@ -11894,7 +11890,7 @@ public class Materials {
             .build();
 
         Materials.Ammonia = MaterialLibAPI.newMaterial("gregtech", "Ammonia", TextureSet.of("gregtech", "FLUID"))
-            .setTint(0xFF3F3480)
+            .setTint(0xFFB5B5B5)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
             .generateShape(OreShapes.ore)
@@ -12923,7 +12919,7 @@ public class Materials {
             .build();
 
         Materials.Methane = MaterialLibAPI.newMaterial("gregtech", "Methane", TextureSet.of("gregtech", "FLUID"))
-            .setTint(0xFFFFFFFF)
+            .setTint(0xFF778500)
             .addToFamily(Families.all)
             .addToFamily(Families.gases)
             .generateShape(OreShapes.ore)
@@ -14331,7 +14327,7 @@ public class Materials {
             .build();
 
         Materials.Obsidian = MaterialLibAPI.newMaterial("gregtech", "Obsidian", TextureSet.of("gregtech", "DULL"))
-            .setTint(0xFF503264)
+            .setTint(0xFF29213B)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -14397,7 +14393,7 @@ public class Materials {
             .build();
 
         Materials.Netherrack = MaterialLibAPI.newMaterial("gregtech", "Netherrack", TextureSet.of("gregtech", "DULL"))
-            .setTint(0xFFC80000)
+            .setTint(0xFF873737)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
             .generateShape(Shapes.dustImpure)
@@ -14416,7 +14412,7 @@ public class Materials {
             .build();
 
         Materials.Endstone = MaterialLibAPI.newMaterial("gregtech", "Endstone", TextureSet.of("gregtech", "DULL"))
-            .setTint(0xFFFFFFFF)
+            .setTint(0xFFD9DC9E)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
             .generateShape(Shapes.dustImpure)
@@ -14430,7 +14426,7 @@ public class Materials {
             .build();
 
         Materials.Wood = PipeMaterials.newMaterial("Wood", TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF643200)
+            .setTint(0xFF684E1E)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
             .addToFamily(Families.gears)
@@ -14464,7 +14460,7 @@ public class Materials {
             .build();
 
         Materials.Redstone = PipeMaterials.newMaterial("Redstone", TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFC80000)
+            .setTint(0xFF720000)
             .addToFamily(Families.all)
             .addToFamily(Families.ores)
             .addToFamily(Families.moltens)
@@ -14673,7 +14669,7 @@ public class Materials {
             .build();
 
         Materials.Almandine = MaterialLibAPI.newMaterial("gregtech", "Almandine", TextureSet.of("gregtech", "ROUGH"))
-            .setTint(0xFFFF0000)
+            .setTint(0xFF840023)
             .addToFamily(Families.all)
             .addToFamily(Families.ores)
             .generateShape(Shapes.milled)
@@ -14935,7 +14931,7 @@ public class Materials {
 
         Materials.Pyrite = MaterialLibAPI.newMaterial("gregtech", "Pyrite", TextureSet.of("gregtech", "ORE_CUBIC"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF967828)
+            .setTint(0xFFE4DABA)
             .addToFamily(Families.all)
             .addToFamily(Families.ores)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Pyrite")
@@ -14952,7 +14948,7 @@ public class Materials {
             .build();
 
         Materials.Pyrope = MaterialLibAPI.newMaterial("gregtech", "Pyrope", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFF783264)
+            .setTint(0xFF711721)
             .addToFamily(Families.all)
             .addToFamily(Families.ores)
             .generateShape(Shapes.milled)
@@ -15112,7 +15108,7 @@ public class Materials {
             .build();
 
         Materials.Basalt = MaterialLibAPI.newMaterial("gregtech", "Basalt", TextureSet.of("gregtech", "ROUGH"))
-            .setTint(0xFF1E1414)
+            .setTint(0xFF2D2D2D)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
             .addToFamily(Families.gears)
@@ -15137,7 +15133,7 @@ public class Materials {
             .build();
 
         Materials.Marble = MaterialLibAPI.newMaterial("gregtech", "Marble", TextureSet.of("gregtech", "ROUGH"))
-            .setTint(0xFFC8C8C8)
+            .setTint(0xFFBFBFBF)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
             .addToFamily(Families.gears)
@@ -15203,7 +15199,7 @@ public class Materials {
             .build();
 
         Materials.GraniteBlack = MaterialLibAPI.newMaterial("gregtech", "GraniteBlack", TextureSet.of("gregtech", "ROUGH"))
-            .setTint(0xFF0A0A0A)
+            .setTint(0xFF1F1F1F)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
             .addToFamily(Families.gears)
@@ -15230,7 +15226,7 @@ public class Materials {
             .build();
 
         Materials.GraniteRed = MaterialLibAPI.newMaterial("gregtech", "GraniteRed", TextureSet.of("gregtech", "ROUGH"))
-            .setTint(0xFFFF0080)
+            .setTint(0xFF9E3446)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
             .addToFamily(Families.gears)
@@ -15485,7 +15481,7 @@ public class Materials {
 
         Materials.Malachite = MaterialLibAPI.newMaterial("gregtech", "Malachite", TextureSet.of("gregtech", "GEM_CIRCLE"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF055F05)
+            .setTint(0xFF2DCA8F)
             .addToFamily(Families.all)
             .addToFamily(Families.ores)
             .generateShape(Shapes.gem)
@@ -15783,7 +15779,7 @@ public class Materials {
             .build();
 
         Materials.WoodSealed = MaterialLibAPI.newMaterial("gregtech", "WoodSealed", TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF502800)
+            .setTint(0xFF3D322B)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gears)
@@ -15812,7 +15808,7 @@ public class Materials {
 
         Materials.Glass = MaterialLibAPI.newMaterial("gregtech", "Glass", TextureSet.of("gregtech", "GEM_DIAMOND"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xDCFAFAFA)
+            .setTint(0xDCD7F7FC)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -16945,7 +16941,7 @@ public class Materials {
             .build();
 
         Materials.Void = PipeMaterials.newMaterial("Void", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFF1C0639)
+            .setTint(0xFF200E36)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -17051,7 +17047,7 @@ public class Materials {
             .build();
 
         Materials.Draconium = PipeMaterials.newMaterial("Draconium", TextureSet.of("gregtech", "SHINY"))
-            .setTint(0xFF7A44B0)
+            .setTint(0xFF7238A6)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.ores)
@@ -17085,7 +17081,7 @@ public class Materials {
             .build();
 
         Materials.DraconiumAwakened = PipeMaterials.newMaterial("DraconiumAwakened", TextureSet.of("gregtech", "SHINY"))
-            .setTint(0xFFF44E00)
+            .setTint(0xFFFF5600)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.ores)
@@ -17117,7 +17113,7 @@ public class Materials {
             .build();
 
         Materials.BloodInfusedIron = MaterialLibAPI.newMaterial("gregtech", "BloodInfusedIron", TextureSet.of("gregtech", "METALLIC"))
-            .setTint(0xFF45090A)
+            .setTint(0xFFAA4D4D)
             .addShapeOverride(Shapes.ingot, Mods.BloodArsenal.ID, "blood_infused_iron", 0)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -17145,7 +17141,7 @@ public class Materials {
             .build();
 
         Materials.Ichorium = PipeMaterials.newMaterial("Ichorium", TextureSet.of("gregtech", "SHINY"))
-            .setTint(0xFFD37806)
+            .setTint(0xFFB76A0C)
             .addShapeOverride(Shapes.ingot, Mods.ThaumicTinkerer.ID, "kamiResource", 2)
             .addShapeOverride(Shapes.nugget, Mods.ThaumicTinkerer.ID, "kamiResource", 3)
             .addToFamily(Families.all)
@@ -17254,7 +17250,7 @@ public class Materials {
 
         Materials.CosmicNeutronium = MaterialLibAPI.newMaterial("gregtech", "CosmicNeutronium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF323237)
+            .setTint(0xFF1C1C1C)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.multiPlates)
@@ -18774,8 +18770,7 @@ public class Materials {
 
         Materials.Thorium232 = MaterialLibAPI.newMaterial("gregtech", "Thorium232", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF58DC67)
-            .setTint(0xFF004000)
+            .setTint(0xFF003300)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -18875,7 +18870,7 @@ public class Materials {
 
         Materials.Prasiolite = MaterialLibAPI.newMaterial("gregtech", "Prasiolite", TextureSet.of("gregtech", "GEM_QUARTZ"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_DIAMOND"), TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFD0DD95)
+            .setTint(0xFF9BB34F)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -18975,8 +18970,7 @@ public class Materials {
 
         Materials.Californium = MaterialLibAPI.newMaterial("gregtech", "Californium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF58DC67)
-            .setTint(0xFFAAAAAA)
+            .setTint(0xFF848690)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -20764,7 +20758,7 @@ public class Materials {
 
         Materials.Orundum = MaterialLibAPI.newMaterial("gregtech", "Orundum", TextureSet.of("gregtech", "GEM_DIAMOND"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "GEM_NONE"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFCD2626)
+            .setTint(0xFFE31315)
             .addToFamily(Families.all)
             .addToFamily(Families.gems)
             .addToFamily(Families.gemQualities)
@@ -20830,8 +20824,7 @@ public class Materials {
 
         Materials.ExtremelyUnstableNaquadah = MaterialLibAPI.newMaterial("gregtech", "ExtremelyUnstableNaquadah", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF58DC67)
-            .setTint(0xFF062605)
+            .setTint(0xFF111F10)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.toolParts)
@@ -25386,7 +25379,7 @@ public class Materials {
             .build();
 
         Materials.Thorium234 = MaterialLibAPI.newMaterial("gregtech", "Thorium234", TextureSet.of("gregtech", "DULL"))
-            .setTint(0xFF002800)
+            .setTint(0xFF002005)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Thorium 234")
@@ -25733,7 +25726,7 @@ public class Materials {
 
         Materials.AdvancedNitinol = MaterialLibAPI.newMaterial("gregtech", "AdvancedNitinol", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFD2B4F5)
+            .setTint(0xFFB29FC8)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -26506,7 +26499,7 @@ public class Materials {
 
         Materials.Curium = MaterialLibAPI.newMaterial("gregtech", "Curium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFAF556E)
+            .setTint(0xFFC85F7D)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -26740,7 +26733,7 @@ public class Materials {
 
         Materials.Fermium = MaterialLibAPI.newMaterial("gregtech", "Fermium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF4B5A19)
+            .setTint(0xFF445217)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -28068,7 +28061,7 @@ public class Materials {
 
         Materials.Neptunium = MaterialLibAPI.newMaterial("gregtech", "Neptunium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "DULL"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFC8DCCD)
+            .setTint(0xFF9BBAA2)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -28301,7 +28294,7 @@ public class Materials {
 
         Materials.Plutonium238 = MaterialLibAPI.newMaterial("gregtech", "Plutonium238", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFFA4646)
+            .setTint(0xFFB53333)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -28335,7 +28328,7 @@ public class Materials {
 
         Materials.Polonium = MaterialLibAPI.newMaterial("gregtech", "Polonium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFB4AAB4)
+            .setTint(0xFF3335A9)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -28417,7 +28410,7 @@ public class Materials {
 
         Materials.Protactinium = MaterialLibAPI.newMaterial("gregtech", "Protactinium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFBE96AA)
+            .setTint(0xFFAF76BF)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -28505,7 +28498,7 @@ public class Materials {
 
         Materials.Radium = MaterialLibAPI.newMaterial("gregtech", "Radium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "ROUGH"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFA5A5A5)
+            .setTint(0xFFADAD80)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -28629,7 +28622,7 @@ public class Materials {
 
         Materials.Rhugnor = MaterialLibAPI.newMaterial("gregtech", "Rhugnor", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFBE00FF)
+            .setTint(0xFF7C00A7)
             .setFluidTint(0xFFFFFFFF)
             .setProperty(StandardProperties.BLOCK_TINT, 0xFFFFFFFF)
             .setProperty(StandardProperties.CELL_TINT, 0xFFBE00FF)
@@ -29181,7 +29174,7 @@ public class Materials {
 
         Materials.Technetium = MaterialLibAPI.newMaterial("gregtech", "Technetium", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFDCDCDC)
+            .setTint(0xFFDFE0D0)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -29543,7 +29536,7 @@ public class Materials {
 
         Materials.Uranium232 = MaterialLibAPI.newMaterial("gregtech", "Uranium232", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF58DC67)
+            .setTint(0xFF47B153)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
@@ -29579,7 +29572,7 @@ public class Materials {
 
         Materials.Uranium233 = MaterialLibAPI.newMaterial("gregtech", "Uranium233", TextureSet.of("gregtech", "ALT_BORDER"))
             .setFallbackTextureSets(TextureSet.of("gregtech", "METALLIC"), TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFF49DC53)
+            .setTint(0xFF3BB143)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
             .addToFamily(Families.moltens)
