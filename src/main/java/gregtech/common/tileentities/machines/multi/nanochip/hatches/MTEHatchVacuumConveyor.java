@@ -1,9 +1,5 @@
 package gregtech.common.tileentities.machines.multi.nanochip.hatches;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
@@ -12,15 +8,22 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
+
+import org.jetbrains.annotations.Nullable;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -253,35 +256,35 @@ public abstract class MTEHatchVacuumConveyor extends MTEHatch implements VacuumF
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        info.add("Contents: ");
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        info.add(new ChatComponentTranslation("GT5U.infodata.vacuum_conveyor.contents"));
         if (identifier != null) {
-            info.add("Hatch ID: " + identifier);
+            info.add(new ChatComponentTranslation("GT5U.infodata.vacuum_conveyor.hatch_id", identifier));
         }
         if (contents != null) {
             var components = contents.getComponents();
             for (var entry : components.entrySet()) {
                 CircuitComponent cc = entry.getKey();
                 for (var pair : entry.getValue()) {
-                    if (pair.getLeft() == null) {
-                        info.add(
-                            EnumChatFormatting.YELLOW + cc.getLocalizedName()
-                                + ": "
-                                + EnumChatFormatting.WHITE
-                                + formatNumber(pair.getRight()));
-                    } else {
-                        info.add(
-                            EnumChatFormatting.YELLOW + cc.getLocalizedName()
-                                + "(Renamed to: "
-                                + pair.getLeft()
-                                + "): "
-                                + EnumChatFormatting.WHITE
-                                + formatNumber(pair.getRight()));
-                    }
+                    final IChatComponent name = new ChatComponentTranslation(cc.nameKey)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW));
+                    if (pair.getLeft() != null) name.appendSibling(
+                        new ChatComponentTranslation("GT5U.infodata.vacuum_conveyor.renamed", pair.getLeft()));
+                    info.add(
+                        new ChatComponentText("").appendSibling(name.appendText(": "))
+                            .appendSibling(
+                                new ChatComponentNumber(pair.getRight())
+                                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE))));
                 }
             }
         }
-        return info.toArray(new String[] {});
+    }
+
+    @Override
+    public @Nullable List<ItemStack> getItemsForHoloGlasses() {
+        if (this.contents == null) return null;
+
+        return contents.getRealItemRepresentations();
     }
 }

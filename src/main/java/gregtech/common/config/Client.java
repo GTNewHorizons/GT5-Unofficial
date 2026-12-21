@@ -116,6 +116,10 @@ public class Client {
         @Config.DefaultBoolean(false)
         public boolean coverTabsFlipped;
 
+        @Config.Comment("If true, allows certain covers to automatically toggle panels opened if the panel was open before the GUI was closed previously.")
+        @Config.DefaultBoolean(true)
+        public boolean autoOpenCovers;
+
         @Config.Comment("How verbose should tooltips be? 0: disabled, 1: one-line, 2: normal, 3+: extended.")
         @Config.DefaultInt(2)
         public int tooltipVerbosity;
@@ -156,7 +160,7 @@ public class Client {
         @Config.DefaultBoolean(false)
         public boolean singleBlockInitialFilter;
 
-        @Config.Comment("If true, scrolling up while hovering a ghost circuit in a machine UI will increment the circuit number.")
+        @Config.Comment("If true, scrolling up while hovering over a ghost circuit in a machine UI will decrement the circuit number.")
         @Config.DefaultBoolean(false)
         public boolean invertCircuitScrollDirection;
 
@@ -171,6 +175,11 @@ public class Client {
         @Config.Comment("Which cape to use")
         @Config.DefaultString("cape_mc")
         public String selectedCape;
+
+        @Config.Comment("If true, shows the GUI warning when enabling LSC wireless mode for the first LSC.")
+        @Config.DefaultBoolean(true)
+        @Config.Name("Enable LSC Wireless Warning Dialog")
+        public boolean enableLSCWirelessWarningDialog;
     }
 
     @Config.LangKey("GT5U.gui.config.client.blockoverlay")
@@ -215,6 +224,11 @@ public class Client {
         @Config.Name("Controller Glow")
         public boolean renderGlowTextures;
 
+        @Config.Comment("if true, animated capes play their animation. If false, they show a still frame.")
+        @Config.DefaultBoolean(true)
+        @Config.Name("Animated Capes")
+        public boolean renderAnimatedCapes;
+
         @Config.Comment("if true, render flipped machine with flipped textures.")
         @Config.DefaultBoolean(true)
         @Config.Name("Flipped Machine Textures")
@@ -244,6 +258,19 @@ public class Client {
         @Config.DefaultBoolean(true)
         @Config.Name("Item Charge Bar")
         public boolean renderItemChargeBar;
+
+        @Config.Comment("if true, renders stored item counts on digital chests.")
+        @Config.DefaultBoolean(true)
+        public boolean renderDigitalChestText;
+
+        @Config.Comment("Ticks per full rotation of the item in a digital chest. Higher values slow it down. Set to 0 to stop rotation.")
+        @Config.DefaultInt(126)
+        @Config.RangeInt(min = 0)
+        public int digitalChestRotationTicks;
+
+        @Config.Comment("if true, renders stored fluid amounts on digital tanks.")
+        @Config.DefaultBoolean(false)
+        public boolean renderDigitalTankText;
 
         @Config.Comment("enables BaseMetaTileEntity block updates handled by BlockUpdateHandler.")
         @Config.DefaultBoolean(false)

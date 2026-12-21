@@ -25,6 +25,7 @@ import com.gtnewhorizons.modularui.common.widget.DrawableWidget;
 
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.PositionedStack;
+import codechicken.nei.recipe.StackInfo;
 import codechicken.nei.recipe.TemplateRecipeHandler;
 import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.util.GTUtility;
@@ -181,17 +182,10 @@ public class GasSiphonRecipeHandler extends TemplateRecipeHandler {
      */
     @Override
     public void loadCraftingRecipes(ItemStack result) {
-        Fluid fluid = null;
-        FluidStack containerFluid = GTUtility.getFluidForFilledItem(result, true);
-        if (containerFluid != null) {
-            fluid = containerFluid.getFluid();
-        }
-        if (fluid == null) {
-            FluidStack displayFluid = GTUtility.getFluidFromDisplayStack(result);
-            if (displayFluid != null) {
-                fluid = displayFluid.getFluid();
-            }
-        }
+        FluidStack fluidStack = StackInfo.getFluid(result);
+        if (fluidStack == null) return;
+
+        Fluid fluid = fluidStack.getFluid();
         if (fluid == null) return;
 
         for (Map.Entry<String, GasSiphonRecipes.GasSiphonRecipe> entry : GasSiphonRecipes.RECIPES.entrySet()) {
@@ -218,15 +212,10 @@ public class GasSiphonRecipeHandler extends TemplateRecipeHandler {
     @Override
     public void drawExtras(int recipeIndex) {
         GuiDraw
-            .drawStringC(I18n.format("ig.nei.siphon.planet") + ":", CATEGORY_TITLE_X, PLANET_TYPE_Y, TEXT_COLOR, false);
-        GuiDraw.drawStringC(I18n.format("ig.nei.siphon.depth") + ":", CATEGORY_TITLE_X, GAS_TYPE_Y, TEXT_COLOR, false);
-        GuiDraw.drawStringC(
-            I18n.format("ig.nei.siphon.baserate") + ":",
-            CATEGORY_TITLE_X,
-            OUT_AMOUNT_Y,
-            TEXT_COLOR,
-            false);
-        GuiDraw.drawStringC(I18n.format("ig.nei.elevatorpump.eut") + ":", CATEGORY_TITLE_X, EUT_Y, TEXT_COLOR, false);
+            .drawStringC(I18n.format("ig.nei.siphon.planet_label"), CATEGORY_TITLE_X, PLANET_TYPE_Y, TEXT_COLOR, false);
+        GuiDraw.drawStringC(I18n.format("ig.nei.siphon.depth_label"), CATEGORY_TITLE_X, GAS_TYPE_Y, TEXT_COLOR, false);
+        GuiDraw.drawStringC(I18n.format("ig.nei.siphon.rate_label"), CATEGORY_TITLE_X, OUT_AMOUNT_Y, TEXT_COLOR, false);
+        GuiDraw.drawStringC(I18n.format("ig.nei.siphon.eut_label"), CATEGORY_TITLE_X, EUT_Y, TEXT_COLOR, false);
 
         CachedSiphonRecipe recipe = (CachedSiphonRecipe) this.arecipes.get(recipeIndex);
         GuiDraw.drawStringC(
@@ -237,13 +226,16 @@ public class GasSiphonRecipeHandler extends TemplateRecipeHandler {
             false);
         GuiDraw.drawStringC(formatValue(recipe.depth), CATEGORY_VALUE_X, GAS_TYPE_Y, TEXT_COLOR, false);
         GuiDraw.drawStringC(
-            formatValue(formatFluid(recipe.amount)) + "/s",
+            I18n.format("ig.nei.siphon.rate_value", formatValue(formatFluid(recipe.amount))),
             CATEGORY_VALUE_X,
             OUT_AMOUNT_Y,
             TEXT_COLOR,
             false);
         GuiDraw.drawStringC(
-            formatNumber(recipe.eut) + " " + GTUtility.getTierNameWithParentheses(recipe.eut),
+            I18n.format(
+                "ig.nei.siphon.eut_value",
+                formatNumber(recipe.eut),
+                GTUtility.getTierNameWithParentheses(recipe.eut)),
             CATEGORY_VALUE_X,
             EUT_Y,
             TEXT_COLOR,
@@ -308,7 +300,7 @@ public class GasSiphonRecipeHandler extends TemplateRecipeHandler {
          * @param outputAmount Output amount of the operation
          */
         private CachedSiphonRecipe(String planet, int depth, Fluid output, int outputAmount, int eut) {
-            targetFluidDisplay = new PositionedStack(GTUtility.getFluidDisplayStack(output), getGuiWidth() - 19, 0);
+            targetFluidDisplay = new PositionedStack(new FluidStack(output, 0), getGuiWidth() - 19, 0);
             this.planet = planet;
             this.depth = depth;
             amount = outputAmount;

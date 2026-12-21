@@ -38,6 +38,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTDataUtils;
 import gregtech.api.util.GTItemTransfer;
 import gregtech.api.util.GTSplit;
@@ -147,13 +148,17 @@ public class MTEHatchOutputBus extends MTEHatch implements IItemLockable, IDataC
             return;
         }
 
+        String customName = DataStickDisplay.getUserName(dataStick);
         dataStick.stackTagCompound = getCopiedData(aPlayer);
         setDataStickName(dataStick);
+        if (customName != null) {
+            dataStick.setStackDisplayName(customName);
+        }
         aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.machines.output_bus.saved"));
     }
 
     protected void setDataStickName(ItemStack dataStick) {
-        dataStick.setStackDisplayName("Output Bus Configuration");
+        DataStickDisplay.setName(dataStick, "output_bus");
     }
 
     @Override
@@ -354,17 +359,6 @@ public class MTEHatchOutputBus extends MTEHatch implements IItemLockable, IDataC
     @Override
     public OutputBusType getBusType() {
         return lockedItem == null ? OutputBusType.StandardUnfiltered : OutputBusType.StandardFiltered;
-    }
-
-    /**
-     * Gets the max stack size limit for a slot and a stack.
-     *
-     * @param slot  The slot, or -1 for a general 'lowest slot' query.
-     * @param stack The stack, or null for a general 'any standard stack' query (getMaxStackSize() == 64).
-     */
-    @Override
-    public int getStackSizeLimit(int slot, @Nullable ItemStack stack) {
-        return Math.min(getInventoryStackLimit(), stack == null ? 64 : stack.getMaxStackSize());
     }
 
     class StandardOutputBusTransaction implements IOutputBusTransaction {

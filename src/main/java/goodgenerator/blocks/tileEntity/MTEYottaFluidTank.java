@@ -1,14 +1,11 @@
 package goodgenerator.blocks.tileEntity;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
-import static goodgenerator.util.CharExchanger.formatNumber;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.util.GTStructureUtility.*;
-import static java.lang.String.valueOf;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.math.BigInteger;
@@ -19,7 +16,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -30,6 +29,8 @@ import net.minecraftforge.fluids.FluidTankInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
@@ -56,7 +57,6 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -68,6 +68,8 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.LongRunningAverage;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
+import gregtech.api.util.scanner.ScannerHelper;
 import gregtech.common.misc.GTStructureChannels;
 import tectech.TecTech;
 import tectech.thing.gui.TecTechUITextures;
@@ -388,27 +390,44 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
     }
 
     @Override
-    public String[] getInfoData() {
-        final ArrayList<String> info = new ArrayList<>();
-        info.add(IGregTechDeviceInformation.encode("gg.infodata.yottank.fluid", getFluidName()));
-        info.add(IGregTechDeviceInformation.encode("gg.infodata.yottank.cap", formatNumber(getCap())));
+    public void getInfoData(List<IChatComponent> info) {
         info.add(
-            IGregTechDeviceInformation.encode("gg.infodata.yottank.stored", formatNumber(getStored()), getPercent()));
+            new ChatComponentTranslation(
+                "gg.infodata.yottank.fluid",
+                (mFluid == null ? new ChatComponentTranslation("scanner.info.YOTTank.empty")
+                    : new ChatComponentFluidName(mFluid))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.yottank.cap",
+                ChatComponentFluidUnit.amount(mStorage, EnumChatFormatting.GREEN)));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.yottank.stored",
+                ChatComponentFluidUnit.amount(mStorageCurrent, EnumChatFormatting.GREEN),
+                new ChatComponentNumber(getPercent())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         info.add(getTimeTo());
-        info.add(IGregTechDeviceInformation.encode("gg.infodata.yottank.locked", getLockedFluidName()));
-        final String[] a = new String[info.size()];
-        return info.toArray(a);
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.yottank.locked",
+                getLockedFluidNameComponent().setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
-    private String getPercent() {
-        if (mStorage.signum() == 0) return "0";
-        return valueOf(
-            mStorageCurrent.multiply(BigInteger.valueOf(10000))
-                .divide(mStorage)
-                .doubleValue() / 100);
+    private IChatComponent getLockedFluidNameComponent() {
+        if (!isFluidLocked) return new ChatComponentTranslation("scanner.info.YOTTank.none");
+        if (mLockedFluid == null) return new ChatComponentTranslation("scanner.info.YOTTank.next");
+        return new ChatComponentFluidName(mLockedFluid);
     }
 
-    private String getTimeTo() {
+    private double getPercent() {
+        if (mStorage.signum() == 0) return 0;
+        return mStorageCurrent.multiply(BigInteger.valueOf(10000))
+            .divide(mStorage)
+            .doubleValue() / 100;
+    }
+
+    private IChatComponent getTimeTo() {
         double avgIn = fluidInputValues1m.avgLong();
         double avgOut = fluidOutputValues1m.avgLong();
         double cap = mStorage.doubleValue();
@@ -416,29 +435,16 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
         if (avgIn >= avgOut) {
             if (avgIn > 0) {
                 double timeToFull = (cap - stored) / (avgIn - avgOut) / 20;
-                return "Time to Full: " + formatTime(timeToFull, true);
+                return new ChatComponentTranslation(
+                    "gg.infodata.yottank.time_to_full",
+                    ScannerHelper.timeUntil(timeToFull, true));
             }
-            return "Time to Something: Infinity years";
+            return new ChatComponentTranslation("gg.infodata.yottank.time_infinite");
         } else {
             double timeToEmpty = stored / (avgOut - avgIn) / 20;
-            return "Time to Empty: " + formatTime(timeToEmpty, false);
-        }
-    }
-
-    private String formatTime(double time, boolean fill) {
-        if (time < 1) {
-            return "Completely " + (fill ? "full" : "empty");
-        } else if (time < 60) {
-            return String.format("%.2f seconds", time);
-        } else if (time < 3600) {
-            return String.format("%.2f minutes", time / 60);
-        } else if (time < 86400) {
-            return String.format("%.2f hours", time / 3600);
-        } else if (time < 31536000) {
-            return String.format("%.2f days", time / 86400);
-        } else {
-            double y = time / 31536000;
-            return y < 9_000 ? String.format("%.2f years", y) : "It's over 9000 years!!";
+            return new ChatComponentTranslation(
+                "gg.infodata.yottank.time_to_empty",
+                ScannerHelper.timeUntil(timeToEmpty, false));
         }
     }
 
@@ -458,13 +464,13 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
             .addCasing("25-57", StatCollector.translateToLocal("yottaFluidTankCasing.name"), false)
             .addCasing("16", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Steel), false)
             .addCasing("16", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), true)
-            .addCasing("9", StatCollector.translateToLocal("yottaFluidTankCell.name"), true)
+            .addCasing("9", StatCollector.translateToLocal("yottaFluidTankCell.name"), true, true)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Structure.Layer"))
             .addCasing("16", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), true)
-            .addCasing("9", StatCollector.translateToLocal("yottaFluidTankCell.name"), true)
+            .addCasing("9", StatCollector.translateToLocal("yottaFluidTankCell.name"), true, true)
             .addStructureInfo("")
-            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.no_air_gaps_fluid_cells_different_tiers"))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.no_air_gaps"))
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.height"))
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();

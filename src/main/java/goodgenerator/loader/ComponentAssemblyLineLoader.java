@@ -18,6 +18,7 @@ import static gregtech.api.enums.TierEU.RECIPE_ULV;
 import static gregtech.api.enums.TierEU.RECIPE_UMV;
 import static gregtech.api.enums.TierEU.RECIPE_UV;
 import static gregtech.api.enums.TierEU.RECIPE_ZPM;
+import static gregtech.api.enums.Variants.AlteredPricing;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.NUGGETS;
@@ -133,6 +134,8 @@ public class ComponentAssemblyLineLoader {
         // Motor
         for (var copper : new Materials[] { Copper, AnnealedCopper }) {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/lv_motor_iron_" + copper.getName())
                 .itemOutputs(Electric_Motor_LV.get(64))
                 .itemInputsUnsafe(
                     get(stickLong, IronMagnetic, 24),
@@ -145,6 +148,8 @@ public class ComponentAssemblyLineLoader {
                 .addTo(componentAssemblyLineRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/lv_motor_steel_" + copper.getName())
                 .itemOutputs(Electric_Motor_LV.get(64))
                 .itemInputsUnsafe(
                     get(stickLong, SteelMagnetic, 24),
@@ -159,6 +164,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/lv_piston")
             .itemOutputs(Electric_Piston_LV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_LV, 48),
@@ -173,6 +180,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/lv_robot_arm")
             .itemOutputs(Robot_Arm_LV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_LV, 96),
@@ -188,6 +197,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] { Rubber, RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/lv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_LV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_LV, 48),
@@ -204,6 +215,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/lv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_LV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_LV, 96),
@@ -217,6 +230,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/lv_sensor")
             .itemOutputs(Sensor_LV.get(64))
             .itemInputsUnsafe(
                 get(gem, CertusQuartz, 48),
@@ -230,6 +245,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/lv_emitter")
             .itemOutputs(Emitter_LV.get(64))
             .itemInputsUnsafe(
                 get(gem, CertusQuartz, 48),
@@ -244,6 +261,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/lv_field_gen")
             .itemOutputs(Field_Generator_LV.get(64))
             .itemInputsUnsafe(
                 get(plate, EnderPearl, 48),
@@ -260,6 +279,8 @@ public class ComponentAssemblyLineLoader {
         // Motor
         for (var copper : new Materials[] { Copper, AnnealedCopper }) {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/mv_motor" + copper.getName())
                 .itemOutputs(Electric_Motor_MV.get(64))
                 .itemInputsUnsafe(
                     get(stickLong, SteelMagnetic, 24),
@@ -274,6 +295,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/mv_piston")
             .itemOutputs(Electric_Piston_MV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_MV, 48),
@@ -288,6 +311,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/mv_robot_arm")
             .itemOutputs(Robot_Arm_MV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_MV, 96),
@@ -303,6 +328,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] { Rubber, RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/mv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_MV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_MV, 48),
@@ -319,6 +346,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/mv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_MV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_MV, 96),
@@ -332,6 +361,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/mv_sensor")
             .itemOutputs(Sensor_MV.get(64))
             .itemInputsUnsafe(
                 get(gemFlawless, Emerald, 48),
@@ -345,6 +376,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/mv_emitter")
             .itemOutputs(Emitter_MV.get(64))
             .itemInputsUnsafe(
                 get(gem, EnderPearl, 48),
@@ -359,6 +392,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/mv_field_gen")
             .itemOutputs(Field_Generator_MV.get(64))
             .itemInputsUnsafe(
                 get(plate, EnderEye, 48),
@@ -374,6 +409,8 @@ public class ComponentAssemblyLineLoader {
     private static void hvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_motor")
             .itemOutputs(Electric_Motor_HV.get(64))
             .itemInputsUnsafe(
                 get(stickLong, SteelMagnetic, 24),
@@ -387,6 +424,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_piston")
             .itemOutputs(Electric_Piston_HV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_HV, 48),
@@ -401,6 +440,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_robot_arm")
             .itemOutputs(Robot_Arm_HV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_HV, 96),
@@ -416,6 +457,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] { Rubber, RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/hv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_HV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_HV, 48),
@@ -432,6 +475,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/hv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_HV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_HV, 96),
@@ -445,6 +490,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_sensor")
             .itemOutputs(Sensor_HV.get(64))
             .itemInputsUnsafe(
                 get(gem, EnderEye, 48),
@@ -458,6 +505,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_emitter")
             .itemOutputs(Emitter_HV.get(64))
             .itemInputsUnsafe(
                 get(gem, EnderEye, 48),
@@ -472,6 +521,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_field_gen")
             .itemOutputs(Field_Generator_HV.get(64))
             .itemInputsUnsafe(
                 get(QuantumEye, 48),
@@ -487,6 +538,8 @@ public class ComponentAssemblyLineLoader {
     private static void evRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_motor")
             .itemOutputs(Electric_Motor_EV.get(64))
             .itemInputsUnsafe(
                 get(stickLong, NeodymiumMagnetic, 24),
@@ -500,6 +553,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_piston")
             .itemOutputs(Electric_Piston_EV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_EV, 48),
@@ -514,6 +569,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_robot_arm")
             .itemOutputs(Robot_Arm_EV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_EV, 96),
@@ -529,6 +586,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] { Rubber, RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/ev_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_EV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_EV, 48),
@@ -545,6 +604,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/ev_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_EV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_EV, 96),
@@ -558,6 +619,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_sensor")
             .itemOutputs(Sensor_EV.get(64))
             .itemInputsUnsafe(
                 get(QuantumEye, 48),
@@ -571,6 +634,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_emitter")
             .itemOutputs(Emitter_EV.get(64))
             .itemInputsUnsafe(
                 get(QuantumEye, 48),
@@ -585,6 +650,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_field_gen")
             .itemOutputs(Field_Generator_EV.get(64))
             .itemInputsUnsafe(
                 get(gem, NetherStar, 48),
@@ -600,6 +667,8 @@ public class ComponentAssemblyLineLoader {
     private static void ivRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_motor")
             .itemOutputs(Electric_Motor_IV.get(64))
             .itemInputsUnsafe(
                 get(stickLong, NeodymiumMagnetic, 24),
@@ -614,6 +683,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_piston")
             .itemOutputs(Electric_Piston_IV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_IV, 48),
@@ -629,6 +700,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_robot_arm")
             .itemOutputs(Robot_Arm_IV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_IV, 96),
@@ -645,6 +718,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] {RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/iv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_IV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_IV, 48),
@@ -662,6 +737,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/iv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_IV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_IV, 96),
@@ -676,6 +753,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_sensor")
             .itemOutputs(Sensor_IV.get(64))
             .itemInputsUnsafe(
                 get(QuantumStar, 48),
@@ -690,6 +769,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_emitter")
             .itemOutputs(Emitter_IV.get(64))
             .itemInputsUnsafe(
                 get(QuantumStar, 48),
@@ -705,6 +786,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_field_gen")
             .itemOutputs(Field_Generator_IV.get(64))
             .itemInputsUnsafe(
                 get(QuantumStar, 48),
@@ -721,6 +804,8 @@ public class ComponentAssemblyLineLoader {
     private static void luvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_motor")
             .itemOutputs(Electric_Motor_LuV.get(64))
             .itemInputsUnsafe(
                 get(stickLong, SamariumMagnetic, 24),
@@ -738,6 +823,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_piston")
             .itemOutputs(Electric_Piston_LuV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_LuV, 48),
@@ -756,6 +843,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] {RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/luv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_LuV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_LuV, 48),
@@ -775,6 +864,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/luv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_LuV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_LuV, 96),
@@ -794,6 +885,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_robot_arm")
             .itemOutputs(Robot_Arm_LuV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_LuV, 96),
@@ -814,6 +907,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_sensor")
             .itemOutputs(Sensor_LuV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, HSSS, 48),
@@ -833,6 +928,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_emitter")
             .itemOutputs(Emitter_LuV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, HSSS, 48),
@@ -852,6 +949,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_field_gen")
             .itemOutputs(Field_Generator_LuV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, HSSS, 48),
@@ -873,6 +972,8 @@ public class ComponentAssemblyLineLoader {
     private static void zpmRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_motor")
             .itemOutputs(Electric_Motor_ZPM.get(64))
             .itemInputsUnsafe(
                 get(stickLong, SamariumMagnetic, 48),
@@ -890,6 +991,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_piston")
             .itemOutputs(Electric_Piston_ZPM.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_ZPM, 48),
@@ -907,6 +1010,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_robot_arm")
             .itemOutputs(Robot_Arm_ZPM.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_ZPM, 96),
@@ -928,6 +1033,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] {RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/zpm_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_ZPM.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_ZPM, 48),
@@ -947,6 +1054,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/zpm_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_ZPM.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_ZPM, 96),
@@ -966,6 +1075,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_sensor")
             .itemOutputs(Sensor_ZPM.get(64))
             .itemInputsUnsafe(
                 get(frameGt, NaquadahAlloy, 48),
@@ -985,6 +1096,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_emitter")
             .itemOutputs(Emitter_ZPM.get(64))
             .itemInputsUnsafe(
                 get(frameGt, NaquadahAlloy, 48),
@@ -1004,6 +1117,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_field_gen")
             .itemOutputs(Field_Generator_ZPM.get(64))
             .itemInputsUnsafe(
                 get(frameGt, NaquadahAlloy, 48),
@@ -1025,6 +1140,8 @@ public class ComponentAssemblyLineLoader {
     private static void uvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_motor")
             .itemOutputs(Electric_Motor_UV.get(64))
             .itemInputsUnsafe(
                 get(cableGt16, NaquadahAlloy, 24))
@@ -1043,6 +1160,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_piston")
             .itemOutputs(Electric_Piston_UV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UV, 48),
@@ -1061,6 +1180,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_robot_arm")
             .itemOutputs(Robot_Arm_UV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UV, 96),
@@ -1083,6 +1204,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] {RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_UV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UV, 48),
@@ -1103,6 +1226,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_UV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UV, 96),
@@ -1123,6 +1248,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_sensor")
             .itemOutputs(Sensor_UV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, Neutronium, 48),
@@ -1142,6 +1269,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_emitter")
             .itemOutputs(Emitter_UV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, Neutronium, 48),
@@ -1161,6 +1290,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_field_gen")
             .itemOutputs(Field_Generator_UV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, Neutronium, 48),
@@ -1183,6 +1314,8 @@ public class ComponentAssemblyLineLoader {
     private static void uhvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_motor")
             .itemOutputs(Electric_Motor_UHV.get(64))
             .itemInputsUnsafe(
                 get(cableGt16, Bedrockium, 24))
@@ -1201,6 +1334,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_piston")
             .itemOutputs(Electric_Piston_UHV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UHV, 48),
@@ -1219,6 +1354,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_robot_arm")
             .itemOutputs(Robot_Arm_UHV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UHV, 96),
@@ -1241,6 +1378,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] {RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uhv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_UHV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UHV, 48),
@@ -1261,6 +1400,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uhv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_UHV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UHV, 96),
@@ -1281,6 +1422,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_sensor")
             .itemOutputs(Sensor_UHV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, CosmicNeutronium, 48),
@@ -1301,6 +1444,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_emitter")
             .itemOutputs(Emitter_UHV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, CosmicNeutronium, 48),
@@ -1321,6 +1466,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_field_gen")
             .itemOutputs(Field_Generator_UHV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, CosmicNeutronium, 48),
@@ -1343,6 +1490,8 @@ public class ComponentAssemblyLineLoader {
     private static void uevRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_motor")
             .itemOutputs(Electric_Motor_UEV.get(64))
             .itemInputsUnsafe(
                 get(cableGt16, Draconium, 24))
@@ -1361,6 +1510,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_piston")
             .itemOutputs(Electric_Piston_UEV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UEV, 48),
@@ -1379,6 +1530,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_robot_arm")
             .itemOutputs(Robot_Arm_UEV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UEV, 96),
@@ -1401,6 +1554,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] {RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uev_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_UEV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UEV, 48),
@@ -1421,6 +1576,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uev_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_UEV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UEV, 96),
@@ -1441,6 +1598,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_sensor")
             .itemOutputs(Sensor_UEV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, Infinity, 48),
@@ -1461,6 +1620,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_emitter")
             .itemOutputs(Emitter_UEV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, Infinity, 48),
@@ -1481,6 +1642,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_field_gen")
             .itemOutputs(Field_Generator_UEV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, Infinity, 48),
@@ -1510,6 +1673,8 @@ public class ComponentAssemblyLineLoader {
     private static void uivRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_motor_infinity")
             .itemOutputs(Electric_Motor_UIV.get(64))
             .itemInputsUnsafe(
                 get(cableGt16, NetherStar, 24))
@@ -1528,6 +1693,8 @@ public class ComponentAssemblyLineLoader {
             .addTo(componentAssemblyLineRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_motor_creon_mellion")
             .itemOutputs(Electric_Motor_UIV.get(64))
             .itemInputsUnsafe(
                 get(cableGt16, NetherStar, 24))
@@ -1548,6 +1715,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_piston")
             .itemOutputs(Electric_Piston_UIV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UIV, 48),
@@ -1566,6 +1735,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_robot_arm")
             .itemOutputs(Robot_Arm_UIV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UIV, 96),
@@ -1588,6 +1759,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] {RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uiv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_UIV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UIV, 48),
@@ -1608,6 +1781,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uiv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_UIV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UIV, 96),
@@ -1628,6 +1803,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_sensor")
             .itemOutputs(Sensor_UIV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, TranscendentMetal, 48),
@@ -1651,6 +1828,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_emitter")
             .itemOutputs(Emitter_UIV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, TranscendentMetal, 48),
@@ -1674,6 +1853,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_field_gen_infinity")
             .itemOutputs(Field_Generator_UIV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, TranscendentMetal, 48),
@@ -1695,6 +1876,8 @@ public class ComponentAssemblyLineLoader {
             .addTo(componentAssemblyLineRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_field_gen_creon_mellion")
             .itemOutputs(Field_Generator_UIV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, TranscendentMetal, 48),
@@ -1720,6 +1903,8 @@ public class ComponentAssemblyLineLoader {
     private static void umvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_motor")
             .itemOutputs(Electric_Motor_UMV.get(64))
             .itemInputsUnsafe(
                 get(cableGt16, Quantium, 24))
@@ -1738,6 +1923,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_piston")
             .itemOutputs(Electric_Piston_UMV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UMV, 48),
@@ -1757,6 +1944,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_robot_arm")
             .itemOutputs(Robot_Arm_UMV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UMV, 96),
@@ -1780,6 +1969,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : new Materials[] {RubberSilicone, StyreneButadieneRubber }) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/umv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_UMV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UMV, 48),
@@ -1801,6 +1992,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/umv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_UMV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UMV, 96),
@@ -1822,6 +2015,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_sensor")
             .itemOutputs(Sensor_UMV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, SpaceTime, 48),
@@ -1845,6 +2040,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_emitter")
             .itemOutputs(Emitter_UMV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, SpaceTime, 48),
@@ -1868,6 +2065,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_field_gen")
             .itemOutputs(Field_Generator_UMV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, SpaceTime, 48),
@@ -1898,6 +2097,8 @@ public class ComponentAssemblyLineLoader {
     private static void uxvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_motor")
             .itemOutputs(Electric_Motor_UXV.get(64))
             .itemInputsUnsafe(
                 get(EnergisedTesseract, 48),
@@ -1920,6 +2121,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_piston")
             .itemOutputs(Electric_Piston_UXV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UXV, 48),
@@ -1940,6 +2143,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_robot_arm")
             .itemOutputs(Robot_Arm_UXV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UXV, 96),
@@ -1964,6 +2169,8 @@ public class ComponentAssemblyLineLoader {
 
         // Pump
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_pump")
             .itemOutputs(Electric_Pump_UXV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UXV, 48),
@@ -1987,6 +2194,8 @@ public class ComponentAssemblyLineLoader {
 
         // Conveyor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_conveyor")
             .itemOutputs(Conveyor_Module_UXV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UXV, 96),
@@ -2009,6 +2218,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_sensor")
             .itemOutputs(Sensor_UXV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, MHDCSM, 48),
@@ -2032,6 +2243,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_emitter")
             .itemOutputs(Emitter_UXV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, MHDCSM, 48),
@@ -2055,6 +2268,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_field_gen")
             .itemOutputs(Field_Generator_UXV.get(64))
             .itemInputsUnsafe(
                 get(frameGt, MHDCSM, 48),

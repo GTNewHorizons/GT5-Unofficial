@@ -24,6 +24,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TOP_STEAM_MACERATOR
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.Nonnull;
@@ -34,7 +35,10 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityDispenser;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -42,6 +46,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -57,7 +62,6 @@ import bartworks.common.loaders.ItemRegistry;
 import bartworks.common.tileentities.classic.TileEntityRotorBlock;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
@@ -77,10 +81,13 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
+import gregtech.api.util.tooltip.MarkdownTooltipLoader;
+import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.multiblock.MTEWindmillGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.nei.RecipeDisplayInfo;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
     implements ISurvivalConstructable, IOverclockDescriptionProvider {
 
@@ -280,55 +287,32 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Windmill, Macerator")
-            .addInfo("A primitive Grinder powered by " + EnumChatFormatting.AQUA + "Kinetic Energy")
-            .addInfo("Macerates up to" + EnumChatFormatting.GOLD + " 16 " + EnumChatFormatting.GRAY + "items at a time")
-            .addInfo("The amount of parallels is determined by " + EnumChatFormatting.AQUA + "Wind Speed")
-            .addInfo("Parallels determine how many items are processed per recipe")
-            .addInfo("Processing time is the same regardless of parallels")
-            .addInfo(
-                EnumChatFormatting.AQUA + "Wind Speed "
-                    + EnumChatFormatting.GRAY
-                    + "can be determined using the "
-                    + EnumChatFormatting.YELLOW
-                    + "Simple Wind Meter")
-            .addInfo("Rotor can be put in the " + EnumChatFormatting.BLUE + "Primitive Kinetic Shaftbox")
-            .addInfo("Will not work if wind is non-existent or too strong")
-            .addInfo(EnumChatFormatting.RED + "12.5% " + EnumChatFormatting.GRAY + "speed")
-            .addSeparator()
-            .addInfo(
-                EnumChatFormatting.GOLD + "2"
-                    + EnumChatFormatting.GRAY
-                    + " parallels: "
-                    + EnumChatFormatting.WHITE
-                    + "Low")
-            .addInfo(
-                EnumChatFormatting.GOLD + "4"
-                    + EnumChatFormatting.GRAY
-                    + " parallels: "
-                    + EnumChatFormatting.DARK_GREEN
-                    + "Common")
-            .addInfo(
-                EnumChatFormatting.GOLD + "8"
-                    + EnumChatFormatting.GRAY
-                    + " parallels: "
-                    + EnumChatFormatting.GOLD
-                    + "Rather strong")
-            .addInfo(
-                EnumChatFormatting.GOLD + "16"
-                    + EnumChatFormatting.GRAY
-                    + " parallels: "
-                    + EnumChatFormatting.DARK_RED
-                    + "Very Strong")
+        final String hardenedClay = Blocks.hardened_clay.getLocalizedName();
+        final MarkdownTooltipLoader markdown = MarkdownTooltipLoader.STANDARD;
+        final List<String> windmillInfo = markdown
+            .loadStandardPath(new ResourceLocation("gregtech", "windmill"), Map.of());
+        final String separator = GTUtility
+            .processFormatStacks(EnumChatFormatting.GRAY + markdown.eval("{gray:{hr}}", Map.of()));
+        final int separatorIndex = windmillInfo.indexOf(separator);
+        windmillInfo.add(
+            separatorIndex >= 0 ? separatorIndex : windmillInfo.size(),
+            TooltipHelper.recipeSlotLimit(getItemOutputLimit()));
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.windmill"))
+            .addInfoAll(windmillInfo.toArray(new String[0]))
             .beginStructureBlock(7, 12, 7, true)
-            .addController("Front bottom center")
-            .addCasing("44", "Bricks", false)
-            .addCasing("40-47", "Terracotta (any color)", false)
-            .addCasing("100", "Wooden Planks (any)", false)
-            .addCasing("1", "Primitive Kinetic Shaftbox", false)
-            .addOtherStructurePart("Dispenser", "Any Terracotta", 1)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
+            .addCasing("44", Blocks.brick_block.getLocalizedName(), false)
+            .addCasing("40-47", StatCollector.translateToLocalFormatted("GT5U.tooltip.windmill.any_color", hardenedClay), false)
+            .addCasing("100", StatCollector.translateToLocalFormatted("GT5U.tooltip.windmill.any_type", Blocks.planks.getLocalizedName()), false)
+            .addCasing("1", StatCollector.translateToLocal("tile.BWRotorBlock.0.name"), false)
+            .addOtherStructurePart(
+                Blocks.dispenser.getLocalizedName(),
+                StatCollector.translateToLocalFormatted("GT5U.tooltip.windmill.any_block", hardenedClay),
+                1)
             .addStructureHint("tile.BWRotorBlock.0.name", 1)
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
@@ -507,11 +491,16 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            IGregTechDeviceInformation
-                .encode("BW.infoData.wind_mill.progress", this.mProgresstime, this.mMaxProgresstime),
-            IGregTechDeviceInformation.encode("BW.infoData.wind_mill.grind_power", this.rotorBlock.getGrindPower()) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
+                "BW.infoData.wind_mill.progress",
+                new ChatComponentNumber(this.mProgresstime),
+                new ChatComponentNumber(this.mMaxProgresstime)));
+        info.add(
+            new ChatComponentTranslation(
+                "BW.infoData.wind_mill.grind_power",
+                new ChatComponentNumber(this.rotorBlock.getGrindPower())));
     }
 
     @Override

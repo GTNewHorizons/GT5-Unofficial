@@ -31,6 +31,8 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraftforge.common.util.FakePlayer;
@@ -67,6 +69,7 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
+import gregtech.api.util.scanner.ChatComponentCheckRecipeResult;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEDrillerBaseGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -578,23 +581,23 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
         runtimeFailure = newFailureReason;
     }
 
-    /**
-     * Gets a reason for why the drill turned off, for use in UIs and such.
-     *
-     * @return A reason, or empty if the machine is active or there is no message set yet.
-     */
+    /** Why the drill is off, or empty while it's running. */
     @NotNull
-    protected Optional<String> getFailureReason() {
+    protected Optional<IChatComponent> getFailureReason() {
         if (getBaseMetaTileEntity().isActive()) {
             return Optional.empty();
         }
 
         if (!shutdownReason.isEmpty()) {
-            return Optional.of(StatCollector.translateToLocal(shutdownReason));
+            return Optional.of(new ChatComponentTranslation(shutdownReason));
         }
 
+        // Other result types carry arguments, so the reader's client builds their text
         return Optional.ofNullable(lastRuntimeFailure)
-            .map(CheckRecipeResult::getDisplayString);
+            .map(
+                failure -> failure instanceof SimpleCheckRecipeResult simple
+                    ? new ChatComponentTranslation(simple.getTranslationKey())
+                    : new ChatComponentCheckRecipeResult(failure));
     }
 
     /**
@@ -787,7 +790,13 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
 
     protected enum DataHatchElement implements IHatchElement<MTEDrillerBase> {
 
-        DataAccess;
+        DataAccess("GT5U.MBTT.DataAccessHatch");
+
+        private final String name;
+
+        DataHatchElement(String name) {
+            this.name = name;
+        }
 
         @Override
         public List<? extends Class<? extends IMetaTileEntity>> mteClasses() {
@@ -802,6 +811,16 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
         @Override
         public long count(MTEDrillerBase t) {
             return t.mDataAccessHatches.size();
+        }
+
+        @Override
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
         }
     }
 

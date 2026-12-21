@@ -1,9 +1,8 @@
 package tectech.recipe;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static java.lang.Math.min;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
-import static tectech.util.CommonValues.EOH_TIER_FANCY_NAMES;
 import static tectech.util.TTUtility.toExponentForm;
 
 import java.util.ArrayList;
@@ -17,58 +16,54 @@ import net.minecraft.util.StatCollector;
 
 import com.gtnewhorizons.modularui.api.math.Alignment;
 import com.gtnewhorizons.modularui.api.math.Pos2d;
-import com.gtnewhorizons.modularui.api.math.Size;
 
-import appeng.util.ReadableNumberConverter;
 import codechicken.nei.PositionedStack;
 import gregtech.api.recipe.BasicUIPropertiesBuilder;
 import gregtech.api.recipe.NEIRecipePropertiesBuilder;
-import gregtech.api.recipe.RecipeMapFrontend;
+import gregtech.api.recipe.maps.ScrollableOutputFrontend;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.MethodsReturnNonnullByDefault;
 import gregtech.common.gui.modularui.UIHelper;
 import gregtech.nei.GTNEIDefaultHandler;
+import gregtech.nei.NEIScrollArea;
 import gregtech.nei.RecipeDisplayInfo;
 import gregtech.nei.formatter.INEISpecialInfoFormatter;
 import tectech.loader.ConfigHandler;
+import tectech.util.CommonValues;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class EyeOfHarmonyFrontend extends RecipeMapFrontend {
+public class EyeOfHarmonyFrontend extends ScrollableOutputFrontend {
 
-    private static final int xDirMaxCount = 9;
-    private static final int itemRows = 9, fluidRows = 2;
-    public static final int maxItemInputs = 1, maxItemOutputs = xDirMaxCount * itemRows, maxFluidInputs = 0,
-        maxFluidOutputs = xDirMaxCount * fluidRows;
-    private static final int yOrigin = 8;
+    private static final int itemRows = 8, fluidRows = 3;
+    public static final int maxItemInputs = 1, maxItemOutputs = ITEM_COLUMNS * itemRows, maxFluidInputs = 2,
+        maxFluidOutputs = FLUID_COLUMNS * fluidRows;
+
+    private static final int INPUT_X = centeredX(18 * (maxItemInputs + maxFluidInputs));
 
     public EyeOfHarmonyFrontend(BasicUIPropertiesBuilder uiPropertiesBuilder,
         NEIRecipePropertiesBuilder neiPropertiesBuilder) {
         super(
-            uiPropertiesBuilder.logoPos(new Pos2d(8, yOrigin)),
-            neiPropertiesBuilder.recipeBackgroundSize(new Size(170, 115 + (itemRows + fluidRows - 4) * 18))
-                .neiSpecialInfoFormatter(new EyeOfHarmonySpecialValueFormatter()));
+            uiPropertiesBuilder,
+            neiPropertiesBuilder.neiSpecialInfoFormatter(new EyeOfHarmonySpecialValueFormatter()),
+            itemRows,
+            fluidRows);
     }
 
     @Override
     public List<Pos2d> getItemInputPositions(int itemInputCount) {
-        return UIHelper.getGridPositions(itemInputCount, 79, yOrigin, 1, 1);
-    }
-
-    public static final int maxItemsToRender = 80;
-
-    @Override
-    public List<Pos2d> getItemOutputPositions(int itemOutputCount) {
-        return UIHelper.getGridPositions(min(itemOutputCount, maxItemsToRender + 1), 7, yOrigin + 36, xDirMaxCount, 12);
+        return UIHelper.getGridPositions(itemInputCount, INPUT_X, ORIGIN_Y, 1, 1);
     }
 
     @Override
     public List<Pos2d> getFluidInputPositions(int fluidInputCount) {
-        return UIHelper.getGridPositions(fluidInputCount, 0, 0, 0, 0);
-    }
-
-    @Override
-    public List<Pos2d> getFluidOutputPositions(int fluidOutputCount) {
-        return UIHelper.getGridPositions(fluidOutputCount, 7, yOrigin + 13 * 17 - 7 - 16, xDirMaxCount, 3);
+        // The recipe also has raw star matter, which is not shown
+        return UIHelper.getGridPositions(
+            Math.min(fluidInputCount, maxFluidInputs),
+            INPUT_X + 18 * maxItemInputs,
+            ORIGIN_Y,
+            maxFluidInputs,
+            1);
     }
 
     @Override
@@ -104,6 +99,7 @@ public class EyeOfHarmonyFrontend extends RecipeMapFrontend {
 
     @Override
     public void prepareRecipe(GTNEIDefaultHandler.CachedDefaultRecipe neiCachedRecipe) {
+        super.prepareRecipe(neiCachedRecipe);
         final EyeOfHarmonyRecipe EOHRecipe = (EyeOfHarmonyRecipe) neiCachedRecipe.mRecipe.mSpecialItems;
 
         for (PositionedStack stack : neiCachedRecipe.mInputs) {
@@ -112,7 +108,6 @@ public class EyeOfHarmonyFrontend extends RecipeMapFrontend {
                 fixed.setMaxSize(0);
             }
         }
-
     }
 
     @Override
@@ -121,18 +116,18 @@ public class EyeOfHarmonyFrontend extends RecipeMapFrontend {
 
         for (PositionedStack stack : neiCachedRecipe.mOutputs) {
             if (stack instanceof GTNEIDefaultHandler.FixedPositionedStack) {
+                if (!NEIScrollArea.isShown(stack)) continue;
                 if (EOHRecipe.getItemStackToTrueStackSizeMap()
                     .containsKey(stack.item)) {
                     long stackSize = EOHRecipe.getItemStackToTrueStackSizeMap()
                         .get(stack.item);
-                    String displayString;
-                    if (stackSize > 9999) {
-                        displayString = ReadableNumberConverter.INSTANCE.toWideReadableForm(stackSize);
-                    } else {
-                        displayString = String.valueOf(stackSize);
-                    }
-
-                    drawNEIOverlayText(displayString, stack, 0xffffff, 0.5f, true, Alignment.BottomRight);
+                    drawNEIOverlayText(
+                        formatNumberCompact(stackSize, GTUtility.COMPACT_AMOUNT),
+                        stack,
+                        0xffffff,
+                        0.5f,
+                        true,
+                        Alignment.BottomRight);
                 }
             }
         }
@@ -147,15 +142,8 @@ public class EyeOfHarmonyFrontend extends RecipeMapFrontend {
 
             result.add(
                 StatCollector.translateToLocalFormatted(
-                    "EOH.Recipe.Hydrogen.In",
-                    formatNumber(recipe.getHydrogenRequirement())));
-            result.add(
-                StatCollector
-                    .translateToLocalFormatted("EOH.Recipe.Helium.In", formatNumber(recipe.getHydrogenRequirement())));
-            result.add(
-                StatCollector.translateToLocalFormatted(
                     "EOH.Recipe.SpacetimeTier",
-                    EOH_TIER_FANCY_NAMES[(int) recipe.getSpacetimeCasingTierRequired()]));
+                    CommonValues.getLocalizedEohTierFancyNames((int) recipe.getSpacetimeCasingTierRequired())));
 
             // Energy Output
             switch (ConfigHandler.visual.EOH_NOTATION) {
@@ -166,7 +154,7 @@ public class EyeOfHarmonyFrontend extends RecipeMapFrontend {
                 case SI -> result.add(
                     StatCollector.translateToLocalFormatted(
                         "EOH.Recipe.EU.Out",
-                        ReadableNumberConverter.INSTANCE.toWideReadableForm(recipe.getEUOutput())));
+                        formatNumberCompact(recipe.getEUOutput(), GTUtility.COMPACT_AMOUNT)));
             }
 
             // Energy Input
@@ -179,7 +167,7 @@ public class EyeOfHarmonyFrontend extends RecipeMapFrontend {
                 case SI -> result.add(
                     StatCollector.translateToLocalFormatted(
                         "EOH.Recipe.EU.In",
-                        ReadableNumberConverter.INSTANCE.toWideReadableForm(recipe.getEUStartCost())));
+                        formatNumberCompact(recipe.getEUStartCost(), GTUtility.COMPACT_AMOUNT)));
             }
 
             result.add(
@@ -190,11 +178,6 @@ public class EyeOfHarmonyFrontend extends RecipeMapFrontend {
                 StatCollector.translateToLocalFormatted(
                     "EOH.Recipe.RecipeEnergyEfficiency",
                     formatNumber(100 * recipe.getRecipeEnergyEfficiency())));
-
-            if (recipe.getOutputItems()
-                .size() > maxItemsToRender) {
-                result.add(StatCollector.translateToLocal("EOH.Recipe.Warning"));
-            }
 
             return result;
         }

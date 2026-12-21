@@ -3,15 +3,21 @@ package kubatech.api.eig;
 import static kubatech.api.utils.ItemUtils.readItemStackFromNBT;
 import static kubatech.api.utils.ItemUtils.writeItemStackToNBT;
 
-import java.util.LinkedList;
+import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.util.GTUtility;
 import kubatech.tileentity.gregtech.multiblock.MTEExtremeIndustrialGreenhouse;
@@ -89,6 +95,10 @@ public abstract class EIGBucket {
         return this.seedCount;
     }
 
+    public int getSeedMaxStackSize() {
+        return this.seed.getMaxStackSize();
+    }
+
     /**
      * Gets the display name of the seed in this bucket
      *
@@ -98,20 +108,17 @@ public abstract class EIGBucket {
         return this.seed.getDisplayName();
     }
 
-    public @NotNull String getInfoData() {
-        StringBuilder sb = new StringBuilder();
+    public @NotNull IChatComponent getInfoData() {
+        IChatComponent info = new ChatComponentText("x").appendSibling(new ChatComponentNumber(this.getSeedCount()))
+            .appendText(" ")
+            .appendSibling(new ChatComponentItemName(this.seed));
+        this.getAdditionalInfoData(info);
         // display invalid buckets, we don't want people to think they lost their seeds or something.
-        sb.append(this.isValid() ? EnumChatFormatting.GREEN : EnumChatFormatting.RED);
-        sb.append("x");
-        sb.append(this.getSeedCount());
-        sb.append(" ");
-        sb.append(this.getDisplayName());
-        this.getAdditionalInfoData(sb);
-        sb.append(EnumChatFormatting.RESET);
-        return sb.toString();
+        return info
+            .setChatStyle(new ChatStyle().setColor(this.isValid() ? EnumChatFormatting.GREEN : EnumChatFormatting.RED));
     }
 
-    protected void getAdditionalInfoData(StringBuilder sb) {}
+    protected void getAdditionalInfoData(IChatComponent info) {}
 
     /**
      * Attempts to add seeds to tbe bucket if the input is compatible
@@ -140,26 +147,30 @@ public abstract class EIGBucket {
             return maxConsume;
         }
 
-        // Check if the item is found
-        LinkedList<ItemStack> toConsumeFrom = new LinkedList<>();
-        supportLoop: for (ItemStack supportItem : this.supportItems) {
-            for (ItemStack otherInput : greenhouse.getStoredInputs()) {
+        final List<ItemStack> stored = greenhouse.getStoredInputs();
+        final ItemStack[] supportSources = new ItemStack[this.supportItems.length];
+
+        for (int i = 0; i < this.supportItems.length; i++) {
+            final ItemStack supportItem = this.supportItems[i];
+            ItemStack found = null;
+            for (ItemStack otherInput : stored) {
                 // filter usable inputs
                 if (otherInput == null || otherInput.stackSize <= 0) continue;
                 if (!GTUtility.areStacksEqual(supportItem, otherInput, false)) continue;
                 // update max consume again
                 maxConsume = Math.min(maxConsume, otherInput.stackSize);
-                toConsumeFrom.addLast(otherInput);
-                continue supportLoop;
+                found = otherInput;
+                break;
             }
             // no support found, no seeds added
-            return -1;
+            if (found == null) return -1;
+            supportSources[i] = found;
         }
 
         // consume items
         if (!simulate) {
             input.stackSize -= maxConsume;
-            for (ItemStack stack : toConsumeFrom) {
+            for (ItemStack stack : supportSources) {
                 stack.stackSize -= maxConsume;
             }
             this.seedCount += maxConsume;

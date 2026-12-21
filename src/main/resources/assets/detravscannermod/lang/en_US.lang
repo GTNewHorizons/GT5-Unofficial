@@ -19,10 +19,11 @@ detrav.scanner.found.texts.3= §2medium sample§r.
 detrav.scanner.found.texts.4= §elarge sample§r.
 detrav.scanner.found.texts.5= §dvery large sample§r.
 detrav.scanner.found.texts.6=Found %s
+detrav.scanner.found.fluid=Fluid
+detrav.scanner.found.fluid_per_operation=Found %s %s/Op
 
-# Don't translate "%badluck"
 detrav.scanner.success=All chunks scanned successfully!
-detrav.scanner.fail=Failed on %badluck chunks. Better luck next time!
+detrav.scanner.fail.chunks=Failed on %s chunks. Better luck next time!
 
 detrav.scanner.prospecting=Prospecting at
 
@@ -37,12 +38,13 @@ tooltip.detrav.scanner.success.chance=Chance of a successful scan: §r%s%%
 tooltip.detrav.scanner.distance.0=next to you (0 chunks away), close to you (1-2)
 tooltip.detrav.scanner.distance.1=at medium range (3-5), at long range (6-8), far away (9+)
 
+gui.detrav.scanner.all=All
 gui.detrav.scanner.pollution=Pollution
 gui.detrav.scanner.gibbl=gibbl
 gui.detrav.scanner.unknown_fluid=Unknown Fluid name!
 
 gui.detrav.scanner.tooltip.fluid_name=Fluid Name: %s
-gui.detrav.scanner.tooltip.fluid_amount=Fluid Amount: %s L
+gui.detrav.scanner.tooltip.fluid_amount_per_operation=Fluid Amount: %s/Op
 gui.detrav.scanner.tooltip.no_fluid=Empty
 gui.detrav.scanner.tooltip.ore_pos=X: %d, Z: %d
 gui.detrav.scanner.tooltip.ore_depth=Y: %d
@@ -53,3 +55,7 @@ gui.detrav.scanner.hint.invert=Double-click to invert background
 # Prospector scanners
 gt.detrav.metatool.01.name=Prospector's Scanner (%s)
 gt.detrav.metatool.01.electric.name=Electric Prospector's Scanner (%s)
+
+# Chats
+detrav.scanner.chat.cancel=Cancelled pending scan
+detrav.scanner.chat.scanning=Scanning...

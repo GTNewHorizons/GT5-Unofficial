@@ -15,7 +15,6 @@ import static gregtech.api.util.GTModHandler.RecipeBits.BUFFERED;
 import static gregtech.api.util.GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS;
 import static gregtech.api.util.GTRecipeBuilder.HALF_INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
-import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
 import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
@@ -433,7 +432,7 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                     GTOreDictUnificator.get(OrePrefixes.ingot, aMaterial, 1L),
                     ItemList.Shape_Extruder_Casing.get(0L))
                 .itemOutputs(GTOreDictUnificator.get(OrePrefixes.itemCasing, aMaterial, 2L))
-                .duration(((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                .duration(Math.max(aMaterial.getMass(), 1L) * TICKS)
                 .eut(calculateRecipeEU(aMaterial, 45))
                 .addTo(extruderRecipes);
         }
@@ -448,8 +447,8 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                             4,
                             Math.min(
                                 1000,
-                                ((int) Math.max(aMaterial.getMass(), 1L)) * (calculateRecipeEU(aMaterial, 16)) / 320))))
-                .duration(2 * ((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                                Math.max(aMaterial.getMass(), 1L) * (calculateRecipeEU(aMaterial, 16)) / 320))))
+                .duration(2 * Math.max(aMaterial.getMass(), 1L) * TICKS)
                 .eut(calculateRecipeEU(aMaterial, 16))
                 .addTo(cutterRecipes);
 
@@ -462,8 +461,8 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                             3,
                             Math.min(
                                 750,
-                                ((int) Math.max(aMaterial.getMass(), 1L)) * (calculateRecipeEU(aMaterial, 16)) / 426))))
-                .duration(2 * ((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                                Math.max(aMaterial.getMass(), 1L) * (calculateRecipeEU(aMaterial, 16)) / 426))))
+                .duration(2 * Math.max(aMaterial.getMass(), 1L) * TICKS)
                 .eut(calculateRecipeEU(aMaterial, 16))
                 .addTo(cutterRecipes);
 
@@ -476,9 +475,8 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                             1,
                             Math.min(
                                 250,
-                                ((int) Math.max(aMaterial.getMass(), 1L)) * (calculateRecipeEU(aMaterial, 16))
-                                    / 1280))))
-                .duration(((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                                Math.max(aMaterial.getMass(), 1L) * (calculateRecipeEU(aMaterial, 16)) / 1280))))
+                .duration(Math.max(aMaterial.getMass(), 1L) * TICKS)
                 .eut(calculateRecipeEU(aMaterial, 16))
                 .addTo(cutterRecipes);
 
@@ -491,8 +489,7 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                             1,
                             Math.min(
                                 10,
-                                ((int) Math.max(aMaterial.getMass(), 1L)) * (calculateRecipeEU(aMaterial, 16))
-                                    / 4000))))
+                                Math.max(aMaterial.getMass(), 1L) * (calculateRecipeEU(aMaterial, 16)) / 4000))))
                 .duration(((int) Math.max(aMaterial.getMass() / 2.5, 1L)) * TICKS)
                 .eut(calculateRecipeEU(aMaterial, 16))
                 .addTo(cutterRecipes);
@@ -503,13 +500,6 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
 
         switch (aOreDictName) {
             case "plateAlloyCarbon" -> {
-                GTValues.RA.stdBuilder()
-                    .itemInputs(GTModHandler.getIC2Item("generator", 1L), GTUtility.copyAmount(4, aStack))
-                    .itemOutputs(GTModHandler.getIC2Item("windMill", 1L))
-                    .duration(5 * MINUTES + 20 * SECONDS)
-                    .eut(TierEU.RECIPE_ULV)
-                    .addTo(assemblerRecipes);
-
                 GTValues.RA.stdBuilder()
                     .itemInputs(GTUtility.copyAmount(1, aStack), new ItemStack(Blocks.glass, 3, WILDCARD))
                     .itemOutputs(ItemList.ReinforcedGlass.get(4L))
@@ -564,7 +554,6 @@ public class ProcessingPlate implements gregtech.api.interfaces.IOreRecipeRegist
                 TextureFactory.builder()
                     .addIcon(aMaterial.mIconSet.mTextures[MaterialIconRegistry.IconType.BLOCK1.ordinal()])
                     .setRGBA(aMaterial.mRGBa)
-                    .stdOrient()
                     .build()
                 :
                 // or copy Block texture

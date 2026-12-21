@@ -45,6 +45,7 @@ import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchMaintenance;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTUtility;
 import gregtech.common.entity.EntityDrone;
 import gregtech.common.gui.modularui.hatch.MTEHatchDroneDownLinkGui;
@@ -58,6 +59,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     private String key = "";
     private final List<DroneConnection> connections = new ArrayList<>();
     private final List<MTEMultiBlockBase> unlinkedMachines = new ArrayList<>();
+    private boolean useRender = true;
 
     public static final String COPIED_DATA_IDENTIFIER = "droneDownLink";
 
@@ -169,8 +171,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         if (!(player instanceof EntityPlayerMP)) return;
         ItemStack heldItem = player.getHeldItem();
         if (!ItemList.Tool_DataStick.isStackEqual(heldItem, false, true)) return;
-        heldItem.setTagCompound(getCopiedData(player));
-        heldItem.setStackDisplayName(StatCollector.translateToLocal("GT5U.gui.text.drone_key") + ": " + this.key);
+        DataStickDisplay.write(heldItem, getCopiedData(player), "drone_key", this.key);
         player.addChatComponentMessage(new ChatComponentTranslation("GT5U.machines.controller_hatch.saved"));
     }
 
@@ -198,13 +199,21 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     }
 
     @Override
+    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
+        ItemStack aTool) {
+        super.onScrewdriverRightClick(side, aPlayer, aX, aY, aZ, aTool);
+        useRender = !useRender;
+        GTUtility.sendChatTrans(aPlayer, "GT5U.machines.dronecentre." + (useRender ? "enableRender" : "disableRender"));
+    }
+
+    @Override
     public void onMaintenancePerformed(MTEMultiBlockBase aMaintenanceTarget) {
         if (mMaintenanceSound == null) {
             setMaintenanceSound(SoundResource.GT_MAINTENANCE_DRONE_DOWNLINK_HATCH, 1.0F, 1.0F);
         }
 
         super.onMaintenancePerformed(aMaintenanceTarget);
-
+        if (!useRender) return;
         IGregTechTileEntity base = getBaseMetaTileEntity();
         if (base != null && !base.getWorld().isRemote) {
             World world = base.getWorld();
@@ -375,12 +384,16 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         key = aNBT.getString("key");
+        if (aNBT.hasKey("useRender")) {
+            useRender = aNBT.getBoolean("useRender");
+        }
     }
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setString("key", key);
+        aNBT.setBoolean("useRender", useRender);
     }
 
     @Override
@@ -402,6 +415,12 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
                 "z",
                 centre.getCoords()
                     .get2());
+            // A T4 centre can be linked across dimensions, where the distance between both means nothing
+            if (isInSameDimension(centre, world)) {
+                tag.setInteger("distance", getDistanceTo(centre, x, y, z));
+                tag.setInteger("range", centre.getRange());
+                tag.setBoolean("inRange", isInRange(centre, x, y, z));
+            }
 
             int i = 0;
             for (DroneConnection connection : connections) {
@@ -414,7 +433,70 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
                 }
                 i++;
             }
+        } else {
+            MTEDroneCentre nearest = findNearestCentre(world, x, y, z);
+            if (nearest != null) {
+                tag.setInteger(
+                    "nearestX",
+                    nearest.getCoords()
+                        .get0());
+                tag.setInteger(
+                    "nearestY",
+                    nearest.getCoords()
+                        .get1());
+                tag.setInteger(
+                    "nearestZ",
+                    nearest.getCoords()
+                        .get2());
+                tag.setInteger("nearestDistance", getDistanceTo(nearest, x, y, z));
+                tag.setInteger("nearestRange", nearest.getRange());
+                tag.setBoolean("nearestInRange", isInRange(nearest, x, y, z));
+            }
         }
+    }
+
+    /** Nearest loaded centre in the same dimension, ignoring its range. Null when none is loaded. */
+    private @Nullable MTEDroneCentre findNearestCentre(World world, int x, int y, int z) {
+        return MTEDroneCentre.getCentreMap()
+            .get(world.provider.dimensionId)
+            .stream()
+            .filter(MTEDroneCentre::isValid)
+            .min(Comparator.comparingDouble(target -> distanceSqTo(target, x, y, z)))
+            .orElse(null);
+    }
+
+    private static double distanceSqTo(MTEDroneCentre target, int x, int y, int z) {
+        return target.getCoords()
+            .distanceSq(x, y, z, false);
+    }
+
+    private static int getDistanceTo(MTEDroneCentre target, int x, int y, int z) {
+        return (int) Math.sqrt(distanceSqTo(target, x, y, z));
+    }
+
+    // Same test as the one deciding whether a centre can be linked, so the tooltip never contradicts it
+    private static boolean isInRange(MTEDroneCentre target, int x, int y, int z) {
+        int range = target.getRange();
+        return distanceSqTo(target, x, y, z) < (double) range * range;
+    }
+
+    /** Distance line with the distance itself green when the centre can reach this module and red when it cannot. */
+    private static String formatDistance(NBTTagCompound tag, String distanceKey, String rangeKey, String inRangeKey) {
+        EnumChatFormatting distanceColor = tag.getBoolean(inRangeKey) ? EnumChatFormatting.GREEN
+            : EnumChatFormatting.RED;
+        return StatCollector.translateToLocalFormatted(
+            "GT5U.waila.drone_downlink.distance",
+            colored(distanceColor, tag.getInteger(distanceKey)),
+            colored(EnumChatFormatting.YELLOW, tag.getInteger(rangeKey)));
+    }
+
+    private static String colored(EnumChatFormatting color, int value) {
+        return color + String.valueOf(value) + EnumChatFormatting.RESET;
+    }
+
+    private static boolean isInSameDimension(MTEDroneCentre target, World world) {
+        IGregTechTileEntity base = target.getBaseMetaTileEntity();
+        return base != null && base.getWorld().provider.dimensionId == world.provider.dimensionId;
     }
 
     @Override
@@ -428,6 +510,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
                     tag.getInteger("x"),
                     tag.getInteger("y"),
                     tag.getInteger("z")));
+            if (tag.hasKey("distance")) currenttip.add(formatDistance(tag, "distance", "range", "inRange"));
 
             if (tag.hasKey("name0")) {
                 int i = 0;
@@ -441,6 +524,21 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         } else {
             currenttip
                 .add(EnumChatFormatting.RED + StatCollector.translateToLocal("GT5U.waila.drone_downlink.noConnection"));
+            if (tag.hasKey("nearestDistance")) {
+                currenttip.add(
+                    StatCollector.translateToLocalFormatted(
+                        "GT5U.waila.drone_downlink.nearestCentre",
+                        colored(EnumChatFormatting.YELLOW, tag.getInteger("nearestX")),
+                        colored(EnumChatFormatting.YELLOW, tag.getInteger("nearestY")),
+                        colored(EnumChatFormatting.YELLOW, tag.getInteger("nearestZ"))));
+                if (tag.getInteger("nearestRange") == 0) {
+                    currenttip.add(StatCollector.translateToLocal("GT5U.waila.drone_downlink.nearestCentreNoDrone"));
+                } else {
+                    currenttip.add(formatDistance(tag, "nearestDistance", "nearestRange", "nearestInRange"));
+                }
+            } else {
+                currenttip.add(StatCollector.translateToLocal("GT5U.waila.drone_downlink.noCentreLoaded"));
+            }
         }
         super.getWailaBody(itemStack, currenttip, accessor, config);
     }
@@ -450,6 +548,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
         final NBTTagCompound nbt = new NBTTagCompound();
         nbt.setString("type", COPIED_DATA_IDENTIFIER);
         nbt.setString("key", key);
+        nbt.setBoolean("useRender", useRender);
         return nbt;
     }
 
@@ -457,6 +556,7 @@ public class MTEHatchDroneDownLink extends MTEHatchMaintenance implements IDataC
     public boolean pasteCopiedData(EntityPlayer player, @Nullable NBTTagCompound nbt) {
         if (nbt == null || !nbt.hasKey("type") || !COPIED_DATA_IDENTIFIER.equals(nbt.getString("type"))) return false;
         if (nbt.hasKey("key")) this.key = nbt.getString("key");
+        if (nbt.hasKey("useRender")) this.useRender = nbt.getBoolean("useRender");
         return true;
     }
 

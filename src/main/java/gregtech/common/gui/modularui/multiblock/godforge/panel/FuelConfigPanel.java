@@ -1,5 +1,6 @@
 package gregtech.common.gui.modularui.multiblock.godforge.panel;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
@@ -110,7 +111,7 @@ public class FuelConfigPanel {
                 .marginTop(5));
         column.child(IKey.dynamic(() -> {
             Formatters formatter = data.getFormatter();
-            return formatter.format(data.getFuelConsumption()) + " L/5s";
+            return formatter.format(data.getFuelConsumption()) + " " + getFluidUnit() + "/5s";
         })
             .alignment(Alignment.CENTER)
             .asWidget()

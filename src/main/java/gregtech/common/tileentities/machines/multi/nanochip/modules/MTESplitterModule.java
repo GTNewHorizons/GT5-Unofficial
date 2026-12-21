@@ -7,7 +7,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_SPLITTER_GLOW
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static net.minecraft.util.StatCollector.translateToLocal;
-import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,6 +19,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -29,13 +30,16 @@ import org.jetbrains.annotations.Nullable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import gregtech.api.casing.Casings;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTESplitterModuleGui;
@@ -47,6 +51,7 @@ import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleStructure
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleTypes;
 import gregtech.common.tileentities.machines.multi.nanochip.util.SplitterRule;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitterModule> implements IDataCopyable {
 
     protected static final String STRUCTURE_PIECE_MAIN = "main";
@@ -134,22 +139,9 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
-            .addInfo(TOOLTIP_MODULE_DESCRIPTION)
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.splitter.action", TOOLTIP_CCs))
-            .addSeparator()
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.splitter.body.1", TOOLTIP_COLORED))
-            .addInfo(translateToLocal("GT5U.tooltip.nac.module.splitter.body.2"))
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.splitter.body.3", TOOLTIP_COLOR, TOOLTIP_COLOR))
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.splitter.body.4", TOOLTIP_CCs))
-            .addInfo(
-                translateToLocalFormatted(
-                    "GT5U.tooltip.nac.module.splitter.body.5",
-                    TOOLTIP_COLORED,
-                    TOOLTIP_VCOs,
-                    TOOLTIP_CCs))
-            .addSeparator()
-            .addInfo(tooltipFlavorText(translateToLocal("GT5U.tooltip.nac.module.splitter.flavor.1")))
+            .addMarkdown(new ResourceLocation("gregtech", "nanochip-splitter"))
             .beginStructureBlock(7, 5, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))
             // Nanochip Reinforcement Casing
@@ -157,26 +149,15 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
             // Nanochip Mesh Interface Casing
             .addCasing("18", translateToLocal("gt.blockcasings12.1.name"), false)
             // Kevlar Frame Box
-            .addCasing("10", "Kevlar Frame Box", false)
-            .addMiscHatch(
-                "0+",
-                translateToLocal("gt.blockmachines.hatch.splitter.redstone.name"),
-                translateToLocal("GT5U.tooltip.nac.module.splitter.redstone_hatch"),
-                4)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCI_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCO_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
+            .addCasing("10", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Kevlar), false)
+            .addMiscHatch("0+", translateToLocal("GT5U.MBTT.SplitterRedstoneHatch"), translateToLocal("GT5U.tooltip.nac.module.splitter.redstone_hatch"), 4)
+            .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override
@@ -206,10 +187,7 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
         // in VacuumConveyorHatch.onColorChange
         this.vacuumConveyorInputs.fixConsistency();
         this.vacuumConveyorOutputs.fixConsistency();
-        // Splitter logic needs to carefully separate input colors so we can't just use refreshInputItems, we have to do
-        // it manually
-        // Some day I'll refactor this, maybe.
-        this.inputFakeItems.clear();
+
         for (ArrayList<MTEHatchVacuumConveyorInput> conveyorList : this.vacuumConveyorInputs.allHatches()) {
             for (MTEHatchVacuumConveyorInput conveyor : conveyorList) {
                 // Get the contents of this hatch as fake items.
@@ -219,9 +197,7 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
                 byte currentDye = conveyor.getColorization();
                 if (currentDye == -1) continue;
                 for (ItemStack stack : itemsInHatch) {
-                    // Add it to the internal module fake item list
-                    this.inputFakeItems.add(stack);
-                    // Now process routing for this stack
+                    // Process routing for this stack
                     List<Byte> outputDyes = getGetOutputColors(currentDye, stack);
                     if (outputDyes == null) continue;
 
@@ -328,6 +304,11 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
         return new MTESplitterModuleGui(this);
     }
 
+    @Override
+    public boolean supportsInputSeparation() {
+        return false;
+    }
+
     public static final String COPIED_DATA_IDENTIFIER = "nacSplitter";
 
     @Override
@@ -343,6 +324,33 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
         if (nbt == null || !COPIED_DATA_IDENTIFIER.equals(nbt.getString("type"))) return false;
         rules = loadRulesTagList(nbt.getTagList("rules", Constants.NBT.TAG_COMPOUND));
         return true;
+    }
+
+    @Override
+    public boolean onRightclick(IGregTechTileEntity baseMetaTileEntity, EntityPlayer player, ForgeDirection side,
+        float x, float y, float z) {
+        if (!baseMetaTileEntity.isServerSide()) return super.onRightclick(baseMetaTileEntity, player, side, x, y, z);
+        ItemStack dataStick = player.inventory.getCurrentItem();
+        if (!ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) {
+            return super.onRightclick(baseMetaTileEntity, player, side, x, y, z);
+        }
+
+        if (!pasteCopiedData(player, dataStick.stackTagCompound)) return false;
+
+        player.addChatMessage(new ChatComponentTranslation("GT5U.gui.text.data_stick.loaded"));
+        return true;
+    }
+
+    @Override
+    public void onLeftclick(IGregTechTileEntity baseMetaTileEntity, EntityPlayer player) {
+        if (!baseMetaTileEntity.isServerSide()) return;
+        ItemStack dataStick = player.inventory.getCurrentItem();
+        if (!ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) {
+            super.onLeftclick(baseMetaTileEntity, player);
+            return;
+        }
+        DataStickDisplay.write(dataStick, getCopiedData(player), "splitter");
+        player.addChatMessage(new ChatComponentTranslation("GT5U.gui.text.data_stick.saved"));
     }
 
     @Override

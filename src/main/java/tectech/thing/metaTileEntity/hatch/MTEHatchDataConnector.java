@@ -2,13 +2,21 @@ package tectech.thing.metaTileEntity.hatch;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
 
+import java.util.List;
+
 import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -17,11 +25,9 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.render.TextureFactory;
-import gregtech.mixin.interfaces.accessors.EntityPlayerMPAccessor;
 import tectech.mechanics.dataTransport.DataPacket;
 import tectech.mechanics.pipe.IConnectsToDataPipe;
 import tectech.util.CommonValues;
@@ -34,8 +40,6 @@ public abstract class MTEHatchDataConnector<T extends DataPacket<?>> extends MTE
     public static IIconContainer EM_D_SIDES;
     public static IIconContainer EM_D_ACTIVE;
     public static IIconContainer EM_D_CONN;
-
-    private String clientLocale = "en_US";
 
     public T q;
 
@@ -117,17 +121,6 @@ public abstract class MTEHatchDataConnector<T extends DataPacket<?>> extends MTE
     }
 
     @Override
-    public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
-        if (aBaseMetaTileEntity.isClientSide()) {
-            return true;
-        }
-        if (aPlayer instanceof EntityPlayerMPAccessor) {
-            clientLocale = ((EntityPlayerMPAccessor) aPlayer).gt5u$getTranslator();
-        }
-        return true;
-    }
-
-    @Override
     public boolean isFacingValid(ForgeDirection facing) {
         return true;
     }
@@ -165,15 +158,35 @@ public abstract class MTEHatchDataConnector<T extends DataPacket<?>> extends MTE
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         if (id > 0) {
-            return new String[] { IGregTechDeviceInformation.encode("tt.keyword.ID.fmt", id),
-                IGregTechDeviceInformation.encode("tt.keyword.Content.fmt", q != null ? q.getContentString() : 0),
-                IGregTechDeviceInformation.encode("tt.keyword.PacketHistory.fmt", q != null ? q.getTraceSize() : 0), };
+            info.add(
+                new ChatComponentTranslation(
+                    "tt.keyword.ID.fmt",
+                    new ChatComponentText(String.valueOf(id))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
+            info.add(
+                new ChatComponentTranslation(
+                    "tt.keyword.Content.fmt",
+                    (q != null ? q.getContentComponent() : new ChatComponentNumber(0))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
+            info.add(
+                new ChatComponentTranslation(
+                    "tt.keyword.PacketHistory.fmt",
+                    new ChatComponentNumber(q != null ? q.getTraceSize() : 0)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+            return;
         }
-        return new String[] {
-            IGregTechDeviceInformation.encode("tt.keyword.Content.fmt", q != null ? q.getContentString() : 0),
-            IGregTechDeviceInformation.encode("tt.keyword.PacketHistory.fmt", q != null ? q.getTraceSize() : 0), };
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyword.Content.fmt",
+                (q != null ? q.getContentComponent() : new ChatComponentNumber(0))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyword.PacketHistory.fmt",
+                new ChatComponentNumber(q != null ? q.getTraceSize() : 0)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
     }
 
     @Override

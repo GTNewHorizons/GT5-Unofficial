@@ -19,6 +19,7 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -27,11 +28,11 @@ import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.render.TextureFactory;
 import gregtech.common.gui.modularui.hatch.MTEHatchObjectHolderGui;
 import gregtech.common.tileentities.machines.ISmartInputHatch;
-import tectech.util.CommonValues;
 
 /**
  * Created by Tec on 03.04.2017.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchObjectHolder extends MTEHatch implements ISmartInputHatch {
 
     private static IIconContainer EM_H;
@@ -44,7 +45,7 @@ public class MTEHatchObjectHolder extends MTEHatch implements ISmartInputHatch {
             aNameRegional,
             aTier,
             1,
-            new String[] { CommonValues.TEC_MARK_EM, translateToLocal("gt.blockmachines.hatch.holder.desc.0"),
+            new String[] { translateToLocal("gt.blockmachines.hatch.holder.desc.0"),
                 EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.hatch.holder.desc.1") });
     }
 

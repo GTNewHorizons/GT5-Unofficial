@@ -9,6 +9,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 
@@ -222,6 +224,14 @@ public abstract class CoverAdvancedWirelessRedstoneBase extends Cover {
             "gt.interact.desc.freq_perm",
             frequency,
             uuid == null ? translateToLocal("gt.interact.desc.public") : translateToLocal("gt.interact.desc.private"));
+    }
+
+    @Override
+    public IChatComponent getDescriptionComponent() {
+        return new ChatComponentTranslation(
+            "gt.interact.desc.freq_perm",
+            frequency,
+            new ChatComponentTranslation(uuid == null ? "gt.interact.desc.public" : "gt.interact.desc.private"));
     }
 
     @Override
