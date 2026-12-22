@@ -790,7 +790,7 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
     /**
      * cyclic check even when not working, called LESS frequently
      */
-    private boolean cyclicUpdate() {
+    protected boolean cyclicUpdate() {
         if (cyclicUpdate_EM()) {
             mUpdate = 0;
             cyclicUpdateDelay = CYCLIC_UPDATE_PERIOD;
