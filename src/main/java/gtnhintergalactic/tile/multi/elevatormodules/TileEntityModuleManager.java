@@ -349,7 +349,7 @@ public class TileEntityModuleManager extends TileEntityModuleBase {
                 ret.add(IG_UITextures.OVERLAY_BUTTON_PROJECTS);
                 return ret.toArray(new IDrawable[0]);
             })
-            .setPos(174, doesBindPlayerInventory() ? 132 : 156)
+            .setPos(getSafeVoidButtonPos())
             .setSize(16, 16);
         button.addTooltip(StatCollector.translateToLocal("ig.button.projects"))
             .setTooltipShowUpDelay(TOOLTIP_DELAY);

@@ -2232,7 +2232,12 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
 
     @Override
     public Pos2d getStructureUpdateButtonPos() {
-        // Right above the power pass button
+        // Between the power pass and the power switch buttons
+        return new Pos2d(174, doesBindPlayerInventory() ? 132 : 156);
+    }
+
+    /** Position of the safe void button, or of whatever a subclass puts in its place */
+    protected Pos2d getSafeVoidButtonPos() {
         return new Pos2d(174, doesBindPlayerInventory() ? 100 : 124);
     }
 
@@ -2319,7 +2324,7 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
                 }
                 return ret.toArray(new IDrawable[0]);
             })
-            .setPos(174, doesBindPlayerInventory() ? 132 : 156)
+            .setPos(getSafeVoidButtonPos())
             .setSize(16, 16);
         if (isSafeVoidButtonEnabled()) {
             button.addTooltip(StatCollector.translateToLocal("tt.gui.tooltip.safe_void"))

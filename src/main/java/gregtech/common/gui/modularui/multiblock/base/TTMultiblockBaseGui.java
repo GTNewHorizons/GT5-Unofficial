@@ -50,19 +50,19 @@ public class TTMultiblockBaseGui<T extends TTMultiblockBase> extends MTEMultiBlo
             .leftRel(1, -2, 1)
             .mainAxisAlignment(Alignment.MainAxis.END)
             .child(createPowerPassButton())
-            .child(createEditParametersButton(panel, syncManager))
+            .child(createStructureUpdateButton(syncManager))
             .child(createPowerSwitchButton())
             .childIf(multiblock.doesBindPlayerInventory(), this::createControllerSlot);
     }
 
-    // The button column is already full, so the structure update button goes into the panel gap instead
+    // The button column is already full, so the parameters button goes into the panel gap instead
     @Override
     protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
         return super.createRightPanelGapRow(parent, syncManager)
-            .childIf(shouldDisplayStructureUpdateInPanelGap(), () -> createStructureUpdateButton(syncManager));
+            .childIf(shouldDisplayParametersButtonInPanelGap(), () -> createEditParametersButton(parent, syncManager));
     }
 
-    protected boolean shouldDisplayStructureUpdateInPanelGap() {
+    protected boolean shouldDisplayParametersButtonInPanelGap() {
         return true;
     }
 
