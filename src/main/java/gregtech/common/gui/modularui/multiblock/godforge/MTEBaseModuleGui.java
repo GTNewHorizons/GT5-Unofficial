@@ -109,6 +109,12 @@ public abstract class MTEBaseModuleGui<T extends MTEBaseModule> extends TTMultib
             .child(createConnectionStatus());
     }
 
+    // Already part of the button column
+    @Override
+    protected boolean shouldDisplayStructureUpdateInPanelGap() {
+        return false;
+    }
+
     @Override
     protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
         return super.createRightPanelGapRow(parent, syncManager).marginRight(2)

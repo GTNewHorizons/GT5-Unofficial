@@ -48,6 +48,7 @@ import com.gtnewhorizons.modularui.api.math.Color;
 import com.gtnewhorizons.modularui.api.math.Pos2d;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
+import com.gtnewhorizons.modularui.api.widget.IWidgetBuilder;
 import com.gtnewhorizons.modularui.api.widget.Widget;
 import com.gtnewhorizons.modularui.common.internal.wrapper.BaseSlot;
 import com.gtnewhorizons.modularui.common.widget.ButtonWidget;
@@ -2206,6 +2207,8 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
                 else getBaseMetaTileEntity().disableWorking();
             }));
 
+        builder.widget(createStructureUpdateButton(builder));
+
         builder.widget(new DrawableWidget() {
 
             @Override
@@ -2225,53 +2228,35 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
                 addParameterLED(builder, hatch, param, false);
             }
         }
+    }
 
-        if (doesBindPlayerInventory()) {
-            builder.widget(
-                new DrawableWidget().setDrawable(TecTechUITextures.PICTURE_UNCERTAINTY_MONITOR_MULTIMACHINE)
-                    .setPos(173, 96)
-                    .setSize(18, 18));
-            for (int i = 0; i < 9; i++) {
-                final int index = i;
-                builder.widget(new DrawableWidget().setDrawable(() -> {
-                    UITexture valid = TecTechUITextures.PICTURE_UNCERTAINTY_VALID[index];
-                    UITexture invalid = TecTechUITextures.PICTURE_UNCERTAINTY_INVALID[index];
-                    switch (eCertainMode) {
-                        case 1: // ooo oxo ooo
-                            if (index == 4) return eCertainStatus == 0 ? valid : invalid;
-                            break;
-                        case 2: // ooo xox ooo
-                            if (index == 3) return (eCertainStatus & 1) == 0 ? valid : invalid;
-                            if (index == 5) return (eCertainStatus & 2) == 0 ? valid : invalid;
-                            break;
-                        case 3: // oxo xox oxo
-                            if (index == 1) return (eCertainStatus & 1) == 0 ? valid : invalid;
-                            if (index == 3) return (eCertainStatus & 2) == 0 ? valid : invalid;
-                            if (index == 5) return (eCertainStatus & 4) == 0 ? valid : invalid;
-                            if (index == 7) return (eCertainStatus & 8) == 0 ? valid : invalid;
-                            break;
-                        case 4: // xox ooo xox
-                            if (index == 0) return (eCertainStatus & 1) == 0 ? valid : invalid;
-                            if (index == 2) return (eCertainStatus & 2) == 0 ? valid : invalid;
-                            if (index == 6) return (eCertainStatus & 4) == 0 ? valid : invalid;
-                            if (index == 8) return (eCertainStatus & 8) == 0 ? valid : invalid;
-                            break;
-                        case 5: // xox oxo xox
-                            if (index == 0) return (eCertainStatus & 1) == 0 ? valid : invalid;
-                            if (index == 2) return (eCertainStatus & 2) == 0 ? valid : invalid;
-                            if (index == 4) return (eCertainStatus & 4) == 0 ? valid : invalid;
-                            if (index == 6) return (eCertainStatus & 8) == 0 ? valid : invalid;
-                            if (index == 8) return (eCertainStatus & 16) == 0 ? valid : invalid;
-                            break;
-                    }
-                    return null;
-                })
-                    .setPos(174 + (index % 3) * 6, 97 + (index / 3) * 6)
-                    .setSize(4, 4));
+    @Override
+    public Pos2d getStructureUpdateButtonPos() {
+        // Right above the power pass button
+        return new Pos2d(174, doesBindPlayerInventory() ? 100 : 124);
+    }
+
+    @Override
+    public ButtonWidget createStructureUpdateButton(IWidgetBuilder<?> builder) {
+        Widget button = new ButtonWidget().setOnClick((clickData, widget) -> {
+            if (getStructureUpdateTime() <= -20) {
+                TecTech.proxy.playSound(getBaseMetaTileEntity(), "fx_click");
+                setStructureUpdateTime(1);
             }
-            builder.widget(new FakeSyncWidget.ByteSyncer(() -> eCertainMode, val -> eCertainMode = val))
-                .widget(new FakeSyncWidget.ByteSyncer(() -> eCertainStatus, val -> eCertainStatus = val));
-        }
+        })
+            .setPlayClickSound(false)
+            .setBackground(
+                () -> new IDrawable[] { TecTechUITextures.BUTTON_STANDARD_16x16,
+                    getStructureUpdateTime() > -20 ? TecTechUITextures.OVERLAY_BUTTON_STRUCTURE_CHECK_ON
+                        : TecTechUITextures.OVERLAY_BUTTON_STRUCTURE_CHECK_OFF })
+            .attachSyncer(
+                new FakeSyncWidget.IntegerSyncer(this::getStructureUpdateTime, this::setStructureUpdateTime),
+                builder)
+            .addTooltip(StatCollector.translateToLocal("GT5U.gui.button.structure_update"))
+            .setTooltipShowUpDelay(TOOLTIP_DELAY)
+            .setPos(getStructureUpdateButtonPos())
+            .setSize(16, 16);
+        return (ButtonWidget) button;
     }
 
     protected ButtonWidget createPowerPassButton() {

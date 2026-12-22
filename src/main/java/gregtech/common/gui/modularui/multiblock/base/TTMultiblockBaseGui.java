@@ -55,6 +55,17 @@ public class TTMultiblockBaseGui<T extends TTMultiblockBase> extends MTEMultiBlo
             .childIf(multiblock.doesBindPlayerInventory(), this::createControllerSlot);
     }
 
+    // The button column is already full, so the structure update button goes into the panel gap instead
+    @Override
+    protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
+        return super.createRightPanelGapRow(parent, syncManager)
+            .childIf(shouldDisplayStructureUpdateInPanelGap(), () -> createStructureUpdateButton(syncManager));
+    }
+
+    protected boolean shouldDisplayStructureUpdateInPanelGap() {
+        return true;
+    }
+
     protected ItemSlot createControllerSlot() {
         return new ItemSlot()
             .slot(
