@@ -510,11 +510,6 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     }
 
     @Override
-    public void onMachineBlockUpdate() {
-        mUpdate = 100;
-    }
-
-    @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.fusionRecipes;
     }
