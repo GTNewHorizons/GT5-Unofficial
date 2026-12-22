@@ -7,6 +7,7 @@ import static gregtech.api.enums.Textures.GlobalIcons.VOID;
 import static gregtech.common.UndergroundOil.undergroundOilReadInformation;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -16,10 +17,15 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.fluids.FluidStack;
+
+import org.jetbrains.annotations.NotNull;
+
+import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
@@ -41,6 +47,12 @@ import ic2.core.Ic2Items;
 @IMetaTileEntity.SkipGenerateDescription
 @IMetaTileEntity.SkipGenerateName
 public class MTEAdvSeismicProspector extends MTEBasicMachine {
+
+    public static final String PROSPECTION_DIMENSION_ID = "prospection_dim";
+    public static final String PROSPECTION_BLOCK_X = "prospection_x";
+    public static final String PROSPECTION_BLOCK_Y = "prospection_y";
+    public static final String PROSPECTION_BLOCK_Z = "prospection_z";
+    public static final String PROSPECTION_ORE_RADIUS = "prospection_ore_radius";
 
     boolean ready = false;
     final int radius;
@@ -75,6 +87,13 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
         step = aStep;
     }
 
+    protected MTEAdvSeismicProspector(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures,
+        int aRadius, int aStep) {
+        super(aName, aTier, 1, aDescription, aTextures, 1, 1);
+        radius = aRadius;
+        step = aStep;
+    }
+
     @Override
     public String getLocalName() {
         if (!hasOwnLocalName()) return super.getLocalName();
@@ -88,13 +107,6 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
     public String[] getDescription() {
         return GTSplit
             .splitLocalizedFormatted("gt.blockmachines.basicmachine.seismicprospector.tooltip", radius * 2, radius * 2);
-    }
-
-    protected MTEAdvSeismicProspector(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures,
-        int aRadius, int aStep) {
-        super(aName, aTier, 1, aDescription, aTextures, 1, 1);
-        radius = aRadius;
-        step = aStep;
     }
 
     @Override
@@ -136,7 +148,7 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
                     ArrayList<String> tOils = new ArrayList<>();
                     prospectOils(tOils);
 
-                    GTUtility.ItemNBT.setAdvancedProspectionData(
+                    setAdvancedProspectionData(
                         mTier,
                         aStack,
                         this.getBaseMetaTileEntity()
@@ -255,7 +267,77 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
         ore = (cCX + 8) + "," + (cCZ + 8) + " has " + ore;
         Integer oldCount = map.get(ore);
         oldCount = (oldCount == null) ? 0 : oldCount;
-
         map.put(ore, oldCount + 1);
+    }
+
+    private static void setAdvancedProspectionData(byte aTier, ItemStack aStack, int aX, short aY, int aZ, int aDim,
+        ArrayList<String> aOils, ArrayList<String> aOres, int aRadius) {
+
+        GTUtility.ItemNBT.setBookTitle(aStack, GTUtility.ItemNBT.getRawProspectionDataName());
+
+        final NBTTagCompound tNBT = ItemStackNBT.get(aStack);
+        tNBT.setByte("prospection_tier", aTier);
+        tNBT.setString("prospection_pos", GTUtility.ItemNBT.getProspectionBookTitle(aDim, aX, aY, aZ));
+        tNBT.setInteger(PROSPECTION_DIMENSION_ID, aDim);
+        tNBT.setInteger(PROSPECTION_BLOCK_X, aX);
+        tNBT.setInteger(PROSPECTION_BLOCK_Y, aY);
+        tNBT.setInteger(PROSPECTION_BLOCK_Z, aZ);
+        tNBT.setInteger(PROSPECTION_ORE_RADIUS, aRadius);
+
+        // ores
+        Collections.sort(aOres);
+        tNBT.setString("prospection_ores", GTUtility.joinListToString(aOres));
+
+        // oilsGT
+        final ArrayList<String> tOilsTransformed = new ArrayList<>(aOils.size());
+        for (String aStr : aOils) {
+            String[] aStats = aStr.split(",");
+            tOilsTransformed.add(aStats[0] + ": " + aStats[1] + " " + aStats[2]);
+        }
+
+        tNBT.setString("prospection_oils", GTUtility.joinListToString(tOilsTransformed));
+        // The book text is built here on the server, so it can not follow the reader's fluid unit setting. The
+        // header just says per operation. Data written before has no flag and keeps the old unit in the lines.
+        tNBT.setBoolean("prospection_oils_per_op", true);
+
+        final String tOilsPosStr = getProspectionOilPosStr(aX, aZ);
+        tNBT.setString("prospection_oils_pos", tOilsPosStr);
+        tNBT.setString("prospection_radius", String.valueOf(aRadius));
+    }
+
+    private static @NotNull String getProspectionOilPosStr(int aX, int aZ) {
+        String tOilsPosStr = "X: " + Math.floorDiv(aX, 16 * 8) * 16 * 8
+            + " Z: "
+            + Math.floorDiv(aZ, 16 * 8) * 16 * 8
+            + "\n";
+        int xOff = aX - Math.floorDiv(aX, 16 * 8) * 16 * 8;
+        xOff = xOff / 16;
+        int xOffRemain = 7 - xOff;
+
+        int zOff = aZ - Math.floorDiv(aZ, 16 * 8) * 16 * 8;
+        zOff = zOff / 16;
+        int zOffRemain = 7 - zOff;
+
+        for (; zOff > 0; zOff--) {
+            tOilsPosStr = tOilsPosStr.concat("--------\n");
+        }
+        for (; xOff > 0; xOff--) {
+            tOilsPosStr = tOilsPosStr.concat("-");
+        }
+
+        tOilsPosStr = tOilsPosStr.concat("P");
+
+        for (; xOffRemain > 0; xOffRemain--) {
+            tOilsPosStr = tOilsPosStr.concat("-");
+        }
+        tOilsPosStr = tOilsPosStr.concat("\n");
+        for (; zOffRemain > 0; zOffRemain--) {
+            tOilsPosStr = tOilsPosStr.concat("--------\n");
+        }
+        tOilsPosStr = tOilsPosStr.concat(
+            "            X: " + (Math.floorDiv(aX, 16 * 8) + 1) * 16 * 8
+                + " Z: "
+                + (Math.floorDiv(aZ, 16 * 8) + 1) * 16 * 8); // +1 oilfied to find bottomright of [5]
+        return tOilsPosStr;
     }
 }
