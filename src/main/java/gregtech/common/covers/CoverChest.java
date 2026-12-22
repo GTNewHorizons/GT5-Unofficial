@@ -56,6 +56,11 @@ public class CoverChest extends Cover {
     }
 
     @Override
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        // The data only contains the inventory
+    }
+
+    @Override
     public void readDataFromPacket(ByteArrayDataInput byteData) {
         items.deserializeNBT(GTByteBuffer.readCompoundTagFromGreggyByteBuf(byteData));
     }

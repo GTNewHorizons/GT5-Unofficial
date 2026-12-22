@@ -89,6 +89,25 @@ public class Cover implements IGuiHolder<CoverGuiData> {
 
     protected void readDataFromNbt(NBTBase nbt) {}
 
+    /**
+     * Applies the settings a player changed in the cover GUI. Items stored in the cover are not changed.
+     */
+    public final void readSettingsFromNbt(NBTTagCompound nbt) {
+        if (nbt.hasKey(NBT_TICK_RATE_ADDITION)) {
+            setTickRateAddition(nbt.getInteger(NBT_TICK_RATE_ADDITION));
+        }
+        if (nbt.hasKey(NBT_DATA)) {
+            readSettingsDataFromNbt(nbt.getTag(NBT_DATA));
+        }
+    }
+
+    /**
+     * Override if {@link #saveDataToNbt()} also stores items, so that only the settings are read here.
+     */
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        readDataFromNbt(nbt);
+    }
+
     public final void readFromPacket(ByteArrayDataInput byteData) {
         setTickRateAddition(byteData.readInt());
         readDataFromPacket(byteData);
