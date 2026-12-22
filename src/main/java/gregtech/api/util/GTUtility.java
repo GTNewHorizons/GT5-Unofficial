@@ -2919,6 +2919,12 @@ public class GTUtility {
 
     public static class ItemNBT {
 
+        public static final String PROSPECTION_DIMENSION_ID = "prospection_dim";
+        public static final String PROSPECTION_BLOCK_X = "prospection_x";
+        public static final String PROSPECTION_BLOCK_Y = "prospection_y";
+        public static final String PROSPECTION_BLOCK_Z = "prospection_z";
+        public static final String PROSPECTION_ORE_RADIUS = "prospection_ore_radius";
+
         public static void setNBT(ItemStack stack, NBTTagCompound nbt) {
             if (nbt == null) {
                 stack.setTagCompound(null);
@@ -3004,6 +3010,11 @@ public class GTUtility {
 
             tNBT.setByte("prospection_tier", aTier);
             tNBT.setString("prospection_pos", getProspectionBookTitle(aDim, aX, aY, aZ));
+            tNBT.setInteger(PROSPECTION_DIMENSION_ID, aDim);
+            tNBT.setInteger(PROSPECTION_BLOCK_X, aX);
+            tNBT.setInteger(PROSPECTION_BLOCK_Y, aY);
+            tNBT.setInteger(PROSPECTION_BLOCK_Z, aZ);
+            tNBT.setInteger(PROSPECTION_ORE_RADIUS, aRadius);
 
             // ores
             Collections.sort(aOres);
