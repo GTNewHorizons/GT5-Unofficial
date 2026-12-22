@@ -1355,34 +1355,23 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
                 GTBees.combs.getStackForType(CombType.TERRASTEEL, 4),
                 GTOreDictUnificator.get(OrePrefixes.ingot, Materials.Terrasteel, 1))
             .itemOutputs(GTOreDictUnificator.get(OrePrefixes.nugget, Materials.Terrasteel, 1))
-            .fluidInputs(Materials.ElvenElementium.getMolten(4 * INGOTS))
+            .fluidInputs(Materials.ElvenElementium.getMolten(1 * INGOTS))
             .outputChances(50 * 100)
             .fluidOutputs(Materials.Terrasteel.getMolten(1 * INGOTS))
             .duration(33 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(GTRecipeConstants.UniversalChemical);
 
-        // Gaia -> Gaia Spirit LCR w/Elementium
+        // Gaia -> Gaia LCR
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTBees.combs.getStackForType(CombType.GAIASPIRIT, 4),
-                new ItemStack(ModItems.manaResource, 4, 8),
-                new ItemStack(ModItems.dice, 1))
-            .itemOutputs(new ItemStack(ModItems.manaResource, 4, 5))
-            .fluidInputs(Materials.ElvenElementium.getMolten(4 * INGOTS))
-            .duration(33 * SECONDS)
-            .eut(TierEU.RECIPE_LuV)
-            .addTo(multiblockChemicalReactorRecipes);
-
-        // Gaia -> Gaia Spirit LCR w/Terrasteel
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTBees.combs.getStackForType(CombType.GAIASPIRIT, 4),
-                new ItemStack(ModItems.manaResource, 4, 8),
-                new ItemStack(ModItems.dice, 1))
-            .itemOutputs(new ItemStack(ModItems.manaResource, 6, 5))
-            .fluidInputs(Materials.Terrasteel.getMolten(2 * INGOTS))
-            .duration(33 * SECONDS)
+                GTBees.combs.getStackForType(CombType.GAIASPIRIT, 32),
+                new ItemStack(ModItems.manaResource, 32, 8),
+                new ItemStack(ModItems.manaResource, 32, 9),
+                new ItemStack(ModItems.laputaShard, 1))
+            .itemOutputs(new ItemStack(ModItems.manaResource, 32, 5))
+            .fluidInputs(Materials.Infinity.getMolten(1 * INGOTS))
+            .duration(333 * SECONDS)
             .eut(TierEU.RECIPE_LuV)
             .addTo(multiblockChemicalReactorRecipes);
 
