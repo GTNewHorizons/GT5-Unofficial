@@ -1,5 +1,6 @@
 package gregtech.common.tileentities.machines.basic;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_SEISMIC_PROSPECTOR;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_SEISMIC_PROSPECTOR_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_SEISMIC_PROSPECTOR_ACTIVE_GLOW;
@@ -18,6 +19,8 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.NBTTagString;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraft.world.chunk.Chunk;
@@ -342,5 +345,70 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
                 + " Z: "
                 + (Math.floorDiv(aZ, 16 * 8) + 1) * 16 * 8); // +1 oilfied to find bottomright of [5]
         return tOilsPosStr;
+    }
+
+    public static void convertProspectionData(ItemStack aStack) {
+        NBTTagCompound tNBT = ItemStackNBT.get(aStack);
+        byte tTier = tNBT.getByte("prospection_tier");
+
+        if (tTier == 0) { // basic prospection data
+            String tData = tNBT.getString("prospection");
+            String[] tDataArray = tData.split(",");
+            if (tDataArray.length > 6) {
+                tNBT.setString(
+                    "author",
+                    GTUtility.ItemNBT
+                        .getProspectionBookTitle(tDataArray[3], tDataArray[0], tDataArray[1], tDataArray[2]));
+                NBTTagList tNBTList = new NBTTagList();
+                StringBuilder tOres = new StringBuilder(" Prospected Ores: ");
+                for (int i = 6; tDataArray.length > i; i++) {
+                    tOres.append(tDataArray[i])
+                        .append(" ");
+                }
+                tNBTList.appendTag(
+                    new NBTTagString(
+                        "Tier " + tTier
+                            + " Prospecting Data From: X"
+                            + tDataArray[0]
+                            + " Z:"
+                            + tDataArray[2]
+                            + " Dim:"
+                            + tDataArray[3]
+                            + " Produces "
+                            + tDataArray[4]
+                            + "L "
+                            + tDataArray[5]
+                            + " "
+                            + tOres));
+                tNBT.setTag("pages", tNBTList);
+            }
+        } else { // advanced prospection data
+            String tPos = tNBT.getString("prospection_pos");
+            String tRadius = tNBT.getString("prospection_radius");
+
+            String tOresStr = tNBT.getString("prospection_ores");
+            String tOilsStr = tNBT.getString("prospection_oils");
+            String tOilsPosStr = tNBT.getString("prospection_oils_pos");
+
+            String[] tOres = tOresStr.isEmpty() ? null : tOresStr.split("\\|");
+            String[] tOils = tOilsStr.isEmpty() ? null : tOilsStr.split("\\|");
+
+            NBTTagList tNBTList = new NBTTagList();
+
+            String tPageText = GTUtility.ItemNBT
+                .getProspectionFrontPage(tPos, tOils == null ? "0" : formatNumber(tOils.length), tRadius);
+            tNBTList.appendTag(new NBTTagString(tPageText));
+
+            if (tOres != null) GTUtility.ItemNBT.fillBookWithList(tNBTList, "Ores Found %s\n\n", "\n", 7, tOres);
+
+            String tOilsHeader = tNBT.getBoolean("prospection_oils_per_op") ? "Oils (per Op)%s\n\n" : "Oils%s\n\n";
+            if (tOils != null) GTUtility.ItemNBT.fillBookWithList(tNBTList, tOilsHeader, "\n", 9, tOils);
+
+            tNBTList.appendTag(new NBTTagString(GTUtility.ItemNBT.getProspectionGridPage()));
+            tNBTList.appendTag(new NBTTagString(GTUtility.ItemNBT.getProspectionOilLocationPage(tOilsPosStr)));
+
+            tNBT.setString("author", tPos);
+            tNBT.setTag("pages", tNBTList);
+        }
     }
 }

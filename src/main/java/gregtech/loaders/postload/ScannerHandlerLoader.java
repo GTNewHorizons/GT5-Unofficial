@@ -34,6 +34,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTScannerResult;
 import gregtech.api.util.GTUtility;
 import gregtech.common.items.behaviors.BehaviourDataOrb;
+import gregtech.common.tileentities.machines.basic.MTEAdvSeismicProspector;
 
 public class ScannerHandlerLoader {
 
@@ -258,7 +259,7 @@ public class ScannerHandlerLoader {
         ItemStack output = GTUtility.copyAmount(1, aInput);
         assert output != null;
         GTUtility.ItemNBT.setBookTitle(output, "Analyzed Prospection Data");
-        GTUtility.ItemNBT.convertProspectionData(output);
+        MTEAdvSeismicProspector.convertProspectionData(output);
 
         return new GTScannerResult(SCAN_PROSPECTING_DATA_EUT, SCAN_PROSPECTING_DATA_DURATION, 1, 0, 0, output);
     }
