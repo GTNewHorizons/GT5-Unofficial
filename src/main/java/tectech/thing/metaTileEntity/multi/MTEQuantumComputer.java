@@ -513,42 +513,42 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece("front", stackSize, hintsOnly, 1, 2, 0);
-        buildPiece("cap", stackSize, hintsOnly, 1, 2, -1);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        buildPiece("front", holoStack, hintsOnly, 1, 2, 0);
+        buildPiece("cap", holoStack, hintsOnly, 1, 2, -1);
 
         byte offset = -2;
-        int sliceCount = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH)
+        int sliceCount = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(holoStack, MIN_LENGTH, MAX_LENGTH)
             - MIN_LENGTH
             + 1;
         for (int rackSlices = sliceCount; rackSlices > 0; rackSlices--) {
-            buildPiece("slice", stackSize, hintsOnly, 1, 2, offset--);
+            buildPiece("slice", holoStack, hintsOnly, 1, 2, offset--);
         }
 
-        buildPiece("cap", stackSize, hintsOnly, 1, 2, offset--);
-        buildPiece("back", stackSize, hintsOnly, 1, 2, offset);
+        buildPiece("cap", holoStack, hintsOnly, 1, 2, offset--);
+        buildPiece("back", holoStack, hintsOnly, 1, 2, offset);
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, IItemSource source, EntityPlayerMP actor) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, IItemSource source, EntityPlayerMP actor) {
         if (mMachine) return -1;
         int built;
-        built = survivalBuildPiece("front", stackSize, 1, 2, 0, elementBudget, source, actor, false, true);
+        built = survivalBuildPiece("front", holoStack, 1, 2, 0, elementBudget, source, actor, false, true);
         if (built >= 0) return built;
-        built = survivalBuildPiece("cap", stackSize, 1, 2, -1, elementBudget, source, actor, false, true);
+        built = survivalBuildPiece("cap", holoStack, 1, 2, -1, elementBudget, source, actor, false, true);
         if (built >= 0) return built;
 
         byte offset = -2;
-        int sliceCount = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH)
+        int sliceCount = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(holoStack, MIN_LENGTH, MAX_LENGTH)
             - MIN_LENGTH
             + 1;
         for (int rackSlices = sliceCount; rackSlices > 0; rackSlices--) {
-            built = survivalBuildPiece("slice", stackSize, 1, 2, offset--, elementBudget, source, actor, false, true);
+            built = survivalBuildPiece("slice", holoStack, 1, 2, offset--, elementBudget, source, actor, false, true);
             if (built >= 0) return built;
         }
-        built = survivalBuildPiece("cap", stackSize, 1, 2, offset--, elementBudget, source, actor, false, true);
+        built = survivalBuildPiece("cap", holoStack, 1, 2, offset--, elementBudget, source, actor, false, true);
         if (built >= 0) return built;
-        return survivalBuildPiece("back", stackSize, 1, 2, offset, elementBudget, source, actor, false, true);
+        return survivalBuildPiece("back", holoStack, 1, 2, offset, elementBudget, source, actor, false, true);
     }
 
     @Override

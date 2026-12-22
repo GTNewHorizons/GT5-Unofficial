@@ -184,10 +184,10 @@ public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump>
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
         this.buildPiece(
             STRUCTURE_PIECE_MAIN,
-            stackSize,
+            holoStack,
             hintsOnly,
             HORIZONTAL_OFF_SET,
             VERTICAL_OFF_SET,
@@ -195,11 +195,11 @@ public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump>
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (this.mMachine) return -1;
         return this.survivalBuildPiece(
             STRUCTURE_PIECE_MAIN,
-            stackSize,
+            holoStack,
             HORIZONTAL_OFF_SET,
             VERTICAL_OFF_SET,
             DEPTH_OFF_SET,

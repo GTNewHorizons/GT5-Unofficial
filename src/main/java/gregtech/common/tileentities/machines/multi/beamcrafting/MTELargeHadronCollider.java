@@ -412,38 +412,38 @@ public class MTELargeHadronCollider extends MTEBeamMultiBase<MTELargeHadronColli
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 54, 4, 1);
-        buildPiece(STRUCTURE_PIECE_EM, stackSize, hintsOnly, 7, -1, -113);
-        int numModules = GTStructureChannels.LHC_MODULES.getValueLimited(stackSize, 1, 4);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        buildPiece(STRUCTURE_PIECE_MAIN, holoStack, hintsOnly, 54, 4, 1);
+        buildPiece(STRUCTURE_PIECE_EM, holoStack, hintsOnly, 7, -1, -113);
+        int numModules = GTStructureChannels.LHC_MODULES.getValueLimited(holoStack, 1, 4);
         if (numModules > 1) {
-            buildPiece(STRUCTURE_PIECE_WEAK, stackSize, hintsOnly, 7, -1, -9);
+            buildPiece(STRUCTURE_PIECE_WEAK, holoStack, hintsOnly, 7, -1, -9);
         }
         if (numModules > 2) {
-            buildPiece(STRUCTURE_PIECE_STRONG, stackSize, hintsOnly, 57, -1, -59);
+            buildPiece(STRUCTURE_PIECE_STRONG, holoStack, hintsOnly, 57, -1, -59);
         }
         if (numModules > 3) {
-            buildPiece(STRUCTURE_PIECE_GRAV, stackSize, hintsOnly, -47, -1, -59);
+            buildPiece(STRUCTURE_PIECE_GRAV, holoStack, hintsOnly, -47, -1, -59);
         }
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
 
         int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 5);
 
-        built += survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 54, 4, 1, realBudget, env, false, true);
-        built += survivalBuildPiece(STRUCTURE_PIECE_EM, stackSize, 7, -1, -113, realBudget, env, false, true);
-        int numModules = GTStructureChannels.LHC_MODULES.getValueLimited(stackSize, 1, 4);
+        built += survivalBuildPiece(STRUCTURE_PIECE_MAIN, holoStack, 54, 4, 1, realBudget, env, false, true);
+        built += survivalBuildPiece(STRUCTURE_PIECE_EM, holoStack, 7, -1, -113, realBudget, env, false, true);
+        int numModules = GTStructureChannels.LHC_MODULES.getValueLimited(holoStack, 1, 4);
         if (numModules > 1) {
-            built += survivalBuildPiece(STRUCTURE_PIECE_WEAK, stackSize, 7, -1, -9, realBudget, env, false, true);
+            built += survivalBuildPiece(STRUCTURE_PIECE_WEAK, holoStack, 7, -1, -9, realBudget, env, false, true);
         }
         if (numModules > 2) {
-            built += survivalBuildPiece(STRUCTURE_PIECE_STRONG, stackSize, 57, -1, -59, realBudget, env, false, true);
+            built += survivalBuildPiece(STRUCTURE_PIECE_STRONG, holoStack, 57, -1, -59, realBudget, env, false, true);
         }
         if (numModules > 3) {
-            built += survivalBuildPiece(STRUCTURE_PIECE_GRAV, stackSize, -47, -1, -59, realBudget, env, false, true);
+            built += survivalBuildPiece(STRUCTURE_PIECE_GRAV, holoStack, -47, -1, -59, realBudget, env, false, true);
         }
         return built;
     }

@@ -377,18 +377,18 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER)) {
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, 1, MAX_TIER)) {
             case 4:
-                buildPiece(STRUCTURE_PIECE_TIER4_BASE, stackSize, hintsOnly, 20, 33, 0);
-                buildPiece(STRUCTURE_PIECE_TIER4_RENDER, stackSize, hintsOnly, 20, 50, 0);
+                buildPiece(STRUCTURE_PIECE_TIER4_BASE, holoStack, hintsOnly, 20, 33, 0);
+                buildPiece(STRUCTURE_PIECE_TIER4_RENDER, holoStack, hintsOnly, 20, 50, 0);
                 break;
             case 3:
-                buildPiece(STRUCTURE_PIECE_TIER3, stackSize, hintsOnly, 14, 26, 4);
+                buildPiece(STRUCTURE_PIECE_TIER3, holoStack, hintsOnly, 14, 26, 4);
             case 2:
-                buildPiece(STRUCTURE_PIECE_TIER2, stackSize, hintsOnly, -7, 14, 4);
+                buildPiece(STRUCTURE_PIECE_TIER2, holoStack, hintsOnly, -7, 14, 4);
             case 1:
-                buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 4, 37, 1);
+                buildPiece(STRUCTURE_PIECE_MAIN, holoStack, hintsOnly, 4, 37, 1);
         }
     }
 
@@ -658,61 +658,25 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
-        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER);
         // Max 1000 blocks per placement
         int tier4Budget = elementBudget >= 1000 ? elementBudget : Math.min(1000, elementBudget * 5);
 
-        if (tier <= 3) {
-            built += survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 4, 37, 1, elementBudget, env, false, true);
-            if (built >= 0) return built;
-            if (tier > 1) {
-                built += survivalBuildPiece(
-                    STRUCTURE_PIECE_TIER2,
-                    stackSize,
-                    -7,
-                    14,
-                    4,
-                    elementBudget,
-                    env,
-                    false,
-                    true);
-            }
-            if (tier > 2) {
-                built += survivalBuildPiece(
-                    STRUCTURE_PIECE_TIER3,
-                    stackSize,
-                    14,
-                    26,
-                    4,
-                    elementBudget,
-                    env,
-                    false,
-                    true);
-            }
-        } else {
-            built += survivalBuildPiece(
-                STRUCTURE_PIECE_TIER4_BASE,
-                stackSize,
-                20,
-                33,
-                0,
-                tier4Budget,
-                env,
-                false,
-                true);
-            built += survivalBuildPiece(
-                STRUCTURE_PIECE_TIER4_RENDER,
-                stackSize,
-                20,
-                50,
-                0,
-                tier4Budget,
-                env,
-                false,
-                true);
+        // spotless:off
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, 1, MAX_TIER)) {
+            case 4:
+                built += survivalBuildPiece(STRUCTURE_PIECE_TIER4_BASE, holoStack, 20, 33, 0, tier4Budget, env, false, true);
+                built += survivalBuildPiece(STRUCTURE_PIECE_TIER4_RENDER, holoStack, 20, 50, 0, tier4Budget, env, false, true);
+                break;
+            case 3:
+                built += survivalBuildPiece(STRUCTURE_PIECE_TIER3, holoStack, 14, 26, 4, elementBudget, env, false, true);
+            case 2:
+                built += survivalBuildPiece(STRUCTURE_PIECE_TIER2, holoStack, -7, 14, 4, elementBudget, env, false, true);
+            case 1:
+                built += survivalBuildPiece(STRUCTURE_PIECE_MAIN, holoStack, 4, 37, 1, elementBudget, env, false, true);
         }
+        // spotless:on
         return built;
     }
 

@@ -127,18 +127,18 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         : GTOreDictUnificator.get(OrePrefixes.block, Materials.Neutronium, 1);
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         // 1000 blocks max per placement.
         int realBudget = elementBudget >= 1000 ? elementBudget : Math.min(1000, elementBudget * 5);
         int built = 0;
 
-        survivalBuildPiece(STRUCTURE_PIECE_SHAFT, stackSize, 63, 14, 1, realBudget, env, false, true);
+        survivalBuildPiece(STRUCTURE_PIECE_SHAFT, holoStack, 63, 14, 1, realBudget, env, false, true);
 
-        int ringCount = GTStructureChannels.RINGS.getValueLimited(stackSize, 1, 3);
+        int ringCount = GTStructureChannels.RINGS.getValueLimited(holoStack, 1, 3);
         if (ringCount > 0 && !data.isRenderActive()) {
             built += survivalBuildPiece(
                 STRUCTURE_PIECE_FIRST_RING,
-                stackSize,
+                holoStack,
                 63,
                 14,
                 -59,
@@ -151,7 +151,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         if (ringCount > 1 && data.getRingAmount() < 2) {
             built += survivalBuildPiece(
                 STRUCTURE_PIECE_SECOND_RING,
-                stackSize,
+                holoStack,
                 55,
                 11,
                 -67,
@@ -164,7 +164,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         if (ringCount > 2 && data.getRingAmount() < 3) {
             built += survivalBuildPiece(
                 STRUCTURE_PIECE_THIRD_RING,
-                stackSize,
+                holoStack,
                 47,
                 13,
                 -76,
@@ -262,14 +262,14 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 63, 14, 1);
-        int ringCount = GTStructureChannels.RINGS.getValueLimited(stackSize, 1, 3);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        buildPiece(STRUCTURE_PIECE_MAIN, holoStack, hintsOnly, 63, 14, 1);
+        int ringCount = GTStructureChannels.RINGS.getValueLimited(holoStack, 1, 3);
         if (ringCount > 1) {
-            buildPiece(STRUCTURE_PIECE_SECOND_RING, stackSize, hintsOnly, 55, 11, -67);
+            buildPiece(STRUCTURE_PIECE_SECOND_RING, holoStack, hintsOnly, 55, 11, -67);
         }
         if (ringCount > 2) {
-            buildPiece(STRUCTURE_PIECE_THIRD_RING, stackSize, hintsOnly, 47, 13, -76);
+            buildPiece(STRUCTURE_PIECE_THIRD_RING, holoStack, hintsOnly, 47, 13, -76);
         }
     }
 

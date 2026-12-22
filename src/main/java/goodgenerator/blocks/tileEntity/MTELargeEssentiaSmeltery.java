@@ -599,18 +599,17 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        int built = survivalBuildPiece(STRUCTURE_PIECE_FIRST, stackSize, 2, 2, 0, elementBudget, env, false, true);
+        int built = survivalBuildPiece(STRUCTURE_PIECE_FIRST, holoStack, 2, 2, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
-        int length = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, 1, MAX_CONFIGURABLE_LENGTH) + 2; // preserve
-                                                                                                                      // previous
-                                                                                                                      // behaviour
+        // preserve previous behaviour
+        int length = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(holoStack, 1, MAX_CONFIGURABLE_LENGTH) + 2;
         for (int i = 1; i <= length; i++) {
-            built = survivalBuildPiece(STRUCTURE_PIECE_LATER, stackSize, 2, 2, -i, elementBudget, env, false, true);
+            built = survivalBuildPiece(STRUCTURE_PIECE_LATER, holoStack, 2, 2, -i, elementBudget, env, false, true);
             if (built >= 0) return built;
         }
-        return survivalBuildPiece(STRUCTURE_PIECE_LAST, stackSize, 2, 2, -length - 1, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_LAST, holoStack, 2, 2, -length - 1, elementBudget, env, false, true);
     }
 
     @Override

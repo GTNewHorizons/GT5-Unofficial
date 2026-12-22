@@ -205,24 +205,24 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, 1, MAX_TIER);
         String piece = tier == 2 ? STRUCTURE_PIECE_MAIN_T2 : STRUCTURE_PIECE_MAIN_T1;
         int offX = tier == 2 ? OFFSET_X_T2 : OFFSET_X_T1;
         int offY = tier == 2 ? OFFSET_Y_T2 : OFFSET_Y_T1;
         int offZ = tier == 2 ? OFFSET_Z_T2 : OFFSET_Z_T1;
-        this.buildPiece(piece, stackSize, hintsOnly, offX, offY, offZ);
+        this.buildPiece(piece, holoStack, hintsOnly, offX, offY, offZ);
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (this.mMachine) return -1;
-        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER);
+        int tier = GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, 1, MAX_TIER);
         String piece = tier == 2 ? STRUCTURE_PIECE_MAIN_T2 : STRUCTURE_PIECE_MAIN_T1;
         int offX = tier == 2 ? OFFSET_X_T2 : OFFSET_X_T1;
         int offY = tier == 2 ? OFFSET_Y_T2 : OFFSET_Y_T1;
         int offZ = tier == 2 ? OFFSET_Z_T2 : OFFSET_Z_T1;
-        return survivalBuildPiece(piece, stackSize, offX, offY, offZ, elementBudget, env, false, true);
+        return survivalBuildPiece(piece, holoStack, offX, offY, offZ, elementBudget, env, false, true);
     }
 
     @Override

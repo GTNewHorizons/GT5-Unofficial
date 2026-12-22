@@ -247,15 +247,15 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         .build();
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER)) {
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, 1, MAX_TIER)) {
             case 3:
-                buildPiece(tier3, stackSize, hintsOnly, 3, 21, 0);
+                buildPiece(tier3, holoStack, hintsOnly, 3, 21, 0);
                 break;
             case 2:
-                buildPiece(tier2, stackSize, hintsOnly, 7, 6, 2);
+                buildPiece(tier2, holoStack, hintsOnly, 7, 6, 2);
             case 1:
-                buildPiece(tier1, stackSize, hintsOnly, 3, 5, 0);
+                buildPiece(tier1, holoStack, hintsOnly, 3, 5, 0);
         }
     }
 
@@ -264,17 +264,17 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
         if (mMachine) return -1;
-        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER)) {
+        switch (GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, 1, MAX_TIER)) {
             case 3:
-                built += survivalBuildPiece(tier3, stackSize, 3, 21, 0, elementBudget, env, false, true);
+                built += survivalBuildPiece(tier3, holoStack, 3, 21, 0, elementBudget, env, false, true);
                 break;
             case 2:
-                built += survivalBuildPiece(tier2, stackSize, 7, 6, 2, elementBudget, env, false, true);
+                built += survivalBuildPiece(tier2, holoStack, 7, 6, 2, elementBudget, env, false, true);
             case 1:
-                built += survivalBuildPiece(tier1, stackSize, 3, 5, 0, elementBudget, env, false, true);
+                built += survivalBuildPiece(tier1, holoStack, 3, 5, 0, elementBudget, env, false, true);
         }
         return built;
     }

@@ -127,18 +127,18 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        if (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER) == 1)
-            buildPiece(STRUCTURE_PIECE_COOLING_TOWER_T1, stackSize, hintsOnly, 2, 9, 0);
-        else buildPiece(STRUCTURE_PIECE_COOLING_TOWER_T2, stackSize, hintsOnly, 2, 9, 0);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        if (GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, 1, MAX_TIER) == 1)
+            buildPiece(STRUCTURE_PIECE_COOLING_TOWER_T1, holoStack, hintsOnly, 2, 9, 0);
+        else buildPiece(STRUCTURE_PIECE_COOLING_TOWER_T2, holoStack, hintsOnly, 2, 9, 0);
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         int built = 0;
-        if (GTStructureChannels.STRUCTURE_TIER.getValueLimited(stackSize, 1, MAX_TIER) == 1)
-            built = survivalBuildPiece(STRUCTURE_PIECE_COOLING_TOWER_T1, stackSize, 2, 9, 0, elementBudget, env, true);
-        else built = survivalBuildPiece(STRUCTURE_PIECE_COOLING_TOWER_T2, stackSize, 2, 9, 0, elementBudget, env, true);
+        if (GTStructureChannels.STRUCTURE_TIER.getValueLimited(holoStack, 1, MAX_TIER) == 1)
+            built = survivalBuildPiece(STRUCTURE_PIECE_COOLING_TOWER_T1, holoStack, 2, 9, 0, elementBudget, env, true);
+        else built = survivalBuildPiece(STRUCTURE_PIECE_COOLING_TOWER_T2, holoStack, 2, 9, 0, elementBudget, env, true);
         if (built == -1) {
             GTUtility.sendChatTrans(env.getActor(), "GT5U.chat.auto_place.done");
             return 0;

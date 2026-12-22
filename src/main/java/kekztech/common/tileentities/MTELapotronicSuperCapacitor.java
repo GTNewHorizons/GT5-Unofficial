@@ -574,24 +574,24 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int layer = GTStructureChannels.STRUCTURE_HEIGHT.getValueClamped(stackSize, 4, 50);
-        buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, 2, 1, 0);
-        for (int i = 2; i < layer - 1; i++) buildPiece(STRUCTURE_PIECE_MID, stackSize, hintsOnly, 2, i, 0);
-        buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, 2, layer - 1, 0);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        int layer = GTStructureChannels.STRUCTURE_HEIGHT.getValueClamped(holoStack, 4, 50);
+        buildPiece(STRUCTURE_PIECE_BASE, holoStack, hintsOnly, 2, 1, 0);
+        for (int i = 2; i < layer - 1; i++) buildPiece(STRUCTURE_PIECE_MID, holoStack, hintsOnly, 2, i, 0);
+        buildPiece(STRUCTURE_PIECE_TOP, holoStack, hintsOnly, 2, layer - 1, 0);
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        int layer = GTStructureChannels.STRUCTURE_HEIGHT.getValueClamped(stackSize, 4, 50);
+        int layer = GTStructureChannels.STRUCTURE_HEIGHT.getValueClamped(holoStack, 4, 50);
         int built;
-        built = survivalBuildPiece(STRUCTURE_PIECE_BASE, stackSize, 2, 1, 0, elementBudget, env, false, true);
+        built = survivalBuildPiece(STRUCTURE_PIECE_BASE, holoStack, 2, 1, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
         for (int i = 2; i < layer - 1; i++)
-            built = survivalBuildPiece(STRUCTURE_PIECE_MID, stackSize, 2, i, 0, elementBudget, env, false, true);
+            built = survivalBuildPiece(STRUCTURE_PIECE_MID, holoStack, 2, i, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
-        return survivalBuildPiece(STRUCTURE_PIECE_TOP, stackSize, 2, layer - 1, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_TOP, holoStack, 2, layer - 1, 0, elementBudget, env, false, true);
     }
 
     @Override

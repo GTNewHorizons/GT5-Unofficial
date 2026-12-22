@@ -630,14 +630,14 @@ public class MTETeslaTower extends TTMultiblockBase
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece("main", stackSize, hintsOnly, 3, 16, 0);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        buildPiece("main", holoStack, hintsOnly, 3, 16, 0);
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, IItemSource source, EntityPlayerMP actor) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, IItemSource source, EntityPlayerMP actor) {
         if (mMachine) return -1;
-        return survivalBuildPiece("main", stackSize, 3, 16, 0, elementBudget, source, actor, false, true);
+        return survivalBuildPiece("main", holoStack, 3, 16, 0, elementBudget, source, actor, false, true);
     }
 
     @Override

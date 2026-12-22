@@ -383,27 +383,27 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_FIRST, stackSize, hintsOnly, 1, 1, 0);
-        int tTotalLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        buildPiece(STRUCTURE_PIECE_FIRST, holoStack, hintsOnly, 1, 1, 0);
+        int tTotalLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(holoStack, MIN_LENGTH, MAX_LENGTH);
         for (int i = 1; i < tTotalLength; i++) {
-            buildPiece(STRUCTURE_PIECE_LATER_HINT, stackSize, hintsOnly, 1, 1, -i);
+            buildPiece(STRUCTURE_PIECE_LATER_HINT, holoStack, hintsOnly, 1, 1, -i);
         }
-        buildPiece(STRUCTURE_PIECE_LAST, stackSize, hintsOnly, 0, 1, -(tTotalLength - 1));
+        buildPiece(STRUCTURE_PIECE_LAST, holoStack, hintsOnly, 0, 1, -(tTotalLength - 1));
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
         mLength = 0;
-        int built = survivalBuildPiece(STRUCTURE_PIECE_FIRST, stackSize, 1, 1, 0, elementBudget, env, false, true);
+        int built = survivalBuildPiece(STRUCTURE_PIECE_FIRST, holoStack, 1, 1, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
-        int tTotalLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, MIN_LENGTH, MAX_LENGTH);
+        int tTotalLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(holoStack, MIN_LENGTH, MAX_LENGTH);
         for (int i = 1; i < tTotalLength; i++) {
             mLength = i;
             built = survivalBuildPiece(
                 STRUCTURE_PIECE_LATER_HINT,
-                stackSize,
+                holoStack,
                 1,
                 1,
                 -i,
@@ -416,7 +416,7 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
         mLength = tTotalLength;
         return survivalBuildPiece(
             STRUCTURE_PIECE_LAST,
-            stackSize,
+            holoStack,
             0,
             1,
             -(tTotalLength - 1),

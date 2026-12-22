@@ -234,12 +234,18 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
     private static List<Pair<Block, Integer>> getTieredBlocks() {
         if (tieredBlocks == null) {
             boolean av = Mods.Avaritia.isModLoaded();
+            /*
+             * List contents in order:
+             * T1 - Naquadah Alloy
+             * T2 - Cosmic Neutronium
+             * T3 - Infinity
+             * T4 - White Dwarf Matter
+             */
             tieredBlocks = ImmutableList.of(
-                Pair.of(GregTechAPI.sBlockMetal4, 13), // t1 Naquadah Alloy
-                av ? Pair.of(LudicrousBlocks.resource_block, 0) : Pair.of(GregTechAPI.sBlockMetal5, 2), // t2 Cosmic
-                                                                                                        // Neutronium
-                av ? Pair.of(LudicrousBlocks.resource_block, 1) : Pair.of(GregTechAPI.sBlockMetal5, 3), // t3 Infinity
-                Pair.of(GregTechAPI.sBlockMetal9, 6)); // t4 White Dwarf Matter
+                Pair.of(GregTechAPI.sBlockMetal4, 13),
+                av ? Pair.of(LudicrousBlocks.resource_block, 0) : Pair.of(GregTechAPI.sBlockMetal5, 2),
+                av ? Pair.of(LudicrousBlocks.resource_block, 1) : Pair.of(GregTechAPI.sBlockMetal5, 3),
+                Pair.of(GregTechAPI.sBlockMetal9, 6));
         }
         return tieredBlocks;
     }

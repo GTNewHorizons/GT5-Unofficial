@@ -534,30 +534,30 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        this.buildPiece(STRUCTURE_PIECE_FIRST, stackSize, hintsOnly, 0, 0, 0);
-        int tLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, 2, 7);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        this.buildPiece(STRUCTURE_PIECE_FIRST, holoStack, hintsOnly, 0, 0, 0);
+        int tLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(holoStack, 2, 7);
 
         for (int i = 1; i < tLength; ++i) {
-            this.buildPiece(STRUCTURE_PIECE_NEXT, stackSize, hintsOnly, -i, 0, 0);
+            this.buildPiece(STRUCTURE_PIECE_NEXT, holoStack, hintsOnly, -i, 0, 0);
         }
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (this.mMachine) return -1;
         int built;
-        built = survivalBuildPiece(STRUCTURE_PIECE_FIRST, stackSize, 0, 0, 0, elementBudget, env, false, true);
+        built = survivalBuildPiece(STRUCTURE_PIECE_FIRST, holoStack, 0, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
-        int tLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, 2, 7);
+        int tLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(holoStack, 2, 7);
 
         for (int i = 1; i < tLength - 1; ++i) {
-            built = survivalBuildPiece(STRUCTURE_PIECE_NEXT_HINT, stackSize, -i, 0, 0, elementBudget, env, false, true);
+            built = survivalBuildPiece(STRUCTURE_PIECE_NEXT_HINT, holoStack, -i, 0, 0, elementBudget, env, false, true);
             if (built >= 0) return built;
         }
         return survivalBuildPiece(
             STRUCTURE_PIECE_LAST,
-            stackSize,
+            holoStack,
             -(tLength - 1),
             0,
             0,

@@ -213,22 +213,22 @@ public class MTEBeamMirror extends MTEBeamMultiBase<MTEBeamMirror> implements IS
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        if (GTStructureChannels.ANGLE.getValueLimited(stackSize, 1, 2) >= 2) {
-            buildPiece(STRUCTURE_PIECE_TIER2, stackSize, hintsOnly, 1, 5, 0);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        if (GTStructureChannels.ANGLE.getValueLimited(holoStack, 1, 2) >= 2) {
+            buildPiece(STRUCTURE_PIECE_TIER2, holoStack, hintsOnly, 1, 5, 0);
         } else {
-            buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 4, 0);
+            buildPiece(STRUCTURE_PIECE_MAIN, holoStack, hintsOnly, 1, 4, 0);
         }
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
 
-        if (GTStructureChannels.ANGLE.getValueLimited(stackSize, 1, 2) >= 2) {
-            return survivalBuildPiece(STRUCTURE_PIECE_TIER2, stackSize, 1, 5, 0, elementBudget, env, false, true);
+        if (GTStructureChannels.ANGLE.getValueLimited(holoStack, 1, 2) >= 2) {
+            return survivalBuildPiece(STRUCTURE_PIECE_TIER2, holoStack, 1, 5, 0, elementBudget, env, false, true);
         }
-        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 4, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, holoStack, 1, 4, 0, elementBudget, env, false, true);
     }
 
     @Override
