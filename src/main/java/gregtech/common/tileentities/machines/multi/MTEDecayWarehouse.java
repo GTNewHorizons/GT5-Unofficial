@@ -1,8 +1,5 @@
 package gregtech.common.tileentities.machines.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.BLUE;
-import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.GREEN;
-import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.YELLOW;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.casing.Casings.RadiationProofMachineCasing;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -21,6 +18,9 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -31,6 +31,8 @@ import net.minecraftforge.oredict.OreDictionary;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.util.data.BlockMeta;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -614,17 +616,40 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
 
-        info.add("Isotope: " + GREEN + (isotope == null ? "None" : isotope.getDisplayName()));
-        info.add("Product: " + YELLOW + (product == null ? "None" : product.getDisplayName()));
-        info.add("Isotope Amount: " + GREEN + storedIsotope);
-        info.add("Product Amount: " + YELLOW + storedProduct);
-        info.add("Decay Rate: " + BLUE + decayRate);
-        info.add("Capacity: " + BLUE + getWarehouseCapacity());
-
-        return info.toArray(new String[0]);
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.isotope",
+                (isotope == null ? new ChatComponentTranslation("GT5U.infodata.none")
+                    : new ChatComponentItemName(isotope))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.product",
+                (product == null ? new ChatComponentTranslation("GT5U.infodata.none")
+                    : new ChatComponentItemName(product))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.isotope_amount",
+                new ChatComponentNumber(storedIsotope)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.product_amount",
+                new ChatComponentNumber(storedProduct)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.decay_rate",
+                new ChatComponentNumber(decayRate).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.capacity",
+                new ChatComponentNumber(getWarehouseCapacity())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
     }
 
     @Override
