@@ -2,7 +2,6 @@ package gregtech.common.tileentities.machines.multi.pcb;
 
 import static gregtech.common.tileentities.machines.multi.pcb.MTEPCBFactory.UPGRADE_RANGE;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.PriorityQueue;
@@ -15,8 +14,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagIntArray;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
@@ -215,11 +215,11 @@ public abstract class MTEPCBUpgradeBase<T extends MTEEnhancedMultiBlockBase<T>> 
         // Try to link, and report the result back to the player.
         LinkResult result = trySetControllerFromCoord(x, y, z);
         if (result == LinkResult.SUCCESS) {
-            aPlayer.addChatMessage(new ChatComponentText("Link successful"));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.success"));
         } else if (result == LinkResult.TOO_FAR) {
-            aPlayer.addChatMessage(new ChatComponentText("Link failed: Out of range."));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.out_of_range"));
         } else if (result == LinkResult.NO_VALID_FACTORY) {
-            aPlayer.addChatMessage(new ChatComponentText("Link failed: No PCB Factory found at link location"));
+            aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.no_pcb_factory"));
         }
         if (result == LinkResult.SUCCESS) {
             controllerCoords.add(new Vec3Impl(x, y, z));
@@ -264,20 +264,18 @@ public abstract class MTEPCBUpgradeBase<T extends MTEEnhancedMultiBlockBase<T>> 
     }
 
     @Override
-    public String[] getInfoData() {
-        var ret = new ArrayList<String>();
+    public void getInfoData(List<IChatComponent> info) {
         // if this unit has a controller, give the coordinates
         if (!controllerCoords.isEmpty()) {
             for (Vec3Impl controllerCoord : controllerCoords) {
-                ret.add(
-                    StatCollector.translateToLocalFormatted(
+                info.add(
+                    new ChatComponentTranslation(
                         "GT5U.infodata.pcb_upgrade_base.linked_at",
                         controllerCoord.get(0),
                         controllerCoord.get(1),
                         controllerCoord.get(2)));
             }
-        } else ret.add(StatCollector.translateToLocal("GT5U.infodata.pcb_upgrade_base.not_linked"));
-        return ret.toArray(new String[0]);
+        } else info.add(new ChatComponentTranslation("GT5U.infodata.pcb_upgrade_base.not_linked"));
     }
 
     @Override

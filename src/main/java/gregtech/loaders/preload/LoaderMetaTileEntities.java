@@ -6,6 +6,7 @@ import static gregtech.api.enums.Mods.ElectroMagicTools;
 import static gregtech.api.enums.Mods.Forestry;
 import static gregtech.api.enums.Mods.StorageDrawers;
 import static gregtech.api.enums.Mods.Thaumcraft;
+import static gregtech.api.enums.Variants.AlteredPricing;
 import static gregtech.api.recipe.RecipeMaps.alloySmelterRecipes;
 import static gregtech.api.recipe.RecipeMaps.amplifierRecipes;
 import static gregtech.api.recipe.RecipeMaps.arcFurnaceRecipes;
@@ -46,7 +47,9 @@ import static gregtech.api.recipe.RecipeMaps.wiremillRecipes;
 import codechicken.nei.api.API;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.MachineType;
+import gregtech.api.enums.MetaTileEntityIDs;
 import gregtech.api.enums.SoundResource;
+import gregtech.api.enums.Variants;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.metatileentity.implementations.MTEBasicBatteryBuffer;
 import gregtech.api.metatileentity.implementations.MTEBasicHull;
@@ -223,6 +226,8 @@ import gregtech.common.tileentities.machines.multi.MTEPlasmaForge;
 import gregtech.common.tileentities.machines.multi.MTEPyrolyseOven;
 import gregtech.common.tileentities.machines.multi.MTEQuadcellPlasmaCollider;
 import gregtech.common.tileentities.machines.multi.MTEResearchCompleter;
+import gregtech.common.tileentities.machines.multi.MTESOFuelCellMK1;
+import gregtech.common.tileentities.machines.multi.MTESOFuelCellMK2;
 import gregtech.common.tileentities.machines.multi.MTESolarFactory;
 import gregtech.common.tileentities.machines.multi.MTESpinmatron;
 import gregtech.common.tileentities.machines.multi.MTEThermalBoiler;
@@ -954,6 +959,18 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 QuadcellPlasmaCollider.ID,
                 "multimachine.quadcell_plasma_collider",
                 "Quad-Cell Plasma Collider").getStackForm(1));
+
+        ItemList.Sofc_Mk1.set(
+            new MTESOFuelCellMK1(
+                MetaTileEntityIDs.SOFC_MK1.ID,
+                "multimachine.fuelcellmk1",
+                "Solid-Oxide Fuel Cell Mk I").getStackForm(1));
+
+        ItemList.Sofc_Mk2.set(
+            new MTESOFuelCellMK2(
+                MetaTileEntityIDs.SOFC_MK2.ID,
+                "multimachine.fuelcellmk2",
+                "Solid-Oxide Fuel Cell Mk II").getStackForm(1));
     }
 
     private static void registerSteamMachines() {
@@ -1076,14 +1093,14 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
     }
 
     private static void registerAssemblingMachine() {
-
+        int inputSlots = Variants.checkIfActive(AlteredPricing) ? 25 : 9;
         ItemList.Machine_LV_Assembler.set(
             MTEBasicMachineWithRecipeBuilder.builder(ASSEMBLER_LV.ID)
                 .setName("basicmachine.assembler.tier.01", "Basic Assembling Machine")
                 .setTier(1)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(Variants.checkIfActive(AlteredPricing) ? 25 : 6, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1096,7 +1113,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(2)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1109,7 +1126,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(3)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1122,7 +1139,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(4)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1135,7 +1152,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(5)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1148,7 +1165,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(6)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1161,7 +1178,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(7)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1174,7 +1191,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(8)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1187,7 +1204,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(9)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1200,7 +1217,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(10)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1213,7 +1230,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(11)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1226,7 +1243,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(12)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -2747,176 +2764,6 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setSound(SoundResource.GTCEU_LOOP_CHEMICAL)
                 .setOverlays("FERMENTER")
                 .setFluidSlots(true, true)
-                .build()
-                .getStackForm(1L));
-    }
-
-    private void registerFluidCanner() {
-        ItemList.Machine_LV_FluidCanner.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_LV.ID)
-                .setName("basicmachine.fluidcanner.tier.01", "Basic Fluid Canner")
-                .setTier(1)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.Machine_MV_FluidCanner.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_MV.ID)
-                .setName("basicmachine.fluidcanner.tier.02", "Advanced Fluid Canner")
-                .setTier(2)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.Machine_HV_FluidCanner.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_HV.ID)
-                .setName("basicmachine.fluidcanner.tier.03", "Quick Fluid Canner")
-                .setTier(3)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.Machine_EV_FluidCanner.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_EV.ID)
-                .setName("basicmachine.fluidcanner.tier.04", "Turbo Fluid Canner")
-                .setTier(4)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.Machine_IV_FluidCanner.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_IV.ID)
-                .setName("basicmachine.fluidcanner.tier.05", "Instant Fluid Canner")
-                .setTier(5)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.FluidCannerLuV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_LuV.ID)
-                .setName("basicmachine.fluidcanner.tier.06", "Elite Fluid Canner")
-                .setTier(6)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.FluidCannerZPM.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_ZPM.ID)
-                .setName("basicmachine.fluidcanner.tier.07", "Elite Fluid Canner II")
-                .setTier(7)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.FluidCannerUV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_UV.ID)
-                .setName("basicmachine.fluidcanner.tier.08", "Ultimate Liquid Can Actuator")
-                .setTier(8)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.FluidCannerUHV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_UHV.ID)
-                .setName("basicmachine.fluidcanner.tier.09", "Epic Liquid Can Actuator")
-                .setTier(9)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.FluidCannerUEV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_UEV.ID)
-                .setName("basicmachine.fluidcanner.tier.10", "Epic Liquid Can Actuator II")
-                .setTier(10)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.FluidCannerUIV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_UIV.ID)
-                .setName("basicmachine.fluidcanner.tier.11", "Epic Liquid Can Actuator III")
-                .setTier(11)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.FluidCannerUMV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(FLUID_CANNER_UMV.ID)
-                .setName("basicmachine.fluidcanner.tier.12", "Epic Liquid Can Actuator IV")
-                .setTier(12)
-                .setDescription(MachineType.FLUID_CANNER.tooltipDescription())
-                .setRecipes(cannerRecipes)
-                .setSlotsCount(1, 1)
-                .setSound(SoundResource.GTCEU_LOOP_BATH)
-                .setOverlays("FLUID_CANNER")
-                .setFluidSlots(true, true)
-                .setDeprecated()
                 .build()
                 .getStackForm(1L));
     }
@@ -7505,177 +7352,6 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    @Deprecated
-    private void registerPlasmaArcFurnace() {
-        ItemList.Machine_LV_PlasmaArcFurnace.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_LV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.01", "Basic Plasma Arc Furnace")
-                .setTier(1)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 4)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.Machine_MV_PlasmaArcFurnace.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_MV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.02", "Advanced Plasma Arc Furnace")
-                .setTier(2)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 4)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.Machine_HV_PlasmaArcFurnace.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_HV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.03", "Advanced Plasma Arc Furnace II")
-                .setTier(3)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 4)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.Machine_EV_PlasmaArcFurnace.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_EV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.04", "Advanced Plasma Arc Furnace III")
-                .setTier(4)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 9)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.Machine_IV_PlasmaArcFurnace.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_IV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.05", "Advanced Plasma Arc Furnace IV")
-                .setTier(5)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 9)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.PlasmaArcFurnaceLuV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_LuV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.06", "Elite Plasma Arc Furnace")
-                .setTier(6)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 9)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.PlasmaArcFurnaceZPM.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_ZPM.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.07", "Elite Plasma Arc Furnace II")
-                .setTier(7)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 9)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.PlasmaArcFurnaceUV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_UV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.08", "Ultimate Plasma Discharge Heater")
-                .setTier(8)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 9)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.PlasmaArcFurnaceUHV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_UHV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.09", "Epic Plasma Discharge Heater")
-                .setTier(9)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 9)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.PlasmaArcFurnaceUEV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_UEV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.10", "Epic Plasma Discharge Heater II")
-                .setTier(10)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 9)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.PlasmaArcFurnaceUIV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_UIV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.11", "Epic Plasma Discharge Heater III")
-                .setTier(11)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 9)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-
-        ItemList.PlasmaArcFurnaceUMV.set(
-            MTEBasicMachineWithRecipeBuilder.builder(PLASMA_ARC_FURNACE_UMV.ID)
-                .setName("basicmachine.plasmaarcfurnace.tier.12", "Epic Plasma Discharge Heater IV")
-                .setTier(12)
-                .setDescription(MachineType.PLASMA_ARC_FURNACE.tooltipDescription())
-                .setRecipes(arcFurnaceRecipes)
-                .setSlotsCount(2, 9)
-                .setSound(SoundResource.GTCEU_LOOP_ARC)
-                .setOverlays("PLASMA_ARC_FURNACE")
-                .setFluidSlots(true, true)
-                .setDeprecated()
-                .build()
-                .getStackForm(1L));
-    }
-
     private void registerCanningMachine() {
         ItemList.Machine_LV_Canner.set(
             MTEBasicMachineWithRecipeBuilder.builder(CANNER_LV.ID)
@@ -8636,13 +8312,15 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
     }
 
     private void registerCircuitAssembler() {
+        int inputSlots5x5 = Variants.checkIfActive(AlteredPricing) ? 25 : 6;
+        int inputSlots7x7 = Variants.checkIfActive(AlteredPricing) ? 49 : 6;
         ItemList.Machine_LV_CircuitAssembler.set(
             MTEBasicMachineWithRecipeBuilder.builder(CIRCUIT_ASSEMBLER_LV.ID)
                 .setName("basicmachine.circuitassembler.tier.01", "Basic Circuit Assembler")
                 .setTier(1)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8655,7 +8333,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(2)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8668,7 +8346,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(3)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8681,7 +8359,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(4)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8694,7 +8372,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(5)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8707,7 +8385,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(6)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8720,7 +8398,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(7)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8733,7 +8411,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(8)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8746,7 +8424,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(9)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8759,7 +8437,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(10)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8772,7 +8450,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(11)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8785,7 +8463,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(12)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8798,7 +8476,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(13)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8811,7 +8489,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(14)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -9323,7 +9001,6 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
         registerChemicalBath();
         registerChemicalReactor();
         registerFermenter();
-        registerFluidCanner();
         registerFluidExtractor();
         registerFluidHeater();
         registerMixer();
@@ -9352,7 +9029,6 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
         registerWiremill();
         registerArcFurnace();
         registerCentrifuge();
-        registerPlasmaArcFurnace();
         registerCanningMachine();
         registerElectrolyzer();
         registerCircuitAssembler();

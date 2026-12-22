@@ -1,5 +1,7 @@
 package goodgenerator.blocks.tileEntity;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -18,6 +20,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.hatch.AntimatterOutputHatchGui;
@@ -111,7 +114,8 @@ public class AntimatterOutputHatch extends MTEHatchOutput {
 
     @Override
     public String[] getDescription() {
-        return GTSplit.splitLocalized("gt.blockmachines.output_hatch_antimatter.desc");
+        return GTSplit
+            .splitLocalizedFormatted("gt.blockmachines.output_hatch_antimatter.desc", formatFluid(getCapacity()));
     }
 
     @Override
@@ -159,7 +163,7 @@ public class AntimatterOutputHatch extends MTEHatchOutput {
 
     @Override
     protected void setDataStickName(ItemStack dataStick) {
-        dataStick.setStackDisplayName("Antimatter Output Hatch Configuration");
+        DataStickDisplay.setName(dataStick, "antimatter_output_hatch");
     }
 
     @Override

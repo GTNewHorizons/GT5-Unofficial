@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.machines.outputme.base;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
 import static gregtech.common.covers.modes.FilterType.BLACKLIST;
 import static gregtech.common.covers.modes.FilterType.WHITELIST;
 
@@ -21,6 +22,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
@@ -29,6 +31,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
 import appeng.api.AEApi;
@@ -64,13 +67,12 @@ import appeng.me.storage.MEInventoryHandler;
 import appeng.me.storage.VoidCellInventory;
 import appeng.util.IterationCounter;
 import appeng.util.Platform;
-import appeng.util.ReadableNumberConverter;
 import appeng.util.prioitylist.OreFilteredList;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Dyes;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.objects.XSTR;
 import gregtech.api.util.GTUtility;
 import gregtech.common.tileentities.machines.outputme.util.AECacheCounter;
 import io.netty.buffer.ByteBuf;
@@ -126,6 +128,10 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
 
         @NotNull
         String getUnitSuffix();
+
+        /** An amount of this hatch's stack type, with its unit. */
+        @NotNull
+        IChatComponent getAmountComponent(long amount);
 
         @Nullable
         String getLocalizedName(NBTTagCompound nbt);
@@ -191,6 +197,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
 
     public void setRefreshTime(int ticks) {
         refreshTime = Math.max(MIN_REFRESH_TIME, ticks);
+        lastOutputTick = rebaseFutureFlushSlot(tickCounter, lastOutputTick, flushPeriod());
     }
 
     @Nullable
@@ -444,6 +451,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
     }
 
     long lastOutputTick = 0;
+    private boolean flushPhaseSeeded = false;
     long lastInputTick = 0;
     long tickCounter = 0;
     private long lastPhysicalSpace = 0;
@@ -489,9 +497,49 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
         return cacheCapacity;
     }
 
+    /**
+     * Ticks from one scheduled flush to the next: a flush fires once tickCounter exceeds lastOutputTick + refreshTime.
+     */
+    private long flushPeriod() {
+        return refreshTime + 1L;
+    }
+
+    /**
+     * Picks a random lastOutputTick so the first flush lands somewhere in the next period. Hatches loaded in the same
+     * tick (forced chunks at server start) would otherwise all push into AE2 in the same tick, every period.
+     */
+    static long randomFlushPhase(long now, int refreshTime, XSTR random) {
+        return now - random.nextInt(refreshTime);
+    }
+
+    /**
+     * The tick on this hatch's flush schedule nearest to now. Using it instead of now keeps the phase when a flush runs
+     * late (grid offline, refresh time lowered) or early (recipe check), so hatches that all catch up in the same tick
+     * do not lock into the same phase. Rounding to the nearest slot lets an early flush stand in for a scheduled one
+     * that is less than half a period away, instead of retrying the same cache moments later.
+     */
+    static long alignToFlushSchedule(long now, long lastOutputTick, long period) {
+        long sinceSlot = Math.floorMod(now - lastOutputTick, period);
+        long slot = now - sinceSlot;
+        return sinceSlot * 2 >= period ? slot + period : slot;
+    }
+
+    /**
+     * A flush aligned forward can leave lastOutputTick in the future, booked on the old interval. After an interval
+     * change, move it back to a slot at or before now so the next flush comes within one new period.
+     */
+    static long rebaseFutureFlushSlot(long now, long lastOutputTick, long period) {
+        if (lastOutputTick <= now) return lastOutputTick;
+        return now - Math.floorMod(now - lastOutputTick, period);
+    }
+
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (aBaseMetaTileEntity.isServerSide()) {
             tickCounter = aTick;
+            if (!flushPhaseSeeded) {
+                flushPhaseSeeded = true;
+                lastOutputTick = randomFlushPhase(tickCounter, refreshTime, XSTR.XSTR_INSTANCE);
+            }
             if (tickCounter > (lastOutputTick + refreshTime)) flushCachedStack();
             if (tickCounter % 20 == 0) {
                 updateCell();
@@ -519,7 +567,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
             // Nothing is waiting, so restart the interval here. If the clock only advanced on a real flush, idle time
             // would bank up as an overdue flush and the first stack to arrive would go out immediately, so the setting
             // would not actually space the flushes out.
-            lastOutputTick = tickCounter;
+            lastOutputTick = alignToFlushSchedule(tickCounter, lastOutputTick, flushPeriod());
         }
         if (empty || !proxy.isActive()) {
             // A pending cache on an offline grid keeps the clock untouched, so it flushes as soon as the grid is back.
@@ -536,7 +584,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
                 return rest.getStackSize();
             });
         } catch (final GridAccessException ignored) {}
-        lastOutputTick = tickCounter;
+        lastOutputTick = alignToFlushSchedule(tickCounter, lastOutputTick, flushPeriod());
     }
 
     public void cellToCacheTransfer() {
@@ -766,8 +814,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
             tooltip.add(
                 StatCollector.translateToLocalFormatted(
                     "GT5U.hatch.outputme.cache_capacity_label",
-                    ReadableNumberConverter.INSTANCE
-                        .toWideReadableForm(stack.stackTagCompound.getLong("baseCapacity"))));
+                    formatNumberCompact(stack.stackTagCompound.getLong("baseCapacity"), GTUtility.COMPACT_AMOUNT)));
         }
     }
 
@@ -806,37 +853,38 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
         }
     }
 
-    private void processInfoData(String langBaseKey, Function<T, String> nameGetter, List<T> list, List<String> ss) {
+    private void processInfoData(String langBaseKey, Function<T, IChatComponent> nameGetter, List<T> list,
+        List<IChatComponent> info) {
         if (list.isEmpty()) {
-            ss.add(langBaseKey + ".empty");
+            info.add(new ChatComponentTranslation(langBaseKey + ".empty"));
         } else {
-            ss.add(IGregTechDeviceInformation.encode(langBaseKey + ".contains", list.size()));
+            info.add(new ChatComponentTranslation(langBaseKey + ".contains", new ChatComponentNumber(list.size())));
             list.stream()
                 .limit(100)
-                .forEach(s -> {
-                    ss.add(
-                        nameGetter.apply(s) + ": "
-                            + EnumChatFormatting.GOLD
-                            + formatNumber(s.getStackSize())
-                            + env.getUnitSuffix()
-                            + EnumChatFormatting.RESET);
-                });
+                .forEach(
+                    s -> info.add(
+                        nameGetter.apply(s)
+                            .appendText(": ")
+                            .appendSibling(
+                                env.getAmountComponent(s.getStackSize())
+                                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)))));
         }
     }
 
-    public String[] getInfoData(String AEDiagnostics, String langBaseKey, Function<T, String> nameGetter) {
-        List<String> ss = new ArrayList<>();
-        ss.add(
-            (getProxy() != null && getProxy().isActive()) ? "GT5U.infodata.hatch.crafting_input_me.bus.online"
-                : IGregTechDeviceInformation
-                    .encode("GT5U.infodata.hatch.crafting_input_me.bus.offline", AEDiagnostics));
-        ss.add(
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info, IChatComponent AEDiagnostics, String langBaseKey,
+        Function<T, IChatComponent> nameGetter) {
+        info.add(
+            (getProxy() != null && getProxy().isActive())
+                ? new ChatComponentTranslation("GT5U.infodata.hatch.crafting_input_me.bus.online")
+                : new ChatComponentTranslation(
+                    "GT5U.infodata.hatch.crafting_input_me.bus.offline",
+                    AEDiagnostics.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.hatch.output_me.cache_capacity",
-                EnumChatFormatting.GOLD + formatNumber(getCacheCapacity())
-                    + env.getUnitSuffix()
-                    + EnumChatFormatting.RESET));
-        processInfoData(langBaseKey, nameGetter, getCacheList(), ss);
+                env.getAmountComponent(getCacheCapacity())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
+        processInfoData(langBaseKey, nameGetter, getCacheList(), info);
         if (cacheMode && cell != null) {
             List<T> cacheList = new ArrayList<>();
             final Iterable<T> iter = cell.getAvailableItems(
@@ -844,10 +892,9 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
                     .createPrimitiveList(),
                 IterationCounter.fetchNewId());
             iter.forEach(cacheList::add);
-            ss.add("GT5U.waila.hatch.outputme.storage_cache");
-            processInfoData(langBaseKey, nameGetter, cacheList, ss);
+            info.add(new ChatComponentTranslation("GT5U.waila.hatch.outputme.storage_cache"));
+            processInfoData(langBaseKey, nameGetter, cacheList, info);
         }
-        return ss.toArray(new String[0]);
     }
 
     @SideOnly(Side.CLIENT)

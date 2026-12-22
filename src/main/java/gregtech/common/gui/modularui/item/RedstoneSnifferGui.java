@@ -10,7 +10,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.drawable.IKey;
@@ -38,16 +40,17 @@ import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
 import appeng.api.util.DimensionalCoord;
-import appeng.client.render.BlockPosHighlighter;
+import appeng.client.render.highlighter.BlockPosHighlighter;
+import cpw.mods.fml.relauncher.Side;
 import gregtech.api.GregTechAPI;
-import gregtech.api.enums.GTValues;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.modularui2.GTWidgetThemes;
-import gregtech.api.net.PacketTeleportPlayer;
+import gregtech.api.util.GTUtility;
 import gregtech.common.covers.CoverPosition;
 import gregtech.common.gui.modularui.synchandler.SnifferEntryListSyncHandler;
 import gregtech.common.items.ItemRedstoneSniffer;
 import gregtech.common.misc.spaceprojects.SpaceProjectManager;
+import io.netty.buffer.Unpooled;
 
 public class RedstoneSnifferGui {
 
@@ -126,21 +129,20 @@ public class RedstoneSnifferGui {
         regularMapSyncer.setChangeListener(() -> {
             if (!regularListWidget.getChildren()
                 .isEmpty()) return;
-            AtomicInteger bgStripe = new AtomicInteger(0);
+            int bgStripe = 0;
             int stripe1 = Color.rgb(79, 82, 119);
             int stripe2 = Color.rgb(67, 58, 96);
             List<ItemRedstoneSniffer.SnifferEntry> entries = new ArrayList<>(regularMapSyncer.getValue());
             entries.sort(Comparator.comparingInt(a -> (a.isPrivate ? 1 : 0)));
             List<IWidget> regularList = new ArrayList<>();
-            entries.forEach(entry -> {
-                bgStripe.getAndIncrement();
+            for (ItemRedstoneSniffer.SnifferEntry entry : entries) {
+                bgStripe++;
                 regularList.add(
                     Flow.row()
-                        .setEnabledIf(w -> (freqFilter.isEmpty() || entry.freq.equals(freqFilter)))
+                        .setEnabledIf(_ -> (freqFilter.isEmpty() || entry.freq.equals(freqFilter)))
                         .sizeRel(1f, 0.1f * scale)
                         .expanded()
-                        .background(
-                            bgStripe.get() % 2 == 0 ? new Rectangle().color(stripe1) : new Rectangle().color(stripe2))
+                        .background(bgStripe % 2 == 0 ? new Rectangle().color(stripe1) : new Rectangle().color(stripe2))
                         .child(
                             new TextWidget<>(entry.freq).widthRel(0.5f)
                                 .color(textColor)
@@ -150,8 +152,8 @@ public class RedstoneSnifferGui {
                                 entry.isPrivate ? StatCollector.translateToLocal("gui.yes")
                                     : StatCollector.translateToLocal("gui.no")).widthRel(0.5f)
                                         .color(textColor)
-                                        .alignment(Alignment.Center)));
-            });
+                                        .textAlign(Alignment.Center)));
+            }
             regularList.forEach(regularListWidget::child);
         });
         guiSyncManager.syncValue("regular_map", regularMapSyncer);
@@ -205,12 +207,26 @@ public class RedstoneSnifferGui {
                 entries,
                 advancedListWidget,
                 guiSyncManager,
+                playerIsOpSyncer,
                 scale,
                 textColor);
 
             advancedList.forEach(advancedListWidget::child);
         });
         guiSyncManager.syncValue("adv_map", advancedMapSyncer);
+
+        guiSyncManager.registerSyncedAction("teleport", Side.SERVER, buf -> {
+            if (!playerIsOpSyncer.getBoolValue()) return;
+
+            int index = buf.readInt();
+            List<ItemRedstoneSniffer.SnifferEntry> covers = advancedMapSyncer.getValue();
+
+            if (index >= 0 && index < covers.size()) {
+                CoverPosition cover = covers.get(index).coverPosition;
+                teleportPlayerToCover(guiSyncManager.getPlayer(), cover);
+            }
+        });
+
         data.addPage(
             Flow.column()
                 .child(
@@ -284,25 +300,24 @@ public class RedstoneSnifferGui {
     }
 
     public List<IWidget> processAdvancedFrequencies(List<ItemRedstoneSniffer.SnifferEntry> entryList,
-        ListWidget<IWidget, CategoryList.Root> listWidget, PanelSyncManager guiSyncManager, int scale, int textColor) {
+        ListWidget<IWidget, CategoryList.Root> listWidget, PanelSyncManager guiSyncManager,
+        BooleanSyncValue playerIsOpSyncer, int scale, int textColor) {
         List<IWidget> result = new ArrayList<>();
-        BooleanSyncValue playerIsOpSyncer = (BooleanSyncValue) guiSyncManager
-            .getSyncHandlerFromMapKey("player_is_op:0");
-        AtomicInteger bgStripe = new AtomicInteger(0);
+        int index = 0;
         int stripe1 = Color.rgb(79, 82, 119);
         int stripe2 = Color.rgb(67, 58, 96);
         for (ItemRedstoneSniffer.SnifferEntry entry : entryList) {
-            bgStripe.getAndIncrement();
+            int finalIndex = index;
+            index++;
             CoverPosition cover = entry.coverPosition;
             if (cover == null) continue;
             result.add(
                 Flow.row()
                     .setEnabledIf(
-                        w -> ((ownerFilter.isEmpty() || entry.owner.contains(ownerFilter))
+                        _ -> ((ownerFilter.isEmpty() || entry.owner.contains(ownerFilter))
                             && entry.freq.contains((freqFilter))))
                     .sizeRel(1f, 0.1f * scale)
-                    .background(
-                        (bgStripe.get() % 2 == 0) ? new Rectangle().color(stripe1) : new Rectangle().color(stripe2))
+                    .background((index % 2 == 0) ? new Rectangle().color(stripe1) : new Rectangle().color(stripe2))
                     .expanded()
                     .child(
                         new TextWidget<>(entry.owner).widthRel(0.15f)
@@ -327,12 +342,9 @@ public class RedstoneSnifferGui {
                                         GTGuiTextures.OVERLAY_BUTTON_REDSTONESNIFFERLOCATE.asIcon()
                                             .size(19))
                                     .tooltip(tooltip -> tooltip.addLine(IKey.lang("gt.item.redstone_sniffer.locate")))
-                                    .onMousePressed(mouseButton -> {
-                                        GTValues.NW.sendToServer(
-                                            new PacketTeleportPlayer(cover.dim, cover.x, cover.y, cover.z, false));
-                                        if (NetworkUtils.isClient()) {
-                                            ArrayList<DimensionalCoord> list = new ArrayList<>();
-                                            list.add(new DimensionalCoord(cover.x, cover.y, cover.z, cover.dim));
+                                    .onMousePressed(_ -> {
+                                        if (cover.dim == guiSyncManager.getPlayer().dimension) {
+                                            rotatePlayerToCover(guiSyncManager.getPlayer(), cover);
                                             String foundMsg = StatCollector.translateToLocalFormatted(
                                                 "gt.item.redstone_sniffer.highlight_message",
                                                 cover.x,
@@ -340,31 +352,58 @@ public class RedstoneSnifferGui {
                                                 cover.z);
                                             BlockPosHighlighter.highlightBlocks(
                                                 guiSyncManager.getPlayer(),
-                                                list,
+                                                List.of(new DimensionalCoord(cover.x, cover.y, cover.z, cover.dim)),
                                                 foundMsg,
-                                                StatCollector
-                                                    .translateToLocal("gt.item.redstone_sniffer.wrong_dim_message"));
-                                            listWidget.getPanel()
-                                                .closeIfOpen();
+                                                null);
+                                        } else {
+                                            GTUtility.sendChatTrans(
+                                                guiSyncManager.getPlayer(),
+                                                "GT5U.chat.highlight.wrong_dimension");
                                         }
+                                        listWidget.getPanel()
+                                            .closeIfOpen();
                                         return true;
                                     }))
                             .child(
                                 new ButtonWidget<>().size(25)
-                                    .setEnabledIf(w -> playerIsOpSyncer.getValue())
+                                    .setEnabledIf(_ -> playerIsOpSyncer.getValue())
                                     .overlay(
                                         UITexture.fullImage(GregTech.ID, "gui/overlay_button/redstoneSnifferTeleport")
                                             .asIcon()
                                             .size(19))
                                     .tooltip(tooltip -> tooltip.addLine(IKey.lang("gt.item.redstone_sniffer.teleport")))
-                                    .onMousePressed(mouseButton -> {
-                                        GTValues.NW.sendToServer(
-                                            new PacketTeleportPlayer(cover.dim, cover.x, cover.y, cover.z, true));
+                                    .onMousePressed(_ -> {
+                                        guiSyncManager.callSyncedAction(
+                                            "teleport",
+                                            new PacketBuffer(Unpooled.copyInt(finalIndex)));
                                         listWidget.getPanel()
                                             .closeIfOpen();
                                         return true;
                                     }))));
         }
         return result;
+    }
+
+    private static void teleportPlayerToCover(EntityPlayer player, CoverPosition cover) {
+        if (GTUtility.moveEntityToDimensionAtCoords(player, cover.dim, cover.x + 0.5, cover.y + 1, cover.z + 0.5)) {
+            rotatePlayerToCover(player, cover);
+        }
+    }
+
+    private static void rotatePlayerToCover(EntityPlayer player, CoverPosition cover) {
+        double deltaX = cover.x + 0.5 - player.posX;
+        double deltaY = cover.y - player.posY - 1;
+        double deltaZ = cover.z + 0.5 - player.posZ;
+
+        double distanceXZ = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
+
+        float yaw = (float) Math.toDegrees(Math.atan2(-deltaX, deltaZ));
+        float pitch = (float) Math.toDegrees(Math.atan2(-deltaY, distanceXZ));
+
+        if (player instanceof EntityPlayerMP playerMP) {
+            playerMP.playerNetServerHandler.setPlayerLocation(player.posX, player.posY, player.posZ, yaw, pitch);
+        } else {
+            player.setPositionAndRotation(player.posX, player.posY, player.posZ, yaw, pitch);
+        }
     }
 }
