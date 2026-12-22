@@ -53,7 +53,8 @@ public class MTEIndustrialFluidHeater extends MTEExtendedPowerMultiBlockBase<MTE
     // spotless:on
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEIndustrialFluidHeater> SPEC = MachineSpec.builder(MTEIndustrialFluidHeater.class)
+    public static final MachineSpec<MTEIndustrialFluidHeater> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialFluidHeater.class)
         .speed(2.2)
         .euUsage(0.9)
         .parallelsPerVoltageTier(8)

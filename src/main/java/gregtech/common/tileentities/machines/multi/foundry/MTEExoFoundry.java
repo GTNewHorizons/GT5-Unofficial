@@ -702,7 +702,7 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
     }
 
     private static MachineSpec<MTEExoFoundry> createSpec() {
-        final MachineSpec.Builder<MTEExoFoundry> builder = MachineSpec.builder(MTEExoFoundry.class)
+        final MachineSpec.MachineBuilder<MTEExoFoundry> builder = MachineSpec.machineBuilder(MTEExoFoundry.class)
             .knob(FOUNDRY_TIER, machine -> machine.foundryData.tier)
             .knob(COOLING_FLUID, machine -> machine.foundryData.hypercoolerPresent ? machine.currentCoolingFluid : null)
             .requires("gregtech.spec.exo_foundry.cooling_and_modules", MTEExoFoundry::checkCoolingAndModules);

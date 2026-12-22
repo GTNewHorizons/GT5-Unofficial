@@ -72,7 +72,8 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
         "GT5U.GTPP_MULTI_PACKAGER.mode.0",
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER);
     private static final double EU_EFFICIENCY = 0.75D;
-    public static final MachineSpec<MTEIndustrialPackager> SPEC = MachineSpec.builder(MTEIndustrialPackager.class)
+    public static final MachineSpec<MTEIndustrialPackager> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialPackager.class)
         .modes(PACKAGER, UNPACKAGER)
         .knob(StructureKnobs.ITEM_PIPE_CASING)
         .speedPerUnit(StructureKnobs.ITEM_PIPE_CASING, SPEED_INCREASE_TIER, SPEED_INCREASE_TIER)

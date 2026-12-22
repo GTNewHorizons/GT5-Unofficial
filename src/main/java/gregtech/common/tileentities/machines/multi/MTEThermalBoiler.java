@@ -76,7 +76,7 @@ public class MTEThermalBoiler extends MTEExtendedPowerMultiBlockBase<MTEThermalB
     private int casingAmountRobust;
     private static final Knob<Boolean> LAVA_FILTER = Knob.ofBoolean("gregtech:thermal_boiler_lava_filter")
         .inItem("gt.knob.place.controller", isPresent -> isPresent ? ItemList.Component_LavaFilter.get(1) : null);
-    public static final MachineSpec<MTEThermalBoiler> SPEC = MachineSpec.builder(MTEThermalBoiler.class)
+    public static final MachineSpec<MTEThermalBoiler> SPEC = MachineSpec.machineBuilder(MTEThermalBoiler.class)
         .knob(
             LAVA_FILTER,
             machine -> ItemList.Component_LavaFilter.isStackEqual(machine.getControllerSlot(), true, true))

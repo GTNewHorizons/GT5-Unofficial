@@ -63,7 +63,8 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
 
     private byte mMode;
 
-    public static final MachineSpec<MTEDeepEarthHeatingPump> SPEC = MachineSpec.builder(MTEDeepEarthHeatingPump.class)
+    public static final MachineSpec<MTEDeepEarthHeatingPump> SPEC = MachineSpec
+        .machineBuilder(MTEDeepEarthHeatingPump.class)
         .modes(STEAM, COOLANT)
         .build();
 

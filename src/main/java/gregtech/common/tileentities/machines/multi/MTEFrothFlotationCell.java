@@ -86,7 +86,8 @@ public class MTEFrothFlotationCell extends MTEExtendedPowerMultiBlockBase<MTEFro
         { "           ", "           ", "           ", "  DDWWWDD  ", "  CCCCCCC  " },
         { "           ", "           ", "           ", "    DDD    ", "   CCCCC   " } };
 
-    public static final MachineSpec<MTEFrothFlotationCell> SPEC = MachineSpec.builder(MTEFrothFlotationCell.class)
+    public static final MachineSpec<MTEFrothFlotationCell> SPEC = MachineSpec
+        .machineBuilder(MTEFrothFlotationCell.class)
         .perfectOverclocks()
         .build();
 

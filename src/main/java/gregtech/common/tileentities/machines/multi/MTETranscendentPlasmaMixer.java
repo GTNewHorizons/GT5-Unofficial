@@ -76,7 +76,7 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
     private static final String STRUCTURE_PIECE_MAIN = "MAIN";
     private static final Knob<Integer> PARALLEL = Knob.ofInt("gregtech:transcendent_plasma_mixer_parallel", 1, 1024);
     public static final MachineSpec<MTETranscendentPlasmaMixer> SPEC = MachineSpec
-        .builder(MTETranscendentPlasmaMixer.class)
+        .machineBuilder(MTETranscendentPlasmaMixer.class)
         .withoutEnergyHatches()
         .knob(PARALLEL, machine -> machine.multiplier)
         // the voltage is only used for recipe finding

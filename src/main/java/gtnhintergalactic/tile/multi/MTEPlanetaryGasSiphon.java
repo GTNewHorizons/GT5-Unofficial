@@ -174,7 +174,8 @@ public class MTEPlanetaryGasSiphon extends MTEExtendedPowerMultiBlockBase<MTEPla
                 onElementPass(x -> ++x.casingAmount, ofBlock(GregTechAPI.sBlockCasingsSiphon, 0))))
         .addElement('A', activeCoils(StructureKnobs.COIL.element()))
         .build();
-    public static final MachineSpec<MTEPlanetaryGasSiphon> SPEC = MachineSpec.builder(MTEPlanetaryGasSiphon.class)
+    public static final MachineSpec<MTEPlanetaryGasSiphon> SPEC = MachineSpec
+        .machineBuilder(MTEPlanetaryGasSiphon.class)
         .knob(StructureKnobs.COIL)
         .speed(
             (machine, knobs) -> BASE_SPEED + SPEED_PER_COIL * (knobs.get(StructureKnobs.COIL)

@@ -77,7 +77,8 @@ public class MTEIndustrialFishingPond extends MTEExtendedPowerMultiBlockBase<MTE
     private int casingAmount;
     private boolean needsWaterFill = false;
 
-    public static final MachineSpec<MTEIndustrialFishingPond> SPEC = MachineSpec.builder(MTEIndustrialFishingPond.class)
+    public static final MachineSpec<MTEIndustrialFishingPond> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialFishingPond.class)
         .parallels((machine, knobs) -> 2 * (GTUtility.getTier(knobs.maxInputVoltage()) + 1))
         .build();
 

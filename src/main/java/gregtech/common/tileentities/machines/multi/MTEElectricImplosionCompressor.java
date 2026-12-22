@@ -75,7 +75,7 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
         .range(1, Mods.Avaritia.isModLoaded() ? 5 : 4)
         .withBlock(MTEElectricImplosionCompressor::getPistonBlock);
     public static final MachineSpec<MTEElectricImplosionCompressor> SPEC = MachineSpec
-        .builder(MTEElectricImplosionCompressor.class)
+        .machineBuilder(MTEElectricImplosionCompressor.class)
         .knob(PISTON_TIER, machine -> machine.pistonTier)
         .parallels((machine, knobs) -> getMaxParallelRecipes(knobs.get(PISTON_TIER)))
         .build();

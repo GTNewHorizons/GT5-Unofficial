@@ -90,7 +90,7 @@ public class MTEMegaOilCracker extends MTEExtendedPowerMultiBlockBase<MTEMegaOil
     private static final int HORIZONTAL_OFFSET = 6;
     private static final int DEPTH_OFFSET = 0;
 
-    public static final MachineSpec<MTEMegaOilCracker> SPEC = MachineSpec.builder(MTEMegaOilCracker.class)
+    public static final MachineSpec<MTEMegaOilCracker> SPEC = MachineSpec.machineBuilder(MTEMegaOilCracker.class)
         .knob(StructureKnobs.COIL)
         .totalInputVoltage()
         .euDiscountPerTier(StructureKnobs.COIL, EU_USAGE_BASE)

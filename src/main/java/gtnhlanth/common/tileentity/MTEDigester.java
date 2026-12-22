@@ -73,7 +73,7 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
         .addElement('c', activeCoils(StructureKnobs.COIL.element()))
         .build();
 
-    public static final MachineSpec<MTEDigester> SPEC = MachineSpec.builder(MTEDigester.class)
+    public static final MachineSpec<MTEDigester> SPEC = MachineSpec.machineBuilder(MTEDigester.class)
         .knob(StructureKnobs.COIL)
         .coilHeat(StructureKnobs.COIL)
         .perfectOverclocks()

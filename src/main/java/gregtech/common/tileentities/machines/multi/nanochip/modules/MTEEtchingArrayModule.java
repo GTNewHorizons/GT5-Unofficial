@@ -59,7 +59,7 @@ public class MTEEtchingArrayModule extends MTENanochipAssemblyModuleBase<MTEEtch
     private static final Knob<Integer> LASER_AMPERAGE = Knob
         .ofInt("gregtech:etching_array_laser_amperage", 1, Integer.MAX_VALUE);
     public static final MachineSpec<MTEEtchingArrayModule> SPEC = MachineSpec
-        .builder(MTEEtchingArrayModule.class, MTENanochipAssemblyModuleBase.SPEC)
+        .machineBuilder(MTEEtchingArrayModule.class, MTENanochipAssemblyModuleBase.SPEC)
         .knob(LASER_TIER, machine -> machine.laserTier)
         .knob(LASER_AMPERAGE, machine -> machine.laserAmps)
         .build();

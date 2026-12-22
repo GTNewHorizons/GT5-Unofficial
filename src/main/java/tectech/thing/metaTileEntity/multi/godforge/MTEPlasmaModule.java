@@ -48,7 +48,7 @@ public class MTEPlasmaModule extends MTEBaseModule {
     private int inputMaxParallel = 0;
 
     public static final MachineSpec<MTEPlasmaModule> SPEC = MachineSpec
-        .builder(MTEPlasmaModule.class, MTEBaseModule.SPEC)
+        .machineBuilder(MTEPlasmaModule.class, MTEBaseModule.SPEC)
         .requires("tectech.spec.godforge.plasma_upgrades", (machine, knobs, recipe) -> {
             final MTEBaseModule module = machine.createModule(knobs);
             final boolean hasPlasmaTier = module.getPlasmaTier() >= recipe.getMetadataOrDefault(FOG_PLASMA_TIER, 0);

@@ -66,7 +66,7 @@ public class MTEIndustrialAlloySmelter extends MTEExtendedPowerMultiBlockBase<MT
         { "HHH", "H-H", "HHH" },
         { "C~C", "CCC", "CCC" }, };
 
-    public static final MachineSpec<MTEIndustrialAlloySmelter> SPEC = MachineSpec.builder(MTEIndustrialAlloySmelter.class)
+    public static final MachineSpec<MTEIndustrialAlloySmelter> SPEC = MachineSpec.machineBuilder(MTEIndustrialAlloySmelter.class)
         .knob(StructureKnobs.COIL)
         .speed((machine, knobs) -> (100 + 5 * (knobs.get(StructureKnobs.COIL).getTier() + 1)) / 100.0)
         .perfectOverclocks((machine, knobs) -> (double) knobs.get(StructureKnobs.COIL).getHeat() / HEAT_PER_PERFECT_OVERCLOCK)

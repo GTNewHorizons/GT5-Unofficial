@@ -59,7 +59,8 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
 
     private static final StructureKnob<Integer> COIL_TIER = StructureKnobs.FIELD_RESTRICTION_COIL
         .withBlock(tier -> new ItemStack(coils[tier - 1]));
-    public static final MachineSpec<MTENaquadahFuelRefinery> SPEC = MachineSpec.builder(MTENaquadahFuelRefinery.class)
+    public static final MachineSpec<MTENaquadahFuelRefinery> SPEC = MachineSpec
+        .machineBuilder(MTENaquadahFuelRefinery.class)
         .knob(COIL_TIER)
         .unlimitedTierSkips()
         .perfectOverclocks()

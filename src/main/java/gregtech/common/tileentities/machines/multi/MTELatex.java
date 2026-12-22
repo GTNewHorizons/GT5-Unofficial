@@ -75,7 +75,7 @@ public class MTELatex extends MTEExtendedPowerMultiBlockBase<MTELatex>
         .inItem("gt.knob.place.controller", isPresent -> isPresent ? getSingularity() : null);
     private static final int PARALLEL_PER_TIER = 8;
 
-    public static final MachineSpec<MTELatex> SPEC = MachineSpec.builder(MTELatex.class)
+    public static final MachineSpec<MTELatex> SPEC = MachineSpec.machineBuilder(MTELatex.class)
         .knob(StructureKnobs.ITEM_PIPE_CASING)
         .knob(RUBBER_SINGULARITY, MTELatex::hasSingularity)
         .speed(2)

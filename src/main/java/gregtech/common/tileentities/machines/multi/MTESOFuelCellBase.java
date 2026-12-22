@@ -57,8 +57,7 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
         { "CCC", "SSS", "SSS", "SSS", "CCC" },};
     // spotless:on
 
-    public static final MachineSpec<?> SPEC = MachineSpec.builder(MTESOFuelCellBase.class)
-        .withoutEnergyHatches()
+    public static final MachineSpec<?> SPEC = MachineSpec.generatorBuilder(MTESOFuelCellBase.class)
         .build();
 
     protected MTESOFuelCellBase(int id, String langKey, String regionalName, int steamPerTick, int oxygenPerTick,

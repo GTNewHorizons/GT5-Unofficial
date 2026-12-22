@@ -127,7 +127,7 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
     protected ArrayList<FluidStack> storedFluids = null;
 
     public static final MachineSpec<?> SPEC = MachineSpec
-        .<MTEPurificationUnitBase<?>>builder(MTEPurificationUnitBase.class)
+        .<MTEPurificationUnitBase<?>>machineBuilder(MTEPurificationUnitBase.class)
         .withoutEnergyHatches()
         .knob(PARALLEL, machine -> machine.maxParallel)
         .voltage((machine, knobs) -> machine.getBasePowerUsage())

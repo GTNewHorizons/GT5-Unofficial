@@ -112,7 +112,7 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
 
     // endregion
 
-    public static final MachineSpec<MTEResearchStation> SPEC = MachineSpec.builder(MTEResearchStation.class)
+    public static final MachineSpec<MTEResearchStation> SPEC = MachineSpec.machineBuilder(MTEResearchStation.class)
         .modes(RESEARCH, SCANNER)
         .build();
 

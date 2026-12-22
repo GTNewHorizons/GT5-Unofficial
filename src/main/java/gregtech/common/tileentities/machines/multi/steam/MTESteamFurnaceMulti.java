@@ -81,7 +81,7 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
         : List.of(FURNACE);
 
     public static final MachineSpec<MTESteamFurnaceMulti> SPEC = MachineSpec
-        .builder(MTESteamFurnaceMulti.class, TIERED_SPEC)
+        .machineBuilder(MTESteamFurnaceMulti.class, TIERED_SPEC)
         .modes(MODES)
         .knob(MACHINE_TIER, machine -> machine.tierMachine)
         .mode(BLASTING, stats -> stats.euUsage(2))

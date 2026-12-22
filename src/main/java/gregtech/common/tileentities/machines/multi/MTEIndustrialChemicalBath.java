@@ -69,7 +69,7 @@ public class MTEIndustrialChemicalBath extends MTEExtendedPowerMultiBlockBase<MT
         { "  B  ", "EFCFE", "EFCFE", "EEEEE" }, { "AABAA", "AEEEA", "AEEEA", "AEEEA" } };
 
     public static final MachineSpec<MTEIndustrialChemicalBath> SPEC = MachineSpec
-        .builder(MTEIndustrialChemicalBath.class)
+        .machineBuilder(MTEIndustrialChemicalBath.class)
         .speed(5)
         .euUsage(1)
         .parallelsPerVoltageTier(4)

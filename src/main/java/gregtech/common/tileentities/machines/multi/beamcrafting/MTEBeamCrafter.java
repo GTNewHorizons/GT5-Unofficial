@@ -79,7 +79,7 @@ public class MTEBeamCrafter extends MTEBeamMultiBase<MTEBeamCrafter> implements 
 
     private GTRecipe lastRecipe;
 
-    public static final MachineSpec<MTEBeamCrafter> SPEC = MachineSpec.builder(MTEBeamCrafter.class)
+    public static final MachineSpec<MTEBeamCrafter> SPEC = MachineSpec.machineBuilder(MTEBeamCrafter.class)
         .noOverclocks()
         // the parallel helper doesn't limit parallels by power when the EU/t is 0
         .euUsage(0.0)

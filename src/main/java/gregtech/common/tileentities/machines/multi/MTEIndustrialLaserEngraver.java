@@ -79,7 +79,7 @@ public class MTEIndustrialLaserEngraver extends MTEExtendedPowerMultiBlockBase<M
     private static final Knob<Integer> LASER_TIER = Knob.ofInt("gregtech:laser_source_tier", 0, VoltageIndex.MAX);
     private static final Knob<Integer> LASER_AMPS = Knob.ofInt("gregtech:laser_source_amps", 0, 64);
     public static final MachineSpec<MTEIndustrialLaserEngraver> SPEC = MachineSpec
-        .builder(MTEIndustrialLaserEngraver.class)
+        .machineBuilder(MTEIndustrialLaserEngraver.class)
         .knob(LASER_TIER, machine -> machine.laserTier)
         .knob(LASER_AMPS, machine -> machine.laserAmps)
         .speed(SPEED_BONUS)

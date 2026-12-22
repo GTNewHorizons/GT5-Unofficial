@@ -133,7 +133,7 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
         .withBlock(MTEChemicalPlant::getCoilBlock);
     private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.METAL_MACHINE_CASING
         .withBlock(MTEChemicalPlant::getCasingBlock);
-    public static final MachineSpec<MTEChemicalPlant> SPEC = MachineSpec.builder(MTEChemicalPlant.class)
+    public static final MachineSpec<MTEChemicalPlant> SPEC = MachineSpec.machineBuilder(MTEChemicalPlant.class)
         .knob(StructureKnobs.PIPE_CASING, machine -> machine.pipeCasingTier)
         .knob(COIL_TIER, machine -> machine.coilTier)
         .knob(CASING_TIER, machine -> machine.solidCasingTier)

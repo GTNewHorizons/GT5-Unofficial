@@ -44,7 +44,8 @@ public class MTEIndustrialExtractor extends MTEExtendedPowerMultiBlockBase<MTEIn
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEIndustrialExtractor> SPEC = MachineSpec.builder(MTEIndustrialExtractor.class)
+    public static final MachineSpec<MTEIndustrialExtractor> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialExtractor.class)
         .knob(StructureKnobs.ITEM_PIPE_CASING)
         .speed(3)
         .euUsage(0.85)

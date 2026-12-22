@@ -93,8 +93,7 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     private float avgEffCache;
     private final List<Float> avgEff = new ArrayList<>(10);
 
-    public static final MachineSpec<AntimatterGenerator> SPEC = MachineSpec.builder(AntimatterGenerator.class)
-        .withoutEnergyHatches()
+    public static final MachineSpec<AntimatterGenerator> SPEC = MachineSpec.generatorBuilder(AntimatterGenerator.class)
         .knob(CATALYST, machine -> machine.lastCatalyst)
         .build();
 

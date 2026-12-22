@@ -152,7 +152,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         .inItem("gt.knob.place.input_bus", GTUtility::getIntegratedCircuit);
     private static final Knob<Integer> ASTRAL_ARRAYS = Knob.ofInt("tectech:eoh_astral_arrays", 0, ASTRAL_ARRAY_LIMIT)
         .inItem("gt.knob.place.input_bus", count -> CustomItemList.astralArrayFabricator.get(1));
-    public static final MachineSpec<MTEEyeOfHarmony> SPEC = MachineSpec.builder(MTEEyeOfHarmony.class)
+    public static final MachineSpec<MTEEyeOfHarmony> SPEC = MachineSpec.machineBuilder(MTEEyeOfHarmony.class)
         .withoutEnergyHatches()
         .knob(COMPRESSION, machine -> machine.spacetimeCompressionFieldMetadata)
         .knob(TIME_DILATION, machine -> machine.timeAccelerationFieldMetadata)

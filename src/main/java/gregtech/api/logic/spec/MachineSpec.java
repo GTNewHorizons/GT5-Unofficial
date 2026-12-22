@@ -14,6 +14,7 @@ import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import gregtech.api.interfaces.tileentity.FuelGenerator;
 import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.knob.Knob;
 import gregtech.api.logic.knob.KnobList;
@@ -35,7 +36,7 @@ import gregtech.api.util.OverclockCalculator;
  *
  * <pre>
  * 
- * public static final MachineSpec&lt;MTEIndustrialSifter&gt; SPEC = MachineSpec.builder(MTEIndustrialSifter.class)
+ * public static final MachineSpec&lt;MTEIndustrialSifter&gt; SPEC = MachineSpec.machineBuilder(MTEIndustrialSifter.class)
  *     .speed(5.0)
  *     .euUsage(0.75)
  *     .parallelsPerVoltageTier(4)
@@ -49,7 +50,7 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
     private static final List<KnobEntry<?>> ENERGY_HATCH_KNOBS = List.of(
         new KnobEntry<>(Knobs.ENERGY_HATCH, MTEMultiBlockBase::getBestEnergyHatch),
         new KnobEntry<>(Knobs.ENERGY_HATCH_COUNT, MTEMultiBlockBase::countEnergyHatches));
-    private static final MachineSpec<MTEMultiBlockBase> DEFAULT = builder(MTEMultiBlockBase.class).build();
+    private static final MachineSpec<MTEMultiBlockBase> DEFAULT = machineBuilder(MTEMultiBlockBase.class).build();
 
     private final Class<M> machineClass;
     private final List<MachineMode> modes;
@@ -59,31 +60,37 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
     @Nullable
     private final NeiSettings neiSettings;
 
-    private MachineSpec(Builder<M> builder) {
-        this.machineClass = builder.machineClass;
-        this.modes = builder.modes;
-        this.knobs = List.copyOf(builder.knobs);
-        this.entries = List.copyOf(builder.entries);
-        this.usesEnergyHatches = builder.usesEnergyHatches;
-        this.neiSettings = builder.neiSettings;
+    private MachineSpec(Declarations<M> declarations) {
+        this.machineClass = declarations.machineClass;
+        this.modes = declarations.modes;
+        this.knobs = List.copyOf(declarations.knobs);
+        this.entries = List.copyOf(declarations.entries);
+        this.usesEnergyHatches = declarations.usesEnergyHatches;
+        this.neiSettings = declarations.neiSettings;
     }
 
-    public static <M extends MTEMultiBlockBase> Builder<M> builder(Class<? super M> machineClass) {
-        return new Builder<>(machineClass, null);
+    public static <M extends MTEMultiBlockBase> MachineBuilder<M> machineBuilder(Class<? super M> machineClass) {
+        return new MachineBuilder<>(machineClass, null);
     }
 
     /**
      * Starts from the modes, knobs, and behaviours of {@code parent}.
      *
-     * @throws IllegalArgumentException when {@code parent} isn't the spec of a superclass of {@code machineClass}
+     * @throws IllegalArgumentException when {@code parent} isn't the spec of a superclass of {@code machineClass}, or
+     *                                  when {@code machineClass} implements {@link FuelGenerator}
      */
-    public static <M extends MTEMultiBlockBase> Builder<M> builder(Class<? super M> machineClass,
+    public static <M extends MTEMultiBlockBase> MachineBuilder<M> machineBuilder(Class<? super M> machineClass,
         MachineSpec<?> parent) {
         if (!parent.machineClass.isAssignableFrom(machineClass)) {
             throw new IllegalArgumentException(
                 "the spec of " + parent.machineClass.getName() + " can't be the parent of " + machineClass.getName());
         }
-        return new Builder<>(machineClass, parent);
+        return new MachineBuilder<>(machineClass, parent);
+    }
+
+    public static <M extends MTEMultiBlockBase & FuelGenerator> GeneratorBuilder<M> generatorBuilder(
+        Class<M> machineClass) {
+        return new GeneratorBuilder<>(machineClass);
     }
 
     /** Returns the spec of the nearest class from {@code machineClass} up that has one. */
@@ -278,70 +285,89 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
         return totals;
     }
 
-    public static final class Builder<M extends MTEMultiBlockBase> extends Scope<M, Builder<M>> {
+    /**
+     * {@link MachineBuilder} and {@link GeneratorBuilder} share these methods. {@link #build} registers the spec of the
+     * machine class.
+     */
+    public sealed interface SpecBuilder<M extends MTEMultiBlockBase, S extends SpecBuilder<M, S>> permits MachineBuilder,GeneratorBuilder {
 
-        private List<MachineMode> modes;
-        private final List<KnobEntry<?>> knobs;
-        private boolean usesEnergyHatches;
-        @Nullable
-        private NeiSettings neiSettings;
-
-        // the class literal of a generic machine class, such as `MTEPurificationUnitBase.class`, is raw
-        @SuppressWarnings("unchecked")
-        private Builder(Class<? super M> machineClass, @Nullable MachineSpec<?> parent) {
-            super(
-                (Class<M>) machineClass,
-                parent == null ? new ArrayList<>() : new ArrayList<>(parent.entries),
-                List.of(),
-                true);
-            this.modes = parent == null ? List.of() : parent.modes;
-            this.knobs = new ArrayList<>(parent == null ? ENERGY_HATCH_KNOBS : parent.knobs);
-            this.usesEnergyHatches = parent == null || parent.usesEnergyHatches;
-            this.neiSettings = parent == null ? null : parent.neiSettings;
-        }
-
-        public Builder<M> modes(MachineMode... machineModes) {
+        default S modes(MachineMode... machineModes) {
             return modes(List.of(machineModes));
         }
 
         /** The first mode is the default, and the modes are in the order of the mode button. */
-        public Builder<M> modes(List<MachineMode> machineModes) {
-            this.modes = List.copyOf(machineModes);
-            return this;
+        @SuppressWarnings("unchecked")
+        default S modes(List<MachineMode> machineModes) {
+            readDeclarations().modes = List.copyOf(machineModes);
+            return (S) this;
         }
 
         /**
          * Adds a knob whose value {@code getter} reads from a placed machine. The getter replaces the getter of a knob
          * of the parent spec, or of an energy hatch knob.
          */
-        public <T> Builder<M> knob(Knob<T> knob, Function<M, T> getter) {
-            final KnobEntry<T> entry = new KnobEntry<>(knob, machine -> getter.apply(machineClass.cast(machine)));
-            final int index = indexOfKnob(knob);
-            if (index < 0) knobs.add(entry);
-            else knobs.set(index, entry);
-            return this;
+        @SuppressWarnings("unchecked")
+        default <T> S knob(Knob<T> knob, Function<M, T> getter) {
+            readDeclarations().putKnob(knob, getter);
+            return (S) this;
         }
 
-        public <T> Builder<M> knob(Knob<T> knob) {
+        default <T> S knob(Knob<T> knob) {
             return knob(knob, machine -> machine.getKnob(knob));
         }
 
-        private int indexOfKnob(Knob<?> knob) {
-            for (int index = 0; index < knobs.size(); index++) {
-                if (knobs.get(index)
-                    .knob() == knob) return index;
+        default MachineSpec<M> buildParent() {
+            return new MachineSpec<>(readDeclarations());
+        }
+
+        /** @throws IllegalStateException when the machine class has a spec already */
+        default MachineSpec<M> build() {
+            final MachineSpec<M> spec = new MachineSpec<>(readDeclarations());
+            if (SPECS.putIfAbsent(spec.machineClass, spec) != null) {
+                throw new IllegalStateException("a second spec for " + spec.machineClass.getName());
             }
-            return -1;
+            return spec;
+        }
+
+        // the builder of a SpecBuilder<M, S> collects the declarations of the spec of M
+        @SuppressWarnings("unchecked")
+        private Declarations<M> readDeclarations() {
+            final Declarations<?> declarations = switch (this) {
+                case MachineBuilder<?> builder -> builder.declarations;
+                case GeneratorBuilder<?> builder -> builder.declarations;
+            };
+            return (Declarations<M>) declarations;
+        }
+    }
+
+    /** A machine spec starts with the energy hatch knobs. */
+    public static final class MachineBuilder<M extends MTEMultiBlockBase> extends Scope<M, MachineBuilder<M>>
+        implements SpecBuilder<M, MachineBuilder<M>> {
+
+        private final Declarations<M> declarations;
+
+        private MachineBuilder(Class<? super M> machineClass, @Nullable MachineSpec<?> parent) {
+            this(new Declarations<>(machineClass, parent, ENERGY_HATCH_KNOBS));
+        }
+
+        private MachineBuilder(Declarations<M> declarations) {
+            super(declarations.machineClass, declarations.entries, List.of(), true);
+            if (FuelGenerator.class.isAssignableFrom(declarations.machineClass)) {
+                throw new IllegalArgumentException(
+                    declarations.machineClass.getName()
+                        + " is a FuelGenerator. Start its spec with generatorBuilder()");
+            }
+            this.declarations = declarations;
         }
 
         /** Drops the energy hatch knobs, and the voltage and amperage of the hatches in the calculator. */
-        public Builder<M> withoutEnergyHatches() {
-            knobs.removeAll(ENERGY_HATCH_KNOBS);
-            usesEnergyHatches = false;
+        public MachineBuilder<M> withoutEnergyHatches() {
+            declarations.knobs.removeAll(ENERGY_HATCH_KNOBS);
+            declarations.usesEnergyHatches = false;
             return this;
         }
 
-        public Builder<M> neiRecipeView(Function<M, String> tierLabel, EnergyLines energyLines) {
+        public MachineBuilder<M> neiRecipeView(Function<M, String> tierLabel, EnergyLines energyLines) {
             return neiRecipeView((machine, firstValues) -> firstValues, tierLabel, energyLines);
         }
 
@@ -351,31 +377,68 @@ public final class MachineSpec<M extends MTEMultiBlockBase> {
          * each knob at the first value. {@code tierLabel} returns the tier in the title of the page, and
          * {@code energyLines} draws the lines below each recipe.
          */
-        public Builder<M> neiRecipeView(BiFunction<M, KnobValues, KnobValues> neiKnobs, Function<M, String> tierLabel,
-            EnergyLines energyLines) {
-            this.neiSettings = new NeiSettings(
+        public MachineBuilder<M> neiRecipeView(BiFunction<M, KnobValues, KnobValues> neiKnobs,
+            Function<M, String> tierLabel, EnergyLines energyLines) {
+            declarations.neiSettings = new NeiSettings(
                 (machine, firstValues) -> neiKnobs.apply(machineClass.cast(machine), firstValues),
                 machine -> tierLabel.apply(machineClass.cast(machine)),
                 energyLines);
             return this;
         }
 
-        public MachineSpec<M> buildParent() {
-            return new MachineSpec<>(this);
-        }
-
-        /** @throws IllegalStateException when the machine class has a spec already */
-        public MachineSpec<M> build() {
-            final MachineSpec<M> spec = new MachineSpec<>(this);
-            if (SPECS.putIfAbsent(machineClass, spec) != null) {
-                throw new IllegalStateException("a second spec for " + machineClass.getName());
-            }
-            return spec;
-        }
-
         @Override
-        Builder<M> self() {
+        MachineBuilder<M> self() {
             return this;
+        }
+    }
+
+    /**
+     * A generator spec doesn't have the recipe behaviours of {@link Scope} or the energy hatch knobs. The fuel use of a
+     * generator comes from {@link FuelGenerator#createFuelCalculator}.
+     */
+    public static final class GeneratorBuilder<M extends MTEMultiBlockBase & FuelGenerator>
+        implements SpecBuilder<M, GeneratorBuilder<M>> {
+
+        private final Declarations<M> declarations;
+
+        private GeneratorBuilder(Class<M> machineClass) {
+            this.declarations = new Declarations<>(machineClass, null, List.of());
+            declarations.usesEnergyHatches = false;
+        }
+    }
+
+    private static final class Declarations<M extends MTEMultiBlockBase> {
+
+        private final Class<M> machineClass;
+        private final List<Entry> entries;
+        private List<MachineMode> modes;
+        private final List<KnobEntry<?>> knobs;
+        private boolean usesEnergyHatches;
+        @Nullable
+        private NeiSettings neiSettings;
+
+        // the class literal of a generic machine class, such as `MTEPurificationUnitBase.class`, is raw
+        @SuppressWarnings("unchecked")
+        private Declarations(Class<? super M> machineClass, @Nullable MachineSpec<?> parent,
+            List<KnobEntry<?>> firstKnobs) {
+            this.machineClass = (Class<M>) machineClass;
+            this.entries = parent == null ? new ArrayList<>() : new ArrayList<>(parent.entries);
+            this.modes = parent == null ? List.of() : parent.modes;
+            this.knobs = new ArrayList<>(parent == null ? firstKnobs : parent.knobs);
+            this.usesEnergyHatches = parent == null || parent.usesEnergyHatches;
+            this.neiSettings = parent == null ? null : parent.neiSettings;
+        }
+
+        private <T> void putKnob(Knob<T> knob, Function<M, T> getter) {
+            final KnobEntry<T> entry = new KnobEntry<>(knob, machine -> getter.apply(machineClass.cast(machine)));
+            for (int index = 0; index < knobs.size(); index++) {
+                if (knobs.get(index)
+                    .knob() == knob) {
+                    knobs.set(index, entry);
+                    return;
+                }
+            }
+            knobs.add(entry);
         }
     }
 

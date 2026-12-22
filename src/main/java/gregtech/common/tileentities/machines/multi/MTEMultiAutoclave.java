@@ -64,7 +64,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAutoclave>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    public static final MachineSpec<MTEMultiAutoclave> SPEC = MachineSpec.builder(MTEMultiAutoclave.class)
+    public static final MachineSpec<MTEMultiAutoclave> SPEC = MachineSpec.machineBuilder(MTEMultiAutoclave.class)
         .knob(StructureKnobs.COIL)
         .knob(StructureKnobs.PIPE_CASING)
         .knob(StructureKnobs.ITEM_PIPE_CASING)

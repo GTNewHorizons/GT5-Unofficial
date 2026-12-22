@@ -55,7 +55,7 @@ public abstract class TileEntityModuleAssembler extends TileEntityModuleBase imp
 
     private static final Knob<Integer> PARALLEL_SETTING = Knob.ofInt("gtnhintergalactic:assembler_parallel", 1, 64);
     public static final MachineSpec<TileEntityModuleAssembler> SPEC = MachineSpec
-        .builder(TileEntityModuleAssembler.class)
+        .machineBuilder(TileEntityModuleAssembler.class)
         .withoutEnergyHatches()
         .knob(PARALLEL_SETTING, machine -> machine.parallelParameter.getValue())
         .voltage((machine, knobs) -> V[machine.tTier])

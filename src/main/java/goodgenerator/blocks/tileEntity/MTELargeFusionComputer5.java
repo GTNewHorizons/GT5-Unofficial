@@ -28,7 +28,7 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
 public class MTELargeFusionComputer5 extends MTELargeFusionComputer {
 
     public static final MachineSpec<MTELargeFusionComputer5> SPEC = MachineSpec
-        .builder(MTELargeFusionComputer5.class, PARENT_SPEC)
+        .machineBuilder(MTELargeFusionComputer5.class, PARENT_SPEC)
         .perfectOverclocks()
         .build();
 

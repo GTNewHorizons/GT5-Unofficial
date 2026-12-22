@@ -70,7 +70,7 @@ public class MTEOilCracker extends MTEEnhancedMultiBlockBase<MTEOilCracker>
     private static final byte CASING_INDEX = 49;
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEOilCracker> SPEC = MachineSpec.builder(MTEOilCracker.class)
+    public static final MachineSpec<MTEOilCracker> SPEC = MachineSpec.machineBuilder(MTEOilCracker.class)
         .knob(StructureKnobs.COIL)
         .euUsage(
             (machine, knobs) -> 1.0 - Math.min(

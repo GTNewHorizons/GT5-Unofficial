@@ -95,7 +95,7 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
     private static final float MAX_PARALLEL_MULTIPLIER = 2;
     private static final Knob<Float> PARALLEL_MODIFIER = Knob
         .ofValues("gregtech:exothermic_parallel_modifier", List.of(1f, MAX_PARALLEL_MULTIPLIER), String::valueOf);
-    public static final MachineSpec<MTEExothermicHearth> SPEC = MachineSpec.builder(MTEExothermicHearth.class)
+    public static final MachineSpec<MTEExothermicHearth> SPEC = MachineSpec.machineBuilder(MTEExothermicHearth.class)
         .knob(StructureKnobs.COIL)
         .knob(PARALLEL_MODIFIER, machine -> machine.parallelModifier)
         .totalInputVoltage()

@@ -51,7 +51,7 @@ class MachineSpecTest {
     @ParameterizedTest
     @MethodSource("listParallels")
     void behaviourUnderWhenCountsOnlyAtTheKnobValue(int parallels, int extraParallels, int ignoredWidth) {
-        final UnaryOperator<MachineSpec.Builder<MTEMultiBlockBase>> body = spec -> spec.parallels(parallels)
+        final UnaryOperator<MachineSpec.MachineBuilder<MTEMultiBlockBase>> body = spec -> spec.parallels(parallels)
             .when(UPGRADED, true, stats -> stats.parallels(extraParallels));
         final int upgraded = createCalculator(body, new KnobValues().with(UPGRADED, true)).getParallel();
         final int basic = createCalculator(body, new KnobValues().with(UPGRADED, false)).getParallel();
@@ -62,7 +62,7 @@ class MachineSpecTest {
     @ParameterizedTest
     @MethodSource("listParallels")
     void doublingBehaviourDoublesAtEachLaterValue(int ignoredParallels, int baseParallels, int ignoredWidth) {
-        final UnaryOperator<MachineSpec.Builder<MTEMultiBlockBase>> body = spec -> spec
+        final UnaryOperator<MachineSpec.MachineBuilder<MTEMultiBlockBase>> body = spec -> spec
             .parallelsDoublingPerTier(TIER, baseParallels);
 
         for (int tier = 1; tier < 8; tier++) {
@@ -95,9 +95,10 @@ class MachineSpecTest {
         assertEquals(first * second, both.getDurationModifier(), 1e-9);
     }
 
-    private static OverclockCalculator createCalculator(UnaryOperator<MachineSpec.Builder<MTEMultiBlockBase>> body,
-        KnobValues knobs) {
-        final MachineSpec.Builder<MTEMultiBlockBase> builder = MachineSpec.builder(MTEMultiBlockBase.class)
+    private static OverclockCalculator createCalculator(
+        UnaryOperator<MachineSpec.MachineBuilder<MTEMultiBlockBase>> body, KnobValues knobs) {
+        final MachineSpec.MachineBuilder<MTEMultiBlockBase> builder = MachineSpec
+            .machineBuilder(MTEMultiBlockBase.class)
             .withoutEnergyHatches();
         return body.apply(builder)
             .buildParent()

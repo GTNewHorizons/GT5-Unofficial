@@ -84,7 +84,8 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
 
     private static final StructureKnob<Integer> TOWER_HEIGHT = StructureKnobs.HEIGHT.range(2, 11)
         .withChannelValue(height -> height + 1);
-    public static final MachineSpec<MTEAdvDistillationTower> SPEC = MachineSpec.builder(MTEAdvDistillationTower.class)
+    public static final MachineSpec<MTEAdvDistillationTower> SPEC = MachineSpec
+        .machineBuilder(MTEAdvDistillationTower.class)
         .modes(TOWER, DISTILLERY)
         .knob(TOWER_HEIGHT, machine -> machine.height)
         .mode(

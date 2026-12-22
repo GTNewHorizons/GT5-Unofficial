@@ -65,7 +65,7 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
             .toList(),
         impurity -> Math.round(impurity * 100) + "%");
     public static final MachineSpec<MTEBoardProcessorModule> SPEC = MachineSpec
-        .builder(MTEBoardProcessorModule.class, MTENanochipAssemblyModuleBase.SPEC)
+        .machineBuilder(MTEBoardProcessorModule.class, MTENanochipAssemblyModuleBase.SPEC)
         .knob(IMPURITY, MTEBoardProcessorModule::getImpurityPercentage)
         .build();
 

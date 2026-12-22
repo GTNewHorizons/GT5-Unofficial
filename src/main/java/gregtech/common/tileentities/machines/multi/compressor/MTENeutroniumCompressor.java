@@ -56,7 +56,8 @@ public class MTENeutroniumCompressor extends MTEExtendedPowerMultiBlockBase<MTEN
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTENeutroniumCompressor> SPEC = MachineSpec.builder(MTENeutroniumCompressor.class)
+    public static final MachineSpec<MTENeutroniumCompressor> SPEC = MachineSpec
+        .machineBuilder(MTENeutroniumCompressor.class)
         .parallels(8)
         .requires(
             "gregtech.spec.no_black_hole_recipes",

@@ -90,7 +90,7 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
 
     private static final Knob<Double> SPEEDUP = Knob
         .ofValues("gregtech:mass_solidifier_speedup", List.of(1.0D, MAX_SPEEDUP), String::valueOf);
-    public static final MachineSpec<MTEMassSolidifier> SPEC = MachineSpec.builder(MTEMassSolidifier.class)
+    public static final MachineSpec<MTEMassSolidifier> SPEC = MachineSpec.machineBuilder(MTEMassSolidifier.class)
         .knob(SPEEDUP, machine -> machine.speedup)
         .speed((machine, knobs) -> knobs.get(SPEEDUP))
         .euUsage(EU_MODIFIER)

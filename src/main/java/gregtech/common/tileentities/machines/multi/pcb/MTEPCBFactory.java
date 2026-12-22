@@ -144,7 +144,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     private final ArrayList<MTEHatchNanite> naniteBuses = new ArrayList<>();
     private static final byte mTextureBitmap = 0b1;
 
-    public static final MachineSpec<MTEPCBFactory> SPEC = MachineSpec.builder(MTEPCBFactory.class)
+    public static final MachineSpec<MTEPCBFactory> SPEC = MachineSpec.machineBuilder(MTEPCBFactory.class)
         .knob(STRUCTURE_TIER, machine -> (int) machine.mTier)
         .knob(NANITE_COUNT, machine -> machine.naniteCount)
         .knob(

@@ -132,7 +132,7 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     public int para;
     /** The parent spec of the large fusion computers. Each child spec adds the overclock factors. */
     protected static final MachineSpec<MTELargeFusionComputer> PARENT_SPEC = MachineSpec
-        .builder(MTELargeFusionComputer.class)
+        .machineBuilder(MTELargeFusionComputer.class)
         .withoutEnergyHatches()
         .knob(Knobs.ENERGY_HATCH, MTELargeFusionComputer::getBestEnergyHatch)
         .knob(ENERGY_HATCH_COUNT, MTELargeFusionComputer::countEnergyHatches)
@@ -165,7 +165,7 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
             EnergyLines.EU)
         .buildParent();
     public static final MachineSpec<MTELargeFusionComputer> SPEC = MachineSpec
-        .builder(MTELargeFusionComputer.class, PARENT_SPEC)
+        .machineBuilder(MTELargeFusionComputer.class, PARENT_SPEC)
         .overclockFactors(2, 2)
         .build();
     private static final ClassValue<IStructureDefinition<MTELargeFusionComputer>> STRUCTURE_DEFINITION = new ClassValue<>() {

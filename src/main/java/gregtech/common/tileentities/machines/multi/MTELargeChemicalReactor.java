@@ -66,7 +66,8 @@ public class MTELargeChemicalReactor extends MTEEnhancedMultiBlockBase<MTELargeC
     private static final int CASING_INDEX = 176;
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTELargeChemicalReactor> SPEC = MachineSpec.builder(MTELargeChemicalReactor.class)
+    public static final MachineSpec<MTELargeChemicalReactor> SPEC = MachineSpec
+        .machineBuilder(MTELargeChemicalReactor.class)
         .perfectOverclocks()
         .build();
 

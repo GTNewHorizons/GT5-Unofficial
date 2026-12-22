@@ -97,8 +97,7 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
         { "C~C", "SIS", "SIS", "SIS", "SIS", "SIS", "SIS", "SIS", "SIS", "CMC" },
         { "CCC", "CSC", "CSC", "CSC", "CSC", "CSC", "CSC", "CSC", "CSC", "CCC" }, };
 
-    public static final MachineSpec<MTELargeRocketEngine> SPEC = MachineSpec.builder(MTELargeRocketEngine.class)
-        .withoutEnergyHatches()
+    public static final MachineSpec<MTELargeRocketEngine> SPEC = MachineSpec.generatorBuilder(MTELargeRocketEngine.class)
         .knob(Knobs.ENGINE_BOOST, machine -> machine.boostEu)
         .build();
 

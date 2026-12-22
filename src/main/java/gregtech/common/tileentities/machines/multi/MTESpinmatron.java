@@ -146,7 +146,7 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
     private static final Knob<Integer> SPIN_MODE = Knob.ofInt("gregtech:spinmatron_mode", 0, 2);
     private static final Knob<Boolean> TIER2_FLUID = Knob.ofBoolean("gregtech:spinmatron_tier2_fluid");
     private static final Knob<Integer> ROTOR_LEVELS = Knob.ofInt("gregtech:spinmatron_rotor_levels", 0, 64);
-    public static final MachineSpec<MTESpinmatron> SPEC = MachineSpec.builder(MTESpinmatron.class)
+    public static final MachineSpec<MTESpinmatron> SPEC = MachineSpec.machineBuilder(MTESpinmatron.class)
         .knob(SPIN_MODE, machine -> (int) machine.mode)
         .knob(TIER2_FLUID, machine -> machine.tier2Fluid)
         .knob(ROTOR_LEVELS, MTESpinmatron::getSumRotorLevels)

@@ -32,7 +32,8 @@ import gtnhintergalactic.tile.multi.elevator.ElevatorUtil;
 @IMetaTileEntity.SkipGenerateDescription
 public class TileEntityModuleResearch extends TileEntityModuleBase {
 
-    public static final MachineSpec<TileEntityModuleResearch> SPEC = MachineSpec.builder(TileEntityModuleResearch.class)
+    public static final MachineSpec<TileEntityModuleResearch> SPEC = MachineSpec
+        .machineBuilder(TileEntityModuleResearch.class)
         .withoutEnergyHatches()
         .voltage((machine, knobs) -> V[machine.tTier])
         .singleAmperage()

@@ -150,8 +150,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
     private final ArrayList<MTEHatchToxicResidueSensor> sensorHatches = new ArrayList<>();
 
     public static final MachineSpec<MTELargeNeutralizationEngine> SPEC = MachineSpec
-        .builder(MTELargeNeutralizationEngine.class)
-        .withoutEnergyHatches()
+        .generatorBuilder(MTELargeNeutralizationEngine.class)
         .knob(MAX_FLUID_USE, MTELargeNeutralizationEngine::getMaxFluidUse)
         .knob(BOOSTER, machine -> Booster.of(machine.boosterEUBoost))
         .build();

@@ -125,7 +125,7 @@ public class MTEIndustrialElectromagneticSeparator
     private static final Knob<MagnetTiers> MAGNET = Knob
         .ofValuesOrNone("gregtech:electromagnet", () -> Arrays.asList(MagnetTiers.values()), MagnetTiers::name);
     public static final MachineSpec<MTEIndustrialElectromagneticSeparator> SPEC = MachineSpec
-        .builder(MTEIndustrialElectromagneticSeparator.class)
+        .machineBuilder(MTEIndustrialElectromagneticSeparator.class)
         .modes(SEPARATOR, POLARIZER)
         .knob(MAGNET, MTEIndustrialElectromagneticSeparator::findMagnet)
         .knob(Knobs.EXOTIC_ENERGY_HATCH, machine -> !machine.mExoticEnergyHatches.isEmpty())

@@ -73,7 +73,8 @@ public class MTEMegaAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTE
     private double energyDiscount = 1;
     private CoilType coilType = CoilType.Unknown;
 
-    public static final MachineSpec<MTEMegaAlloyBlastSmelter> SPEC = MachineSpec.builder(MTEMegaAlloyBlastSmelter.class)
+    public static final MachineSpec<MTEMegaAlloyBlastSmelter> SPEC = MachineSpec
+        .machineBuilder(MTEMegaAlloyBlastSmelter.class)
         .knob(StructureKnobs.COIL)
         .knob(StructureKnobs.GLASS)
         .totalInputVoltage()

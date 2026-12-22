@@ -57,7 +57,8 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESteamMacerator extends MTESteamMultiBlockBase<MTESteamMacerator> implements ISurvivalConstructable {
 
-    public static final MachineSpec<MTESteamMacerator> SPEC = MachineSpec.builder(MTESteamMacerator.class, TIERED_SPEC)
+    public static final MachineSpec<MTESteamMacerator> SPEC = MachineSpec
+        .machineBuilder(MTESteamMacerator.class, TIERED_SPEC)
         .knob(MACHINE_TIER, machine -> machine.tierMachine)
         .build();
 

@@ -61,7 +61,7 @@ public class MTEPyrolyseOven extends MTEExtendedPowerMultiBlockBase<MTEPyrolyseO
     private static final int OFFSET_Z = 0;
     private int casingAmount;
 
-    public static final MachineSpec<MTEPyrolyseOven> SPEC = MachineSpec.builder(MTEPyrolyseOven.class)
+    public static final MachineSpec<MTEPyrolyseOven> SPEC = MachineSpec.machineBuilder(MTEPyrolyseOven.class)
         .knob(StructureKnobs.COIL)
         .speed(
             (machine, knobs) -> (1.0 + knobs.get(StructureKnobs.COIL)

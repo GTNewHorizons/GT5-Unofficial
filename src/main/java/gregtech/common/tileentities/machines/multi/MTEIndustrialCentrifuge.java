@@ -72,7 +72,8 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
     private static final double MOMENTUM_MAX = 100D;
     // momentum grows while the centrifuge runs
     private static final Knob<Integer> MOMENTUM = Knob.ofInt("gregtech:centrifuge_momentum", 0, (int) MOMENTUM_MAX);
-    public static final MachineSpec<MTEIndustrialCentrifuge> SPEC = MachineSpec.builder(MTEIndustrialCentrifuge.class)
+    public static final MachineSpec<MTEIndustrialCentrifuge> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialCentrifuge.class)
         .knob(MOMENTUM, machine -> machine.momentum)
         .euUsage(EU_EFFICIENCY)
         .speed((machine, knobs) -> getSpeedWithMomentum(knobs.get(MOMENTUM)))

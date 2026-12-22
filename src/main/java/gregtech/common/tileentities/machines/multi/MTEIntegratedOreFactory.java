@@ -107,7 +107,8 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
         createOreFactoryMode(5, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_THERMAL),
         createOreFactoryMode(6, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_FORGE));
 
-    public static final MachineSpec<MTEIntegratedOreFactory> SPEC = MachineSpec.builder(MTEIntegratedOreFactory.class)
+    public static final MachineSpec<MTEIntegratedOreFactory> SPEC = MachineSpec
+        .machineBuilder(MTEIntegratedOreFactory.class)
         .modes(MODES)
         .knob(ORE_COUNT, machine -> machine.maxParallel)
         .noOverclocks()

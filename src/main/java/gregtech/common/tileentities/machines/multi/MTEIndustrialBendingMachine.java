@@ -51,7 +51,7 @@ public class MTEIndustrialBendingMachine extends MTEExtendedPowerMultiBlockBase<
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     public static final MachineSpec<MTEIndustrialBendingMachine> SPEC = MachineSpec
-        .builder(MTEIndustrialBendingMachine.class)
+        .machineBuilder(MTEIndustrialBendingMachine.class)
         .speed(6)
         .euUsage(1)
         .parallelsPerVoltageTier(6)

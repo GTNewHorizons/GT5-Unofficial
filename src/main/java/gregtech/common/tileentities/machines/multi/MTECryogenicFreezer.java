@@ -67,7 +67,7 @@ public class MTECryogenicFreezer extends MTEExtendedPowerMultiBlockBase<MTECryog
     private static final double EU_MODIFIER = 0.9D;
     private static final int CRYOTHEUM_PER_SECOND = 10;
 
-    public static final MachineSpec<MTECryogenicFreezer> SPEC = MachineSpec.builder(MTECryogenicFreezer.class)
+    public static final MachineSpec<MTECryogenicFreezer> SPEC = MachineSpec.machineBuilder(MTECryogenicFreezer.class)
         .speed(SPEED_BONUS)
         .euUsage(EU_MODIFIER)
         .parallels(PARALLELS)

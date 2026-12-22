@@ -52,7 +52,7 @@ public class MTEIndustrialFormingPress extends MTEExtendedPowerMultiBlockBase<MT
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     public static final MachineSpec<MTEIndustrialFormingPress> SPEC = MachineSpec
-        .builder(MTEIndustrialFormingPress.class)
+        .machineBuilder(MTEIndustrialFormingPress.class)
         .speed(6)
         .euUsage(1)
         .parallelsPerVoltageTier(6)

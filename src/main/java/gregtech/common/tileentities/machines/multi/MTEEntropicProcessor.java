@@ -61,7 +61,7 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
 
     private static final StructureKnob<Integer> CONSTRUCT_TIER = StructureKnobs.ALCHEMICAL_CONSTRUCT;
     private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.ALCHEMICAL_CASING;
-    public static final MachineSpec<MTEEntropicProcessor> SPEC = MachineSpec.builder(MTEEntropicProcessor.class)
+    public static final MachineSpec<MTEEntropicProcessor> SPEC = MachineSpec.machineBuilder(MTEEntropicProcessor.class)
         .knob(CASING_TIER, MTEEntropicProcessor::getCasingTier)
         .knob(CONSTRUCT_TIER, MTEEntropicProcessor::getConstructTier)
         .perfectOverclocks((machine, knobs) -> knobs.get(CASING_TIER) + 1)

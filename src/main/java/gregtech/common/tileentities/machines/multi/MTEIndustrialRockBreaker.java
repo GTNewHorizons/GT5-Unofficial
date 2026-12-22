@@ -75,7 +75,8 @@ public class MTEIndustrialRockBreaker extends MTEExtendedPowerMultiBlockBase<MTE
         { "CACCCAC", "ABACABA", "ABACABA", "ABACABA", "CCCCCCC" },
         { "  ACA  ", "       ", "       ", "       ", "  ACA  " } };
 
-    public static final MachineSpec<MTEIndustrialRockBreaker> SPEC = MachineSpec.builder(MTEIndustrialRockBreaker.class)
+    public static final MachineSpec<MTEIndustrialRockBreaker> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialRockBreaker.class)
         .speed(3)
         .euUsage(0.75)
         .parallelsPerVoltageTier(8)

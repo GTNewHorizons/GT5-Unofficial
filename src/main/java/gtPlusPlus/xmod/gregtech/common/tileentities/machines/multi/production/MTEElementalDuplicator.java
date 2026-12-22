@@ -64,7 +64,7 @@ public class MTEElementalDuplicator extends MTEExtendedPowerMultiBlockBase<MTEEl
         { "   CAC   ", "  ABFBA  ", " ABFGFBA ", "CBFGDGFBC", "AFGDDDGFA", "CBFGDGFBC", " ABFGFBA ", "  ABFBA  ", "   CAC   " },
         { "   CCC   ", "  CCCCC  ", " CCCCCCC ", "CCCCCCCCC", "CCCCCCCCC", "CCCCCCCCC", " CCCCCCC ", "  CCCCC  ", "   CCC   " }, };
 
-    public static final MachineSpec<MTEElementalDuplicator> SPEC = MachineSpec.builder(MTEElementalDuplicator.class)
+    public static final MachineSpec<MTEElementalDuplicator> SPEC = MachineSpec.machineBuilder(MTEElementalDuplicator.class)
         .speed(2)
         .euUsage(1)
         .perfectOverclocks()

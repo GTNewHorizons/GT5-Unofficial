@@ -84,7 +84,7 @@ public class MTEIsaMill extends MTEExtendedPowerMultiBlockBase<MTEIsaMill>
     // spotless:on
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEIsaMill> SPEC = MachineSpec.builder(MTEIsaMill.class)
+    public static final MachineSpec<MTEIsaMill> SPEC = MachineSpec.machineBuilder(MTEIsaMill.class)
         .perfectOverclocks()
         .build();
 

@@ -51,7 +51,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTESteamCentrifuge extends MTESteamMultiBlockBase<MTESteamCentrifuge> implements ISurvivalConstructable {
 
     public static final MachineSpec<MTESteamCentrifuge> SPEC = MachineSpec
-        .builder(MTESteamCentrifuge.class, TIERED_SPEC)
+        .machineBuilder(MTESteamCentrifuge.class, TIERED_SPEC)
         .knob(MACHINE_TIER, machine -> machine.tierMachine)
         .build();
 

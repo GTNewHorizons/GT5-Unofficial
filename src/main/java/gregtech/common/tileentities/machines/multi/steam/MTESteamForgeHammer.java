@@ -59,7 +59,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTESteamForgeHammer extends MTESteamMultiBlockBase<MTESteamForgeHammer> implements ISurvivalConstructable {
 
     public static final MachineSpec<MTESteamForgeHammer> SPEC = MachineSpec
-        .builder(MTESteamForgeHammer.class, TIERED_SPEC)
+        .machineBuilder(MTESteamForgeHammer.class, TIERED_SPEC)
         .knob(MACHINE_TIER, machine -> machine.tierMachine)
         .build();
 

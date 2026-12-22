@@ -81,7 +81,7 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
         { "BBB", "BCB", "BCB", "BCB", "BBB", "B B" } };
 
     private static final Knob<Integer> POND_TIER = Knob.ofInt("gregtech:algae_pond_tier", 0, 13);
-    public static final MachineSpec<MTEAlgaePond> SPEC = MachineSpec.builder(MTEAlgaePond.class)
+    public static final MachineSpec<MTEAlgaePond> SPEC = MachineSpec.machineBuilder(MTEAlgaePond.class)
         .knob(POND_TIER, machine -> machine.tier)
         .noOverclocks()
         .recipeRule(

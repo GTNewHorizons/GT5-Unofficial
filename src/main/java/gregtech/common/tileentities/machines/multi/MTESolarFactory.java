@@ -111,7 +111,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
             "gt.knob.place.input_bus",
             tier -> validWafers.get(tier - 1)
                 .getLeft());
-    public static final MachineSpec<MTESolarFactory> SPEC = MachineSpec.builder(MTESolarFactory.class)
+    public static final MachineSpec<MTESolarFactory> SPEC = MachineSpec.machineBuilder(MTESolarFactory.class)
         .knob(FACTORY_TIER, machine -> machine.mTier)
         .knob(CASING_TIER)
         .knob(WAFER_TIER, machine -> machine.waferTier)

@@ -68,8 +68,8 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
     private static final int DURATION = 20;
     private final CalculatorCache<FuelCalculator> fuelCalculators = new CalculatorCache<>();
 
-    public static final MachineSpec<MTESOFuelCellMK1Legacy> SPEC = MachineSpec.builder(MTESOFuelCellMK1Legacy.class)
-        .withoutEnergyHatches()
+    public static final MachineSpec<MTESOFuelCellMK1Legacy> SPEC = MachineSpec
+        .generatorBuilder(MTESOFuelCellMK1Legacy.class)
         .build();
 
     public MTESOFuelCellMK1Legacy(int aID, String aName, String aNameRegional) {

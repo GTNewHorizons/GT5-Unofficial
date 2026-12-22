@@ -102,7 +102,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
 
     private MTEDigitalChestBase superChest;
 
-    public static final MachineSpec<MTEDecayWarehouse> SPEC = MachineSpec.builder(MTEDecayWarehouse.class)
+    public static final MachineSpec<MTEDecayWarehouse> SPEC = MachineSpec.machineBuilder(MTEDecayWarehouse.class)
         .modes(NORMAL, EXPORT)
         .build();
 

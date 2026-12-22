@@ -76,11 +76,9 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     public static final MachineSpec<MTELargeSemifluidGenerator> SPEC = MachineSpec
-        .builder(MTELargeSemifluidGenerator.class)
-        .withoutEnergyHatches()
+        .generatorBuilder(MTELargeSemifluidGenerator.class)
         .knob(Knobs.ENGINE_BOOST, machine -> machine.boostEu)
         .knob(Knobs.ENGINE_EFFICIENCY, machine -> machine.mEfficiency * 100 / machine.getMaxEfficiency(machine.boostEu))
-        .parallels(0)
         .build();
 
     private static IStructureDefinition<MTELargeSemifluidGenerator> STRUCTURE_DEFINITION = null;

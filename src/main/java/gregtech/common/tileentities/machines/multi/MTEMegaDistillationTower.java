@@ -216,7 +216,8 @@ public class MTEMegaDistillationTower extends MTEExtendedPowerMultiBlockBase<MTE
     private static final double DISTILLERY_EU_EFFICIENCY = 0.5D;
     private static final double TOWER_SPEED = 1.5D;
     private static final double TOWER_EU_EFFICIENCY = 0.9D;
-    public static final MachineSpec<MTEMegaDistillationTower> SPEC = MachineSpec.builder(MTEMegaDistillationTower.class)
+    public static final MachineSpec<MTEMegaDistillationTower> SPEC = MachineSpec
+        .machineBuilder(MTEMegaDistillationTower.class)
         .modes(TOWER, DISTILLERY)
         .knob(TOWER_HEIGHT, machine -> machine.height)
         .totalInputVoltage()

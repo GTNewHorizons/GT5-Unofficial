@@ -87,8 +87,7 @@ public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<M
     private final CalculatorCache<FuelCalculator> fuelCalculators = new CalculatorCache<>();
 
     public static final MachineSpec<MTEExtremeCombustionEngine> SPEC = MachineSpec
-        .builder(MTEExtremeCombustionEngine.class)
-        .withoutEnergyHatches()
+        .generatorBuilder(MTEExtremeCombustionEngine.class)
         .knob(Knobs.ENGINE_BOOST, machine -> machine.boostEu)
         .knob(Knobs.ENGINE_EFFICIENCY, machine -> machine.mEfficiency * 100 / machine.getMaxEfficiency(null))
         .build();

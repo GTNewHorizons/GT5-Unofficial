@@ -83,7 +83,7 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
 
     private static final int MAX_ENERGY_HATCHES = 16;
     public static final Knob<Boolean> RUNNING_ON_LOAD = Knob.ofBoolean("gregtech:fusion_running_on_load");
-    public static final MachineSpec<MTEFusionComputer> SPEC = MachineSpec.builder(MTEFusionComputer.class)
+    public static final MachineSpec<MTEFusionComputer> SPEC = MachineSpec.machineBuilder(MTEFusionComputer.class)
         .knob(RUNNING_ON_LOAD, machine -> machine.mRunningOnLoad)
         .voltage("gregtech.spec.fusion.voltage", (machine, knobs) -> GTValues.V[machine.tier()])
         .singleAmperage()

@@ -95,7 +95,8 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
     // built on first use, because GT++ can create the casing blocks of ModBlocks after this class loads
     private static final Supplier<IStructureDefinition<MTEIndustrialCokeOven>> STRUCTURE_DEFINITION = Suppliers
         .memoize(MTEIndustrialCokeOven::createStructureDefinition);
-    public static final MachineSpec<MTEIndustrialCokeOven> SPEC = MachineSpec.builder(MTEIndustrialCokeOven.class)
+    public static final MachineSpec<MTEIndustrialCokeOven> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialCokeOven.class)
         .knob(StructureKnobs.COIL)
         .knob(OVEN_TIER)
         .knob(OVEN_WIDTH)

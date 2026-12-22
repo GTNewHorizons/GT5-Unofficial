@@ -47,7 +47,7 @@ public class MTEIndustrialElectrolyzer extends MTEExtendedPowerMultiBlockBase<MT
     private static final int PARALLEL_PER_TIER = 4;
     private static final double EU_EFFICIENCY = 0.9D;
     public static final MachineSpec<MTEIndustrialElectrolyzer> SPEC = MachineSpec
-        .builder(MTEIndustrialElectrolyzer.class)
+        .machineBuilder(MTEIndustrialElectrolyzer.class)
         .speed(SPEED)
         .euUsage(EU_EFFICIENCY)
         .parallelsPerVoltageTier(PARALLEL_PER_TIER)

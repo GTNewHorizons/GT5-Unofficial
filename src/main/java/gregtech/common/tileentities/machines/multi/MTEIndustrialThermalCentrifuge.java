@@ -67,7 +67,7 @@ public class MTEIndustrialThermalCentrifuge extends MTEExtendedPowerMultiBlockBa
     private static final int BASE_PARALLELS = 8;
 
     public static final MachineSpec<MTEIndustrialThermalCentrifuge> SPEC = MachineSpec
-        .builder(MTEIndustrialThermalCentrifuge.class)
+        .machineBuilder(MTEIndustrialThermalCentrifuge.class)
         .knob(StructureKnobs.COIL)
         .knob(StructureKnobs.SOLENOID)
         .speed((machine, knobs) -> BASE_SPEED_BONUS + getCoilSpeedBonus(knobs.get(StructureKnobs.COIL)))

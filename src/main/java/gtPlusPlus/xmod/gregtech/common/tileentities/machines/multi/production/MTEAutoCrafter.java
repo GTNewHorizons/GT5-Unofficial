@@ -48,7 +48,7 @@ public class MTEAutoCrafter extends MTEExtendedPowerMultiBlockBase<MTEAutoCrafte
         { "C~C", "C-C", "CCC" },
         { "CCC", "CCC", "CCC" }, };
 
-    public static final MachineSpec<MTEAutoCrafter> SPEC = MachineSpec.builder(MTEAutoCrafter.class)
+    public static final MachineSpec<MTEAutoCrafter> SPEC = MachineSpec.machineBuilder(MTEAutoCrafter.class)
         .speed(3)
         .euUsage(1)
         .parallelsPerVoltageTierFromLv(2)

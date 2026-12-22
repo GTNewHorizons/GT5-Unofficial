@@ -104,8 +104,8 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
 
     private static List<Pair<FluidStack, Integer>> coolant;
 
-    public static final MachineSpec<MTELargeNaquadahReactor> SPEC = MachineSpec.builder(MTELargeNaquadahReactor.class)
-        .withoutEnergyHatches()
+    public static final MachineSpec<MTELargeNaquadahReactor> SPEC = MachineSpec
+        .generatorBuilder(MTELargeNaquadahReactor.class)
         .knob(COOLANT, machine -> findLiquid(machine.getCoolant(), machine.readStoredFluids()))
         .knob(EXCITED_LIQUID, machine -> machine.getExcited(machine.readStoredFluids(), false))
         .build();

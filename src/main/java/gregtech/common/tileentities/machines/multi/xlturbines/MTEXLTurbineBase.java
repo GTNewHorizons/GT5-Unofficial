@@ -91,12 +91,10 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     private static final String TURBINE_HOLDER_NBT = "turbineHolder";
     private static final Knob<Integer> TURBINE_COUNT = Knob.ofInt("gregtech:xl_turbine_count", 0, TURBINE_SLOTS);
 
-    public static final MachineSpec<MTEXLTurbineBase> SPEC = MachineSpec.builder(MTEXLTurbineBase.class)
-        .withoutEnergyHatches()
+    public static final MachineSpec<MTEXLTurbineBase> SPEC = MachineSpec.generatorBuilder(MTEXLTurbineBase.class)
         .knob(Knobs.TURBINE_ROTOR, machine -> TurbineRotor.of(machine.getPrimaryTurbine()))
         .knob(Knobs.LOOSE_FIT, machine -> machine.looseFit)
         .knob(TURBINE_COUNT, MTEXLTurbineBase::getLoadedTurbineCount)
-        .parallelsPerUnit(TURBINE_COUNT, 1)
         .build();
 
     private static final ClassValue<IStructureDefinition<MTEXLTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {

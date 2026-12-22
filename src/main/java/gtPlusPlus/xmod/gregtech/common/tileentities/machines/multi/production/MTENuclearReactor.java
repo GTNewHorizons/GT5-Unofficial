@@ -83,7 +83,7 @@ public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclear
     // spotless:on
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTENuclearReactor> SPEC = MachineSpec.builder(MTENuclearReactor.class)
+    public static final MachineSpec<MTENuclearReactor> SPEC = MachineSpec.machineBuilder(MTENuclearReactor.class)
         .withoutEnergyHatches()
         .noOverclocks()
         .recipeRule("gregtech.spec.lftr.output_power", (machine, knobs, calculator, recipe) -> {

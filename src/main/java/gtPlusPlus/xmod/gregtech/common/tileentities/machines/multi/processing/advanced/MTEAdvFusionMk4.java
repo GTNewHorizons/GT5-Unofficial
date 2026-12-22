@@ -27,7 +27,7 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 public class MTEAdvFusionMk4 extends MTEFusionComputer {
 
     public static final MachineSpec<MTEAdvFusionMk4> SPEC = MachineSpec
-        .builder(MTEAdvFusionMk4.class, MTEFusionComputer.SPEC)
+        .machineBuilder(MTEAdvFusionMk4.class, MTEFusionComputer.SPEC)
         .overclockFactors(4, 4)
         .build();
 

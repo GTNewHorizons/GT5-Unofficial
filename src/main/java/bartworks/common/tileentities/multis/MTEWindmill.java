@@ -108,7 +108,7 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill> implemen
     private final Set<TileEntityDispenser> tileEntityDispensers = new HashSet<>();
 
     private static final Knob<Integer> WIND_PARALLEL = Knob.ofInt("bartworks:windmill_parallel", 0, 64);
-    public static final MachineSpec<MTEWindmill> SPEC = MachineSpec.builder(MTEWindmill.class)
+    public static final MachineSpec<MTEWindmill> SPEC = MachineSpec.machineBuilder(MTEWindmill.class)
         .withoutEnergyHatches()
         .knob(WIND_PARALLEL, MTEWindmill::getParallels)
         .voltage((machine, knobs) -> V[1])

@@ -55,7 +55,7 @@ public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MT
     private int casingAmount;
 
     public static final MachineSpec<MTEAdvImplosionCompressor> SPEC = MachineSpec
-        .builder(MTEAdvImplosionCompressor.class)
+        .machineBuilder(MTEAdvImplosionCompressor.class)
         .speed(2)
         .euUsage(1)
         .parallels((machine, knobs) -> GTUtility.getTier(knobs.maxInputVoltage()) / 2 + 1)

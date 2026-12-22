@@ -76,7 +76,7 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
     // spotless:on`
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEAdvHeatExchanger> SPEC = MachineSpec.builder(MTEAdvHeatExchanger.class)
+    public static final MachineSpec<MTEAdvHeatExchanger> SPEC = MachineSpec.machineBuilder(MTEAdvHeatExchanger.class)
         .parallels(0)
         .build();
 

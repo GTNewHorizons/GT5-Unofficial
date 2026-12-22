@@ -58,7 +58,7 @@ public class MTEAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTEAllo
         { "BBB", "B-B", "BBB" },
         { "A~A", "AAA", "AAA" } };
 
-    public static final MachineSpec<MTEAlloyBlastSmelter> SPEC = MachineSpec.builder(MTEAlloyBlastSmelter.class)
+    public static final MachineSpec<MTEAlloyBlastSmelter> SPEC = MachineSpec.machineBuilder(MTEAlloyBlastSmelter.class)
         .requires("gregtech.spec.recipe_voltage_at_most", (machine, knobs, recipe) -> GTUtility.getTier(knobs.voltage()) < GTUtility.getTier(recipe.mEUt) ? CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt) : CheckRecipeResultRegistry.SUCCESSFUL)
         .build();
 

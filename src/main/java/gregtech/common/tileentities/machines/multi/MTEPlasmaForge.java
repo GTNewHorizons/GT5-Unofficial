@@ -558,7 +558,7 @@ public class MTEPlasmaForge extends MTEExtendedPowerMultiBlockBase<MTEPlasmaForg
 
     protected static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEPlasmaForge> SPEC = MachineSpec.builder(MTEPlasmaForge.class)
+    public static final MachineSpec<MTEPlasmaForge> SPEC = MachineSpec.machineBuilder(MTEPlasmaForge.class)
         .knob(StructureKnobs.COIL)
         .knob(CONVERGENCE, MTEPlasmaForge::getConvergenceStatus)
         .knob(RUNNING_TIME, machine -> (int) Math.min(machine.running_time, max_efficiency_time_in_ticks))

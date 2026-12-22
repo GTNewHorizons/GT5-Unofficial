@@ -47,7 +47,8 @@ public class MTEIndustrialWireMill extends MTEExtendedPowerMultiBlockBase<MTEInd
     private static final int PARALLEL_PER_TIER = 4;
     private static final double EU_EFFICIENCY = 0.75D;
     private static final double BASE_SPEED = 1.0D;
-    public static final MachineSpec<MTEIndustrialWireMill> SPEC = MachineSpec.builder(MTEIndustrialWireMill.class)
+    public static final MachineSpec<MTEIndustrialWireMill> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialWireMill.class)
         .knob(StructureKnobs.ITEM_PIPE_CASING)
         .speedPerUnit(StructureKnobs.ITEM_PIPE_CASING, BASE_SPEED, SPEED_INCREASE_TIER)
         .euUsage(EU_EFFICIENCY)

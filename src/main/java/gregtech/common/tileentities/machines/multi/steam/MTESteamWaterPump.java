@@ -61,7 +61,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump> implements ISurvivalConstructable {
 
     public static final MachineSpec<MTESteamWaterPump> SPEC = MachineSpec
-        .builder(MTESteamWaterPump.class, MTESteamMultiBlockBase.SPEC)
+        .machineBuilder(MTESteamWaterPump.class, MTESteamMultiBlockBase.SPEC)
         .parallels(1)
         .build();
 

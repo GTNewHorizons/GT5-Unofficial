@@ -51,7 +51,7 @@ public class MTEIndustrialBrewery extends MTEExtendedPowerMultiBlockBase<MTEIndu
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEIndustrialBrewery> SPEC = MachineSpec.builder(MTEIndustrialBrewery.class)
+    public static final MachineSpec<MTEIndustrialBrewery> SPEC = MachineSpec.machineBuilder(MTEIndustrialBrewery.class)
         .speed(1.5)
         .euUsage(1)
         .parallelsPerVoltageTier(4)

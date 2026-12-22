@@ -71,7 +71,8 @@ public class MTELargeFluidExtractor extends MTEExtendedPowerMultiBlockBase<MTELa
     private static final int PARALLELS_PER_SOLENOID = 8;
     private static final double HEATING_COIL_EU_MULTIPLIER = 0.9;
 
-    public static final MachineSpec<MTELargeFluidExtractor> SPEC = MachineSpec.builder(MTELargeFluidExtractor.class)
+    public static final MachineSpec<MTELargeFluidExtractor> SPEC = MachineSpec
+        .machineBuilder(MTELargeFluidExtractor.class)
         .knob(StructureKnobs.COIL)
         .knob(StructureKnobs.SOLENOID)
         .speed((machine, knobs) -> BASE_SPEED_BONUS + getCoilSpeedBonus(knobs.get(StructureKnobs.COIL)))

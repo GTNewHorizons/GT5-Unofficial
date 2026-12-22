@@ -83,7 +83,7 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
     private static final int COOLING_INCREASE_PER_SECOND = 2;
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
-    public static final MachineSpec<MTEHIPCompressor> SPEC = MachineSpec.builder(MTEHIPCompressor.class)
+    public static final MachineSpec<MTEHIPCompressor> SPEC = MachineSpec.machineBuilder(MTEHIPCompressor.class)
         .knob(OVERHEATED, machine -> machine.overheated)
         .when(
             OVERHEATED,

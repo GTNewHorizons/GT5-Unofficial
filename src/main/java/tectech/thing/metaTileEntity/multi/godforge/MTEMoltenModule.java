@@ -40,7 +40,7 @@ public class MTEMoltenModule extends MTEBaseModule {
     private int currentParallel = 0;
 
     public static final MachineSpec<MTEMoltenModule> SPEC = MachineSpec
-        .builder(MTEMoltenModule.class, MTEBaseModule.SPEC)
+        .machineBuilder(MTEMoltenModule.class, MTEBaseModule.SPEC)
         .requires("tectech.spec.godforge.heat_and_voltage", MTEMoltenModule::validateHeatAndVoltage)
         .build();
 

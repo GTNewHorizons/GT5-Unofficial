@@ -56,7 +56,8 @@ public class MTEIndustrialForgeHammer extends MTEExtendedPowerMultiBlockBase<MTE
 
     private int casingAmount;
 
-    public static final MachineSpec<MTEIndustrialForgeHammer> SPEC = MachineSpec.builder(MTEIndustrialForgeHammer.class)
+    public static final MachineSpec<MTEIndustrialForgeHammer> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialForgeHammer.class)
         .knob(StructureKnobs.SOLENOID)
         .speed(2)
         .euUsage(1)

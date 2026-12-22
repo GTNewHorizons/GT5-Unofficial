@@ -58,7 +58,7 @@ public class MTESteamAlloySmelter extends MTESteamMultiBlockBase<MTESteamAlloySm
     implements ISurvivalConstructable {
 
     public static final MachineSpec<MTESteamAlloySmelter> SPEC = MachineSpec
-        .builder(MTESteamAlloySmelter.class, TIERED_SPEC)
+        .machineBuilder(MTESteamAlloySmelter.class, TIERED_SPEC)
         .knob(MACHINE_TIER, machine -> machine.tierMachine)
         .requiresMetadataAtMost("gregtech.spec.no_black_hole_recipes", COMPRESSION_TIER, 0)
         .build();

@@ -61,8 +61,7 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTELargeTurbineBase> SPEC = MachineSpec.builder(MTELargeTurbineBase.class)
-        .withoutEnergyHatches()
+    public static final MachineSpec<MTELargeTurbineBase> SPEC = MachineSpec.generatorBuilder(MTELargeTurbineBase.class)
         .knob(Knobs.TURBINE_ROTOR, machine -> TurbineRotor.of(machine.getControllerSlot()))
         .knob(Knobs.LOOSE_FIT, machine -> machine.looseFit)
         .build();

@@ -143,7 +143,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         { 3, -3.5, 7 }, { 3, 0.5, 7 }
     };
 
-    public static final MachineSpec<MTEQuantumForceTransformer> SPEC = MachineSpec.builder(MTEQuantumForceTransformer.class)
+    public static final MachineSpec<MTEQuantumForceTransformer> SPEC = MachineSpec.machineBuilder(MTEQuantumForceTransformer.class)
         .knob(CATALYST_COUNT, machine -> machine.mMaxParallel)
         .knob(CRAFTING_TIER, MTEQuantumForceTransformer::getCraftingTier)
         .knob(FOCUSING_TIER, MTEQuantumForceTransformer::getFocusingTier)

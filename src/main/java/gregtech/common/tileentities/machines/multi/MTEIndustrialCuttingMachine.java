@@ -158,7 +158,7 @@ public class MTEIndustrialCuttingMachine extends MTEExtendedPowerMultiBlockBase<
         .ofValuesOrNone("gregtech:sawblade", () -> Arrays.asList(SawbladeTiers.values()), SawbladeTiers::name);
 
     public static final MachineSpec<MTEIndustrialCuttingMachine> SPEC = MachineSpec
-        .builder(MTEIndustrialCuttingMachine.class)
+        .machineBuilder(MTEIndustrialCuttingMachine.class)
         .knob(SAWBLADE, machine -> getSawbladeTier(machine.getControllerSlot()))
         .speed((machine, knobs) -> knobs.get(SAWBLADE) == null ? 1 : knobs.get(SAWBLADE).speed)
         .euUsage((machine, knobs) -> knobs.get(SAWBLADE) == null ? 1 : knobs.get(SAWBLADE).euModifier)

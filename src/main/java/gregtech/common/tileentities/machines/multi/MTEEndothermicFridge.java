@@ -100,7 +100,7 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
         .ofValues("gregtech:endothermic_speed_boost", List.of(1f, 1.5f), String::valueOf);
     private static final Knob<Integer> FREEZER_TIER = Knob.ofInt("gregtech:endothermic_tier", 1, 2);
     private static final Knob<Integer> BOOSTER_OVERCLOCKS = Knob.ofInt("gregtech:endothermic_booster_overclocks", 0, 3);
-    public static final MachineSpec<MTEEndothermicFridge> SPEC = MachineSpec.builder(MTEEndothermicFridge.class)
+    public static final MachineSpec<MTEEndothermicFridge> SPEC = MachineSpec.machineBuilder(MTEEndothermicFridge.class)
         .knob(SPEED_BOOST, machine -> machine.speedBoost)
         .knob(FREEZER_TIER, machine -> machine.machineTier)
         .knob(BOOSTER_OVERCLOCKS, MTEEndothermicFridge::getBoosterOverclocks)

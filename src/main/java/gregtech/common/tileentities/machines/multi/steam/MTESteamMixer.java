@@ -63,7 +63,7 @@ public class MTESteamMixer extends MTESteamMultiBlockBase<MTESteamMixer> impleme
 
     public static final int CASING_MIN = 25;
 
-    public static final MachineSpec<MTESteamMixer> SPEC = MachineSpec.builder(MTESteamMixer.class, TIERED_SPEC)
+    public static final MachineSpec<MTESteamMixer> SPEC = MachineSpec.machineBuilder(MTESteamMixer.class, TIERED_SPEC)
         .knob(MACHINE_TIER, machine -> machine.tierMachine)
         .build();
 

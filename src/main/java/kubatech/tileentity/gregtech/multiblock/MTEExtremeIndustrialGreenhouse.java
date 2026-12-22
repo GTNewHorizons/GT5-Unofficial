@@ -257,7 +257,7 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
         (calculator, slots) -> calculator.setParallel((int) slots),
         slots -> TooltipHelper.coloredText(formatNumber(slots), TooltipHelper.PARALLEL_COLOR));
     public static final MachineSpec<MTEExtremeIndustrialGreenhouse> SPEC = MachineSpec
-        .builder(MTEExtremeIndustrialGreenhouse.class)
+        .machineBuilder(MTEExtremeIndustrialGreenhouse.class)
         .stat(SEED_SLOTS, (machine, knobs) -> {
             final int tierAboveMin = knobs.inputEuTier() - EIG_BALANCE_REGULAR_MODE_MIN_TIER;
             return tierAboveMin < 0 ? 0 : EIG_SLOTS_STARTING * Math.pow(EIG_SLOTS_PER_TIER_MULTIPLIER, tierAboveMin);

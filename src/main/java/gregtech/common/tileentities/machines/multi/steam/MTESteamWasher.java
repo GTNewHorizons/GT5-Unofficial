@@ -69,7 +69,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> implements ISurvivalConstructable {
 
-    public static final MachineSpec<MTESteamWasher> SPEC = MachineSpec.builder(MTESteamWasher.class, TIERED_SPEC)
+    public static final MachineSpec<MTESteamWasher> SPEC = MachineSpec.machineBuilder(MTESteamWasher.class, TIERED_SPEC)
         .modes(MTEOreWashingPlant.ORE_WASH, MTEOreWashingPlant.SIMPLE_WASH)
         .knob(MACHINE_TIER, machine -> machine.tierMachine)
         .build();

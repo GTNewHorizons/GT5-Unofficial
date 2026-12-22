@@ -59,7 +59,7 @@ public class MTEAssemblyMatrixModule extends MTENanochipAssemblyModuleBase<MTEAs
         .ofTier("gregtech:assembly_matrix_casing_tier", StructureKnobs.COMPONENT_CASING, 1, 14)
         .withBlock(tier -> new ItemStack(Loaders.componentAssemblylineCasing, 1, tier - 1));
     public static final MachineSpec<MTEAssemblyMatrixModule> SPEC = MachineSpec
-        .builder(MTEAssemblyMatrixModule.class, MTENanochipAssemblyModuleBase.SPEC)
+        .machineBuilder(MTEAssemblyMatrixModule.class, MTENanochipAssemblyModuleBase.SPEC)
         .knob(CASING_TIER)
         .requires("gregtech.spec.assembly_matrix.casing_tier", MTEAssemblyMatrixModule::checkCasingTier)
         .build();

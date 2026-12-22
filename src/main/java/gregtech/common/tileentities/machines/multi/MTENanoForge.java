@@ -243,7 +243,7 @@ public class MTENanoForge extends MTEExtendedPowerMultiBlockBase<MTENanoForge>
         .inItem(
             "gt.knob.place.input_hatch",
             amount -> GTUtility.getFluidDisplayStack(Materials.MagMatter.getMolten(amount), true));
-    public static final MachineSpec<MTENanoForge> SPEC = MachineSpec.builder(MTENanoForge.class)
+    public static final MachineSpec<MTENanoForge> SPEC = MachineSpec.machineBuilder(MTENanoForge.class)
         .knob(STRUCTURE_TIER, machine -> (int) machine.mSpecialTier)
         .knob(MAGMATTER_AMOUNT, machine -> machine.drainedMagmatter)
         .totalInputVoltage()

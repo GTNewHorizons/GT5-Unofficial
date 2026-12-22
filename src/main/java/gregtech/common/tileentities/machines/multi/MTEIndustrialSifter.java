@@ -52,7 +52,7 @@ public class MTEIndustrialSifter extends MTEExtendedPowerMultiBlockBase<MTEIndus
     private static final int OFFSET_X = 2;
     private static final int OFFSET_Y = 4;
     private static final int OFFSET_Z = 0;
-    public static final MachineSpec<MTEIndustrialSifter> SPEC = MachineSpec.builder(MTEIndustrialSifter.class)
+    public static final MachineSpec<MTEIndustrialSifter> SPEC = MachineSpec.machineBuilder(MTEIndustrialSifter.class)
         .speed(5.0)
         .euUsage(0.75)
         .parallelsPerVoltageTier(4)

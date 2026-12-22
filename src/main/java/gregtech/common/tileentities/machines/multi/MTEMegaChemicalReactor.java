@@ -58,7 +58,8 @@ public class MTEMegaChemicalReactor extends MTEExtendedPowerMultiBlockBase<MTEMe
 
     private final static int PARALLELS = 256;
 
-    public static final MachineSpec<MTEMegaChemicalReactor> SPEC = MachineSpec.builder(MTEMegaChemicalReactor.class)
+    public static final MachineSpec<MTEMegaChemicalReactor> SPEC = MachineSpec
+        .machineBuilder(MTEMegaChemicalReactor.class)
         .unlimitedTierSkips()
         .perfectOverclocks()
         .parallels(PARALLELS)

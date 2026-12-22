@@ -78,7 +78,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     protected static final int WORLD_COORDINATE_LIMIT = 30_000_000;
     protected static final int MINIMUM_STRUCTURE_HEIGHT = 4;
 
-    public static final MachineSpec<MTENeutronActivator> SPEC = MachineSpec.builder(MTENeutronActivator.class)
+    public static final MachineSpec<MTENeutronActivator> SPEC = MachineSpec.machineBuilder(MTENeutronActivator.class)
         .withoutEnergyHatches()
         .knob(StructureKnobs.HEIGHT.range(MINIMUM_STRUCTURE_HEIGHT, 256), machine -> machine.height)
         // the activator doesn't take EU. The neutron accelerators take the EU

@@ -132,7 +132,7 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
         .addElement('i', InputBus.newAny(16, 2, ForgeDirection.DOWN))
         .addElement('o', OutputBus.newAny(16, 1, ForgeDirection.DOWN))
         .build();
-    public static final MachineSpec<MTEAssemblyLine> SPEC = MachineSpec.builder(MTEAssemblyLine.class)
+    public static final MachineSpec<MTEAssemblyLine> SPEC = MachineSpec.machineBuilder(MTEAssemblyLine.class)
         .knob(Knobs.ENERGY_HATCH_COUNT, machine -> machine.mEnergyHatches.size())
         .amperage((machine, knobs) -> knobs.maxInputAmperage())
         .when(Knobs.ENERGY_HATCH_COUNT, 1, stats -> stats.noAmperageOverclocks())

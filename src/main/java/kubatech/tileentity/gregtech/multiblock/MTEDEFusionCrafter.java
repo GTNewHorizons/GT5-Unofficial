@@ -63,7 +63,7 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
     private int mCasing = 0;
 
     private static final Knob<Integer> CASING_TIER = Knob.ofInt("kubatech:defc_casing_tier", -1, 12);
-    public static final MachineSpec<MTEDEFusionCrafter> SPEC = MachineSpec.builder(MTEDEFusionCrafter.class)
+    public static final MachineSpec<MTEDEFusionCrafter> SPEC = MachineSpec.machineBuilder(MTEDEFusionCrafter.class)
         .knob(CASING_TIER, machine -> machine.mTierCasing)
         .recipeRule("kubatech.spec.defc.overclocks", (machine, knobs, calculator, recipe) -> {
             final int tierSurplus = knobs.get(CASING_TIER) - recipe.getMetadataOrDefault(DEFC_CASING_TIER, 1);

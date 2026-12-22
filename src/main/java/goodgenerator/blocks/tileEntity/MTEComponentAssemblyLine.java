@@ -51,7 +51,8 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
 
     private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.COMPONENT_CASING
         .withBlock(tier -> new ItemStack(Loaders.componentAssemblylineCasing, 1, tier));
-    public static final MachineSpec<MTEComponentAssemblyLine> SPEC = MachineSpec.builder(MTEComponentAssemblyLine.class)
+    public static final MachineSpec<MTEComponentAssemblyLine> SPEC = MachineSpec
+        .machineBuilder(MTEComponentAssemblyLine.class)
         .knob(CASING_TIER)
         .totalInputVoltage()
         .recipeRule(

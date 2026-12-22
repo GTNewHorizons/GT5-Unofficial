@@ -143,7 +143,7 @@ public class MTEBioVat extends MTEEnhancedMultiBlockBase<MTEBioVat>
     private boolean isVisibleFluid = false;
     private final Sievert defaultSievertData = new Sievert(0, false);
 
-    public static final MachineSpec<MTEBioVat> SPEC = MachineSpec.builder(MTEBioVat.class)
+    public static final MachineSpec<MTEBioVat> SPEC = MachineSpec.machineBuilder(MTEBioVat.class)
         .knob(FLUID_MULTIPLIER, machine -> Math.max(machine.mTimes, 1))
         .knob(StructureKnobs.GLASS)
         .knob(SIEVERT, machine -> machine.mSievert)

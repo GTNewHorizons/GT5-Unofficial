@@ -91,7 +91,7 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
     private static final double EU_USAGE_PER_TIER = 1.25;
 
     public static final MachineSpec<?> SPEC = MachineSpec
-        .<MTESteamMultiBlockBase<?>>builder(MTESteamMultiBlockBase.class)
+        .<MTESteamMultiBlockBase<?>>machineBuilder(MTESteamMultiBlockBase.class)
         .withoutEnergyHatches()
         .knob(Knobs.STEAM_TIER, MTESteamMultiBlockBase::getTieredVariant)
         .voltage((machine, knobs) -> V[machine.getTierRecipes()])
@@ -112,7 +112,7 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
 
     /** The parent spec of the steam machines with a {@link #MACHINE_TIER}. */
     protected static final MachineSpec<?> TIERED_SPEC = MachineSpec
-        .<MTESteamMultiBlockBase<?>>builder(MTESteamMultiBlockBase.class, SPEC)
+        .<MTESteamMultiBlockBase<?>>machineBuilder(MTESteamMultiBlockBase.class, SPEC)
         .pinParallelBudget()
         .hidden(Stats::noOverclocks)
         .parallels(8)

@@ -33,7 +33,7 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.OverclockCalculator;
 
 /** A lambda of a builder method takes the registered machine of the machine id and the knob values. */
-public abstract sealed class Scope<M extends MTEMultiBlockBase, S extends Scope<M, S>> permits Stats,MachineSpec.Builder {
+public abstract sealed class Scope<M extends MTEMultiBlockBase, S extends Scope<M, S>> permits Stats,MachineSpec.MachineBuilder {
 
     final Class<M> machineClass;
     final List<Entry> entries;

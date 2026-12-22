@@ -315,7 +315,7 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
     }
 
     private static MachineSpec<?> createSpec() {
-        final MachineSpec.Builder<MTEBaseModule> builder = MachineSpec.builder(MTEBaseModule.class)
+        final MachineSpec.MachineBuilder<MTEBaseModule> builder = MachineSpec.machineBuilder(MTEBaseModule.class)
             .withoutEnergyHatches()
             .knob(FUEL_FACTOR, module -> module.forgeData.getFuelConsumptionFactor())
             .knob(RING_AMOUNT, module -> module.forgeData.getRingAmount())

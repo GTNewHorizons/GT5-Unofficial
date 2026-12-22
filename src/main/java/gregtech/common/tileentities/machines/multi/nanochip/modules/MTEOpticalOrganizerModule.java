@@ -70,7 +70,7 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
     private static final Knob<BoostingWater> FIRST_WATER = createWaterKnob("gregtech:optical_organizer_first_water");
     private static final Knob<BoostingWater> SECOND_WATER = createWaterKnob("gregtech:optical_organizer_second_water");
     public static final MachineSpec<MTEOpticalOrganizerModule> SPEC = MachineSpec
-        .builder(MTEOpticalOrganizerModule.class, MTENanochipAssemblyModuleBase.SPEC)
+        .machineBuilder(MTEOpticalOrganizerModule.class, MTENanochipAssemblyModuleBase.SPEC)
         .knob(FIRST_WATER, machine -> machine.firstWater)
         .knob(SECOND_WATER, machine -> machine.secondWater)
         .build();

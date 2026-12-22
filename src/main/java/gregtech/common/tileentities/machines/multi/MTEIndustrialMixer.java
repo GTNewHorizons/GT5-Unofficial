@@ -57,7 +57,7 @@ public class MTEIndustrialMixer extends MTEExtendedPowerMultiBlockBase<MTEIndust
 
     private static final double SPEED_INCREASE_TIER = 1.0D;
     private static final int PARALLEL_PER_TIER = 8;
-    public static final MachineSpec<MTEIndustrialMixer> SPEC = MachineSpec.builder(MTEIndustrialMixer.class)
+    public static final MachineSpec<MTEIndustrialMixer> SPEC = MachineSpec.machineBuilder(MTEIndustrialMixer.class)
         .knob(StructureKnobs.ITEM_PIPE_CASING)
         .speedPerUnit(StructureKnobs.ITEM_PIPE_CASING, SPEED_INCREASE_TIER + 1, 1)
         .euUsage(1)

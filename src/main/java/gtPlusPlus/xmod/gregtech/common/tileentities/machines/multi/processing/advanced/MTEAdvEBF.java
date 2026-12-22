@@ -72,7 +72,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     /** Pyrotheum drained every second while running */
     private static final int PYROTHEUM_PER_SECOND = 10;
 
-    public static final MachineSpec<MTEAdvEBF> SPEC = MachineSpec.builder(MTEAdvEBF.class)
+    public static final MachineSpec<MTEAdvEBF> SPEC = MachineSpec.machineBuilder(MTEAdvEBF.class)
         .knob(StructureKnobs.COIL)
         .speed(2.2)
         .euUsage(0.9)

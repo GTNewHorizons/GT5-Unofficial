@@ -90,7 +90,7 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
         { "CGGGC", "G---G", "G---G", "G---G", "CGGGC" },
         { "CGGGC", "G---G", "G---G", "G---G", "CGGGC" },
         { "CC~CC", "CHHHC", "CHHHC", "CHHHC", "CCCCC" }, };
-    public static final MachineSpec<MTEMassFabricator> SPEC = MachineSpec.builder(MTEMassFabricator.class)
+    public static final MachineSpec<MTEMassFabricator> SPEC = MachineSpec.machineBuilder(MTEMassFabricator.class)
         .modes(MASS_FAB, SCRAP)
         .speed(1)
         .euUsage(0.8)

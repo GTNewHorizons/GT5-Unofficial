@@ -42,7 +42,7 @@ public class MTEMultiCanner extends MTEExtendedPowerMultiBlockBase<MTEMultiCanne
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEMultiCanner> SPEC = MachineSpec.builder(MTEMultiCanner.class)
+    public static final MachineSpec<MTEMultiCanner> SPEC = MachineSpec.machineBuilder(MTEMultiCanner.class)
         .speed(2)
         .euUsage(1)
         .parallelsPerVoltageTier(8)

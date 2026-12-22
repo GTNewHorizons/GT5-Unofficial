@@ -100,7 +100,8 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
 
     private static final Knob<Boolean> UPGRADE_CHIP = Knob.ofBoolean("gregtech:maceration_upgrade_chip")
         .inItem("gt.knob.place.controller", chip -> chip ? GregtechItemList.Maceration_Upgrade_Chip.get(1) : null);
-    public static final MachineSpec<MTEIndustrialMacerator> SPEC = MachineSpec.builder(MTEIndustrialMacerator.class)
+    public static final MachineSpec<MTEIndustrialMacerator> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialMacerator.class)
         .knob(UPGRADE_CHIP, machine -> machine.controllerTier == 2)
         .when(
             UPGRADE_CHIP,

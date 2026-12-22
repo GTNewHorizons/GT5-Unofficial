@@ -57,7 +57,7 @@ public class MTENuclearSaltProcessingPlant extends MTEExtendedPowerMultiBlockBas
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     public static final MachineSpec<MTENuclearSaltProcessingPlant> SPEC = MachineSpec
-        .builder(MTENuclearSaltProcessingPlant.class)
+        .machineBuilder(MTENuclearSaltProcessingPlant.class)
         .speed(DURATION_MULTIPLIER)
         .euUsage(1)
         .parallelsPerVoltageTierFromLv(BASE_PARALLEL)

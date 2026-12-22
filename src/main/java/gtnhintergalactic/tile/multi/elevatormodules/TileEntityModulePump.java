@@ -55,7 +55,7 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
 
     /** Energy consumption of the module (1A UHV) */
     public static final long ENERGY_CONSUMPTION = (int) GTValues.VP[9];
-    public static final MachineSpec<TileEntityModulePump> SPEC = MachineSpec.builder(TileEntityModulePump.class)
+    public static final MachineSpec<TileEntityModulePump> SPEC = MachineSpec.machineBuilder(TileEntityModulePump.class)
         .withoutEnergyHatches()
         .parallels((machine, knobs) -> machine.getParallels())
         .build();

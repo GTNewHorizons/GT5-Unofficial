@@ -101,7 +101,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     private static final Knob<Integer> ENERGY_HATCH_TIER = Knob
         .ofInt("goodgenerator:precise_assembler_hatch_tier", 0, 14);
 
-    public static final MachineSpec<MTEPreciseAssembler> SPEC = MachineSpec.builder(MTEPreciseAssembler.class)
+    public static final MachineSpec<MTEPreciseAssembler> SPEC = MachineSpec.machineBuilder(MTEPreciseAssembler.class)
         .modes(PRECISE, ASSEMBLER)
         .knob(CASING_TIER)
         .knob(MACHINE_TIER)

@@ -59,7 +59,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTESteamCompressor extends MTESteamMultiBlockBase<MTESteamCompressor> implements ISurvivalConstructable {
 
     public static final MachineSpec<MTESteamCompressor> SPEC = MachineSpec
-        .builder(MTESteamCompressor.class, TIERED_SPEC)
+        .machineBuilder(MTESteamCompressor.class, TIERED_SPEC)
         .knob(MACHINE_TIER, machine -> machine.tierMachine)
         .requiresMetadataAtMost("gregtech.spec.no_black_hole_recipes", COMPRESSION_TIER, 0)
         .build();

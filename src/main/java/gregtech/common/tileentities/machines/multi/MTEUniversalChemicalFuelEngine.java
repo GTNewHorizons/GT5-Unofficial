@@ -102,8 +102,7 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
     private IStructureDefinition<MTEUniversalChemicalFuelEngine> STRUCTURE_DEFINITION = null;
 
     public static final MachineSpec<MTEUniversalChemicalFuelEngine> SPEC = MachineSpec
-        .builder(MTEUniversalChemicalFuelEngine.class)
-        .withoutEnergyHatches()
+        .generatorBuilder(MTEUniversalChemicalFuelEngine.class)
         .knob(
             PROMOTER_AMOUNT,
             machine -> GTUtility.safeInt(machine.findLiquidAmount(machine.getPromoter(), machine.getStoredFluids())))

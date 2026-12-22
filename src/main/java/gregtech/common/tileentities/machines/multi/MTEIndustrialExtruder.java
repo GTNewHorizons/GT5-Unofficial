@@ -57,7 +57,8 @@ public class MTEIndustrialExtruder extends MTEExtendedPowerMultiBlockBase<MTEInd
     private int casingAmount;
     private int casingAmountExtrusion;
 
-    public static final MachineSpec<MTEIndustrialExtruder> SPEC = MachineSpec.builder(MTEIndustrialExtruder.class)
+    public static final MachineSpec<MTEIndustrialExtruder> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialExtruder.class)
         .speed(3.5)
         .euUsage(1)
         .parallelsPerVoltageTier(6)

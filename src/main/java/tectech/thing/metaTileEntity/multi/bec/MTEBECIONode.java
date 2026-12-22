@@ -135,7 +135,7 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
         InternalError,
     }
 
-    public static final MachineSpec<MTEBECIONode> SPEC = MachineSpec.builder(MTEBECIONode.class)
+    public static final MachineSpec<MTEBECIONode> SPEC = MachineSpec.machineBuilder(MTEBECIONode.class)
         .withoutEnergyHatches()
         .knob(ASSEMBLER_VOLTAGE, MTEBECIONode::getAssemblerVoltage)
         .knob(PARALLEL, MTEBECIONode::getControllerMaxParallel)

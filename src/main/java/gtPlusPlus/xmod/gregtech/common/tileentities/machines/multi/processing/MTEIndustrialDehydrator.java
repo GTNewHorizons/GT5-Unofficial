@@ -80,7 +80,8 @@ public class MTEIndustrialDehydrator extends MTEExtendedPowerMultiBlockBase<MTEI
         RecipeMaps.chemicalDehydratorNonCellRecipes,
         "GT5U.GTPP_MULTI_INDUSTRIAL_DEHYDRATOR.mode.1",
         GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
-    public static final MachineSpec<MTEIndustrialDehydrator> SPEC = MachineSpec.builder(MTEIndustrialDehydrator.class)
+    public static final MachineSpec<MTEIndustrialDehydrator> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialDehydrator.class)
         .modes(VACUUM_FURNACE, DEHYDRATOR)
         .knob(StructureKnobs.COIL)
         .speed(2.2)

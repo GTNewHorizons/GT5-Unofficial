@@ -69,7 +69,7 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
     private static final int CASING_INDEX = 11;
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEMultiFurnace> SPEC = MachineSpec.builder(MTEMultiFurnace.class)
+    public static final MachineSpec<MTEMultiFurnace> SPEC = MachineSpec.machineBuilder(MTEMultiFurnace.class)
         .knob(StructureKnobs.COIL)
         .voltage((machine, knobs) -> GTUtility.roundUpVoltage(knobs.maxInputVoltage()))
         .singleAmperage()

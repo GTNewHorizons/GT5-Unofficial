@@ -92,7 +92,7 @@ public abstract class MTENanochipAssemblyModuleBase<T extends MTEExtendedPowerMu
     /** The module's percentage of the EU/t of the complex. */
     private static final Knob<Integer> POWER_SHARE = Knob.ofInt("gregtech:nanochip_power_share", 1, 100);
     public static final MachineSpec<?> SPEC = MachineSpec
-        .<MTENanochipAssemblyModuleBase<?>>builder(MTENanochipAssemblyModuleBase.class)
+        .<MTENanochipAssemblyModuleBase<?>>machineBuilder(MTENanochipAssemblyModuleBase.class)
         .knob(Knobs.ENERGY_HATCH, machine -> machine.getComplexEnergyHatch())
         .knob(Knobs.ENERGY_HATCH_COUNT, machine -> machine.countComplexEnergyHatches())
         .knob(CALIBRATION, machine -> machine.baseMulti == null ? null : machine.baseMulti.currentThreshold)

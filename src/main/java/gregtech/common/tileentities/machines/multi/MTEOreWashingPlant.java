@@ -80,7 +80,7 @@ public class MTEOreWashingPlant extends MTEExtendedPowerMultiBlockBase<MTEOreWas
         { "C  BC", "CDADC", "CBDDC", "CCCCC" }, { "C B C", "CDADC", "CDBDC", "CCCCC" },
         { "CB  C", "CDADC", "CDDBC", "CCCCC" }, { " CCC ", " CCC ", " CCC ", " CCC " } };
 
-    public static final MachineSpec<MTEOreWashingPlant> SPEC = MachineSpec.builder(MTEOreWashingPlant.class)
+    public static final MachineSpec<MTEOreWashingPlant> SPEC = MachineSpec.machineBuilder(MTEOreWashingPlant.class)
         .modes(ORE_WASH, SIMPLE_WASH)
         .speed(5)
         .euUsage(1)

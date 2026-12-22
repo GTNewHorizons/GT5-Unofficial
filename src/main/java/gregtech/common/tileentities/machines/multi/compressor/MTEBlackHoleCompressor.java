@@ -101,7 +101,8 @@ public class MTEBlackHoleCompressor extends MTEExtendedPowerMultiBlockBase<MTEBl
     private static final Knob<Integer> BLACK_HOLE_INSTABILITY = Knob.ofInt("gregtech:black_hole_instability", 0, 2);
 
     private static final double EU_MODIFIER = 0.7D;
-    public static final MachineSpec<MTEBlackHoleCompressor> SPEC = MachineSpec.builder(MTEBlackHoleCompressor.class)
+    public static final MachineSpec<MTEBlackHoleCompressor> SPEC = MachineSpec
+        .machineBuilder(MTEBlackHoleCompressor.class)
         .knob(BLACK_HOLE_STATUS, machine -> (int) machine.blackHoleStatus)
         .knob(BLACK_HOLE_INSTABILITY, MTEBlackHoleCompressor::getBlackHoleInstability)
         .speed(5)

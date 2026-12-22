@@ -70,7 +70,7 @@ public class MTEIndustrialChisel extends MTEExtendedPowerMultiBlockBase<MTEIndus
     private static final int OFFSET_Z = 0;
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEIndustrialChisel> SPEC = MachineSpec.builder(MTEIndustrialChisel.class)
+    public static final MachineSpec<MTEIndustrialChisel> SPEC = MachineSpec.machineBuilder(MTEIndustrialChisel.class)
         .speed(3)
         .euUsage(0.75)
         .parallelsPerVoltageTier(16)

@@ -67,7 +67,8 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
     /** Voltage tier above which the per-tier heat bonus starts */
     public static final int BASE_TIER_FOR_HEAT_INCREASE = VoltageIndex.MV;
 
-    public static final MachineSpec<MTEElectricBlastFurnace> SPEC = MachineSpec.builder(MTEElectricBlastFurnace.class)
+    public static final MachineSpec<MTEElectricBlastFurnace> SPEC = MachineSpec
+        .machineBuilder(MTEElectricBlastFurnace.class)
         .knob(StructureKnobs.COIL)
         .coilHeat(StructureKnobs.COIL)
         .heatPerVoltageTier(HEAT_PER_VOLTAGE_TIER, BASE_TIER_FOR_HEAT_INCREASE)

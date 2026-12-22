@@ -47,7 +47,8 @@ public class MTEIndustrialCompressor extends MTEExtendedPowerMultiBlockBase<MTEI
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
-    public static final MachineSpec<MTEIndustrialCompressor> SPEC = MachineSpec.builder(MTEIndustrialCompressor.class)
+    public static final MachineSpec<MTEIndustrialCompressor> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialCompressor.class)
         .speed(2)
         .euUsage(0.9)
         .parallelsPerVoltageTier(2)

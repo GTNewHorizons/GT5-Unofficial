@@ -142,7 +142,8 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
     private static final Knob<Integer> INFINITY_ELECTRODE_PARALLEL = Knob
         .ofInt("kubatech:infinity_electrode_parallel", 1, Integer.MAX_VALUE);
 
-    public static final MachineSpec<MTEIndustrialArcFurnace> SPEC = MachineSpec.builder(MTEIndustrialArcFurnace.class)
+    public static final MachineSpec<MTEIndustrialArcFurnace> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialArcFurnace.class)
         .modes(NORMAL, BLAST, ORE)
         .knob(ELECTRODE, machine -> machine.electrode)
         .knob(

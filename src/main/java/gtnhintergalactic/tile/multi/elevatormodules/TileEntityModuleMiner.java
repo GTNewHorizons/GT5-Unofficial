@@ -94,7 +94,8 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase impleme
         1,
         5,
         tier -> StatCollector.translateToLocal("gt.knob.gtnhintergalactic.plasma_tier." + tier));
-    public static final MachineSpec<TileEntityModuleMiner> SPEC = MachineSpec.builder(TileEntityModuleMiner.class)
+    public static final MachineSpec<TileEntityModuleMiner> SPEC = MachineSpec
+        .machineBuilder(TileEntityModuleMiner.class)
         .withoutEnergyHatches()
         .knob(PLASMA_TIER, machine -> machine.lastPlasmaTier)
         .parallels((machine, knobs) -> machine.getMaxParallels())

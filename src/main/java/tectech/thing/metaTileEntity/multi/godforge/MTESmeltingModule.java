@@ -48,7 +48,7 @@ public class MTESmeltingModule extends MTEBaseModule {
     private boolean furnaceMode = false;
 
     public static final MachineSpec<MTESmeltingModule> SPEC = MachineSpec
-        .builder(MTESmeltingModule.class, MTEBaseModule.SPEC)
+        .machineBuilder(MTESmeltingModule.class, MTEBaseModule.SPEC)
         .requires("tectech.spec.godforge.heat_and_voltage", MTESmeltingModule::validateHeatAndVoltage)
         .build();
 

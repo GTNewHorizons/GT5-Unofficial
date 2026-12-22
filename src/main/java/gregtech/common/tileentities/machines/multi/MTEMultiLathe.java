@@ -64,7 +64,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTEMultiLathe extends MTEExtendedPowerMultiBlockBase<MTEMultiLathe>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    public static final MachineSpec<MTEMultiLathe> SPEC = MachineSpec.builder(MTEMultiLathe.class)
+    public static final MachineSpec<MTEMultiLathe> SPEC = MachineSpec.machineBuilder(MTEMultiLathe.class)
         .knob(StructureKnobs.ITEM_PIPE_CASING)
         .speed(4)
         .euUsage(0.8)

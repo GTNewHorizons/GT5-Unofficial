@@ -121,7 +121,8 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
 
     private CircuitImprint circuitImprint;
 
-    public static final MachineSpec<MTECircuitAssemblyLine> SPEC = MachineSpec.builder(MTECircuitAssemblyLine.class)
+    public static final MachineSpec<MTECircuitAssemblyLine> SPEC = MachineSpec
+        .machineBuilder(MTECircuitAssemblyLine.class)
         .modes(CAL, ASSEMBLER)
         .perfectOverclocks()
         .mode(
