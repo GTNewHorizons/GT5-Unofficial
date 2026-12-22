@@ -14,6 +14,7 @@ import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import gregtech.api.items.MetaBaseItem;
 import gregtech.api.util.AssemblyLineUtils;
 import gregtech.api.util.GTUtility;
+import gregtech.common.tileentities.machines.basic.MTEAdvSeismicProspector;
 
 public class BehaviourDataStick extends BehaviourNone {
 
@@ -28,8 +29,8 @@ public class BehaviourDataStick extends BehaviourNone {
                     recipeOutput.getDisplayName()));
         } else if (GTUtility.isStringValid(tString)) {
             NBTTagCompound tag = aStack.getTagCompound();
-            if (tag != null
-                && (tag.hasKey("prospection_tier", NBT.TAG_BYTE) || tag.hasKey("prospection", NBT.TAG_STRING))) {
+            if (tag != null && (tag.hasKey(MTEAdvSeismicProspector.PROSPECTION_TIER, NBT.TAG_BYTE)
+                || tag.hasKey(MTEAdvSeismicProspector.PROSPECTION_BASIC_DATA, NBT.TAG_STRING))) {
                 if (GTUtility.ItemNBT.getRawProspectionDataName()
                     .equals(tString)) {
                     tString = StatCollector.translateToLocal("gt.item.tool.data_stick.prospection_raw");

@@ -52,6 +52,14 @@ import ic2.core.Ic2Items;
 @IMetaTileEntity.SkipGenerateName
 public class MTEAdvSeismicProspector extends MTEBasicMachine {
 
+    public static final String PROSPECTION_BASIC_DATA = "prospection";
+    public static final String PROSPECTION_TIER = "prospection_tier";
+    public static final String PROSPECTION_POSITION = "prospection_pos";
+    public static final String PROSPECTION_RADIUS = "prospection_radius";
+    public static final String PROSPECTION_ORES = "prospection_ores";
+    public static final String PROSPECTION_OILS = "prospection_oils";
+    public static final String PROSPECTION_OILS_PER_OPERATION = "prospection_oils_per_op";
+    public static final String PROSPECTION_OILS_POSITION = "prospection_oils_pos";
     public static final String PROSPECTION_DIMENSION_ID = "prospection_dim";
     public static final String PROSPECTION_BLOCK_X = "prospection_x";
     public static final String PROSPECTION_BLOCK_Y = "prospection_y";
@@ -282,8 +290,8 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
         GTUtility.ItemNBT.setBookTitle(aStack, GTUtility.ItemNBT.getRawProspectionDataName());
 
         final NBTTagCompound tNBT = ItemStackNBT.get(aStack);
-        tNBT.setByte("prospection_tier", aTier);
-        tNBT.setString("prospection_pos", GTUtility.ItemNBT.getProspectionBookTitle(aDim, aX, aY, aZ));
+        tNBT.setByte(PROSPECTION_TIER, aTier);
+        tNBT.setString(PROSPECTION_POSITION, GTUtility.ItemNBT.getProspectionBookTitle(aDim, aX, aY, aZ));
         tNBT.setInteger(PROSPECTION_DIMENSION_ID, aDim);
         tNBT.setInteger(PROSPECTION_BLOCK_X, aX);
         tNBT.setInteger(PROSPECTION_BLOCK_Y, aY);
@@ -292,7 +300,7 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
 
         // ores
         Collections.sort(aOres);
-        tNBT.setString("prospection_ores", GTUtility.joinListToString(aOres));
+        tNBT.setString(PROSPECTION_ORES, GTUtility.joinListToString(aOres));
 
         // oilsGT
         final ArrayList<String> tOilsTransformed = new ArrayList<>(aOils.size());
@@ -301,14 +309,14 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
             tOilsTransformed.add(aStats[0] + ": " + aStats[1] + " " + aStats[2]);
         }
 
-        tNBT.setString("prospection_oils", GTUtility.joinListToString(tOilsTransformed));
+        tNBT.setString(PROSPECTION_OILS, GTUtility.joinListToString(tOilsTransformed));
         // The book text is built here on the server, so it can not follow the reader's fluid unit setting. The
         // header just says per operation. Data written before has no flag and keeps the old unit in the lines.
-        tNBT.setBoolean("prospection_oils_per_op", true);
+        tNBT.setBoolean(PROSPECTION_OILS_PER_OPERATION, true);
 
         final String tOilsPosStr = getProspectionOilPosStr(aX, aZ);
-        tNBT.setString("prospection_oils_pos", tOilsPosStr);
-        tNBT.setString("prospection_radius", String.valueOf(aRadius));
+        tNBT.setString(PROSPECTION_OILS_POSITION, tOilsPosStr);
+        tNBT.setString(PROSPECTION_RADIUS, String.valueOf(aRadius));
     }
 
     private static @NotNull String getProspectionOilPosStr(int aX, int aZ) {
@@ -349,10 +357,10 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
 
     public static void convertProspectionData(ItemStack aStack) {
         NBTTagCompound tNBT = ItemStackNBT.get(aStack);
-        byte tTier = tNBT.getByte("prospection_tier");
+        byte tTier = tNBT.getByte(PROSPECTION_TIER);
 
         if (tTier == 0) { // basic prospection data
-            String tData = tNBT.getString("prospection");
+            String tData = tNBT.getString(PROSPECTION_BASIC_DATA);
             String[] tDataArray = tData.split(",");
             if (tDataArray.length > 6) {
                 tNBT.setString(
@@ -383,12 +391,12 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
                 tNBT.setTag("pages", tNBTList);
             }
         } else { // advanced prospection data
-            String tPos = tNBT.getString("prospection_pos");
-            String tRadius = tNBT.getString("prospection_radius");
+            String tPos = tNBT.getString(PROSPECTION_POSITION);
+            String tRadius = tNBT.getString(PROSPECTION_RADIUS);
 
-            String tOresStr = tNBT.getString("prospection_ores");
-            String tOilsStr = tNBT.getString("prospection_oils");
-            String tOilsPosStr = tNBT.getString("prospection_oils_pos");
+            String tOresStr = tNBT.getString(PROSPECTION_ORES);
+            String tOilsStr = tNBT.getString(PROSPECTION_OILS);
+            String tOilsPosStr = tNBT.getString(PROSPECTION_OILS_POSITION);
 
             String[] tOres = tOresStr.isEmpty() ? null : tOresStr.split("\\|");
             String[] tOils = tOilsStr.isEmpty() ? null : tOilsStr.split("\\|");
@@ -401,7 +409,7 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
 
             if (tOres != null) GTUtility.ItemNBT.fillBookWithList(tNBTList, "Ores Found %s\n\n", "\n", 7, tOres);
 
-            String tOilsHeader = tNBT.getBoolean("prospection_oils_per_op") ? "Oils (per Op)%s\n\n" : "Oils%s\n\n";
+            String tOilsHeader = tNBT.getBoolean(PROSPECTION_OILS_PER_OPERATION) ? "Oils (per Op)%s\n\n" : "Oils%s\n\n";
             if (tOils != null) GTUtility.ItemNBT.fillBookWithList(tNBTList, tOilsHeader, "\n", 9, tOils);
 
             tNBTList.appendTag(new NBTTagString(GTUtility.ItemNBT.getProspectionGridPage()));
