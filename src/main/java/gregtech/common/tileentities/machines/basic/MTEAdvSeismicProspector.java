@@ -60,10 +60,10 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
     public static final String PROSPECTION_OILS = "prospection_oils";
     public static final String PROSPECTION_OILS_PER_OPERATION = "prospection_oils_per_op";
     public static final String PROSPECTION_OILS_POSITION = "prospection_oils_pos";
-    public static final String PROSPECTION_DIMENSION_ID = "prospection_dim";
-    public static final String PROSPECTION_BLOCK_X = "prospection_x";
-    public static final String PROSPECTION_BLOCK_Y = "prospection_y";
-    public static final String PROSPECTION_BLOCK_Z = "prospection_z";
+    public static final String PROSPECTION_DIMENSION_ID = "prospection_dimension_id";
+    public static final String PROSPECTION_BLOCK_X = "prospection_block_x";
+    public static final String PROSPECTION_BLOCK_Y = "prospection_block_y";
+    public static final String PROSPECTION_BLOCK_Z = "prospection_block_z";
     public static final String PROSPECTION_ORE_RADIUS = "prospection_ore_radius";
 
     private boolean ready = false;
