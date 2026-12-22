@@ -1875,6 +1875,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/mv_superconductor_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorMVBase, 3),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.StainlessSteel, 2),
@@ -1888,6 +1889,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/hv_superconductor_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorHVBase, 6),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Titanium, 4),
@@ -1901,6 +1903,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/ev_superconductor_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorEVBase, 9),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.TungstenSteel, 6),
@@ -1914,6 +1917,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/iv_superconductor_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIVBase, 12),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.NiobiumTitanium, 8),
@@ -1927,6 +1931,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/luv_superconductor_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorLuVBase, 15),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Enderium, 10),
@@ -1940,6 +1945,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/zpm_superconductor_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorZPMBase, 18),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Naquadah, 12),
@@ -1953,6 +1959,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uv_superconductor_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUVBase, 21),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Neutronium, 14),
@@ -1966,6 +1973,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uhv_superconductor_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHVBase, 24),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Bedrockium, 16),
@@ -1979,6 +1987,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/mv_superconductor_liquid_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorMVBase, 3),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.StainlessSteel, 2),
@@ -1992,6 +2001,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/hv_superconductor_liquid_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorHVBase, 6),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Titanium, 4),
@@ -2005,6 +2015,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/ev_superconductor_liquid_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorEVBase, 9),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.TungstenSteel, 6),
@@ -2018,6 +2029,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/iv_superconductor_liquid_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIVBase, 12),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.NiobiumTitanium, 8),
@@ -2031,6 +2043,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/luv_superconductor_liquid_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorLuVBase, 15),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Enderium, 10),
@@ -2044,6 +2057,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/zpm_superconductor_liquid_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorZPMBase, 18),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Naquadah, 12),
@@ -2057,6 +2071,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uv_superconductor_liquid_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUVBase, 21),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Neutronium, 14),
@@ -2070,6 +2085,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uhv_superconductor_liquid_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHVBase, 24),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Bedrockium, 16),
@@ -2083,6 +2099,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uev_superconductor_liquid_helium")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUEVBase, 27),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Infinity, 18),
@@ -2096,6 +2113,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/mv_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorMVBase, 3),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.StainlessSteel, 2),
@@ -2109,6 +2127,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/hv_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorHVBase, 6),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Titanium, 4),
@@ -2122,6 +2141,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/ev_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorEVBase, 9),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.TungstenSteel, 6),
@@ -2135,6 +2155,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/iv_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIVBase, 12),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.NiobiumTitanium, 8),
@@ -2148,6 +2169,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/luv_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorLuVBase, 15),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Enderium, 10),
@@ -2161,6 +2183,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/zpm_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorZPMBase, 18),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Naquadah, 12),
@@ -2174,6 +2197,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uv_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUVBase, 21),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Neutronium, 14),
@@ -2187,6 +2211,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uhv_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHVBase, 24),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Bedrockium, 16),
@@ -2200,6 +2225,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uev_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUEVBase, 27),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.Infinity, 18),
@@ -2213,6 +2239,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uiv_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUIVBase, 30L),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.TranscendentMetal, 20L),
@@ -2226,6 +2253,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/umv_superconductor_spacetime")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUMVBase, 33),
                 GTOreDictUnificator.get(OrePrefixes.pipeTiny, Materials.SpaceTime, 22),
@@ -2636,6 +2664,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/ulv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.CastIron, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_ULV.get(1))
@@ -2645,6 +2674,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/lv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Steel, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_LV.get(1))
@@ -2654,6 +2684,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/mv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Aluminium, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_MV.get(1))
@@ -2663,6 +2694,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/hv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.StainlessSteel, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_HV.get(1))
@@ -2672,6 +2704,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/ev_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Titanium, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_EV.get(1))
@@ -2681,6 +2714,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/iv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.TungstenSteel, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_IV.get(1))
@@ -2690,6 +2724,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/luv_casing")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.plate, WerkstoffLoader.RhodiumPlatedPalladium.getGTMaterial(), 8))
             .circuit(8)
@@ -2700,6 +2735,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/zpm_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Iridium, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_ZPM.get(1))
@@ -2709,6 +2745,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Osmium, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_UV.get(1))
@@ -2718,6 +2755,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uhv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Neutronium, 8))
             .circuit(8)
             .itemOutputs(ItemList.Casing_UHV.get(1))
@@ -2914,6 +2952,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/ulv_hull")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Lead, 2), ItemList.Casing_ULV.get(1))
             .itemOutputs(ItemList.Hull_ULV.get(1))
             .fluidInputs(Materials.Polyethylene.getMolten(2 * INGOTS))
@@ -2923,6 +2962,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/lv_hull")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Tin, 2), ItemList.Casing_LV.get(1))
             .itemOutputs(ItemList.Hull_LV.get(1))
             .fluidInputs(Materials.Polyethylene.getMolten(2 * INGOTS))
@@ -2932,6 +2972,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/mv_hull")
             .itemInputs(new OreDictItemStack("cableGt01AnyCopper", 2), ItemList.Casing_MV.get(1))
             .itemOutputs(ItemList.Hull_MV.get(1))
             .fluidInputs(Materials.Polyethylene.getMolten(2 * INGOTS))
@@ -2941,6 +2982,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/hv_hull")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Gold, 2), ItemList.Casing_HV.get(1))
             .itemOutputs(ItemList.Hull_HV.get(1))
             .fluidInputs(Materials.Polyethylene.getMolten(2 * INGOTS))
@@ -2950,6 +2992,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/ev_hull")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Aluminium, 2),
                 ItemList.Casing_EV.get(1))
@@ -2961,6 +3004,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/iv_hull")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Tungsten, 2),
                 ItemList.Casing_IV.get(1))
@@ -2972,6 +3016,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/luv_hull")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.VanadiumGallium, 2),
                 ItemList.Casing_LuV.get(1))
@@ -2983,6 +3028,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/zpm_hull")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Naquadah, 2),
                 ItemList.Casing_ZPM.get(1))
@@ -2994,6 +3040,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uv_hull")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.cableGt04, Materials.NaquadahAlloy, 2),
                 ItemList.Casing_UV.get(1))
@@ -3005,6 +3052,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(AlteredPricing)
+            .recipeID("assembler/uhv_hull")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUV, 2),
                 ItemList.Casing_UHV.get(1))
@@ -4615,6 +4663,7 @@ public class AssemblerRecipes implements Runnable {
             // Bronze
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_bronze")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Bronze, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Bronze, 4),
@@ -4627,6 +4676,7 @@ public class AssemblerRecipes implements Runnable {
             // Steel
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_steel")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Steel, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Steel, 4),
@@ -4639,6 +4689,7 @@ public class AssemblerRecipes implements Runnable {
             // Titanium
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_titanium")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Titanium, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Titanium, 4),
@@ -4651,6 +4702,7 @@ public class AssemblerRecipes implements Runnable {
             // TungstenSteel
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_tungstensteel")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.TungstenSteel, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.TungstenSteel, 4),
@@ -4663,6 +4715,7 @@ public class AssemblerRecipes implements Runnable {
             // PTFE
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_ptfe")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Polytetrafluoroethylene, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Polytetrafluoroethylene, 4),
@@ -4675,6 +4728,7 @@ public class AssemblerRecipes implements Runnable {
             // PBI
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_pbi")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Polybenzimidazole, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Polybenzimidazole, 4),
@@ -4687,6 +4741,7 @@ public class AssemblerRecipes implements Runnable {
             // Niobium-Titanium
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_niobium_titanium")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.NiobiumTitanium, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.NiobiumTitanium, 4),
@@ -4699,6 +4754,7 @@ public class AssemblerRecipes implements Runnable {
             // Mysterious Crystal
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_mysterious_crystal")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.MysteriousCrystal, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.MysteriousCrystal, 4),
@@ -4711,6 +4767,7 @@ public class AssemblerRecipes implements Runnable {
             // Neutronium
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_neutronium")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Neutronium, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Neutronium, 4),
@@ -4723,6 +4780,7 @@ public class AssemblerRecipes implements Runnable {
             // Infinity
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_infinity")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Infinity, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Infinity, 4),
@@ -4735,6 +4793,7 @@ public class AssemblerRecipes implements Runnable {
             // Transcendent Metal
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_transcendent_metal")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.TranscendentMetal, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.TranscendentMetal, 4),
@@ -4747,6 +4806,7 @@ public class AssemblerRecipes implements Runnable {
             // SpaceTime
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_spacetime")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.SpaceTime, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.SpaceTime, 4),
@@ -4762,6 +4822,7 @@ public class AssemblerRecipes implements Runnable {
             // Tin
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_tin")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Tin, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Tin, 4),
@@ -4774,6 +4835,7 @@ public class AssemblerRecipes implements Runnable {
             // Brass
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_brass")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Brass, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Brass, 4),
@@ -4786,6 +4848,7 @@ public class AssemblerRecipes implements Runnable {
             // Electrum
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_electrum")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Electrum, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Electrum, 4),
@@ -4798,6 +4861,7 @@ public class AssemblerRecipes implements Runnable {
             // Platinum
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_platinum")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Platinum, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Platinum, 4),
@@ -4810,6 +4874,7 @@ public class AssemblerRecipes implements Runnable {
             // Osmium
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_osmium")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Osmium, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Osmium, 4),
@@ -4822,6 +4887,7 @@ public class AssemblerRecipes implements Runnable {
             // Quantium
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_quantium")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Quantium, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Quantium, 4),
@@ -4834,6 +4900,7 @@ public class AssemblerRecipes implements Runnable {
             // FluxedElectrum
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_fluxed_electrum")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.ElectrumFlux, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.ElectrumFlux, 4),
@@ -4846,6 +4913,7 @@ public class AssemblerRecipes implements Runnable {
             // BlackPlutonium
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
+                .recipeID("assembler/pipe_casing_black_plutonium")
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.BlackPlutonium, 4),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackPlutonium, 4),
