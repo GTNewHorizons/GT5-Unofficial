@@ -416,4 +416,9 @@ public class MTENetworkSwitchAdv extends TTMultiblockBase
     protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
         return new MTENetworkSwitchAdvGui(this);
     }
+
+    @Override
+    public void onMachineBlockUpdate() {
+        // Ignored on purpose, like the Active Transformer
+    }
 }
