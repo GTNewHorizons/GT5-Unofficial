@@ -310,8 +310,13 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
 
     // region void protection
     @Override
-    public boolean protectsExcessItem() {
-        return !eSafeVoid;
+    public boolean supportsVoidProtection() {
+        return true;
+    }
+
+    @Override
+    protected boolean migratesSafeVoid() {
+        return true;
     }
     // endregion
 
@@ -771,9 +776,8 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         info.add(
             new ChatComponentTranslation(
-                "tt.infodata.research.power_pass_safe_void",
-                trueFalse(ePowerPass).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)),
-                trueFalse(eSafeVoid).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+                "tt.keyword.PowerPass",
+                trueFalse(ePowerPass).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
         info.add(
             new ChatComponentTranslation(
                 "tt.infodata.research.computation_available",

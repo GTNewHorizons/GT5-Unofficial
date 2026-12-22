@@ -69,6 +69,7 @@ public class TileEntityModulePumpGui extends TileEntityModuleBaseGui<TileEntityM
     protected Flow createLeftPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
         return Flow.row()
             .full()
+            .childIf(shouldDisplayVoidExcess(), () -> createVoidExcessButton(syncManager))
             .child(createSpacePumpUtilityButton(parent, syncManager));
     }
 

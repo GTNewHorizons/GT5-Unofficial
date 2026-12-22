@@ -292,14 +292,6 @@ public class MTEMicrowave extends TTMultiblockBase
     }
 
     @Override
-    public boolean onRunningTick(ItemStack aStack) {
-        if (eSafeVoid) {
-            hasBeenPausedThisCycle = true;
-        }
-        return hasBeenPausedThisCycle || super.onRunningTick(aStack); // consume eu and other resources if not paused
-    }
-
-    @Override
     public byte getTileEntityBaseType() {
         return HarvestTool.WrenchLevel1.toTileEntityBaseType();
     }
@@ -318,11 +310,6 @@ public class MTEMicrowave extends TTMultiblockBase
     @Override
     public IStructureDefinition<MTEMicrowave> getStructure_EM() {
         return STRUCTURE_DEFINITION;
-    }
-
-    @Override
-    public boolean isSafeVoidButtonEnabled() {
-        return false;
     }
 
     @Override

@@ -525,6 +525,11 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     }
 
     @Override
+    public boolean supportsVoidProtection() {
+        return true;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 

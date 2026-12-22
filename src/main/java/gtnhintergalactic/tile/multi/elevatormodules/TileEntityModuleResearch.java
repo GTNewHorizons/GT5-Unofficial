@@ -135,12 +135,12 @@ public class TileEntityModuleResearch extends TileEntityModuleBase {
     }
 
     @Override
-    public boolean protectsExcessItem() {
-        return !eSafeVoid;
+    public boolean supportsVoidProtection() {
+        return true;
     }
 
     @Override
-    public boolean protectsExcessFluid() {
-        return !eSafeVoid;
+    protected boolean migratesSafeVoid() {
+        return true;
     }
 }

@@ -123,6 +123,7 @@ public class TileEntityModuleMinerGui extends TileEntityModuleBaseGui<TileEntity
         return Flow.row()
             .fullWidth()
             .height(this.getTextBoxToInventoryGap())
+            .childIf(shouldDisplayVoidExcess(), () -> createVoidExcessButton(syncManager))
             .child(createFilterButton())
             .child(createCalculatorButton())
             .child(createSpaceMinerUtilityButton(parent, syncManager));

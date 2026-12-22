@@ -375,7 +375,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
                         availablePlasmaTier,
                         fluidStack,
                         getParallels(fluidStack, getPlasmaUsageFromTier(availablePlasmaTier)));
-                    if (result.wasSuccessful()) {
+                    if (result.wasSuccessful() || result == CheckRecipeResultRegistry.ITEM_OUTPUT_FULL) {
                         cycleDistance();
                         return result;
                     }
@@ -523,7 +523,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
             .setItemInputs(inputs)
             .setAvailableEUt(GTValues.V[tTier])
             .setMachine(this, false, false)
-            .setConsumption(true)
+            .setConsumption(false)
             .build();
         int parallels = helper.getCurrentParallel();
         if (parallels <= 0) {
@@ -565,11 +565,6 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
             }
         }
 
-        plasma.amount = (int) Math.max(
-            0,
-            Math.ceil(plasma.amount - parallels * getPlasmaUsageFromTier(availablePlasmaTier) * plasmaModifier));
-
-        // Assign recipe parameters
         ArrayList<ItemStack> outputItems = new ArrayList<>();
         for (Map.Entry<GTUtility.ItemId, Long> entry : outputs.entrySet()) {
             ParallelHelper.addItemsLong(
@@ -578,7 +573,18 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
                     .getItemStack(),
                 entry.getValue());
         }
-        mOutputItems = outputItems.toArray(new ItemStack[0]);
+        ItemStack[] rolledOutputs = outputItems.toArray(new ItemStack[0]);
+        if (!canOutputAll(rolledOutputs)) {
+            return CheckRecipeResultRegistry.ITEM_OUTPUT_FULL;
+        }
+
+        tRecipe.consumeInput(parallels, fluidInputs, inputs);
+        plasma.amount = (int) Math.max(
+            0,
+            Math.ceil(plasma.amount - parallels * getPlasmaUsageFromTier(availablePlasmaTier) * plasmaModifier));
+
+        // Assign recipe parameters
+        mOutputItems = rolledOutputs;
 
         lEUt = (long) -tRecipe.mEUt * parallels;
         eAmpereFlow = 1;
@@ -1025,6 +1031,11 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
         protected int getMaxParallels() {
             return MAXIMUM_PARALLELS;
         }
+    }
+
+    @Override
+    public boolean supportsVoidProtection() {
+        return true;
     }
 
     @Override
