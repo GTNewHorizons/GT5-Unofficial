@@ -111,8 +111,8 @@ public class GTPacketInfiniteSpraycan extends GTPacket {
             return Optional.empty();
         }
 
-        // Prefer offhand for setting color
-        if (action == Action.SET_COLOR || action == Action.OPEN_GUI) {
+        // Prefer offhand for GUI actions
+        if (action == Action.SET_COLOR || action == Action.OPEN_GUI || action == Action.TOGGLE_FAVORITE) {
             // noinspection ReplaceNullCheck
             if (offhandItemStack != null) {
                 return Optional.of(offhandItemStack);
