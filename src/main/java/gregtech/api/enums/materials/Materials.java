@@ -17381,7 +17381,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .build();
 
-        Materials.SuperconductorUVBase = PipeMaterials.newMaterial("SuperconductorUVBase", TextureSet.of("gregtech", "METALLIC"))
+        Materials.SuperconductorUVBase = PipeMaterials.newMaterial("SuperconductorUVBase", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFFE0D207)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -17429,7 +17429,7 @@ public class Materials {
 
     private static void initPart18() {
         // spotless:off
-        Materials.SuperconductorHVBase = PipeMaterials.newMaterial("SuperconductorHVBase", TextureSet.of("gregtech", "METALLIC"))
+        Materials.SuperconductorHVBase = PipeMaterials.newMaterial("SuperconductorHVBase", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF331900)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -17495,7 +17495,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .build();
 
-        Materials.SuperconductorLuVBase = PipeMaterials.newMaterial("SuperconductorLuVBase", TextureSet.of("gregtech", "METALLIC"))
+        Materials.SuperconductorLuVBase = PipeMaterials.newMaterial("SuperconductorLuVBase", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF994C00)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -17517,7 +17517,7 @@ public class Materials {
             .generateShape(BlockShapes.sheetmetal)
             .build();
 
-        Materials.SuperconductorZPMBase = PipeMaterials.newMaterial("SuperconductorZPMBase", TextureSet.of("gregtech", "METALLIC"))
+        Materials.SuperconductorZPMBase = PipeMaterials.newMaterial("SuperconductorZPMBase", TextureSet.of("gregtech", "SHINY"))
             .setTint(0xFF0A0A0A)
             .addToFamily(Families.all)
             .addToFamily(Families.metals)
@@ -29972,7 +29972,8 @@ public class Materials {
     /// its oredict names.
     private static void initPart32() {
         // spotless:off
-        Materials.SuperconductorMV = PipeMaterials.newMaterial("SuperconductorMV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorMV = PipeMaterials.newMaterial("SuperconductorMV", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF555555)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
@@ -29980,7 +29981,8 @@ public class Materials {
             .setLocalizationKey("Material.superconductormv")
             .build();
 
-        Materials.SuperconductorHV = PipeMaterials.newMaterial("SuperconductorHV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorHV = PipeMaterials.newMaterial("SuperconductorHV", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF331900)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
@@ -29988,7 +29990,8 @@ public class Materials {
             .setLocalizationKey("Material.superconductorhv")
             .build();
 
-        Materials.SuperconductorEV = PipeMaterials.newMaterial("SuperconductorEV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorEV = PipeMaterials.newMaterial("SuperconductorEV", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF008700)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
@@ -29996,7 +29999,8 @@ public class Materials {
             .setLocalizationKey("Material.superconductorev")
             .build();
 
-        Materials.SuperconductorIV = PipeMaterials.newMaterial("SuperconductorIV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorIV = PipeMaterials.newMaterial("SuperconductorIV", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF330033)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
@@ -30004,7 +30008,8 @@ public class Materials {
             .setLocalizationKey("Material.superconductoriv")
             .build();
 
-        Materials.SuperconductorLuV = PipeMaterials.newMaterial("SuperconductorLuV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorLuV = PipeMaterials.newMaterial("SuperconductorLuV", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF994C00)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
@@ -30012,7 +30017,8 @@ public class Materials {
             .setLocalizationKey("Material.superconductorluv")
             .build();
 
-        Materials.SuperconductorZPM = PipeMaterials.newMaterial("SuperconductorZPM", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorZPM = PipeMaterials.newMaterial("SuperconductorZPM", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF0A0A0A)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
@@ -30020,7 +30026,8 @@ public class Materials {
             .setLocalizationKey("Material.superconductorzpm")
             .build();
 
-        Materials.SuperconductorUV = PipeMaterials.newMaterial("SuperconductorUV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUV = PipeMaterials.newMaterial("SuperconductorUV", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFE0D207)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
@@ -30028,7 +30035,8 @@ public class Materials {
             .setLocalizationKey("Material.superconductoruv")
             .build();
 
-        Materials.SuperconductorUHV = PipeMaterials.newMaterial("SuperconductorUHV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUHV = PipeMaterials.newMaterial("SuperconductorUHV", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFF2681BD)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
@@ -30036,7 +30044,8 @@ public class Materials {
             .setLocalizationKey("Material.superconductor")
             .build();
 
-        Materials.SuperconductorUEV = PipeMaterials.newMaterial("SuperconductorUEV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUEV = PipeMaterials.newMaterial("SuperconductorUEV", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFAE0808)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
@@ -30044,7 +30053,8 @@ public class Materials {
             .setLocalizationKey("Material.superconductoruev")
             .build();
 
-        Materials.SuperconductorUIV = PipeMaterials.newMaterial("SuperconductorUIV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUIV = PipeMaterials.newMaterial("SuperconductorUIV", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFE558B1)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
@@ -30052,7 +30062,8 @@ public class Materials {
             .setLocalizationKey("Material.superconductoruiv")
             .build();
 
-        Materials.SuperconductorUMV = PipeMaterials.newMaterial("SuperconductorUMV", TextureSet.of("gregtech", "SHINY"))
+        Materials.SuperconductorUMV = PipeMaterials.newMaterial("SuperconductorUMV", TextureSet.of("gregtech", "ALT_SUPERCONDUCTOR"))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "SHINY"), TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFB526CD)
             .addToFamily(Families.all)
             .addToFamily(Families.superconductors)
