@@ -109,7 +109,6 @@ public abstract class MTEBaseModuleGui<T extends MTEBaseModule> extends TTMultib
             .child(createConnectionStatus());
     }
 
-    // Modules have no parameters button
     @Override
     protected boolean shouldDisplayParametersButtonInPanelGap() {
         return false;

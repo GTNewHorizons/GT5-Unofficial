@@ -55,7 +55,6 @@ public class TTMultiblockBaseGui<T extends TTMultiblockBase> extends MTEMultiBlo
             .childIf(multiblock.doesBindPlayerInventory(), this::createControllerSlot);
     }
 
-    // The button column is already full, so the parameters button goes into the panel gap instead
     @Override
     protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
         return super.createRightPanelGapRow(parent, syncManager)
