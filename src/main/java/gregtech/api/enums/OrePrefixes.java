@@ -1900,8 +1900,6 @@ public class OrePrefixes {
             if (prefix == oreNether && oreDictName.equals("oreNetherQuartz")) return ore;
             if (prefix == oreNether && oreDictName.equals("oreNetherStar")) return ore;
             if (prefix == oreBasalt && oreDictName.equals("oreBasalticMineralSand")) return ore;
-            if (prefix == stickLong && oreDictName.equals("stickLongasssuperconductornameforuvwire")) return stick;
-            if (prefix == stickLong && oreDictName.equals("stickLongasssuperconductornameforuhvwire")) return stick;
             return prefix;
         }
 
