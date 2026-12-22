@@ -628,6 +628,9 @@ public class Materials {
     public static Material IVNitroaniline;
     public static Material Acetylene;
     public static Material TerephthaloylChloride;
+    public static Material Hexachloroxylene;
+    public static Material PhosgenatedMDIMixture;
+    public static Material MethyleneDiphenylDiisocyanate;
     public static Material NMethylIIPyrrolidone;
     public static Material PolyurethaneResin;
     public static Material Pentaerythritol;
@@ -13286,6 +13289,7 @@ public class Materials {
             .setTint(0xFFFBEC5D)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
+            .addToFamily(Families.liquids)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "para-Phenylenediamine")
             .setLocalizationKey("Material.pphenylenediamine")
             .setProperty(GTMaterialProperties.MELTING_POINT, 293)
@@ -13330,6 +13334,7 @@ public class Materials {
             .setTint(0xFF00FF0C)
             .addToFamily(Families.all)
             .addToFamily(Families.dusts)
+            .addToFamily(Families.liquids)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Terephthaloyl Chloride")
             .setLocalizationKey("Material.terephthaloylchloride")
             .setProperty(GTMaterialProperties.MELTING_POINT, 355)
@@ -13339,6 +13344,47 @@ public class Materials {
             .setProperty(GTMaterialProperties.DYE, Dyes.dyeGreen)
             .setProperty(GTMaterialProperties.ASPECTS, List.of(new AspectRefStack(TCAspects.TERRA, 1), new AspectRefStack(TCAspects.VITREUS, 1)))
             .setProperty(GTMaterialProperties.FORMULA, Formula.of("C₈H₄Cl₂O₂"))
+            .build();
+        Materials.Hexachloroxylene = MaterialLibAPI.newMaterial("gregtech", "Hexachloroxylene", TextureSet.of("gregtech", "FLUID"))
+            .setTint(0xFFFFFFFF)
+            .addToFamily(Families.all)
+            .addToFamily(Families.liquids)
+            .setProperty(GTMaterialProperties.LOCAL_NAME, "Hexachloroxylene")
+            .setLocalizationKey("Material.hexachloroxylene")
+            .setProperty(GTMaterialProperties.MELTING_POINT, 480)
+            .setProperty(GTMaterialProperties.OLD_SUB_ID, 571)
+            .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 8L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 4L), new
+                MaterialRefStack(MaterialRef.of(() -> Materials.Chlorine), 6L)))
+            .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
+            .setProperty(GTMaterialProperties.DYE, Dyes.dyeWhite)
+            .build();
+        Materials.PhosgenatedMDIMixture = MaterialLibAPI.newMaterial("gregtech", "PhosgenatedMDIMixture", TextureSet.of("gregtech", "FLUID"))
+            .setTint(0xFF663300)
+            .addToFamily(Families.all)
+            .addToFamily(Families.dusts)
+            .addToFamily(Families.liquids)
+            .setProperty(GTMaterialProperties.LOCAL_NAME, "Phosgenated MDI Mixture")
+            .setLocalizationKey("Material.phosgenatedmdimixture")
+            .setProperty(GTMaterialProperties.MELTING_POINT, 179)
+            .setProperty(GTMaterialProperties.OLD_SUB_ID, 572)
+            .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 15L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 10L), new
+                MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L)))
+            .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
+            .setProperty(GTMaterialProperties.DYE, Dyes.dyeBrown)
+            .build();
+        Materials.MethyleneDiphenylDiisocyanate = MaterialLibAPI.newMaterial("gregtech", "MethyleneDiphenylDiisocyanate", TextureSet.of("gregtech", "FLUID"))
+            .setTint(0xFFFFFF00)
+            .addToFamily(Families.all)
+            .addToFamily(Families.dusts)
+            .addToFamily(Families.liquids)
+            .setProperty(GTMaterialProperties.LOCAL_NAME, "Methylene Diphenyl Diisocyanate")
+            .setLocalizationKey("Material.methylenediphenyldiisocyanate")
+            .setProperty(GTMaterialProperties.MELTING_POINT, 179)
+            .setProperty(GTMaterialProperties.OLD_SUB_ID, 573)
+            .setProperty(GTMaterialProperties.COMPOSITION, List.of(new MaterialRefStack(MaterialRef.of(() -> Materials.Carbon), 15L), new MaterialRefStack(MaterialRef.of(() -> Materials.Hydrogen), 10L), new
+                MaterialRefStack(MaterialRef.of(() -> Materials.Nitrogen), 2L), new MaterialRefStack(MaterialRef.of(() -> Materials.Oxygen), 2L)))
+            .setProperty(GTMaterialProperties.HANDLE_MATERIAL, MaterialRef.of(() -> Materials.Wood))
+            .setProperty(GTMaterialProperties.DYE, Dyes.dyeYellow)
             .build();
         Materials.NMethylIIPyrrolidone = MaterialLibAPI.newMaterial("gregtech", "NMethylpyrolidone", TextureSet.of("gregtech", "FLUID"))
             .setTint(0xFFFFFFFF)
