@@ -25,6 +25,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.AbstractCollection;
@@ -131,6 +132,7 @@ import com.google.auto.value.AutoValue;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
+import com.gtnewhorizon.gtnhlib.util.numberformatting.options.CompactOptions;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
@@ -158,6 +160,7 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.SubTag;
 import gregtech.api.enums.Textures;
 import gregtech.api.hazards.HazardProtection;
+import gregtech.api.hazards.Radiation;
 import gregtech.api.interfaces.IBlockContainer;
 import gregtech.api.interfaces.IHasIndexedTexture;
 import gregtech.api.interfaces.IProjectileItem;
@@ -188,7 +191,6 @@ import ic2.api.recipe.IRecipeInput;
 import ic2.api.recipe.RecipeInputItemStack;
 import ic2.api.recipe.RecipeInputOreDict;
 import ic2.api.recipe.RecipeOutput;
-import ic2.core.IC2Potion;
 import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -2114,10 +2116,10 @@ public class GTUtility {
                     Math.max(0, (5 * aLevel) / 7)));
             aEntity.addPotionEffect(
                 new PotionEffect(
-                    IC2Potion.radiation.id,
+                    Radiation.INSTANCE.id,
                     aLevel * 180 * aAmountOfItems + Math.max(
                         0,
-                        ((tEffect = aEntity.getActivePotionEffect(IC2Potion.radiation)) == null ? 0
+                        ((tEffect = aEntity.getActivePotionEffect(Radiation.INSTANCE)) == null ? 0
                             : tEffect.getDuration())),
                     Math.max(0, (5 * aLevel) / 7)));
             return true;
@@ -4067,6 +4069,17 @@ public class GTUtility {
             return String.format("%.1f%c", shortened, suffix);
         }
     }
+
+    /**
+     * Options for a compact amount with {@code NumberFormatUtil.formatNumberCompact}: exact up to 9,999, then one
+     * decimal
+     * (12.3K, 1.2M, 4.5Q). Rounds down so it never shows more than there is, and never goes exponential. Six characters
+     * at most, which still fits a slot at half scale. Format on the client only, like any number.
+     */
+    public static final CompactOptions COMPACT_AMOUNT = new CompactOptions().setCompactThreshold(10_000)
+        .setDecimalPlaces(1)
+        .setRoundingMode(RoundingMode.DOWN)
+        .disableExponentialFormatting();
 
     /**
      * Formats a tick value into a localized string with using seconds or ticks, works with plurals too
