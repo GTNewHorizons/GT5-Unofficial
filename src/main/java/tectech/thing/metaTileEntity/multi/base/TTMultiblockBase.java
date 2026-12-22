@@ -935,6 +935,12 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
                 mEfficiency = 0;
             }
 
+            if (mUpdated) {
+                // Same as MTEMultiBlockBase: don't restart a pending countdown, or frequent updates would postpone it
+                if (mUpdate <= 0) mUpdate = 50;
+                mUpdated = false;
+            }
+
             if (--mUpdate == 0 || --mStartUpCheck == 0
                 || cyclicUpdate()
                 || aBaseMetaTileEntity.hasWorkJustBeenEnabled()) {
