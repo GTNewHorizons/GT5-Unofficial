@@ -18,7 +18,7 @@ public class LayeringMachineRecipes implements Runnable {
     public void run() {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.WovenKevlar.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PolyurethaneResin, FluidShapes.fluidLiquid, 1000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PolyurethaneResin, FluidShapes.fluidGt, 1000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Kevlar, Shapes.plate, 1))
             .circuit(1)
             .duration(1 * SECONDS)

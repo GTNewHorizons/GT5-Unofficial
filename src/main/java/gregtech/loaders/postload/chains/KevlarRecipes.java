@@ -43,11 +43,11 @@ public class KevlarRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(GregtechItemList.BlueMetalCatalyst.get(0))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Dimethylbenzene, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 6000))
+                MaterialLibAPI.getFluidStack(Materials.Dimethylbenzene, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 6000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.TerephthalicAcid, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.Water, FluidShapes.fluidLiquid, 2000))
+                MaterialLibAPI.getFluidStack(Materials.TerephthalicAcid, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.Water, FluidShapes.fluidGt, 2000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .metadata(CHEMPLANT_CASING_TIER, 3)
@@ -56,11 +56,11 @@ public class KevlarRecipes {
         // Hexachloroxylene
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12000),
-                MaterialLibAPI.getFluidStack(Materials.IVDimethylbenzene, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12000),
+                MaterialLibAPI.getFluidStack(Materials.IVDimethylbenzene, FluidShapes.fluidGt, 1000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Hexachloroxylene, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 6000))
+                MaterialLibAPI.getFluidStack(Materials.Hexachloroxylene, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 6000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -69,11 +69,11 @@ public class KevlarRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(GregtechItemList.RedMetalCatalyst.get(0))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Hexachloroxylene, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.TerephthalicAcid, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.Hexachloroxylene, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.TerephthalicAcid, FluidShapes.fluidGt, 1000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.TerephthaloylChloride, FluidShapes.fluidLiquid, 2000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 2000))
+                MaterialLibAPI.getFluidStack(Materials.TerephthaloylChloride, FluidShapes.fluidGt, 2000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 2000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .metadata(CHEMPLANT_CASING_TIER, 3)
@@ -82,11 +82,11 @@ public class KevlarRecipes {
         // Nitroaniline
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Nitrochlorobenzene, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 2000))
+                MaterialLibAPI.getFluidStack(Materials.Nitrochlorobenzene, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 2000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.IVNitroaniline, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.IVNitroaniline, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidGt, 1000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -97,11 +97,11 @@ public class KevlarRecipes {
                 GregtechItemList.PinkMetalCatalyst.get(0),
                 MaterialLibAPI.getStack(Materials.Iron, Shapes.dust, 1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6000),
-                MaterialLibAPI.getFluidStack(Materials.IVNitroaniline, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6000),
+                MaterialLibAPI.getFluidStack(Materials.IVNitroaniline, FluidShapes.fluidGt, 1000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ParaPhenylenediamine, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.Water, FluidShapes.fluidLiquid, 2000))
+                MaterialLibAPI.getFluidStack(Materials.ParaPhenylenediamine, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.Water, FluidShapes.fluidGt, 2000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .metadata(CHEMPLANT_CASING_TIER, 3)
@@ -111,11 +111,11 @@ public class KevlarRecipes {
         GTValues.RA.stdBuilder()
             .circuit(24)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ParaPhenylenediamine, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.TerephthaloylChloride, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.ParaPhenylenediamine, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.TerephthaloylChloride, FluidShapes.fluidGt, 1000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LiquidCrystalKevlar, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 2000))
+                MaterialLibAPI.getFluidStack(Materials.LiquidCrystalKevlar, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 2000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -127,17 +127,17 @@ public class KevlarRecipes {
             .fluidInputs(
                 new FluidStack(GTPPFluids.Aniline, 2000),
                 new FluidStack(GTPPFluids.Formaldehyde, 1000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PhosgenatedMDIMixture, FluidShapes.fluidLiquid, 4000))
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PhosgenatedMDIMixture, FluidShapes.fluidGt, 4000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
 
         // Methylene Diphenyl Diisocyanate
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhosgenatedMDIMixture, FluidShapes.fluidLiquid, 1000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhosgenatedMDIMixture, FluidShapes.fluidGt, 1000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.MethyleneDiphenylDiisocyanate, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 250))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 250))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(distillationTowerRecipes);
@@ -146,8 +146,8 @@ public class KevlarRecipes {
         GTValues.RA.stdBuilder()
             .circuit(24)
             .itemInputs(MaterialLibAPI.getStack(Materials.MethyleneDiphenylDiisocyanate, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethyleneglycol, FluidShapes.fluidLiquid, 1000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PolyurethaneResin, FluidShapes.fluidLiquid, 1000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethyleneglycol, FluidShapes.fluidGt, 1000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PolyurethaneResin, FluidShapes.fluidGt, 1000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_UHV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -155,9 +155,9 @@ public class KevlarRecipes {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGas, 1000),
-                MaterialLibAPI.getFluidStack(Materials.Water, FluidShapes.fluidLiquid, 1000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ethyleneglycol, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.Water, FluidShapes.fluidGt, 1000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ethyleneglycol, FluidShapes.fluidGt, 1000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(mixerNonCellRecipes);
@@ -166,7 +166,7 @@ public class KevlarRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Spinneret.get(0L))
             .itemOutputs(ItemList.DrawnKevlarFiber.get(8L))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LiquidCrystalKevlar, FluidShapes.fluidLiquid, 500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LiquidCrystalKevlar, FluidShapes.fluidGt, 500))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(fluidSolidifierRecipes);
@@ -175,42 +175,42 @@ public class KevlarRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.DrawnKevlarFiber.get(8))
             .itemOutputs(ItemList.SpunKevlarFiber.get(8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidGt, 1_000))
             .duration(120 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(chemicalBathRecipes);
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.DrawnKevlarFiber.get(8))
             .itemOutputs(ItemList.SpunKevlarFiber.get(8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidGt, 1_000))
             .duration(90 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(chemicalBathRecipes);
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.DrawnKevlarFiber.get(8))
             .itemOutputs(ItemList.SpunKevlarFiber.get(8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidGt, 1_000))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(chemicalBathRecipes);
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.DrawnKevlarFiber.get(8))
             .itemOutputs(ItemList.SpunKevlarFiber.get(8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidGt, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(chemicalBathRecipes);
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.DrawnKevlarFiber.get(16))
             .itemOutputs(ItemList.SpunKevlarFiber.get(16))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidGt, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(chemicalBathRecipes);
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.DrawnKevlarFiber.get(32))
             .itemOutputs(ItemList.SpunKevlarFiber.get(32))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidGt, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(chemicalBathRecipes);
@@ -230,7 +230,7 @@ public class KevlarRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.MethyleneDiphenylDiisocyanate, Shapes.dust, 1))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.EthylCyanoacrylateSuperGlue, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.EthylCyanoacrylateSuperGlue, FluidShapes.fluidGt, 1_000))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(fluidHeaterRecipes);
@@ -252,8 +252,8 @@ public class KevlarRecipes {
                 .itemInputs(
                     MaterialLibAPI.getStack(Materials.MethyleneDiphenylDiisocyanate, Shapes.dust, 1),
                     GTBees.combs.getStackForType(CombType.KEVLAR, 16))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethyleneglycol, FluidShapes.fluidLiquid, 1000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PolyurethaneResin, FluidShapes.fluidLiquid, 2000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethyleneglycol, FluidShapes.fluidGt, 1000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PolyurethaneResin, FluidShapes.fluidGt, 2000))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_UHV)
                 .addTo(multiblockChemicalReactorRecipes);
@@ -273,11 +273,11 @@ public class KevlarRecipes {
                 .circuit(23)
                 .itemInputs(crystalGelum)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.ParaPhenylenediamine, FluidShapes.fluidLiquid, 1000),
-                    MaterialLibAPI.getFluidStack(Materials.TerephthaloylChloride, FluidShapes.fluidLiquid, 1000))
+                    MaterialLibAPI.getFluidStack(Materials.ParaPhenylenediamine, FluidShapes.fluidGt, 1000),
+                    MaterialLibAPI.getFluidStack(Materials.TerephthaloylChloride, FluidShapes.fluidGt, 1000))
                 .fluidOutputs(
-                    MaterialLibAPI.getFluidStack(Materials.LiquidCrystalKevlar, FluidShapes.fluidLiquid, 2000),
-                    MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 2000))
+                    MaterialLibAPI.getFluidStack(Materials.LiquidCrystalKevlar, FluidShapes.fluidGt, 2000),
+                    MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 2000))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_EV)
                 .addTo(multiblockChemicalReactorRecipes);
