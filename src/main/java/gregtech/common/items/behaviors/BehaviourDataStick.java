@@ -31,7 +31,7 @@ public class BehaviourDataStick extends BehaviourNone {
             NBTTagCompound tag = aStack.getTagCompound();
             if (tag != null && (tag.hasKey(MTEAdvSeismicProspector.PROSPECTION_TIER, NBT.TAG_BYTE)
                 || tag.hasKey(MTEAdvSeismicProspector.PROSPECTION_BASIC_DATA, NBT.TAG_STRING))) {
-                if (GTUtility.ItemNBT.getRawProspectionDataName()
+                if (MTEAdvSeismicProspector.getRawProspectionDataName()
                     .equals(tString)) {
                     tString = StatCollector.translateToLocal("gt.item.tool.data_stick.prospection_raw");
                 } else if ("Analyzed Prospection Data".equals(tString)) {

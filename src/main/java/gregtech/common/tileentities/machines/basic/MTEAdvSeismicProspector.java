@@ -287,11 +287,11 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
     private static void setAdvancedProspectionData(byte aTier, ItemStack aStack, int aX, short aY, int aZ, int aDim,
         ArrayList<String> aOils, ArrayList<String> aOres, int aRadius) {
 
-        GTUtility.ItemNBT.setBookTitle(aStack, GTUtility.ItemNBT.getRawProspectionDataName());
+        GTUtility.ItemNBT.setBookTitle(aStack, getRawProspectionDataName());
 
         final NBTTagCompound tNBT = ItemStackNBT.get(aStack);
         tNBT.setByte(PROSPECTION_TIER, aTier);
-        tNBT.setString(PROSPECTION_POSITION, GTUtility.ItemNBT.getProspectionBookTitle(aDim, aX, aY, aZ));
+        tNBT.setString(PROSPECTION_POSITION, getProspectionBookTitle(aDim, aX, aY, aZ));
         tNBT.setInteger(PROSPECTION_DIMENSION_ID, aDim);
         tNBT.setInteger(PROSPECTION_BLOCK_X, aX);
         tNBT.setInteger(PROSPECTION_BLOCK_Y, aY);
@@ -365,8 +365,7 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
             if (tDataArray.length > 6) {
                 tNBT.setString(
                     "author",
-                    GTUtility.ItemNBT
-                        .getProspectionBookTitle(tDataArray[3], tDataArray[0], tDataArray[1], tDataArray[2]));
+                    getProspectionBookTitle(tDataArray[3], tDataArray[0], tDataArray[1], tDataArray[2]));
                 NBTTagList tNBTList = new NBTTagList();
                 StringBuilder tOres = new StringBuilder(" Prospected Ores: ");
                 for (int i = 6; tDataArray.length > i; i++) {
@@ -403,20 +402,86 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
 
             NBTTagList tNBTList = new NBTTagList();
 
-            String tPageText = GTUtility.ItemNBT
-                .getProspectionFrontPage(tPos, tOils == null ? "0" : formatNumber(tOils.length), tRadius);
+            String tPageText = getProspectionFrontPage(tPos, tOils == null ? "0" : formatNumber(tOils.length), tRadius);
             tNBTList.appendTag(new NBTTagString(tPageText));
 
-            if (tOres != null) GTUtility.ItemNBT.fillBookWithList(tNBTList, "Ores Found %s\n\n", "\n", 7, tOres);
+            if (tOres != null) fillBookWithList(tNBTList, "Ores Found %s\n\n", "\n", 7, tOres);
 
             String tOilsHeader = tNBT.getBoolean(PROSPECTION_OILS_PER_OPERATION) ? "Oils (per Op)%s\n\n" : "Oils%s\n\n";
-            if (tOils != null) GTUtility.ItemNBT.fillBookWithList(tNBTList, tOilsHeader, "\n", 9, tOils);
+            if (tOils != null) fillBookWithList(tNBTList, tOilsHeader, "\n", 9, tOils);
 
-            tNBTList.appendTag(new NBTTagString(GTUtility.ItemNBT.getProspectionGridPage()));
-            tNBTList.appendTag(new NBTTagString(GTUtility.ItemNBT.getProspectionOilLocationPage(tOilsPosStr)));
+            tNBTList.appendTag(new NBTTagString(getProspectionGridPage()));
+            tNBTList.appendTag(new NBTTagString(getProspectionOilLocationPage(tOilsPosStr)));
 
             tNBT.setString("author", tPos);
             tNBT.setTag("pages", tNBTList);
         }
+    }
+
+    private static String getProspectionFrontPage(String aPos, String aFieldCount, String aRadius) {
+        return String.format("""
+            Prospector report
+            %s
+
+            Oils: %s
+
+            Ores within %s blocks
+
+            Location is center of orevein
+            Check NEI to confirm orevein type""", aPos, aFieldCount, aRadius);
+    }
+
+    private static String getProspectionOilLocationPage(String aOilsPos) {
+        return "Corners of [5] are \n" + aOilsPos + "\n" + "P - Prospector in 8x8 field";
+    }
+
+    private static String getProspectionGridPage() {
+        return """
+            Oil notes
+
+            Prospects from NW to SE 576 chunks(9 8x8 oilfields)
+             around and gives min-max amount
+
+            [1][2][3]
+            [4][5][6]
+            [7][8][9]
+
+            [5] - Prospector in this 8x8 area""";
+    }
+
+    public static String getRawProspectionDataName() {
+        // should probably stat collector this, but stuff already relies on this being unlocalized sooo
+        // don't break what ain't broke
+        return "Raw Prospection Data";
+    }
+
+    private static String getProspectionBookTitle(int aDim, int aX, int aY, int aZ) {
+        return getProspectionBookTitle(formatNumber(aDim), formatNumber(aX), formatNumber(aY), formatNumber(aZ));
+    }
+
+    private static String getProspectionBookTitle(String aDim, String aX, String aY, String aZ) {
+        return "Dim: " + aDim + "\nX: " + aX + " Y: " + aY + " Z: " + aZ;
+    }
+
+    private static void fillBookWithList(NBTTagList aBook, String aPageHeader, String aListDelimiter, int aItemsPerPage,
+        String[] list) {
+        String aPageFormatter = " %d/%d";
+        int tTotalPages = list.length / aItemsPerPage + (list.length % aItemsPerPage > 0 ? 1 : 0);
+        int tPage = 0;
+        StringBuilder tPageText;
+        do {
+            tPageText = new StringBuilder();
+            for (int i = tPage * aItemsPerPage; i < (tPage + 1) * aItemsPerPage && i < list.length; i += 1)
+                tPageText.append((tPageText.isEmpty()) ? "" : aListDelimiter)
+                    .append(list[i]);
+
+            if (!tPageText.isEmpty()) {
+                String tPageCounter = tTotalPages > 1 ? String.format(aPageFormatter, tPage + 1, tTotalPages) : "";
+                NBTTagString tPageTag = new NBTTagString(String.format(aPageHeader, tPageCounter) + tPageText);
+                aBook.appendTag(tPageTag);
+            }
+
+            ++tPage;
+        } while (!tPageText.isEmpty());
     }
 }

@@ -271,7 +271,7 @@ public class ScannerHandlerLoader {
         // this feels like a bad idea in terms of localization, maybe consider retooling this to a separate unique nbt
         // tag or item in the future.
         return GTUtility.ItemNBT.getBookTitle(aInput)
-            .equals(GTUtility.ItemNBT.getRawProspectionDataName());
+            .equals(MTEAdvSeismicProspector.getRawProspectionDataName());
     }
 
     public static @Nullable GTScannerResult doAssemblyLineResearch(@Nonnull MetaTileEntity aScanner,
