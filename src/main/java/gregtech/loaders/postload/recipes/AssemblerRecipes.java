@@ -3412,6 +3412,17 @@ public class AssemblerRecipes implements Runnable {
             .eut(TierEU.RECIPE_LV / 2)
             .duration(50 * TICKS)
             .addTo(assemblerRecipes);
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                Circuits.IV.get(4),
+                ItemList.Casing_ZPM.get(1L),
+                ItemList.Sensor_LuV.get(2L),
+                ItemList.Casing_Secure_Rhodium_Palladium.get(1L))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SolderingAlloy, FluidShapes.fluidMolten, 8 * INGOTS))
+            .itemOutputs(ItemList.Hatch_LayerSignal.get(1L))
+            .eut(TierEU.RECIPE_LV / 2)
+            .duration(50 * TICKS)
+            .addTo(assemblerRecipes);
 
         // Naquadah Reinforced Distillation Casing
 

@@ -1318,5 +1318,26 @@ public class AssemblyLineRecipes implements Runnable {
                 .duration(1 * MINUTES)
                 .addTo(AssemblyLine);
         }
+
+        GTValues.RA.stdBuilder()
+            .metadata(
+                RESEARCH_ITEM,
+                MaterialLibAPI.getStack(Materials.RhodiumPlatedPalladium, Shapes.plateSuperdense, 1))
+            .metadata(SCANNING, new Scanning(1 * MINUTES + 40 * SECONDS, TierEU.RECIPE_LuV))
+            .itemInputs(
+                ItemList.Casing_Secure_Rhodium_Palladium.get(1),
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "HeavyDutyPlateTier1", 1),
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "HeavyDutyPlateTier2", 1),
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "HeavyDutyPlateTier3", 1),
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "HeavyDutyPlateTier4", 1),
+                new Object[] { Circuits.UV.getIngredient(), 1 },
+                new Object[] { Circuits.ZPM.getIngredient(), 4 },
+                ItemList.Conveyor_Module_ZPM.get(4),
+                ItemList.Electric_Pump_ZPM.get(4))
+            .itemOutputs(ItemList.LayeringMachine.get(1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS))
+            .eut((int) TierEU.RECIPE_ZPM)
+            .duration(15 * SECONDS)
+            .addTo(AssemblyLine);
     }
 }
