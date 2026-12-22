@@ -237,9 +237,27 @@ public abstract class MTEBasicGenerator extends MTEBasicTank implements RecipeMa
             }
         }
 
-        if (aBaseMetaTileEntity.isServerSide()) aBaseMetaTileEntity.setActive(
-            aBaseMetaTileEntity.isAllowedToWork()
-                && aBaseMetaTileEntity.getUniversalEnergyStored() >= maxEUOutput() + getMinimumStoredEU());
+        updateActiveState(aBaseMetaTileEntity, aTick);
+    }
+
+    // Ticks to wait after loading before updating the active state, since machines don't output for the first 20
+    private static final int OUTPUT_START_TICKS = 25;
+    // A 1 EU/t machine takes one packet every 32 ticks. Stay active that long so it doesn't flicker
+    private static final int ACTIVE_HOLD_TICKS = 32;
+    private long mLastOutputTick = -1;
+
+    /** Sets the generator active only while it is outputting energy, not just storing it. */
+    protected void updateActiveState(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
+        if (!aBaseMetaTileEntity.isServerSide()) return;
+
+        // Output hasn't started yet, keep the state that was saved
+        if (aTick < OUTPUT_START_TICKS) return;
+
+        // The average only covers the last 4 ticks, store when it was last above zero
+        if (aBaseMetaTileEntity.getAverageElectricOutput() > 0) mLastOutputTick = aTick;
+
+        boolean tOutputRecently = mLastOutputTick >= 0 && aTick - mLastOutputTick < ACTIVE_HOLD_TICKS;
+        aBaseMetaTileEntity.setActive(aBaseMetaTileEntity.isAllowedToWork() && tOutputRecently);
     }
 
     /**

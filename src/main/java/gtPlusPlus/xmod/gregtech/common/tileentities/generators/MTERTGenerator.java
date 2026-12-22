@@ -160,9 +160,7 @@ public class MTERTGenerator extends MTEBasicGenerator {
             }
         }
 
-        if (aBaseMetaTileEntity.isServerSide()) aBaseMetaTileEntity.setActive(
-            (aBaseMetaTileEntity.isAllowedToWork())
-                && (aBaseMetaTileEntity.getUniversalEnergyStored() >= maxEUOutput() + getMinimumStoredEU()));
+        updateActiveState(aBaseMetaTileEntity, aTick);
     }
 
     @Override
