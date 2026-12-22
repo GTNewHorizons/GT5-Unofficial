@@ -1,14 +1,11 @@
 package tectech.thing.metaTileEntity.multi.godforge;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.getUserEU;
-import static net.minecraft.util.EnumChatFormatting.GREEN;
 import static net.minecraft.util.EnumChatFormatting.RED;
-import static net.minecraft.util.EnumChatFormatting.RESET;
 import static net.minecraft.util.EnumChatFormatting.YELLOW;
 import static tectech.loader.recipe.Godforge.exoticModuleMagmatterItemMap;
 import static tectech.loader.recipe.Godforge.exoticModulePlasmaFluidMap;
@@ -24,9 +21,12 @@ import java.util.stream.Stream;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.ArrayUtils;
@@ -34,6 +34,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.cleanroommc.modularui.utils.fluid.FluidStackTank;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.enums.GTValues;
@@ -41,7 +42,6 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.material.MaterialData;
@@ -239,7 +239,7 @@ public class MTEExoticModule extends MTEBaseModule {
             ArrayUtils
                 .addAll(convertItemToPlasma(randomizedItemInput, 9), convertFluidToPlasma(randomizedFluidInput, 1)),
             new FluidStack[] { MaterialLibAPI
-                .getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, (int) (1000 * actualParallel)) },
+                .getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, (int) (1000 * actualParallel)) },
             10 * SECONDS,
             (int) TierEU.RECIPE_MAX,
             0);
@@ -253,8 +253,8 @@ public class MTEExoticModule extends MTEBaseModule {
         int timeAmount = GodforgeMath.getRandomIntInRange(MAGMATTER_MIN_TIME, MAGMATTER_MAX_TIME + 1);
         int spaceAmount = GodforgeMath.getRandomIntInRange(MAGMATTER_MIN_SPACE, MAGMATTER_MAX_SPACE + 1);
         randomizedFluidInput = new FluidStack[] {
-            MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, timeAmount * 1000),
-            MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, spaceAmount * 1000) };
+            MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, timeAmount * 1000),
+            MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, spaceAmount * 1000) };
 
         return new GTRecipe(
             null,
@@ -266,8 +266,8 @@ public class MTEExoticModule extends MTEBaseModule {
             null,
             ArrayUtils.addAll(
                 convertItemToPlasma(randomizedItemInput, spaceAmount - timeAmount),
-                MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, timeAmount),
-                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, spaceAmount)),
+                MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, timeAmount),
+                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, spaceAmount)),
             new FluidStack[] { MaterialLibAPI
                 .getFluidStack(Materials.MagMatter, FluidShapes.fluidMolten, (int) (576 * actualParallel)) },
             10 * SECONDS,
@@ -368,7 +368,10 @@ public class MTEExoticModule extends MTEBaseModule {
         for (ItemStack itemStack : items) {
             ItemData association = MaterialData.getAssociation(itemStack);
             FluidStack plasma = association == null ? null
-                : MaterialUtils.plasma(association.material.material, INGOTS * multiplier * itemStack.stackSize);
+                : MaterialLibAPI.findFluidStack(
+                    association.material.material,
+                    FluidShapes.fluidPlasma,
+                    (int) (INGOTS * multiplier * itemStack.stackSize));
             if (plasma == null) {
                 GT_FML_LOGGER.error("MTEExoticModule.convertItemToPlasma: no plasma for {}", itemStack);
                 continue;
@@ -383,11 +386,10 @@ public class MTEExoticModule extends MTEBaseModule {
         List<FluidStack> plasmas = new ArrayList<>();
 
         for (FluidStack fluidStack : fluids) {
-            String[] fluidName = fluidStack.getUnlocalizedName()
-                .split("\\.");
             plasmas.add(
-                FluidRegistry.getFluidStack(
-                    "plasma." + fluidName[fluidName.length - 1],
+                MaterialLibAPI.findFluidStack(
+                    MaterialUtils.materialOfFluid(fluidStack.getFluid()),
+                    FluidShapes.fluidPlasma,
                     (int) (multiplier * fluidStack.amount)));
         }
 
@@ -460,7 +462,7 @@ public class MTEExoticModule extends MTEBaseModule {
                     .getFluidStack(Materials.MagMatter, FluidShapes.fluidMolten, (int) (actualParallel * 4 * INGOTS));
             } else {
                 outputFluid = MaterialLibAPI
-                    .getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, (int) (1000 * actualParallel));
+                    .getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, (int) (1000 * actualParallel));
             }
 
             setPlasmaRecipe(
@@ -549,35 +551,44 @@ public class MTEExoticModule extends MTEBaseModule {
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> str) {
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.progress",
-                GREEN + formatNumber(mProgresstime / 20) + RESET,
-                YELLOW + formatNumber(mMaxProgresstime / 20) + RESET));
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.currently_using",
-                RED + (getBaseMetaTileEntity().isActive() ? formatNumber(EUt * actualParallel) : "0") + RESET));
+                new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? EUt * actualParallel : 0)
+                    .setChatStyle(new ChatStyle().setColor(RED))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.max_parallel", YELLOW + formatNumber(getActualParallel()) + RESET));
+            new ChatComponentTranslation(
+                "tt.infodata.multi.max_parallel",
+                new ChatComponentNumber(getActualParallel())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.parallel.current",
-                YELLOW + (getBaseMetaTileEntity().isActive() ? formatNumber(getActualParallel()) : "0") + RESET));
+                new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? getActualParallel() : 0)
+                    .setChatStyle(new ChatStyle().setColor(YELLOW))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.multiplier.recipe_time", YELLOW + formatNumber(getSpeedBonus()) + RESET));
+            new ChatComponentTranslation(
+                "tt.infodata.multi.multiplier.recipe_time",
+                new ChatComponentNumber(getSpeedBonus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.multiplier.energy", YELLOW + formatNumber(getEnergyDiscount()) + RESET));
+            new ChatComponentTranslation(
+                "tt.infodata.multi.multiplier.energy",
+                new ChatComponentNumber(getEnergyDiscount())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.divisor.recipe_time.non_perfect_oc",
-                YELLOW + formatNumber(getOverclockTimeFactor()) + RESET));
-        return str.toArray(new String[0]);
+                new ChatComponentNumber(getOverclockTimeFactor())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
 }

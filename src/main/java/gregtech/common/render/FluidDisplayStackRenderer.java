@@ -13,9 +13,9 @@ import net.minecraftforge.fluids.FluidRegistry;
 
 import org.lwjgl.opengl.GL11;
 
+import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
 import com.ruling_0.materiallib.api.Material;
 
-import appeng.util.ReadableNumberConverter;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.CondensateType;
@@ -108,13 +108,7 @@ public class FluidDisplayStackRenderer implements IItemRenderer {
         // Render Fluid amount text
         long fluidAmount = tagCompound.getLong("mFluidDisplayAmount");
         if (fluidAmount > 0L && !tagCompound.getBoolean("mHideStackSize")) {
-            // L is used intentionally, because it takes less space than mB
-            String amountString;
-            if (fluidAmount < 10_000) {
-                amountString = fluidAmount + "L";
-            } else {
-                amountString = ReadableNumberConverter.INSTANCE.toWideReadableForm(fluidAmount) + "L";
-            }
+            String amountString = NumberFormatUtil.formatFluidSlotAmount(fluidAmount);
 
             FontRenderer fontRender = Minecraft.getMinecraft().fontRenderer;
             float smallTextScale = fontRender.getUnicodeFlag() ? 3F / 4F : 1F / 2F;

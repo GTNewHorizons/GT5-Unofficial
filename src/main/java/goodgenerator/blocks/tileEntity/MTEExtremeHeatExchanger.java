@@ -1,6 +1,5 @@
 package goodgenerator.blocks.tileEntity;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Textures.BlockIcons.*;
@@ -14,7 +13,10 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.Constants;
@@ -25,10 +27,12 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import goodgenerator.api.recipe.ExtremeHeatExchangerRecipe;
 import goodgenerator.api.recipe.GoodGeneratorRecipeMaps;
@@ -36,11 +40,13 @@ import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -53,6 +59,7 @@ import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.common.items.ItemIntegratedCircuit;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
@@ -299,15 +306,17 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
     public boolean onRunningTick(ItemStack aStack) {
         if (this.mEUt > 0 && tRunningRecipe != null) {
             Fluid tReadySteam = transformed ? tRunningRecipe.getHeatedSteam() : tRunningRecipe.getNormalSteam();
-            int waterAmount = (int) (this.mEUt / getUnitSteamPower(tReadySteam.getName())) / 160;
+            int waterAmount = (int) (this.mEUt / getUnitSteamPower(tReadySteam)) / 160;
             if (waterAmount < 0) return false;
             int steamToOutput;
             startRecipeProcessing();
             boolean isDepleteSuccess = depleteInput(GTModHandler.getDistilledWater(waterAmount));
             endRecipeProcessing();
             if (isDepleteSuccess) {
-                if (tRunningRecipe.mFluidInputs[0].getUnlocalizedName()
-                    .contains("plasma")) {
+                Fluid hotFluid = tRunningRecipe.mFluidInputs[0].getFluid();
+                FluidStack plasma = MaterialLibAPI
+                    .findFluidStack(MaterialUtils.materialOfFluid(hotFluid), FluidShapes.fluidPlasma, 1);
+                if (plasma != null && plasma.getFluid() == hotFluid) {
                     steamToOutput = waterAmount * 160 / 1000;
                 } else {
                     steamToOutput = waterAmount * 160;
@@ -325,10 +334,11 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
         return true;
     }
 
-    public double getUnitSteamPower(String steam) {
-        return switch (steam) {
+    public double getUnitSteamPower(Fluid steam) {
+        if (steam == MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGt)) return 1;
+        return switch (steam.getName()) {
             case "steam" -> 0.5;
-            case "ic2superheatedsteam", "supercriticalsteam", "densesupercriticalsteam" -> 1;
+            case "ic2superheatedsteam", "supercriticalsteam" -> 1;
             default -> -1;
         };
     }
@@ -344,23 +354,35 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         int tThreshold = tRunningRecipe != null ? tRunningRecipe.mSpecialValue : 0;
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.Progress.fmt.s",
-                formatNumber(mProgresstime / 20),
-                formatNumber(mMaxProgresstime / 20)),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.problems.efficiency.fmt",
-                getIdealStatus() - getRepairStatus(),
-                mEfficiency / 100.0F + " %"),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentNumber(mEfficiency / 100.0F).appendText(" %")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "gg.infodata.xhe.steam_output",
-                (transformed ? EnumChatFormatting.RED : EnumChatFormatting.YELLOW) + formatNumber(this.mEUt)
-                    + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode("gg.infodata.xhe.threshold", formatNumber(tThreshold)),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+                new ChatComponentNumber(this.mEUt).setChatStyle(
+                    new ChatStyle().setColor(transformed ? EnumChatFormatting.RED : EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.xhe.threshold",
+                ChatComponentFluidUnit.amount(tThreshold, EnumChatFormatting.GREEN)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

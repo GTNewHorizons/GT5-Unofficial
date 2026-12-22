@@ -28,21 +28,21 @@ public class PurifiedWaterHelpers {
     public static int getWaterTier(FluidStack fluid) {
         if (fluid == null) return 0;
         else if (fluid.isFluidEqual(
-            MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidLiquid, 1_000))) return 1;
+            MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidGt, 1_000))) return 1;
         else if (fluid.isFluidEqual(
-            MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidLiquid, 1_000))) return 2;
+            MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidGt, 1_000))) return 2;
         else if (fluid.isFluidEqual(
-            MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidLiquid, 1_000))) return 3;
+            MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidGt, 1_000))) return 3;
         else if (fluid.isFluidEqual(
-            MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidLiquid, 1_000))) return 4;
+            MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidGt, 1_000))) return 4;
         else if (fluid.isFluidEqual(
-            MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidLiquid, 1_000))) return 5;
+            MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidGt, 1_000))) return 5;
         else if (fluid.isFluidEqual(
-            MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidLiquid, 1_000))) return 6;
+            MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidGt, 1_000))) return 6;
         else if (fluid.isFluidEqual(
-            MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidLiquid, 1_000))) return 7;
+            MaterialLibAPI.getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidGt, 1_000))) return 7;
         else if (fluid.isFluidEqual(
-            MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 1_000))) return 8;
+            MaterialLibAPI.getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidGt, 1_000))) return 8;
         else return 0;
     }
 

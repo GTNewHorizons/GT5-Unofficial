@@ -17,16 +17,16 @@ The total gain of antimatter can be negative!
 Can be supplied with stabilization fluids to improve antimatter generation
 Each stabilization can only use one of the fluids at a time
 {green:{bold:{underline:M}}}{green:agnetic Stabilization} (Consumes {dark_aqua:Antimatter}^0.5 {L} of fluid per cycle)
-1. {fluid:molten.tengampurified} = {green:0.1}
-2. {fluid:temporalfluid} = {green:0.2}
-3. {fluid:molten.magmatter} = {green:0.3}
+1. {fluid:fluidmolten.tengampurified} = {green:0.1}
+2. {fluid:fluidgt.temporalfluid} = {green:0.2}
+3. {fluid:fluidmolten.magmatter} = {green:0.3}
 {dark_purple:{bold:{underline:G}}}{dark_purple:ravity Stabilization} (Consumes {dark_aqua:Antimatter}^0.5 {L} of fluid per cycle)
-1. {fluid:molten.spacetime} = {dark_purple:0.05}
-2. {fluid:spatialfluid} = {dark_purple:0.10}
-3. {fluid:molten.eternity} = {dark_purple:0.15}
+1. {fluid:fluidmolten.spacetime} = {dark_purple:0.05}
+2. {fluid:fluidgt.spatialfluid} = {dark_purple:0.10}
+3. {fluid:fluidmolten.eternity} = {dark_purple:0.15}
 {gold:{bold:{underline:C}}}{gold:ontainment Stabilization} (Consumes {dark_aqua:Antimatter}^(2/7) {L} of fluid per cycle)
-1. {fluid:molten.shirabon} = {gold:0.05}
-2. {fluid:molten.magnetohydrodynamicallyconstrainedstarmatter} = {gold:0.10}
+1. {fluid:fluidmolten.shirabon} = {gold:0.05}
+2. {fluid:fluidmolten.magnetohydrodynamicallyconstrainedstarmatter} = {gold:0.10}
 {aqua:{bold:{underline:A}}}{aqua:ctivation Stabilization} (Consumes {dark_aqua:Antimatter}^(1/3) {L} of fluid per cycle)
-1. {fluid:naquadah based liquid fuel mkv (depleted)} = {aqua:0.05}
-2. {fluid:naquadah based liquid fuel mkvi (depleted)} = {aqua:0.10}
+1. {fluid:fluidgt.naquadahbasedliquidfuelmkv(depleted)} = {aqua:0.05}
+2. {fluid:fluidgt.naquadahbasedliquidfuelmkvi(depleted)} = {aqua:0.10}

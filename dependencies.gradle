@@ -36,17 +36,17 @@
 dependencies {
     api("com.github.GTNewHorizons:StructureLib:1.5.0:dev")
     api("net.industrial-craft:industrialcraft-2:2.2.828-experimental:dev")
-    api("com.github.GTNewHorizons:NotEnoughItems:2.9.12-GTNH:dev")
-    api("com.github.GTNewHorizons:GTNHLib:0.12.9:dev")
+    api("com.github.GTNewHorizons:NotEnoughItems:2.9.26-GTNH:dev")
+    api("com.github.GTNewHorizons:GTNHLib:0.12.18:dev")
     api("com.falsepattern:chunkapi-mc1.7.10:0.8.3:dev")
     api("com.falsepattern:endlessids-mc1.7.10:1.7.3:dev")
     api("com.github.GTNewHorizons:ModularUI:1.4.0:dev")
-    api("com.github.GTNewHorizons:ModularUI2:2.4.1-1.7.10:dev")
+    api("com.github.GTNewHorizons:ModularUI2:2.4.2-1.7.10:dev")
     api("com.github.GTNewHorizons:waila:1.20.1:dev")
-    api("com.github.GTNewHorizons:Applied-Energistics-2-NH:1.0.8:dev")
-    api("com.github.GTNewHorizons:Postea:1.4.0-mu:dev")
+    api("com.github.GTNewHorizons:Applied-Energistics-2-NH:1.0.27:dev")
+    api("com.github.GTNewHorizons:Postea:1.4.0:dev")
     api("com.github.GTNewHorizons:Draconic-Evolution:1.6.2-GTNH:dev")
-    api("com.ruling_0:MaterialLib:0.24.1-mu:dev")
+    api("com.ruling_0:MaterialLib:0.1.1:dev")
 
     compileOnlyApi('com.github.GTNewHorizons:ThaumicTinkerer:2.13.2:dev')
     compileOnlyApi("com.github.GTNewHorizons:Mobs-Info:0.6.0-GTNH:dev")
@@ -80,6 +80,7 @@ dependencies {
     compileOnly("com.github.GTNewHorizons:Hardcore-Ender-Expansion:1.14.1-GTNH:dev") { transitive = false }
 
     implementation("com.github.GTNewHorizons:TinkersConstruct:1.15.2-GTNH:dev")
+    implementation("com.github.GTNewHorizons:ForgeMultipart:2.0.0:dev")
     compileOnly("com.github.GTNewHorizons:StorageDrawers:2.3.0-GTNH:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:ArchitectureCraft:1.13.0:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:Chisel:2.18.1-GTNH:dev") { transitive = false }
@@ -98,13 +99,12 @@ dependencies {
     compileOnlyApi rfg.deobf('curse.maven:advsolar-362768:2885953')
     compileOnly("com.github.GTNewHorizons:BloodMagic:1.10.0:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:CraftTweaker:3.5.0:dev") { transitive = false }
-    compileOnly("com.github.GTNewHorizons:Variable-Horizons:0.1.10:dev") { transitive = false }
     compileOnly rfg.deobf("curse.maven:biomes-o-plenty-220318:2499612")
 
     compileOnly('com.github.GTNewHorizons:SC2:2.4.0:dev') {transitive=false}
     compileOnly('com.github.GTNewHorizons:Binnie:2.7.0:dev') {transitive = false}
     compileOnly('curse.maven:PlayerAPI-228969:2248928') {transitive=false}
-    devOnlyNonPublishable('com.github.GTNewHorizons:BlockRenderer6343:1.5.0:dev'){transitive=false}
+    devOnlyNonPublishable('com.github.GTNewHorizons:BlockRenderer6343:1.5.1:dev'){transitive=false}
     // for waila integration testing
     // devOnlyNonPublishable('com.github.GTNewHorizons:WAILAPlugins:0.8.0:dev')
 
@@ -152,8 +152,8 @@ dependencies {
     // runtimeOnlyNonPublishable("com.github.GTNewHorizons:Electro-Magic-Tools:1.8.2:dev") { transitive = false }
 
     // For testing ctm and animation interpolation
-    // runtimeOnlyNonPublishable('com.github.GTNewHorizons:Angelica:2.2.46:dev') { transitive = false }
-    compileOnly('com.github.GTNewHorizons:Angelica:2.2.46:api')
+    // runtimeOnlyNonPublishable('com.github.GTNewHorizons:Angelica:2.2.52:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:Angelica:2.2.52:api')
     compileOnly("com.github.GTNewHorizons:LiquidLogged:0.2.4:dev") { transitive = false }
 
     // Speeds up mod identification and loading in dev
@@ -162,7 +162,7 @@ dependencies {
     // For testing involving the quantum computer
     // runtimeOnlyNonPublishable(deobf('https://forum.industrial-craft.net/core/attachment/4519-gravisuite-1-7-10-2-0-3-jar'))
 
-    devOnlyNonPublishable("com.github.GTNewHorizons:Horizon-QA:0.15.0:dev")
+    devOnlyNonPublishable("com.github.GTNewHorizons:Horizon-QA:0.15.1:dev")
     // jvmDowngrader
     compileOnly 'javax.xml.bind:jaxb-api:2.3.1'
 

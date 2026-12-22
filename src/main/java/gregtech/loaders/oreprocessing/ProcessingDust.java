@@ -61,16 +61,17 @@ public class ProcessingDust implements PartRecipeGenerator {
 
     private ProcessingDust() {}
 
-    /// The gas or liquid form a material's dust converts to and from, [GTMaterialProperties#DUST_FLUID_AMOUNT] litres
-    /// of it, or null when the material declares no corresponding gas or fluid or its dust melts into a molten fluid.
+    /// The [FluidShapes#fluidGt] fluid a material's dust converts to and from, [GTMaterialProperties#DUST_FLUID_AMOUNT]
+    /// litres of it, or null when the material declares no corresponding fluid or its dust melts into a molten fluid.
     static FluidStack dustFluid(Material material) {
         if (!MaterialUtils.blastFurnaceRequired(material)
             && GTRecipeRegistrator.hasReverseFluidSmeltingRecipe(material)) {
             return null;
         }
         int amount = material.getProperty(GTMaterialProperties.DUST_FLUID_AMOUNT);
-        if (MaterialUtils.hasCorrespondingGas(material)) return MaterialUtils.gas(material, amount);
-        return MaterialUtils.hasCorrespondingFluid(material) ? MaterialUtils.fluid(material, amount) : null;
+        return MaterialUtils.hasCorrespondingFluid(material)
+            ? MaterialLibAPI.findFluidStack(material, FluidShapes.fluidGt, amount)
+            : null;
     }
 
     /// Whether a dust resolves for `material`. An ore material need not have one (ChargedCertusQuartz removes
@@ -333,7 +334,7 @@ public class ProcessingDust implements PartRecipeGenerator {
                                 }
                                 if (!tList.isEmpty()) {
                                     ItemStack[] outputsArray = tList.toArray(new ItemStack[0]);
-                                    if (material.getProperty(GTMaterialProperties.LANTHANIDE_DECOMPOSITION)) {
+                                    if (MaterialUtils.hasFlag(material, GTMaterialFlag.LANTHANIDE_DECOMPOSITION)) {
                                         outputsArray = ProcessingSubstitutes.decomposition(material, outputsArray);
                                     } else {
                                         outputsArray = ProcessingSubstitutes.platinumGroup(material, outputsArray);
@@ -426,8 +427,7 @@ public class ProcessingDust implements PartRecipeGenerator {
                     case "Oilsands":
                         GTValues.RA.stdBuilder()
                             .itemInputs(GTUtility.copyAmount(1, stack))
-                            .fluidOutputs(
-                                MaterialLibAPI.getFluidStack(Materials.OilHeavy, FluidShapes.fluidLiquid, 1_000))
+                            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.OilHeavy, FluidShapes.fluidGt, 1_000))
                             .duration(33 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)
                             .addTo(centrifugeRecipes);

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.Block;
-import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
@@ -31,7 +30,8 @@ import gregtech.api.enums.StoneType;
 import gregtech.api.interfaces.IStoneType;
 import gregtech.api.material.MaterialUtils;
 import gregtech.common.GTMockWorld;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
 public class UnificationOreAdapter implements IOreAdapter {
 
@@ -48,7 +48,8 @@ public class UnificationOreAdapter implements IOreAdapter {
 
     private record OreEntry(OrePrefixes prefix, Material material, ImmutableBlockMeta block) {}
 
-    private static final Object2ObjectOpenHashMap<ImmutableBlockMeta, OreEntry> MAT_BLOCK_TABLE = new Object2ObjectOpenHashMap<>();
+    /// Read from several threads at once, so lookups must not mutate shared state.
+    private static final Reference2ObjectOpenHashMap<Block, Int2ObjectOpenHashMap<OreEntry>> ENTRIES_BY_BLOCK = new Reference2ObjectOpenHashMap<>();
 
     private static boolean initialized = false;
 
@@ -104,7 +105,7 @@ public class UnificationOreAdapter implements IOreAdapter {
             if (ml == null) continue;
 
             BLOCK_TABLE.put(ore, ml, bm);
-            MAT_BLOCK_TABLE.put(bm, new OreEntry(ore, ml, bm));
+            putEntry(bm, new OreEntry(ore, ml, bm));
         }
     }
 
@@ -137,20 +138,25 @@ public class UnificationOreAdapter implements IOreAdapter {
                     ImmutableBlockMeta bm = new BlockMeta(block, itemBlock.getMetadata(ore.getItemDamage()));
 
                     BLOCK_TABLE.put(prefix, ml, bm);
-                    MAT_BLOCK_TABLE.put(bm, new OreEntry(prefix, ml, bm));
+                    putEntry(bm, new OreEntry(prefix, ml, bm));
                 }
             }
         }
     }
 
-    private final BlockMeta pooled = new BlockMeta(Blocks.air, 0);
+    private static void putEntry(ImmutableBlockMeta bm, OreEntry entry) {
+        ENTRIES_BY_BLOCK.computeIfAbsent(bm.getBlock(), block -> new Int2ObjectOpenHashMap<>())
+            .put(bm.getBlockMeta(), entry);
+    }
+
+    private static OreEntry entryFor(Block block, int meta) {
+        Int2ObjectOpenHashMap<OreEntry> byMeta = ENTRIES_BY_BLOCK.get(block);
+        return byMeta == null ? null : byMeta.get(meta);
+    }
 
     @Override
     public boolean supports(Block block, int meta) {
-        pooled.setBlock(block);
-        pooled.setBlockMeta(meta);
-
-        return MAT_BLOCK_TABLE.containsKey(pooled);
+        return entryFor(block, meta) != null;
     }
 
     @Override
@@ -163,10 +169,7 @@ public class UnificationOreAdapter implements IOreAdapter {
 
     @Override
     public OreInfo getOreInfo(Block block, int meta) {
-        pooled.setBlock(block);
-        pooled.setBlockMeta(meta);
-
-        OreEntry entry = MAT_BLOCK_TABLE.get(pooled);
+        OreEntry entry = entryFor(block, meta);
 
         if (entry == null) return null;
 

@@ -34,33 +34,33 @@ public class RecipeLoaderNuclearFuelProcessing {
         // 7LiF - BeF2 - ZrF4 - U235 - 590C
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LithiumFluoride, FluidShapes.fluidLiquid, 550),
-                MaterialLibAPI.getFluidStack(Materials.BerylliumFluoride, FluidShapes.fluidLiquid, 150),
-                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrafluoride, FluidShapes.fluidLiquid, 60),
+                MaterialLibAPI.getFluidStack(Materials.LithiumFluoride, FluidShapes.fluidGt, 550),
+                MaterialLibAPI.getFluidStack(Materials.BerylliumFluoride, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrafluoride, FluidShapes.fluidGt, 60),
                 MaterialLibAPI.getFluidStack(Materials.Uranium235, FluidShapes.fluidMolten, 240))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel1, FluidShapes.fluidLiquid, 1000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel1, FluidShapes.fluidGt, 1000))
             .duration(30 * MINUTES)
             .eut(TierEU.RECIPE_EV)
             .addTo(fissionFuelProcessingRecipes);
         // 7LiF - BeF2 - ZrF4 - UF4 - 650C
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LithiumFluoride, FluidShapes.fluidLiquid, 600),
-                MaterialLibAPI.getFluidStack(Materials.BerylliumFluoride, FluidShapes.fluidLiquid, 250),
-                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrafluoride, FluidShapes.fluidLiquid, 80),
-                MaterialLibAPI.getFluidStack(Materials.UraniumTetrafluoride, FluidShapes.fluidLiquid, 70))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel2, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.LithiumFluoride, FluidShapes.fluidGt, 600),
+                MaterialLibAPI.getFluidStack(Materials.BerylliumFluoride, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrafluoride, FluidShapes.fluidGt, 80),
+                MaterialLibAPI.getFluidStack(Materials.UraniumTetrafluoride, FluidShapes.fluidGt, 70))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel2, FluidShapes.fluidGt, 1000))
             .duration(40 * MINUTES)
             .eut(TierEU.RECIPE_IV)
             .addTo(fissionFuelProcessingRecipes);
         // 7liF - BeF2 - ThF4 - UF4 - 566C
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LithiumFluoride, FluidShapes.fluidLiquid, 580),
-                MaterialLibAPI.getFluidStack(Materials.BerylliumFluoride, FluidShapes.fluidLiquid, 270),
-                MaterialLibAPI.getFluidStack(Materials.ThoriumTetrafluoride, FluidShapes.fluidLiquid, 80),
-                MaterialLibAPI.getFluidStack(Materials.UraniumTetrafluoride, FluidShapes.fluidLiquid, 70))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel3, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.LithiumFluoride, FluidShapes.fluidGt, 580),
+                MaterialLibAPI.getFluidStack(Materials.BerylliumFluoride, FluidShapes.fluidGt, 270),
+                MaterialLibAPI.getFluidStack(Materials.ThoriumTetrafluoride, FluidShapes.fluidGt, 80),
+                MaterialLibAPI.getFluidStack(Materials.UraniumTetrafluoride, FluidShapes.fluidGt, 70))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel3, FluidShapes.fluidGt, 1000))
             .duration(50 * MINUTES)
             .eut(TierEU.RECIPE_IV)
             .addTo(fissionFuelProcessingRecipes);
@@ -69,7 +69,7 @@ public class RecipeLoaderNuclearFuelProcessing {
 
         // Reactor Blanket step 1 - Fluorination
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 6))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 6))
             .circuit(17)
             .itemOutputs(
                 ItemList.Cell_Empty.get(5),
@@ -82,15 +82,14 @@ public class RecipeLoaderNuclearFuelProcessing {
                 MaterialLibAPI.getStack(Materials.Protactinium, Shapes.dust, 1))
             .outputChances(10000, 10000, 500, 500, 500, 250, 250, 250)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ThoriumDepletedMoltenSaltTSalt, FluidShapes.fluidLiquid, 10000))
+                MaterialLibAPI.getFluidStack(Materials.ThoriumDepletedMoltenSaltTSalt, FluidShapes.fluidGt, 10000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FluorinatedUraniumHexafluorideFUF6, FluidShapes.fluidLiquid, 1500))
+                MaterialLibAPI.getFluidStack(Materials.FluorinatedUraniumHexafluorideFUF6, FluidShapes.fluidGt, 1500))
             .duration(10 * MINUTES)
             .eut(TierEU.RECIPE_IV)
             .addTo(reactorProcessingUnitRecipes);
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 6))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 6))
             .circuit(18)
             .itemOutputs(
                 ItemList.Cell_Empty.get(4),
@@ -105,16 +104,15 @@ public class RecipeLoaderNuclearFuelProcessing {
             .outputChances(10000, 10000, 10000, 1000, 1000, 1000, 500, 500, 500)
             .fluidInputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.ThoriumBerylliumDepletedMoltenSaltTBSalt, FluidShapes.fluidLiquid, 10000))
+                    .getFluidStack(Materials.ThoriumBerylliumDepletedMoltenSaltTBSalt, FluidShapes.fluidGt, 10000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FluorinatedUraniumHexafluorideFUF6, FluidShapes.fluidLiquid, 3000))
+                MaterialLibAPI.getFluidStack(Materials.FluorinatedUraniumHexafluorideFUF6, FluidShapes.fluidGt, 3000))
             .duration(10 * MINUTES)
             .eut(TierEU.RECIPE_IV)
             .addTo(reactorProcessingUnitRecipes);
         // Reactor Blanket step 1 - Fluorination
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 6))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 6))
             .circuit(7)
             .itemOutputs(
                 ItemList.Cell_Empty.get(4),
@@ -126,15 +124,14 @@ public class RecipeLoaderNuclearFuelProcessing {
                 MaterialLibAPI.getStack(Materials.Protactinium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Protactinium, Shapes.dust, 1))
             .outputChances(10000, 10000, 1000, 1000, 1000, 1000, 1000, 1000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FluorineSpargedTSalt, FluidShapes.fluidLiquid, 10000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FluorineSpargedTSalt, FluidShapes.fluidGt, 10000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FluorinatedUraniumHexafluorideFUF6, FluidShapes.fluidLiquid, 3000))
+                MaterialLibAPI.getFluidStack(Materials.FluorinatedUraniumHexafluorideFUF6, FluidShapes.fluidGt, 3000))
             .duration(5 * MINUTES)
             .eut(TierEU.RECIPE_IV)
             .addTo(reactorProcessingUnitRecipes);
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 6))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 6))
             .circuit(8)
             .itemOutputs(
                 ItemList.Cell_Empty.get(2),
@@ -147,10 +144,9 @@ public class RecipeLoaderNuclearFuelProcessing {
                 MaterialLibAPI.getStack(Materials.Protactinium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Protactinium, Shapes.dust, 1))
             .outputChances(10000, 10000, 10000, 2000, 2000, 2000, 2000, 2000, 2000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FluorineSpargedTBSalt, FluidShapes.fluidLiquid, 10000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FluorineSpargedTBSalt, FluidShapes.fluidGt, 10000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FluorinatedUraniumHexafluorideFUF6, FluidShapes.fluidLiquid, 6000))
+                MaterialLibAPI.getFluidStack(Materials.FluorinatedUraniumHexafluorideFUF6, FluidShapes.fluidGt, 6000))
             .duration(5 * MINUTES)
             .eut(TierEU.RECIPE_IV)
             .addTo(reactorProcessingUnitRecipes);
@@ -160,16 +156,15 @@ public class RecipeLoaderNuclearFuelProcessing {
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumFluoride, CellShapes.cell, 4))
             .circuit(8)
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 2),
+                MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 2),
                 MaterialLibAPI.getStack(Materials.UraniumHexafluoride, CellShapes.cell, 2),
                 MaterialLibAPI.getStack(Materials.Uranium233, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Uranium233, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Uranium233, Shapes.dust, 1))
             .outputChances(10000, 10000, 3000, 2000, 1000)
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FluorinatedUraniumHexafluorideFUF6, FluidShapes.fluidLiquid, 3000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SodiumFluoride, FluidShapes.fluidLiquid, 2000))
+                MaterialLibAPI.getFluidStack(Materials.FluorinatedUraniumHexafluorideFUF6, FluidShapes.fluidGt, 3000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SodiumFluoride, FluidShapes.fluidGt, 2000))
             .duration(10 * MINUTES)
             .eut(TierEU.RECIPE_HV)
             .addTo(coldTrapRecipes);
@@ -177,12 +172,12 @@ public class RecipeLoaderNuclearFuelProcessing {
         // LiBeF2UF4FP + F2 = LiFBeF2 & UF6F2FP
         // Reactor Core step 1 - Process Burnt Salt
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 1))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 1))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.PhosphorousUraniumHexafluoridePUF6, CellShapes.cell, 1))
             .outputChances(10000)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.UraniumDepletedMoltenSaltUSalt, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.UraniumDepletedMoltenSaltUSalt, FluidShapes.fluidGt, 1000))
             .fluidOutputs(new FluidStack(GTPPFluids.ImpureMoltenSaltBase, 1000))
             .duration(2 * HOURS)
             .eut(TierEU.RECIPE_HV)
@@ -190,12 +185,12 @@ public class RecipeLoaderNuclearFuelProcessing {
         // LiBeF2UF4FP + F2 = LiFBeF2 & UF6F2FP
         // Reactor Core step 1 - Process Burnt Salt
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 3))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 3))
             .circuit(1)
             .itemOutputs(
                 ItemList.Cell_Empty.get(1),
                 MaterialLibAPI.getStack(Materials.PhosphorousUraniumHexafluoridePUF6, CellShapes.cell, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HeliumSpargedUSalt, FluidShapes.fluidLiquid, 1000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HeliumSpargedUSalt, FluidShapes.fluidGt, 1000))
             .fluidOutputs(new FluidStack(GTPPFluids.ImpureMoltenSaltBase, 2000))
             .duration(60 * MINUTES)
             .eut(TierEU.RECIPE_HV)
@@ -206,7 +201,7 @@ public class RecipeLoaderNuclearFuelProcessing {
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumFluoride, CellShapes.cell, 3))
             .circuit(8)
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 1),
+                MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.UraniumHexafluoride, CellShapes.cell, 2),
                 MaterialLibAPI.getStack(Materials.Phosphorus, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Phosphorus, Shapes.dust, 1),
@@ -216,9 +211,8 @@ public class RecipeLoaderNuclearFuelProcessing {
                 MaterialLibAPI.getStack(Materials.Phosphorus, Shapes.dust, 1))
             .outputChances(10000, 10000, 5000, 5000, 5000, 5000, 5000, 5000)
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.PhosphorousUraniumHexafluoridePUF6, FluidShapes.fluidLiquid, 2000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SodiumFluoride, FluidShapes.fluidLiquid, 2000))
+                MaterialLibAPI.getFluidStack(Materials.PhosphorousUraniumHexafluoridePUF6, FluidShapes.fluidGt, 2000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SodiumFluoride, FluidShapes.fluidGt, 2000))
             .duration(10 * MINUTES)
             .eut(TierEU.RECIPE_EV)
             .addTo(coldTrapRecipes);
@@ -226,7 +220,7 @@ public class RecipeLoaderNuclearFuelProcessing {
         // Reactor Core step 2B - Distillation
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(GTPPFluids.ImpureMoltenSaltBase, 1000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.StableMoltenSaltBase, FluidShapes.fluidLiquid, 250))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.StableMoltenSaltBase, FluidShapes.fluidGt, 250))
             .duration(7 * MINUTES + 30 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(distillationTowerRecipes);
@@ -237,9 +231,9 @@ public class RecipeLoaderNuclearFuelProcessing {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.UraniumHexafluoride, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.StableMoltenSaltBase, CellShapes.cell, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.IndustrialStrengthHydrofluoricAcid, CellShapes.cell, 2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuelBase, FluidShapes.fluidLiquid, 3000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuelBase, FluidShapes.fluidGt, 3000))
             .duration(2 * MINUTES + 30 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .metadata(COIL_HEAT, 5400)
@@ -248,13 +242,12 @@ public class RecipeLoaderNuclearFuelProcessing {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.StableMoltenSaltBase, FluidShapes.fluidLiquid, 1000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2000))
+                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.StableMoltenSaltBase, FluidShapes.fluidGt, 1000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LFTRFuelBase, FluidShapes.fluidLiquid, 3000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 2000))
+                MaterialLibAPI.getFluidStack(Materials.LFTRFuelBase, FluidShapes.fluidGt, 3000),
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 2000))
             .duration(2 * MINUTES + 30 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .metadata(CHEMPLANT_CASING_TIER, 4)
@@ -262,17 +255,17 @@ public class RecipeLoaderNuclearFuelProcessing {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrafluoride, FluidShapes.fluidLiquid, 100),
-                MaterialLibAPI.getFluidStack(Materials.LFTRFuelBase, FluidShapes.fluidLiquid, 900))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel2, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrafluoride, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.LFTRFuelBase, FluidShapes.fluidGt, 900))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel2, FluidShapes.fluidGt, 1000))
             .duration(12 * MINUTES)
             .eut(TierEU.RECIPE_IV)
             .addTo(fissionFuelProcessingRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ThoriumTetrafluoride, FluidShapes.fluidLiquid, 100),
-                MaterialLibAPI.getFluidStack(Materials.LFTRFuelBase, FluidShapes.fluidLiquid, 900))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel3, FluidShapes.fluidLiquid, 1000))
+                MaterialLibAPI.getFluidStack(Materials.ThoriumTetrafluoride, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.LFTRFuelBase, FluidShapes.fluidGt, 900))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel3, FluidShapes.fluidGt, 1000))
             .duration(15 * MINUTES)
             .eut(TierEU.RECIPE_IV)
             .addTo(fissionFuelProcessingRecipes);

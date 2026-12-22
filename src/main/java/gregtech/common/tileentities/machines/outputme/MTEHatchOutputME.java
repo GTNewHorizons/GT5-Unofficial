@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.machines.outputme;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_FLUID_HATCH;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ME_FLUID_HATCH_ACTIVE;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
@@ -15,11 +16,13 @@ import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -27,6 +30,8 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.glodblock.github.common.item.FCBaseItemCell;
 import com.glodblock.github.common.item.ItemFluidVoidStorageCell;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 
 import appeng.api.AEApi;
 import appeng.api.config.Actionable;
@@ -93,7 +98,7 @@ public class MTEHatchOutputME extends MTEHatchOutput implements IPowerChannelSta
 
     @Override
     public String[] getDescription() {
-        return GTSplit.splitLocalized("gt.blockmachines.output_hatch_me.desc");
+        return GTSplit.splitLocalizedFormatted("gt.blockmachines.output_hatch_me.desc", formatFluid(DEFAULT_CAPACITY));
     }
 
     @Override
@@ -312,14 +317,14 @@ public class MTEHatchOutputME extends MTEHatchOutput implements IPowerChannelSta
         ss.add(
             translateToLocalFormatted(
                 "GT5U.waila.hatch.outputme.fluid_cache_capacity",
-                formatNumber(tag.getLong("cacheCapacity"))));
-        MTEHatchOutputMEBase.WailaHelper.getWailaCacheBody("fluid", ss, accessor);
+                formatFluid(tag.getLong("cacheCapacity"))));
+        provider.getWailaCacheBody(ss, accessor);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public boolean hasWailaAdvancedBody(ItemStack itemStack, IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        return MTEHatchOutputMEBase.WailaHelper.hasWailaAdvancedBody(accessor);
+        return MTEHatchOutputMEBase.hasWailaAdvancedBody(accessor);
     }
 
     @Override
@@ -327,7 +332,28 @@ public class MTEHatchOutputME extends MTEHatchOutput implements IPowerChannelSta
     public void getWailaAdvancedBody(ItemStack itemStack, List<String> ss, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
         super.getWailaAdvancedBody(itemStack, ss, accessor, config);
-        MTEHatchOutputMEBase.WailaHelper.getWailaAdvancedBody("fluid", ss, accessor);
+        provider.getWailaAdvancedBody(ss, accessor);
+    }
+
+    @Override
+    public @NotNull String getTypePrefix() {
+        return "fluid";
+    }
+
+    @Override
+    public @NotNull String getUnitSuffix() {
+        return " " + getFluidUnit();
+    }
+
+    @Override
+    public @NotNull IChatComponent getAmountComponent(long amount) {
+        return new ChatComponentFluid(amount);
+    }
+
+    @Override
+    public @Nullable String getLocalizedName(NBTTagCompound nbt) {
+        FluidStack fluid = FluidStack.loadFluidStackFromNBT(nbt);
+        return fluid == null ? null : fluid.getLocalizedName();
     }
 
     @Override
@@ -456,12 +482,12 @@ public class MTEHatchOutputME extends MTEHatchOutput implements IPowerChannelSta
     }
 
     @Override
-    public String[] getInfoData() {
-        return provider.getInfoData(
+    public void getInfoData(List<IChatComponent> info) {
+        provider.getInfoData(
+            info,
             getAEDiagnostics(),
             "GT5U.infodata.hatch.output_me",
-            (IAEFluidStack s) -> s.getFluidStack()
-                .getLocalizedName());
+            (IAEFluidStack s) -> new ChatComponentFluidName(s.getFluidStack()));
     }
 
     @Override

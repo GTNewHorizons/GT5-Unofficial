@@ -9,7 +9,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -18,6 +21,7 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import com.gtnewhorizon.gtnhlib.util.data.ItemId;
 import com.ruling_0.materiallib.api.Material;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
@@ -377,9 +381,9 @@ public class GTRecipeConstants {
                 int tPlasmaAmount = (int) Math.max(1L, baseDuration / (MaterialUtils.mass(mat) * 16L));
                 GTRecipeBuilder plasmaBuilder = builder.copy()
                     .duration(Math.max(1, mat == Materials.Nitrogen ? baseDuration / 4 : baseDuration / 24))
-                    .fluidInputs(MaterialUtils.plasma(mat, tPlasmaAmount))
+                    .fluidInputs(MaterialLibAPI.findFluidStack(mat, FluidShapes.fluidPlasma, (int) tPlasmaAmount))
                     .circuit(11)
-                    .fluidOutputs(MaterialUtils.gas(mat, tPlasmaAmount));
+                    .fluidOutputs(MaterialLibAPI.findFluidStack(mat, FluidShapes.fluidGt, (int) tPlasmaAmount));
                 ret.addAll(RecipeMaps.arcFurnaceRecipes.doAdd(plasmaBuilder));
             }
         }
@@ -474,16 +478,14 @@ public class GTRecipeConstants {
                         .fluidInputs(
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
-                                MaterialLibAPI
-                                    .getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidLiquid, 100)))
+                                MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidGt, 100)))
                         .duration(halfBoostedRecipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes),
                     builder.copy()
                         .fluidInputs(
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
-                                MaterialLibAPI
-                                    .getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidLiquid, 100)))
+                                MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidGt, 100)))
                         .duration(boostedRecipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes));
             }
@@ -494,16 +496,14 @@ public class GTRecipeConstants {
                         .fluidInputs(
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
-                                MaterialLibAPI
-                                    .getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidLiquid, 100)))
+                                MaterialLibAPI.getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidGt, 100)))
                         .duration(recipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes),
                     builder.copy()
                         .fluidInputs(
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
-                                MaterialLibAPI
-                                    .getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidLiquid, 100)))
+                                MaterialLibAPI.getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidGt, 100)))
                         .duration(boostedRecipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes));
             }
@@ -514,16 +514,14 @@ public class GTRecipeConstants {
                         .fluidInputs(
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
-                                MaterialLibAPI
-                                    .getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidLiquid, 100)))
+                                MaterialLibAPI.getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidGt, 100)))
                         .duration(recipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes),
                     builder.copy()
                         .fluidInputs(
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
-                                MaterialLibAPI
-                                    .getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidLiquid, 100)))
+                                MaterialLibAPI.getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidGt, 100)))
                         .duration(boostedRecipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes));
             }
@@ -536,7 +534,7 @@ public class GTRecipeConstants {
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
                                 MaterialLibAPI
-                                    .getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidLiquid, 32000)))
+                                    .getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidGt, 32000)))
                         .duration(recipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes),
                     builder.copy()
@@ -544,7 +542,7 @@ public class GTRecipeConstants {
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
                                 MaterialLibAPI
-                                    .getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidLiquid, 32000)))
+                                    .getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidGt, 32000)))
                         .duration(halfBoostedRecipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes),
                     builder.copy()
@@ -552,7 +550,7 @@ public class GTRecipeConstants {
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
                                 MaterialLibAPI
-                                    .getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidLiquid, 32000)))
+                                    .getFluidStack(Materials.Grade3PurifiedWater, FluidShapes.fluidGt, 32000)))
                         .duration(boostedRecipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes));
             }
@@ -564,7 +562,7 @@ public class GTRecipeConstants {
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
                                 MaterialLibAPI
-                                    .getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidLiquid, 32000)))
+                                    .getFluidStack(Materials.Grade4PurifiedWater, FluidShapes.fluidGt, 32000)))
                         .duration(recipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes),
                     builder.copy()
@@ -572,7 +570,7 @@ public class GTRecipeConstants {
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
                                 MaterialLibAPI
-                                    .getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidLiquid, 32000)))
+                                    .getFluidStack(Materials.Grade5PurifiedWater, FluidShapes.fluidGt, 32000)))
                         .duration(boostedRecipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes));
             }
@@ -584,7 +582,7 @@ public class GTRecipeConstants {
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
                                 MaterialLibAPI
-                                    .getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidLiquid, 32000)))
+                                    .getFluidStack(Materials.Grade6PurifiedWater, FluidShapes.fluidGt, 32000)))
                         .duration(recipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes),
                     builder.copy()
@@ -592,7 +590,7 @@ public class GTRecipeConstants {
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
                                 MaterialLibAPI
-                                    .getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidLiquid, 32000)))
+                                    .getFluidStack(Materials.Grade7PurifiedWater, FluidShapes.fluidGt, 32000)))
                         .duration(halfBoostedRecipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes),
                     builder.copy()
@@ -600,7 +598,7 @@ public class GTRecipeConstants {
                             ArrayUtils.addAll(
                                 builder.fluidInputs,
                                 MaterialLibAPI
-                                    .getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidLiquid, 32000)))
+                                    .getFluidStack(Materials.Grade8PurifiedWater, FluidShapes.fluidGt, 32000)))
                         .duration(boostedRecipeTime)
                         .addTo(RecipeMaps.laserEngraverRecipes));
             }
@@ -609,6 +607,7 @@ public class GTRecipeConstants {
         throw new RuntimeException("Unreachable code reached in Laser Engraver Recipe Transformer");
     });
 
+    private static final Set<List<Object>> REGISTERED_SCANS = new HashSet<>();
     /**
      * The one and only :tm: assline recipe adder. Uses {@link #RESEARCH_ITEM} metadata as research item, and
      * {@link #SCANNING} metadata as research time and voltage.
@@ -692,17 +691,23 @@ public class GTRecipeConstants {
         GTRecipe.RecipeAssemblyLine.sAssemblylineRecipes.add(tRecipe);
 
         Collection<GTRecipe> ret = new ArrayList<>(3);
-        ret.addAll(
-            GTValues.RA.stdBuilder()
-                .itemInputs(aResearchItem)
-                .itemOutputs(aOutput)
-                .special(tRecipe.newDataStickForNEI("Writes Research result", 1))
-                .duration(scanningData.time)
-                .eut(scanningData.voltage)
-                .specialValue(-201) // means it's scanned
-                .ignoreCollision()
-                .fake()
-                .addTo(scannerFakeRecipes));
+
+        List<Object> scanKey = Arrays
+            .asList(ItemId.create(aResearchItem), ItemId.create(aOutput), scanningData.time, scanningData.voltage);
+
+        if (REGISTERED_SCANS.add(scanKey)) {
+            ret.addAll(
+                GTValues.RA.stdBuilder()
+                    .itemInputs(aResearchItem)
+                    .itemOutputs(aOutput)
+                    .special(tRecipe.newDataStickForNEI("Writes Research result", 1))
+                    .duration(scanningData.time)
+                    .eut(scanningData.voltage)
+                    .specialValue(-201) // means it's scanned
+                    .ignoreCollision()
+                    .fake()
+                    .addTo(scannerFakeRecipes));
+        }
 
         ret.add(
             RecipeMaps.assemblylineVisualRecipes.addFakeRecipe(

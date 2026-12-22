@@ -16,9 +16,14 @@ package bartworks.common.tileentities.tiered;
 import static bartworks.common.loaders.RadioHatchMaterialLoader.getRadioHatchMaterialFromInput;
 import static bartworks.common.loaders.RadioHatchMaterialLoader.getRadioHatchMaterialList;
 
+import java.util.List;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -27,6 +32,8 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import bartworks.API.recipe.BartWorksRecipeMaps;
 import bartworks.MainMod;
@@ -36,7 +43,6 @@ import bartworks.util.MathUtils;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.RecipeMapWorkable;
 import gregtech.api.material.MaterialData;
@@ -60,6 +66,8 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
     private String material;
     private byte coverage;
     private ItemStack lastUsedItem = null;
+    // The item behind material, so scanner lines can name it in the reader's language
+    private ItemStack materialStack = null;
     private boolean lastFail = false;
     private RadioHatchMaterial radioHatchMaterial = null;
 
@@ -160,6 +168,7 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
                 this.mass--;
                 if (this.mass == 0) {
                     this.material = StatCollector.translateToLocal("tooltip.bw.empty.name");
+                    this.materialStack = null;
                     this.sievert = 0;
                     if (this.mInventory[0] == null) {
                         colorForGUI = getEmptyColor();
@@ -189,6 +198,7 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
                         this.mass = this.radioHatchMaterial.recipeMass;
                         this.decayTime = calcDecayTicks(radioHatchMaterial.recipeSievert);
                         this.material = this.lastUsedItem.getDisplayName();
+                        this.materialStack = GTUtility.copyAmount(1, this.lastUsedItem);
                         ItemData itemData = MaterialData.getAssociation(lStack);
                         if (itemData != null) {
                             short[] rgba = MaterialUtils.rgba(itemData.material.material);
@@ -222,6 +232,7 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
                     this.mass = radioHatchMaterial.recipeMass;
                     this.decayTime = calcDecayTicks(radioHatchMaterial.recipeSievert);
                     this.material = lStack.getDisplayName();
+                    this.materialStack = GTUtility.copyAmount(1, lStack);
                     ItemData itemData = MaterialData.getAssociation(lStack);
                     if (itemData != null) {
                         short[] rgba = MaterialUtils.rgba(itemData.material.material);
@@ -244,20 +255,29 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
     }
 
     @Override
-    public String[] getInfoData() {
-        if (this.sievert != 0)
-            return new String[] { IGregTechDeviceInformation.encode("tooltip.tile.radhatch.2.fmt", this.material),
-                IGregTechDeviceInformation.encode("tooltip.tile.radhatch.3.fmt", this.sievert),
-                IGregTechDeviceInformation.encode("tooltip.tile.radhatch.4.fmt", this.mass),
-                IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        if (this.sievert != 0) {
+            // Hatches saved before the item was kept only have the name in the server's language
+            info.add(
+                new ChatComponentTranslation(
+                    "tooltip.tile.radhatch.2.fmt",
+                    this.materialStack != null ? new ChatComponentItemName(this.materialStack)
+                        : new ChatComponentText(this.material)));
+            info.add(
+                new ChatComponentTranslation("tooltip.tile.radhatch.3.fmt", new ChatComponentNumber(this.sievert)));
+            info.add(new ChatComponentTranslation("tooltip.tile.radhatch.4.fmt", new ChatComponentNumber(this.mass)));
+            info.add(
+                new ChatComponentTranslation(
                     "tooltip.tile.radhatch.5.fmt",
-                    this.decayTime - this.timer % (this.decayTime * 60),
-                    (this.decayTime - this.timer % this.decayTime) / 20,
-                    (this.decayTime - this.timer % this.decayTime) / 20 / 60,
-                    (this.decayTime - this.timer % this.decayTime) / 20 / 60 / 60) };
-        return new String[] { "tooltip.tile.radhatch.2.empty",
-            IGregTechDeviceInformation.encode("tooltip.tile.radhatch.3.fmt", "0"),
-            IGregTechDeviceInformation.encode("tooltip.tile.radhatch.4.fmt", "0") };
+                    new ChatComponentNumber(this.decayTime - this.timer % (this.decayTime * 60)),
+                    new ChatComponentNumber((this.decayTime - this.timer % this.decayTime) / 20),
+                    new ChatComponentNumber((this.decayTime - this.timer % this.decayTime) / 20 / 60),
+                    new ChatComponentNumber((this.decayTime - this.timer % this.decayTime) / 20 / 60 / 60)));
+            return;
+        }
+        info.add(new ChatComponentTranslation("tooltip.tile.radhatch.2.empty"));
+        info.add(new ChatComponentTranslation("tooltip.tile.radhatch.3.fmt", new ChatComponentNumber(0)));
+        info.add(new ChatComponentTranslation("tooltip.tile.radhatch.4.fmt", new ChatComponentNumber(0)));
     }
 
     @Override
@@ -290,6 +310,8 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
         aNBT.setByte("mCoverage", this.coverage);
         aNBT.setInteger("mTextColor", BWColorUtil.getColorFromRGBArray(colorForGUI));
         if (this.material != null && !this.material.isEmpty()) aNBT.setString("mMaterial", this.material);
+        if (this.materialStack != null)
+            aNBT.setTag("mMaterialStack", this.materialStack.writeToNBT(new NBTTagCompound()));
         aNBT.setLong("timer", this.timer);
         aNBT.setLong("decay", this.decayTime);
         super.saveNBTData(aNBT);
@@ -303,6 +325,9 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
         this.coverage = aNBT.getByte("mCoverage");
         this.colorForGUI = BWColorUtil.splitColorToRBGArray(aNBT.getInteger("mTextColor"));
         this.material = aNBT.getString("mMaterial");
+        this.materialStack = aNBT.hasKey("mMaterialStack")
+            ? ItemStack.loadItemStackFromNBT(aNBT.getCompoundTag("mMaterialStack"))
+            : null;
         this.decayTime = aNBT.getLong("decay");
         super.loadNBTData(aNBT);
     }

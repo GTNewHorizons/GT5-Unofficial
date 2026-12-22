@@ -74,7 +74,7 @@ public class NaniteChain {
                 MaterialLibAPI.getStack(Materials.NaquadahAlloy, Shapes.stick, 16),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 64))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 10_000),
+                MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 10_000),
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 32 * INGOTS))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 2))
             .eut(TierEU.RECIPE_UV)
@@ -95,7 +95,7 @@ public class NaniteChain {
                 MaterialLibAPI.getStack(Materials.Carbon, BlockShapes.blockCasingAdvanced, 8),
                 ItemList.Circuit_Chip_SoC.get(64))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 64))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 200_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 200_000))
             .metadata(NANO_FORGE_TIER, 1)
             .duration(8 * MINUTES + 20 * SECONDS)
             .eut(10_000_000)
@@ -108,7 +108,7 @@ public class NaniteChain {
                 MaterialLibAPI.getStack(Materials.Silver, BlockShapes.block, 8),
                 ItemList.Circuit_Chip_SoC.get(16))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Silver, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 200_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 200_000))
             .metadata(NANO_FORGE_TIER, 2)
             .duration(12 * MINUTES + 30 * SECONDS)
             .eut(10_000_000)
@@ -122,7 +122,7 @@ public class NaniteChain {
                 ItemList.Circuit_Chip_SoC2.get(64),
                 ItemList.Circuit_Chip_SoC2.get(32))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Neutronium, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 200_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 200_000))
             .metadata(NANO_FORGE_TIER, 1)
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(100_000_000)
@@ -135,7 +135,7 @@ public class NaniteChain {
                 GregtechItemList.DoubleCompressedGlowstone.get(8),
                 ItemList.Circuit_Chip_SoC2.get(64))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Glowstone, Shapes.nanite, 64))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 50_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 50_000))
             .metadata(NANO_FORGE_TIER, 2)
             .duration(3 * MINUTES + 20 * SECONDS)
             .eut(50_000_000)
@@ -148,7 +148,7 @@ public class NaniteChain {
                 MaterialLibAPI.getStack(Materials.Gold, BlockShapes.block, 8),
                 ItemList.Circuit_Chip_SoC.get(16))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Gold, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 300_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 300_000))
             .metadata(NANO_FORGE_TIER, 3)
             .duration(16 * MINUTES + 40 * SECONDS)
             .eut(100_000_000)
@@ -163,7 +163,7 @@ public class NaniteChain {
                 ItemList.Circuit_Chip_SoC2.get(64),
                 ItemList.Circuit_Chip_SoC2.get(64))
             .itemOutputs(MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 2_000_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 2_000_000))
             .metadata(NANO_FORGE_TIER, 2)
             .duration(12 * MINUTES + 30 * SECONDS)
             .eut(1_000_000_000)
@@ -179,8 +179,8 @@ public class NaniteChain {
                 ItemList.Circuit_Chip_SoC2.get(64))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SixPhasedCopper, Shapes.nanite, 8))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 500_000),
-                MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 50_000),
+                MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 500_000),
+                MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 50_000),
                 MaterialLibAPI.getFluidStack(Materials.Creon, FluidShapes.fluidMolten, 8 * STACKS))
             .metadata(NANO_FORGE_TIER, 3)
             .duration(100 * SECONDS)
@@ -199,9 +199,9 @@ public class NaniteChain {
                 ItemList.Circuit_Parts_Crystal_Chip_Wetware.get(64))
             .itemOutputs(MaterialLibAPI.getStack(Materials.WhiteDwarfMatter, Shapes.nanite, 4))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 500_000),
-                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 50_000),
-                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, 5 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 500_000),
+                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 50_000),
+                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 5 * INGOTS))
             .metadata(NANO_FORGE_TIER, 3)
             .duration(12 * MINUTES + 30 * SECONDS)
             .eut(2_000_000_000)
@@ -219,9 +219,9 @@ public class NaniteChain {
                 ItemList.Circuit_Parts_Crystal_Chip_Wetware.get(64))
             .itemOutputs(MaterialLibAPI.getStack(Materials.BlackDwarfMatter, Shapes.nanite, 4))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 500_000),
-                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 50_000),
-                MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, 5 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 500_000),
+                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 50_000),
+                MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, 5 * INGOTS))
             .metadata(NANO_FORGE_TIER, 3)
             .duration(12 * MINUTES + 30 * SECONDS)
             .eut(2_000_000_000)
@@ -241,7 +241,7 @@ public class NaniteChain {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 4 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.PrimordialMatter, FluidShapes.fluidLiquid, 64_000))
+                MaterialLibAPI.getFluidStack(Materials.PrimordialMatter, FluidShapes.fluidGt, 64_000))
             .metadata(NANO_FORGE_TIER, 3)
             .duration(12 * MINUTES + 30 * SECONDS)
             .eut(2_000_000_000)
@@ -259,9 +259,9 @@ public class NaniteChain {
                 ItemList.Timepiece.get(1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Eternity, Shapes.nanite, 1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, 2 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTSC, FluidShapes.fluidLiquid, 12_500),
-                MaterialLibAPI.getFluidStack(Materials.PrimordialMatter, FluidShapes.fluidLiquid, 64_000))
+                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 2 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTSC, FluidShapes.fluidGt, 12_500),
+                MaterialLibAPI.getFluidStack(Materials.PrimordialMatter, FluidShapes.fluidGt, 64_000))
             .metadata(NANO_FORGE_TIER, 3)
             .duration(3 * MINUTES + 7 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_MAX)
@@ -278,9 +278,9 @@ public class NaniteChain {
                 Circuits.MAX.get(1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.MagMatter, Shapes.nanite, 1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, 100_000),
-                MaterialLibAPI.getFluidStack(Materials.PhononMedium, FluidShapes.fluidLiquid, 64_000),
-                MaterialLibAPI.getFluidStack(Materials.PrimordialMatter, FluidShapes.fluidLiquid, 128_000))
+                MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, 100_000),
+                MaterialLibAPI.getFluidStack(Materials.PhononMedium, FluidShapes.fluidGt, 64_000),
+                MaterialLibAPI.getFluidStack(Materials.PrimordialMatter, FluidShapes.fluidGt, 128_000))
             .metadata(NANO_FORGE_TIER, 4)
             .duration(16 * MINUTES + 40 * SECONDS)
             .eut(TierEU.RECIPE_MAX)

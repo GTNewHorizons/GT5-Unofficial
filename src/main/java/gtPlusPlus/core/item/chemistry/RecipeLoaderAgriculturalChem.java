@@ -205,8 +205,8 @@ public class RecipeLoaderAgriculturalChem {
             .fluidInputs(new FluidStack(GTPPFluids.FermentationBase, 48_000))
             .fluidOutputs(
                 new FluidStack(GTPPFluids.Butanol, 18_000),
-                MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidLiquid, 9_000),
-                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidGt, 9_000),
+                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 3_000))
             .duration(100 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .metadata(CHEMPLANT_CASING_TIER, 1)

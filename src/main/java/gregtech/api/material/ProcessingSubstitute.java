@@ -1,6 +1,5 @@
 package gregtech.api.material;
 
-import com.github.bsideup.jabel.Desugar;
 import com.ruling_0.materiallib.api.MaterialRef;
 
 /// What ore processing yields in place of a material, declared through
@@ -8,7 +7,6 @@ import com.ruling_0.materiallib.api.MaterialRef;
 /// and residues, the naquadah family its oxide mixtures, and Cerium and Samarium their lanthanide concentrates, so
 /// those materials come out of an ore only through their processing lines. [ProcessingSubstitutes] applies it as
 /// recipes are built.
-@Desugar
 public record ProcessingSubstitute(MaterialRef into, Rule rule) {
 
     /// Which dusts a substitute replaces, at what amount, and in which recipes.

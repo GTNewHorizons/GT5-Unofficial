@@ -34,11 +34,10 @@ public class SheetmetalShapeBlock extends ShapeBlock implements IBlockWithTextur
         GregTechAPI.registerMachineBlock(this, -1);
     }
 
-    /// Also registers each served material's stack with [DynamicLangManager] for a runtime lang key.
-    @Override
-    public void bindServedMaterials(Material[] materials) {
-        super.bindServedMaterials(materials);
-        for (Material material : materials) {
+    /// Registers each served material's stack with [DynamicLangManager] for a runtime lang key. Call once the block is
+    /// registered with the game.
+    public void registerDynamicNames() {
+        for (Material material : getServedMaterials()) {
             DynamicLangManager.addStack(getStack(material, 1));
         }
     }

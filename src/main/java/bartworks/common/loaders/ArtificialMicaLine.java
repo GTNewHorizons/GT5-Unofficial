@@ -32,7 +32,7 @@ public class ArtificialMicaLine {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Magnesium, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Magnesia, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(UniversalChemical);
@@ -40,9 +40,9 @@ public class ArtificialMicaLine {
         // Si + 6HF = H2SiF6 + 4H
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Silicon, Shapes.dust, 1), GTUtility.getEmptyCell(4))
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 6_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HexafluorosilicicAcid, FluidShapes.fluidLiquid, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 4))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 6_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HexafluorosilicicAcid, FluidShapes.fluidGt, 1_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(UniversalChemical);
@@ -52,7 +52,7 @@ public class ArtificialMicaLine {
             .itemInputs(MaterialLibAPI.getStack(Materials.Potassium, Shapes.dust, 1))
             .circuit(2)
             .itemOutputs(MaterialLibAPI.getStack(Materials.RockSalt, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 1_000))
             .duration(20 * TICKS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(UniversalChemical);
@@ -61,8 +61,8 @@ public class ArtificialMicaLine {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.RockSalt, Shapes.dust, 4))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Potassiumfluorosilicate, Shapes.dust, 9))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HexafluorosilicicAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HexafluorosilicicAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 2_000))
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(mixerRecipes);
@@ -71,11 +71,11 @@ public class ArtificialMicaLine {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Potassium, Shapes.dust, 2),
-                MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cellGas, 1))
+                MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cell, 1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.PotassiumCarbonate, Shapes.dust, 6),
                 GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -84,7 +84,7 @@ public class ArtificialMicaLine {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Potash, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cellGas, 1))
+                MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cell, 1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.PotassiumCarbonate, Shapes.dust, 6),
                 GTUtility.getEmptyCell(1))
@@ -160,7 +160,7 @@ public class ArtificialMicaLine {
             .itemOutputs(MaterialLibAPI.getStack(Materials.Glass, Shapes.dust, 1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Magnesia, FluidShapes.fluidMolten, 5 * INGOTS))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.UnformedFluorophlogopite, FluidShapes.fluidLiquid, 32 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.UnformedFluorophlogopite, FluidShapes.fluidGt, 32 * INGOTS))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .metadata(COIL_HEAT, 1700)
@@ -170,8 +170,7 @@ public class ArtificialMicaLine {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Shape_Mold_Plate.get(0))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Fluorophlogopite, Shapes.plate, 1))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.UnformedFluorophlogopite, FluidShapes.fluidLiquid, INGOTS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UnformedFluorophlogopite, FluidShapes.fluidGt, INGOTS))
             .duration(10 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(vacuumFreezerRecipes);

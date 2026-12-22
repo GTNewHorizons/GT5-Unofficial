@@ -51,7 +51,6 @@ public class RecipesMachinesCustom {
         quantumForceTransformer();
         treeGrowthSimulator();
         lftr();
-        cyclotron();
         powerSubstation();
         zhuhai();
         milling();
@@ -68,7 +67,7 @@ public class RecipesMachinesCustom {
                 ItemList.Electric_Motor_HV.get(2),
                 ItemList.Casing_Gearbox_Titanium.get(1))
             .itemOutputs(GregtechItemList.Casing_Turbine_Shaft.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 2_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(assemblerRecipes);
@@ -189,9 +188,9 @@ public class RecipesMachinesCustom {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 ItemList.PlasmaTurbine.get(1),
-                MaterialLibAPI.getStack(Materials.Pikyonium64B, Shapes.plate, 8),
-                MaterialLibAPI.getStack(Materials.Pikyonium64B, Shapes.screw, 16),
-                MaterialLibAPI.getStack(Materials.Pikyonium64B, Shapes.gearGt, 4),
+                MaterialLibAPI.getStack(Materials.NaquadahAlloy, Shapes.plate, 8),
+                MaterialLibAPI.getStack(Materials.NaquadahAlloy, Shapes.screw, 16),
+                MaterialLibAPI.getStack(Materials.NaquadahAlloy, Shapes.gearGt, 4),
                 Circuits.ZPM.get(8))
             .circuit(18)
             .itemOutputs(ItemList.PlasmaTurbineXL.get(1))
@@ -294,7 +293,7 @@ public class RecipesMachinesCustom {
                 ItemList.Electric_Motor_HV.get(2),
                 Circuits.HV.get(4))
             .circuit(17)
-            .itemOutputs(GregtechItemList.Solar_Tower_Reflector.get(1))
+            .itemOutputs(GregtechItemList.SolarTower_Reflector.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Titanium, FluidShapes.fluidMolten, 4 * INGOTS))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_HV)
@@ -457,7 +456,7 @@ public class RecipesMachinesCustom {
                 new Object[] { Circuits.UEV.getIngredient(), 8 }, ItemList.Electric_Pump_UEV.get(4),
                 ItemList.Field_Generator_UEV.get(4), GregtechItemList.Laser_Lens_Special.get(1) },
             new FluidStack[] {
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 10 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 10 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Pikyonium64B, FluidShapes.fluidMolten, 32 * INGOTS) },
             GregtechItemList.QuantumForceTransformer.get(1),
             3 * MINUTES,
@@ -626,39 +625,6 @@ public class RecipesMachinesCustom {
                 GregtechItemList.ColdTrap_IV });
     }
 
-    private static void cyclotron() {
-        // Cyclotron Outer Casing
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_FrostProof.get(1),
-                GregtechItemList.DehydratorCoilWireEV.get(4),
-                MaterialLibAPI.getStack(Materials.IncoloyDS, Shapes.plate, 8),
-                MaterialLibAPI.getStack(Materials.Inconel690, Shapes.screw, 16),
-                MaterialLibAPI.getStack(Materials.EglinSteel, Shapes.stickLong, 4),
-                ItemList.Electric_Piston_HV.get(2))
-            .itemOutputs(GregtechItemList.Casing_Cyclotron_External.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.ZirconiumCarbide, FluidShapes.fluidMolten, 8 * INGOTS))
-            .duration(60 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .addTo(assemblerRecipes);
-
-        // Cyclotron Coil
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_Coil_Nichrome.get(1),
-                GregtechItemList.DehydratorCoilWireIV.get(8),
-                MaterialLibAPI.getStack(Materials.IncoloyMA956, Shapes.plate, 8),
-                MaterialLibAPI.getStack(Materials.Tantalloy61, Shapes.bolt, 16),
-                MaterialLibAPI.getStack(Materials.Incoloy020, Shapes.screw, 32),
-                ItemList.Field_Generator_EV.get(1))
-            .itemOutputs(GregtechItemList.Casing_Cyclotron_Coil.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HG1223, FluidShapes.fluidMolten, 5 * INGOTS))
-            .duration(2 * MINUTES)
-            .eut(TierEU.RECIPE_IV)
-            .addTo(assemblerRecipes);
-
-    }
-
     private static void powerSubstation() {
         // Sub-Station External Casing
         GTModHandler.addCraftingRecipe(
@@ -685,7 +651,7 @@ public class RecipesMachinesCustom {
                 Circuits.HV.get(4),
                 MaterialLibAPI.getStack(Materials.SuperconductorHV, TEBlockShapes.wireGt01, 2))
             .itemOutputs(GregtechItemList.Casing_Vanadium_Redox.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 16_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 16_000))
             .duration(3 * SECONDS + 4 * TICKS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(assemblerRecipes);
@@ -698,7 +664,7 @@ public class RecipesMachinesCustom {
                 Circuits.EV.get(4),
                 MaterialLibAPI.getStack(Materials.SuperconductorEV, TEBlockShapes.wireGt01, 2))
             .itemOutputs(GregtechItemList.Casing_Vanadium_Redox_IV.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 16_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 16_000))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(assemblerRecipes);
@@ -711,7 +677,7 @@ public class RecipesMachinesCustom {
                 Circuits.IV.get(4),
                 MaterialLibAPI.getStack(Materials.SuperconductorIV, TEBlockShapes.wireGt01, 2))
             .itemOutputs(GregtechItemList.Casing_Vanadium_Redox_LuV.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 8_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 8_000))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_IV)
             .addTo(assemblerRecipes);
@@ -724,7 +690,7 @@ public class RecipesMachinesCustom {
                 Circuits.LuV.get(4),
                 MaterialLibAPI.getStack(Materials.SuperconductorLuV, TEBlockShapes.wireGt01, 2))
             .itemOutputs(GregtechItemList.Casing_Vanadium_Redox_ZPM.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGas, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGt, 4_000))
             .duration(25 * SECONDS)
             .eut(TierEU.RECIPE_LuV)
             .addTo(assemblerRecipes);
@@ -737,7 +703,7 @@ public class RecipesMachinesCustom {
                 Circuits.ZPM.get(4),
                 MaterialLibAPI.getStack(Materials.SuperconductorZPM, TEBlockShapes.wireGt01, 2))
             .itemOutputs(GregtechItemList.Casing_Vanadium_Redox_UV.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGas, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGt, 4_000))
             .duration(50 * SECONDS)
             .eut(TierEU.RECIPE_ZPM)
             .addTo(assemblerRecipes);
@@ -750,7 +716,7 @@ public class RecipesMachinesCustom {
                 Circuits.UV.get(4),
                 MaterialLibAPI.getStack(Materials.SuperconductorUV, TEBlockShapes.wireGt01, 2))
             .itemOutputs(GregtechItemList.Casing_Vanadium_Redox_MAX.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidLiquid, 500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidGt, 500))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(assemblerRecipes);
@@ -908,8 +874,8 @@ public class RecipesMachinesCustom {
         // Research on Gas Sparging
         GTValues.RA.stdBuilder()
             .itemInputs(
-                MaterialLibAPI.getStack(Materials.Helium, CellShapes.cellGas, 8),
-                MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 8),
+                MaterialLibAPI.getStack(Materials.Helium, CellShapes.cell, 8),
+                MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 8),
                 MaterialLibAPI.getStack(Materials.HS188A, Shapes.ingot, 8),
                 ItemList.Distillation_Tower.get(1))
             .circuit(8)

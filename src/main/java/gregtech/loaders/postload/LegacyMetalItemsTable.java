@@ -5,10 +5,14 @@ import com.ruling_0.materiallib.api.Material;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.material.MaterialUtils;
 
-/// The legacy generated-material ids of the materials that generated metal items. [PosteaTransformers] uses it to
-/// tell legacy frame box items apart from other machine items.
+/// The legacy generated-material ids of the materials that generated metal items.
+/// [gregtech.loaders.postload.postea.GregTechTransformers] uses it to tell legacy frame box items apart from other
+/// machine items.
 ///
 /// Rows are those materials, in ascending order of legacy id.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class LegacyMetalItemsTable {
 
     private static final boolean[] IDS = build();

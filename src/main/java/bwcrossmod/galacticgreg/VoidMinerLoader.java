@@ -6,8 +6,11 @@ import org.apache.logging.log4j.Logger;
 import com.ruling_0.materiallib.api.Material;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
+import cpw.mods.fml.common.registry.GameRegistry;
 import galacticgreg.api.enums.DimensionDef;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.StoneType;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.material.MaterialUtils;
 import gregtech.common.config.Gregtech;
 import gregtech.common.ores.GTOreAdapter;
@@ -18,8 +21,8 @@ public class VoidMinerLoader {
 
     private static final Logger LOGGER = LogManager.getLogger(VoidMinerLoader.class);
 
-    /// Adds every material with an ore on [StoneType#Stone] to the Deep Dark void miner list, weighted by
-    /// [Gregtech.VoidMiners#oreWeightsDD].
+    /// Adds every material with an ore on [StoneType#Stone] to the Deep Dark void miner list, plus HEE's endium ore,
+    /// which stands in for Endium's, weighted by [Gregtech.VoidMiners#oreWeightsDD].
     public static void init() {
         var weights = parseWeights(Gregtech.voidMiners.oreWeightsDD);
 
@@ -30,6 +33,13 @@ public class VoidMinerLoader {
                 DimensionDef.DimNames.DEEPDARK,
                 mat,
                 weights.getFloat(MaterialUtils.internalName(mat)));
+        }
+        if (Mods.HardcoreEnderExpansion.isModLoaded()) {
+            VoidMinerUtility.addBlockToDimensionList(
+                DimensionDef.DimNames.DEEPDARK,
+                GameRegistry.findBlock(Mods.HardcoreEnderExpansion.ID, "endium_ore"),
+                0,
+                weights.getFloat(MaterialUtils.internalName(Materials.Endium)));
         }
     }
 

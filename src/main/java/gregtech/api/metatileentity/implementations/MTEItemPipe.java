@@ -171,9 +171,9 @@ public class MTEItemPipe extends MetaPipeEntity implements IMetaTileEntityItemPi
         final Material material = getMaterial();
         final short[] materialRgba = MaterialUtils.rgba(material);
         if (material == null || materialRgba == null) return Textures.BlockIcons.ERROR_RENDERING;
-        String iconName = aConnected ? getShapeHost().getName() : "pipeSide";
-        final IIconContainer bodyIcon = GTMaterialIcons.block(iconName, material);
-        final short[] rgba = bodyIcon.hasOverrideIcon() ? UNCOLORED_RGBA : materialRgba;
+        final IIconContainer bodyIcon = aConnected ? GTMaterialIcons.block(getShapeHost().getName(), material)
+            : GTMaterialIcons.faceState("pipeSide", side, aConnections, material);
+        final short[] rgba = bodyIcon.drawsUntinted() ? UNCOLORED_RGBA : materialRgba;
         ITexture body = TextureFactory.of(bodyIcon, Dyes.getModulation(aColorIndex, rgba));
         if (mIsRestrictive) return new ITexture[] { body, TextureFactory.of(PIPE_RESTRICTOR) };
         return new ITexture[] { body };
@@ -461,18 +461,29 @@ public class MTEItemPipe extends MetaPipeEntity implements IMetaTileEntityItemPi
     @Override
     public String[] getDescription() {
         final int tickTime = getTickTime();
+        final int stackCount = getMaxPipeCapacity();
+        final String stackUnit = StatCollector.translateToLocal(
+            stackCount == 1 ? "gt.blockmachines.itempipe.stack.singular" : "gt.blockmachines.itempipe.stack.plural");
+
         final String capacity;
+
         if (tickTime == 20) {
-            capacity = StatCollector
-                .translateToLocalFormatted("gt.blockmachines.itempipe.capacity.persecond", getMaxPipeCapacity());
+            capacity = StatCollector.translateToLocalFormatted(
+                "gt.blockmachines.itempipe.capacity.persecond",
+                formatNumber(stackCount),
+                stackUnit);
         } else if (tickTime % 20 == 0) {
             capacity = StatCollector.translateToLocalFormatted(
                 "gt.blockmachines.itempipe.capacity.second",
-                getMaxPipeCapacity(),
-                tickTime / 20);
+                formatNumber(stackCount),
+                stackUnit,
+                formatNumber(tickTime / 20));
         } else {
-            capacity = StatCollector
-                .translateToLocalFormatted("gt.blockmachines.itempipe.capacity.tick", getMaxPipeCapacity(), tickTime);
+            capacity = StatCollector.translateToLocalFormatted(
+                "gt.blockmachines.itempipe.capacity.tick",
+                formatNumber(stackCount),
+                stackUnit,
+                formatNumber(tickTime));
         }
         return new String[] { capacity, StatCollector
             .translateToLocalFormatted("gt.blockmachines.itempipe.rounting_value", formatNumber(getStepSize())) };

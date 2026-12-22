@@ -1,8 +1,7 @@
 package gregtech.api.enums;
 
-import java.text.MessageFormat;
-
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import com.ruling_0.materiallib.api.Material;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
@@ -70,7 +69,10 @@ public enum NaniteTier {
     }
 
     public String describe() {
-        return MessageFormat.format("{0} (Tier {1})", MaterialUtils.localizedName(getMaterial()), tier);
+        return StatCollector.translateToLocalFormatted(
+            "GT5U.nanite.tier_description",
+            MaterialUtils.localizedName(getMaterial()),
+            tier);
     }
 
     public static NaniteTier fromMaterial(Material mat) {

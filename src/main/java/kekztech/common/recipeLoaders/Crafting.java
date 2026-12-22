@@ -9,14 +9,11 @@ import com.ruling_0.materiallib.api.MaterialLibAPI;
 import gregtech.api.enums.Circuits;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.enums.TieredItems;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
-import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.util.GTModHandler;
 import kekztech.common.Blocks;
 import kekztech.common.TileEntities;
-import kekztech.util.Util;
 
 public class Crafting implements Runnable {
 
@@ -29,20 +26,6 @@ public class Crafting implements Runnable {
                 ItemList.Cover_Screen.get(1), 'F', ItemList.Field_Generator_LV.get(1), 'T',
                 new ItemStack(Blocks.tfftStorageField, 1), 'C', "circuitData", 'V',
                 MaterialLibAPI.getStack(Materials.VibrantAlloy, Shapes.rotor, 1), });
-
-        // SOFC Controller mk1
-        final Object[] mk1_recipe = { "CCC", "PHP", "FBL", 'C', Circuits.HV.getIngredient(), 'P',
-            ItemList.Electric_Pump_HV.get(1L), 'H', ItemList.Hull_HV.get(1L), 'F',
-            MaterialLibAPI.getStack(Materials.StainlessSteel, TEBlockShapes.pipeSmall, 1), 'B',
-            MaterialLibAPI.getStack(Materials.Gold, TEBlockShapes.cableGt02, 1), 'L',
-            MaterialLibAPI.getStack(Materials.StainlessSteel, TEBlockShapes.pipeLarge, 1) };
-        GTModHandler.addCraftingRecipe(TileEntities.sofc1.getStackForm(1), mk1_recipe);
-
-        // SOFC Controller mk2
-        final Object[] mk2_recipe = { "CCC", "PHP", "FBL", 'C', Circuits.LuV.getIngredient(), 'P',
-            ItemList.Electric_Pump_IV.get(1L), 'H', ItemList.Hull_IV.get(1L), 'F', TieredItems.ZPM.getPipeSmall(1), 'B',
-            Util.getStackofAmountFromOreDict("wireGt04SuperconductorEV", 1), 'L', TieredItems.ZPM.getPipeMedium(1) };
-        GTModHandler.addCraftingRecipe(TileEntities.sofc2.getStackForm(1), mk2_recipe);
 
         // LSC Controller
         final Object[] lsc_recipe = { "LPL", "CBC", "LPL", 'L', ItemList.IC2_LapotronCrystal.getWildcard(1L), 'P',
@@ -72,6 +55,5 @@ public class Crafting implements Runnable {
         final Object[] lcIV_recipe = { "SLS", "LOL", "SLS", 'S', OrePrefixes.screw.ingredient(Materials.Lapis), 'L',
             OrePrefixes.plate.ingredient(Materials.Lapis), 'O', ItemList.Energy_LapotronicOrb.get(1L) };
         GTModHandler.addCraftingRecipe(new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 1), lcIV_recipe);
-
     }
 }

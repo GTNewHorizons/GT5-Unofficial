@@ -29,34 +29,34 @@ public class GasSiphonRecipes {
     public static void addPumpingRecipes() {
         // T3 (-> 0.5 to 2A of EV)
         new GasSiphonRecipe("planet.jupiter", 3)
-            .addFluid(1, MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 15_000))
-            .addFluid(2, MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 500))
-            .addFluid(3, MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 300))
-            .addFluid(4, MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 200))
+            .addFluid(1, MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 15_000))
+            .addFluid(2, MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 500))
+            .addFluid(3, MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 300))
+            .addFluid(4, MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 200))
             .build();
 
         // T5 (-> 0.5 to 2A of LuV)
         new GasSiphonRecipe("planet.saturn", 5)
-            .addFluid(1, MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 18_000))
-            .addFluid(2, MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 800))
-            .addFluid(3, MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 500))
-            .addFluid(4, MaterialLibAPI.getFluidStack(Materials.LiquidOxygen, FluidShapes.fluidLiquid, 150))
+            .addFluid(1, MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 18_000))
+            .addFluid(2, MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 800))
+            .addFluid(3, MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 500))
+            .addFluid(4, MaterialLibAPI.getFluidStack(Materials.LiquidOxygen, FluidShapes.fluidGt, 150))
             .build();
 
         // T5 (-> 0.5 to 2A of LuV)
         new GasSiphonRecipe("planet.uranus", 5)
-            .addFluid(1, MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGas, 5_000))
-            .addFluid(2, MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 450))
-            .addFluid(3, MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGas, 250))
-            .addFluid(4, MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidLiquid, 100))
+            .addFluid(1, MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGt, 5_000))
+            .addFluid(2, MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidGt, 450))
+            .addFluid(3, MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGt, 250))
+            .addFluid(4, MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidGt, 100))
             .build();
 
         // T6 (-> 0.5 to 2A of ZPM)
         new GasSiphonRecipe("planet.neptune", 6)
-            .addFluid(1, MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGas, 3_000))
-            .addFluid(2, MaterialLibAPI.getFluidStack(Materials.Helium3, FluidShapes.fluidGas, 500))
-            .addFluid(3, MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 400))
-            .addFluid(4, MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidLiquid, 350))
+            .addFluid(1, MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGt, 3_000))
+            .addFluid(2, MaterialLibAPI.getFluidStack(Materials.Helium3, FluidShapes.fluidGt, 500))
+            .addFluid(3, MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 400))
+            .addFluid(4, MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidGt, 350))
             .build();
     }
 
@@ -69,10 +69,10 @@ public class GasSiphonRecipes {
      * <p>
      * Usage:
      * new GasSiphonRecipe("planet.jupiter", 3)
-     * .addFluid(1, MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 15_000))
-     * .addFluid(2, MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 500))
-     * .addFluid(3, MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 300))
-     * .addFluid(4, MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 200))
+     * .addFluid(1, MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 15_000))
+     * .addFluid(2, MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 500))
+     * .addFluid(3, MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 300))
+     * .addFluid(4, MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 200))
      * .build();
      * <p>
      * Calling build() registers the recipe into GasSiphonRecipes.RECIPES.

@@ -25,7 +25,7 @@ public class Electrolyzer implements Runnable {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Magnesium, Shapes.dust, 2),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
             .duration(10 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -35,7 +35,7 @@ public class Electrolyzer implements Runnable {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Zirconium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -45,7 +45,7 @@ public class Electrolyzer implements Runnable {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Iron, Shapes.dust, 2),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
             .duration(16 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -65,7 +65,7 @@ public class Electrolyzer implements Runnable {
                 MaterialLibAPI.getStack(Materials.Calcium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Iron, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
             .duration(15 * SECONDS)
             .eut(90)
             .addTo(electrolyzerRecipes);
@@ -76,8 +76,8 @@ public class Electrolyzer implements Runnable {
                 MaterialLibAPI.getStack(Materials.Potassium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Aluminiumoxide, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 2))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
             .duration(19 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -88,8 +88,8 @@ public class Electrolyzer implements Runnable {
                 MaterialLibAPI.getStack(Materials.Potassium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Chrome, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 2))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
             .duration(23 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -104,8 +104,8 @@ public class Electrolyzer implements Runnable {
                 MaterialLibAPI.getStack(Materials.Magnalium, Shapes.dust, 6),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 6),
                 MaterialLibAPI.getStack(Materials.Boron, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 3))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 19_000))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 3))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 19_000))
             .duration(35 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -120,8 +120,8 @@ public class Electrolyzer implements Runnable {
                 MaterialLibAPI.getStack(Materials.Magnalium, Shapes.dust, 6),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 6),
                 MaterialLibAPI.getStack(Materials.Boron, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 3))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 19_000))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 3))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 19_000))
             .duration(36 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -134,8 +134,8 @@ public class Electrolyzer implements Runnable {
                 MaterialLibAPI.getStack(Materials.Aluminiumoxide, Shapes.dust, 6),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 6),
                 MaterialLibAPI.getStack(Materials.Boron, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 3))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 6_000))
+                MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 3))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 6_000))
             .duration(36 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);
@@ -147,8 +147,8 @@ public class Electrolyzer implements Runnable {
                 MaterialLibAPI.getStack(Materials.Aluminiumoxide, Shapes.dust, 9),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 6),
                 MaterialLibAPI.getStack(Materials.Boron, Shapes.dust, 3),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000))
             .duration(39 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(electrolyzerRecipes);

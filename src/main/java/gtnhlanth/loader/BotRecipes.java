@@ -38,17 +38,16 @@ public class BotRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Calcite, Shapes.dust, 5), GTUtility.getEmptyCell(1))
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cellGas, 1),
+                MaterialLibAPI.getStack(Materials.CarbonDioxide, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.CalciumChloride, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(GTUtility.getWater(1_000))
             .duration(4 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(UniversalChemical);
 
         // tungsten chain
-        FluidStack sodiumTungsten = MaterialLibAPI
-            .getFluidStack(Materials.SodiumTungstate, FluidShapes.fluidLiquid, 1_000);
+        FluidStack sodiumTungsten = MaterialLibAPI.getFluidStack(Materials.SodiumTungstate, FluidShapes.fluidGt, 1_000);
         ItemStack scheelite = MaterialLibAPI.getStack(Materials.Scheelite, Shapes.dust, 6);
 
         // Li2WO4 + 2Na = Na2WO4 + 2Li
@@ -102,7 +101,7 @@ public class BotRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(scheelite)
             .itemOutputs(H2WO4, Ca2Cl)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 2_000))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_EV)
             .addTo(UniversalChemical);
@@ -122,8 +121,8 @@ public class BotRecipes {
             .itemInputs(WO3)
             .circuit(2)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Tungsten, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 3_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .metadata(COIL_HEAT, 1000)
@@ -135,7 +134,7 @@ public class BotRecipes {
                 MaterialLibAPI.getStack(Materials.TungstenTrioxide, Shapes.dust, 8),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 3))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Tungsten, Shapes.ingotHot, 2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 3_000))
             .duration(6 * MINUTES + 40 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .metadata(COIL_HEAT, 3000)
@@ -146,35 +145,35 @@ public class BotRecipes {
         // 2Cl + CO = COCl2
 
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.CarbonMonoxide, CellShapes.cellGas, 1))
+            .itemInputs(MaterialLibAPI.getStack(Materials.CarbonMonoxide, CellShapes.cell, 1))
             .circuit(12)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Phosgene, CellShapes.cell, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 2_000))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(chemicalReactorRecipes);
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 2))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 2))
             .circuit(12)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Phosgene, CellShapes.cell, 1), GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGt, 1_000))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(chemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .itemInputs(
-                MaterialLibAPI.getStack(Materials.CarbonMonoxide, CellShapes.cellGas, 1),
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 2))
+                MaterialLibAPI.getStack(Materials.CarbonMonoxide, CellShapes.cell, 1),
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 2))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Phosgene, CellShapes.cell, 1), GTUtility.getEmptyCell(2))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(chemicalReactorRecipes);
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 2))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 2))
             .circuit(2)
             .itemOutputs(GTUtility.getEmptyCell(2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Phosgene, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Phosgene, FluidShapes.fluidGt, 1_000))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -183,7 +182,7 @@ public class BotRecipes {
         GTValues.RA.stdBuilder()
             .circuit(2)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Phosphorus, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(GTUtility.getWater(500))
             .eut(TierEU.RECIPE_HV)
             .duration(1 * SECONDS)
@@ -194,9 +193,9 @@ public class BotRecipes {
         // NH4Cl = HCl + NH3
         GTValues.RA.stdBuilder()
             .itemInputs(cells)
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Ammonia, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Ammonia, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumChloride, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_MV)
             .duration(2 * SECONDS + 10 * TICKS)
             .addTo(distilleryRecipes);
@@ -207,7 +206,7 @@ public class BotRecipes {
                 MaterialLibAPI.getStack(Materials.AmmoniumNitrate, Shapes.dust, 9),
                 MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 3))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumNitrate, Shapes.dust, 5))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 1_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(chemicalReactorRecipes);
@@ -219,7 +218,7 @@ public class BotRecipes {
             .circuit(2)
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumNitrate, Shapes.dust, 5))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 1_000),
                 GTUtility.getWater(1_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV)
@@ -233,12 +232,12 @@ public class BotRecipes {
             .circuit(24)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -247,9 +246,9 @@ public class BotRecipes {
         GTValues.RA.stdBuilder()
             .circuit(2)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGas, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitromethane, FluidShapes.fluidLiquid, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitromethane, FluidShapes.fluidGt, 2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(crackingRecipes);

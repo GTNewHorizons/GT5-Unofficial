@@ -74,7 +74,7 @@ public class SpaceProjectRegistration implements Runnable {
                 ItemList.Sensor_UEV.get(1),
                 ItemList.Emitter_UEV.get(1))
             .setUpgradeFluidsCost(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 10 * INGOTS));
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 10 * INGOTS));
         ISpaceProject asteroidOutpost = new ProjectAsteroidOutpost().setProjectName("AsteroidOutpost")
             .setProjectUnlocalizedName("ig.spaceproject.asteroidoutpost")
             .setProjectUpgrades(reinforcedStructure, improvedComputation)

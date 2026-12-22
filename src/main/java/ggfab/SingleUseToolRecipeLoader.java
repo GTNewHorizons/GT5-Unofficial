@@ -9,12 +9,14 @@ import java.util.List;
 import net.minecraft.item.ItemStack;
 
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import ggfab.api.GigaGramFabAPI;
 import ggfab.items.SingleUseTool;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IToolStats;
 import gregtech.api.material.MaterialUtils;
@@ -60,7 +62,7 @@ class SingleUseToolRecipeLoader implements Runnable {
     }
 
     private void addSingleUseToolRecipes(Material material, List<SingleUseTool> singleUseTools) {
-        if (!MaterialUtils.hasMolten(material)) {
+        if (!material.hasShape(FluidShapes.fluidMolten)) {
             throw new IllegalArgumentException("material does not have molten fluid form");
         }
 
@@ -113,7 +115,8 @@ class SingleUseToolRecipeLoader implements Runnable {
             solidifierOutput.stackSize = (int) solidifierOutputQuantity;
 
             GTValues.RA.stdBuilder()
-                .fluidInputs(MaterialUtils.molten(material, solidifierFluidPerCraft))
+                .fluidInputs(
+                    MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) solidifierFluidPerCraft))
                 .itemInputs(singleUseTool.mold.get(0L))
                 .itemOutputs(solidifierOutput)
                 .eut(TierEU.RECIPE_MV)

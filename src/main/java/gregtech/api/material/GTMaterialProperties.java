@@ -6,6 +6,9 @@ import java.util.List;
 import com.ruling_0.materiallib.api.MaterialRef;
 import com.ruling_0.materiallib.api.Property;
 
+import gregtech.api.enums.Dyes;
+import gregtech.api.enums.Element;
+
 /// Typed property keys GregTech attaches to MaterialLib materials. Values referencing other materials use
 /// [MaterialRef], since registration order across mods is unspecified.
 ///
@@ -16,16 +19,13 @@ public class GTMaterialProperties {
     /// The lang key of the NEI search alias every oredict-registered item of the material carries.
     public static final Property<String> ALIAS_KEY = Property.of("gregtech", "aliasKey");
     public static final Property<MaterialRef> ARC_SMELT_INTO = Property.of("gregtech", "arcSmeltInto");
+    /// Arc furnace recycling recipes that output this material also get a variant run in [GasArcSmelt#gas], which
+    /// outputs [GasArcSmelt#into] instead.
+    public static final Property<GasArcSmelt> ARC_SMELT_IN_GAS = Property.of("gregtech", "arcSmeltInGas");
     public static final Property<List<AspectRefStack>> ASPECTS = Property.of("gregtech", "aspects");
-    public static final Property<Boolean> AUTO_BLAST_FURNACE_RECIPES = Property
-        .of("gregtech", "autoBlastFurnaceRecipes", true);
-    public static final Property<Boolean> AUTO_RECYCLE_RECIPES = Property.of("gregtech", "autoRecycleRecipes", true);
-    public static final Property<Boolean> AUTO_VACUUM_FREEZER_RECIPES = Property
-        .of("gregtech", "autoVacuumFreezerRecipes", true);
     /// The duration in ticks of the blast furnace recipe smelting this material's dust, in place of the formula
     /// derived from its mass and [#BLAST_TEMP].
     public static final Property<Integer> BLAST_DURATION = Property.of("gregtech", "blastDuration");
-    public static final Property<Boolean> BLAST_REQUIRED = Property.of("gregtech", "blastRequired", false);
     public static final Property<Integer> BLAST_TEMP = Property.of("gregtech", "blastTemp", 0);
     /// The EU/t of the blast furnace recipe smelting this material's dust, in place of MV.
     public static final Property<Integer> BLAST_VOLTAGE = Property.of("gregtech", "blastVoltage");
@@ -35,46 +35,26 @@ public class GTMaterialProperties {
     public static final Property<Integer> DENSITY_MULTIPLIER = Property.of("gregtech", "densityMultiplier");
     public static final Property<MaterialRef> DIRECT_SMELTING = Property.of("gregtech", "directSmelting");
     public static final Property<Integer> DURABILITY = Property.of("gregtech", "durability", 0);
-    /// The litres of this material's liquid or gas form one dust extracts into and solidifies from -- see
-    /// [#HAS_CORRESPONDING_FLUID].
+    /// The litres of this material's [gregtech.api.enums.materials.FluidShapes#fluidGt] fluid one dust extracts into
+    /// and solidifies from. See [GTMaterialFlag#HAS_CORRESPONDING_FLUID].
     public static final Property<Integer> DUST_FLUID_AMOUNT = Property.of("gregtech", "dustFluidAmount", 1000);
-    public static final Property<String> DYE = Property.of("gregtech", "dye");
-    public static final Property<String> ELEMENT = Property.of("gregtech", "element");
+    public static final Property<Dyes> DYE = Property.of("gregtech", "dye");
+    public static final Property<Element> ELEMENT = Property.of("gregtech", "element");
     public static final Property<EnumSet<GTMaterialFlag>> FLAGS = Property.of("gregtech", "flags");
     public static final Property<Float> GAS_MULTIPLIER = Property.of("gregtech", "gasMultiplier");
     public static final Property<Integer> FUEL_POWER = Property.of("gregtech", "fuelPower", 0);
     public static final Property<Integer> FUEL_TYPE = Property.of("gregtech", "fuelType", 0);
-    /// The chemical formula display string, read through [MaterialFormulas].
-    public static final Property<String> FORMULA = Property.of("gregtech", "formula");
-    /// Whether the formula is translated from the material's `.ChemicalFormula` lang key instead of shown as
-    /// [#FORMULA]'s literal text (see [MaterialFormulas]).
-    public static final Property<Boolean> FORMULA_LOCALIZED = Property.of("gregtech", "formulaLocalized");
+    /// The chemical formula, read through [MaterialFormulas].
+    public static final Property<Formula> FORMULA = Property.of("gregtech", "formula");
     /// The literal flavor line shown in italics under the formula on every stack of the material.
     public static final Property<String> FLAVOR_TEXT = Property.of("gregtech", "flavorText");
     /// The light level of the material's fluids, in place of each fluid shape's own.
     public static final Property<Integer> FLUID_LUMINOSITY = Property.of("gregtech", "fluidLuminosity");
     public static final Property<MaterialRef> HANDLE_MATERIAL = Property.of("gregtech", "handleMaterial");
-    /// Whether a chemical-reactor recipe assembles this material's dust from its [#COMPOSITION].
-    public static final Property<Boolean> HAS_CHEMICAL_RECIPE = Property.of("gregtech", "hasChemicalRecipe");
-    public static final Property<Boolean> HAS_CENTRIFUGE_RECIPE = Property.of("gregtech", "hasCentrifugeRecipe", false);
-    /// Whether this material's dust extracts into and solidifies from its liquid form, [#DUST_FLUID_AMOUNT] litres
-    /// per dust.
-    public static final Property<Boolean> HAS_CORRESPONDING_FLUID = Property
-        .of("gregtech", "hasCorrespondingFluid", false);
-    /// [#HAS_CORRESPONDING_FLUID], for its gas form, which takes precedence over the liquid form.
-    public static final Property<Boolean> HAS_CORRESPONDING_GAS = Property.of("gregtech", "hasCorrespondingGas", false);
-    public static final Property<Boolean> HAS_ELECTROLYZER_RECIPE = Property
-        .of("gregtech", "hasElectrolyzerRecipe", false);
-    /// Whether a mixer recipe is generated from [#COMPOSITION] and [#MIX_CIRCUIT].
-    public static final Property<Boolean> HAS_MIXER_RECIPE = Property.of("gregtech", "hasMixerRecipe");
     public static final Property<Float> HEAT_DAMAGE = Property.of("gregtech", "heatDamage", 0f);
     /// Whether the material is a superconductor. Set on members of
     /// [gregtech.api.enums.materials.Families#superconductors].
     public static final Property<Boolean> IS_SUPERCONDUCTOR = Property.of("gregtech", "isSuperconductor", false);
-    /// Whether this material's electrolysis applies every [ProcessingSubstitute] to its outputs rather than only the
-    /// platinum-group ones.
-    public static final Property<Boolean> LANTHANIDE_DECOMPOSITION = Property
-        .of("gregtech", "lanthanideDecomposition", false);
     public static final Property<String> LOCAL_NAME = Property.of("gregtech", "localName");
     public static final Property<MaterialRef> MACERATE_INTO = Property.of("gregtech", "macerateInto");
     /// A declared atomic mass that replaces the [MaterialAtomics] composition formula for this material.
@@ -82,18 +62,19 @@ public class GTMaterialProperties {
     public static final Property<Long> MASS = Property.of("gregtech", "mass");
     /// The voltage of the recipes milling this material's ore. No milling recipes are generated when unset.
     public static final Property<Long> MILLING_VOLTAGE = Property.of("gregtech", "millingVoltage");
-    /// The programmed circuit number for the generated mixer recipe. No circuit is added when unset.
-    public static final Property<Integer> MIX_CIRCUIT = Property.of("gregtech", "mixCircuit");
+    /// The mixer recipe generated from [#COMPOSITION]. No mixer recipe is generated when unset.
+    public static final Property<MixerRecipe> MIXER_RECIPE = Property.of("gregtech", "mixerRecipe");
     /// The material's internal name when it contains characters MaterialLib names reject (`:` or whitespace,
     /// e.g. `"Computation Base"`). Absent when it matches the registration name.
     public static final Property<String> LEGACY_NAME = Property.of("gregtech", "legacyName");
     /// The Kelvin melting point, `-1` when undeclared. An undeclared point is derived from [#COMPOSITION] (see
     /// [MaterialUtils#meltingPoint]), while a declared `0` stays 0 K.
     public static final Property<Integer> MELTING_POINT = Property.of("gregtech", "meltingPoint", -1);
-    /// The Kelvin temperature of the material's [gregtech.api.enums.materials.FluidShapes#fluidLiquid] fluid.
-    public static final Property<Integer> LIQUID_TEMPERATURE = Property.of("gregtech", "liquidTemperature", 295);
-    /// The Kelvin temperature of the material's [gregtech.api.enums.materials.FluidShapes#fluidGas] fluid.
-    public static final Property<Integer> GAS_TEMPERATURE = Property.of("gregtech", "gasTemperature", 295);
+    /// The Kelvin temperature of the material's [gregtech.api.enums.materials.FluidShapes#fluidGt] fluid.
+    public static final Property<Integer> FLUID_TEMPERATURE = Property.of("gregtech", "fluidTemperature", 295);
+    /// Whether the material's [gregtech.api.enums.materials.FluidShapes#fluidGt] fluid is a gas. Set by the `Gases`
+    /// family.
+    public static final Property<Boolean> GASEOUS = Property.of("gregtech", "gaseous", false);
     /// The Kelvin temperature of the material's [gregtech.api.enums.materials.FluidShapes#fluidPlasma] fluid.
     public static final Property<Integer> PLASMA_TEMPERATURE = Property.of("gregtech", "plasmaTemperature", 10000);
     /// The Kelvin temperature of the material's [gregtech.api.enums.materials.FluidShapes#fluidMolten] fluid, `-1`
@@ -132,8 +113,6 @@ public class GTMaterialProperties {
     public static final Property<Integer> RADIO_HATCH_SIEVERT = Property.of("gregtech", "radioHatchSievert");
     public static final Property<MaterialRef> SMELT_INTO = Property.of("gregtech", "smeltInto");
     public static final Property<Integer> SMELTING_MULTIPLIER = Property.of("gregtech", "smeltingMultiplier", 1);
-    /// The Forge fluid name of the material's solid form, such as crushed ice.
-    public static final Property<String> SOLID_FLUID = Property.of("gregtech", "solidFluid");
     public static final Property<Float> STEAM_MULTIPLIER = Property.of("gregtech", "steamMultiplier");
     /// The material's tier, read by some recipe generators.
     public static final Property<Integer> TIER = Property.of("gregtech", "tier", 0);
@@ -141,14 +120,6 @@ public class GTMaterialProperties {
     public static final Property<Integer> TOOL_ENCHANTMENT_LEVEL = Property.of("gregtech", "toolEnchantmentLevel");
     public static final Property<Integer> TOOL_QUALITY = Property.of("gregtech", "toolQuality", 0);
     public static final Property<Float> TOOL_SPEED = Property.of("gregtech", "toolSpeed", 1.0f);
-    /// Whether the material poisons the carrier of an item or block made from it.
-    public static final Property<Boolean> TOXIC = Property.of("gregtech", "toxic");
-    public static final Property<Boolean> UNIFIABLE = Property.of("gregtech", "unifiable", true);
-    /// Whether items in a player's inventory registered under one of this material's oredict names are swapped
-    /// for its own item (see `bartworks.server.EventHandler.ServerEventHandler`). Not the inverse of
-    /// [#UNIFIABLE], which opts a material out of unification.
-    public static final Property<Boolean> ENFORCE_ORE_DICT_UNIFICATION = Property
-        .of("gregtech", "enforceOreDictUnification");
     /// The duration in ticks of the vacuum freezer recipe cooling this material's hot ingot, in place of three ticks
     /// per unit of mass.
     public static final Property<Integer> VACUUM_FREEZER_DURATION = Property.of("gregtech", "vacuumFreezerDuration");

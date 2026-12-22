@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
@@ -352,17 +351,10 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
                     totalFlow += flow;
                 }
             }
-            String fn = FluidRegistry.getFluidName(firstFuelType);
-            String[] nameSegments = fn.split("\\.", 2);
-            if (nameSegments.length == 2) {
-                String outputName = nameSegments[1];
-                FluidStack output = FluidRegistry.getFluidStack(outputName, totalFlow);
-                if (output == null) {
-                    output = FluidRegistry.getFluidStack("molten." + outputName, totalFlow);
-                }
-                if (output != null) {
-                    addOutputPartial(output);
-                }
+            FluidStack output = MaterialUtils
+                .depletedPlasma(MaterialUtils.materialOfFluid(firstFuelType.getFluid()), totalFlow);
+            if (output != null) {
+                addOutputPartial(output);
             }
             if (totalFlow <= 0) return 0;
             tEU = GTUtility.safeInt((long) ((fuelValue / 20D) * (double) totalFlow));

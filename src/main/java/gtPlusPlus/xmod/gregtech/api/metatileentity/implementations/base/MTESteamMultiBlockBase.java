@@ -1,5 +1,6 @@
 package gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -187,7 +188,7 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
 
     public ArrayList<FluidStack> getAllSteamStacks() {
         ArrayList<FluidStack> aFluids = new ArrayList<>();
-        FluidStack aSteam = MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1);
+        FluidStack aSteam = MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1);
         for (FluidStack aFluid : this.getStoredFluids()) {
             if (aFluid.isFluidEqual(aSteam)) {
                 aFluids.add(aFluid);
@@ -216,7 +217,7 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
         if (getTotalSteamStored() <= 0) {
             return false;
         } else {
-            return this.depleteInput(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, aAmount));
+            return this.depleteInput(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, aAmount));
         }
     }
 
@@ -321,7 +322,7 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
         if (aMetaTileEntity == null) return false;
 
         if (aMetaTileEntity instanceof MTEHatchCustomFluidBase fluidHatch && fluidHatch.mLockedFluid.equals(
-            MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1)
+            MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1)
                 .getFluid())
             && mSteamInputFluids.isEmpty()) {
             return addToMachineListInternal(mSteamInputFluids, fluidHatch, aBaseCasingIndex);
@@ -545,7 +546,7 @@ public abstract class MTESteamMultiBlockBase<T extends MTESteamMultiBlockBase<T>
             if (actualEnergyUsage > 0) {
                 currentTip.add(
                     StatCollector
-                        .translateToLocalFormatted("GTPP.waila.steam.use", formatNumber(actualEnergyUsage * 20)));
+                        .translateToLocalFormatted("GTPP.waila.steam.use", formatFluid(actualEnergyUsage * 20)));
             }
         }
         currentTip.add(

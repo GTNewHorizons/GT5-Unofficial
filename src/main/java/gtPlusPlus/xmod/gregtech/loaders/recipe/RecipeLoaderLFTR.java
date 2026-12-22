@@ -29,29 +29,29 @@ public class RecipeLoaderLFTR {
         if (mSpargeGases == null) {
             mSpargeGases = new ArrayList<>();
             mSpargeGases.add(
-                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1)
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1)
                     .getFluid());
             mSpargeGases.add(
-                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 1)
+                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 1)
                     .getFluid());
         }
         if (mNobleGases == null) {
             mNobleGases = new ArrayList<>();
             mNobleGases.add(mSpargeGases.get(0));
-            mNobleGases.add(MaterialLibAPI.getFluid(Materials.Xenon, FluidShapes.fluidLiquid));
-            mNobleGases.add(MaterialLibAPI.getFluid(Materials.Neon, FluidShapes.fluidLiquid));
-            mNobleGases.add(MaterialLibAPI.getFluid(Materials.Argon, FluidShapes.fluidGas));
-            mNobleGases.add(MaterialLibAPI.getFluid(Materials.Krypton, FluidShapes.fluidLiquid));
-            mNobleGases.add(MaterialLibAPI.getFluid(Materials.Radon, FluidShapes.fluidGas));
+            mNobleGases.add(MaterialLibAPI.getFluid(Materials.Xenon, FluidShapes.fluidGt));
+            mNobleGases.add(MaterialLibAPI.getFluid(Materials.Neon, FluidShapes.fluidGt));
+            mNobleGases.add(MaterialLibAPI.getFluid(Materials.Argon, FluidShapes.fluidGt));
+            mNobleGases.add(MaterialLibAPI.getFluid(Materials.Krypton, FluidShapes.fluidGt));
+            mNobleGases.add(MaterialLibAPI.getFluid(Materials.Radon, FluidShapes.fluidGt));
         }
         if (mFluorideGases == null) {
             mFluorideGases = new ArrayList<>();
             mFluorideGases.add(mSpargeGases.get(1));
-            mFluorideGases.add(MaterialLibAPI.getFluid(Materials.LithiumFluoride, FluidShapes.fluidLiquid));
-            mFluorideGases.add(MaterialLibAPI.getFluid(Materials.NeptuniumHexafluoride, FluidShapes.fluidGas));
-            mFluorideGases.add(MaterialLibAPI.getFluid(Materials.TechnetiumHexafluoride, FluidShapes.fluidGas));
-            mFluorideGases.add(MaterialLibAPI.getFluid(Materials.SeleniumHexafluoride, FluidShapes.fluidGas));
-            mFluorideGases.add(MaterialLibAPI.getFluid(Materials.ThoriumTetrafluoride, FluidShapes.fluidLiquid));
+            mFluorideGases.add(MaterialLibAPI.getFluid(Materials.LithiumFluoride, FluidShapes.fluidGt));
+            mFluorideGases.add(MaterialLibAPI.getFluid(Materials.NeptuniumHexafluoride, FluidShapes.fluidGt));
+            mFluorideGases.add(MaterialLibAPI.getFluid(Materials.TechnetiumHexafluoride, FluidShapes.fluidGt));
+            mFluorideGases.add(MaterialLibAPI.getFluid(Materials.SeleniumHexafluoride, FluidShapes.fluidGt));
+            mFluorideGases.add(MaterialLibAPI.getFluid(Materials.ThoriumTetrafluoride, FluidShapes.fluidGt));
         }
     }
 
@@ -65,17 +65,17 @@ public class RecipeLoaderLFTR {
 
         configureSparging();
         FluidStack Li2BeF4 = MaterialLibAPI
-            .getFluidStack(Materials.LithiumTetrafluoroberyllateLFTB, FluidShapes.fluidLiquid, 200);
+            .getFluidStack(Materials.LithiumTetrafluoroberyllateLFTB, FluidShapes.fluidGt, 200);
 
         // LiFBeF2ThF4UF4 - T3
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel3, FluidShapes.fluidLiquid, 100), Li2BeF4)
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel3, FluidShapes.fluidGt, 100), Li2BeF4)
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.UraniumDepletedMoltenSaltUSalt, FluidShapes.fluidLiquid, 100),
+                MaterialLibAPI.getFluidStack(Materials.UraniumDepletedMoltenSaltUSalt, FluidShapes.fluidGt, 100),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ThoriumBerylliumDepletedMoltenSaltTBSalt, FluidShapes.fluidLiquid, 200),
-                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidLiquid, 20),
-                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidLiquid, 10))
+                    .getFluidStack(Materials.ThoriumBerylliumDepletedMoltenSaltTBSalt, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidGt, 20),
+                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidGt, 10))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(0)
             .metadata(LFTR_OUTPUT_POWER, 32768 * 4)
@@ -83,13 +83,13 @@ public class RecipeLoaderLFTR {
 
         // LiFBeF2ZrF4UF4 - T2
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel2, FluidShapes.fluidLiquid, 100), Li2BeF4)
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel2, FluidShapes.fluidGt, 100), Li2BeF4)
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.UraniumDepletedMoltenSaltUSalt, FluidShapes.fluidLiquid, 50),
+                MaterialLibAPI.getFluidStack(Materials.UraniumDepletedMoltenSaltUSalt, FluidShapes.fluidGt, 50),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ThoriumBerylliumDepletedMoltenSaltTBSalt, FluidShapes.fluidLiquid, 100),
-                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidLiquid, 10),
-                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidLiquid, 5))
+                    .getFluidStack(Materials.ThoriumBerylliumDepletedMoltenSaltTBSalt, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidGt, 10),
+                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidGt, 5))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(0)
             .metadata(LFTR_OUTPUT_POWER, 8192 * 4)
@@ -97,12 +97,12 @@ public class RecipeLoaderLFTR {
 
         // LiFBeF2ZrF4U235 - T1
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel1, FluidShapes.fluidLiquid, 100), Li2BeF4)
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel1, FluidShapes.fluidGt, 100), Li2BeF4)
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.UraniumDepletedMoltenSaltUSalt, FluidShapes.fluidLiquid, 25),
-                MaterialLibAPI.getFluidStack(Materials.ThoriumDepletedMoltenSaltTSalt, FluidShapes.fluidLiquid, 50),
-                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidLiquid, 4),
-                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidLiquid, 2))
+                MaterialLibAPI.getFluidStack(Materials.UraniumDepletedMoltenSaltUSalt, FluidShapes.fluidGt, 25),
+                MaterialLibAPI.getFluidStack(Materials.ThoriumDepletedMoltenSaltTSalt, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidGt, 4),
+                MaterialLibAPI.getFluidStack(Materials.UraniumHexafluoride, FluidShapes.fluidGt, 2))
             .duration(1 * MINUTES + 40 * SECONDS)
             .eut(0)
             .metadata(LFTR_OUTPUT_POWER, 8192)
@@ -112,11 +112,11 @@ public class RecipeLoaderLFTR {
         // For no randomization, set metadata to 0 with key SPARGE_MAX_BYPRODUCT.
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.UraniumDepletedMoltenSaltUSalt, FluidShapes.fluidLiquid, 50))
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.UraniumDepletedMoltenSaltUSalt, FluidShapes.fluidGt, 50))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.HeliumSpargedUSalt, FluidShapes.fluidLiquid, 50),
-                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 0),
+                MaterialLibAPI.getFluidStack(Materials.HeliumSpargedUSalt, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 0),
                 new FluidStack(mNobleGases.get(1), 0),
                 new FluidStack(mNobleGases.get(2), 0),
                 new FluidStack(mNobleGases.get(3), 0),
@@ -129,11 +129,11 @@ public class RecipeLoaderLFTR {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 100),
-                MaterialLibAPI.getFluidStack(Materials.ThoriumDepletedMoltenSaltTSalt, FluidShapes.fluidLiquid, 50))
+                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.ThoriumDepletedMoltenSaltTSalt, FluidShapes.fluidGt, 50))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FluorineSpargedTSalt, FluidShapes.fluidLiquid, 50),
-                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 0),
+                MaterialLibAPI.getFluidStack(Materials.FluorineSpargedTSalt, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 0),
                 new FluidStack(mFluorideGases.get(1), 0),
                 new FluidStack(mFluorideGases.get(2), 0),
                 new FluidStack(mFluorideGases.get(3), 0),
@@ -146,12 +146,12 @@ public class RecipeLoaderLFTR {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 100),
+                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 100),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ThoriumBerylliumDepletedMoltenSaltTBSalt, FluidShapes.fluidLiquid, 50))
+                    .getFluidStack(Materials.ThoriumBerylliumDepletedMoltenSaltTBSalt, FluidShapes.fluidGt, 50))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FluorineSpargedTBSalt, FluidShapes.fluidLiquid, 50),
-                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 0),
+                MaterialLibAPI.getFluidStack(Materials.FluorineSpargedTBSalt, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 0),
                 new FluidStack(mFluorideGases.get(1), 0),
                 new FluidStack(mFluorideGases.get(2), 0),
                 new FluidStack(mFluorideGases.get(3), 0),

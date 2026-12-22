@@ -16,6 +16,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.AchievementPage;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.ruling_0.materiallib.api.Material;
@@ -29,6 +30,7 @@ import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.MaterialData;
@@ -475,14 +477,19 @@ public class GTAchievements {
         if (player == null || fluid == null) {
             return;
         }
-        switch (fluid.getFluid()
-            .getUnlocalizedName()) {
-            case "fluid.plasma.helium" -> issueAchievement(player, "fusion");
-            case "fluid.molten.europium" -> issueAchievement(player, "advancing");
-            case "fluid.molten.naquadah" -> issueAchievement(player, "stargateliquid");
-            case "fluid.molten.americium" -> issueAchievement(player, "tothelimit");
-            case "fluid.molten.neutronium" -> issueAchievement(player, "denseaspossible");
-            case "fluid.plasma.nitrogen" -> issueAchievement(player, "higherefficency");
+        Fluid output = fluid.getFluid();
+        if (output == MaterialLibAPI.getFluid(Materials.Helium, FluidShapes.fluidPlasma)) {
+            issueAchievement(player, "fusion");
+        } else if (output == MaterialLibAPI.getFluid(Materials.Europium, FluidShapes.fluidMolten)) {
+            issueAchievement(player, "advancing");
+        } else if (output == MaterialLibAPI.getFluid(Materials.Naquadah, FluidShapes.fluidMolten)) {
+            issueAchievement(player, "stargateliquid");
+        } else if (output == MaterialLibAPI.getFluid(Materials.Americium, FluidShapes.fluidMolten)) {
+            issueAchievement(player, "tothelimit");
+        } else if (output == MaterialLibAPI.getFluid(Materials.Neutronium, FluidShapes.fluidMolten)) {
+            issueAchievement(player, "denseaspossible");
+        } else if (output == MaterialLibAPI.getFluid(Materials.Nitrogen, FluidShapes.fluidPlasma)) {
+            issueAchievement(player, "higherefficency");
         }
     }
 
@@ -692,7 +699,7 @@ public class GTAchievements {
                     issueAchievement(player, "washing");
                 } else if (data.prefix == OrePrefixes.crushedCentrifuged) {
                     issueAchievement(player, "spinit");
-                } else if (data.material.material == Materials.Steel) {
+                } else if (data.material != null && data.material.material == Materials.Steel) {
                     if (data.prefix == OrePrefixes.ingot && stack.stackSize == stack.getMaxStackSize()) {
                         issueAchievement(player, "steel");
                     } else if (data.prefix == OrePrefixes.nugget && Thaumcraft.isModLoaded()

@@ -61,10 +61,8 @@ public class ProcessingLog implements ForeignPartRule {
                                 GTUtility.copyOrNull(tPlanks),
                                 MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 1))
                             .fluidInputs(
-                                MaterialLibAPI.getFluidStack(
-                                    Materials.DimensionallyShiftedSuperfluid,
-                                    FluidShapes.fluidLiquid,
-                                    1))
+                                MaterialLibAPI
+                                    .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 1))
                             .duration(4 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)
                             .addTo(cutterRecipes);
@@ -73,7 +71,7 @@ public class ProcessingLog implements ForeignPartRule {
                             .itemOutputs(
                                 GTUtility.copyOrNull(tPlanks),
                                 MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 1))
-                            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 1))
+                            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 1))
                             .duration(10 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)
                             .addTo(cutterRecipes);
@@ -131,7 +129,7 @@ public class ProcessingLog implements ForeignPartRule {
                             MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 1))
                         .fluidInputs(
                             MaterialLibAPI
-                                .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 1))
+                                .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 1))
                         .duration(4 * SECONDS)
                         .eut(TierEU.RECIPE_ULV)
                         .addTo(cutterRecipes);
@@ -140,7 +138,7 @@ public class ProcessingLog implements ForeignPartRule {
                         .itemOutputs(
                             GTUtility.copyOrNull(tPlanks),
                             MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 1))
-                        .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 1))
+                        .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 1))
                         .duration(10 * SECONDS)
                         .eut(TierEU.RECIPE_ULV)
                         .addTo(cutterRecipes);

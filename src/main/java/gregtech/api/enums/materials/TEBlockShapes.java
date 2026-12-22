@@ -53,18 +53,18 @@ public class TEBlockShapes {
 
     public static void init() {
         // spotless:off
-        wireGt01 = register(new PipeShapeBlock("wireGt01", "gt.oreprefix.1x_material_wire", 5800, PipeFamily.WIRE, 0, 1, 0.125F, "wire", "wireGt01"));
-        wireGt02 = register(new PipeShapeBlock("wireGt02", "gt.oreprefix.2x_material_wire", 5801, PipeFamily.WIRE, 1, 1, 0.25F, "wire", "wireGt02"));
-        wireGt04 = register(new PipeShapeBlock("wireGt04", "gt.oreprefix.4x_material_wire", 5802, PipeFamily.WIRE, 2, 1, 0.375F, "wire", "wireGt04"));
-        wireGt08 = register(new PipeShapeBlock("wireGt08", "gt.oreprefix.8x_material_wire", 5803, PipeFamily.WIRE, 3, 1, 0.5F, "wire", "wireGt08"));
-        wireGt12 = register(new PipeShapeBlock("wireGt12", "gt.oreprefix.12x_material_wire", 5804, PipeFamily.WIRE, 4, 1, 0.625F, "wire", "wireGt12"));
-        wireGt16 = register(new PipeShapeBlock("wireGt16", "gt.oreprefix.16x_material_wire", 5805, PipeFamily.WIRE, 5, 1, 0.75F, "wire", "wireGt16"));
-        cableGt01 = register(new PipeShapeBlock("cableGt01", "gt.oreprefix.1x_material_cable", 5806, PipeFamily.CABLE, 0, 1, 0.25F, "wire", "cableGt01"));
-        cableGt02 = register(new PipeShapeBlock("cableGt02", "gt.oreprefix.2x_material_cable", 5807, PipeFamily.CABLE, 1, 1, 0.375F, "wire", "cableGt02"));
-        cableGt04 = register(new PipeShapeBlock("cableGt04", "gt.oreprefix.4x_material_cable", 5808, PipeFamily.CABLE, 2, 1, 0.5F, "wire", "cableGt04"));
-        cableGt08 = register(new PipeShapeBlock("cableGt08", "gt.oreprefix.8x_material_cable", 5809, PipeFamily.CABLE, 3, 1, 0.625F, "wire", "cableGt08"));
-        cableGt12 = register(new PipeShapeBlock("cableGt12", "gt.oreprefix.12x_material_cable", 5810, PipeFamily.CABLE, 4, 1, 0.75F, "wire", "cableGt12"));
-        cableGt16 = register(new PipeShapeBlock("cableGt16", "gt.oreprefix.16x_material_cable", 5811, PipeFamily.CABLE, 5, 1, 0.875F, "wire", "cableGt16"));
+        wireGt01 = register(new PipeShapeBlock("wireGt01", "gt.oreprefix.1x_material_wire", 5800, PipeFamily.WIRE, 0, 1, 0.125F, "wireSide_15", "wireGt01"));
+        wireGt02 = register(new PipeShapeBlock("wireGt02", "gt.oreprefix.2x_material_wire", 5801, PipeFamily.WIRE, 1, 1, 0.25F, "wireSide_15", "wireGt02"));
+        wireGt04 = register(new PipeShapeBlock("wireGt04", "gt.oreprefix.4x_material_wire", 5802, PipeFamily.WIRE, 2, 1, 0.375F, "wireSide_15", "wireGt04"));
+        wireGt08 = register(new PipeShapeBlock("wireGt08", "gt.oreprefix.8x_material_wire", 5803, PipeFamily.WIRE, 3, 1, 0.5F, "wireSide_15", "wireGt08"));
+        wireGt12 = register(new PipeShapeBlock("wireGt12", "gt.oreprefix.12x_material_wire", 5804, PipeFamily.WIRE, 4, 1, 0.625F, "wireSide_15", "wireGt12"));
+        wireGt16 = register(new PipeShapeBlock("wireGt16", "gt.oreprefix.16x_material_wire", 5805, PipeFamily.WIRE, 5, 1, 0.75F, "wireSide_15", "wireGt16"));
+        cableGt01 = register(new PipeShapeBlock("cableGt01", "gt.oreprefix.1x_material_cable", 5806, PipeFamily.CABLE, 0, 1, 0.25F, "wireSide_15", "cableGt01"));
+        cableGt02 = register(new PipeShapeBlock("cableGt02", "gt.oreprefix.2x_material_cable", 5807, PipeFamily.CABLE, 1, 1, 0.375F, "wireSide_15", "cableGt02"));
+        cableGt04 = register(new PipeShapeBlock("cableGt04", "gt.oreprefix.4x_material_cable", 5808, PipeFamily.CABLE, 2, 1, 0.5F, "wireSide_15", "cableGt04"));
+        cableGt08 = register(new PipeShapeBlock("cableGt08", "gt.oreprefix.8x_material_cable", 5809, PipeFamily.CABLE, 3, 1, 0.625F, "wireSide_15", "cableGt08"));
+        cableGt12 = register(new PipeShapeBlock("cableGt12", "gt.oreprefix.12x_material_cable", 5810, PipeFamily.CABLE, 4, 1, 0.75F, "wireSide_15", "cableGt12"));
+        cableGt16 = register(new PipeShapeBlock("cableGt16", "gt.oreprefix.16x_material_cable", 5811, PipeFamily.CABLE, 5, 1, 0.875F, "wireSide_15", "cableGt16"));
         pipeTiny = register(new PipeShapeBlock("pipeTiny", "gt.oreprefix.tiny_material_fluid_pipe", 5812, PipeFamily.FLUID, 0, 1, 0.25F, "pipeTiny", "pipeTiny"));
         pipeSmall = register(new PipeShapeBlock("pipeSmall", "gt.oreprefix.small_material_fluid_pipe", 5813, PipeFamily.FLUID, 1, 1, 0.375F, "pipeSmall", "pipeSmall"));
         pipeMedium = register(new PipeShapeBlock("pipeMedium", "gt.oreprefix.material_fluid_pipe", 5814, PipeFamily.FLUID, 2, 1, 0.5F, "pipeMedium", "pipeMedium"));
@@ -84,6 +84,41 @@ public class TEBlockShapes {
         itemPipeRestrictiveHuge = register(new PipeShapeBlock("itemPipeRestrictiveHuge", "gt.oreprefix.huge_restrictive_material_item_pipe", 5828, PipeFamily.ITEM_RESTRICTIVE, 4, 1, 0.875F, "pipeHuge", "pipeRestrictiveHuge"));
         frameGt = register(new FrameShapeBlock("frameGt", 5829, "frameGt")).setLocalizationFormatKey("gt.oreprefix.material_frame_box");
         // spotless:on
+    }
+
+    /// Registers every shape declared here with the game under the `gregtech` domain. Call at the start of GregTech's
+    /// preInit, before its oredict catch-up.
+    public static void registerWithGame() {
+        MaterialLibAPI.registerShapeWithGame(wireGt01);
+        MaterialLibAPI.registerShapeWithGame(wireGt02);
+        MaterialLibAPI.registerShapeWithGame(wireGt04);
+        MaterialLibAPI.registerShapeWithGame(wireGt08);
+        MaterialLibAPI.registerShapeWithGame(wireGt12);
+        MaterialLibAPI.registerShapeWithGame(wireGt16);
+        MaterialLibAPI.registerShapeWithGame(cableGt01);
+        MaterialLibAPI.registerShapeWithGame(cableGt02);
+        MaterialLibAPI.registerShapeWithGame(cableGt04);
+        MaterialLibAPI.registerShapeWithGame(cableGt08);
+        MaterialLibAPI.registerShapeWithGame(cableGt12);
+        MaterialLibAPI.registerShapeWithGame(cableGt16);
+        MaterialLibAPI.registerShapeWithGame(pipeTiny);
+        MaterialLibAPI.registerShapeWithGame(pipeSmall);
+        MaterialLibAPI.registerShapeWithGame(pipeMedium);
+        MaterialLibAPI.registerShapeWithGame(pipeLarge);
+        MaterialLibAPI.registerShapeWithGame(pipeHuge);
+        MaterialLibAPI.registerShapeWithGame(pipeQuadruple);
+        MaterialLibAPI.registerShapeWithGame(pipeNonuple);
+        MaterialLibAPI.registerShapeWithGame(itemPipeTiny);
+        MaterialLibAPI.registerShapeWithGame(itemPipeSmall);
+        MaterialLibAPI.registerShapeWithGame(itemPipeMedium);
+        MaterialLibAPI.registerShapeWithGame(itemPipeLarge);
+        MaterialLibAPI.registerShapeWithGame(itemPipeHuge);
+        MaterialLibAPI.registerShapeWithGame(itemPipeRestrictiveTiny);
+        MaterialLibAPI.registerShapeWithGame(itemPipeRestrictiveSmall);
+        MaterialLibAPI.registerShapeWithGame(itemPipeRestrictiveMedium);
+        MaterialLibAPI.registerShapeWithGame(itemPipeRestrictiveLarge);
+        MaterialLibAPI.registerShapeWithGame(itemPipeRestrictiveHuge);
+        MaterialLibAPI.registerShapeWithGame(frameGt);
     }
 
     private static Shape register(ShapeBlock block) {

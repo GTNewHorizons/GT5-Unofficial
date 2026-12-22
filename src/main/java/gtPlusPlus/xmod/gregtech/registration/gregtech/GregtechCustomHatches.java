@@ -29,30 +29,11 @@ import static gregtech.api.enums.MetaTileEntityIDs.Hatch_Solidifier_I;
 import static gregtech.api.enums.MetaTileEntityIDs.Hatch_Solidifier_II;
 import static gregtech.api.enums.MetaTileEntityIDs.Hatch_Solidifier_III;
 import static gregtech.api.enums.MetaTileEntityIDs.Hatch_Solidifier_IV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Input_EV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Input_HV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Input_IV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Input_LV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Input_LuV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Input_MV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Input_UHV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Input_UV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Input_ZPM;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Output_EV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Output_HV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Output_IV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Output_LV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Output_LuV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Output_MV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Output_UHV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Output_UV;
-import static gregtech.api.enums.MetaTileEntityIDs.Hatch_SuperBus_Output_ZPM;
 
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
-import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchAirIntake;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchAirIntakeAtmosphere;
@@ -62,9 +43,7 @@ import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchExtru
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchMufflerAdvanced;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchReservoir;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchSolidifier;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchSuperBusInput;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchTurbineProvider;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTESuperBusOutput;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTEHatchCustomFluidBase;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTEHatchCustomFluidBaseDebug;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
@@ -74,7 +53,6 @@ public class GregtechCustomHatches {
     public static void run() {
         run1();
         run2();
-        run3();
         run4(); // Chisel buses
         run6(); // Solidifier hatches
         run7(); // Extrusion hatches
@@ -134,7 +112,7 @@ public class GregtechCustomHatches {
         // Steam Hatch
         GregtechItemList.Hatch_Input_Steam.set(
             new MTEHatchCustomFluidBase(
-                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1)
+                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1)
                     .getFluid(), // Fluid to restrict hatch to
                 64000, // Capacity
                 Hatch_Input_Steam.ID, // ID
@@ -145,7 +123,7 @@ public class GregtechCustomHatches {
         // Debug Steam Hatch
         GregtechItemList.Hatch_Input_Debug_Steam.set(
             new MTEHatchCustomFluidBaseDebug(
-                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1)
+                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1)
                     .getFluid(), // Fluid to restrict hatch
                 Hatch_Input_Debug_Steam.ID, // ID
                 "hatch.steam.input.debug", // unlocal name
@@ -182,72 +160,6 @@ public class GregtechCustomHatches {
         GregtechItemList.Hatch_Muffler_Adv_MAX.set(
             (new MTEHatchMufflerAdvanced(Hatch_Muffler_Adv_MAX.ID, "hatch.muffler.adv.tier.09", "", 9))
                 .getStackForm(1L));
-    }
-
-    private static void run3() {
-        GregtechItemList.Hatch_SuperBus_Input_LV.set(
-            ((IMetaTileEntity) makeInputBus(Hatch_SuperBus_Input_LV.ID, "hatch.superbus.input.tier.01", "", 1))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Input_MV.set(
-            ((IMetaTileEntity) makeInputBus(Hatch_SuperBus_Input_MV.ID, "hatch.superbus.input.tier.02", "", 2))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Input_HV.set(
-            ((IMetaTileEntity) makeInputBus(Hatch_SuperBus_Input_HV.ID, "hatch.superbus.input.tier.03", "", 3))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Input_EV.set(
-            ((IMetaTileEntity) makeInputBus(Hatch_SuperBus_Input_EV.ID, "hatch.superbus.input.tier.04", "", 4))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Input_IV.set(
-            ((IMetaTileEntity) makeInputBus(Hatch_SuperBus_Input_IV.ID, "hatch.superbus.input.tier.05", "", 5))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Input_LuV.set(
-            ((IMetaTileEntity) makeInputBus(Hatch_SuperBus_Input_LuV.ID, "hatch.superbus.input.tier.06", "", 6))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Input_ZPM.set(
-            ((IMetaTileEntity) makeInputBus(Hatch_SuperBus_Input_ZPM.ID, "hatch.superbus.input.tier.07", "", 7))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Input_UV.set(
-            ((IMetaTileEntity) makeInputBus(Hatch_SuperBus_Input_UV.ID, "hatch.superbus.input.tier.08", "", 8))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Input_MAX.set(
-            ((IMetaTileEntity) makeInputBus(Hatch_SuperBus_Input_UHV.ID, "hatch.superbus.input.tier.09", "", 9))
-                .getStackForm(1L));
-
-        GregtechItemList.Hatch_SuperBus_Output_LV.set(
-            ((IMetaTileEntity) makeOutputBus(Hatch_SuperBus_Output_LV.ID, "hatch.superbus.output.tier.01", "", 1))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Output_MV.set(
-            ((IMetaTileEntity) makeOutputBus(Hatch_SuperBus_Output_MV.ID, "hatch.superbus.output.tier.02", "", 2))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Output_HV.set(
-            ((IMetaTileEntity) makeOutputBus(Hatch_SuperBus_Output_HV.ID, "hatch.superbus.output.tier.03", "", 3))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Output_EV.set(
-            ((IMetaTileEntity) makeOutputBus(Hatch_SuperBus_Output_EV.ID, "hatch.superbus.output.tier.04", "", 4))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Output_IV.set(
-            ((IMetaTileEntity) makeOutputBus(Hatch_SuperBus_Output_IV.ID, "hatch.superbus.output.tier.05", "", 5))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Output_LuV.set(
-            ((IMetaTileEntity) makeOutputBus(Hatch_SuperBus_Output_LuV.ID, "hatch.superbus.output.tier.06", "", 6))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Output_ZPM.set(
-            ((IMetaTileEntity) makeOutputBus(Hatch_SuperBus_Output_ZPM.ID, "hatch.superbus.output.tier.07", "", 7))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Output_UV.set(
-            ((IMetaTileEntity) makeOutputBus(Hatch_SuperBus_Output_UV.ID, "hatch.superbus.output.tier.08", "", 8))
-                .getStackForm(1L));
-        GregtechItemList.Hatch_SuperBus_Output_MAX.set(
-            ((IMetaTileEntity) makeOutputBus(Hatch_SuperBus_Output_UHV.ID, "hatch.superbus.output.tier.09", "", 9))
-                .getStackForm(1L));
-    }
-
-    private static MTEHatchSuperBusInput makeInputBus(int id, String unlocalizedName, String localizedName, int tier) {
-        return new MTEHatchSuperBusInput(id, unlocalizedName, localizedName, tier);
-    }
-
-    private static MTESuperBusOutput makeOutputBus(int id, String unlocalizedName, String localizedName, int tier) {
-        return new MTESuperBusOutput(id, unlocalizedName, localizedName, tier);
     }
 
     private static MTEHatchChiselBus makeChiselBus(int id, String unlocalizedName, String localizedName, int tier) {

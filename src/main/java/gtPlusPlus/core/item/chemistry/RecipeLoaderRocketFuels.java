@@ -53,7 +53,7 @@ public class RecipeLoaderRocketFuels {
     private static void createKerosene() {
         GTValues.RA.stdBuilder()
             .circuit(23)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Diesel, FluidShapes.fluidLiquid, 250))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Diesel, FluidShapes.fluidGt, 250))
             .fluidOutputs(new FluidStack(GTPPFluids.Kerosene, 150))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_MV / 2)
@@ -77,7 +77,7 @@ public class RecipeLoaderRocketFuels {
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.dust, 1),
                 GregtechItemList.OrangeMetalCatalyst.get(0))
             .itemOutputs(MaterialLibAPI.getStack(Materials.CupricOxide, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(new FluidStack(GTPPFluids.NitrogenTetroxide, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_HV)
@@ -91,7 +91,7 @@ public class RecipeLoaderRocketFuels {
             .circuit(21)
             .fluidInputs(
                 new FluidStack(GTPPFluids.HydrogenPeroxide, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Hydrazine, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_MV)
@@ -105,7 +105,7 @@ public class RecipeLoaderRocketFuels {
             .itemInputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1))
             .circuit(21)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000),
                 new FluidStack(GTPPFluids.Hydrazine, 1_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Monomethylhydrazine, 1_000))
             .duration(48 * SECONDS)
@@ -116,7 +116,7 @@ public class RecipeLoaderRocketFuels {
 
     private static void createLOH() {
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1))
             .itemOutputs(ItemUtils.getItemStackOfAmountFromOreDict("cellLiquidHydrogen", 1))
             .duration(16 * SECONDS)
             .eut(TierEU.RECIPE_MV)
@@ -128,8 +128,8 @@ public class RecipeLoaderRocketFuels {
         GTValues.RA.stdBuilder()
             .circuit(21)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 4_000),
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 4_000))
+                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(new FluidStack(GTPPFluids.HydratedAmmoniumNitrateSlurry, 36 * INGOTS))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_MV)
@@ -154,8 +154,8 @@ public class RecipeLoaderRocketFuels {
             .itemInputs(GregtechItemList.FormaldehydeCatalyst.get(0))
             .circuit(21)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 32_000),
-                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidLiquid, 32_000))
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 32_000),
+                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidGt, 32_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Formaldehyde, 32_000))
             .duration(1 * MINUTES + 30 * SECONDS)
             .eut(TierEU.RECIPE_MV)
@@ -182,9 +182,9 @@ public class RecipeLoaderRocketFuels {
             .fluidInputs(
                 new FluidStack(GTPPFluids.Hydrazine, 2_000),
                 new FluidStack(GTPPFluids.Formaldehyde, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 4_000))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Dimethylhydrazine, FluidShapes.fluidLiquid, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.Dimethylhydrazine, FluidShapes.fluidGt, 2_000),
                 GTUtility.getWater(2_000))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_MV)
@@ -221,7 +221,7 @@ public class RecipeLoaderRocketFuels {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LiquidOxygen, FluidShapes.fluidLiquid, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.LiquidOxygen, FluidShapes.fluidGt, 2_000),
                 new FluidStack(GTPPFluids.RP1, 500))
             .fluidOutputs(new FluidStack(GTPPFluids.RP1RocketFuel, 1_500))
             .duration(15 * SECONDS)
@@ -234,7 +234,7 @@ public class RecipeLoaderRocketFuels {
             .circuit(2)
             .fluidInputs(
                 new FluidStack(GTPPFluids.Hydrazine, 4_000),
-                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidLiquid, 6_000))
+                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidGt, 6_000))
             .fluidOutputs(new FluidStack(GTPPFluids.DenseHydrazineFuelMixture, 10_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
@@ -246,7 +246,7 @@ public class RecipeLoaderRocketFuels {
             .circuit(3)
             .fluidInputs(
                 new FluidStack(GTPPFluids.Monomethylhydrazine, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(new FluidStack(GTPPFluids.CN3H7O3RocketFuel, 2_000))
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_HV)
@@ -257,7 +257,7 @@ public class RecipeLoaderRocketFuels {
         GTValues.RA.stdBuilder()
             .circuit(4)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Dimethylhydrazine, FluidShapes.fluidLiquid, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.Dimethylhydrazine, FluidShapes.fluidGt, 2_000),
                 new FluidStack(GTPPFluids.NitrogenTetroxide, 2_000))
             .fluidOutputs(new FluidStack(GTPPFluids.H8N4C2O4RocketFuel, 5_000))
             .duration(60 * SECONDS)

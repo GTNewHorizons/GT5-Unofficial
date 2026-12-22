@@ -8,7 +8,9 @@ package gregtech.common;
 import static gregtech.api.enums.Mods.Forestry;
 import static gregtech.api.enums.Mods.GregTech;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 
@@ -39,6 +41,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.event.world.WorldEvent;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import org.lwjgl.input.Keyboard;
@@ -94,6 +97,7 @@ import gregtech.api.net.cape.GTPacketSetCape;
 import gregtech.api.render.RenderOverlay;
 import gregtech.api.util.ColorsMetadataSection;
 import gregtech.api.util.ColorsMetadataSectionSerializer;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTClientPreference;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTMusicSystem;
@@ -101,6 +105,7 @@ import gregtech.api.util.GTPlayedSound;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.client.DynamicLangManager;
 import gregtech.api.util.client.ResourceUtils;
+import gregtech.client.AngelicaCapeOption;
 import gregtech.client.BlockOverlayRenderer;
 import gregtech.client.GTMouseEventHandler;
 import gregtech.client.GTPowerfailRenderer;
@@ -117,6 +122,7 @@ import gregtech.common.config.Client;
 import gregtech.common.data.drone.CameraViewportClientManager;
 import gregtech.common.entity.EntityDrone;
 import gregtech.common.entity.EntityPowderBarrelPrimed;
+import gregtech.common.items.ItemFluidDisplay;
 import gregtech.common.items.ItemGTToolbox;
 import gregtech.common.items.toolbox.ToolboxUtil;
 import gregtech.common.misc.GTCapeCommand;
@@ -127,6 +133,7 @@ import gregtech.common.pollution.PollutionRenderer;
 import gregtech.common.powergoggles.PowerGogglesCommand;
 import gregtech.common.render.BaseMetaTileEntityRenderer;
 import gregtech.common.render.BlackholeRenderer;
+import gregtech.common.render.DigitalStorageItemRenderer;
 import gregtech.common.render.FlaskRenderer;
 import gregtech.common.render.FluidDisplayStackRenderer;
 import gregtech.common.render.GTRendererBlock;
@@ -218,6 +225,9 @@ public class GTClient extends GTProxy {
         ClientCommandHandler.instance.registerCommand(new GTPowerfailCommandClient());
         ClientCommandHandler.instance.registerCommand(new PowerGogglesCommand());
         ClientCommandHandler.instance.registerCommand(new GTCapeCommand());
+        if (Mods.Angelica.isModLoaded()) {
+            AngelicaCapeOption.register();
+        }
 
         if (Mods.Navigator.isModLoaded()) {
             registerMapLayers();
@@ -289,7 +299,8 @@ public class GTClient extends GTProxy {
 
         MinecraftForgeClient.registerItemRenderer(
             ItemList.Ice_Cream_Machine.getItem(),
-            (IItemRenderer) GregTechAPI.METATILEENTITIES[MetaTileEntityIDs.ICE_CREAM_MACHINE.ID]);
+            new DigitalStorageItemRenderer(
+                (IItemRenderer) GregTechAPI.METATILEENTITIES[MetaTileEntityIDs.ICE_CREAM_MACHINE.ID]));
 
         final MechanicalArmorRenderer mechanicalArmorRenderer = new MechanicalArmorRenderer();
         MinecraftForgeClient.registerItemRenderer(ItemList.Mechanical_Helmet.getItem(), mechanicalArmorRenderer);
@@ -504,6 +515,23 @@ public class GTClient extends GTProxy {
 
     @SubscribeEvent
     public void onItemTooltip(ItemTooltipEvent event) {
+        if (event.itemStack.getItem() instanceof codechicken.nei.item.ItemFluidDisplay) {
+            addNEIFluidTooltip(event);
+            return;
+        }
+
+        if (!event.toolTip.isEmpty() && ItemList.Tool_DataStick.isStackEqual(event.itemStack, false, true)) {
+            String customName = GTUtility.getStackCustomName(event.itemStack);
+            String translated = DataStickDisplay.getLocalizedLegacyName(event.itemStack, customName);
+            if (translated != null) {
+                String title = event.toolTip.get(0);
+                int start = title.indexOf(customName);
+                if (start >= 0) {
+                    event.toolTip
+                        .set(0, title.substring(0, start) + translated + title.substring(start + customName.length()));
+                }
+            }
+        }
         if (HazardProtection.providesFullHazmatProtection(event.itemStack)) {
             addHazmatTooltip(event, HazardProtectionTooltip.FULL_PROTECTION_TRANSLATION_KEY);
             return;
@@ -536,6 +564,16 @@ public class GTClient extends GTProxy {
     public void onFinishTextureStitch(TextureStitchEvent.Post event) {
         ResourceUtils.clearCache();
         GTStitchedMaterialTexture.onAtlasStitched();
+    }
+
+    private void addNEIFluidTooltip(ItemTooltipEvent event) {
+        FluidStack fStack = ((codechicken.nei.item.ItemFluidDisplay) event.itemStack.getItem())
+            .getFluid(event.itemStack);
+        if (fStack == null) return;
+
+        List<String> lines = new ArrayList<>();
+        ItemFluidDisplay.addTooltipForFluid(fStack.getFluid(), lines);
+        event.toolTip.addAll(Math.min(1, event.toolTip.size()), lines);
     }
 
     private void addHazmatTooltip(ItemTooltipEvent event, String translationKey) {

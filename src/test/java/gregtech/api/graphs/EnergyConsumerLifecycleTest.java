@@ -17,6 +17,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 
+import gregtech.GTMod;
 import gregtech.api.graphs.consumers.ConsumerNode;
 import gregtech.api.graphs.consumers.NodeEnergyConnected;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
@@ -24,16 +25,28 @@ import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.api.metatileentity.implementations.TestCables;
-import gregtech.api.threads.RunnableCableUpdate;
+import gregtech.api.threads.RunnableUpdateManager;
+import gregtech.common.GTProxy;
 import gregtech.common.covers.Cover;
 import ic2.api.energy.tile.IEnergySink;
 
 class EnergyConsumerLifecycleTest {
 
+    private final RunnableUpdateManager updateManager = new RunnableUpdateManager();
+    private GTProxy previousProxy;
+
     @BeforeEach
-    @AfterEach
-    void clearManagedCables() {
+    void setup() {
         BaseMetaPipeEntity.clearManagedCables();
+        previousProxy = GTMod.proxy;
+        GTMod.proxy = mock(GTProxy.class);
+        when(GTMod.proxy.getRunnableUpdateManager()).thenReturn(updateManager);
+    }
+
+    @AfterEach
+    void cleanup() {
+        BaseMetaPipeEntity.clearManagedCables();
+        GTMod.proxy = previousProxy;
     }
 
     @Test
@@ -129,7 +142,7 @@ class EnergyConsumerLifecycleTest {
             if (reuseTiles) reloaded.onChunkLoad();
             else reloaded.validate();
             BaseMetaPipeEntity.tickManagedCables();
-            RunnableCableUpdate.endTick();
+            updateManager.endCableTick();
             assertNull(root.getNode());
             assertEquals(
                 1,
@@ -138,7 +151,7 @@ class EnergyConsumerLifecycleTest {
             if (reuseTiles) {
                 Node restored = root.getNode();
                 BaseMetaPipeEntity.tickManagedCables();
-                RunnableCableUpdate.endTick();
+                updateManager.endCableTick();
                 assertSame(restored, root.getNode());
             }
         }
@@ -306,7 +319,7 @@ class EnergyConsumerLifecycleTest {
             cable.mConnections |= ForgeDirection.EAST.flag;
             endCable.mConnections |= ForgeDirection.WEST.flag;
             root.updateConnections();
-            RunnableCableUpdate.endTick();
+            updateManager.endCableTick();
             assertEquals(0, cable.transferElectricity(ForgeDirection.WEST, 32, 4, null));
             when(server.getTickCounter()).thenReturn(10);
             assertEquals(1, cable.transferElectricity(ForgeDirection.WEST, 32, 4, null));

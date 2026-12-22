@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
@@ -158,17 +157,9 @@ public class MTELargeTurbinePlasma extends MTELargeTurbineBase {
             }
         }
 
-        // Output the depowered fluid (e.g. plasma.helium -> helium or molten.helium)
-        String fn = FluidRegistry.getFluidName(firstFuelType);
-        String[] nameSegments = fn.split("\\.", 2);
-        if (nameSegments.length == 2) {
-            String outputName = nameSegments[1];
-            FluidStack output = FluidRegistry.getFluidStack(outputName, totalFlow);
-            if (output == null) {
-                output = FluidRegistry.getFluidStack("molten." + outputName, totalFlow);
-            }
-            if (output != null) addOutputPartial(output);
-        }
+        FluidStack output = MaterialUtils
+            .depletedPlasma(MaterialUtils.materialOfFluid(firstFuelType.getFluid()), totalFlow);
+        if (output != null) addOutputPartial(output);
 
         if (totalFlow <= 0) return 0;
 

@@ -8,9 +8,6 @@ import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
 
-import net.minecraftforge.fluids.FluidRegistry;
-import net.minecraftforge.fluids.FluidStack;
-
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
 
@@ -216,14 +213,14 @@ public class VacuumFreezerRecipes implements Runnable {
                 .addTo(vacuumFreezerRecipes);
 
             GTValues.RA.stdBuilder()
-                .itemInputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
+                .itemInputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
                 .itemOutputs(MaterialLibAPI.getStack(Materials.LiquidOxygen, CellShapes.cell, 1))
                 .duration(1 * MINUTES)
                 .eut(TierEU.RECIPE_HV)
                 .addTo(vacuumFreezerRecipes);
 
             GTValues.RA.stdBuilder()
-                .itemInputs(MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cellGas, 1))
+                .itemInputs(MaterialLibAPI.getStack(Materials.Nitrogen, CellShapes.cell, 1))
                 .itemOutputs(MaterialLibAPI.getStack(Materials.LiquidNitrogen, CellShapes.cell, 1))
                 .duration(1 * MINUTES)
                 .eut(TierEU.RECIPE_HV)
@@ -239,8 +236,8 @@ public class VacuumFreezerRecipes implements Runnable {
                 .addTo(vacuumFreezerRecipes);
 
             GTValues.RA.stdBuilder()
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 2_000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LiquidAir, FluidShapes.fluidLiquid, 1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 2_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LiquidAir, FluidShapes.fluidGt, 1_000))
                 .duration(1 * SECONDS + 8 * TICKS)
                 .eut(TierEU.RECIPE_HV)
                 .addTo(vacuumFreezerRecipes);
@@ -251,8 +248,8 @@ public class VacuumFreezerRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.ingotHot, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.TranscendentMetal, Shapes.ingot, 1))
             .fluidInputs(
-                new FluidStack(FluidRegistry.getFluid("molten.titansteel"), 1 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.Titansteel, FluidShapes.fluidMolten, 1 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, 1_000))
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_UIV)
             .addTo(vacuumFreezerRecipes);
@@ -296,12 +293,10 @@ public class VacuumFreezerRecipes implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(
                     Materials.DimensionallyShiftedSuperfluid,
-                    FluidShapes.fluidLiquid,
+                    FluidShapes.fluidGt,
                     partFraction * multiplier / 4),
-                MaterialLibAPI.getFluidStack(
-                    Materials.SuperCoolant,
-                    FluidShapes.fluidLiquid,
-                    (int) (partFraction * multiplier * 4)))
+                MaterialLibAPI
+                    .getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, (int) (partFraction * multiplier * 4)))
             .duration((int) (multiplier * (SECONDS * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UIV)
             .addTo(vacuumFreezerRecipes);

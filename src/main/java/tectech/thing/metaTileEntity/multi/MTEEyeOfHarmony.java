@@ -13,16 +13,12 @@ import static gregtech.api.util.ParallelHelper.calculateIntegralChancedOutputMul
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.strongCheckOrAddUser;
 import static java.lang.Math.exp;
-import static kekztech.util.Util.toStandardForm;
 import static net.minecraft.util.EnumChatFormatting.AQUA;
 import static net.minecraft.util.EnumChatFormatting.BLUE;
 import static net.minecraft.util.EnumChatFormatting.RED;
-import static net.minecraft.util.EnumChatFormatting.RESET;
-import static net.minecraft.util.EnumChatFormatting.YELLOW;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +32,11 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -48,6 +48,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
@@ -66,7 +67,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
@@ -80,6 +80,7 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
@@ -1015,12 +1016,11 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 16, 16, 0);
     }
 
-    private static final Fluid HYDROGEN_GAS = MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1)
+    private static final Fluid HYDROGEN_GAS = MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1)
         .getFluid();
-    private static final Fluid HELIUM_GAS = MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1)
+    private static final Fluid HELIUM_GAS = MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1)
         .getFluid();
-    private static final Fluid RAW_STAR_MATTER = MaterialLibAPI
-        .getFluid(Materials.RawStarMatter, FluidShapes.fluidLiquid);
+    private static final Fluid RAW_STAR_MATTER = MaterialLibAPI.getFluid(Materials.RawStarMatter, FluidShapes.fluidGt);
 
     private final Map<Fluid, Long> validFluidMap = new HashMap<>() {
 
@@ -1402,7 +1402,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
     public void onPreTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPreTick(aBaseMetaTileEntity, aTick);
 
-        if (aTick == 1) {
+        if (aTick == 1 && aBaseMetaTileEntity.isServerSide()) {
             userUUID = getBaseMetaTileEntity().getOwnerUuid();
             strongCheckOrAddUser(userUUID);
         }
@@ -1440,94 +1440,122 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        str.add("tt.infodata.eoh.control_block_statistics.header");
+    public void getInfoData(List<IChatComponent> str) {
+        super.getInfoData(str);
+        str.add(new ChatComponentTranslation("tt.infodata.eoh.control_block_statistics.header"));
         if (spacetimeCompressionFieldMetadata < 0) {
-            str.add("tt.infodata.eoh.spacetime_compression.grade.none");
+            str.add(new ChatComponentTranslation("tt.infodata.eoh.spacetime_compression.grade.none"));
         } else {
             str.add(
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.spacetime_compression.grade",
-                    CommonValues.getLocalizedEohTierFancyNames(spacetimeCompressionFieldMetadata) + RESET,
-                    "" + YELLOW + (spacetimeCompressionFieldMetadata + 1) + RESET));
+                    CommonValues.getEohTierFancyNameComponent(spacetimeCompressionFieldMetadata),
+                    new ChatComponentNumber(spacetimeCompressionFieldMetadata + 1)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
         if (timeAccelerationFieldMetadata < 0) {
-            str.add("tt.infodata.eoh.time_dilation.grade.none");
+            str.add(new ChatComponentTranslation("tt.infodata.eoh.time_dilation.grade.none"));
         } else {
             str.add(
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.time_dilation.grade",
-                    CommonValues.getLocalizedEohTierFancyNames(timeAccelerationFieldMetadata) + RESET,
-                    "" + YELLOW + (timeAccelerationFieldMetadata + 1) + RESET));
+                    CommonValues.getEohTierFancyNameComponent(timeAccelerationFieldMetadata),
+                    new ChatComponentNumber(timeAccelerationFieldMetadata + 1)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
         if (stabilisationFieldMetadata < 0) {
-            str.add("tt.infodata.eoh.stabilisation.grade.none");
+            str.add(new ChatComponentTranslation("tt.infodata.eoh.stabilisation.grade.none"));
         } else {
             str.add(
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.stabilisation.grade",
-                    CommonValues.getLocalizedEohTierFancyNames(stabilisationFieldMetadata) + RESET,
-                    "" + YELLOW + (stabilisationFieldMetadata + 1) + RESET));
+                    CommonValues.getEohTierFancyNameComponent(stabilisationFieldMetadata),
+                    new ChatComponentNumber(stabilisationFieldMetadata + 1)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
-        str.add("tt.infodata.eoh.internal_storage.header");
+        str.add(new ChatComponentTranslation("tt.infodata.eoh.internal_storage.header"));
         validFluidMap.forEach(
-            (key, value) -> str.add(BLUE + key.getLocalizedName() + RESET + " : " + RED + formatNumber(value)));
+            (key, value) -> str.add(
+                new ChatComponentText("")
+                    .appendSibling(
+                        new ChatComponentFluidName(new FluidStack(key, 1)).setChatStyle(new ChatStyle().setColor(BLUE)))
+                    .appendText(" : ")
+                    .appendSibling(new ChatComponentNumber(value).setChatStyle(new ChatStyle().setColor(RED)))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.eoh.astral_array_fabricators.count", formatNumber(astralArrayAmount)));
+            new ChatComponentTranslation(
+                "tt.infodata.eoh.astral_array_fabricators.count",
+                new ChatComponentNumber(astralArrayAmount)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         if (recipeRunning) {
-            str.add("tt.infodata.eoh.other_stats.header");
+            str.add(new ChatComponentTranslation("tt.infodata.eoh.other_stats.header"));
             str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.success_chance", RED + formatNumber(100 * successChance) + RESET + "%"));
+                new ChatComponentTranslation(
+                    "tt.infodata.eoh.success_chance",
+                    new ChatComponentText("")
+                        .appendSibling(
+                            new ChatComponentNumber(100 * successChance).setChatStyle(new ChatStyle().setColor(RED)))
+                        .appendText("%")));
             str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.recipe_yield", RED + formatNumber(100 * yield) + RESET + "%"));
+                new ChatComponentTranslation(
+                    "tt.infodata.eoh.recipe_yield",
+                    new ChatComponentText("")
+                        .appendSibling(new ChatComponentNumber(100 * yield).setChatStyle(new ChatStyle().setColor(RED)))
+                        .appendText("%")));
             str.add(
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
                     "tt.infodata.eoh.effective_astral_array_fabricators",
-                    RED + formatNumber(Math.min(astralArrayAmount, ASTRAL_ARRAY_LIMIT))));
+                    new ChatComponentNumber(Math.min(astralArrayAmount, ASTRAL_ARRAY_LIMIT))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
             str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.total_parallel", RED + formatNumber(parallelAmount)));
+                new ChatComponentTranslation(
+                    "tt.infodata.eoh.total_parallel",
+                    new ChatComponentNumber(parallelAmount)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
             str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.eu_output", RED + toStandardForm(outputEU_BigInt) + RESET));
+                new ChatComponentTranslation(
+                    "tt.infodata.eoh.eu_output",
+                    new ChatComponentNumber(outputEU_BigInt)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
             str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.eu_input", RED + toStandardForm(usedEU.abs()) + RESET));
+                new ChatComponentTranslation(
+                    "tt.infodata.eoh.eu_input",
+                    new ChatComponentNumber(usedEU.abs())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
             int currentMaxProgresstime = Math.max(maxProgresstime(), 1);
             if (starMatter != null && starMatter.fluidStack != null) {
                 FluidStackLong starMatterOutput = new FluidStackLong(
                     starMatter.fluidStack,
                     (long) (starMatter.amount * yield * successChance * parallelAmount));
                 str.add(
-                    IGregTechDeviceInformation.encode(
+                    new ChatComponentTranslation(
                         "tt.infodata.eoh.avg_output",
-                        starMatterOutput.fluidStack.getLocalizedName(),
-                        RED + formatNumber(starMatterOutput.amount) + RESET,
-                        YELLOW + formatNumber(starMatterOutput.amount * 20.0 / currentMaxProgresstime) + RESET));
+                        new ChatComponentFluidName(starMatterOutput.fluidStack),
+                        ChatComponentFluidUnit.amount(starMatterOutput.amount, EnumChatFormatting.RED),
+                        ChatComponentFluidUnit.amount(
+                            starMatterOutput.amount * 20.0 / currentMaxProgresstime,
+                            EnumChatFormatting.YELLOW)));
 
                 FluidStackLong stellarPlasmaOutput = new FluidStackLong(
-                    MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 0),
+                    MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 0),
                     (long) (stellarPlasma.amount * yield * successChance * parallelAmount));
                 str.add(
-                    IGregTechDeviceInformation.encode(
+                    new ChatComponentTranslation(
                         "tt.infodata.eoh.avg_output",
-                        stellarPlasmaOutput.fluidStack.getLocalizedName(),
-                        RED + formatNumber(stellarPlasmaOutput.amount) + RESET,
-                        YELLOW + formatNumber(stellarPlasmaOutput.amount * 20.0 / currentMaxProgresstime) + RESET));
+                        new ChatComponentFluidName(stellarPlasmaOutput.fluidStack),
+                        ChatComponentFluidUnit.amount(stellarPlasmaOutput.amount, EnumChatFormatting.RED),
+                        ChatComponentFluidUnit.amount(
+                            stellarPlasmaOutput.amount * 20.0 / currentMaxProgresstime,
+                            EnumChatFormatting.YELLOW)));
             }
             BigInteger euPerTick = (outputEU_BigInt.subtract(usedEU.abs()))
                 .divide(BigInteger.valueOf(currentMaxProgresstime));
 
             str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.infodata.eoh.estimated_eu", RED + toStandardForm(euPerTick) + RESET));
+                new ChatComponentTranslation(
+                    "tt.infodata.eoh.estimated_eu",
+                    new ChatComponentNumber(euPerTick).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         }
-        str.add("tt.infodata.eoh.divider");
-        return str.toArray(new String[0]);
+        str.add(new ChatComponentTranslation("tt.infodata.eoh.divider"));
     }
 
     @Override
@@ -1602,10 +1630,27 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
         if (astralArrayAmount > 0) NBT.setLong(ASTRAL_ARRAY_AMOUNT_NBT_TAG, astralArrayAmount);
     }
 
+    private static String storedFluidTag(Fluid fluid) {
+        return "stored.fluid." + fluid.getName();
+    }
+
+    private static long loadStoredFluid(NBTTagCompound nbt, Fluid fluid) {
+        String tag = storedFluidTag(fluid);
+        return nbt.hasKey(tag) ? nbt.getLong(tag) : nbt.getLong(legacyStoredFluidTag(fluid));
+    }
+
+    /// The NBT tag holding `fluid`'s stored amount under its legacy name.
+    ///
+    /// @deprecated Migration support -- remove for 2.11
+    @Deprecated
+    private static String legacyStoredFluidTag(Fluid fluid) {
+        return "stored.fluid." + FluidShapes.legacyFluidName(fluid);
+    }
+
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         // Save the quantity of fluid stored inside the controller.
-        validFluidMap.forEach((key, value) -> aNBT.setLong("stored." + key.getUnlocalizedName(), value));
+        validFluidMap.forEach((key, value) -> aNBT.setLong(storedFluidTag(key), value));
 
         aNBT.setBoolean(RECIPE_RUNNING_NBT_TAG, recipeRunning);
         aNBT.setDouble(RECIPE_SUCCESS_CHANCE_NBT_TAG, successChance);
@@ -1675,8 +1720,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
     public void loadNBTData(final NBTTagCompound aNBT) {
 
         // Load the quantity of fluid stored inside the controller.
-        validFluidMap
-            .forEach((key, value) -> validFluidMap.put(key, aNBT.getLong("stored." + key.getUnlocalizedName())));
+        validFluidMap.forEach((key, value) -> validFluidMap.put(key, loadStoredFluid(aNBT, key)));
 
         // Load other stuff from NBT.
         recipeRunning = aNBT.getBoolean(RECIPE_RUNNING_NBT_TAG);

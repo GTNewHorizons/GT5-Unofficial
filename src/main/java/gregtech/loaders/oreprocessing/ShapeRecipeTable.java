@@ -108,7 +108,6 @@ public final class ShapeRecipeTable {
         on(Shapes.toolHeadHammer, OrePrefixes.toolHeadHammer, () -> ProcessingToolOther.INSTANCE);
 
         on(CellShapes.cell, OrePrefixes.cell, () -> ProcessingCell.INSTANCE);
-        on(CellShapes.cellGas, OrePrefixes.cell, () -> ProcessingCell.INSTANCE);
         on(CellShapes.cellSolid, OrePrefixes.cell, () -> ProcessingCell.INSTANCE);
         on(CellShapes.cellPlasma, OrePrefixes.cellPlasma, () -> ProcessingCell.INSTANCE);
         on(CellShapes.cellPlasmaLight, OrePrefixes.cellPlasma, () -> ProcessingCell.INSTANCE);
@@ -171,7 +170,6 @@ public final class ShapeRecipeTable {
             on(MaterialParts.shape(prefix), prefix, () -> ProcessingRecycling.INSTANCE);
         }
         on(CellShapes.cellPlasmaLight, OrePrefixes.cellPlasma, () -> ProcessingRecycling.INSTANCE);
-        on(CellShapes.cellGas, OrePrefixes.cell, () -> ProcessingRecycling.INSTANCE);
         on(CellShapes.cellSolid, OrePrefixes.cell, () -> ProcessingRecycling.INSTANCE);
     }
 

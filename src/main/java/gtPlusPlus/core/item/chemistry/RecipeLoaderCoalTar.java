@@ -50,14 +50,14 @@ public class RecipeLoaderCoalTar {
     private static void recipeCreateEthylene() {
 
         FluidStack bioEth1 = FluidRegistry.getFluidStack("fluid.bioethanol", 1_000);
-        FluidStack bioEth2 = MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidLiquid, 1_000);
+        FluidStack bioEth2 = MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 1_000);
 
         // C2H6O = C2H4 + H2O
         if (bioEth1 != null) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Cell_Empty.get(1))
                 .circuit(17)
-                .itemOutputs(MaterialLibAPI.getStack(Materials.Ethylene, CellShapes.cellGas, 1))
+                .itemOutputs(MaterialLibAPI.getStack(Materials.Ethylene, CellShapes.cell, 1))
                 .fluidInputs(bioEth1)
                 .fluidOutputs(GTUtility.getWater(1_000))
                 .eut(80)
@@ -68,7 +68,7 @@ public class RecipeLoaderCoalTar {
         if (bioEth2 != null) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Cell_Empty.get(1))
-                .itemOutputs(MaterialLibAPI.getStack(Materials.Ethylene, CellShapes.cellGas, 1))
+                .itemOutputs(MaterialLibAPI.getStack(Materials.Ethylene, CellShapes.cell, 1))
                 .fluidInputs(bioEth2)
                 .fluidOutputs(GTUtility.getWater(1_000))
                 .eut(80)
@@ -82,8 +82,8 @@ public class RecipeLoaderCoalTar {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Toluene, CellShapes.cell, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Benzene, CellShapes.cell, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_000))
             .duration(10 * SECONDS)
             .eut(90)
             .addTo(chemicalDehydratorRecipes);
@@ -92,10 +92,10 @@ public class RecipeLoaderCoalTar {
     private static void recipeCreateEthylbenzene() {
         // C2H4 + C6H6 = C8H10
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Ethylene, CellShapes.cellGas, 2))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Ethylene, CellShapes.cell, 2))
             .circuit(3)
             .itemOutputs(ItemList.Cell_Empty.get(2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Ethylbenzene, 2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -105,7 +105,7 @@ public class RecipeLoaderCoalTar {
             .itemInputs(MaterialLibAPI.getStack(Materials.Benzene, CellShapes.cell, 2))
             .circuit(3)
             .itemOutputs(ItemList.Cell_Empty.get(2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Ethylbenzene, 2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -206,7 +206,7 @@ public class RecipeLoaderCoalTar {
         GTValues.RA.stdBuilder()
             .circuit(2)
             .fluidInputs(new FluidStack(GTPPFluids.CoalTar, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidLiquid, 150))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 150))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(distilleryRecipes);
@@ -240,7 +240,7 @@ public class RecipeLoaderCoalTar {
             .fluidInputs(new FluidStack(GTPPFluids.CoalTar, 1_000))
             .fluidOutputs(
                 new FluidStack(GTPPFluids.CoalTarOil, 600),
-                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidLiquid, 150),
+                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 150),
                 new FluidStack(GTPPFluids.Ethylbenzene, 200),
                 new FluidStack(GTPPFluids.Anthracene, 50),
                 new FluidStack(GTPPFluids.Kerosene, 600))
@@ -274,7 +274,7 @@ public class RecipeLoaderCoalTar {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Lithium, Shapes.dust, 5))
             .fluidInputs(new FluidStack(GTPPFluids.Naphthalene, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PhthalicAcid, FluidShapes.fluidLiquid, 2_500))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PhthalicAcid, FluidShapes.fluidGt, 2_500))
             .eut(TierEU.RECIPE_LV)
             .duration(16 * SECONDS)
             .addTo(UniversalChemical);
@@ -283,7 +283,7 @@ public class RecipeLoaderCoalTar {
     private static void recipePhthalicAcidToPhthalicAnhydride() {
         GTValues.RA.stdBuilder()
             .itemOutputs(GregtechItemList.PhthalicAnhydrideDust.get(15))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhthalicAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhthalicAcid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_MV)
             .duration(60 * SECONDS)
             .addTo(chemicalDehydratorRecipes);

@@ -110,13 +110,11 @@ public class PCBFactoryRecipes {
                     MaterialLibAPI.getStack(Materials.Copper, Shapes.foil, (int) ((16 * (Math.sqrt(tier))))))
                 .circuit(1)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(
-                        Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
-                        (int) ((500 * (Math.sqrt(tier))))),
+                    MaterialLibAPI
+                        .getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, (int) ((500 * (Math.sqrt(tier))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((250 * (Math.sqrt(tier))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(600 / Math.sqrt(Math.pow(1.5, tier - 1.5))))
@@ -139,13 +137,11 @@ public class PCBFactoryRecipes {
                     MaterialLibAPI.getStack(Materials.Copper, Shapes.foil, (int) ((16 * (Math.sqrt(tier))))))
                 .circuit(2)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(
-                        Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
-                        (int) ((500 * (Math.sqrt(tier))))),
+                    MaterialLibAPI
+                        .getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, (int) ((500 * (Math.sqrt(tier))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((250 * (Math.sqrt(tier))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(500 / Math.sqrt(Math.pow(1.5, tier - 1.5))))
@@ -169,13 +165,11 @@ public class PCBFactoryRecipes {
                     MaterialLibAPI.getStack(Materials.Copper, Shapes.foil, (int) ((16 * (Math.sqrt(tier))))))
                 .circuit(3)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(
-                        Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
-                        (int) ((500 * (Math.sqrt(tier))))),
+                    MaterialLibAPI
+                        .getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, (int) ((500 * (Math.sqrt(tier))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((250 * (Math.sqrt(tier))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(400 / Math.sqrt(Math.pow(1.5, tier - 1.5))))
@@ -203,11 +197,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 1))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 1))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(600 / Math.sqrt(Math.pow(1.5, tier - 2.5))))
@@ -232,11 +226,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 1))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 1))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(500 / Math.sqrt(Math.pow(1.5, tier - 2.5))))
@@ -262,11 +256,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 1))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 1))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(400 / Math.sqrt(Math.pow(1.5, tier - 2.5))))
@@ -294,11 +288,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 2))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((1000 * (Math.sqrt(tier - 2))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(600 / Math.sqrt(Math.pow(1.5, tier - 3.5))))
@@ -323,11 +317,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 2))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((1000 * (Math.sqrt(tier - 2))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(500 / Math.sqrt(Math.pow(1.5, tier - 3.5))))
@@ -353,11 +347,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 2))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((1000 * (Math.sqrt(tier - 2))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(400 / Math.sqrt(Math.pow(1.5, tier - 3.5))))
@@ -385,11 +379,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 3))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((2000 * (Math.sqrt(tier - 3))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(600 / Math.sqrt(Math.pow(1.5, tier - 4.5))))
@@ -414,11 +408,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 3))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((2000 * (Math.sqrt(tier - 3))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(500 / Math.sqrt(Math.pow(1.5, tier - 4.5))))
@@ -444,11 +438,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 3))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((2000 * (Math.sqrt(tier - 3))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(400 / Math.sqrt(Math.pow(1.5, tier - 4.5))))
@@ -476,15 +470,15 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 4))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((5000 * (Math.sqrt(tier - 4))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.GrowthMediumSterilized,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((2000 * (Math.sqrt(tier - 4))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(600 / Math.sqrt(Math.pow(1.5, tier - 5.5))))
@@ -510,15 +504,15 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 4))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((5000 * (Math.sqrt(tier - 4))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.GrowthMediumSterilized,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((2000 * (Math.sqrt(tier - 4))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(500 / Math.sqrt(Math.pow(1.5, tier - 5.5))))
@@ -545,15 +539,15 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 4))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((5000 * (Math.sqrt(tier - 4))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.GrowthMediumSterilized,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((2000 * (Math.sqrt(tier - 4))))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(400 / Math.sqrt(Math.pow(1.5, tier - 5.5))))
@@ -583,15 +577,15 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 5))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((7500 * (Math.sqrt(tier - 5))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.BioMediumSterilized,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) (4000 * (Math.sqrt(tier - 5)))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(600 / Math.sqrt(Math.pow(1.5, tier - 5.5))))
@@ -618,15 +612,15 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 5))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((7500 * (Math.sqrt(tier - 5))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.BioMediumSterilized,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) (4000 * (Math.sqrt(tier - 5)))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(500 / Math.sqrt(Math.pow(1.5, tier - 6.5))))
@@ -654,15 +648,15 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 5))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((7500 * (Math.sqrt(tier - 5))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.BioMediumSterilized,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) (4000 * (Math.sqrt(tier - 5)))))
                 .itemOutputs(aBoards.toArray(new ItemStack[0]))
                 .duration((int) Math.ceil(400 / Math.sqrt(Math.pow(1.5, tier - 6.5))))
@@ -693,11 +687,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 6))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((12_500 * (Math.sqrt(tier - 6))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.MysteriousCrystal,
@@ -728,11 +722,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 6))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((12_500 * (Math.sqrt(tier - 6))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.MysteriousCrystal,
@@ -764,11 +758,11 @@ public class PCBFactoryRecipes {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.SulfuricAcid,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((500 * (Math.sqrt(tier - 6))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.IronIIIChloride,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) ((12_500 * (Math.sqrt(tier - 6))))),
                     MaterialLibAPI.getFluidStack(
                         Materials.MysteriousCrystal,

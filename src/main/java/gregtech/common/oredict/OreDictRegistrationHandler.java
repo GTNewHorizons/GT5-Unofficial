@@ -32,7 +32,6 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.StoneType;
-import gregtech.api.enums.TCAspects;
 import gregtech.api.enums.TCAspects.TC_AspectStack;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.OreShapes;
@@ -381,7 +380,7 @@ public final class OreDictRegistrationHandler {
         }
     }
 
-    /// Returns true when the registration stops here: an unknown material name or a material that never unifies.
+    /// Returns true when the registration stops here, for an unknown material name.
     private static boolean processMaterialRegistration(String oreName, ItemStack stack, OrePrefixes prefix,
         @Nullable Material material, String materialName) {
 
@@ -405,7 +404,7 @@ public final class OreDictRegistrationHandler {
             long materialAmount = prefix.getMaterialAmount();
             if (materialAmount >= GTValues.M || materialAmount < 0) {
                 for (AspectRefStack aspect : MaterialUtils.aspects(material)) {
-                    new TC_AspectStack(TCAspects.valueOf(aspect.name()), aspect.amount()).addToAspectList(aspects);
+                    new TC_AspectStack(aspect.aspect(), aspect.amount()).addToAspectList(aspects);
                 }
             }
 
@@ -413,7 +412,7 @@ public final class OreDictRegistrationHandler {
                 .registerThaumcraftAspectsToItem(GTUtility.copyAmount(1, stack), aspects, oreName);
         }
 
-        return prefix.isUnifiable() && !MaterialUtils.unifiable(material);
+        return false;
     }
 
     @SuppressWarnings("deprecation")

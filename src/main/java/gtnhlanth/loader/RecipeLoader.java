@@ -194,7 +194,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Tungsten, TEBlockShapes.wireGt01, 1))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.SolderingAlloy, FluidShapes.fluidMolten, 2 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 8 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 8 * INGOTS))
             .itemOutputs(new ItemStack(LanthItemList.COOLANT_DELIVERY_CASING))
             .metadata(GTRecipeConstants.RESEARCH_ITEM, ItemList.Casing_Pipe_TungstenSteel.get(1L))
             .metadata(SCANNING, new Scanning(30 * SECONDS, TierEU.RECIPE_IV))
@@ -213,7 +213,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Tungsten, TEBlockShapes.wireGt01, 1))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.SolderingAlloy, FluidShapes.fluidMolten, 2 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 8 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 8 * INGOTS))
             .itemOutputs(new ItemStack(LanthItemList.COOLANT_DELIVERY_CASING))
             .metadata(GTRecipeConstants.RESEARCH_ITEM, ItemList.Casing_Pipe_TungstenSteel.get(1L))
             .metadata(SCANNING, new Scanning(30 * SECONDS, TierEU.RECIPE_IV))
@@ -226,7 +226,7 @@ public class RecipeLoader {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.SolderingAlloy, FluidShapes.fluidMolten, 48 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Gold, FluidShapes.fluidMolten, 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidLiquid, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidGt, 2_000))
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Tungsten, TEBlockShapes.frameGt, 1),
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.plate, 4),
@@ -248,7 +248,7 @@ public class RecipeLoader {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.SolderingAlloy, FluidShapes.fluidMolten, 96 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Gold, FluidShapes.fluidMolten, 48 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidLiquid, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidGt, 2_000))
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.TungstenCarbide, TEBlockShapes.frameGt, 1),
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.plate, 4),
@@ -270,7 +270,7 @@ public class RecipeLoader {
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Niobium, TEBlockShapes.frameGt, 1),
                 MaterialLibAPI.getStack(Materials.Niobium, Shapes.plate, 6))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 2_000))
             .itemOutputs(new ItemStack(LanthItemList.NIOBIUM_CAVITY_CASING, 1))
             .duration(12 * GTRecipeBuilder.SECONDS)
             .eut(TierEU.RECIPE_IV)
@@ -281,7 +281,7 @@ public class RecipeLoader {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.SolderingAlloy, FluidShapes.fluidMolten, 64 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Gold, FluidShapes.fluidMolten, 16 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGt, 1_000))
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Aluminium, TEBlockShapes.frameGt, 1),
 
@@ -330,7 +330,7 @@ public class RecipeLoader {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.SolderingAlloy, FluidShapes.fluidMolten, 64 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Gold, FluidShapes.fluidMolten, 16 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGt, 1_000))
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Aluminium, TEBlockShapes.frameGt, 1),
                 new Object[] { Circuits.IV.getIngredient(), 4 },
@@ -411,8 +411,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.SolderingAlloy, FluidShapes.fluidMolten, 64 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGas, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 2_000))
             .itemInputs(
                 ItemList.Hull_LuV.get(1),
                 new Object[] { Circuits.LuV.getIngredient(), 2 },
@@ -431,8 +431,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.SolderingAlloy, FluidShapes.fluidMolten, 64 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGas, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 6_000))
+                MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 6_000))
             .itemInputs(
                 ItemList.Hull_LuV.get(1),
                 new Object[] { Circuits.LuV.getIngredient(), 6 },
@@ -453,20 +453,20 @@ public class RecipeLoader {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Chloroform, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.Chloroform, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 3_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Fluoroform, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.Fluoroform, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 3_000))
             .duration(15 * GTRecipeBuilder.SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidPlasma, 4_000))
-            .itemInputs(MaterialLibAPI.getStack(Materials.Silane, CellShapes.cellGas, 2))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Silane, CellShapes.cell, 2))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.SilaneNitrogenPlasmaMixture, FluidShapes.fluidLiquid, 6_000))
+                MaterialLibAPI.getFluidStack(Materials.SilaneNitrogenPlasmaMixture, FluidShapes.fluidGt, 6_000))
             .itemOutputs(GTUtility.getEmptyCell(2))
             .duration(20 * GTRecipeBuilder.SECONDS)
             .eut(TierEU.RECIPE_IV)
@@ -475,21 +475,19 @@ public class RecipeLoader {
         // NB: http://www.smfl.rit.edu/pdf/process/process_nitride_etch_paper.pdf
         // Reactive Ion Etchant
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Fluoroform, FluidShapes.fluidLiquid, 3_000))
-            .itemInputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 4))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ReactiveIonEtchingMixture, FluidShapes.fluidLiquid, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Fluoroform, FluidShapes.fluidGt, 3_000))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 4))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ReactiveIonEtchingMixture, FluidShapes.fluidGt, 5_000))
             .itemOutputs(GTUtility.getEmptyCell(4))
             .duration(15 * GTRecipeBuilder.SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(mixerRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ReactiveIonEtchingMixture, FluidShapes.fluidLiquid, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.ReactiveIonEtchingMixture, FluidShapes.fluidGt, 5_000))
             .itemInputs(GTUtility.getEmptyCell(4))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Fluoroform, FluidShapes.fluidLiquid, 3_000))
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 4))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Fluoroform, FluidShapes.fluidGt, 3_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 4))
             .duration(5 * GTRecipeBuilder.SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(centrifugeRecipes);
@@ -509,7 +507,7 @@ public class RecipeLoader {
         //
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(LanthItemList.IRON_COATED_QUARTZ))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000))
             .itemOutputs(new ItemStack(LanthItemList.maskMap.get(MaskList.BLANK1)))
             .outputChances(10000)
             .requiresCleanRoom()
@@ -520,7 +518,7 @@ public class RecipeLoader {
         // Grow the first silicon
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Glass, Shapes.plate, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Silane, FluidShapes.fluidGas, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Silane, FluidShapes.fluidGt, 4_000))
             .itemOutputs(new ItemStack(LanthItemList.SUBSTRATE_PRECURSOR))
             .duration(60 * GTRecipeBuilder.SECONDS)
             .eut(TierEU.RECIPE_LuV)
@@ -531,8 +529,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(LanthItemList.SUBSTRATE_PRECURSOR))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SilaneNitrogenPlasmaMixture, FluidShapes.fluidLiquid, 4_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.SilaneNitrogenPlasmaMixture, FluidShapes.fluidGt, 4_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 3_000))
             .itemOutputs(new ItemStack(LanthItemList.MASK_SUBSTRATE))
             .duration(30 * GTRecipeBuilder.SECONDS)
             .eut(TierEU.RECIPE_LuV)
@@ -554,8 +552,7 @@ public class RecipeLoader {
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(LanthItemList.MASKED_MASK))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ReactiveIonEtchingMixture, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.ReactiveIonEtchingMixture, FluidShapes.fluidGt, 4_000))
             .itemOutputs(new ItemStack(LanthItemList.ETCHED_MASK_1))
             .duration(60 * GTRecipeBuilder.SECONDS)
             .eut(TierEU.RECIPE_LuV)
@@ -581,7 +578,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Chrome, Shapes.plate, 1),
                 MaterialLibAPI.getStack(Materials.Gold, Shapes.plate, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
             .itemOutputs(new ItemStack(LanthItemList.maskMap.get(MaskList.BLANK3)))
             .duration(2 * GTRecipeBuilder.MINUTES)
             .eut(TierEU.RECIPE_ZPM)
@@ -594,7 +591,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Glass, Shapes.plate, 2),
                 GregtechItemList.LithiumHydroxideDust.get(2),
                 MaterialLibAPI.getStack(Materials.Epoxid, Shapes.dust, 4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .itemOutputs(new ItemStack(LanthItemList.maskMap.get(MaskList.CBLANK)))
             .duration(4 * GTRecipeBuilder.MINUTES)
             .eut(TierEU.RECIPE_ZPM)
@@ -687,7 +684,7 @@ public class RecipeLoader {
                         .itemInputs(
                             new ItemStack(LanthItemList.maskMap.get(MaskList.NCPU)),
                             MaterialLibAPI.getStack(Materials.IndiumGalliumPhosphide, Shapes.dust, 1))
-                        .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGas, 50))
+                        .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGt, 50))
                         .itemOutputs(new ItemStack(LanthItemList.maskMap.get(MaskList.PrNCPU)))
                         .duration(60 * GTRecipeBuilder.SECONDS)
                         .eut(mask.getEngraverEUt())
@@ -755,7 +752,7 @@ public class RecipeLoader {
                                 // cost)
                                 MaterialLibAPI.getFluidStack(
                                     Materials.BioMediumSterilized,
-                                    FluidShapes.fluidLiquid,
+                                    FluidShapes.fluidGt,
                                     (int) (mask.getMaxUses() * 4L * 50 * 3 / 4)))
                             .itemOutputs(new ItemStack(LanthItemList.maskMap.get(mask)))
                             .requiresCleanRoom()
@@ -791,7 +788,7 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.Zirconia, Shapes.dust, 3))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.ZirconiumTetrachloride, Shapes.dust, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(GTUtility.getWater(2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -803,7 +800,7 @@ public class RecipeLoader {
             .circuit(1)
             .fluidInputs(GTUtility.getWater(1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrachlorideSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrachlorideSolution, FluidShapes.fluidGt, 1_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -817,7 +814,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Zirconium, Shapes.ingotHot, 1),
                 MaterialLibAPI.getStack(Materials.Magnesiumchloride, Shapes.dust, 6))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrachlorideSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrachlorideSolution, FluidShapes.fluidGt, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .metadata(COIL_HEAT, 4500)
@@ -830,7 +827,7 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.Hafnia, Shapes.dust, 3))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.HafniumTetrachloride, Shapes.dust, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(GTUtility.getWater(2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -842,7 +839,7 @@ public class RecipeLoader {
             .circuit(1)
             .fluidInputs(GTUtility.getWater(1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.HafniumTetrachlorideSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.HafniumTetrachlorideSolution, FluidShapes.fluidGt, 1_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -856,7 +853,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.LowPurityHafnium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Magnesiumchloride, Shapes.dust, 6))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.HafniumTetrachlorideSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.HafniumTetrachlorideSolution, FluidShapes.fluidGt, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .metadata(COIL_HEAT, 2700)
@@ -926,9 +923,8 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.NitricAcid, CellShapes.cell, 1))
             .circuit(12)
             .itemOutputs(GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumNitrateSolution, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumNitrateSolution, FluidShapes.fluidGt, 1_000))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(400)
             .addTo(chemicalReactorRecipes);
@@ -936,10 +932,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .circuit(12)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumNitrateSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumNitrateSolution, FluidShapes.fluidGt, 1_000))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(400)
             .addTo(multiblockChemicalReactorRecipes);
@@ -954,8 +949,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SeaweedAsh, Shapes.dust, 8))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Calcite, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidLiquid, 1_200))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeaweedConcentrate, FluidShapes.fluidLiquid, 1_200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidGt, 1_200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeaweedConcentrate, FluidShapes.fluidGt, 1_200))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(mixerRecipes);
@@ -964,9 +959,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.Iodine, Shapes.dust, 1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SeaweedConcentrate, FluidShapes.fluidLiquid, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.Chlorobenzene, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeaweedByproducts, FluidShapes.fluidLiquid, 200))
+                MaterialLibAPI.getFluidStack(Materials.SeaweedConcentrate, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.Chlorobenzene, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SeaweedByproducts, FluidShapes.fluidGt, 200))
             .eut(TierEU.RECIPE_HV)
             .duration(30 * SECONDS)
             .addTo(centrifugeNonCellRecipes);
@@ -974,14 +969,14 @@ public class RecipeLoader {
         // SeaweedByproducts
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SeaweedByproducts, FluidShapes.fluidLiquid, 6_000),
+                MaterialLibAPI.getFluidStack(Materials.SeaweedByproducts, FluidShapes.fluidGt, 6_000),
                 new FluidStack(GTPPFluids.Nitrobenzene, 12_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Iodine, Shapes.dust, 60),
                 MaterialLibAPI.getStack(Materials.Arsenic, Shapes.dust, 8),
                 MaterialLibAPI.getStack(Materials.Magnesium, Shapes.dust, 6),
                 MaterialLibAPI.getStack(Materials.Cadmium, Shapes.dust, 2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Bromine, FluidShapes.fluidLiquid, 200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Bromine, FluidShapes.fluidGt, 200))
             .metadata(CentrifugeRecipeKey.INSTANCE, true)
             .eut(TierEU.RECIPE_UEV)
             .duration(3 * SECONDS)
@@ -1008,7 +1003,7 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.Manganese, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Pyrolusite, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -1020,7 +1015,7 @@ public class RecipeLoader {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.RockSalt, Shapes.dust, 10),
                 MaterialLibAPI.getStack(Materials.PotassiumChlorate, Shapes.dust, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 6_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 6_000))
             .fluidOutputs(GTUtility.getWater(3_000))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -1031,8 +1026,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2), MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 4))
             .itemOutputs(MaterialLibAPI.getStack(Materials.HydrochloricAcid, CellShapes.cell, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HexafluorosilicicAcid, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Sodiumfluorosilicate, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HexafluorosilicicAcid, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Sodiumfluorosilicate, FluidShapes.fluidGt, 1_000))
             .duration(30 * SECONDS)
             .eut(450)
             .addTo(UniversalChemical);
@@ -1041,9 +1036,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Lanthanum, Shapes.dust, 1))
             .circuit(1)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 3_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.LanthanumChloride, Shapes.dust, 4))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 3_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -1051,7 +1046,7 @@ public class RecipeLoader {
         // Lanthanum Oxide
         GTValues.RA.stdBuilder()
             .fluidInputs(GTUtility.getWater(3_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 6_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 6_000))
             .itemInputs(MaterialLibAPI.getStack(Materials.LanthanumChloride, Shapes.dust, 8))
             .itemOutputs(MaterialLibAPI.getStack(Materials.LanthanumOxide, Shapes.dust, 1))
             .duration(10 * GTRecipeBuilder.SECONDS)
@@ -1071,7 +1066,7 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Boron, Shapes.dust, 2))
             .circuit(2)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 3_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.BoronTrioxide, Shapes.dust, 1))
             .duration(30 * GTRecipeBuilder.SECONDS)
             .eut(TierEU.RECIPE_IV)
@@ -1079,17 +1074,17 @@ public class RecipeLoader {
 
         // Boron Trichloride
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Phosgene, FluidShapes.fluidLiquid, 3_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.BoronTrichloride, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Phosgene, FluidShapes.fluidGt, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.BoronTrichloride, FluidShapes.fluidGt, 2_000))
             .itemInputs(MaterialLibAPI.getStack(Materials.BoronTrioxide, Shapes.dust, 1), GTUtility.getEmptyCell(3))
-            .itemOutputs(MaterialLibAPI.getStack(Materials.CarbonMonoxide, CellShapes.cellGas, 3))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.CarbonMonoxide, CellShapes.cell, 3))
             .duration(10 * GTRecipeBuilder.SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
 
         // Lanthanum Hexaboride
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.BoronTrichloride, FluidShapes.fluidLiquid, 8_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.BoronTrichloride, FluidShapes.fluidGt, 8_000))
             .fluidOutputs(FluidRegistry.getFluidStack("boricacid", 1_000))
             .itemInputs(MaterialLibAPI.getStack(Materials.LanthanumOxide, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.LanthanumHexaboride, Shapes.gemFlawless, 1))
@@ -1104,11 +1099,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.VanadiumPentoxide, Shapes.dustTiny, 1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 3_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidGt, 1_000),
                 GTUtility.getWater(1_000))
             .duration(22 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV / 2)
@@ -1118,11 +1113,11 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.VanadiumPentoxide, Shapes.dust, 1))
             .circuit(9)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidLiquid, 9_000),
-                MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 9_000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 27_000))
+                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidGt, 9_000),
+                MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGt, 9_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 27_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidLiquid, 9_000),
+                MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidGt, 9_000),
                 GTUtility.getWater(9_000))
             .duration(3 * MINUTES + 22 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV / 2)
@@ -1134,10 +1129,10 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.VanadiumPentoxide, Shapes.dustTiny, 1))
             .itemOutputs()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 5_000))
+                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 5_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidGt, 1_000),
                 GTUtility.getWater(2_000))
             .duration(22 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV / 2)
@@ -1147,10 +1142,10 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.VanadiumPentoxide, Shapes.dust, 1))
             .circuit(9)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidLiquid, 9_000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 45_000))
+                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 9_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 45_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidLiquid, 9_000),
+                MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidGt, 9_000),
                 GTUtility.getWater(18_000))
             .duration(3 * MINUTES + 22 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV / 2)
@@ -1162,8 +1157,8 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.CeriumChloride, Shapes.dust, 8))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.CeriumOxalate, Shapes.dust, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidLiquid, 3_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 6_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidGt, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 6_000))
             .duration(15 * SECONDS)
             .eut(450)
             .addTo(UniversalChemical);
@@ -1171,10 +1166,10 @@ public class RecipeLoader {
         // CHAIN BEGIN
         // MONAZITE
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 700))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 700))
             .itemInputs(MaterialLibAPI.getStack(Materials.Monazite, Shapes.crushed, 2))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.MuddyMonaziteRareEarthSolution, FluidShapes.fluidLiquid, 400))
+                MaterialLibAPI.getFluidStack(Materials.MuddyMonaziteRareEarthSolution, FluidShapes.fluidGt, 400))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
             .eut(TierEU.RECIPE_EV)
             .duration(400)
@@ -1190,9 +1185,9 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Monazite, Shapes.dustTiny, 2))
             .fluidInputs(
                 GTUtility.getWater(10_000),
-                MaterialLibAPI.getFluidStack(Materials.MuddyMonaziteRareEarthSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.MuddyMonaziteRareEarthSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteRareEarthMud, FluidShapes.fluidLiquid, 11_000))
+                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteRareEarthMud, FluidShapes.fluidGt, 11_000))
             .eut(TierEU.RECIPE_HV)
             .duration(900)
             .metadata(DISSOLUTION_TANK_RATIO, 10)
@@ -1207,9 +1202,9 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Monazite, Shapes.dust, 2))
             .fluidInputs(
                 GTUtility.getWater(90_000),
-                MaterialLibAPI.getFluidStack(Materials.MuddyMonaziteRareEarthSolution, FluidShapes.fluidLiquid, 9_000))
+                MaterialLibAPI.getFluidStack(Materials.MuddyMonaziteRareEarthSolution, FluidShapes.fluidGt, 9_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteRareEarthMud, FluidShapes.fluidLiquid, 99_000))
+                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteRareEarthMud, FluidShapes.fluidGt, 99_000))
             .eut(TierEU.RECIPE_HV)
             .duration(8100)
             .metadata(DISSOLUTION_TANK_RATIO, 10)
@@ -1217,7 +1212,7 @@ public class RecipeLoader {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteRareEarthMud, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteRareEarthMud, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.MonaziteSulfate, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1),
@@ -1232,8 +1227,7 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.MonaziteSulfate, Shapes.dust, 1))
             .fluidInputs(GTUtility.getWater(6_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteSulfate, FluidShapes.fluidLiquid, 7_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteSulfate, FluidShapes.fluidGt, 7_000))
             .duration(24 * SECONDS)
             .eut(400)
             .addTo(mixerRecipes);
@@ -1242,8 +1236,8 @@ public class RecipeLoader {
             .circuit(13)
             .itemOutputs(MaterialLibAPI.getStack(Materials.AcidicMonazitePowder, Shapes.dustTiny, 3))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteSulfate, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumNitrateSolution, FluidShapes.fluidLiquid, 200))
+                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteSulfate, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.AmmoniumNitrateSolution, FluidShapes.fluidGt, 200))
             .duration(24 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -1252,8 +1246,8 @@ public class RecipeLoader {
             .circuit(14)
             .itemOutputs(MaterialLibAPI.getStack(Materials.AcidicMonazitePowder, Shapes.dust, 3))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteSulfate, FluidShapes.fluidLiquid, 9_000),
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumNitrateSolution, FluidShapes.fluidLiquid, 1_800))
+                MaterialLibAPI.getFluidStack(Materials.DilutedMonaziteSulfate, FluidShapes.fluidGt, 9_000),
+                MaterialLibAPI.getFluidStack(Materials.AmmoniumNitrateSolution, FluidShapes.fluidGt, 1_800))
             .duration(3 * MINUTES + 36 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -1288,7 +1282,7 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.MonaziteRareEarthFiltrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.NeutralizedMonaziteRareEarthFiltrate, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumNitrateSolution, FluidShapes.fluidLiquid, 320))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumNitrateSolution, FluidShapes.fluidGt, 320))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(chemicalBathRecipes);
@@ -1307,7 +1301,7 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.UraniumFiltrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.NeutralizedUraniumFiltrate, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 100))
             .duration(18 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(chemicalBathRecipes);
@@ -1335,10 +1329,10 @@ public class RecipeLoader {
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.DriedMonaziteRareEarthConcentrate, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 500))
             .fluidOutputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.NitrogenatedMonaziteRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.NitrogenatedMonaziteRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .duration(25 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -1348,9 +1342,9 @@ public class RecipeLoader {
             .itemOutputs(GTUtility.getEmptyCell(1))
             .fluidInputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.NitrogenatedMonaziteRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.NitrogenatedMonaziteRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NitricLeachedMonaziteMixture, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricLeachedMonaziteMixture, FluidShapes.fluidGt, 1_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
@@ -1358,21 +1352,20 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.CeriumRichMixture, Shapes.dust, 3))
             .fluidInputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.NitrogenatedMonaziteRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.NitrogenatedMonaziteRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NitricLeachedMonaziteMixture, FluidShapes.fluidLiquid, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricLeachedMonaziteMixture, FluidShapes.fluidGt, 2_000))
             .duration(11 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NitricLeachedMonaziteMixture, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricLeachedMonaziteMixture, FluidShapes.fluidGt, 1_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.CeriumDioxide, Shapes.dust, 1))
             .outputChances(11_11)
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.NitricMonaziteLeachedConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricMonaziteLeachedConcentrate, FluidShapes.fluidGt, 1_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(sifterRecipes);
@@ -1384,7 +1377,7 @@ public class RecipeLoader {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.CeriumChloride, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Monazite, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 750))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 750))
             .fluidOutputs(GTUtility.getWater(750))
             .duration(25 * SECONDS)
             .eut(450)
@@ -1397,9 +1390,9 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.AmmoniumChloride, CellShapes.cell, 3))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.CeriumChloride, Shapes.dust, 4),
-                MaterialLibAPI.getStack(Materials.Ammonia, CellShapes.cellGas, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getStack(Materials.Ammonia, CellShapes.cell, 3))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 2_000))
             .duration(15 * SECONDS)
             .eut(450)
             .addTo(UniversalChemical);
@@ -1410,7 +1403,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.CeriumOxalate, Shapes.dust, 5),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 3))
             .itemOutputs(MaterialLibAPI.getStack(Materials.CeriumIIIOxide, Shapes.dust, 5))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 9_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGt, 9_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .metadata(COIL_HEAT, 800)
@@ -1421,8 +1414,7 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemOutputs(MaterialLibAPI.getStack(Materials.CooledMonaziteRareEarthConcentrate, Shapes.dust, 1))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.NitricMonaziteLeachedConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricMonaziteLeachedConcentrate, FluidShapes.fluidGt, 1_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(vacuumFreezerRecipes);
@@ -1451,7 +1443,7 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.EuropiumOxide, Shapes.dust, 2))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Europium, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(33_000)
             .addTo(electrolyzerRecipes);
@@ -1460,7 +1452,7 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.MonaziteRarerEarthSediment, Shapes.dust, 1))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.HeterogenousHalogenicMonaziteRareEarthMixture, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 1_000))
             .duration(25 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .metadata(COIL_HEAT, 1200)
@@ -1471,7 +1463,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.HeterogenousHalogenicMonaziteRareEarthMixture, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SaturatedMonaziteRareEarth, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidGt, 1_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(mixerRecipes);
@@ -1480,7 +1472,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.HeterogenousHalogenicMonaziteRareEarthMixture, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.SamariumOreConcentrate, Shapes.dust, 2))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SaturatedMonaziteRareEarth, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidGt, 1_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(mixerRecipes);
@@ -1488,7 +1480,7 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SaturatedMonaziteRareEarth, Shapes.dust, 4))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SamaricResidue, Shapes.dust, 3))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chloromethane, FluidShapes.fluidGas, 400))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chloromethane, FluidShapes.fluidGt, 400))
             .eut(TierEU.RECIPE_EV)
             .duration(2 * MINUTES + 37 * SECONDS + 10 * TICKS)
             .addTo(centrifugeRecipes);
@@ -1505,10 +1497,10 @@ public class RecipeLoader {
 
         // BASTNASITE (god help me)
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 700))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 700))
             .itemInputs(MaterialLibAPI.getStack(Materials.Bastnasite, Shapes.crushed, 2))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.MuddyBastnasiteRareEarthSolution, FluidShapes.fluidLiquid, 400))
+                MaterialLibAPI.getFluidStack(Materials.MuddyBastnasiteRareEarthSolution, FluidShapes.fluidGt, 400))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
             .eut(TierEU.RECIPE_EV)
             .duration(400)
@@ -1518,11 +1510,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.MuddyBastnasiteRareEarthSolution, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.SteamCrackedBastnasiteMud, FluidShapes.fluidLiquid, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.MuddyBastnasiteRareEarthSolution, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SteamCrackedBastnasiteMud, FluidShapes.fluidGt, 2_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(crackingRecipes);
@@ -1531,9 +1521,8 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.SteamCrackedBastnasiteMud, CellShapes.cell, 1))
             .circuit(6)
             .itemOutputs(GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Sodiumfluorosilicate, FluidShapes.fluidLiquid, 320))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ConditionedBastnasiteMud, FluidShapes.fluidLiquid, 1_320))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Sodiumfluorosilicate, FluidShapes.fluidGt, 320))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ConditionedBastnasiteMud, FluidShapes.fluidGt, 1_320))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
@@ -1541,9 +1530,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 GTUtility.getWater(10_000),
-                MaterialLibAPI.getFluidStack(Materials.ConditionedBastnasiteMud, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ConditionedBastnasiteMud, FluidShapes.fluidGt, 1_000))
             .itemInputs(MaterialLibAPI.getStack(Materials.Saltpeter, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedBastnasiteMud, FluidShapes.fluidLiquid, 11_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedBastnasiteMud, FluidShapes.fluidGt, 11_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Gangue, Shapes.dust, 1))
             .eut(TierEU.RECIPE_EV)
             .duration(1000)
@@ -1557,8 +1546,8 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.RedZircon, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Ilmenite, Shapes.dust, 1))
             .outputChances(90_00, 75_00, 10_00, 5_00)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DilutedBastnasiteMud, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FilteredBastnasiteMud, FluidShapes.fluidLiquid, 400))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DilutedBastnasiteMud, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FilteredBastnasiteMud, FluidShapes.fluidGt, 400))
             .eut(TierEU.RECIPE_HV / 2)
             .duration(20 * SECONDS)
             .addTo(sifterRecipes);
@@ -1566,7 +1555,7 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.BastnasiteRareEarthOxides, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FilteredBastnasiteMud, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FilteredBastnasiteMud, FluidShapes.fluidGt, 1_000))
             .duration(25 * SECONDS)
             .eut(600)
             .metadata(COIL_HEAT, 1400)
@@ -1575,7 +1564,7 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.BastnasiteRareEarthOxides, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.AcidLeachedBastnasiteRareEarthOxides, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 500))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(chemicalBathRecipes);
@@ -1584,8 +1573,8 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.AcidLeachedBastnasiteRareEarthOxides, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.RoastedRareEarthOxides, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 13))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 13))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(COIL_HEAT, 1200)
@@ -1603,8 +1592,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.WetRareEarthOxides, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.CeriumOxidisedRareEarthOxides, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 4_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 4_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 4_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -1621,10 +1610,10 @@ public class RecipeLoader {
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.BastnasiteRarerEarthOxides, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 400))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 400))
             .fluidOutputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.NitrogenatedBastnasiteRarerEarthOxides, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.NitrogenatedBastnasiteRarerEarthOxides, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -1632,10 +1621,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.NitrogenatedBastnasiteRarerEarthOxides, CellShapes.cell, 1))
             .itemOutputs(GTUtility.getEmptyCell(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.BastnasiteRarerEarthOxideSuspension, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.BastnasiteRarerEarthOxideSuspension, FluidShapes.fluidGt, 1_000))
             .duration(35 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -1646,9 +1634,8 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.SamaricRareEarthConcentrate, Shapes.dust, 1))
             .outputChances(80_00, 50_00)
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.BastnasiteRarerEarthOxideSuspension, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedAcetone, FluidShapes.fluidLiquid, 750))
+                MaterialLibAPI.getFluidStack(Materials.BastnasiteRarerEarthOxideSuspension, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.DilutedAcetone, FluidShapes.fluidGt, 750))
             .eut(TierEU.RECIPE_HV)
             .duration(45 * SECONDS)
             .addTo(centrifugeRecipes);
@@ -1659,7 +1646,7 @@ public class RecipeLoader {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.LanthanumChloride, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.NeodymiumOxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 2_000))
             .duration(45 * SECONDS)
             .eut(800)
             .addTo(UniversalChemical);
@@ -1669,7 +1656,7 @@ public class RecipeLoader {
             .itemInputs(MaterialLibAPI.getStack(Materials.SamaricRareEarthConcentrate, Shapes.dust, 1))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.FluorinatedSamaricConcentrate, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -1679,7 +1666,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.SamaricRareEarthConcentrate, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.SamariumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.FluorinatedSamaricConcentrate, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 2_000))
             .duration(17 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -1691,7 +1678,7 @@ public class RecipeLoader {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Holmium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.SamariumTerbiumMixture, Shapes.dust, 4))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CalciumFluoride, FluidShapes.fluidLiquid, 12_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CalciumFluoride, FluidShapes.fluidGt, 12_000))
             .duration(1 * MINUTES + 20 * TICKS)
             .eut(TierEU.RECIPE_EV)
             .metadata(COIL_HEAT, 1200)
@@ -1746,9 +1733,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Lanthanum, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LanthanumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.LanthanumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1756,9 +1743,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.LanthanumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LanthanumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.LanthanumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1766,12 +1753,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LanthanumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.LanthanumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.LanthanumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.LanthanumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledLanthanumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledLanthanumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -1781,9 +1767,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Praseodymium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PraseodymiumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.PraseodymiumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1791,9 +1777,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.PraseodymiumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PraseodymiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.PraseodymiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1801,12 +1787,12 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.PraseodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.PraseodymiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.PraseodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.PraseodymiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledPraseodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.FilledPraseodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -1816,9 +1802,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Cerium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.CeriumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CeriumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1826,9 +1811,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.CeriumRichMixture, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.CeriumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CeriumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1836,11 +1820,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.CeriumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.CeriumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.CeriumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.CeriumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FilledCeriumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledCeriumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -1850,9 +1834,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Neodymium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NeodymiumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.NeodymiumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1860,9 +1844,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.NeodymiumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NeodymiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NeodymiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1870,12 +1854,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NeodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.NeodymiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NeodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.NeodymiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledNeodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledNeodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -1885,9 +1868,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Promethium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PromethiumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.PromethiumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1895,9 +1878,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.PromethiumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PromethiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.PromethiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1910,9 +1893,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Samarium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.SamariumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.SamariumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1920,9 +1903,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SamariumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.SamariumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.SamariumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1930,12 +1913,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SamariumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.SamariumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.SamariumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.SamariumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledSamariumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledSamariumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -1945,9 +1927,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Europium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.EuropiumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.EuropiumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1955,9 +1937,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.EuropiumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.EuropiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.EuropiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1965,12 +1947,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.EuropiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.EuropiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.EuropiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.EuropiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledEuropiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledEuropiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -1980,9 +1961,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Gadolinium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.GadoliniumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.GadoliniumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -1990,9 +1971,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.GadoliniumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.GadoliniumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.GadoliniumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2000,12 +1981,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.GadoliniumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.GadoliniumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.GadoliniumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.GadoliniumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledGadoliniumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledGadoliniumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2015,9 +1995,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Terbium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.TerbiumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.TerbiumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2025,9 +2005,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.TerbiumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.TerbiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.TerbiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2035,12 +2015,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.TerbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.TerbiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.TerbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.TerbiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledTerbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledTerbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2050,9 +2029,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Dysprosium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.DysprosiumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.DysprosiumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2060,9 +2039,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.DysprosiumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.DysprosiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.DysprosiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2070,12 +2049,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DysprosiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.DysprosiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.DysprosiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.DysprosiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledDysprosiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledDysprosiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2085,9 +2063,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Holmium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.HolmiumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.HolmiumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2095,9 +2073,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.HolmiumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.HolmiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.HolmiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2105,12 +2083,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.HolmiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.HolmiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.HolmiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.HolmiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledHolmiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledHolmiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2120,9 +2097,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Erbium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ErbiumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ErbiumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2130,9 +2106,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.ErbiumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ErbiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ErbiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2140,11 +2115,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ErbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ErbiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ErbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ErbiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FilledErbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledErbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2154,9 +2129,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Thulium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ThuliumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.ThuliumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2164,9 +2139,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.ThuliumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ThuliumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ThuliumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2174,12 +2149,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ThuliumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ThuliumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ThuliumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ThuliumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledThuliumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledThuliumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2189,9 +2163,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Ytterbium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.YtterbiumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.YtterbiumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2199,9 +2173,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.YtterbiumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.YtterbiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.YtterbiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2209,12 +2183,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.YtterbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.YtterbiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.YtterbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.YtterbiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledYtterbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledYtterbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2224,9 +2197,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Lutetium, Shapes.crushed, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LutetiumChlorideConcentrate, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.LutetiumChlorideConcentrate, FluidShapes.fluidGt, 3_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2234,9 +2207,9 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.LutetiumOreConcentrate, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SiliconDioxide, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 12_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 12_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LutetiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.LutetiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_ZPM)
             .duration(2 * SECONDS)
@@ -2244,12 +2217,11 @@ public class RecipeLoader {
         // 1B oreChlorideConcentrate = 1 ore's rare earth metal + 3 any rare earth metal
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LutetiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.LutetiumChlorideConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.LutetiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.LutetiumChlorideConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledLutetiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledLutetiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2263,9 +2235,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Lanthanum, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LanthanumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.LanthanumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2276,9 +2248,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Praseodymium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PraseodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.PraseodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2289,9 +2261,8 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Cerium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.CeriumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CeriumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2302,9 +2273,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Neodymium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NeodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NeodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2315,9 +2286,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Samarium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.SamariumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.SamariumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2328,9 +2299,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Europium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.EuropiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.EuropiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2341,9 +2312,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Gadolinium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.GadoliniumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.GadoliniumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2354,9 +2325,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Terbium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.TerbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.TerbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2367,9 +2338,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Dysprosium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.DysprosiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.DysprosiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2380,9 +2351,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Holmium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.HolmiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.HolmiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2393,9 +2364,8 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Erbium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ErbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ErbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2406,9 +2376,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Thulium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ThuliumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ThuliumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2419,9 +2389,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Ytterbium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.YtterbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.YtterbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2432,9 +2402,9 @@ public class RecipeLoader {
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "MysteriousCrystalLens", 0),
                 MaterialLibAPI.getStack(Materials.Lutetium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.nanite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.P507, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LutetiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.LutetiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(10 * SECONDS)
             .addTo(laserEngraverRecipes);
@@ -2445,12 +2415,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledLanthanumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledLanthanumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.LanthanumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Lanthanum, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2460,11 +2429,11 @@ public class RecipeLoader {
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledPraseodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.FilledPraseodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.PraseodymiumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Praseodymium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2473,11 +2442,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.FilledCeriumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledCeriumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.CeriumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Cerium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2486,12 +2455,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledNeodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledNeodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.NeodymiumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Neodymium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2500,12 +2468,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledSamariumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledSamariumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.SamariumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Samarium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2514,12 +2481,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledEuropiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledEuropiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.EuropiumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Europium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2528,12 +2494,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledGadoliniumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledGadoliniumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.GadoliniumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Gadolinium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2542,12 +2507,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledTerbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledTerbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.TerbiumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Terbium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2556,12 +2520,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledDysprosiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledDysprosiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.DysprosiumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Dysprosium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2570,12 +2533,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledHolmiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledHolmiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.HolmiumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Holmium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2584,11 +2546,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.FilledErbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledErbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.ErbiumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Erbium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2597,12 +2559,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledThuliumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledThuliumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.ThuliumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Thulium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2611,12 +2572,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledYtterbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledYtterbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.YtterbiumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Ytterbium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2625,12 +2585,11 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(GTUtility.getEmptyCell(2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledLutetiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledLutetiumExtractingNanoResin, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.LutetiumExtractingNanoResin, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.Lutetium, CellShapes.cellMolten, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 3_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 3_000))
             .eut(TierEU.RECIPE_ZPM)
             .duration(5 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -2640,38 +2599,33 @@ public class RecipeLoader {
         // La
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LanthanumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.LanthanumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledLanthanumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledLanthanumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LanthanumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.LanthanumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledLanthanumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledLanthanumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LanthanumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.LanthanumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledLanthanumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledLanthanumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2679,38 +2633,36 @@ public class RecipeLoader {
         // Pr
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.PraseodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.PraseodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledPraseodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                    .getFluidStack(Materials.FilledPraseodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.PraseodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.PraseodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledPraseodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.FilledPraseodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.PraseodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.PraseodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledPraseodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.FilledPraseodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2718,35 +2670,33 @@ public class RecipeLoader {
         // Ce
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.CeriumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.CeriumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FilledCeriumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.FilledCeriumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.CeriumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.CeriumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FilledCeriumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledCeriumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.CeriumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.CeriumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FilledCeriumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledCeriumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2754,38 +2704,33 @@ public class RecipeLoader {
         // Nd
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NeodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NeodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledNeodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledNeodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NeodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.NeodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledNeodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledNeodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NeodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NeodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledNeodymiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledNeodymiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2793,38 +2738,33 @@ public class RecipeLoader {
         // Sm
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SamariumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.SamariumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledSamariumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledSamariumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SamariumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.SamariumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledSamariumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledSamariumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SamariumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.SamariumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledSamariumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledSamariumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2832,38 +2772,33 @@ public class RecipeLoader {
         // Eu
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.EuropiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.EuropiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledEuropiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledEuropiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.EuropiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.EuropiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledEuropiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledEuropiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.EuropiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.EuropiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledEuropiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledEuropiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2871,38 +2806,33 @@ public class RecipeLoader {
         // Ga
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.GadoliniumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.GadoliniumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledGadoliniumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledGadoliniumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.GadoliniumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.GadoliniumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledGadoliniumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledGadoliniumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.GadoliniumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.GadoliniumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledGadoliniumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledGadoliniumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2910,38 +2840,33 @@ public class RecipeLoader {
         // Tb
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.TerbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.TerbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledTerbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledTerbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.TerbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.TerbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledTerbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledTerbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.TerbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.TerbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledTerbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledTerbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2949,38 +2874,33 @@ public class RecipeLoader {
         // Dy
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DysprosiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.DysprosiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledDysprosiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledDysprosiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DysprosiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.DysprosiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledDysprosiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledDysprosiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DysprosiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.DysprosiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledDysprosiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledDysprosiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -2988,38 +2908,33 @@ public class RecipeLoader {
         // Ho
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.HolmiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.HolmiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledHolmiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledHolmiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.HolmiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.HolmiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledHolmiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledHolmiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.HolmiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.HolmiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledHolmiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledHolmiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -3027,35 +2942,33 @@ public class RecipeLoader {
         // Er
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ErbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ErbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FilledErbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.FilledErbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ErbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ErbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FilledErbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledErbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ErbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ErbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.FilledErbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledErbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -3063,38 +2976,33 @@ public class RecipeLoader {
         // Tm
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ThuliumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ThuliumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledThuliumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledThuliumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ThuliumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ThuliumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledThuliumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledThuliumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.ThuliumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ThuliumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledThuliumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledThuliumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -3102,38 +3010,33 @@ public class RecipeLoader {
         // Yb
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.YtterbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.YtterbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledYtterbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledYtterbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.YtterbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.YtterbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledYtterbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledYtterbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.YtterbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.YtterbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledYtterbiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledYtterbiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -3141,38 +3044,33 @@ public class RecipeLoader {
         // Lu
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LutetiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.LutetiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthConcentrate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
+                MaterialLibAPI.getFluidStack(Materials.FilledLutetiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.FilledLutetiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LutetiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.LutetiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidLiquid, 1_000))
+                    .getFluidStack(Materials.ChlorinatedRareEarthEnrichedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledLutetiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledLutetiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.LutetiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.LutetiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ChlorinatedRareEarthDilutedSolution, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.FilledLutetiumExtractingNanoResin, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.FilledLutetiumExtractingNanoResin, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.WasteLiquid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UV)
             .duration(1 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -3182,10 +3080,10 @@ public class RecipeLoader {
         // 16 SmOreDust + 200L NitricAcid =EV@10s= 800L MuddySamariumRareEarthSolution + 1 ?ThP?ConcentrateDust
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SamariumOreConcentrate, Shapes.dust, 16))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 200))
             .itemOutputs(MaterialLibAPI.getStack(Materials.ThoriumPhosphateConcentrate, Shapes.dust, 1))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidLiquid, 800))
+                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidGt, 800))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_EV)
             .duration(10 * SECONDS)
@@ -3194,10 +3092,10 @@ public class RecipeLoader {
         // 1 CrushedSamariumOre = 3 SamariumOreConcentrate in process
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Samarium, Shapes.crushed, 8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 300))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 300))
             .itemOutputs(MaterialLibAPI.getStack(Materials.ThoriumPhosphateConcentrate, Shapes.dust, 3))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidLiquid, 1_200))
+                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidGt, 1_200))
             .metadata(COIL_HEAT, 800)
             .eut(TierEU.RECIPE_EV)
             .duration(10 * SECONDS)
@@ -3211,9 +3109,9 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.CeriumDioxide, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.CeriumRichMixture, Shapes.dust, 1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidLiquid, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidGt, 2_000))
             .metadata(DISSOLUTION_TANK_RATIO, 1)
             .outputChances(8000, 6000)
             .eut(TierEU.RECIPE_EV)
@@ -3225,9 +3123,9 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.CeriumDioxide, Shapes.dust, 9),
                 MaterialLibAPI.getStack(Materials.CeriumRichMixture, Shapes.dust, 9))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 9_000),
-                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidLiquid, 9_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidLiquid, 18_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 9_000),
+                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidGt, 9_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidGt, 18_000))
             .metadata(DISSOLUTION_TANK_RATIO, 1)
             .outputChances(8000, 6000)
             .eut(TierEU.RECIPE_IV)
@@ -3237,10 +3135,10 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidGt, 1_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.CeriumDioxide, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidGt, 1_000))
             .outputChances(5000)
             .eut(TierEU.RECIPE_EV)
             .duration(300)
@@ -3252,13 +3150,12 @@ public class RecipeLoader {
             .circuit(1)
             .fluidInputs(
                 GTUtility.getWater(9_000),
-                MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidGt, 1_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.NeodymiumRareEarthConcentrate, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.NeodymiumRareEarthConcentrate, Shapes.dust, 1))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.DilutedSamariumRareEarthSolution, FluidShapes.fluidLiquid, 10_000))
+                MaterialLibAPI.getFluidStack(Materials.DilutedSamariumRareEarthSolution, FluidShapes.fluidGt, 10_000))
             .metadata(DISSOLUTION_TANK_RATIO, 9)
             .outputChances(9000, 6000)
             .eut(TierEU.RECIPE_EV)
@@ -3268,13 +3165,12 @@ public class RecipeLoader {
             .circuit(9)
             .fluidInputs(
                 GTUtility.getWater(81_000),
-                MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidLiquid, 9_000))
+                MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidGt, 9_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.NeodymiumRareEarthConcentrate, Shapes.dust, 9),
                 MaterialLibAPI.getStack(Materials.NeodymiumRareEarthConcentrate, Shapes.dust, 9))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.DilutedSamariumRareEarthSolution, FluidShapes.fluidLiquid, 90_000))
+                MaterialLibAPI.getFluidStack(Materials.DilutedSamariumRareEarthSolution, FluidShapes.fluidGt, 90_000))
             .metadata(DISSOLUTION_TANK_RATIO, 9)
             .outputChances(9000, 6000)
             .eut(TierEU.RECIPE_IV)
@@ -3284,11 +3180,10 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.SamariumRareEarthMud, FluidShapes.fluidGt, 1_000),
                 GTUtility.getWater(16_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.DilutedSamariumRareEarthSolution, FluidShapes.fluidLiquid, 8_000))
+                MaterialLibAPI.getFluidStack(Materials.DilutedSamariumRareEarthSolution, FluidShapes.fluidGt, 8_000))
             .eut(TierEU.RECIPE_EV)
             .duration(1200)
             .addTo(multiblockChemicalReactorRecipes);
@@ -3300,14 +3195,13 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .circuit(13)
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.DilutedSamariumRareEarthSolution, FluidShapes.fluidLiquid, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidLiquid, 3_000))
+                MaterialLibAPI.getFluidStack(Materials.DilutedSamariumRareEarthSolution, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.OxalicAcid, FluidShapes.fluidGt, 3_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.SamariumIIIOxalate, Shapes.dust, 5),
                 MaterialLibAPI.getStack(Materials.DephosphatedSamariumConcentrate, Shapes.dust, 3))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidLiquid, 50))
+                MaterialLibAPI.getFluidStack(Materials.MuddySamariumRareEarthSolution, FluidShapes.fluidGt, 50))
             .outputChances(10000, 1000)
             .eut(TierEU.RECIPE_EV)
             .duration(10 * SECONDS)
@@ -3316,9 +3210,9 @@ public class RecipeLoader {
         // 5 ImpureSamariumOxalate + 6B HCL = 8 ImpureSamariumChloride + 6B CO
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SamariumIIIOxalate, Shapes.dust, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 6_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 6_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SamariumIIIChloride, Shapes.dust, 8))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGas, 6_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGt, 6_000))
             .eut(TierEU.RECIPE_EV / 2)
             .duration(10 * SECONDS)
             .addTo(multiblockChemicalReactorRecipes);
@@ -3348,7 +3242,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Samarium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.RarestEarthResidue, Shapes.dustTiny, 2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 4_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 4_000))
             .eut(TierEU.RECIPE_IV)
             .duration(1 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -3359,7 +3253,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Samarium, Shapes.dust, 9),
                 MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 9),
                 MaterialLibAPI.getStack(Materials.RarestEarthResidue, Shapes.dust, 2))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 36_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 36_000))
             .eut(TierEU.RECIPE_LuV)
             .duration(2 * SECONDS)
             .addTo(electrolyzerRecipes);
@@ -3390,8 +3284,8 @@ public class RecipeLoader {
         // Butanediol
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.TelluriumMolybdenumOxideCatalyst, Shapes.dustTiny, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials._14Butanediol, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials._14Butanediol, FluidShapes.fluidGt, 1_000))
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(UniversalChemical);
@@ -3399,8 +3293,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.TelluriumMolybdenumOxideCatalyst, Shapes.dust, 1))
             .circuit(9)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGas, 9_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials._14Butanediol, FluidShapes.fluidLiquid, 9_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 9_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials._14Butanediol, FluidShapes.fluidGt, 9_000))
             .duration(6 * MINUTES + 45 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -3417,10 +3311,10 @@ public class RecipeLoader {
 
         // Diaminotoluene
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 4))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 4))
             .itemOutputs()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dinitrotoluene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Diaminotoluene, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Dinitrotoluene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Diaminotoluene, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -3429,8 +3323,8 @@ public class RecipeLoader {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.NitricAcid, CellShapes.cell, 2))
             .itemOutputs(GTUtility.getEmptyCell(2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dinitrotoluene, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dinitrotoluene, FluidShapes.fluidGt, 1_000))
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(UniversalChemical);
@@ -3469,15 +3363,15 @@ public class RecipeLoader {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DilutedAcetone, FluidShapes.fluidLiquid, 50))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidLiquid, 30))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DilutedAcetone, FluidShapes.fluidGt, 50))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidGt, 30))
             .duration(1 * SECONDS + 4 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(fluidHeaterRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HotSuperCoolant, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HotSuperCoolant, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, 1_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(vacuumFreezerRecipes);
@@ -3575,7 +3469,7 @@ public class RecipeLoader {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.CeriumdopedLutetiumAluminiumGarnetCeLuAG, Shapes.gemExquisite, 1),
                 MaterialLibAPI.getStack(Materials.CeriumdopedLutetiumAluminiumGarnetCeLuAG, Shapes.gemExquisite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidLiquid, 40))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidGt, 40))
             .outputChances(8000, 1900)
             .eut(TierEU.RECIPE_UHV)
             .duration(512)
@@ -3587,7 +3481,7 @@ public class RecipeLoader {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.CeriumdopedLutetiumAluminiumGarnetCeLuAG, Shapes.gemExquisite, 1),
                 MaterialLibAPI.getStack(Materials.CeriumdopedLutetiumAluminiumGarnetCeLuAG, Shapes.gemExquisite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidLiquid, 25))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidGt, 25))
             .outputChances(9000, 1000)
             .eut(TierEU.RECIPE_UHV)
             .duration(256)
@@ -3598,7 +3492,7 @@ public class RecipeLoader {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.CeriumdopedLutetiumAluminiumGarnetCeLuAG, Shapes.gemExquisite, 1),
                 MaterialLibAPI.getStack(Materials.CeriumdopedLutetiumAluminiumGarnetCeLuAG, Shapes.gemExquisite, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oganesson, FluidShapes.fluidLiquid, 10))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oganesson, FluidShapes.fluidGt, 10))
             .outputChances(10000, 100)
             .eut(TierEU.RECIPE_UHV)
             .duration(128)
@@ -3610,7 +3504,7 @@ public class RecipeLoader {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.CeriumdopedLutetiumAluminiumGarnetCeLuAG, Shapes.gemExquisite, 1),
                 MaterialLibAPI.getStack(Materials.CeriumdopedLutetiumAluminiumGarnetCeLuAG, Shapes.gemExquisite, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oganesson, FluidShapes.fluidLiquid, 10))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oganesson, FluidShapes.fluidGt, 10))
             .outputChances(10000, 2000)
             .eut(TierEU.RECIPE_UHV)
             .duration(128)
@@ -3638,7 +3532,7 @@ public class RecipeLoader {
                 MaterialLibAPI.getStack(Materials.Topaz, Shapes.gem, 64),
                 MaterialLibAPI.getStack(Materials.CeriumdopedLutetiumAluminiumGarnetCeLuAG, Shapes.gem, 64),
                 MaterialLibAPI.getStack(Materials.Jade, Shapes.gem, 64))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Protomatter, FluidShapes.fluidLiquid, 250_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Protomatter, FluidShapes.fluidGt, 250_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Amalgatite, Shapes.gem, 1))
             .metadata(COIL_HEAT, 13500)
             .duration(5 * SECONDS)

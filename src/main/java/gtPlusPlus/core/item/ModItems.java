@@ -12,6 +12,7 @@ import net.minecraft.util.EnumChatFormatting;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.MaterialUtils;
@@ -25,7 +26,6 @@ import gtPlusPlus.core.item.base.BaseItemDamageable;
 import gtPlusPlus.core.item.base.CoreItem;
 import gtPlusPlus.core.item.bauble.BatteryPackBaseBauble;
 import gtPlusPlus.core.item.bauble.FireProtectionBauble;
-import gtPlusPlus.core.item.chemistry.IonParticles;
 import gtPlusPlus.core.item.chemistry.StandardBaseParticles;
 import gtPlusPlus.core.item.chemistry.general.ItemGenericChemBase;
 import gtPlusPlus.core.item.crafting.ItemDummyResearch;
@@ -58,8 +58,6 @@ import gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedGregtechItems;
 public final class ModItems {
 
     public static Item itemCustomBook;
-    public static IonParticles itemIonParticleBase;
-    public static StandardBaseParticles itemStandarParticleBase;
     public static ItemDummyResearch itemDummyResearch;
 
     public static void init() {
@@ -78,8 +76,7 @@ public final class ModItems {
         itemDummyResearch = new ItemDummyResearch();
         new ItemCustomSpawnEgg();
         itemCustomBook = new ItemBaseBook();
-        itemIonParticleBase = new IonParticles();
-        itemStandarParticleBase = new StandardBaseParticles();
+        ItemList.UnknownParticle.set(new ItemStack(new StandardBaseParticles(), 1, StandardBaseParticles.UNKNOWN_META));
 
         GregtechItemList.MagicFeather.set(new ItemMagicFeather());
 

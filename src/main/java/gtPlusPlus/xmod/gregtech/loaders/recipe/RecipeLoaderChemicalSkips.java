@@ -143,10 +143,10 @@ public class RecipeLoaderChemicalSkips {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 64))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 16_000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 16_000),
-                MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 16_000),
-                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 16_000))
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 16_000))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.Polyethylene, FluidShapes.fluidMolten, 4 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.PolyvinylChloride, FluidShapes.fluidMolten, 2 * STACKS),
@@ -165,9 +165,9 @@ public class RecipeLoaderChemicalSkips {
                 MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 32),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 32))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 16_000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 16_000),
-                MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 16_000))
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 16_000))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.RubberSilicone, FluidShapes.fluidMolten, STACKS),
                 MaterialLibAPI.getFluidStack(Materials.StyreneButadieneRubber, FluidShapes.fluidMolten, STACKS),
@@ -186,11 +186,11 @@ public class RecipeLoaderChemicalSkips {
                 MaterialLibAPI.getStack(Materials.Bismuth, Shapes.dust, 32))
             .itemOutputs(ItemList.StableAdhesive.get(1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 10_000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 10_000))
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 10_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 10_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.EthylCyanoacrylateSuperGlue, FluidShapes.fluidLiquid, 32_000),
-                MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidLiquid, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.EthylCyanoacrylateSuperGlue, FluidShapes.fluidGt, 32_000),
+                MaterialLibAPI.getFluidStack(Materials.GlueAdvanced, FluidShapes.fluidGt, 16_000),
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.SolderingAlloy, FluidShapes.fluidMolten, 2 * STACKS))
             .duration(20 * SECONDS)
@@ -298,13 +298,13 @@ public class RecipeLoaderChemicalSkips {
                     GTUtility.copyAmountUnsafe(64 * 16, MaterialLibAPI.getStack(Materials.Netherrack, Shapes.dust, 1)),
                     getModItem(EtFuturumRequiem.ID, "ancient_debris", 1))
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.NetherAir, FluidShapes.fluidLiquid, 64_000),
+                    MaterialLibAPI.getFluidStack(Materials.NetherAir, FluidShapes.fluidGt, 64_000),
                     MaterialLibAPI.getFluidStack(Materials.HellishMetal, FluidShapes.fluidMolten, 8 * INGOTS),
                     GTUtility.getLava(256_000))
                 .itemOutputs(
                     getModItem(EtFuturumRequiem.ID, "netherite_scrap", 16),
                     ItemList.Intensely_Bonded_Netherite_Nanoparticles.get(64))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NefariousOil, FluidShapes.fluidLiquid, 64_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NefariousOil, FluidShapes.fluidGt, 64_000))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_UHV)
                 .metadata(QFT_CATALYST, GregtechItemList.HellishForceCatalyst.get(0))
@@ -317,12 +317,12 @@ public class RecipeLoaderChemicalSkips {
                 getModItem(Botania.ID, "manaResource", 12, 10),
                 MaterialLibAPI.getStack(Materials.NaquadahEnriched, Shapes.dust, 32))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 24_000))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 24_000))
             .itemOutputs(MaterialLibAPI.getStack(Materials.PrismaticNaquadah, Shapes.dust, 16))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.PrismaticAcid, FluidShapes.fluidLiquid, 32_000),
+                MaterialLibAPI.getFluidStack(Materials.PrismaticAcid, FluidShapes.fluidGt, 32_000),
                 MaterialLibAPI.getFluidStack(Materials.Strontium, FluidShapes.fluidMolten, 144 * 16))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_UHV)
@@ -337,8 +337,8 @@ public class RecipeLoaderChemicalSkips {
                 getModItem(NewHorizonsCoreMod.ID, "GTNHBioItems", 32, 2))
             .itemOutputs(stemcells)
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.GrowthMediumRaw, FluidShapes.fluidLiquid, 1_024_000),
-                MaterialLibAPI.getFluidStack(Materials.GrowthMediumSterilized, FluidShapes.fluidLiquid, 512_000))
+                MaterialLibAPI.getFluidStack(Materials.GrowthMediumRaw, FluidShapes.fluidGt, 1_024_000),
+                MaterialLibAPI.getFluidStack(Materials.GrowthMediumSterilized, FluidShapes.fluidGt, 512_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_UEV)
             .metadata(QFT_CATALYST, GregtechItemList.RawIntelligenceCatalyst.get(0))
@@ -350,12 +350,12 @@ public class RecipeLoaderChemicalSkips {
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 64),
                 MaterialLibAPI.getStack(Materials.Osmium, Shapes.dust, 24))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 16_000),
-                MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 16_000))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 16_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Xenoxene, FluidShapes.fluidLiquid, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.Xenoxene, FluidShapes.fluidGt, 16_000),
                 MaterialLibAPI.getFluidStack(Materials.RadoxPolymer, FluidShapes.fluidMolten, STACKS),
-                MaterialLibAPI.getFluidStack(Materials.RadoxHeavy, FluidShapes.fluidLiquid, 16_000),
+                MaterialLibAPI.getFluidStack(Materials.RadoxHeavy, FluidShapes.fluidGt, 16_000),
                 MaterialLibAPI.getFluidStack(Materials.Kevlar, FluidShapes.fluidMolten, STACKS))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_UIV)
@@ -369,11 +369,11 @@ public class RecipeLoaderChemicalSkips {
                     GTBees.combs.getStackForType(CombType.KEVLAR, 24),
                     MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 64))
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 16_000),
-                    MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 16_000))
+                    MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 16_000),
+                    MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 16_000))
                 .itemOutputs(ItemList.WovenKevlar.get(32))
                 .fluidOutputs(
-                    MaterialLibAPI.getFluidStack(Materials.PolyurethaneResin, FluidShapes.fluidLiquid, 32_000),
+                    MaterialLibAPI.getFluidStack(Materials.PolyurethaneResin, FluidShapes.fluidGt, 32_000),
                     MaterialLibAPI.getFluidStack(Materials.Kevlar, FluidShapes.fluidMolten, STACKS))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_UIV)
@@ -405,9 +405,9 @@ public class RecipeLoaderChemicalSkips {
                 MaterialLibAPI.getStack(Materials.InfinityCatalyst, Shapes.dust, 4))
             .itemOutputs(biocells)
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 2 * STACKS),
-                MaterialLibAPI.getFluidStack(Materials.BioMediumSterilized, FluidShapes.fluidLiquid, 1000 * 256),
-                MaterialLibAPI.getFluidStack(Materials.BioMediumRaw, FluidShapes.fluidLiquid, 1000 * 512))
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 2 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.BioMediumSterilized, FluidShapes.fluidGt, 1000 * 256),
+                MaterialLibAPI.getFluidStack(Materials.BioMediumRaw, FluidShapes.fluidGt, 1000 * 512))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_UIV)
             .metadata(QFT_CATALYST, GregtechItemList.BiologicalIntelligenceCatalyst.get(0))
@@ -693,7 +693,7 @@ public class RecipeLoaderChemicalSkips {
                 MaterialLibAPI.getStack(Materials.SuperconductorUHV, TEBlockShapes.wireGt16, 8),
                 GregtechItemList.Laser_Lens_Special.get(1), new ItemStack(advancedRadiationProtectionPlate, 2) },
             new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Thulium, FluidShapes.fluidMolten, 144 * 10),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTCC, FluidShapes.fluidLiquid, 5_000),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTCC, FluidShapes.fluidGt, 5_000),
                 MaterialLibAPI.getFluidStack(Materials.Neptunium, FluidShapes.fluidPlasma, 500),
                 MaterialLibAPI.getFluidStack(Materials.Fermium, FluidShapes.fluidPlasma, 500) },
             GregtechItemList.NeutronPulseManipulator.get(1),
@@ -712,7 +712,7 @@ public class RecipeLoaderChemicalSkips {
                 GregtechItemList.Laser_Lens_Special.get(1), new ItemStack(advancedRadiationProtectionPlate, 4),
                 ItemList.StableAdhesive.get(4) },
             new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Thulium, FluidShapes.fluidMolten, 144 * 12),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTPC, FluidShapes.fluidLiquid, 5_000),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTPC, FluidShapes.fluidGt, 5_000),
                 MaterialLibAPI.getFluidStack(Materials.Neptunium, FluidShapes.fluidPlasma, 2_500),
                 MaterialLibAPI.getFluidStack(Materials.Fermium, FluidShapes.fluidPlasma, 2_500) },
             GregtechItemList.CosmicFabricManipulator.get(1),
@@ -731,7 +731,7 @@ public class RecipeLoaderChemicalSkips {
                 GregtechItemList.Laser_Lens_Special.get(1), new ItemStack(advancedRadiationProtectionPlate, 8),
                 ItemList.SuperconductorComposite.get(4) },
             new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Thulium, FluidShapes.fluidMolten, 144 * 15),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidLiquid, 5_000),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidGt, 5_000),
                 MaterialLibAPI.getFluidStack(Materials.Neptunium, FluidShapes.fluidPlasma, 10_000),
                 MaterialLibAPI.getFluidStack(Materials.Fermium, FluidShapes.fluidPlasma, 10_000) },
             GregtechItemList.InfinityInfusedManipulator.get(1),
@@ -749,7 +749,7 @@ public class RecipeLoaderChemicalSkips {
                 GregtechItemList.Laser_Lens_Special.get(1), new ItemStack(advancedRadiationProtectionPlate, 16),
                 ItemList.NaquadriaSupersolid.get(4) },
             new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Thulium, FluidShapes.fluidMolten, 20 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 5_000),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidGt, 5_000),
                 MaterialLibAPI.getFluidStack(Materials.Neptunium, FluidShapes.fluidPlasma, 20_000),
                 MaterialLibAPI.getFluidStack(Materials.Fermium, FluidShapes.fluidPlasma, 20_000) },
             GregtechItemList.SpaceTimeContinuumRipper.get(1),
@@ -768,7 +768,7 @@ public class RecipeLoaderChemicalSkips {
                 ItemList.Field_Generator_UV.get(1),
                 MaterialLibAPI.getStack(Materials.ChromaticGlass, Shapes.screw, 16) },
             new FluidStack[] {
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 10 * INGOTS), },
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 10 * INGOTS), },
             GregtechItemList.NeutronShieldingCore.get(1),
             60 * 20,
             (int) TierEU.RECIPE_UEV);
@@ -785,7 +785,7 @@ public class RecipeLoaderChemicalSkips {
                 ItemList.Field_Generator_UEV.get(1), MaterialLibAPI.getStack(Materials.RadoxPolymer, Shapes.screw, 16),
                 ItemList.StableAdhesive.get(4) },
             new FluidStack[] {
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 20 * INGOTS), },
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 20 * INGOTS), },
             GregtechItemList.CosmicFabricShieldingCore.get(1),
             75 * 20,
             (int) TierEU.RECIPE_UIV);
@@ -803,7 +803,7 @@ public class RecipeLoaderChemicalSkips {
                 MaterialLibAPI.getStack(Materials.MetastableOganesson, Shapes.screw, 16),
                 ItemList.SuperconductorComposite.get(4) },
             new FluidStack[] {
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 40 * INGOTS), },
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 40 * INGOTS), },
             GregtechItemList.InfinityInfusedShieldingCore.get(1),
             90 * 20,
             (int) TierEU.RECIPE_UMV);
@@ -820,7 +820,7 @@ public class RecipeLoaderChemicalSkips {
                 ItemList.Field_Generator_UMV.get(1), MaterialLibAPI.getStack(Materials.Dilithium, Shapes.screw, 16),
                 ItemList.NaquadriaSupersolid.get(4) },
             new FluidStack[] { MaterialLibAPI
-                .getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 1 * STACKS + 16 * INGOTS), },
+                .getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 1 * STACKS + 16 * INGOTS), },
             GregtechItemList.SpaceTimeBendingCore.get(1),
             120 * 20,
             (int) TierEU.RECIPE_UXV);

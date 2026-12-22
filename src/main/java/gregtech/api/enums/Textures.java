@@ -2,6 +2,8 @@ package gregtech.api.enums;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -15,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
+import gregtech.api.render.PipeFaceState;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
 import gregtech.client.iconContainers.blocks.GTBlockIconContainer;
@@ -125,6 +128,7 @@ public class Textures {
 
             OVERLAY_SCHEST = createOptional("OVERLAY_SCHEST"),
             OVERLAY_SCHEST_GLOW = createOptional("OVERLAY_SCHEST_GLOW"),
+            OVERLAY_SCREEN_GLASS = createOptional("OVERLAY_SCREEN_GLASS"),
             OVERLAY_STANK = createOptional("OVERLAY_STANK"),
             OVERLAY_STANK_GLOW = createOptional("OVERLAY_STANK_GLOW"),
 
@@ -378,6 +382,12 @@ public class Textures {
             MACHINE_CASING_PIPE_TUNGSTENSTEEL = create("MACHINE_CASING_PIPE_TUNGSTENSTEEL"),
             MACHINE_CASING_PIPE_POLYTETRAFLUOROETHYLENE = create("MACHINE_CASING_PIPE_POLYTETRAFLUOROETHYLENE"),
             MACHINE_CASING_PIPE_POLYBENZIMIDAZOLE = create("MACHINE_CASING_PIPE_POLYBENZIMIDAZOLE"),
+            MACHINE_CASING_PIPE_NIOBIUMTITANIUM = create("MACHINE_CASING_PIPE_NIOBIUMTITANIUM"),
+            MACHINE_CASING_PIPE_MYSTERIOUSCRYSTAL = create("MACHINE_CASING_PIPE_MYSTERIOUSCRYSTAL"),
+            MACHINE_CASING_PIPE_NEUTRONIUM = create("MACHINE_CASING_PIPE_NEUTRONIUM"),
+            MACHINE_CASING_PIPE_INFINITY = create("MACHINE_CASING_PIPE_INFINITY"),
+            MACHINE_CASING_PIPE_TRANSCENDENTMETAL = create("MACHINE_CASING_PIPE_TRANSCENDENTMETAL"),
+            MACHINE_CASING_PIPE_SPACETIME = create("MACHINE_CASING_PIPE_SPACETIME"),
 
             MACHINE_CASING_GEARBOX_BRONZE = create("MACHINE_CASING_GEARBOX_BRONZE"),
             MACHINE_CASING_GEARBOX_STEEL = create("MACHINE_CASING_GEARBOX_STEEL"),
@@ -1592,7 +1602,6 @@ public class Textures {
             SUB_STATION_EXTERNAL_CASING = create("SUB_STATION_EXTERNAL_CASING"),
             SPARGE_TOWER_EXTERIOR_CASING = create("SPARGE_TOWER_EXTERIOR_CASING"),
             STURDY_PRINTER_CASING = create("STURDY_PRINTER_CASING"),
-            CYCLOTRON_COIL = create("CYCLOTRON_COIL"),
             MINING_EXPLOSIVES_SIDE = create("MINING_EXPLOSIVES_SIDE"),
             MINING_EXPLOSIVES_TOP = create("MINING_EXPLOSIVES_TOP"),
 
@@ -2039,6 +2048,24 @@ public class Textures {
         OVERLAY_VACUUM_PIPE_PORT_OUTPUT = createOptional("OVERLAY_VACUUM_PIPE_PORT_OUTPUT")
         // semicolon after the comment to reduce merge conflicts
         ;
+
+        /// The insulation of an unconnected cable face in each [PipeFaceState], as `insulationSide_<state>`.
+        public static final IIconContainer[] INSULATION_SIDES = IntStream.range(0, PipeFaceState.COUNT)
+            .mapToObj(state -> create("insulationSide_" + state))
+            .toArray(IIconContainer[]::new);
+
+        /// The insulation of a connected cable face, a ring around the wire, indexed by
+        /// [gregtech.common.blocks.PipeShapeBlock#getSizeIndex].
+        public static final IIconContainer[] INSULATION_ENDS = Stream
+            .of(
+                "insulationTiny",
+                "insulationSmall",
+                "insulationMedium",
+                "insulationMediumPlus",
+                "insulationLarge",
+                "insulationHuge")
+            .map(BlockIcons::create)
+            .toArray(IIconContainer[]::new);
 
         /**
          * Machine Casings by Tier 0 = 8V, 1 = LV, 2 = MV, 3 = HV, 4 = EV, 5 = IV, 6 = IV, 7 = IV, 8 = IV, 9 = IV

@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -175,8 +176,10 @@ public class EyeOfHarmonyRecipe {
         // If DeepDark then it should output all plasmas involved in making exotic catalyst.
         if (rocketTier == 9) {
             for (Material material : VALID_PLASMAS) {
-                fluidStackLongArrayList
-                    .add(new FluidStackLong(MaterialUtils.plasma(material, plasmaAmount), plasmaAmount));
+                fluidStackLongArrayList.add(
+                    new FluidStackLong(
+                        MaterialLibAPI.findFluidStack(material, FluidShapes.fluidPlasma, (int) plasmaAmount),
+                        plasmaAmount));
             }
         } else {
             // --- Output and process fluids of the recipe.
@@ -192,7 +195,7 @@ public class EyeOfHarmonyRecipe {
             new FluidStackLong(
                 MaterialLibAPI.getFluidStack(
                     Materials.RawStarMatter,
-                    FluidShapes.fluidLiquid,
+                    FluidShapes.fluidGt,
                     (int) ((this.spacetimeCasingTierRequired + 1) * 100_000)),
                 (this.spacetimeCasingTierRequired + 1) * 100_000));
 
@@ -493,7 +496,7 @@ public class EyeOfHarmonyRecipe {
         for (Pair<Object, Long> pair : planetList) {
             if (!(pair.getLeft() instanceof Material left)) continue;
             if (VALID_PLASMAS.contains(left)) {
-                plasmaList.add(MaterialUtils.plasma(left, 1));
+                plasmaList.add(MaterialLibAPI.findFluidStack(left, FluidShapes.fluidPlasma, 1));
             }
         }
 
@@ -521,9 +524,7 @@ public class EyeOfHarmonyRecipe {
         for (FluidStackLong plasma : plasmas) {
             FluidStack plasmaFluid = plasma.getRegularFluidStack(plasma, 1);
             try {
-                String plasmaName = plasmaFluid.getFluid()
-                    .getUnlocalizedName();
-                total += plasmaEnergyMap.getOrDefault(plasmaName, 0L) * plasma.amount;
+                total += plasmaEnergyMap.getOrDefault(plasmaFluid.getFluid(), 0L) * plasma.amount;
             } catch (Exception e) {
                 TecTech.LOGGER.error(e);
             }
@@ -557,17 +558,17 @@ public class EyeOfHarmonyRecipe {
             Materials.Tin)
         .toList();
 
-    private static final HashMap<String, Long> plasmaEnergyMap = new HashMap<>() {
+    private static final HashMap<Fluid, Long> plasmaEnergyMap = new HashMap<>() {
 
         private static final long serialVersionUID = 7933945171103801933L;
 
         {
             VALID_PLASMAS.forEach(
                 (material -> put(
-                    MaterialUtils.plasma(material, 1)
-                        .getFluid()
-                        .getUnlocalizedName(),
-                    (long) (getPlasmaFuelValueInEUPerLiterFromFluid(MaterialUtils.plasma(material, 1))
+                    MaterialLibAPI.findFluidStack(material, FluidShapes.fluidPlasma, 1)
+                        .getFluid(),
+                    (long) (getPlasmaFuelValueInEUPerLiterFromFluid(
+                        MaterialLibAPI.findFluidStack(material, FluidShapes.fluidPlasma, 1))
                         * getMaxPlasmaTurbineEfficiency()))));
         }
     };

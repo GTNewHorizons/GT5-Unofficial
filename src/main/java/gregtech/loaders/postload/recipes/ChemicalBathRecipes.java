@@ -44,7 +44,7 @@ public class ChemicalBathRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .itemInputs(new OreDictItemStack("logWood", 1))
                 .itemOutputs(GTModHandler.getModItem(Railcraft.ID, "cube", 1L, 8))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidLiquid, 750))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 750))
                 .duration(16 * TICKS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(chemicalBathRecipes);
@@ -53,7 +53,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Food_Raw_Fries.get(1))
             .itemOutputs(ItemList.Food_Fries.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FryingOilHot, FluidShapes.fluidLiquid, 10))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FryingOilHot, FluidShapes.fluidGt, 10))
             .duration(16 * TICKS)
             .eut(4)
             .addTo(chemicalBathRecipes);
@@ -108,7 +108,7 @@ public class ChemicalBathRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(Blocks.wool, 1, i))
                 .itemOutputs(new ItemStack(Blocks.wool, 1, 0))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 50))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 50))
                 .duration(20 * SECONDS)
                 .eut(2)
                 .addTo(chemicalBathRecipes);
@@ -117,7 +117,7 @@ public class ChemicalBathRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .itemInputs(new ItemStack(Blocks.carpet, 1, i))
                 .itemOutputs(new ItemStack(Blocks.carpet, 1, 0))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 25))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 25))
                 .duration(20 * SECONDS)
                 .eut(2)
                 .addTo(chemicalBathRecipes);
@@ -127,7 +127,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.stained_hardened_clay, 1, 32767))
             .itemOutputs(new ItemStack(Blocks.hardened_clay, 1, 0))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 50))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 50))
             .duration(20 * SECONDS)
             .eut(2)
             .addTo(chemicalBathRecipes);
@@ -136,7 +136,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.stained_glass, 1, 32767))
             .itemOutputs(new ItemStack(Blocks.glass, 1, 0))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 50))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 50))
             .duration(20 * SECONDS)
             .eut(2)
             .addTo(chemicalBathRecipes);
@@ -145,7 +145,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.stained_glass_pane, 1, 32767))
             .itemOutputs(new ItemStack(Blocks.glass_pane, 1, 0))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 20))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 20))
             .duration(20 * SECONDS)
             .eut(2)
             .addTo(chemicalBathRecipes);
@@ -310,7 +310,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.EnderEye, Shapes.gem, 1))
             .itemOutputs(ItemList.QuantumEye.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGas, 250))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGt, 250))
             .duration(24 * SECONDS)
             .eut(384)
             .addTo(chemicalBathRecipes);
@@ -318,7 +318,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.NetherStar, Shapes.gem, 1))
             .itemOutputs(ItemList.QuantumStar.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGas, 1250))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGt, 1250))
             .duration(1 * MINUTES + 36 * SECONDS)
             .eut(384)
             .addTo(chemicalBathRecipes);
@@ -336,7 +336,7 @@ public class ChemicalBathRecipes implements Runnable {
             .itemInputs(MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 3))
             .fluidInputs(GTUtility.getWater(1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
             .duration(5 * SECONDS)
             .eut(4)
             .addTo(chemicalBathRecipes);
@@ -350,7 +350,7 @@ public class ChemicalBathRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Tantalum, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1))
             .outputChances(10000, 3000, 4000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidLiquid, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidGt, 100))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(chemicalBathRecipes);
@@ -361,7 +361,7 @@ public class ChemicalBathRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Manganese, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1))
             .outputChances(10000, 7000, 4000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidLiquid, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidGt, 100))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(chemicalBathRecipes);
@@ -372,7 +372,7 @@ public class ChemicalBathRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.CertusQuartz, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1))
             .outputChances(10000, 3000, 4000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidLiquid, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidGt, 100))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(chemicalBathRecipes);
@@ -383,7 +383,7 @@ public class ChemicalBathRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Barium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1))
             .outputChances(10000, 7000, 4000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidLiquid, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidGt, 100))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(chemicalBathRecipes);
@@ -394,7 +394,7 @@ public class ChemicalBathRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Rutile, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1))
             .outputChances(10000, 5000, 4000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidLiquid, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidGt, 100))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(chemicalBathRecipes);
@@ -405,7 +405,7 @@ public class ChemicalBathRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Uranium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1))
             .outputChances(10000, 3000, 4000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidLiquid, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidGt, 100))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(chemicalBathRecipes);
@@ -416,7 +416,7 @@ public class ChemicalBathRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Antimony, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1))
             .outputChances(10000, 5000, 4000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidLiquid, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidGt, 100))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(chemicalBathRecipes);
@@ -425,7 +425,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(ItemRegistry.bw_glasses[1], 1, 1))
             .itemOutputs(new ItemStack(ItemRegistry.bw_glasses[0], 1, 6))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 4_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(chemicalBathRecipes);
@@ -433,7 +433,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(ItemRegistry.bw_glasses[1], 1, 2))
             .itemOutputs(new ItemStack(ItemRegistry.bw_glasses[0], 1, 7))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 4_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_UHV)
             .addTo(chemicalBathRecipes);
@@ -441,7 +441,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(ItemRegistry.bw_glasses[1], 1, 3))
             .itemOutputs(new ItemStack(ItemRegistry.bw_glasses[0], 1, 8))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 4_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_UEV)
             .addTo(chemicalBathRecipes);
@@ -449,7 +449,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(ItemRegistry.bw_glasses[1], 1, 4))
             .itemOutputs(new ItemStack(ItemRegistry.bw_glasses[0], 1, 9))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 4_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_UIV)
             .addTo(chemicalBathRecipes);
@@ -457,7 +457,7 @@ public class ChemicalBathRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(ItemRegistry.bw_glasses[1], 1, 5))
             .itemOutputs(new ItemStack(ItemRegistry.bw_glasses[0], 1, 10))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 4_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_UMV)
             .addTo(chemicalBathRecipes);
@@ -494,7 +494,7 @@ public class ChemicalBathRecipes implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(
                     Materials.MoltenProtoHalkoniteBase,
-                    FluidShapes.fluidLiquid,
+                    FluidShapes.fluidGt,
                     (int) (partFraction * multiplier)))
             .duration((int) (multiplier * (8 * SECONDS * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UEV)
@@ -506,9 +506,9 @@ public class ChemicalBathRecipes implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(
                     Materials.MoltenProtoHalkoniteBase,
-                    FluidShapes.fluidLiquid,
-                    (int) (partFraction * multiplier / 2L)))
-            .duration((int) (multiplier * (2 * SECONDS * partFraction / (float) INGOTS)))
+                    FluidShapes.fluidGt,
+                    (int) ((long) partFraction * multiplier / 2L)))
+            .duration((int) (multiplier * (1 * SECONDS * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UIV)
             .addTo(chemicalBathRecipes);
 
@@ -518,9 +518,9 @@ public class ChemicalBathRecipes implements Runnable {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(
                     Materials.MoltenProtoHalkoniteBase,
-                    FluidShapes.fluidLiquid,
-                    (int) (partFraction * multiplier / 2L)))
-            .duration((int) (multiplier * (2 * SECONDS * partFraction / (float) INGOTS)))
+                    FluidShapes.fluidGt,
+                    (int) ((long) partFraction * multiplier / 2L)))
+            .duration((int) (multiplier * (1 * SECONDS * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UIV)
             .addTo(chemicalBathRecipes);
     }

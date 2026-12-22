@@ -99,6 +99,7 @@ public class NEIGTConfig implements IConfigureNEI {
         registerItemEntries();
         registerDumpers();
         registerFilters();
+        registerMatcher();
         hideItems();
         CCNEIRepresentation.init();
         sIsAdded = true;
@@ -224,6 +225,10 @@ public class NEIGTConfig implements IConfigureNEI {
             if (fluid == null) continue;
             API.hideItem(ItemFluidCell.getUniversalFluidCell(new FluidStack(fluid, Integer.MAX_VALUE)));
         }
+    }
+
+    private void registerMatcher() {
+        API.registerRecipeOutputMatcher(GTToolOutputMatcher::create);
     }
 
     @SubscribeEvent

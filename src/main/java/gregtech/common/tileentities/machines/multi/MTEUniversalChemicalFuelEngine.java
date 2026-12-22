@@ -22,7 +22,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -33,6 +36,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -47,7 +51,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
@@ -256,16 +259,26 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
     }
 
     @Override
-    public String[] getInfoData() {
-        String[] info = super.getInfoData();
-        info[4] = IGregTechDeviceInformation.encode(
-            "gg.scanner.info.generator.generates",
-            EnumChatFormatting.RED + formatNumber(this.getPowerFlow() * tEff / 10000) + EnumChatFormatting.RESET);
-        info[6] = IGregTechDeviceInformation.encode(
-            "GT5U.multiblock.problems.efficiency.fmt",
-            this.getIdealStatus() - this.getRepairStatus(),
-            formatNumber(tEff / 100D) + " %");
-        return info;
+    public void getInfoData(List<IChatComponent> info) {
+        final int start = info.size();
+        super.getInfoData(info);
+        // Swaps two of the base lines for this engine's own output and efficiency.
+        if (info.size() > start + 6) {
+            info.set(
+                start + 4,
+                new ChatComponentTranslation(
+                    "gg.scanner.info.generator.generates",
+                    new ChatComponentNumber(this.getPowerFlow() * tEff / 10000)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+            info.set(
+                start + 6,
+                new ChatComponentTranslation(
+                    "GT5U.multiblock.problems.efficiency.fmt",
+                    new ChatComponentNumber(this.getIdealStatus() - this.getRepairStatus())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                    new ChatComponentNumber(tEff / 100D).appendText(" %")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        }
     }
 
     @Override

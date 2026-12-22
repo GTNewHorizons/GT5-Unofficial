@@ -8,6 +8,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
+import com.ruling_0.materiallib.api.EntityItemCallback;
+import com.ruling_0.materiallib.api.ItemUseCallback;
 import com.ruling_0.materiallib.api.Material;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
@@ -28,21 +30,26 @@ public final class CauldronWashing {
 
     private CauldronWashing() {}
 
-    /// Attaches washing to the dropped-item and item-use callbacks of the washable item shapes, and shows each wash
-    /// in NEI as a cauldron recipe.
+    /// Shows each wash of the washable item shapes in NEI as a cauldron recipe.
     public static void register() {
-        attach(Shapes.dustImpure, OrePrefixes.dustImpure);
-        attach(Shapes.dustPure, OrePrefixes.dustPure);
-        attach(Shapes.crushed, OrePrefixes.crushed);
-        attach(Shapes.dust, OrePrefixes.dust);
+        addNeiRecipes(Shapes.dustImpure, OrePrefixes.dustImpure);
+        addNeiRecipes(Shapes.dustPure, OrePrefixes.dustPure);
+        addNeiRecipes(Shapes.crushed, OrePrefixes.crushed);
+        addNeiRecipes(Shapes.dust, OrePrefixes.dust);
     }
 
-    private static void attach(Shape shape, OrePrefixes prefix) {
-        MaterialLibAPI.editShape("gregtech", shape.getName())
-            .onEntityItemUpdate((material, entity) -> washDropped(prefix, material, entity))
-            .onItemUse(
-                (material, stack, player, world, x, y, z, side, hitX, hitY,
-                    hitZ) -> washHeld(prefix, material, stack, player, world, x, y, z));
+    /// The dropped-item callback washing items of `prefix`; see [#washDropped].
+    public static EntityItemCallback washesDropped(OrePrefixes prefix) {
+        return (material, entity) -> washDropped(prefix, material, entity);
+    }
+
+    /// The item-use callback washing items of `prefix`; see [#washHeld].
+    public static ItemUseCallback washesHeld(OrePrefixes prefix) {
+        return (material, stack, player, world, x, y, z, side, hitX, hitY,
+            hitZ) -> washHeld(prefix, material, stack, player, world, x, y, z);
+    }
+
+    private static void addNeiRecipes(Shape shape, OrePrefixes prefix) {
         MaterialLibAPI.registerShapeConsumer("gregtech", shape, (s, material) -> addNeiRecipe(prefix, material, s));
     }
 

@@ -67,6 +67,7 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.materials.BlockShapes;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
@@ -105,7 +106,6 @@ import kubatech.api.arcfurnace.ArcFurnaceProcessingEvent;
 import kubatech.api.enums.ItemList;
 import kubatech.api.implementations.KubaTechGTMultiBlockBase;
 import kubatech.loaders.ArcFurnaceElectrode;
-import kubatech.loaders.item.arcfurnace.ElectrodeItem;
 import kubatech.tileentity.gregtech.hatch.MTEHatchElectrode;
 import kubatech.tileentity.gregtech.hatch.MTEHatchElectrodeDetector;
 
@@ -276,7 +276,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
             if (electrode == null && electrodeHatch.getStackInSlot(0) != null) electrodeChanged();
             if (electrodeDetectorHatch != null) {
                 if (electrode != null) updateDetectorHatches(
-                    ElectrodeItem.remainingDurability(electrodeHatch.getStackInSlot(0)),
+                    ArcFurnaceElectrode.remainingDurability(electrodeHatch.getStackInSlot(0)),
                     electrode.durability);
                 else updateDetectorHatches(0, 0);
             }
@@ -656,9 +656,9 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
         ItemStack electrodeStack = electrodeHatch.getStackInSlot(0);
         electrode = ArcFurnaceElectrode.getByStack(electrodeStack);
         if (electrode != null) {
-            electrodeDamagePercentage = (double) ElectrodeItem.usedDurability(electrodeStack)
+            electrodeDamagePercentage = (double) ArcFurnaceElectrode.usedDurability(electrodeStack)
                 / (double) electrode.durability;
-            updateDetectorHatches(ElectrodeItem.remainingDurability(electrodeStack), electrode.durability);
+            updateDetectorHatches(ArcFurnaceElectrode.remainingDurability(electrodeStack), electrode.durability);
             return;
         }
         updateDetectorHatches(0, 0);
@@ -706,7 +706,8 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                             .equals(" Ore")) {
                         ItemData outputData = MaterialData.get(smeltedOutput);
                         if (outputData != null) {
-                            FluidStack output = MaterialUtils.molten(outputData.material.material, 1);
+                            FluidStack output = MaterialLibAPI
+                                .findFluidStack(outputData.material.material, FluidShapes.fluidMolten, 1);
                             long amount = outputData.prefix.getMaterialAmount() / (GTValues.M / 144L)
                                 * smeltedOutput.stackSize;
                             if (output != null) {
@@ -799,7 +800,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
             if (electrode != null) {
                 ItemStack electrodeStack = electrodeHatch.getStackInSlot(0);
                 if (electrodeStack != null) {
-                    boolean shouldRemove = ElectrodeItem.damageElectrode(electrodeStack, durabilityCostThisRun);
+                    boolean shouldRemove = ArcFurnaceElectrode.damageElectrode(electrodeStack, durabilityCostThisRun);
                     durabilityCostThisRun = 1;
                     if (shouldRemove) {
                         startShutDown();
@@ -807,10 +808,10 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                         electrodeChanged();
                     } else {
                         electrodeHatch.markDirty();
-                        electrodeDamagePercentage = (double) ElectrodeItem.usedDurability(electrodeStack)
+                        electrodeDamagePercentage = (double) ArcFurnaceElectrode.usedDurability(electrodeStack)
                             / (double) electrode.durability;
                         updateDetectorHatches(
-                            ElectrodeItem.remainingDurability(electrodeHatch.getStackInSlot(0)),
+                            ArcFurnaceElectrode.remainingDurability(electrodeHatch.getStackInSlot(0)),
                             electrode.durability);
                     }
                 }

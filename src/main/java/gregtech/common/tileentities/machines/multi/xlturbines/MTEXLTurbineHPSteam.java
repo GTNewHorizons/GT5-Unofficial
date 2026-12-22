@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.ruling_0.materiallib.api.Material;
@@ -18,6 +19,7 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.material.MaterialUtils;
+import gregtech.api.util.GTModHandler;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.TurbineStatCalculator;
 import gregtech.common.misc.GTStructureChannels;
@@ -28,7 +30,6 @@ import gtPlusPlus.core.util.math.MathUtils;
 public class MTEXLTurbineHPSteam extends MTEXLTurbineBase {
 
     public boolean achievement = false;
-    private boolean isUsingDenseSteam;
 
     public MTEXLTurbineHPSteam(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -67,7 +68,7 @@ public class MTEXLTurbineHPSteam extends MTEXLTurbineBase {
             .beginStructureBlock(9, 9, 29, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_5th_layer"))
             .addCasing(minCasingAmount() + "-440", getCasing().getLocalizedName(), false)
-            .addCasing("100", getRotorCasing().getLocalizedName(), false)
+            .addCasing("99", getRotorCasing().getLocalizedName(), false)
             .addCasing("36", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
             .addCasing(
                 "34",
@@ -100,63 +101,59 @@ public class MTEXLTurbineHPSteam extends MTEXLTurbineBase {
         boolean hasConsumedSteam = false;
 
         storedFluid = 0;
+        Fluid denseSuperheatedSteam = MaterialLibAPI.getFluid(Materials.DenseSuperheatedSteam, FluidShapes.fluidGt);
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
-            String fluidName = aFluids.get(i)
-                .getFluid()
-                .getUnlocalizedName(aFluids.get(i));
-            switch (fluidName) {
-                case "ic2.fluidSuperheatedSteam" -> {
-                    if (!hasConsumedSteam) {
-                        hasConsumedSteam = true;
-                        isUsingDenseSteam = false;
-                    } else if (isUsingDenseSteam) {
-                        continue;
-                    }
-                    flow = Math.min(aFluids.get(i).amount, remainingFlow);
-                    depleteInput(new FluidStack(aFluids.get(i), flow));
-                    storedFluid += flow;
-                    remainingFlow -= flow;
-                    totalFlow += flow;
-                    if (!achievement) {
-                        try {
-                            GTMod.achievements.issueAchievement(
-                                getBaseMetaTileEntity().getWorld()
-                                    .getPlayerEntityByName(getBaseMetaTileEntity().getOwnerName()),
-                                "efficientsteam");
-                        } catch (Exception ignored) {}
-                        achievement = true;
-                    }
+            FluidStack fluid = aFluids.get(i);
+            if (GTModHandler.isSuperHeatedSteam(fluid)) {
+                if (!hasConsumedSteam) {
+                    hasConsumedSteam = true;
+                    isUsingDenseSteam = false;
+                } else if (isUsingDenseSteam) {
+                    continue;
                 }
-                case "fluid.densesuperheatedsteam" -> {
-                    if (!hasConsumedSteam) {
-                        hasConsumedSteam = true;
-                        isUsingDenseSteam = true;
-                    } else if (!isUsingDenseSteam) {
-                        continue;
-                    }
-                    denseFlow = Math
-                        .min(aFluids.get(i).amount, MathUtils.safeInt((long) Math.ceil(remainingFlow / 1000.0d)));
-                    if (denseFlow <= 0) {
-                        continue;
-                    }
-                    int effectiveFlow = Math.min(remainingFlow, denseFlow * 1000);
-                    depleteInput(new FluidStack(aFluids.get(i), denseFlow));
-                    storedFluid += denseFlow;
-                    remainingFlow -= effectiveFlow;
-                    totalFlow += effectiveFlow;
-                    steamFlowForNextSteam += denseFlow;
+                flow = Math.min(fluid.amount, remainingFlow);
+                depleteInput(new FluidStack(fluid, flow));
+                storedFluid += flow;
+                remainingFlow -= flow;
+                totalFlow += flow;
+                if (!achievement) {
+                    try {
+                        GTMod.achievements.issueAchievement(
+                            getBaseMetaTileEntity().getWorld()
+                                .getPlayerEntityByName(getBaseMetaTileEntity().getOwnerName()),
+                            "efficientsteam");
+                    } catch (Exception ignored) {}
+                    achievement = true;
                 }
-                case "fluid.steam", "ic2.fluidSteam", "fluid.mfr.steam.still.name" -> depleteInput(
-                    new FluidStack(aFluids.get(i), aFluids.get(i).amount));
+            } else if (fluid.getFluid() == denseSuperheatedSteam) {
+                if (!hasConsumedSteam) {
+                    hasConsumedSteam = true;
+                    isUsingDenseSteam = true;
+                } else if (!isUsingDenseSteam) {
+                    continue;
+                }
+                denseFlow = Math
+                    .min(fluid.amount, MathUtils.safeInt((long) Math.ceil(remainingFlow / (double) DENSE_STEAM_RATIO)));
+                if (denseFlow <= 0) {
+                    continue;
+                }
+                int effectiveFlow = Math.min(remainingFlow, denseFlow * DENSE_STEAM_RATIO);
+                depleteInput(new FluidStack(fluid, denseFlow));
+                storedFluid += denseFlow;
+                remainingFlow -= effectiveFlow;
+                totalFlow += effectiveFlow;
+                steamFlowForNextSteam += denseFlow;
+            } else if (GTModHandler.isAnySteam(fluid)) {
+                depleteInput(new FluidStack(fluid, fluid.amount));
             }
         }
         if (totalFlow <= 0) return 0;
         tEU = totalFlow;
         if (isUsingDenseSteam) {
             addOutputPartial(
-                MaterialLibAPI.getFluidStack(Materials.DenseSteam, FluidShapes.fluidGas, steamFlowForNextSteam));
+                MaterialLibAPI.getFluidStack(Materials.DenseSteam, FluidShapes.fluidGt, steamFlowForNextSteam));
         } else {
-            addOutputPartial(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, totalFlow));
+            addOutputPartial(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, totalFlow));
         }
         if (totalFlow != realOptFlow) {
             float efficiency = 1.0f - Math.abs((totalFlow - (float) realOptFlow) / (float) realOptFlow);

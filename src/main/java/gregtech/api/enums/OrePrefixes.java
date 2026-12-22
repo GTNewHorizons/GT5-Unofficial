@@ -1900,8 +1900,6 @@ public class OrePrefixes {
             if (prefix == oreNether && oreDictName.equals("oreNetherQuartz")) return ore;
             if (prefix == oreNether && oreDictName.equals("oreNetherStar")) return ore;
             if (prefix == oreBasalt && oreDictName.equals("oreBasalticMineralSand")) return ore;
-            if (prefix == stickLong && oreDictName.equals("stickLongasssuperconductornameforuvwire")) return stick;
-            if (prefix == stickLong && oreDictName.equals("stickLongasssuperconductornameforuhvwire")) return stick;
             return prefix;
         }
 
@@ -2031,10 +2029,8 @@ public class OrePrefixes {
         return true;
     }
 
-    /// Whether unification ignores this (prefix, material) pair: an explicitly ignored material
-    /// ([#ignoreMaterials]), or one that is not unifiable at all.
+    /// Whether unification ignores this (prefix, material) pair, a material passed to [#ignoreMaterials].
     public boolean isIgnored(@Nullable Material material) {
-        if (material != null && !MaterialUtils.unifiable(material)) return true;
         return ignoredMaterials.contains(material);
     }
 

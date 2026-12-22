@@ -257,7 +257,6 @@ import static gregtech.api.enums.MetaTileEntityIDs.UltimatePowerTeslaTransceiver
 import static gregtech.api.enums.MetaTileEntityIDs.UltimatePowerTeslaTransceiver3by3;
 import static gregtech.api.enums.MetaTileEntityIDs.UltimatePowerTeslaTransceiver4by4;
 import static gregtech.api.enums.MetaTileEntityIDs.UncertaintyResolution;
-import static gregtech.api.enums.MetaTileEntityIDs.UncertaintyResolver;
 import static gregtech.api.enums.MetaTileEntityIDs.UncertaintyResolverX;
 import static gregtech.api.enums.MetaTileEntityIDs.WirelessAssemblylineSlaveConnector;
 import static gregtech.api.enums.MetaTileEntityIDs.WirelessDataBankMasterConnector;
@@ -344,7 +343,6 @@ import static tectech.thing.CustomItemList.Pipe_BEC_Block;
 import static tectech.thing.CustomItemList.TestHatch;
 import static tectech.thing.CustomItemList.TestPipe;
 import static tectech.thing.CustomItemList.UncertaintyX_Hatch;
-import static tectech.thing.CustomItemList.Uncertainty_Hatch;
 import static tectech.thing.CustomItemList.UnusedStuff;
 import static tectech.thing.CustomItemList.capacitor_Hatch;
 import static tectech.thing.CustomItemList.dataInAss_Hatch;
@@ -1365,9 +1363,6 @@ public class MachineLoader implements Runnable {
         // ===================================================================================================
         // Hatches
         // ===================================================================================================
-        Uncertainty_Hatch.set(
-            new MTEHatchUncertainty(UncertaintyResolver.ID, "hatch.certain.tier.05", "Uncertainty Resolver", 5)
-                .getStackForm(1L));
         UncertaintyX_Hatch.set(
             new MTEHatchUncertainty(UncertaintyResolverX.ID, "hatch.certain.tier.07", "Uncertainty Resolver X", 7)
                 .getStackForm(1L));

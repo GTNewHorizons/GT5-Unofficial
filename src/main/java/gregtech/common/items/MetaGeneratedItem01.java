@@ -1,6 +1,9 @@
 package gregtech.common.items;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluidCompact;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static gregtech.api.enums.Textures.BlockIcons.COVER_WOOD_PLATE;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_ACTIVITYDETECTOR;
@@ -34,6 +37,7 @@ import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_LuV;
 import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_MV;
 import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_UV;
 import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_ZPM;
+import static gregtech.api.enums.Variants.AlteredPricing;
 import static gregtech.client.GTTooltipHandler.Tier.ERV;
 import static gregtech.client.GTTooltipHandler.Tier.EV;
 import static gregtech.client.GTTooltipHandler.Tier.HV;
@@ -151,7 +155,6 @@ import static gregtech.common.items.IDMetaItem01.Cover_NeedsMaintenance;
 import static gregtech.common.items.IDMetaItem01.Cover_PlayerDetector;
 import static gregtech.common.items.IDMetaItem01.Cover_RedstoneReceiver;
 import static gregtech.common.items.IDMetaItem01.Cover_RedstoneTransmitter;
-import static gregtech.common.items.IDMetaItem01.Cover_RedstoneTransmitterInternal;
 import static gregtech.common.items.IDMetaItem01.Cover_Screen;
 import static gregtech.common.items.IDMetaItem01.Cover_Shutter;
 import static gregtech.common.items.IDMetaItem01.Cover_SolarPanel;
@@ -274,6 +277,7 @@ import static gregtech.common.items.IDMetaItem01.Ingot_Heavy1;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy2;
 import static gregtech.common.items.IDMetaItem01.Ingot_Heavy3;
 import static gregtech.common.items.IDMetaItem01.Ingot_Iridium_Alloy;
+import static gregtech.common.items.IDMetaItem01.ItemFilterCover;
 import static gregtech.common.items.IDMetaItem01.ItemFilter_Export;
 import static gregtech.common.items.IDMetaItem01.ItemFilter_Import;
 import static gregtech.common.items.IDMetaItem01.Large_Fluid_Cell_Aluminium;
@@ -470,6 +474,7 @@ import gregtech.api.enums.SubTag;
 import gregtech.api.enums.TCAspects;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.TieredItems;
+import gregtech.api.enums.Variants;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.Wildcard;
@@ -482,6 +487,7 @@ import gregtech.api.material.MaterialData;
 import gregtech.api.objects.ItemData;
 import gregtech.api.objects.MaterialStack;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTFoodStat;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
@@ -503,6 +509,7 @@ import gregtech.common.covers.CoverFluidRegulator;
 import gregtech.common.covers.CoverFluidStorageMonitor;
 import gregtech.common.covers.CoverFluidfilter;
 import gregtech.common.covers.CoverItemFilter;
+import gregtech.common.covers.CoverItemFilterCover;
 import gregtech.common.covers.CoverItemMeter;
 import gregtech.common.covers.CoverLiquidMeter;
 import gregtech.common.covers.CoverNeedMaintainance;
@@ -510,7 +517,6 @@ import gregtech.common.covers.CoverPlayerDetector;
 import gregtech.common.covers.CoverPump;
 import gregtech.common.covers.CoverRedstoneReceiverExternal;
 import gregtech.common.covers.CoverRedstoneTransmitterExternal;
-import gregtech.common.covers.CoverRedstoneTransmitterInternal;
 import gregtech.common.covers.CoverShutter;
 import gregtech.common.covers.CoverSolarPanel;
 import gregtech.common.covers.CoverSteamRegulator;
@@ -631,33 +637,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                     200,
                     1,
                     100)));
-        ItemList.Credit_Copper.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Copper.ID,
-                "gt.item.credit.industrial.copper.name",
-                "gt.item.credit.industrial.copper.tooltip"));
-
-        ItemList.Credit_Silver.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Silver.ID,
-                "gt.item.credit.industrial.silver.name",
-                "gt.item.credit.industrial.silver.tooltip",
-                new TCAspects.TC_AspectStack(TCAspects.LUCRUM, 1L)));
-        ItemList.Credit_Gold.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Gold.ID,
-                "gt.item.credit.industrial.gold.name",
-                "gt.item.credit.industrial.gold.tooltip"));
-        ItemList.Credit_Platinum.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Platinum.ID,
-                "gt.item.credit.industrial.platinum.name",
-                "gt.item.credit.industrial.platinum.tooltip"));
-        ItemList.Credit_Osmium.set(
-            addItemWithLocalizationKeys(
-                IDMetaItem01.Credit_Osmium.ID,
-                "gt.item.credit.industrial.osmium.name",
-                "gt.item.credit.industrial.osmium.tooltip"));
 
         ItemList.NandChipArray.set(
             addItemWithLocalizationKeys(
@@ -1920,7 +1899,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.lv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(32), formatNumber(32 * 20) },
+                new Object[] { formatFluid(32), formatFluid(32 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 1L),
@@ -1931,7 +1910,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.mv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(128), formatNumber(128 * 20) },
+                new Object[] { formatFluid(128), formatFluid(128 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 2L),
@@ -1942,7 +1921,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.hv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(512), formatNumber(512 * 20) },
+                new Object[] { formatFluid(512), formatFluid(512 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 4L),
@@ -1953,7 +1932,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.ev.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(2048), formatNumber(2048 * 20) },
+                new Object[] { formatFluid(2048), formatFluid(2048 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 8L),
@@ -1964,7 +1943,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.iv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(8192), formatNumber(8192 * 20) },
+                new Object[] { formatFluid(8192), formatFluid(8192 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 16L),
@@ -1975,7 +1954,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.luv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(32768), formatNumber(32768 * 20) },
+                new Object[] { formatFluid(32768), formatFluid(32768 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 32L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 32L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 32L),
@@ -1986,7 +1965,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.zpm.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(131072), formatNumber(131072 * 20) },
+                new Object[] { formatFluid(131072), formatFluid(131072 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 64L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 64L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 64L),
@@ -1997,7 +1976,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.uv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(524288), formatNumber(524288 * 20) },
+                new Object[] { formatFluid(524288), formatFluid(524288 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 128L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 128L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 128L),
@@ -2009,7 +1988,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                     "gt.item.electric_pump.uhv.name",
                     null,
                     "gt.item.electric_pump.tooltip",
-                    new Object[] { formatNumber(2097152), formatNumber(2097152 * 20) },
+                    new Object[] { formatFluid(2097152), formatFluid(2097152 * 20) },
                     new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 256L),
                     new TCAspects.TC_AspectStack(TCAspects.MACHINA, 256L),
                     new TCAspects.TC_AspectStack(TCAspects.ITER, 256L),
@@ -2022,7 +2001,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                     "gt.item.electric_pump.uev.name",
                     null,
                     "gt.item.electric_pump.tooltip",
-                    new Object[] { formatNumber(8388608), formatNumber(8388608 * 20) },
+                    new Object[] { formatFluid(8388608), formatFluid(8388608 * 20) },
                     new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 512L),
                     new TCAspects.TC_AspectStack(TCAspects.MACHINA, 512L),
                     new TCAspects.TC_AspectStack(TCAspects.ITER, 512L),
@@ -2035,7 +2014,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                     "gt.item.electric_pump.uiv.name",
                     null,
                     "gt.item.electric_pump.tooltip",
-                    new Object[] { formatNumber(33554432), formatNumber(33554432 * 20) },
+                    new Object[] { formatFluid(33554432), formatFluid(33554432 * 20) },
                     new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 512L),
                     new TCAspects.TC_AspectStack(TCAspects.MACHINA, 512L),
                     new TCAspects.TC_AspectStack(TCAspects.ITER, 512L),
@@ -2047,7 +2026,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.umv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(134217728), formatNumber(134217728 * 20L) },
+                new Object[] { formatFluid(134217728), formatFluid(134217728 * 20L) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 512L),
@@ -2058,7 +2037,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.uxv.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(536870912), formatNumber(536870912 * 20L) },
+                new Object[] { formatFluid(536870912), formatFluid(536870912 * 20L) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 512L),
@@ -2069,7 +2048,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.electric_pump.max.name",
                 null,
                 "gt.item.electric_pump.tooltip",
-                new Object[] { formatNumber(Integer.MAX_VALUE), formatNumber(Integer.MAX_VALUE * 20L) },
+                new Object[] { formatFluid(Integer.MAX_VALUE), formatFluid(Integer.MAX_VALUE * 20L) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 512L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 512L),
@@ -2081,7 +2060,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.steam_valve.lv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(1024), formatNumber(1024 * 20) },
+                new Object[] { formatFluid(1024), formatFluid(1024 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 1L),
@@ -2092,7 +2071,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.steam_valve.mv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(2048), formatNumber(2048 * 20) },
+                new Object[] { formatFluid(2048), formatFluid(2048 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 2L),
@@ -2103,7 +2082,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.steam_valve.hv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(4096), formatNumber(4096 * 20) },
+                new Object[] { formatFluid(4096), formatFluid(4096 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 4L),
@@ -2114,7 +2093,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.steam_valve.ev.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(8192), formatNumber(8192 * 20) },
+                new Object[] { formatFluid(8192), formatFluid(8192 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 8L),
@@ -2125,7 +2104,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.steam_valve.iv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(16384), formatNumber(16384 * 20) },
+                new Object[] { formatFluid(16384), formatFluid(16384 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 16L),
@@ -2137,56 +2116,56 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.fluid_regulator.lv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(32 * 20) }));
+                fluidRegulatorTooltipArgs(32 * 20)));
         ItemList.FluidRegulator_MV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_MV.ID,
                 "gt.item.fluid_regulator.mv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(128 * 20) }));
+                fluidRegulatorTooltipArgs(128 * 20)));
         ItemList.FluidRegulator_HV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_HV.ID,
                 "gt.item.fluid_regulator.hv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(512 * 20) }));
+                fluidRegulatorTooltipArgs(512 * 20)));
         ItemList.FluidRegulator_EV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_EV.ID,
                 "gt.item.fluid_regulator.ev.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(2048 * 20) }));
+                fluidRegulatorTooltipArgs(2048 * 20)));
         ItemList.FluidRegulator_IV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_IV.ID,
                 "gt.item.fluid_regulator.iv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(8192 * 20) }));
+                fluidRegulatorTooltipArgs(8192 * 20)));
         ItemList.FluidRegulator_LuV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_LuV.ID,
                 "gt.item.fluid_regulator.luv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(32768 * 20) }));
+                fluidRegulatorTooltipArgs(32768 * 20)));
         ItemList.FluidRegulator_ZPM.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_ZPM.ID,
                 "gt.item.fluid_regulator.zpm.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(131072 * 20) }));
+                fluidRegulatorTooltipArgs(131072 * 20)));
         ItemList.FluidRegulator_UV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_UV.ID,
                 "gt.item.fluid_regulator.uv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(524288 * 20) }));
+                fluidRegulatorTooltipArgs(524288 * 20)));
         ItemList.FluidRegulator_UHV
             .set(
                 addItemWithLocalizationKeysAndArgs(
@@ -2194,7 +2173,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                     "gt.item.fluid_regulator.uhv.name",
                     null,
                     "gt.item.fluid_regulator.tooltip",
-                    new Object[] { formatNumber(2097152 * 20) }))
+                    fluidRegulatorTooltipArgs(2097152 * 20)))
             .setRender(new CosmicNeutroniumMetaItemRenderer());
         ItemList.FluidRegulator_UEV
             .set(
@@ -2203,7 +2182,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                     "gt.item.fluid_regulator.uev.name",
                     null,
                     "gt.item.fluid_regulator.tooltip",
-                    new Object[] { formatNumber(8388608 * 20) }))
+                    fluidRegulatorTooltipArgs(8388608 * 20)))
             .setRender(new InfinityMetaItemRenderer());
         ItemList.FluidRegulator_UIV
             .set(
@@ -2212,7 +2191,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                     "gt.item.fluid_regulator.uiv.name",
                     null,
                     "gt.item.fluid_regulator.tooltip",
-                    new Object[] { formatNumber(33554432 * 20) }))
+                    fluidRegulatorTooltipArgs(33554432 * 20)))
             .setRender(new TranscendentalMetaItemRenderer());
         ItemList.FluidRegulator_UMV.set(
             addItemWithLocalizationKeysAndArgs(
@@ -2220,21 +2199,21 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.fluid_regulator.umv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(134217728 * 20L) }));
+                fluidRegulatorTooltipArgs(134217728 * 20L)));
         ItemList.FluidRegulator_UXV.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_UXV.ID,
                 "gt.item.fluid_regulator.uxv.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(536870912 * 20L) }));
+                fluidRegulatorTooltipArgs(536870912 * 20L)));
         ItemList.FluidRegulator_MAX.set(
             addItemWithLocalizationKeysAndArgs(
                 FluidRegulator_MAX.ID,
                 "gt.item.fluid_regulator.max.name",
                 null,
                 "gt.item.fluid_regulator.tooltip",
-                new Object[] { formatNumber(Integer.MAX_VALUE * 20L) }));
+                fluidRegulatorTooltipArgs(Integer.MAX_VALUE * 20L)));
 
         ItemList.FluidFilter.set(
             addItemWithLocalizationKeys(FluidFilter.ID, "gt.item.fluid_filter.name", "gt.item.fluid_filter.tooltip"));
@@ -2250,6 +2229,12 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 ItemFilter_Import.ID,
                 "gt.item.item_filter.import.name",
                 "gt.item.item_filter.import.tooltip"));
+
+        ItemList.ItemFilterCover.set(
+            addItemWithLocalizationKeys(
+                ItemFilterCover.ID,
+                "gt.item.item_filter_cover.name",
+                "gt.item.item_filter_cover.tooltip"));
 
         ItemList.Cover_FluidLimiter.set(
             addItemWithLocalizationKeys(
@@ -2967,10 +2952,10 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 new BehaviourDataOrb()));
 
         ItemList.Tool_DataStick.set(
-            addItemWithLocalizationKeys(
+            addItem(
                 Tool_DataStick.ID,
-                "gt.item.tool.data_stick.name",
-                "gt.item.tool.data_stick.tooltip",
+                DataStickDisplay::getName,
+                stack -> StatCollector.translateToLocal("gt.item.tool.data_stick.tooltip"),
                 SubTag.NO_UNIFICATION,
                 new BehaviourDataStick()));
 
@@ -3386,13 +3371,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.cover.redstone_transmitter.tooltip",
                 new TCAspects.TC_AspectStack(TCAspects.ORDO, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 1L)));
-        ItemList.Cover_RedstoneTransmitterInternal.set(
-            addItemWithLocalizationKeys(
-                Cover_RedstoneTransmitterInternal.ID,
-                "gt.item.cover.redstone_transmitter_internal.name",
-                "gt.item.cover.redstone_transmitter_internal.tooltip",
-                new TCAspects.TC_AspectStack(TCAspects.ORDO, 2L),
-                new TCAspects.TC_AspectStack(TCAspects.MACHINA, 1L)));
         ItemList.Cover_RedstoneReceiver.set(
             addItemWithLocalizationKeys(
                 Cover_RedstoneReceiver.ID,
@@ -3429,7 +3407,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.steam_regulator.lv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(1024), formatNumber(1024 * 20) },
+                new Object[] { formatFluid(1024), formatFluid(1024 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 1L),
@@ -3440,7 +3418,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.steam_regulator.mv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(2048), formatNumber(2048 * 20) },
+                new Object[] { formatFluid(2048), formatFluid(2048 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 2L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 2L),
@@ -3451,7 +3429,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.steam_regulator.hv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(4096), formatNumber(4096 * 20) },
+                new Object[] { formatFluid(4096), formatFluid(4096 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 4L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 4L),
@@ -3462,7 +3440,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.steam_regulator.ev.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(8192), formatNumber(8192 * 20) },
+                new Object[] { formatFluid(8192), formatFluid(8192 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 8L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 8L),
@@ -3473,7 +3451,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 "gt.item.steam_regulator.iv.name",
                 null,
                 "gt.item.steam_valve.tooltip",
-                new Object[] { formatNumber(16384), formatNumber(16384 * 20) },
+                new Object[] { formatFluid(16384), formatFluid(16384 * 20) },
                 new TCAspects.TC_AspectStack(TCAspects.ELECTRUM, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.MACHINA, 16L),
                 new TCAspects.TC_AspectStack(TCAspects.ITER, 16L),
@@ -3531,10 +3509,12 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 new TCAspects.TC_AspectStack(TCAspects.ALIENIS, 32),
                 new TCAspects.TC_AspectStack(TCAspects.ORDO, 128)));
         ItemList.Supermassive_Black_Hole_Opener.set(
-            addItemWithLocalizationKeys(
+            addItemWithLocalizationKeysAndArgs(
                 Supermassive_Black_Hole_Opener.ID,
                 "gt.item.black_hole.supermassive_seed.name",
+                null,
                 "gt.item.black_hole.supermassive_seed.tooltip",
+                new Object[] { formatNumber(4), formatFluid(64), formatFluid(1) },
                 new TCAspects.TC_AspectStack(TCAspects.ALIENIS, 32),
                 new TCAspects.TC_AspectStack(TCAspects.ORDO, 64)));
 
@@ -3960,6 +3940,11 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
             context -> new CoverItemFilter(context, false, TextureFactory.of(OVERLAY_CONVEYOR)));
 
         CoverRegistry.registerCover(
+            ItemList.ItemFilterCover.get(1L),
+            TextureFactory.of(MACHINE_CASINGS[1][0], TextureFactory.of(OVERLAY_SHUTTER)),
+            context -> new CoverItemFilterCover(context, TextureFactory.of(OVERLAY_SHUTTER)));
+
+        CoverRegistry.registerCover(
             ItemList.Cover_FluidLimiter.get(1L),
             TextureFactory.of(MACHINE_CASINGS[1][0], TextureFactory.of(OVERLAY_SHUTTER)),
             context -> new CoverFluidLimiter(context, TextureFactory.of(OVERLAY_SHUTTER)));
@@ -4170,11 +4155,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
             context -> new CoverRedstoneTransmitterExternal(context, TextureFactory.of(OVERLAY_REDSTONE_TRANSMITTER)),
             CoverRegistry.INTERCEPTS_RIGHT_CLICK_COVER_PLACER);
         CoverRegistry.registerCover(
-            ItemList.Cover_RedstoneTransmitterInternal.get(1L),
-            TextureFactory.of(MACHINE_CASINGS[2][0], TextureFactory.of(OVERLAY_REDSTONE_TRANSMITTER)),
-            context -> new CoverRedstoneTransmitterInternal(context, TextureFactory.of(OVERLAY_REDSTONE_TRANSMITTER)),
-            CoverRegistry.INTERCEPTS_RIGHT_CLICK_COVER_PLACER);
-        CoverRegistry.registerCover(
             ItemList.Cover_RedstoneReceiver.get(1L),
             TextureFactory.of(MACHINE_CASINGS[2][0], TextureFactory.of(OVERLAY_REDSTONE_RECEIVER)),
             context -> new CoverRedstoneReceiverExternal(context, TextureFactory.of(OVERLAY_REDSTONE_RECEIVER)),
@@ -4291,249 +4271,253 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
             new Object[] { "Cf ", "Ph ", "Ps ", 'P', OrePrefixes.plate.ingredient(Materials.BatteryAlloy), 'C',
                 OreDictNames.craftingWireTin });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.IronMagnetic), 'R',
-                Wildcard.AnyIron.ingredient(OrePrefixes.stick), 'W',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.wireGt01), 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tin) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
-                OrePrefixes.stick.ingredient(Materials.Steel), 'W', Wildcard.AnyCopper.ingredient(OrePrefixes.wireGt01),
-                'C', OrePrefixes.cableGt01.ingredient(Materials.Tin) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
-                OrePrefixes.stick.ingredient(Materials.Aluminium), 'W',
-                OrePrefixes.wireGt02.ingredient(Materials.Cupronickel), 'C',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
-                OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'W',
-                OrePrefixes.wireGt04.ingredient(Materials.Electrum), 'C',
-                OrePrefixes.cableGt02.ingredient(Materials.Silver) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.NeodymiumMagnetic), 'R',
-                OrePrefixes.stick.ingredient(Materials.Titanium), 'W',
-                OrePrefixes.wireGt04.ingredient(Materials.BlackSteel), 'C',
-                OrePrefixes.cableGt02.ingredient(Materials.Aluminium) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Motor_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.NeodymiumMagnetic), 'R',
-                OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'W',
-                OrePrefixes.wireGt04.ingredient(Materials.Graphene), 'C',
-                OrePrefixes.cableGt02.ingredient(Materials.Tungsten) });
+        if (!Variants.checkIfActive(AlteredPricing)) {
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.IronMagnetic), 'R',
+                    Wildcard.AnyIron.ingredient(OrePrefixes.stick), 'W',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.wireGt01), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
+                    OrePrefixes.stick.ingredient(Materials.Steel), 'W',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.wireGt01), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
+                    OrePrefixes.stick.ingredient(Materials.Aluminium), 'W',
+                    OrePrefixes.wireGt02.ingredient(Materials.Cupronickel), 'C',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.SteelMagnetic), 'R',
+                    OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'W',
+                    OrePrefixes.wireGt04.ingredient(Materials.Electrum), 'C',
+                    OrePrefixes.cableGt02.ingredient(Materials.Silver) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.NeodymiumMagnetic), 'R',
+                    OrePrefixes.stick.ingredient(Materials.Titanium), 'W',
+                    OrePrefixes.wireGt04.ingredient(Materials.BlackSteel), 'C',
+                    OrePrefixes.cableGt02.ingredient(Materials.Aluminium) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Motor_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CWR", "WIW", "RWC", 'I', OrePrefixes.stick.ingredient(Materials.NeodymiumMagnetic), 'R',
+                    OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'W',
+                    OrePrefixes.wireGt04.ingredient(Materials.Graphene), 'C',
+                    OrePrefixes.cableGt02.ingredient(Materials.Tungsten) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Piston_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Steel), 'S',
-                OrePrefixes.stick.ingredient(Materials.Steel), 'G', OrePrefixes.gearGtSmall.ingredient(Materials.Steel),
-                'M', ItemList.Electric_Motor_LV, 'C', OrePrefixes.cableGt01.ingredient(Materials.Tin) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Piston_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Aluminium), 'S',
-                OrePrefixes.stick.ingredient(Materials.Aluminium), 'G',
-                OrePrefixes.gearGtSmall.ingredient(Materials.Aluminium), 'M', ItemList.Electric_Motor_MV, 'C',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Piston_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.StainlessSteel), 'S',
-                OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'G',
-                OrePrefixes.gearGtSmall.ingredient(Materials.StainlessSteel), 'M', ItemList.Electric_Motor_HV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Gold) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Piston_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Titanium), 'S',
-                OrePrefixes.stick.ingredient(Materials.Titanium), 'G',
-                OrePrefixes.gearGtSmall.ingredient(Materials.Titanium), 'M', ItemList.Electric_Motor_EV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Piston_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.TungstenSteel), 'S',
-                OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'G',
-                OrePrefixes.gearGtSmall.ingredient(Materials.TungstenSteel), 'M', ItemList.Electric_Motor_IV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Piston_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Steel), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Steel), 'G',
+                    OrePrefixes.gearGtSmall.ingredient(Materials.Steel), 'M', ItemList.Electric_Motor_LV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Piston_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Aluminium), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Aluminium), 'G',
+                    OrePrefixes.gearGtSmall.ingredient(Materials.Aluminium), 'M', ItemList.Electric_Motor_MV, 'C',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Piston_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.StainlessSteel), 'S',
+                    OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'G',
+                    OrePrefixes.gearGtSmall.ingredient(Materials.StainlessSteel), 'M', ItemList.Electric_Motor_HV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Gold) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Piston_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.Titanium), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Titanium), 'G',
+                    OrePrefixes.gearGtSmall.ingredient(Materials.Titanium), 'M', ItemList.Electric_Motor_EV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Piston_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "PPP", "CSS", "CMG", 'P', OrePrefixes.plate.ingredient(Materials.TungstenSteel), 'S',
+                    OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'G',
+                    OrePrefixes.gearGtSmall.ingredient(Materials.TungstenSteel), 'M', ItemList.Electric_Motor_IV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Pump_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_LV, 'O',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X', OrePrefixes.rotor.ingredient(Materials.Tin), 'S',
-                OrePrefixes.screw.ingredient(Materials.Tin), 'W', OrePrefixes.cableGt01.ingredient(Materials.Tin), 'P',
-                OrePrefixes.pipeMedium.ingredient(Materials.Bronze) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Pump_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_MV, 'O',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X', OrePrefixes.rotor.ingredient(Materials.Bronze),
-                'S', OrePrefixes.screw.ingredient(Materials.Bronze), 'W',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01), 'P',
-                OrePrefixes.pipeMedium.ingredient(Materials.Steel) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Pump_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_HV, 'O',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X', OrePrefixes.rotor.ingredient(Materials.Steel),
-                'S', OrePrefixes.screw.ingredient(Materials.Steel), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Gold), 'P',
-                OrePrefixes.pipeMedium.ingredient(Materials.StainlessSteel) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Pump_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_EV, 'O',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X',
-                OrePrefixes.rotor.ingredient(Materials.StainlessSteel), 'S',
-                OrePrefixes.screw.ingredient(Materials.StainlessSteel), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Aluminium), 'P',
-                OrePrefixes.pipeMedium.ingredient(Materials.Titanium) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Electric_Pump_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_IV, 'O',
-                Wildcard.AnySyntheticRubber.ingredient(OrePrefixes.ring), 'X',
-                OrePrefixes.rotor.ingredient(Materials.TungstenSteel), 'S',
-                OrePrefixes.screw.ingredient(Materials.TungstenSteel), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Tungsten), 'P',
-                OrePrefixes.pipeMedium.ingredient(Materials.TungstenSteel) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Pump_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_LV, 'O',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X', OrePrefixes.rotor.ingredient(Materials.Tin),
+                    'S', OrePrefixes.screw.ingredient(Materials.Tin), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin), 'P',
+                    OrePrefixes.pipeMedium.ingredient(Materials.Bronze) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Pump_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_MV, 'O',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X',
+                    OrePrefixes.rotor.ingredient(Materials.Bronze), 'S', OrePrefixes.screw.ingredient(Materials.Bronze),
+                    'W', Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01), 'P',
+                    OrePrefixes.pipeMedium.ingredient(Materials.Steel) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Pump_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_HV, 'O',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X', OrePrefixes.rotor.ingredient(Materials.Steel),
+                    'S', OrePrefixes.screw.ingredient(Materials.Steel), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Gold), 'P',
+                    OrePrefixes.pipeMedium.ingredient(Materials.StainlessSteel) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Pump_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_EV, 'O',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.ring), 'X',
+                    OrePrefixes.rotor.ingredient(Materials.StainlessSteel), 'S',
+                    OrePrefixes.screw.ingredient(Materials.StainlessSteel), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Aluminium), 'P',
+                    OrePrefixes.pipeMedium.ingredient(Materials.Titanium) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Electric_Pump_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SXO", "dPw", "OMW", 'M', ItemList.Electric_Motor_IV, 'O',
+                    Wildcard.AnySyntheticRubber.ingredient(OrePrefixes.ring), 'X',
+                    OrePrefixes.rotor.ingredient(Materials.TungstenSteel), 'S',
+                    OrePrefixes.screw.ingredient(Materials.TungstenSteel), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tungsten), 'P',
+                    OrePrefixes.pipeMedium.ingredient(Materials.TungstenSteel) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Conveyor_Module_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_LV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tin), 'R',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Conveyor_Module_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_MV, 'C',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01), 'R',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Conveyor_Module_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_HV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Gold), 'R',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Conveyor_Module_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_EV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Aluminium), 'R',
-                Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Conveyor_Module_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_IV, 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tungsten), 'R',
-                Wildcard.AnySyntheticRubber.ingredient(OrePrefixes.plate) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Conveyor_Module_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_LV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin), 'R',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Conveyor_Module_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_MV, 'C',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01), 'R',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Conveyor_Module_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_HV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Gold), 'R',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Conveyor_Module_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_EV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Aluminium), 'R',
+                    Wildcard.AnyRubber.ingredient(OrePrefixes.plate) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Conveyor_Module_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "RRR", "MCM", "RRR", 'M', ItemList.Electric_Motor_IV, 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tungsten), 'R',
+                    Wildcard.AnySyntheticRubber.ingredient(OrePrefixes.plate) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Robot_Arm_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Steel), 'M',
-                ItemList.Electric_Motor_LV, 'P', ItemList.Electric_Piston_LV, 'E', Circuits.LV.getIngredient(), 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tin) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Robot_Arm_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Aluminium), 'M',
-                ItemList.Electric_Motor_MV, 'P', ItemList.Electric_Piston_MV, 'E', Circuits.MV.getIngredient(), 'C',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Robot_Arm_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'M',
-                ItemList.Electric_Motor_HV, 'P', ItemList.Electric_Piston_HV, 'E', Circuits.HV.getIngredient(), 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Gold) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Robot_Arm_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Titanium), 'M',
-                ItemList.Electric_Motor_EV, 'P', ItemList.Electric_Piston_EV, 'E', Circuits.EV.getIngredient(), 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Robot_Arm_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'M',
-                ItemList.Electric_Motor_IV, 'P', ItemList.Electric_Piston_IV, 'E', Circuits.IV.getIngredient(), 'C',
-                OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Robot_Arm_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Steel), 'M',
+                    ItemList.Electric_Motor_LV, 'P', ItemList.Electric_Piston_LV, 'E', Circuits.LV.getIngredient(), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Robot_Arm_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Aluminium), 'M',
+                    ItemList.Electric_Motor_MV, 'P', ItemList.Electric_Piston_MV, 'E', Circuits.MV.getIngredient(), 'C',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Robot_Arm_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.StainlessSteel), 'M',
+                    ItemList.Electric_Motor_HV, 'P', ItemList.Electric_Piston_HV, 'E', Circuits.HV.getIngredient(), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Gold) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Robot_Arm_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.Titanium), 'M',
+                    ItemList.Electric_Motor_EV, 'P', ItemList.Electric_Piston_EV, 'E', Circuits.EV.getIngredient(), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Robot_Arm_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "CCC", "MSM", "PES", 'S', OrePrefixes.stick.ingredient(Materials.TungstenSteel), 'M',
+                    ItemList.Electric_Motor_IV, 'P', ItemList.Electric_Piston_IV, 'E', Circuits.IV.getIngredient(), 'C',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Emitter_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.CertusQuartz), 'S',
-                OrePrefixes.stick.ingredient(Materials.Brass), 'C', Circuits.LV.getIngredient(), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Tin) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Emitter_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.EnderPearl), 'S',
-                OrePrefixes.stick.ingredient(Materials.Electrum), 'C', Circuits.MV.getIngredient(), 'W',
-                Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Emitter_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.EnderEye), 'S',
-                OrePrefixes.stick.ingredient(Materials.Chrome), 'C', Circuits.HV.getIngredient(), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Gold) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Emitter_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SSC", "WQS", "CWS", 'Q', ItemList.QuantumEye, 'S',
-                OrePrefixes.stick.ingredient(Materials.Platinum), 'C', Circuits.EV.getIngredient(), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Emitter_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "SSC", "WQS", "CWS", 'Q', ItemList.QuantumStar, 'S',
-                OrePrefixes.stick.ingredient(Materials.Iridium), 'C', Circuits.IV.getIngredient(), 'W',
-                OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Emitter_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.CertusQuartz), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Brass), 'C', Circuits.LV.getIngredient(), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tin) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Emitter_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.EnderPearl), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Electrum), 'C', Circuits.MV.getIngredient(), 'W',
+                    Wildcard.AnyCopper.ingredient(OrePrefixes.cableGt01) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Emitter_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SSC", "WQS", "CWS", 'Q', OrePrefixes.gem.ingredient(Materials.EnderEye), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Chrome), 'C', Circuits.HV.getIngredient(), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Gold) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Emitter_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SSC", "WQS", "CWS", 'Q', ItemList.QuantumEye, 'S',
+                    OrePrefixes.stick.ingredient(Materials.Platinum), 'C', Circuits.EV.getIngredient(), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Aluminium) });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Emitter_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "SSC", "WQS", "CWS", 'Q', ItemList.QuantumStar, 'S',
+                    OrePrefixes.stick.ingredient(Materials.Iridium), 'C', Circuits.IV.getIngredient(), 'W',
+                    OrePrefixes.cableGt01.ingredient(Materials.Tungsten) });
 
-        GTModHandler.addCraftingRecipe(
-            ItemList.Sensor_LV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gem.ingredient(Materials.CertusQuartz), 'S',
-                OrePrefixes.stick.ingredient(Materials.Brass), 'P', OrePrefixes.plate.ingredient(Materials.Steel), 'C',
-                Circuits.LV.getIngredient() });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Sensor_MV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gemFlawless.ingredient(Materials.Emerald), 'S',
-                OrePrefixes.stick.ingredient(Materials.Electrum), 'P',
-                OrePrefixes.plate.ingredient(Materials.Aluminium), 'C', Circuits.MV.getIngredient() });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Sensor_HV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gem.ingredient(Materials.EnderEye), 'S',
-                OrePrefixes.stick.ingredient(Materials.Chrome), 'P',
-                OrePrefixes.plate.ingredient(Materials.StainlessSteel), 'C', Circuits.HV.getIngredient() });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Sensor_EV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "P Q", "PS ", "CPP", 'Q', ItemList.QuantumEye, 'S',
-                OrePrefixes.stick.ingredient(Materials.Platinum), 'P', OrePrefixes.plate.ingredient(Materials.Titanium),
-                'C', Circuits.EV.getIngredient() });
-        GTModHandler.addCraftingRecipe(
-            ItemList.Sensor_IV.get(1L),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
-            new Object[] { "P Q", "PS ", "CPP", 'Q', ItemList.QuantumStar, 'S',
-                OrePrefixes.stick.ingredient(Materials.Iridium), 'P',
-                OrePrefixes.plate.ingredient(Materials.TungstenSteel), 'C', Circuits.IV.getIngredient() });
-
+            GTModHandler.addCraftingRecipe(
+                ItemList.Sensor_LV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gem.ingredient(Materials.CertusQuartz), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Brass), 'P', OrePrefixes.plate.ingredient(Materials.Steel),
+                    'C', Circuits.LV.getIngredient() });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Sensor_MV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gemFlawless.ingredient(Materials.Emerald), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Electrum), 'P',
+                    OrePrefixes.plate.ingredient(Materials.Aluminium), 'C', Circuits.MV.getIngredient() });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Sensor_HV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "P Q", "PS ", "CPP", 'Q', OrePrefixes.gem.ingredient(Materials.EnderEye), 'S',
+                    OrePrefixes.stick.ingredient(Materials.Chrome), 'P',
+                    OrePrefixes.plate.ingredient(Materials.StainlessSteel), 'C', Circuits.HV.getIngredient() });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Sensor_EV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "P Q", "PS ", "CPP", 'Q', ItemList.QuantumEye, 'S',
+                    OrePrefixes.stick.ingredient(Materials.Platinum), 'P',
+                    OrePrefixes.plate.ingredient(Materials.Titanium), 'C', Circuits.EV.getIngredient() });
+            GTModHandler.addCraftingRecipe(
+                ItemList.Sensor_IV.get(1L),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
+                new Object[] { "P Q", "PS ", "CPP", 'Q', ItemList.QuantumStar, 'S',
+                    OrePrefixes.stick.ingredient(Materials.Iridium), 'P',
+                    OrePrefixes.plate.ingredient(Materials.TungstenSteel), 'C', Circuits.IV.getIngredient() });
+        }
         GTModHandler.addCraftingRecipe(
             ItemList.Component_Sawblade_Diamond.get(1L),
             GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,
@@ -4592,56 +4576,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
             GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS | GTModHandler.RecipeBits.BUFFERED,
             new Object[] { OrePrefixes.dust.ingredient(Materials.Cocoa), OrePrefixes.dust.ingredient(Materials.Milk),
                 OrePrefixes.dust.ingredient(Materials.Sugar), OrePrefixes.foil.ingredient(Materials.Gold) });
-
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Copper.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Iron });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Iron.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Silver });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Silver.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Gold });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Gold.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Platinum });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Platinum.get(8L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Osmium });
-
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Iron.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Copper, ItemList.Credit_Copper, ItemList.Credit_Copper,
-                ItemList.Credit_Copper, ItemList.Credit_Copper, ItemList.Credit_Copper, ItemList.Credit_Copper,
-                ItemList.Credit_Copper });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Silver.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron,
-                ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron, ItemList.Credit_Iron });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Gold.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Silver, ItemList.Credit_Silver, ItemList.Credit_Silver,
-                ItemList.Credit_Silver, ItemList.Credit_Silver, ItemList.Credit_Silver, ItemList.Credit_Silver,
-                ItemList.Credit_Silver });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Platinum.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold,
-                ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold, ItemList.Credit_Gold });
-        GTModHandler.addShapelessCraftingRecipe(
-            ItemList.Credit_Osmium.get(1L),
-            GTModHandler.RecipeBits.KEEPNBT | GTModHandler.RecipeBits.NOT_REMOVABLE,
-            new Object[] { ItemList.Credit_Platinum, ItemList.Credit_Platinum, ItemList.Credit_Platinum,
-                ItemList.Credit_Platinum, ItemList.Credit_Platinum, ItemList.Credit_Platinum, ItemList.Credit_Platinum,
-                ItemList.Credit_Platinum });
 
         GTModHandler.addShapelessCraftingRecipe(
             ItemList.Credit_Greg_Copper.get(8L),
@@ -4944,5 +4878,10 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements EnderSt
                 return false;
             });
         }
+    }
+
+    private static Object[] fluidRegulatorTooltipArgs(long maxPerSecond) {
+        return new Object[] { formatFluid(maxPerSecond), formatNumber(1), formatNumber(16), formatNumber(256),
+            getFluidUnit(), formatFluidCompact(Integer.MAX_VALUE) };
     }
 }

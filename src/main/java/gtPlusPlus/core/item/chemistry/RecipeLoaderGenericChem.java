@@ -79,8 +79,8 @@ public class RecipeLoaderGenericChem {
             .itemInputs(MaterialLibAPI.getStack(Materials.Sodium, Shapes.dust, 1))
             .circuit(16)
             .itemOutputs(GregtechItemList.SodiumEthoxide.get(9))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(CHEMPLANT_CASING_TIER, 2)
@@ -95,7 +95,7 @@ public class RecipeLoaderGenericChem {
                 GregtechItemList.CalciumHydroxideDust.get(5))
             .circuit(18)
             .itemOutputs(GregtechItemList.CalciumCarbonateDust.get(5), GregtechItemList.PotassiumHydroxide.get(6))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .metadata(CHEMPLANT_CASING_TIER, 2)
@@ -110,7 +110,7 @@ public class RecipeLoaderGenericChem {
             .circuit(17)
             .itemOutputs(GregtechItemList.PotassiumEthylXanthate.get(12))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 1_000),
                 new FluidStack(GTPPFluids.CarbonDisulfide, 1_000))
             .fluidOutputs(GTUtility.getWater(1_000))
             .duration(60 * SECONDS)
@@ -167,7 +167,7 @@ public class RecipeLoaderGenericChem {
                 new FluidStack(TFFluids.fluidCryotheum, 4_000))
             .fluidOutputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 4 * STACKS + 24 * INGOTS))
+                    .getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 4 * STACKS + 24 * INGOTS))
             .duration(13 * MINUTES + 20 * SECONDS)
             .eut(3842160)
             .metadata(CHEMPLANT_CASING_TIER, 7)
@@ -216,8 +216,8 @@ public class RecipeLoaderGenericChem {
             .itemInputs(GregtechItemList.BrownMetalCatalyst.get(0))
             .circuit(8)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Cyclohexane, 1_000))
             .duration(2 * MINUTES)
             .eut(TierEU.RECIPE_MV)
@@ -232,7 +232,7 @@ public class RecipeLoaderGenericChem {
             .circuit(8)
             .fluidInputs(
                 new FluidStack(GTPPFluids.Cyclohexane, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 4_000))
+                MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Cyclohexanone, 1_000))
             .duration(2 * MINUTES)
             .eut(TierEU.RECIPE_MV)
@@ -243,7 +243,7 @@ public class RecipeLoaderGenericChem {
             .circuit(8)
             .fluidInputs(
                 new FluidStack(GTPPFluids.Cyclohexane, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Cyclohexanone, 1_000))
             .duration(2 * MINUTES)
             .eut(TierEU.RECIPE_MV)
@@ -354,8 +354,7 @@ public class RecipeLoaderGenericChem {
                 MaterialLibAPI.getStack(Materials.Lapis, Shapes.dust, 2))
             .circuit(12)
             .itemOutputs(GregtechItemList.SolidAcidCatalyst.get(5))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SolidAcidCatalystMixture, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SolidAcidCatalystMixture, FluidShapes.fluidGt, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(assemblerRecipes);
@@ -406,7 +405,7 @@ public class RecipeLoaderGenericChem {
             .circuit(12)
             .fluidInputs(
                 new FluidStack(GTPPFluids.Nitrobenzene, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 6_000))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 6_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Aniline, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_HV)
@@ -419,9 +418,9 @@ public class RecipeLoaderGenericChem {
         GTValues.RA.stdBuilder()
             .circuit(12)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidLiquid, 5_000),
-                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 5_000),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 5_000),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 5_000),
                 GTModHandler.getDistilledWater(10_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Nitrobenzene, 5_000))
             .duration(30 * SECONDS)
@@ -450,7 +449,7 @@ public class RecipeLoaderGenericChem {
             .circuit(4)
             .fluidInputs(
                 new FluidStack(GTPPFluids.Ethylanthraquinone, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(new FluidStack(GTPPFluids.Ethylanthrahydroquinone, 1_000))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_MV)
@@ -487,7 +486,7 @@ public class RecipeLoaderGenericChem {
         GTValues.RA.stdBuilder()
             .circuit(4)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 20_000),
+                MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 20_000),
                 new FluidStack(GTPPFluids.Ethylanthrahydroquinone, 5_000),
                 new FluidStack(GTPPFluids.Anthracene, 50))
             .fluidOutputs(
@@ -501,7 +500,7 @@ public class RecipeLoaderGenericChem {
         GTValues.RA.stdBuilder()
             .circuit(4)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 10_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 10_000),
                 new FluidStack(GTPPFluids.Ethylanthrahydroquinone, 5_000),
                 new FluidStack(GTPPFluids.Anthracene, 50))
             .fluidOutputs(

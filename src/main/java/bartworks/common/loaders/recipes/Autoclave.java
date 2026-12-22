@@ -22,12 +22,12 @@ public class Autoclave implements Runnable {
     public void run() {
         Material[] gasSterilizers = { Materials.Ammonia, Materials.Chlorine };
         for (Material used : gasSterilizers) {
-            addSterilizerRecipes(MaterialLibAPI.getFluidStack(used, FluidShapes.fluidGas, 8));
+            addSterilizerRecipes(MaterialLibAPI.getFluidStack(used, FluidShapes.fluidGt, 8));
         }
 
         Material[] liquidSterilizers = { Materials.Ethanol, Materials.Methanol };
         for (Material used : liquidSterilizers) {
-            addSterilizerRecipes(MaterialLibAPI.getFluidStack(used, FluidShapes.fluidLiquid, 16));
+            addSterilizerRecipes(MaterialLibAPI.getFluidStack(used, FluidShapes.fluidGt, 16));
         }
     }
 

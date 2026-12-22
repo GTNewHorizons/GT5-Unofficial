@@ -6,12 +6,15 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
+import net.minecraftforge.common.util.ForgeDirection;
+
 import com.ruling_0.materiallib.api.Material;
 
 import gregtech.GTLoggers;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.materials.OreShapes;
 import gregtech.api.interfaces.IIconContainer;
+import gregtech.api.render.PipeFaceState;
 import gregtech.api.util.client.ResourceUtils;
 import gregtech.client.iconContainers.blocks.MLBlockIconContainer;
 import gregtech.client.iconContainers.items.MLItemIconContainer;
@@ -45,6 +48,12 @@ public final class GTMaterialIcons {
     /// Returns `material`'s block-atlas art filed under `name`.
     public static IIconContainer block(String name, Material material) {
         return intern(blockContainers, name, material, () -> new MLBlockIconContainer(name, null, material, 0));
+    }
+
+    /// Returns `material`'s art for an unconnected pipe or wire face drawing `base` (one of
+    /// [GTMaterialIconSets#FACE_STATE_BASES]), in the face's [PipeFaceState].
+    public static IIconContainer faceState(String base, ForgeDirection face, int connections, Material material) {
+        return block(GTMaterialIconSets.faceStateName(base, PipeFaceState.of(face, connections)), material);
     }
 
     /// Same as [#oreBlock(String, String, Material)], in the [OreShapes#ICON_VARIANT] variant. For ore art drawn

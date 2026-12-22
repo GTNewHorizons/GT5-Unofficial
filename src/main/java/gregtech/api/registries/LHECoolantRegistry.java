@@ -7,6 +7,10 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.common.tileentities.machines.multi.MTEHeatExchanger;
 
 public class LHECoolantRegistry {
@@ -39,6 +43,12 @@ public class LHECoolantRegistry {
         return lheCoolants.get(fluid.getName());
     }
 
+    /// The fluid name of hot solar salt, the coolant key of the solar salt cycle.
+    public static String solarSaltHotName() {
+        return MaterialLibAPI.getFluid(Materials.SolarSaltHot, FluidShapes.fluidGt)
+            .getName();
+    }
+
     public static void registerBaseCoolants() {
         // I have no idea where these constants originally came from, but I've preserved the comments from
         // MTEHeatExchanger
@@ -58,8 +68,9 @@ public class LHECoolantRegistry {
         );
 
         registerCoolant(
-            "molten.solarsaltcold",
-            "molten.solarsalthot",
+            MaterialLibAPI.getFluid(Materials.SolarSaltCold, FluidShapes.fluidGt)
+                .getName(),
+            solarSaltHotName(),
             2.5, // Solar Salt to Steam ratio is 5x higher than Hot Coolant's ratio
             1.0 / 25.0 // Given that, multiplier is 5x higher and threshold is 5x lower
         );

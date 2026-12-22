@@ -115,8 +115,7 @@ import gregtech.api.net.GTPacketMusicSystemData;
 import gregtech.api.objects.GTChunkManager;
 import gregtech.api.objects.GTUODimensionList;
 import gregtech.api.objects.ItemData;
-import gregtech.api.threads.RunnableCableUpdate;
-import gregtech.api.threads.RunnableMachineUpdate;
+import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.api.util.GTBlockMap;
 import gregtech.api.util.GTChunkAssociatedData;
 import gregtech.api.util.GTClientPreference;
@@ -337,11 +336,12 @@ public class GTProxy implements IFuelHandler {
     // Locking
     public final ReentrantLock TICK_LOCK = new ReentrantLock();
 
+    private final RunnableUpdateManager runnableUpdateManager = new RunnableUpdateManager();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
-    private static Map<UUID, EntityPlayerMP> PLAYERS_BY_UUID;
-    private static Map<String, UUID> UUID_BY_NAME;
+    private Map<UUID, EntityPlayerMP> PLAYERS_BY_UUID;
+    private Map<String, UUID> UUID_BY_NAME;
     public WirelessChargerManager wirelessChargerManager;
     public GTSpawnEventHandler spawnEventHandler;
     public GTPowerfailTracker powerfailTracker;
@@ -516,7 +516,7 @@ public class GTProxy implements IFuelHandler {
         ItemList.Cell_Empty.set(CellShapes.emptyCell.getStack(1));
         ItemList.Cell_Water.set(MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 1));
         ItemList.Cell_Lava.set(MaterialLibAPI.getStack(Materials.Lava, CellShapes.cell, 1));
-        ItemList.Cell_Air.set(MaterialLibAPI.getStack(Materials.Air, CellShapes.cellGas, 1));
+        ItemList.Cell_Air.set(MaterialLibAPI.getStack(Materials.Air, CellShapes.cell, 1));
 
         ItemList.IC2_Mixed_Metal_Ingot.set(GTModHandler.getIC2Item("mixedMetalIngot", 1L));
         ItemList.IC2_Resin.set(GTModHandler.getIC2Item("resin", 1L));
@@ -548,8 +548,6 @@ public class GTProxy implements IFuelHandler {
         ItemList.Tool_Hoe_Bronze.set(GTModHandler.getIC2Item("bronzeHoe", 1L));
         ItemList.IC2_ForgeHammer.set(GTModHandler.getIC2Item("ForgeHammer", 1L));
         ItemList.IC2_WireCutter.set(GTModHandler.getIC2Item("cutter", 1L));
-
-        ItemList.Credit_Iron.set(GTModHandler.getIC2Item("coin", 1L));
 
         ItemList.Circuit_Basic.set(GTModHandler.getIC2Item("electronicCircuit", 1L));
         ItemList.Circuit_Advanced.set(GTModHandler.getIC2Item("advancedCircuit", 1L));
@@ -668,7 +666,7 @@ public class GTProxy implements IFuelHandler {
 
             FluidContainerRegistry.registerFluidContainer(
                 new FluidContainerRegistry.FluidContainerData(
-                    MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidLiquid, 1_000),
+                    MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidGt, 1_000),
                     GTModHandler.getModItem(IguanaTweaksTinkerConstruct.ID, "clayBucketMilk", 1L, 0),
                     GTModHandler.getModItem(IguanaTweaksTinkerConstruct.ID, "clayBucketFired", 1L, 0)));
         }
@@ -830,6 +828,7 @@ public class GTProxy implements IFuelHandler {
 
     public void onServerStopped(FMLServerStoppedEvent event) {
         BaseMetaPipeEntity.clearManagedCables();
+        runnableUpdateManager.clear();
         // spotless:off
         if (wirelessChargerManager != null) {
             FMLCommonHandler.instance().bus().unregister(wirelessChargerManager);
@@ -1088,9 +1087,9 @@ public class GTProxy implements IFuelHandler {
                 TICK_LOCK.lock();
             } else {
                 TICK_LOCK.unlock();
-                RunnableMachineUpdate.endTick();
+                runnableUpdateManager.endTick();
                 BaseMetaPipeEntity.tickManagedCables();
-                RunnableCableUpdate.endTick();
+                runnableUpdateManager.endCableTick();
                 GTMusicSystem.ServerSystem.tick();
             }
         }
@@ -1297,7 +1296,7 @@ public class GTProxy implements IFuelHandler {
             .getId();
         if (UUID != null) {
             PLAYERS_BY_UUID.remove(UUID);
-            UUID_BY_NAME.remove(UUID);
+            UUID_BY_NAME.remove(player.getCommandSenderName());
         }
     }
 
@@ -1366,6 +1365,10 @@ public class GTProxy implements IFuelHandler {
         } else {
             throw new NullPointerException("UUID_BY_NAME is null because the server is not running!");
         }
+    }
+
+    public RunnableUpdateManager getRunnableUpdateManager() {
+        return runnableUpdateManager;
     }
 
 }
