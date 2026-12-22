@@ -185,8 +185,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
 
         final short[] customTint = BaseMetaPipeEntity.getCustomTintRGBa(base);
         textures.add(
-            customTint != null ? getBaseTexture(mThickNess, mPipeAmount, mMaterial.mIconSet, customTint, connected, -1)
-                : getBaseTexture(connected, colorIndex));
+            customTint != null ? getTintedBaseTexture(connected, customTint) : getBaseTexture(connected, colorIndex));
 
         if (mDisableInput != 0) {
             int borderMask = 0;
@@ -203,6 +202,10 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
 
     protected ITexture getBaseTexture(boolean connected, int colorIndex) {
         return getBaseTexture(mThickNess, mPipeAmount, mMaterial.mIconSet, mMaterial.mRGBa, connected, colorIndex);
+    }
+
+    protected ITexture getTintedBaseTexture(boolean connected, short[] tint) {
+        return getBaseTexture(mThickNess, mPipeAmount, mMaterial.mIconSet, tint, connected, -1);
     }
 
     protected static ITexture getBaseTexture(float aThickNess, int aPipeAmount, TextureSet textureSet, short[] rgba,
