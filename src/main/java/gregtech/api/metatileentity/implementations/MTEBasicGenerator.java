@@ -242,7 +242,7 @@ public abstract class MTEBasicGenerator extends MTEBasicTank implements RecipeMa
 
     // Ticks to wait after loading before updating the active state, since machines don't output for the first 20
     private static final int OUTPUT_START_TICKS = 25;
-    // A 1 EU/t machine takes one packet every 32 ticks. Stay active that long so it doesn't flicker
+    // The lightest recipe takes one packet every 32 ticks at any tier. Stay active that long so it doesn't flicker
     private static final int ACTIVE_HOLD_TICKS = 32;
     private long mLastOutputTick = -1;
 
