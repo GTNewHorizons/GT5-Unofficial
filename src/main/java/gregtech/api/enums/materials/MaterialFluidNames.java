@@ -513,8 +513,6 @@ public final class MaterialFluidNames {
         m.put("LithiumFluoride", new FluidNames("molten.lithiumfluoride", null, null, null));
         m.put("LithiumHydroxide", new FluidNames(RULE, null, null, null));
         m.put("LithiumTetrafluoroberyllateLFTB", new FluidNames("molten.lithiumtetrafluoroberyllatelftb", null, null, null));
-        m.put("Longasssuperconductornameforuhvwire", new FluidNames(null, null, null, RULE));
-        m.put("Longasssuperconductornameforuvwire", new FluidNames(null, null, null, RULE));
         m.put("LowQualityNaquadahEmulsion", new FluidNames("low quality naquadah emulsion", "low quality naquadah emulsion", null, null));
         m.put("LowQualityNaquadahSolution", new FluidNames("low quality naquadah solution", "low quality naquadah solution", null, null));
         m.put("LowQualityNaquadriaSulphate", new FluidNames("low quality naquadria sulphate", "low quality naquadria sulphate", null, null));
@@ -651,7 +649,6 @@ public final class MaterialFluidNames {
         m.put("P-507", new FluidNames(RULE, RULE, null, null));
         m.put("Palladium", new FluidNames(null, null, RULE, RULE));
         m.put("PalladiumEnrichedAmmonia", new FluidNames("palladium enriched ammonia", "palladium enriched ammonia", null, null));
-        m.put("Pentacadmiummagnesiumhexaoxid", new FluidNames(null, null, null, RULE));
         m.put("PhasedGold", new FluidNames(null, null, null, RULE));
         m.put("PhasedIron", new FluidNames(null, null, null, RULE));
         m.put("Phenol", new FluidNames(RULE, null, null, null));
@@ -832,9 +829,17 @@ public final class MaterialFluidNames {
         m.put("SuperCoolant", new FluidNames(RULE, null, null, null));
         m.put("SuperHeavyRadox", new FluidNames(RULE, null, null, null));
         m.put("SuperLightRadox", new FluidNames(null, RULE, null, null));
+        m.put("SuperconductorEVBase", new FluidNames(null, null, null, "molten.uraniumtriplatinid"));
+        m.put("SuperconductorHVBase", new FluidNames(null, null, null, "molten.titaniumonabariumdecacoppereikosaoxid"));
+        m.put("SuperconductorIVBase", new FluidNames(null, null, null, "molten.vanadiumtriindinid"));
+        m.put("SuperconductorLuVBase", new FluidNames(null, null, null, "molten.tetraindiumditindibariumtitaniumheptacoppertetrakaidekaoxid"));
+        m.put("SuperconductorMVBase", new FluidNames(null, null, null, "molten.pentacadmiummagnesiumhexaoxid"));
         m.put("SuperconductorUEVBase", new FluidNames(null, null, null, RULE));
+        m.put("SuperconductorUHVBase", new FluidNames(null, null, null, "molten.longasssuperconductornameforuhvwire"));
         m.put("SuperconductorUIVBase", new FluidNames(null, null, null, RULE));
         m.put("SuperconductorUMVBase", new FluidNames(null, null, null, RULE));
+        m.put("SuperconductorUVBase", new FluidNames(null, null, null, "molten.longasssuperconductornameforuvwire"));
+        m.put("SuperconductorZPMBase", new FluidNames(null, null, null, "molten.tetranaquadahdiindiumhexaplatiumosminid"));
         m.put("TPVAlloy", new FluidNames(null, null, null, RULE));
         m.put("Tairitsu", new FluidNames(null, null, null, RULE));
         m.put("Talonite", new FluidNames(null, null, null, RULE));
@@ -857,8 +862,6 @@ public final class MaterialFluidNames {
         m.put("Terrasteel", new FluidNames(null, null, null, RULE));
         m.put("Teslatite", new FluidNames(null, null, null, RULE));
         m.put("Tetrafluoroethylene", new FluidNames(null, RULE, null, null));
-        m.put("Tetraindiumditindibariumtitaniumheptacoppertetrakaidekaoxid", new FluidNames(null, null, null, RULE));
-        m.put("Tetranaquadahdiindiumhexaplatiumosminid", new FluidNames(null, null, null, RULE));
         m.put("Tetranitromethane", new FluidNames(RULE, null, null, null));
         m.put("Thallium", new FluidNames(null, null, RULE, RULE));
         m.put("Thaumium", new FluidNames(null, null, null, RULE));
@@ -882,7 +885,6 @@ public final class MaterialFluidNames {
         m.put("Tin", new FluidNames(null, null, RULE, RULE));
         m.put("TinAlloy", new FluidNames(null, null, null, RULE));
         m.put("Titanium", new FluidNames(null, null, RULE, RULE));
-        m.put("Titaniumonabariumdecacoppereikosaoxid", new FluidNames(null, null, null, RULE));
         m.put("Titaniumtetrachloride", new FluidNames("titaniumtetrachloride", null, null, null));
         m.put("Titansteel", new FluidNames(null, null, null, RULE));
         m.put("Toluene", new FluidNames("liquid_toluene", null, null, null));
@@ -930,11 +932,9 @@ public final class MaterialFluidNames {
         m.put("UraniumDepletedMoltenSaltUSalt", new FluidNames("molten.uraniumdepletedmoltensaltusalt", null, null, null));
         m.put("UraniumHexafluoride", new FluidNames("molten.uraniumhexafluoride", null, null, null));
         m.put("UraniumTetrafluoride", new FluidNames("molten.uraniumtetrafluoride", null, null, null));
-        m.put("Uraniumtriplatinid", new FluidNames(null, null, null, RULE));
         m.put("Vanadium", new FluidNames(null, null, RULE, RULE));
         m.put("VanadiumGallium", new FluidNames(null, null, null, RULE));
         m.put("VanadiumSteel", new FluidNames(null, null, null, RULE));
-        m.put("Vanadiumtriindinid", new FluidNames(null, null, null, RULE));
         m.put("VibrantAlloy", new FluidNames(null, null, null, "molten.vibrantalloy"));
         m.put("Vinegar", new FluidNames("potion.vinegar", null, null, null));
         m.put("Vinteum", new FluidNames(null, null, null, RULE));
