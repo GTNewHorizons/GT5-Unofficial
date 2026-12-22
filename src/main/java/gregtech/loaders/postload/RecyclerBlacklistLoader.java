@@ -13,15 +13,12 @@ import com.glodblock.github.loader.ItemAndBlockHolder;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.util.GTModHandler;
-import ic2.core.Ic2Items;
 
 public class RecyclerBlacklistLoader implements Runnable {
 
     @Override
     public void run() {
         GT_FML_LOGGER.debug("GTMod: Adding Stuff to the Recycler Blacklist.");
-        addToRecyclerBlackList(Ic2Items.scrap);
-
         addToRecyclerBlackList(new ItemStack(Items.arrow, 1, 0));
         addToRecyclerBlackList(new ItemStack(Items.bone, 1, 0));
         addToRecyclerBlackList(ItemList.Dye_Bonemeal.get(1L));
