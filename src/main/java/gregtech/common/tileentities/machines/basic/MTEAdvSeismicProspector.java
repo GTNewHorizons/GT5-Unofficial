@@ -27,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
+import gregtech.GTLoggers;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
@@ -209,7 +210,9 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
                                 .getLocalizedName());
                 }
             }
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            GTLoggers.GT_FML_LOGGER.error("Caught exception while prospecting oils", e);
+        }
     }
 
     private void prospectOres(Map<String, Integer> aOres) {
