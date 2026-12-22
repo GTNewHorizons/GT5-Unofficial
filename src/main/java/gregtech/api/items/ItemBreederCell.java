@@ -17,11 +17,11 @@ import net.minecraft.world.World;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.hazards.HazardProtection;
+import gregtech.api.hazards.Radiation;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.GTUtility;
 import ic2.api.reactor.IReactor;
 import ic2.api.reactor.IReactorComponent;
-import ic2.core.IC2Potion;
 
 /**
  * Used for {@link gregtech.api.enums.ItemList#RodLithium} and {@link gregtech.api.enums.ItemList#RodGlowstone}.
@@ -81,10 +81,9 @@ public class ItemBreederCell extends GTGenericItem implements IReactorComponent 
 
     @Override
     public void onUpdate(ItemStack stack, World world, Entity entity, int slotIndex, boolean isCurrentItem) {
-        if ((entity instanceof EntityLivingBase entityLiving)) {
-            if (!HazardProtection.isWearingFullRadioHazmat(entityLiving)) {
-                IC2Potion.radiation.applyTo(entityLiving, 20, 1);
-            }
+        if (stack.getItemDamage() > 0 && entity instanceof EntityLivingBase entityLiving
+            && !HazardProtection.isWearingFullRadioHazmat(entityLiving)) {
+            Radiation.INSTANCE.applyTo(entityLiving, 20, 1);
         }
     }
 
