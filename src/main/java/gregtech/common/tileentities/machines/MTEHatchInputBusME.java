@@ -723,43 +723,50 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
             return;
         }
 
+        boolean changed = false;
         int index = 0;
-        boolean configChanged = false;
         while (iterator.hasNext() && index < SLOT_COUNT) {
             IAEItemStack curr = iterator.next();
 
             if (curr.getStackSize() < minAutoPullStackSize) continue;
 
             Slot oldSlot = slots[index];
-            ItemStack oldStack = null;
-            if (oldSlot != null && oldSlot.extracted != null) oldStack = oldSlot.extracted.copy();
-
-            setSlotConfig(index, GTUtility.copyAmount(1, curr.getItemStack()));
-
-            Slot newSlot = slots[index];
-            ItemStack newStack = null;
-            if (newSlot != null) {
-                newSlot.extracted = newStack = curr.getItemStack();
-                newSlot.extractedAmount = newSlot.extracted.stackSize;
+            ItemStack oldStack = oldSlot == null ? null : oldSlot.extracted;
+            ItemStack newStack = curr.getItemStack();
+            ItemStack config = GTUtility.copyAmount(1, newStack);
+            if (config == null) {
+                changed = true;
+                slots[index++] = null;
+                continue;
             }
-            boolean sametype = GTUtility.areStacksEqual(oldStack, newStack);
-            if (newStack != null) {
-                // lower amount/disappearance is not considered 'new items'
-                if (sametype) {
-                    if (newStack.stackSize > oldStack.stackSize) {
-                        justHadNewItems = true; // same type, higher amount
-                    }
-                } else {
-                    justHadNewItems = true; // different type
+
+            Slot newSlot = new Slot(config);
+            newSlot.extracted = newStack;
+            newSlot.extractedAmount = newStack.stackSize;
+            slots[index] = newSlot;
+
+            if (!ItemStack.areItemStacksEqual(oldStack, newStack)) {
+                changed = true;
+                if (!GTUtility.areStacksEqual(oldStack, newStack) || newStack.stackSize > oldStack.stackSize) {
+                    justHadNewItems = true;
                 }
-            }
-            if (!((oldStack == null && newStack == null) || sametype)) {
-                configChanged = true;
             }
             index++;
         }
-        Arrays.fill(slots, index, slots.length, null);
-        if (configChanged) configureWatchers();
+        for (int i = index; i < slots.length; i++) {
+            changed |= slots[i] != null;
+            slots[i] = null;
+        }
+
+        if (index > 0) {
+            if (changed || MachineStats.machines.useStackWatcher) {
+                configureWatchers();
+            } else if (watcher != null) {
+                scheduleRecipeCheck(RecipeCheckReason.UNCHANGED_AUTO_PULL);
+            }
+        } else if (watcher != null && !watcher.isEmpty()) {
+            watcher.clear();
+        }
     }
 
     protected void updateAllInformationSlots() {
