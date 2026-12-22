@@ -44,6 +44,8 @@ import static gregtech.api.recipe.RecipeMaps.sifterRecipes;
 import static gregtech.api.recipe.RecipeMaps.thermalCentrifugeRecipes;
 import static gregtech.api.recipe.RecipeMaps.wiremillRecipes;
 
+import net.minecraft.item.ItemStack;
+
 import codechicken.nei.api.API;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.MachineType;
@@ -81,6 +83,7 @@ import gregtech.api.metatileentity.implementations.MTETransformer;
 import gregtech.api.metatileentity.implementations.MTEWetTransformer;
 import gregtech.api.metatileentity.implementations.MTEWirelessEnergy;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.common.blocks.BlockEssentiaInputHatch;
 import gregtech.common.tileentities.automation.MTEChestBuffer;
 import gregtech.common.tileentities.automation.MTEFilter;
 import gregtech.common.tileentities.automation.MTEItemDistributor;
@@ -172,6 +175,7 @@ import gregtech.common.tileentities.machines.multi.MTEIndustrialCentrifuge;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialChemicalBath;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialChisel;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialCokeOven;
+import gregtech.common.tileentities.machines.multi.MTEIndustrialCrucible;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialCuttingMachine;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialElectrolyzer;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialElectromagneticSeparator;
@@ -685,6 +689,10 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 "Accelerated Biological Coordinator").getStackForm(1));
 
         if (Thaumcraft.isModLoaded()) {
+            ItemList.EssentiaInputHatch.set(new ItemStack(new BlockEssentiaInputHatch()));
+            ItemList.IndustrialCrucible.set(
+                new MTEIndustrialCrucible(IndustrialCrucible.ID, "IndustrialCrucible", "Industrial Crucible")
+                    .getStackForm(1L));
             ItemList.ResearchCompleter.set(
                 new MTEResearchCompleter(ResearchCompleter.ID, "Research Completer", "Research Completer")
                     .getStackForm(1));

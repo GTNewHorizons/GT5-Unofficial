@@ -23,6 +23,7 @@ public enum Mods implements IMod {
     AppleCore(ModIDs.APPLE_CORE),
     AppliedEnergistics2(ModIDs.APPLIED_ENERGISTICS2),
     ArchitectureCraft(ModIDs.ARCHITECTURE_CRAFT),
+    AspectRecipeIndex(ModIDs.ASPECT_RECIPE_INDEX),
     AsieLib(ModIDs.ASIE_LIB),
     Avaritia(ModIDs.AVARITIA),
     AvaritiaAddons(ModIDs.AVARITIA_ADDONS),
@@ -370,6 +371,7 @@ public enum Mods implements IMod {
         public static final String APPLE_CORE = "AppleCore";
         public static final String APPLIED_ENERGISTICS2 = "appliedenergistics2";
         public static final String ARCHITECTURE_CRAFT = "ArchitectureCraft";
+        public static final String ASPECT_RECIPE_INDEX = "aspectrecipeindex";
         public static final String ASIE_LIB = "asielib";
         public static final String AVARITIA = "Avaritia";
         public static final String AVARITIA_ADDONS = "avaritiaddons";
