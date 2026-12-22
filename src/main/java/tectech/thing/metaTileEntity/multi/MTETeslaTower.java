@@ -352,16 +352,18 @@ public class MTETeslaTower extends TTMultiblockBase
         outputVoltageMax = V[tier + 1];
         List<MTEHatchCapacitor> lowerTierHatches = new ArrayList<>();
         for (MTEHatchCapacitor cap : validMTEList(eCapacitorHatches)) {
-            cap.getBaseMetaTileEntity()
-                .setActive(true);
             capacitorData = cap.getCapacitors();
             if (capacitorData[0] < tier) {
+                cap.getBaseMetaTileEntity()
+                    .setActive(false);
                 if (getEUVar() > 0 && capacitorData[0] > 0) {
                     cap.getBaseMetaTileEntity()
                         .setToFire();
                 }
                 lowerTierHatches.add(cap);
             } else {
+                cap.getBaseMetaTileEntity()
+                    .setActive(true);
                 outputCurrentMax += capacitorData[1];
                 energyCapacity += capacitorData[2];
             }
