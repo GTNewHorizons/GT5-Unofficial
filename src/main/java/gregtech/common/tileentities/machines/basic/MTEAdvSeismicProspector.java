@@ -54,11 +54,11 @@ public class MTEAdvSeismicProspector extends MTEBasicMachine {
     public static final String PROSPECTION_BLOCK_Z = "prospection_z";
     public static final String PROSPECTION_ORE_RADIUS = "prospection_ore_radius";
 
-    boolean ready = false;
-    final int radius;
-    final int step;
-    int cX;
-    int cZ;
+    private boolean ready = false;
+    private final int radius;
+    private final int step;
+    private int cX;
+    private int cZ;
 
     public MTEAdvSeismicProspector(int aID, String aName, String aNameRegional, int aTier, int aRadius, int aStep) {
         super(
