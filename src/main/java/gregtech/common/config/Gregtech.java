@@ -150,6 +150,12 @@ public class Gregtech {
     @Config.LangKey("GT5U.gui.config.gregtech.general")
     public static class General {
 
+        @Config.Comment("Potion ID for radiation. Keep this unchanged after creating a world, and match it on clients and servers.")
+        @Config.DefaultInt(27)
+        @Config.RangeInt(min = 1, max = 127)
+        @Config.RequiresMcRestart
+        public int radiationPotionId;
+
         @Config.Comment("if true, batch mode will initially be enabled when multiblocks are placed in the world.")
         @Config.DefaultBoolean(true)
         public boolean batchModeInitialValue;
