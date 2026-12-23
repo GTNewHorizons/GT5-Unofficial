@@ -11,6 +11,8 @@ import static gregtech.api.util.GTWaila.getMachineProgressString;
 
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
@@ -34,6 +36,9 @@ import com.gtnewhorizon.structurelib.alignment.IAlignment;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
+import com.gtnewhorizon.structurelib.observer.ILegacyStructureController;
+import com.gtnewhorizon.structurelib.observer.LegacyStructureRecord;
+import com.gtnewhorizon.structurelib.observer.StructureOverlords;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
@@ -61,6 +66,8 @@ import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.structure.StructureCheckMode;
+import gregtech.api.structure.StructureObservation;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -72,6 +79,12 @@ import gregtech.common.pollution.Pollution;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+/// The Bricked Blast Furnace, a primitive multiblock that is not an
+/// [gregtech.api.metatileentity.implementations.MTEMultiBlockBase].
+///
+/// When the structure observer drives checks, the furnace attaches its own structure record on its first tick, and
+/// flood fill updates are ignored. Its countdown checks after loading and after it places or clears its lava run under
+/// the record.
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEBrickedBlastFurnace extends MetaTileEntity implements IAlignment, ISurvivalConstructable,
     RecipeMapWorkable, IGetTitleColor, ISecondaryDescribable, ICasingTextureProvider {
@@ -95,6 +108,21 @@ public class MTEBrickedBlastFurnace extends MetaTileEntity implements IAlignment
     public int mUpdate = 5;
     public int mProgresstime = 0;
     public boolean mMachine = false;
+    @Nullable
+    private LegacyStructureRecord structureRecord;
+    private boolean structureRecordAttached;
+    private final ILegacyStructureController structureController = new ILegacyStructureController() {
+
+        @Override
+        public void onStructureCheckDue(LegacyStructureRecord record) {
+            if (structureChecksObserved()) runStructureCheck();
+        }
+
+        @Override
+        public String structureName() {
+            return MTEBrickedBlastFurnace.class.getSimpleName();
+        }
+    };
 
     @SideOnly(Side.CLIENT)
     protected GTSoundLoop activitySoundLoop;
@@ -271,9 +299,50 @@ public class MTEBrickedBlastFurnace extends MetaTileEntity implements IAlignment
             !mMachine);
     }
 
+    private void runStructureCheck() {
+        mMachine = structureRecord != null ? structureRecord.runCheck(this::checkMachine) : checkMachine();
+    }
+
+    private boolean structureChecksObserved() {
+        return structureRecord != null && StructureObservation.mode() == StructureCheckMode.OBSERVER;
+    }
+
+    private void attachStructureRecord(IGregTechTileEntity aBaseMetaTileEntity) {
+        structureRecordAttached = true;
+        if (StructureObservation.mode() == StructureCheckMode.FLOOD_FILL) return;
+        structureRecord = StructureOverlords.attachLegacy(
+            aBaseMetaTileEntity.getWorld(),
+            aBaseMetaTileEntity.getXCoord(),
+            aBaseMetaTileEntity.getYCoord(),
+            aBaseMetaTileEntity.getZCoord(),
+            structureController);
+    }
+
+    private void removeStructureRecord() {
+        if (structureRecord != null) structureRecord.remove();
+        structureRecord = null;
+    }
+
     @Override
     public void onMachineBlockUpdate() {
-        mUpdated = true;
+        if (!structureChecksObserved()) mUpdated = true;
+    }
+
+    @Override
+    public void onFacingChange() {
+        if (structureChecksObserved()) structureRecord.requestCheck();
+    }
+
+    @Override
+    public void onRemoval() {
+        super.onRemoval();
+        removeStructureRecord();
+    }
+
+    @Override
+    public void onUnload() {
+        super.onUnload();
+        removeStructureRecord();
     }
 
     @Override
@@ -299,14 +368,13 @@ public class MTEBrickedBlastFurnace extends MetaTileEntity implements IAlignment
             }
         }
         if (aBaseMetaTileEntity.isServerSide()) {
+            if (!structureRecordAttached) attachStructureRecord(aBaseMetaTileEntity);
             if (mUpdated) {
                 // duct tape fix for too many updates on an overloaded server, causing the structure check to not run
                 if (mUpdate < 0) mUpdate = 5;
                 mUpdated = false;
             }
-            if (this.mUpdate-- == 0) {
-                this.mMachine = checkMachine();
-            }
+            if (this.mUpdate-- == 0) runStructureCheck();
             if (this.mMachine) {
                 if (this.mMaxProgresstime > 0) {
                     if (++this.mProgresstime >= this.mMaxProgresstime) {
