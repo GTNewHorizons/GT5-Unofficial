@@ -35,6 +35,7 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -115,6 +116,8 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     private static final int COOLANT_CONSUMED_PER_SEC = 10;
     private static final double NANITE_PARALLEL_EXPONENT = 0.75;
     private static final int MAX_PARALLEL = 256;
+    public static final int MIN_TRACE_SIZE = 50;
+    public static final int MAX_TRACE_SIZE = 200;
     private float mRoughnessMultiplier = 1;
     private byte mTier = 1;
     private int mMaxParallel = 0;
@@ -657,7 +660,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     }
 
     public void setTraceSize(int value) {
-        mRoughnessMultiplier = 100f / (int) value;
+        mRoughnessMultiplier = 100f / MathHelper.clamp_int(value, MIN_TRACE_SIZE, MAX_TRACE_SIZE);
     }
 
     @Override
@@ -884,7 +887,8 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             mCoolingTowerZ = coolingTower.getInteger("z");
         }
 
-        mRoughnessMultiplier = aNBT.getFloat("mRoughnessMultiplier");
+        mRoughnessMultiplier = MathHelper
+            .clamp_float(aNBT.getFloat("mRoughnessMultiplier"), 100f / MAX_TRACE_SIZE, 100f / MIN_TRACE_SIZE);
         mTier = aNBT.getByte("mTier");
     }
 
