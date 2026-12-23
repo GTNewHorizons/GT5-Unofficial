@@ -4510,16 +4510,11 @@ GT5U.chat.wireless.balance=User %s has %s EU in their network.
 GT5U.chat.wireless.balance_set=Set the balance of %s's global energy network to %s EU.
 GT5U.chat.wireless.help.add=Allows you to add EU to a users wireless network. Also accepts negative numbers.
 GT5U.chat.wireless.help.display=Shows the amount of EU in a users energy network.
-GT5U.chat.wireless.help.join=Allows you to join two users together into one network. Can be undone by writing the users name twice.
 GT5U.chat.wireless.help.set=Allows you to set the amount of EU in a users wireless network.
 GT5U.chat.wireless.help.title=--- Global wireless EU controls ---
-GT5U.chat.wireless.join_undo=To rejoin your own network, run %s.
-GT5U.chat.wireless.joined=Success! %s has joined the network of %s.
 GT5U.chat.wireless.member=User %s is in the network of %s.
 GT5U.chat.wireless.negative_balance=Cannot set a users energy network to a negative value.
 GT5U.chat.wireless.no_network=User %s has no global energy network.
-GT5U.chat.wireless.rejoined=User %s rejoined their own global energy network.
-GT5U.chat.wireless.same_network=They are already in the same network!
 GT5U.gui.chat.drone_level_low=Upgrade to a T4 drone to activate the teleport function
 # chats
 GT5U.chat.dragon_blood_shards_dropped=%s Shards of Dragons Blood have crystallized into a metallic form.

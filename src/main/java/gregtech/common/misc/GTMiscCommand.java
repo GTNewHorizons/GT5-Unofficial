@@ -25,6 +25,9 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
+import com.gtnewhorizon.gtnhlib.teams.Team;
+import com.gtnewhorizon.gtnhlib.teams.TeamManager;
 import com.gtnewhorizon.structurelib.StructureLib;
 
 import cpw.mods.fml.relauncher.FMLLaunchHandler;
@@ -42,7 +45,7 @@ import gregtech.common.pollution.Pollution;
 public final class GTMiscCommand extends GTBaseCommand {
 
     private static final List<String> GLOBAL_ENERGY_COMMANDS = Arrays
-        .asList("global_energy_set", "global_energy_add", "global_energy_join", "global_energy_display");
+        .asList("global_energy_set", "global_energy_add", "global_energy_display");
 
     public GTMiscCommand() {
         super("gt");
@@ -55,7 +58,7 @@ public final class GTMiscCommand extends GTBaseCommand {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "gt <chunks|cleanroom_bypass|dump_music_durations|global_energy_add|global_energy_display|global_energy_join|global_energy_set|oregenpattern|pollution|toggle>";
+        return "gt <chunks|cleanroom_bypass|dump_music_durations|global_energy_add|global_energy_display|global_energy_set|oregenpattern|pollution|toggle>";
     }
 
     // spotless:off
@@ -86,8 +89,6 @@ public final class GTMiscCommand extends GTBaseCommand {
         list.add(new ChatComponentTranslation("commands.generic.usage", EnumChatFormatting.RED + " global_energy_set " + EnumChatFormatting.BLUE + "[Name] " + EnumChatFormatting.LIGHT_PURPLE + "[EU]"));
         list.add(new ChatComponentTranslation("GT5U.chat.wireless.help.add"));
         list.add(new ChatComponentTranslation("commands.generic.usage", EnumChatFormatting.RED + " global_energy_add " + EnumChatFormatting.BLUE + "[Name] " + EnumChatFormatting.LIGHT_PURPLE + "[EU]"));
-        list.add(new ChatComponentTranslation("GT5U.chat.wireless.help.join"));
-        list.add(new ChatComponentTranslation("commands.generic.usage", EnumChatFormatting.RED + " global_energy_join " + EnumChatFormatting.BLUE + "[User joining] [User to join]"));
         list.add(new ChatComponentTranslation("GT5U.chat.wireless.help.display"));
         list.add(new ChatComponentTranslation("commands.generic.usage", EnumChatFormatting.RED + " global_energy_display " + EnumChatFormatting.BLUE + "[Name]"));
         return list;
@@ -104,7 +105,6 @@ public final class GTMiscCommand extends GTBaseCommand {
                 "dump_music_durations",
                 "global_energy_add",
                 "global_energy_display",
-                "global_energy_join",
                 "global_energy_set",
                 "oregenpattern",
                 "pollution",
@@ -139,10 +139,6 @@ public final class GTMiscCommand extends GTBaseCommand {
                 return getListOfStringsMatchingLastWord(args, getAllUsernames());
             }
         } else if (args.length == 3) {
-            if (args[0].equals("global_energy_join")) {
-                // 2nd username of join command
-                return getListOfStringsMatchingLastWord(args, getAllUsernames());
-            }
             if (args[0].equals("cleanroom_bypass")) {
                 return getListOfStringsMatchingLastWord(args, "all", "cleanroom", "lowgrav");
             }
@@ -156,8 +152,7 @@ public final class GTMiscCommand extends GTBaseCommand {
 
     @Override
     public boolean isUsernameIndex(String[] args, int index) {
-        return index == 1 && GLOBAL_ENERGY_COMMANDS.contains(args[0])
-            || index == 2 && args[0].equals("global_energy_join");
+        return index == 1 && GLOBAL_ENERGY_COMMANDS.contains(args[0]);
     }
 
     @Override
@@ -174,7 +169,6 @@ public final class GTMiscCommand extends GTBaseCommand {
             case "pollution" -> this.processPollutionCommand(sender, args);
             case "global_energy_add" -> this.processGlobalEnergyAddCommand(sender, args);
             case "global_energy_display" -> this.processGlobalEnergyDisplayCommand(sender, args);
-            case "global_energy_join" -> this.processGlobalEnergyJoinCommand(sender, args);
             case "global_energy_set" -> this.processGlobalEnergySetCommand(sender, args);
             case "toggle" -> this.processToggleCommand(sender, args);
             default -> {
@@ -349,73 +343,35 @@ public final class GTMiscCommand extends GTBaseCommand {
                 EnumChatFormatting.RED + formatNumber(eu) + EnumChatFormatting.RESET));
     }
 
-    private void processGlobalEnergyJoinCommand(ICommandSender sender, String[] args) {
-        // Usage is /gt global_energy_join username_of_you username_to_join
-
-        String usernameSubject = args[1];
-        String usernameTeam = args[2];
-
-        String formattedUsernameSubject = EnumChatFormatting.BLUE + usernameSubject + EnumChatFormatting.RESET;
-        String formattedUsernameTeam = EnumChatFormatting.BLUE + usernameTeam + EnumChatFormatting.RESET;
-
-        UUID uuidSubject = SpaceProjectManager.getPlayerUUIDFromName(usernameSubject);
-        UUID uuidTeam = SpaceProjectManager.getPlayerUUIDFromName(usernameTeam);
-
-        if (uuidSubject.equals(uuidTeam)) {
-            // leave team
-            SpaceProjectManager.putInTeam(uuidSubject, uuidSubject);
-            sendChatToPlayer(
-                sender,
-                new ChatComponentTranslation("GT5U.chat.wireless.rejoined", formattedUsernameSubject));
-            return;
-        }
-
-        // join other's team
-
-        if (SpaceProjectManager.getLeader(uuidSubject)
-            .equals(SpaceProjectManager.getLeader(uuidTeam))) {
-            sendChatToPlayer(sender, new ChatComponentTranslation("GT5U.chat.wireless.same_network"));
-            return;
-        }
-
-        SpaceProjectManager.putInTeam(uuidSubject, uuidTeam);
-
-        sendChatToPlayer(
-            sender,
-            new ChatComponentTranslation("GT5U.chat.wireless.joined", formattedUsernameSubject, formattedUsernameTeam));
-        sendChatToPlayer(
-            sender,
-            new ChatComponentTranslation(
-                "GT5U.chat.wireless.join_undo",
-                "/gt global_energy_join " + formattedUsernameSubject + " " + formattedUsernameSubject));
-    }
-
     private void processGlobalEnergyDisplayCommand(ICommandSender sender, String[] args) {
         // Usage is /gt global_energy_display username.
 
         String username = args[1];
         String formatted_username = EnumChatFormatting.BLUE + username + EnumChatFormatting.RESET;
-        UUID userUUID = SpaceProjectManager.getPlayerUUIDFromName(username);
+        Team team = TeamManager.getTeamByPlayer(SpaceProjectManager.getPlayerUUIDFromName(username));
 
-        if (!SpaceProjectManager.isInTeam(userUUID)) {
+        if (team == null) {
             sendChatToPlayer(sender, new ChatComponentTranslation("GT5U.chat.wireless.no_network", formatted_username));
             return;
         }
-        UUID teamUUID = SpaceProjectManager.getLeader(userUUID);
 
+        WirelessTeamData data = (WirelessTeamData) team.getData(WirelessTeamData.DATA_KEY);
         sendChatToPlayer(
             sender,
             new ChatComponentTranslation(
                 "GT5U.chat.wireless.balance",
                 formatted_username,
-                EnumChatFormatting.RED + formatNumber(getUserEU(userUUID)) + EnumChatFormatting.RESET));
-        if (!userUUID.equals(teamUUID)) sendChatToPlayer(
-            sender,
-            new ChatComponentTranslation(
-                "GT5U.chat.wireless.member",
-                formatted_username,
-                EnumChatFormatting.BLUE + SpaceProjectManager.getPlayerNameFromUUID(teamUUID)
-                    + EnumChatFormatting.RESET));
+                new ChatComponentNumber(data.wirelessEnergy)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        if (team.getMembers()
+            .size() > 1) {
+            sendChatToPlayer(
+                sender,
+                new ChatComponentTranslation(
+                    "GT5U.chat.wireless.member",
+                    formatted_username,
+                    EnumChatFormatting.BLUE + team.getTeamName() + EnumChatFormatting.RESET));
+        }
     }
 
     private static String[] patternNames() {
