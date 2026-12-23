@@ -1,7 +1,6 @@
 package gtPlusPlus.xmod.gregtech.loaders;
 
 import static gregtech.api.recipe.RecipeMaps.extruderRecipes;
-import static gregtech.api.util.GTRecipeBuilder.TICKS;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -70,7 +69,7 @@ public class RecipeGenExtruder extends RecipeGenBase {
             GTValues.RA.stdBuilder()
                 .itemInputs(itemIngot, shape_Plate)
                 .itemOutputs(itemPlate)
-                .duration(10 * TICKS)
+                .duration(Math.max(material.getMass(), 1L))
                 .eut(material.voltageMultiplier)
                 .addTo(extruderRecipes);
         }
