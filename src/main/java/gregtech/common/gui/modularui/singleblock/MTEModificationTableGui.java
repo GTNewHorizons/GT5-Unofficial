@@ -235,7 +235,6 @@ public class MTEModificationTableGui {
 
     private static TextWidget<?> label(IKey key) {
         return new TextWidget<>(key).widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN_TITLE)
-            .background(GTGuiTextures.MODIFICATION_TABLE_BUTTON_SELECTED)
             .alignment(Alignment.Center);
     }
 
@@ -306,6 +305,7 @@ public class MTEModificationTableGui {
     }
 
     private void addAugmentPage(ParentWidget<?> container, EntityPlayer player) {
+        addCircuit(container, GTGuiTextures.MODIFICATION_TABLE_CIRCUIT);
         container.child(
             label(IKey.dynamicKey(() -> pieceName(MTEModificationTable.PIECE_TYPES[machine.getSelected()])))
                 .pos(GRID_X, GRID_TOP - LABEL_HEIGHT - 2)
@@ -355,7 +355,7 @@ public class MTEModificationTableGui {
                 .tooltip(tooltip -> tooltip.addLine(text("label.frame"))));
 
         container.child(
-            new Widget<>().pos(slotX + 4, frameY + 22)
+            new Widget<>().pos(slotX + 4, frameY + 21)
                 .size(10, 19)
                 .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN)
                 .background(
@@ -483,6 +483,8 @@ public class MTEModificationTableGui {
         int halfWidth = (CONTENT_WIDTH - GAP) / 2;
         addViewButton(framed, views, 0, CONTENT_X, halfWidth, "button.colors");
         addViewButton(framed, views, 1, CONTENT_X + halfWidth + GAP, halfWidth, "button.augments");
+        addCircuit(colorsView, GTGuiTextures.MODIFICATION_TABLE_CIRCUIT);
+        addCircuit(augmentsView, GTGuiTextures.MODIFICATION_TABLE_CIRCUIT);
         addColorTools(colorsView, applyAllSync);
         addStyleRow(colorsView, helmetSync, machine::getHelmetStyle, MechArmorStyle.Helmet.VALUES, ArmorType.Helmet);
         addStyleRow(
@@ -492,6 +494,14 @@ public class MTEModificationTableGui {
             MechArmorStyle.Sleeves.VALUES,
             ArmorType.Chestplate);
         addAugmentVisibility(augmentsView);
+    }
+
+    private static void addCircuit(ParentWidget<?> container, IDrawable circuit) {
+        container.child(
+            new Widget<>().pos(SCREEN_X + 2, SCREEN_Y + 2)
+                .size(SCREEN_WIDTH - 4, SCREEN_HEIGHT - 4)
+                .background(circuit)
+                .widgetTheme(GTWidgetThemes.MODIFICATION_TABLE_SCREEN));
     }
 
     private static void addViewButton(ParentWidget<?> container, PagedWidget.Controller views, int index, int x,

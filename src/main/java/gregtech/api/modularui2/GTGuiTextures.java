@@ -2476,6 +2476,11 @@ public final class GTGuiTextures {
         .fullImage()
         .canApplyTheme()
         .build();
+    public static final UITexture MODIFICATION_TABLE_CIRCUIT = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/circuit_board")
+        .fullImage()
+        .canApplyTheme()
+        .build();
     public static final UITexture MODIFICATION_TABLE_SLOT_PART = UITexture.builder()
         .location(GregTech.ID, "gui/modification_table/slot_part")
         .imageSize(18, 18)
