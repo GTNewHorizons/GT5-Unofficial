@@ -68,7 +68,7 @@ public class CoverItemMeter extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         NBTTagCompound tag = (NBTTagCompound) nbt;
         inverted = tag.getBoolean("invert");
         slot = tag.getInteger("slot");
