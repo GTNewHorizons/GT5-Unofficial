@@ -3283,6 +3283,9 @@ item.BasicGenericChemItem.14.name=固体酸催化剂
 //Added 30/05/22
 item.BasicGenericChemItem.15.name=无尽突变催化剂
 
+# GUI
+gtplusplus.blockspecialcasings.3.8.name=太阳能反射器
+
 # Multiblocks
 gt.blockmachines.chemicalplant.controller.tier.single.name=埃克森美孚化工厂
 gt.blockmachines.fusioncomputer.tier.09.name=核聚变反应堆控制电脑 Mk-IV
