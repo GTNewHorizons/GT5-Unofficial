@@ -791,7 +791,7 @@ public abstract class MetaGeneratedTool extends MetaBaseItem
 
     public IToolStats getToolStats(ItemStack aStack) {
         isItemStackUsable(aStack);
-        return getToolStatsInternal(aStack);
+        return getToolStatsReadOnly(aStack);
     }
 
     public byte getToolMaxMode(ItemStack aStack) {
@@ -802,7 +802,11 @@ public abstract class MetaGeneratedTool extends MetaBaseItem
         return 1;
     }
 
-    private IToolStats getToolStatsInternal(ItemStack aStack) {
+    /**
+     * Returns tool stats without running {@link #isItemStackUsable(ItemStack)} enchantment synchronization.
+     */
+    public IToolStats getToolStatsReadOnly(ItemStack aStack) {
+        if (aStack == null) return null;
         if (aStack.getItem() instanceof ItemGTToolbox) {
             aStack = ToolboxUtil.getSelectedTool(aStack)
                 .orElse(null);
@@ -941,7 +945,7 @@ public abstract class MetaGeneratedTool extends MetaBaseItem
     @Override
     public boolean isItemStackUsable(ItemStack aStack) {
         if (aStack == null) return false;
-        IToolStats tStats = getToolStatsInternal(aStack);
+        IToolStats tStats = getToolStatsReadOnly(aStack);
         if (aStack.getItemDamage() % 2 != 0 || tStats == null) {
             ItemStackNBT.removeTag(aStack, "ench");
             return false;
