@@ -123,7 +123,7 @@ public class CoverOverflowValve extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         if (nbt instanceof NBTTagCompound tag) {
             overflowPoint = tag.getInteger("overflowPoint");
             voidingRate = tag.getInteger("voidingRate");
