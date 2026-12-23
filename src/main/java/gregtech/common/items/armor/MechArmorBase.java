@@ -68,11 +68,13 @@ import thaumcraft.api.nodes.IRevealer;
         @Interface(iface = "thaumcraft.api.IGoggles", modid = ModIDs.THAUMCRAFT),
         @Interface(iface = "thaumcraft.api.nodes.IRevealer", modid = ModIDs.THAUMCRAFT),
         @Interface(iface = "net.dries007.holoInventory.api.IHoloGlasses", modid = ModIDs.HOLO_INVENTORY),
-        @Interface(iface = "vazkii.botania.api.mana.IManaDiscountArmor", modid = ModIDs.BOTANIA) })
+        @Interface(iface = "vazkii.botania.api.mana.IManaDiscountArmor", modid = ModIDs.BOTANIA),
+        @Interface(iface = "vazkii.botania.api.mana.IManaGivingItem", modid = ModIDs.BOTANIA) })
 
-public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISpecialArmor, ISpecialElectricItem,
-    IGoggles, IRevealer, IVisDiscountGear, IArmorApiaristMulti, IHazardProtector, ICustomDamageItem,
-    net.dries007.holoInventory.api.IHoloGlasses, vazkii.botania.api.mana.IManaDiscountArmor {
+public class MechArmorBase extends ItemArmor
+    implements IKeyPressedListener, ISpecialArmor, ISpecialElectricItem, IGoggles, IRevealer, IVisDiscountGear,
+    IArmorApiaristMulti, IHazardProtector, ICustomDamageItem, net.dries007.holoInventory.api.IHoloGlasses,
+    vazkii.botania.api.mana.IManaDiscountArmor, vazkii.botania.api.mana.IManaGivingItem {
 
     protected IIcon coreIcon;
     protected IIcon frameIcon;
