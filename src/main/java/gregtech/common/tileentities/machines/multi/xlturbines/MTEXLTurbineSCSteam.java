@@ -23,8 +23,6 @@ import gtPlusPlus.core.util.math.MathUtils;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
 
-    private boolean isUsingDenseSteam;
-
     public MTEXLTurbineSCSteam(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
     }
@@ -62,7 +60,7 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
             .beginStructureBlock(9, 9, 29, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_5th_layer"))
             .addCasing(minCasingAmount() + "-440", getCasing().getLocalizedName(), false)
-            .addCasing("100", getRotorCasing().getLocalizedName(), false)
+            .addCasing("99", getRotorCasing().getLocalizedName(), false)
             .addCasing("36", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
             .addCasing("34", OrePrefixes.frameGt.getLocalizedNameForItem(getFrameMaterial()), false)
             .addCasing("20", Casings.MVSolenoidSuperconductorCoil.getLocalizedName(), false)
@@ -116,12 +114,13 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
                 } else if (!isUsingDenseSteam) {
                     continue;
                 }
-                denseFlow = Math
-                    .min(aFluids.get(i).amount, MathUtils.safeInt((long) Math.ceil(remainingFlow / 1000.0d)));
+                denseFlow = Math.min(
+                    aFluids.get(i).amount,
+                    MathUtils.safeInt((long) Math.ceil(remainingFlow / (double) DENSE_STEAM_RATIO)));
                 if (denseFlow <= 0) {
                     continue;
                 }
-                int effectiveFlow = Math.min(remainingFlow, denseFlow * 1000);
+                int effectiveFlow = Math.min(remainingFlow, denseFlow * DENSE_STEAM_RATIO);
                 depleteInput(new FluidStack(aFluids.get(i), denseFlow));
                 storedFluid += denseFlow;
                 remainingFlow -= effectiveFlow;

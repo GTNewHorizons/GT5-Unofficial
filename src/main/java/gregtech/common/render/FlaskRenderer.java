@@ -14,6 +14,7 @@ import com.gtnewhorizon.gtnhlib.util.ItemRenderUtil;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.enums.Textures;
 import gregtech.common.items.ItemVolumetricFlask;
 
 @SideOnly(Side.CLIENT)
@@ -32,7 +33,11 @@ public final class FlaskRenderer implements IItemRenderer {
 
     @Override
     public void renderItem(ItemRenderType type, ItemStack item, Object... data) {
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT);
+        GL11.glPushAttrib(
+            GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
+                | GL11.GL_DEPTH_BUFFER_BIT
+                | GL11.GL_CURRENT_BIT
+                | GL11.GL_TEXTURE_BIT);
 
         try {
             ItemVolumetricFlask cell = (ItemVolumetricFlask) item.getItem();
@@ -48,6 +53,9 @@ public final class FlaskRenderer implements IItemRenderer {
                 IIcon iconWindow = cell.iconWindow;
                 Fluid fluid = fs.getFluid();
                 IIcon fluidIcon = fluid.getIcon(fs);
+                if (fluidIcon == null) {
+                    fluidIcon = Textures.GlobalIcons.RENDERING_ERROR.getIcon();
+                }
                 int fluidColor = fluid.getColor(fs);
 
                 Minecraft.getMinecraft().renderEngine.bindTexture(TextureMap.locationItemsTexture);

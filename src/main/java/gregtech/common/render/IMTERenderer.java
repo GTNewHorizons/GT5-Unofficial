@@ -1,6 +1,5 @@
 package gregtech.common.render;
 
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.AxisAlignedBB;
 
 import com.google.common.io.ByteArrayDataInput;
@@ -46,15 +45,11 @@ public interface IMTERenderer {
         IGregTechTileEntity tile = mte.getBaseMetaTileEntity();
         if (tile.isClientSide()) return;
 
-        double maxDistSq = getMaxRenderDistanceSquared();
         int x = tile.getXCoord();
         int y = tile.getYCoord();
         int z = tile.getZCoord();
 
-        tile.getWorld().playerEntities.stream()
-            .filter(player -> player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) <= maxDistSq)
-            .forEach(
-                player -> GTValues.NW
-                    .sendToPlayer(new GTPacketClientMTERendererData(x, y, z, this), (EntityPlayerMP) player));
+        GTValues.NW
+            .sendPacketToAllPlayersInRange(tile.getWorld(), new GTPacketClientMTERendererData(x, y, z, this), x, z);
     }
 }
