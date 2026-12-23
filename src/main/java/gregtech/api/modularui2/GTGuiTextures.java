@@ -2479,6 +2479,7 @@ public final class GTGuiTextures {
     public static final UITexture MODIFICATION_TABLE_CIRCUIT = UITexture.builder()
         .location(GregTech.ID, "gui/modification_table/circuit_board")
         .fullImage()
+        .name(GTTextureIds.BACKGROUND_MODIFICATION_TABLE_CIRCUIT)
         .canApplyTheme()
         .build();
     public static final UITexture MODIFICATION_TABLE_SLOT_PART = UITexture.builder()

@@ -86,6 +86,13 @@ public final class GTWidgetThemes {
         .defaultHoverTheme(null)
         .register();
 
+    public static WidgetThemeKey<WidgetTheme> BACKGROUND_MODIFICATION_TABLE_CIRCUIT = themeApi
+        .widgetThemeKeyBuilder("backgroundModificationTableCircuit", WidgetTheme.class)
+        .defaultTheme(
+            new WidgetTheme(0, 0, GTGuiTextures.MODIFICATION_TABLE_CIRCUIT, Color.WHITE.main, 0xFAFAFA, false, 0))
+        .defaultHoverTheme(null)
+        .register();
+
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_REDSTONE_SNIFFER = themeApi
         .widgetThemeKeyBuilder("backgroundRedstoneSniffer", WidgetTheme.class)
         .defaultTheme(
