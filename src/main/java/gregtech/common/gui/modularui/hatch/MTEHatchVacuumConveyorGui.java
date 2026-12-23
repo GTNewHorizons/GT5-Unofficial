@@ -97,7 +97,10 @@ public class MTEHatchVacuumConveyorGui extends MTEHatchBaseGui<MTEHatchVacuumCon
             .equals(CircuitComponentPacket::equals)
             .build();
         syncManager.syncValue("contents", contentsSyncHandler);
-        syncManager.registerSyncedAction("voidCCs", Side.SERVER, p -> machine.contents = new CircuitComponentPacket());
+        syncManager.registerSyncedAction("voidCCs", Side.SERVER, p -> {
+            machine.contents = new CircuitComponentPacket();
+            machine.markDirty();
+        });
         syncManager.registerSyncedAction("dumpCCs", Side.SERVER, p -> {
             ItemStack stack = machine.inventoryHandler.getStackInSlot(0);
             if (stack == null) return;
@@ -129,6 +132,7 @@ public class MTEHatchVacuumConveyorGui extends MTEHatchBaseGui<MTEHatchVacuumCon
                 }
             }
             machine.contents = new CircuitComponentPacket(leftovers);
+            machine.markDirty();
         });
     }
 
