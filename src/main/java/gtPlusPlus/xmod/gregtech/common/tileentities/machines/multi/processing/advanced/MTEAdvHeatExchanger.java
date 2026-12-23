@@ -29,16 +29,19 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -54,7 +57,6 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.items.ItemIntegratedCircuit;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
-import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -79,7 +81,7 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
         .<MTEAdvHeatExchanger>builder()
         .addShape(STRUCTURE_PIECE_MAIN, transpose(structure))
         .addElement('P', Casings.TungstensteelPipeCasing.asElement())
-        .addElement('F', ofFrame(MaterialsAlloy.TALONITE))
+        .addElement('F', ofFrame(Materials.Talonite))
         .addElement(
             'C',
             ofChain(
@@ -137,14 +139,17 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
             .put("min_circuit", MIN_CIRCUIT_CONFIG);
         putCoolantVars(vars, "lava", "lava");
         putCoolantVars(vars, "coolant", "ic2hotcoolant");
-        putCoolantVars(vars, "salt", "molten.solarsalthot");
+        putCoolantVars(vars, "salt", LHECoolantRegistry.solarSaltHotName());
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.extra_large_heat_exchanger"))
             .addMarkdown(new ResourceLocation("gregtech", "advanced-heat-exchanger"), vars.build())
             .beginStructureBlock(5, 9, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
             .addCasing("90-96", Casings.ReinforcedHeatExchangerCasing.getLocalizedName(), false)
             .addCasing("45", Casings.TungstensteelPipeCasing.getLocalizedName(), false)
-            .addCasing("16", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialsAlloy.TALONITE), false)
+            .addCasing(
+                "16",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Talonite)),
+                false)
             .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_edge_casing"), 1)
             .addInputHatch(
                 "2+",
@@ -287,7 +292,7 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
                 addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", generatedEU)); // Generate
                                                                                                    // superheated steam
             } else {
-                addOutputPartial(Materials.Steam.getGas(generatedEU)); // Generate regular steam
+                addOutputPartial(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, generatedEU));
             }
         } else {
             GTLog.writeExplosionLog(this, "had no more Distilled water!");

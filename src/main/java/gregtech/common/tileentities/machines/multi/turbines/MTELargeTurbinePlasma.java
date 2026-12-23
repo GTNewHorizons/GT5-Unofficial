@@ -10,17 +10,19 @@ import java.util.ArrayList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.ruling_0.materiallib.api.Material;
+
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -53,7 +55,7 @@ public class MTELargeTurbinePlasma extends MTELargeTurbineBase {
     }
 
     @Override
-    public Materials getFrameMaterial() {
+    public Material getFrameMaterial() {
         return Materials.TungstenSteel;
     }
 
@@ -85,7 +87,10 @@ public class MTELargeTurbinePlasma extends MTELargeTurbineBase {
             .addMarkdown(new ResourceLocation("gregtech", "large-plasma-turbine"))
             .beginStructureBlock(3, 3, 6, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
-            .addCasing("14", OrePrefixes.frameGt.getLocalizedNameForItem(getFrameMaterial()), false)
+            .addCasing(
+                "14",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(getFrameMaterial())),
+                false)
             .addCasing("8-14", getTurbineCasing().getLocalizedName(), false)
             .addCasing("12", getPipeCasing().getLocalizedName(), false)
             .addDynamoHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.back_center_turbine_casing"), 2)
@@ -152,17 +157,9 @@ public class MTELargeTurbinePlasma extends MTELargeTurbineBase {
             }
         }
 
-        // Output the depowered fluid (e.g. plasma.helium -> helium or molten.helium)
-        String fn = FluidRegistry.getFluidName(firstFuelType);
-        String[] nameSegments = fn.split("\\.", 2);
-        if (nameSegments.length == 2) {
-            String outputName = nameSegments[1];
-            FluidStack output = FluidRegistry.getFluidStack(outputName, totalFlow);
-            if (output == null) {
-                output = FluidRegistry.getFluidStack("molten." + outputName, totalFlow);
-            }
-            if (output != null) addOutputPartial(output);
-        }
+        FluidStack output = MaterialUtils
+            .depletedPlasma(MaterialUtils.materialOfFluid(firstFuelType.getFluid()), totalFlow);
+        if (output != null) addOutputPartial(output);
 
         if (totalFlow <= 0) return 0;
 

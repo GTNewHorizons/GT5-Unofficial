@@ -21,15 +21,18 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.misc.GTStructureChannels;
@@ -100,7 +103,10 @@ public class MTESOFuelCellMK1 extends MTESOFuelCellBase<MTESOFuelCellMK1> {
             .beginStructureBlock(3, 3, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
             .addCasing("12-13", Casings.CleanStainlessSteelMachineCasing.getLocalizedName(), false)
-            .addCasing("18", OrePrefixes.sheetmetal.getLocalizedNameForItem(Materials.StainlessSteel), false)
+            .addCasing(
+                "18",
+                OrePrefixes.sheetmetal.getLocalizedNameForItem(MaterialUtils.internalName(Materials.StainlessSteel)),
+                false)
             .addCasing(
                 "6",
                 StatCollector
@@ -130,6 +136,6 @@ public class MTESOFuelCellMK1 extends MTESOFuelCellBase<MTESOFuelCellMK1> {
 
     @Override
     public FluidStack getSteamOutput(long stackSize) {
-        return Materials.Steam.getGas(stackSize);
+        return MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, (int) stackSize);
     }
 }

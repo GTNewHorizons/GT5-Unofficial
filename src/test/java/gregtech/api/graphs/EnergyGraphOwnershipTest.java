@@ -29,6 +29,7 @@ import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.api.metatileentity.implementations.MTETransformer;
+import gregtech.api.metatileentity.implementations.TestCables;
 import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.common.GTProxy;
 import ic2.api.energy.tile.IEnergySink;
@@ -237,7 +238,7 @@ class EnergyGraphOwnershipTest {
         base.yCoord = 64;
         base.zCoord = z;
         base.setWorldObj(world);
-        MTECable cable = new MTECable("ownership", .5f, null, 0, 64, 128, false, false);
+        MTECable cable = TestCables.cable("ownership", 0, 64, 128);
         for (ForgeDirection side : sides) cable.mConnections |= (byte) side.flag;
         cable.setBaseMetaTileEntity(base);
         base.mConnections = cable.mConnections;

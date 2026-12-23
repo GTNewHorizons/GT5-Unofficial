@@ -51,7 +51,7 @@ public class TileIC2EnergySink extends TileEntity implements IEnergySink {
              * and one of them is a GT cable that doesn't have anywhere to send its energy, the distribution will be a
              * bit weird. In that case, use only one cable or a transformer.
              */
-            return (cableMeta.mVoltage * cableMeta.mAmperage);
+            return (cableMeta.getVoltage() * cableMeta.getAmperage());
         } else return myMeta.getEUCapacity() - myMeta.getStoredEU();
     }
 
@@ -62,7 +62,7 @@ public class TileIC2EnergySink extends TileEntity implements IEnergySink {
      */
     @Override
     public int getSinkTier() {
-        return GTUtility.getTier(cableMeta != null ? cableMeta.mVoltage : myMeta.getInputVoltage());
+        return GTUtility.getTier(cableMeta != null ? cableMeta.getVoltage() : myMeta.getInputVoltage());
     }
 
     /**
@@ -78,7 +78,7 @@ public class TileIC2EnergySink extends TileEntity implements IEnergySink {
     @Override
     public double injectEnergy(ForgeDirection directionFrom, double amount, double voltage) {
 
-        final long inputVoltage = cableMeta != null ? cableMeta.mVoltage : myMeta.getInputVoltage();
+        final long inputVoltage = cableMeta != null ? cableMeta.getVoltage() : myMeta.getInputVoltage();
         final long amps = (long) Math.max(amount / inputVoltage, 1.0);
         final long euPerAmp = Math.min((long) (amount / amps), inputVoltage);
 

@@ -19,15 +19,18 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.HatchElement;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -150,8 +153,9 @@ public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBa
 
     @Override
     public @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-        if (!this.depleteInput(Materials.SuperCoolant.getFluid(COOLANT_CONSUMED_PER_SEC), true))
-            return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
+        if (!this.depleteInput(
+            MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, COOLANT_CONSUMED_PER_SEC),
+            true)) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
         return super.validateRecipe(recipe);
     }
 
@@ -162,7 +166,8 @@ public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBa
         }
 
         if (ticker % 20 == 0) {
-            FluidStack fluidToBeDrained = Materials.SuperCoolant.getFluid(COOLANT_CONSUMED_PER_SEC);
+            FluidStack fluidToBeDrained = MaterialLibAPI
+                .getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, COOLANT_CONSUMED_PER_SEC);
             if (!drain(coolantInputHatch, fluidToBeDrained, true)) {
                 stopMachine(ShutDownReasonRegistry.outOfFluid(fluidToBeDrained));
                 return false;
@@ -205,7 +210,7 @@ public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBa
             // Nanochip Complex Glass
             .addCasing("24", translateToLocal("gt.blockglass1.8.name"), false)
             // Naquadria Frame Box
-            .addCasing("24", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Naquadria), false)
+            .addCasing("24", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Naquadria)), false)
             // UEV Solenoid Superconductor Coil
             .addCasing("16", translateToLocal("gt.blockcasings.cyclotron_coils.8.name"), false)
             // UHV Solenoid Superconductor Coil

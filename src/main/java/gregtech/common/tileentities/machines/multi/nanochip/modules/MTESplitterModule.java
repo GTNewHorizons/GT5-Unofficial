@@ -31,12 +31,13 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.util.DataStickDisplay;
@@ -149,7 +150,7 @@ public class MTESplitterModule extends MTENanochipAssemblyModuleBase<MTESplitter
             // Nanochip Mesh Interface Casing
             .addCasing("18", translateToLocal("gt.blockcasings12.1.name"), false)
             // Kevlar Frame Box
-            .addCasing("10", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Kevlar), false)
+            .addCasing("10", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Kevlar)), false)
             .addMiscHatch("0+", translateToLocal("GT5U.MBTT.SplitterRedstoneHatch"), translateToLocal("GT5U.tooltip.nac.module.splitter.redstone_hatch"), 4)
             .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)

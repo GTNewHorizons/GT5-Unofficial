@@ -45,16 +45,19 @@ import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
-import gregtech.api.interfaces.IOreMaterial;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.objects.XSTR;
@@ -67,8 +70,6 @@ import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEQuadcellPlasmaColliderGui;
 import gregtech.common.render.IMTERenderer;
 import gregtech.common.tileentities.machines.multi.foundry.FoundryRenderUtils;
-import gtPlusPlus.core.material.Material;
-import gtPlusPlus.core.material.MaterialsElements;
 import io.netty.buffer.ByteBuf;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -297,7 +298,7 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
         if (FORCE_CURRENT_DR > 0 && RUNITE_CURRENT_DR > 0 && CELESTIAL_TUNGSTEN_CURRENT_DR > 0) {
             if (residueCycles == CYCLES_FOR_RESIDUE) {
                 int residueOutput = Math.floorDiv(drainedSinceLastOutput, RESIDUE_CONVERSION_DIVISOR);
-                addOutput(Materials.CollisionResidue.getFluid(residueOutput));
+                addOutput(MaterialLibAPI.getFluidStack(Materials.CollisionResidue, FluidShapes.fluidGt, residueOutput));
                 residueCycles = 0;
                 drainedSinceLastOutput = 0;
             }
@@ -694,8 +695,7 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
 
     public void drawRing(PlasmaType plasma) {
         FoundryRenderUtils.ringShader.use();
-        short[] rgba = plasma.material.get()
-            .getRGBA();
+        short[] rgba = MaterialUtils.rgba(plasma.material.get());
         float r = rgba[0] / 255f;
         float g = rgba[1] / 255f;
         float b = rgba[2] / 255f;
@@ -731,8 +731,7 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
 
         IIcon icon = plasma.getIcon();
 
-        short[] rgba = plasma.material.get()
-            .getRGBA();
+        short[] rgba = MaterialUtils.rgba(plasma.material.get());
         float r = bloom ? rgba[0] / 255f : 0;
         float g = bloom ? rgba[1] / 255f : 0;
         float b = bloom ? rgba[2] / 255f : 0;
@@ -791,10 +790,10 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
 
     public enum PlasmaType {
 
-        FORCE("ForceDR", "ForceBoost", 10_000, 0.15f, 200_000, () -> MaterialsElements.STANDALONE.FORCE),
-        RUNITE("RuniteDR", "RuniteBoost", 20_000, 0.1f, 800_000, () -> MaterialsElements.STANDALONE.RUNITE),
+        FORCE("ForceDR", "ForceBoost", 10_000, 0.15f, 200_000, () -> Materials.Force),
+        RUNITE("RuniteDR", "RuniteBoost", 20_000, 0.1f, 800_000, () -> Materials.Runite),
         CELESTIAL("CelestialTungstenDR", "CelestialTungstenBoost", 80_000, 0.05f, 3_200_000,
-            () -> MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN),
+            () -> Materials.CelestialTungsten),
         ORIKALKUM("OrikalkumDR", "OrikalkumBoost", 320_000, 1.5f, 8_000_000, () -> Materials.Orikalkum);
 
         private final String syncKey;
@@ -802,10 +801,10 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
         private final int maxDR;
         private final float maxBoost;
         private final int density;
-        private final Supplier<IOreMaterial> material;
+        private final Supplier<Material> material;
 
         PlasmaType(String syncKey, String boostSyncKey, int maxDrainRate, float maxBoost, int density,
-            Supplier<IOreMaterial> material) {
+            Supplier<Material> material) {
             this.syncKey = syncKey;
             this.boostSyncKey = boostSyncKey;
             this.maxDR = maxDrainRate;
@@ -827,14 +826,12 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
         }
 
         public int getRGB() {
-            short[] rgba = material.get()
-                .getRGBA();
+            short[] rgba = MaterialUtils.rgba(material.get());
             return Color.rgb(rgba[0], rgba[1], rgba[2]);
         }
 
         public String getLocalName() {
-            return material.get()
-                .getLocalizedName();
+            return MaterialUtils.localizedName(material.get());
         }
 
         public FluidStack getFluid() {
@@ -842,23 +839,12 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
         }
 
         public FluidStack getFluid(int amount) {
-            IOreMaterial m = material.get();
-            if (m instanceof Material gtppMaterial) {
-                return new FluidStack(gtppMaterial.getPlasma(), amount);
-            } else if (m instanceof Materials gtMaterial) {
-                return gtMaterial.getPlasma(amount);
-            } else throw new IllegalStateException();
+            return MaterialLibAPI.getFluidStack(material.get(), FluidShapes.fluidPlasma, amount);
         }
 
         public IIcon getIcon() {
-            IOreMaterial m = material.get();
-
-            if (m instanceof Material gtppMat) {
-                return gtppMat.getPlasma()
-                    .getIcon();
-            } else if (m instanceof Materials gtMat) {
-                return gtMat.mPlasma.getIcon();
-            } else throw new IllegalStateException();
+            return MaterialLibAPI.getFluid(material.get(), FluidShapes.fluidPlasma)
+                .getIcon();
         }
 
     }

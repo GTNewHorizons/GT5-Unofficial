@@ -13,8 +13,10 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
-import gregtech.api.enums.Materials;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -28,7 +30,8 @@ import gregtech.common.gui.modularui.hatch.AntimatterOutputHatchGui;
 @IMetaTileEntity.SkipGenerateDescription
 public class AntimatterOutputHatch extends MTEHatchOutput {
 
-    private static final FluidStack ANTIMATTER = Materials.Antimatter.getFluid(1);
+    private static final FluidStack ANTIMATTER = MaterialLibAPI
+        .getFluidStack(Materials.Antimatter, FluidShapes.fluidGt, 1);
 
     private static final String DATA_STICK_DATA_TYPE = "AntimatterOutputHatch";
 

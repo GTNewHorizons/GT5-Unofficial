@@ -40,6 +40,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
+import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.validMTEList;
 import static gregtech.api.util.StringUtils.voltageTooltipFormatted;
 import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
@@ -83,14 +84,15 @@ import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
@@ -136,7 +138,7 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
     private static final String[] SETUP_PHASE_KEYS = { "kubatech.gui.text.operating", "kubatech.gui.text.input",
         "kubatech.gui.text.output" };
 
-    private static final Fluid WEEDEX_FLUID = Materials.WeedEX9000.mFluid;
+    private static final Fluid WEEDEX_FLUID = MaterialLibAPI.getFluid(Materials.WeedEX9000, FluidShapes.fluidGt);
     private static final List<ItemStack> FERTILIZER_ITEM_LIST = new ArrayList<>();
 
     public static void addFertilizerItem(ItemStack fertilizer) {
@@ -235,7 +237,7 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
                 .casingIndex(CASING.textureId)
                 .hint(1)
                 .buildAndChain(onElementPass(t -> t.mCasing++, CASING.asElement())))
-        .addElement('f', ofBlock(GregTechAPI.sBlockFrames, 316))
+        .addElement('f', ofFrame(Materials.TungstenSteel))
         .addElement(
             'l',
             ProjectRedIllumination.isModLoaded()

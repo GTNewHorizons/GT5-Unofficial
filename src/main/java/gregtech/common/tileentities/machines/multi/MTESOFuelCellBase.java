@@ -17,10 +17,12 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -91,7 +93,8 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
 
                     if (this.depleteInput(liquid)) {
 
-                        if (!this.depleteInput(Materials.Oxygen.getGas(this.oxygenPerTick))) {
+                        if (!this.depleteInput(
+                            MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, this.oxygenPerTick))) {
                             this.mEUt = 0;
                             this.mEfficiency = 0;
                             return CheckRecipeResultRegistry.NO_FUEL_FOUND;

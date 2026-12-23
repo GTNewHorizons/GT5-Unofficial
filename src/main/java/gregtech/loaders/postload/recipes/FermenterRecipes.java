@@ -6,8 +6,11 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
 import static net.minecraftforge.fluids.FluidRegistry.getFluidStack;
 
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.Materials;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
 public class FermenterRecipes implements Runnable {
@@ -16,14 +19,14 @@ public class FermenterRecipes implements Runnable {
     public void run() {
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(Materials.Biomass.getFluid(100))
-            .fluidOutputs(Materials.FermentedBiomass.getFluid(100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidGt, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 100))
             .duration(7 * SECONDS + 10 * TICKS)
             .eut(2)
             .addTo(fermentingRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(Materials.Milk.getFluid(50))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidGt, 50))
             .fluidOutputs(getFluidStack("potion.mundane", 25))
             .duration(51 * SECONDS + 4 * TICKS)
             .eut(2)
@@ -73,7 +76,7 @@ public class FermenterRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(getFluidStack("potion.wine", 50))
-            .fluidOutputs(getFluidStack("potion.vinegar", 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Vinegar, FluidShapes.fluidGt, 10))
             .duration(1 * MINUTES + 42 * SECONDS + 8 * TICKS)
             .eut(2)
             .addTo(fermentingRecipes);
@@ -108,21 +111,21 @@ public class FermenterRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(getFluidStack("potion.beer", 75))
-            .fluidOutputs(getFluidStack("potion.vinegar", 50))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Vinegar, FluidShapes.fluidGt, 50))
             .duration(1 * MINUTES + 42 * SECONDS + 8 * TICKS)
             .eut(2)
             .addTo(fermentingRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(getFluidStack("potion.cider", 75))
-            .fluidOutputs(getFluidStack("potion.vinegar", 50))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Vinegar, FluidShapes.fluidGt, 50))
             .duration(1 * MINUTES + 42 * SECONDS + 8 * TICKS)
             .eut(2)
             .addTo(fermentingRecipes);
 
         GTValues.RA.stdBuilder()
             .fluidInputs(getFluidStack("potion.goldencider", 75))
-            .fluidOutputs(getFluidStack("potion.vinegar", 50))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Vinegar, FluidShapes.fluidGt, 50))
             .duration(1 * MINUTES + 42 * SECONDS + 8 * TICKS)
             .eut(2)
             .addTo(fermentingRecipes);

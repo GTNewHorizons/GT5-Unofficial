@@ -27,7 +27,7 @@ import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.TileIC2EnergySink;
 import gregtech.api.metatileentity.implementations.MTECable;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.GTPPMTECable;
+import gregtech.api.metatileentity.implementations.TestCables;
 
 class EnergyTransferTest {
 
@@ -90,20 +90,8 @@ class EnergyTransferTest {
     }
 
     static MTECable cable(Class<? extends MTECable> type, BaseMetaPipeEntity base) {
-        MTECable cable = type == MTECable.class ? spy(new MTECable("test", 0.5f, null, 0, 1, 32, false, false))
-            : type == GTPPMTECable.class
-                ? spy(
-                    new GTPPMTECable(
-                        "test",
-                        0.5f,
-                        (gregtech.api.enums.Materials) null,
-                        0,
-                        1,
-                        32,
-                        false,
-                        false,
-                        new short[4]))
-                : mock(type, withSettings().useConstructor());
+        MTECable cable = type == MTECable.class ? TestCables.cable("test", 0, 1, 32)
+            : mock(type, withSettings().useConstructor());
         when(cable.getBaseMetaTileEntity()).thenReturn(base);
         when(base.getMetaTileEntity()).thenReturn(cable);
         when(base.isServerSide()).thenReturn(true);
@@ -232,30 +220,28 @@ class EnergyTransferTest {
         try (MockedStatic<MinecraftServer> servers = mockStatic(MinecraftServer.class)) {
             servers.when(MinecraftServer::getServer)
                 .thenReturn(mock(MinecraftServer.class));
-            for (Class<? extends MTECable> type : List.of(MTECable.class, GTPPMTECable.class)) {
-                BaseMetaPipeEntity base = mock(BaseMetaPipeEntity.class);
-                MTECable cable = cable(type, base);
-                ConsumerNode consumer = mock(ConsumerNode.class);
-                PowerNode root = root(base, consumer);
+            BaseMetaPipeEntity base = mock(BaseMetaPipeEntity.class);
+            MTECable cable = cable(MTECable.class, base);
+            ConsumerNode consumer = mock(ConsumerNode.class);
+            PowerNode root = root(base, consumer);
 
-                root.mSelfPath = new PowerNodePath(new MetaPipeEntity[] { cable });
-                when(consumer.needsEnergy()).thenReturn(true);
-                when(consumer.injectEnergy(32, 3)).thenReturn(2);
-                when(consumer.injectEnergy(32, 42)).thenReturn(41);
-                TileIC2EnergySink sink = new TileIC2EnergySink(base);
-                assertEquals(35, sink.injectEnergy(ForgeDirection.UNKNOWN, 99, 128));
-                assertEquals(32, sink.injectEnergy(ForgeDirection.UNKNOWN, 1344, 128));
-                verify(cable).transferElectricity(ForgeDirection.UNKNOWN, 32, 3, null);
-                verify(cable).transferElectricity(ForgeDirection.UNKNOWN, 32, 42, null);
-                verify(base).setToFire();
-            }
+            root.mSelfPath = new PowerNodePath(new MetaPipeEntity[] { cable });
+            when(consumer.needsEnergy()).thenReturn(true);
+            when(consumer.injectEnergy(32, 3)).thenReturn(2);
+            when(consumer.injectEnergy(32, 42)).thenReturn(41);
+            TileIC2EnergySink sink = new TileIC2EnergySink(base);
+            assertEquals(35, sink.injectEnergy(ForgeDirection.UNKNOWN, 99, 128));
+            assertEquals(32, sink.injectEnergy(ForgeDirection.UNKNOWN, 1344, 128));
+            verify(cable).transferElectricity(ForgeDirection.UNKNOWN, 32, 3, null);
+            verify(cable).transferElectricity(ForgeDirection.UNKNOWN, 32, 42, null);
+            verify(base).setToFire();
         }
     }
 
     abstract static class ExternalCable extends MTECable {
 
         ExternalCable() {
-            super("test", 0.5f, null, 0, 4, 32, false, false);
+            super("test", TestCables.wireShape());
         }
 
         @Override

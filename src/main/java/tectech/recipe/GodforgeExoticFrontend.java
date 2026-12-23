@@ -23,10 +23,12 @@ import com.gtnewhorizons.modularui.api.math.Pos2d;
 import com.gtnewhorizons.modularui.api.math.Size;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.common.widget.DrawableWidget;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.StackInfo;
-import gregtech.api.enums.Materials;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.recipe.BasicUIPropertiesBuilder;
 import gregtech.api.recipe.NEIRecipePropertiesBuilder;
 import gregtech.api.recipe.RecipeMapFrontend;
@@ -107,8 +109,8 @@ public class GodforgeExoticFrontend extends RecipeMapFrontend {
     }
 
     private static boolean isQuarkGluonRecipe(GTRecipe recipe) {
-        return recipe.mFluidOutputs.length > 0
-            && recipe.mFluidOutputs[0].isFluidEqual(Materials.QuarkGluonPlasma.getFluid(1));
+        return recipe.mFluidOutputs.length > 0 && recipe.mFluidOutputs[0]
+            .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, 1));
     }
 
     @Override
@@ -127,9 +129,9 @@ public class GodforgeExoticFrontend extends RecipeMapFrontend {
                 EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
                     "tt.nei.fog_exotic.chance.tooltip",
                     formatNumber(100 * weights.getChance(fluid))));
-        } else if (fluid.isFluidEqual(Materials.Time.getMolten(1))) {
+        } else if (fluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, 1))) {
             addRangeTooltip(currentTip, MAGMATTER_MIN_TIME, MAGMATTER_MAX_TIME);
-        } else if (fluid.isFluidEqual(Materials.Space.getMolten(1))) {
+        } else if (fluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 1))) {
             addRangeTooltip(currentTip, MAGMATTER_MIN_SPACE, MAGMATTER_MAX_SPACE);
         }
         return currentTip;

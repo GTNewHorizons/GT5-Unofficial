@@ -702,8 +702,8 @@ public class PowerNetworkBuilder {
                             }
                         } else if (sideEntity instanceof IEnergyConnected connected
                             && connected.outputsEnergyTo(side.getOpposite(), false)) {
-                                totalAmperage += cable.mAmperage;
-                                maxVoltage = Math.max(maxVoltage, cable.mVoltage);
+                                totalAmperage += cable.getAmperage();
+                                maxVoltage = Math.max(maxVoltage, cable.getVoltage());
                             } else {
                                 final IEnergySource emitter = sideEntity instanceof IReactorChamber chamber
                                     && chamber.getReactor() instanceof IEnergySource reactorEmitter ? reactorEmitter
@@ -711,9 +711,9 @@ public class PowerNetworkBuilder {
 
                                 if (emitter != null && countedEmitters.add(emitter)) {
                                     final long amps = Math
-                                        .max(1L, (long) (emitter.getOfferedEnergy() / cable.mVoltage));
+                                        .max(1L, (long) (emitter.getOfferedEnergy() / cable.getVoltage()));
                                     totalAmperage += amps;
-                                    maxVoltage = cable.mVoltage;
+                                    maxVoltage = cable.getVoltage();
                                 }
                             }
 

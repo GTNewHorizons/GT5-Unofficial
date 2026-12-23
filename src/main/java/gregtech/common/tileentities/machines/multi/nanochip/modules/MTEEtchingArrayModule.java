@@ -26,11 +26,12 @@ import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.HatchElement;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
@@ -178,7 +179,7 @@ public class MTEEtchingArrayModule extends MTENanochipAssemblyModuleBase<MTEEtch
             // Nanochip Mesh Interface Casing
             .addCasing("24", translateToLocal("gt.blockcasings12.1.name"), false)
             // Enriched Holmium Frame Box
-            .addCasing("17", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.EnrichedHolmium), false)
+            .addCasing("17", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.EnrichedHolmium)), false)
             // Nanochip Complex Glass
             .addCasing("13", translateToLocal("gt.blockglass1.8.name"), false)
             // Shielded Accelerator Casing

@@ -11,15 +11,18 @@ import static net.minecraftforge.fluids.FluidRegistry.getFluidStack;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
-import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
+import gregtech.api.enums.materials.Shapes;
 import gregtech.api.util.GTModHandler;
-import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipeBuilder;
+import gregtech.api.util.GTUtility;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
 public class DistilleryRecipes implements Runnable {
@@ -32,70 +35,70 @@ public class DistilleryRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .circuit(24)
-            .fluidInputs(Materials.Creosote.getFluid(25))
-            .fluidOutputs(Materials.Lubricant.getFluid(8))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 25))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 8))
             .duration(3 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(24)
-            .fluidInputs(Materials.SeedOil.getFluid(8))
-            .fluidOutputs(Materials.Lubricant.getFluid(2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SeedOil, FluidShapes.fluidGt, 8))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 2))
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(24)
-            .fluidInputs(Materials.FishOil.getFluid(8))
-            .fluidOutputs(Materials.Lubricant.getFluid(2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FishOil, FluidShapes.fluidGt, 8))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 2))
             .duration(1 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(24)
-            .fluidInputs(Materials.Oil.getFluid(12))
-            .fluidOutputs(Materials.Lubricant.getFluid(6))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oil, FluidShapes.fluidGt, 12))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 6))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(24)
-            .fluidInputs(Materials.OilLight.getFluid(12))
-            .fluidOutputs(Materials.Lubricant.getFluid(3))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OilLight, FluidShapes.fluidGt, 12))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 3))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(24)
-            .fluidInputs(Materials.OilMedium.getFluid(12))
-            .fluidOutputs(Materials.Lubricant.getFluid(6))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OilMedium, FluidShapes.fluidGt, 12))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 6))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(24)
-            .fluidInputs(Materials.OilHeavy.getFluid(12))
-            .fluidOutputs(Materials.Lubricant.getFluid(9))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OilHeavy, FluidShapes.fluidGt, 12))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 9))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(5)
-            .fluidInputs(Materials.Biomass.getFluid(40))
-            .fluidOutputs(Materials.Water.getFluid(12))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidGt, 40))
+            .fluidOutputs(GTUtility.getWater(12))
             .duration(16 * TICKS)
             .eut(24)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(Materials.Water.getFluid(10))
+            .fluidInputs(GTUtility.getWater(10))
             .fluidOutputs(GTModHandler.getDistilledWater(10))
             .duration(1 * SECONDS + 5 * TICKS)
             .eut(TierEU.RECIPE_ULV)
@@ -119,41 +122,41 @@ public class DistilleryRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .circuit(1)
-            .itemOutputs(Materials.SluiceSand.getDust(1))
-            .fluidInputs(Materials.SluiceJuice.getFluid(1_000))
-            .fluidOutputs(Materials.Water.getFluid(500))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.SluiceSand, Shapes.dust, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(GTUtility.getWater(500))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(6)
-            .fluidInputs(Materials.WoodTar.getFluid(200))
-            .fluidOutputs(Materials.IIIDimethylbenzene.getFluid(30))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.IIIDimethylbenzene, FluidShapes.fluidGt, 30))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(6)
-            .fluidInputs(Materials.CharcoalByproducts.getGas(200))
-            .fluidOutputs(Materials.IIIDimethylbenzene.getFluid(20))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGt, 200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.IIIDimethylbenzene, FluidShapes.fluidGt, 20))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(7)
-            .fluidInputs(Materials.WoodTar.getFluid(200))
-            .fluidOutputs(Materials.IVDimethylbenzene.getFluid(30))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.IVDimethylbenzene, FluidShapes.fluidGt, 30))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(7)
-            .fluidInputs(Materials.CharcoalByproducts.getGas(200))
-            .fluidOutputs(Materials.IVDimethylbenzene.getFluid(20))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGt, 200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.IVDimethylbenzene, FluidShapes.fluidGt, 20))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(distilleryRecipes);
@@ -162,8 +165,8 @@ public class DistilleryRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .circuit(1)
-            .itemOutputs(Materials.Salt.getDust(2))
-            .fluidInputs(Materials.SaltWater.getFluid(1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 2))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(GTModHandler.getDistilledWater(1_000))
             .duration(1 * MINUTES + 20 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -175,8 +178,8 @@ public class DistilleryRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .itemOutputs(fertOutput)
-            .fluidInputs(Materials.FermentedBiomass.getFluid(1_000))
-            .fluidOutputs(Materials.AceticAcid.getFluid(25))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 25))
             .duration(1 * MINUTES + 15 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(distilleryRecipes);
@@ -184,8 +187,8 @@ public class DistilleryRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(2)
             .itemOutputs(fertOutput)
-            .fluidInputs(Materials.FermentedBiomass.getFluid(1_000))
-            .fluidOutputs(Materials.Water.getFluid(375))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(GTUtility.getWater(375))
             .duration(1 * MINUTES + 15 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(distilleryRecipes);
@@ -193,8 +196,8 @@ public class DistilleryRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(3)
             .itemOutputs(fertOutput)
-            .fluidInputs(Materials.FermentedBiomass.getFluid(1_000))
-            .fluidOutputs(Materials.Ethanol.getFluid(150))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 150))
             .duration(1 * MINUTES + 15 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(distilleryRecipes);
@@ -202,8 +205,8 @@ public class DistilleryRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(4)
             .itemOutputs(fertOutput)
-            .fluidInputs(Materials.FermentedBiomass.getFluid(1_000))
-            .fluidOutputs(Materials.Methanol.getFluid(150))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidGt, 150))
             .duration(1 * MINUTES + 15 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(distilleryRecipes);
@@ -211,8 +214,8 @@ public class DistilleryRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(5)
             .itemOutputs(fertOutput)
-            .fluidInputs(Materials.FermentedBiomass.getFluid(1_000))
-            .fluidOutputs(Materials.Ammonia.getGas(100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 100))
             .duration(1 * MINUTES + 15 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(distilleryRecipes);
@@ -220,8 +223,8 @@ public class DistilleryRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(6)
             .itemOutputs(fertOutput)
-            .fluidInputs(Materials.FermentedBiomass.getFluid(1_000))
-            .fluidOutputs(Materials.CarbonDioxide.getGas(400))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 400))
             .duration(1 * MINUTES + 15 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(distilleryRecipes);
@@ -229,8 +232,8 @@ public class DistilleryRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(7)
             .itemOutputs(fertOutput)
-            .fluidInputs(Materials.FermentedBiomass.getFluid(1_000))
-            .fluidOutputs(Materials.Methane.getGas(600))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 600))
             .duration(1 * MINUTES + 15 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(distilleryRecipes);
@@ -238,32 +241,32 @@ public class DistilleryRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(17)
             .itemOutputs(fertOutput)
-            .fluidInputs(Materials.FermentedBiomass.getFluid(1_000))
-            .fluidOutputs(Materials.Biogas.getGas(1_800))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biogas, FluidShapes.fluidGt, 1_800))
             .duration(1 * MINUTES + 20 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(1)
-            .fluidInputs(Materials.Methane.getGas(100))
-            .fluidOutputs(Materials.Biogas.getGas(300))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biogas, FluidShapes.fluidGt, 300))
             .duration(16 * TICKS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidInputs(Materials.HeavyFuel.getFluid(100))
-            .fluidOutputs(Materials.Benzene.getFluid(40))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 40))
             .duration(8 * SECONDS)
             .eut(24)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(3)
-            .fluidInputs(Materials.HeavyFuel.getFluid(100))
-            .fluidOutputs(Materials.Phenol.getFluid(25))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Phenol, FluidShapes.fluidGt, 25))
             .duration(8 * SECONDS)
             .eut(24)
             .addTo(distilleryRecipes);
@@ -271,8 +274,8 @@ public class DistilleryRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .circuit(5)
-            .fluidInputs(Materials.CharcoalByproducts.getGas(200))
-            .fluidOutputs(Materials.Dimethylbenzene.getFluid(20))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGt, 200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Dimethylbenzene, FluidShapes.fluidGt, 20))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distilleryRecipes);
@@ -280,14 +283,14 @@ public class DistilleryRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(new FluidStack(ItemList.sOilExtraHeavy, 10))
-            .fluidOutputs(Materials.OilHeavy.getFluid(15))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.OilHeavy, FluidShapes.fluidGt, 15))
             .duration(16 * TICKS)
             .eut(24)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(1)
-            .fluidInputs(Materials.HeavyFuel.getFluid(10))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 10))
             .fluidOutputs(new FluidStack(ItemList.sToluene, 4))
             .duration(16 * TICKS)
             .eut(24)
@@ -296,23 +299,23 @@ public class DistilleryRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(new FluidStack(ItemList.sToluene, 30))
-            .fluidOutputs(Materials.LightFuel.getFluid(30))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 30))
             .duration(16 * TICKS)
             .eut(24)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(1)
-            .fluidInputs(Materials.Biomass.getFluid(40))
-            .fluidOutputs(Materials.Ethanol.getFluid(20))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidGt, 40))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 20))
             .duration(16 * TICKS)
             .eut(24)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidInputs(Materials.Biomass.getFluid(20))
-            .fluidOutputs(Materials.Biogas.getGas(32))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidGt, 20))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biogas, FluidShapes.fluidGt, 32))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(distilleryRecipes);
@@ -329,7 +332,7 @@ public class DistilleryRecipes implements Runnable {
 
             GTValues.RA.stdBuilder()
                 .circuit(1)
-                .fluidInputs(Materials.Glue.getFluid(8))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 8))
                 .fluidOutputs(getFluidStack("glue", 8))
                 .duration(1 * TICKS)
                 .eut(24)
@@ -338,7 +341,7 @@ public class DistilleryRecipes implements Runnable {
             GTValues.RA.stdBuilder()
                 .circuit(1)
                 .fluidInputs(getFluidStack("glue", 8))
-                .fluidOutputs(Materials.Glue.getFluid(4))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 4))
                 .duration(1 * TICKS)
                 .eut(24)
                 .addTo(distilleryRecipes);
@@ -349,30 +352,30 @@ public class DistilleryRecipes implements Runnable {
     public void distillationTowerRecipes() {
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidInputs(Materials.Creosote.getFluid(1_000))
-            .fluidOutputs(Materials.Lubricant.getFluid(500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 500))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidInputs(Materials.SeedOil.getFluid(1_400))
-            .fluidOutputs(Materials.Lubricant.getFluid(500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SeedOil, FluidShapes.fluidGt, 1_400))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 500))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidInputs(Materials.FishOil.getFluid(1_200))
-            .fluidOutputs(Materials.Lubricant.getFluid(500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FishOil, FluidShapes.fluidGt, 1_200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 500))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(Materials.Water.getFluid(1_000))
+            .fluidInputs(GTUtility.getWater(1_000))
             .fluidOutputs(GTModHandler.getDistilledWater(1_000))
             .duration(1 * SECONDS + 12 * TICKS)
             .eut(TierEU.RECIPE_MV)
@@ -380,32 +383,32 @@ public class DistilleryRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidInputs(Materials.Oil.getFluid(1_000))
-            .fluidOutputs(Materials.Lubricant.getFluid(500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oil, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 500))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidInputs(Materials.OilLight.getFluid(1_000))
-            .fluidOutputs(Materials.Lubricant.getFluid(250))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OilLight, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 250))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidInputs(Materials.OilMedium.getFluid(1_000))
-            .fluidOutputs(Materials.Lubricant.getFluid(500))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OilMedium, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 500))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidInputs(Materials.OilHeavy.getFluid(1_000))
-            .fluidOutputs(Materials.Lubricant.getFluid(750))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OilHeavy, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 750))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
@@ -413,143 +416,144 @@ public class DistilleryRecipes implements Runnable {
         // C15H10N2O2(5HCl) = C15H10N2O2 + 5HCl
 
         GTValues.RA.stdBuilder()
-            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.DiphenylmethaneDiisocyanate, 29L))
-            .fluidInputs(Materials.DiphenylmethaneDiisocyanateMixture.getFluid(1_000))
-            .fluidOutputs(Materials.HydrochloricAcid.getFluid(5_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.DiphenylmethaneDiisocyanate, Shapes.dust, 29))
+            .fluidInputs(
+                MaterialLibAPI.getFluidStack(Materials.DiphenylmethaneDiisocyanateMixture, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 5_000))
             .duration(2 * MINUTES + 5 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .itemOutputs(Materials.Charcoal.getDustSmall(1))
-            .fluidInputs(Materials.CharcoalByproducts.getGas(1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Charcoal, Shapes.dustSmall, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.WoodTar.getFluid(250),
-                Materials.WoodVinegar.getFluid(400),
-                Materials.WoodGas.getGas(250),
-                Materials.IIIDimethylbenzene.getFluid(100))
+                MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.WoodVinegar, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.WoodGas, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.IIIDimethylbenzene, FluidShapes.fluidGt, 100))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidInputs(Materials.WoodTar.getFluid(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.Creosote.getFluid(250),
-                Materials.Phenol.getFluid(100),
-                Materials.Benzene.getFluid(400),
-                Materials.Toluene.getFluid(100),
-                Materials.IIIDimethylbenzene.getFluid(150))
+                MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Phenol, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.IIIDimethylbenzene, FluidShapes.fluidGt, 150))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(3)
-            .fluidInputs(Materials.WoodTar.getFluid(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.Creosote.getFluid(250),
-                Materials.Phenol.getFluid(100),
-                Materials.Benzene.getFluid(400),
-                Materials.Toluene.getFluid(100),
-                Materials.IVDimethylbenzene.getFluid(150))
+                MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Phenol, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.IVDimethylbenzene, FluidShapes.fluidGt, 150))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(3)
-            .itemOutputs(Materials.Charcoal.getDustSmall(1))
-            .fluidInputs(Materials.CharcoalByproducts.getGas(1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Charcoal, Shapes.dustSmall, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.WoodTar.getFluid(250),
-                Materials.WoodVinegar.getFluid(400),
-                Materials.WoodGas.getGas(250),
-                Materials.IVDimethylbenzene.getFluid(100))
+                MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.WoodVinegar, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.WoodGas, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.IVDimethylbenzene, FluidShapes.fluidGt, 100))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(4)
-            .itemOutputs(Materials.Charcoal.getDustSmall(1))
-            .fluidInputs(Materials.CharcoalByproducts.getGas(1_000))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Charcoal, Shapes.dustSmall, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.WoodTar.getFluid(250),
-                Materials.WoodVinegar.getFluid(400),
-                Materials.WoodGas.getGas(250),
-                Materials.Dimethylbenzene.getFluid(20),
-                Materials.IIIDimethylbenzene.getFluid(60),
-                Materials.IVDimethylbenzene.getFluid(20))
+                MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.WoodVinegar, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.WoodGas, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Dimethylbenzene, FluidShapes.fluidGt, 20),
+                MaterialLibAPI.getFluidStack(Materials.IIIDimethylbenzene, FluidShapes.fluidGt, 60),
+                MaterialLibAPI.getFluidStack(Materials.IVDimethylbenzene, FluidShapes.fluidGt, 20))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(4)
-            .fluidInputs(Materials.WoodTar.getFluid(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.Creosote.getFluid(250),
-                Materials.Phenol.getFluid(100),
-                Materials.Benzene.getFluid(400),
-                Materials.Toluene.getFluid(100),
-                Materials.Dimethylbenzene.getFluid(30),
-                Materials.IIIDimethylbenzene.getFluid(90),
-                Materials.IVDimethylbenzene.getFluid(30))
+                MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Phenol, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Dimethylbenzene, FluidShapes.fluidGt, 30),
+                MaterialLibAPI.getFluidStack(Materials.IIIDimethylbenzene, FluidShapes.fluidGt, 90),
+                MaterialLibAPI.getFluidStack(Materials.IVDimethylbenzene, FluidShapes.fluidGt, 30))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(9)
-            .fluidInputs(Materials.OilLight.getFluid(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OilLight, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.SulfuricHeavyFuel.getFluid(70),
-                Materials.SulfuricLightFuel.getFluid(130),
-                Materials.SulfuricNaphtha.getFluid(200),
-                Materials.NaphthenicAcid.getFluid(15),
-                Materials.SulfuricGas.getGas(1600))
+                MaterialLibAPI.getFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 70),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 130),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.NaphthenicAcid, FluidShapes.fluidGt, 15),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 1600))
             .duration(1 * SECONDS + 1 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(9)
-            .fluidInputs(Materials.OilMedium.getFluid(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OilMedium, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.SulfuricHeavyFuel.getFluid(100),
-                Materials.SulfuricLightFuel.getFluid(500),
-                Materials.SulfuricNaphtha.getFluid(1_500),
-                Materials.NaphthenicAcid.getFluid(25),
-                Materials.SulfuricGas.getGas(600))
+                MaterialLibAPI.getFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 1_500),
+                MaterialLibAPI.getFluidStack(Materials.NaphthenicAcid, FluidShapes.fluidGt, 25),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 600))
             .duration(1 * SECONDS + 12 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(9)
-            .fluidInputs(Materials.Oil.getFluid(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oil, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.SulfuricHeavyFuel.getFluid(300),
-                Materials.SulfuricLightFuel.getFluid(1_000),
-                Materials.SulfuricNaphtha.getFluid(400),
-                Materials.NaphthenicAcid.getFluid(50),
-                Materials.SulfuricGas.getGas(1_200))
+                MaterialLibAPI.getFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 300),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.NaphthenicAcid, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 1_200))
             .duration(3 * SECONDS + 4 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(9)
-            .fluidInputs(Materials.OilHeavy.getFluid(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.OilHeavy, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.SulfuricHeavyFuel.getFluid(1_000),
-                Materials.SulfuricLightFuel.getFluid(450),
-                Materials.SulfuricNaphtha.getFluid(150),
-                Materials.NaphthenicAcid.getFluid(50),
-                Materials.SulfuricGas.getGas(600))
+                MaterialLibAPI.getFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 450),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.NaphthenicAcid, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 600))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(distillationTowerRecipes);
@@ -557,21 +561,21 @@ public class DistilleryRecipes implements Runnable {
         // 9C5H12O = 4C6H14O + 5CH4O + 4C4H8
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(Materials.MTBEMixture.getGas(900))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.MTBEMixture, FluidShapes.fluidGt, 900))
             .fluidOutputs(
-                Materials.AntiKnock.getFluid(400),
-                Materials.Methanol.getFluid(500),
-                Materials.Butene.getGas(400))
+                MaterialLibAPI.getFluidStack(Materials.AntiKnock, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 400))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(Materials.MTBEMixtureAlt.getGas(900))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.MTBEMixtureAlt, FluidShapes.fluidGt, 900))
             .fluidOutputs(
-                Materials.AntiKnock.getFluid(400),
-                Materials.Methanol.getFluid(500),
-                Materials.Butane.getGas(400))
+                MaterialLibAPI.getFluidStack(Materials.AntiKnock, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 400))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
@@ -581,32 +585,32 @@ public class DistilleryRecipes implements Runnable {
             : GTValues.emptyItemStackArray;
         GTValues.RA.stdBuilder()
             .itemOutputs(fertOutput)
-            .fluidInputs(Materials.FermentedBiomass.getFluid(1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                Materials.AceticAcid.getFluid(25),
-                Materials.Water.getFluid(375),
-                Materials.Ethanol.getFluid(150),
-                Materials.Methanol.getFluid(150),
-                Materials.Ammonia.getGas(100),
-                Materials.CarbonDioxide.getGas(400),
-                Materials.Methane.getGas(600))
+                MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 25),
+                GTUtility.getWater(375),
+                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 600))
             .duration(3 * SECONDS + 15 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
             .itemOutputs(fertOutput)
-            .fluidInputs(Materials.Biomass.getFluid(3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidGt, 3_000))
             .fluidOutputs(
-                Materials.Ethanol.getFluid(1_800),
-                Materials.Biogas.getGas(8_000),
-                Materials.Water.getFluid(125))
+                MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 1_800),
+                MaterialLibAPI.getFluidStack(Materials.Biogas, FluidShapes.fluidGt, 8_000),
+                GTUtility.getWater(125))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV)
             .addTo(distillationTowerRecipes);
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(ItemList.sOilExtraHeavy, 1_000))
-            .fluidOutputs(Materials.OilHeavy.getFluid(1_500))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.OilHeavy, FluidShapes.fluidGt, 1_500))
             .duration(16 * TICKS)
             .eut(2400)
             .addTo(distillationTowerRecipes);
@@ -614,586 +618,750 @@ public class DistilleryRecipes implements Runnable {
 
     public void universalDistillationTowerRecipes() {
         addUniversalDistillationRecipewithCircuit(
-            Materials.CharcoalByproducts.getGas(1_000),
+            MaterialLibAPI.getFluidStack(Materials.CharcoalByproducts, FluidShapes.fluidGt, 1_000),
             1,
-            new FluidStack[] { Materials.WoodTar.getFluid(250), Materials.WoodVinegar.getFluid(400),
-                Materials.WoodGas.getGas(250), Materials.Dimethylbenzene.getFluid(100) },
-            Materials.Charcoal.getDustSmall(1),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.WoodVinegar, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.WoodGas, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Dimethylbenzene, FluidShapes.fluidGt, 100) },
+            MaterialLibAPI.getStack(Materials.Charcoal, Shapes.dustSmall, 1),
             40,
             256);
 
         addUniversalDistillationRecipewithCircuit(
-            Materials.WoodGas.getGas(1_000),
+            MaterialLibAPI.getFluidStack(Materials.WoodGas, FluidShapes.fluidGt, 1_000),
             1,
-            new FluidStack[] { Materials.CarbonDioxide.getGas(390), Materials.Ethylene.getGas(120),
-                Materials.Methane.getGas(130), Materials.CarbonMonoxide.getGas(240), Materials.Hydrogen.getGas(120) },
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 390),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 120),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 130),
+                MaterialLibAPI.getFluidStack(Materials.CarbonMonoxide, FluidShapes.fluidGt, 240),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 120) },
             GTValues.NI,
             40,
             256);
         addUniversalDistillationRecipewithCircuit(
-            Materials.WoodVinegar.getFluid(1_000),
+            MaterialLibAPI.getFluidStack(Materials.WoodVinegar, FluidShapes.fluidGt, 1_000),
             1,
-            new FluidStack[] { Materials.AceticAcid.getFluid(100), Materials.Water.getFluid(500),
-                Materials.Ethanol.getFluid(10), Materials.Methanol.getFluid(300), Materials.Acetone.getFluid(50),
-                Materials.MethylAcetate.getFluid(10) },
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 100),
+                GTUtility.getWater(500), MaterialLibAPI.getFluidStack(Materials.Ethanol, FluidShapes.fluidGt, 10),
+                MaterialLibAPI.getFluidStack(Materials.Methanol, FluidShapes.fluidGt, 300),
+                MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.MethylAcetate, FluidShapes.fluidGt, 10) },
             GTValues.NI,
             40,
             256);
         addUniversalDistillationRecipewithCircuit(
-            Materials.WoodTar.getFluid(1_000),
+            MaterialLibAPI.getFluidStack(Materials.WoodTar, FluidShapes.fluidGt, 1_000),
             1,
-            new FluidStack[] { Materials.Creosote.getFluid(250), Materials.Phenol.getFluid(100),
-                Materials.Benzene.getFluid(400), Materials.Toluene.getFluid(100),
-                Materials.Dimethylbenzene.getFluid(150) },
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Creosote, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Phenol, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Dimethylbenzene, FluidShapes.fluidGt, 150) },
             GTValues.NI,
             40,
             256);
 
         addUniversalDistillationRecipewithCircuit(
-            Materials.OilLight.getFluid(100),
+            MaterialLibAPI.getFluidStack(Materials.OilLight, FluidShapes.fluidGt, 100),
             1,
-            new FluidStack[] { Materials.SulfuricHeavyFuel.getFluid(7), Materials.SulfuricLightFuel.getFluid(13),
-                Materials.SulfuricNaphtha.getFluid(20), Materials.SulfuricGas.getGas(160) },
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 7),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 13),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 20),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 160) },
             null,
             10,
             96);
         addUniversalDistillationRecipewithCircuit(
-            Materials.OilMedium.getFluid(100),
+            MaterialLibAPI.getFluidStack(Materials.OilMedium, FluidShapes.fluidGt, 100),
             1,
-            new FluidStack[] { Materials.SulfuricHeavyFuel.getFluid(10), Materials.SulfuricLightFuel.getFluid(50),
-                Materials.SulfuricNaphtha.getFluid(150), Materials.SulfuricGas.getGas(60) },
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 10),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 60) },
             null,
             20,
             96);
         addUniversalDistillationRecipewithCircuit(
-            Materials.Oil.getFluid(100),
+            MaterialLibAPI.getFluidStack(Materials.Oil, FluidShapes.fluidGt, 100),
             1,
-            new FluidStack[] { Materials.SulfuricHeavyFuel.getFluid(30), Materials.SulfuricLightFuel.getFluid(100),
-                Materials.SulfuricNaphtha.getFluid(40), Materials.SulfuricGas.getGas(120) },
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 30),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 40),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 120) },
             null,
             30,
             96);
         addUniversalDistillationRecipewithCircuit(
-            Materials.OilHeavy.getFluid(100),
+            MaterialLibAPI.getFluidStack(Materials.OilHeavy, FluidShapes.fluidGt, 100),
             1,
-            new FluidStack[] { Materials.SulfuricHeavyFuel.getFluid(100), Materials.SulfuricLightFuel.getFluid(45),
-                Materials.SulfuricNaphtha.getFluid(15), Materials.SulfuricGas.getGas(60) },
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.SulfuricHeavyFuel, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricLightFuel, FluidShapes.fluidGt, 45),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricNaphtha, FluidShapes.fluidGt, 15),
+                MaterialLibAPI.getFluidStack(Materials.SulfuricGas, FluidShapes.fluidGt, 60) },
             null,
             40,
             288);
 
         // 2 0.5HCl(Diluted) = HCl + H2O
         addUniversalDistillationRecipe(
-            Materials.DilutedHydrochloricAcid.getFluid(2_000),
-            new FluidStack[] { Materials.Water.getFluid(1_000), Materials.HydrochloricAcid.getFluid(1_000) },
+            MaterialLibAPI.getFluidStack(Materials.DilutedHydrochloricAcid, FluidShapes.fluidGt, 2_000),
+            new FluidStack[] { GTUtility.getWater(1_000),
+                MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000) },
             GTValues.NI,
             600,
             64);
 
         addUniversalDistillationRecipe(
-            getFluidStack("potion.vinegar", 40),
-            new FluidStack[] { Materials.AceticAcid.getFluid(5), Materials.Water.getFluid(35) },
+            MaterialLibAPI.getFluidStack(Materials.Vinegar, FluidShapes.fluidGt, 40),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 5),
+                GTUtility.getWater(35) },
             GTValues.NI,
             20,
             64);
 
         addUniversalDistillationRecipe(
-            Materials.CalciumAcetateSolution.getFluid(1_000),
-            new FluidStack[] { Materials.Acetone.getFluid(1_000), Materials.CarbonDioxide.getGas(1_000) },
-            Materials.Quicklime.getDust(2),
+            MaterialLibAPI.getFluidStack(Materials.CalciumAcetateSolution, FluidShapes.fluidGt, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 1_000) },
+            MaterialLibAPI.getStack(Materials.Quicklime, Shapes.dust, 2),
             80,
             480);
 
         addUniversalDistillationRecipe(
-            Materials.DilutedSulfuricAcid.getFluid(3_000),
-            new FluidStack[] { Materials.SulfuricAcid.getFluid(2_000), Materials.Water.getFluid(1_000) },
+            MaterialLibAPI.getFluidStack(Materials.DilutedSulfuricAcid, FluidShapes.fluidGt, 3_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 2_000),
+                GTUtility.getWater(1_000) },
             GTValues.NI,
             600,
             120);
 
         // C3H6O = C2H2O + CH4
         addUniversalDistillationRecipe(
-            Materials.Acetone.getFluid(1_000),
-            new FluidStack[] { Materials.Ethenone.getGas(1_000), Materials.Methane.getGas(1_000) },
+            MaterialLibAPI.getFluidStack(Materials.Acetone, FluidShapes.fluidGt, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethenone, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_000) },
             GTValues.NI,
             80,
             640);
 
         addUniversalDistillationRecipe(
-            Materials.Gas.getGas(1_000),
-            new FluidStack[] { Materials.Butane.getGas(60), Materials.Propane.getGas(70), Materials.Ethane.getGas(100),
-                Materials.Methane.getGas(750), Materials.Helium.getGas(20) },
+            MaterialLibAPI.getFluidStack(Materials.Gas, FluidShapes.fluidGt, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 60),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 70),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 750),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 20) },
             GTValues.NI,
             240,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.Ethylene.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.Ethane.getGas(1_000) },
+            MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 1_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Ethylene.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(2_000) },
+            MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 2_000) },
             null,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Ethylene.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(2_000), Materials.Hydrogen.getGas(2_000) },
+            MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Ethylene.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(1_000) },
-            Materials.Carbon.getDust(1),
+            MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_000) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Ethylene.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(1_000) },
-            Materials.Carbon.getDust(1),
+            MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_000) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Ethylene.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(1_000) },
-            Materials.Carbon.getDust(1),
+            MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_000) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
             120,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.Ethane.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(2_000) },
+            MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 2_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Ethane.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(2_000), Materials.Hydrogen.getGas(2_000) },
+            MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Ethane.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(2_000), Materials.Hydrogen.getGas(4_000) },
+            MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 4_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Ethane.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.Ethylene.getGas(250), Materials.Methane.getGas(1_250) },
-            Materials.Carbon.getDustSmall(1),
+            MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_250) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 1),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Ethane.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.Ethylene.getGas(125), Materials.Methane.getGas(1_375) },
-            Materials.Carbon.getDustTiny(6),
+            MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_375) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 6),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Ethane.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(1_500) },
-            Materials.Carbon.getDustSmall(2),
+            MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_500) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 2),
             120,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.Propene.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.Propane.getGas(500), Materials.Ethylene.getGas(500),
-                Materials.Methane.getGas(500) },
+            MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 500) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Propene.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Ethane.getGas(1_000), Materials.Methane.getGas(1_000) },
+            MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Propene.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(3_000) },
+            MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 3_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Propene.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.Ethylene.getGas(1_000), Materials.Methane.getGas(500) },
-            Materials.Carbon.getDustSmall(2),
+            MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 500) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 2),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Propene.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.Ethylene.getGas(750), Materials.Methane.getGas(750) },
-            Materials.Carbon.getDustSmall(3),
+            MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 750),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 750) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 3),
             180,
             120);
         addUniversalDistillationRecipe(
-            Materials.Propene.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(1_500) },
-            Materials.Carbon.getDustSmall(6),
+            MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_500) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 6),
             180,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.Propane.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.Ethane.getGas(1_000), Materials.Methane.getGas(1_000) },
+            MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Propane.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(3_000) },
+            MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 3_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Propane.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(3_000), Materials.Hydrogen.getGas(2_000) },
+            MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 3_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Propane.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.Ethylene.getGas(750), Materials.Methane.getGas(1_250) },
-            Materials.Carbon.getDustTiny(2),
+            MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 750),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_250) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 2),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Propane.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.Ethylene.getGas(500), Materials.Methane.getGas(1_500) },
-            Materials.Carbon.getDustSmall(1),
+            MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_500) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 1),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Propane.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.Ethylene.getGas(250), Materials.Methane.getGas(1_750) },
-            Materials.Carbon.getDustTiny(4),
+            MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_750) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 4),
             120,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.Butadiene.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.Butene.getGas(667), Materials.Ethylene.getGas(667) },
+            MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 667),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 667) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butadiene.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Butane.getGas(223), Materials.Propene.getGas(223),
-                Materials.Ethane.getGas(400), Materials.Ethylene.getGas(445), Materials.Methane.getGas(223) },
+            MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 223),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 223),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 445),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 223) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butadiene.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Propane.getGas(260), Materials.Ethane.getGas(926),
-                Materials.Ethylene.getGas(389), Materials.Methane.getGas(2_667) },
+            MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 260),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 926),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 389),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 2_667) },
             GTValues.NI,
             112,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butadiene.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.Propene.getGas(750), Materials.Ethylene.getGas(188),
-                Materials.Methane.getGas(188) },
-            Materials.Carbon.getDustSmall(3),
+            MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 750),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 188),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 188) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 3),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butadiene.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.Propene.getGas(125), Materials.Ethylene.getGas(1_125),
-                Materials.Methane.getGas(188) },
-            Materials.Carbon.getDustSmall(3),
+            MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 1_125),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 188) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 3),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butadiene.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.Propene.getGas(125), Materials.Ethylene.getGas(188),
-                Materials.Methane.getGas(1_125) },
-            Materials.Carbon.getDust(1),
+            MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 188),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_125) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
             120,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.Butene.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.Butane.getGas(334), Materials.Propene.getGas(334),
-                Materials.Ethane.getGas(334), Materials.Ethylene.getGas(334), Materials.Methane.getGas(334) },
+            MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 334),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 334),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 334),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 334),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 334) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butene.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Propane.getGas(389), Materials.Ethane.getGas(556),
-                Materials.Ethylene.getGas(334), Materials.Methane.getGas(1_056) },
+            MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 389),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 556),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 334),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_056) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butene.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Ethane.getGas(1_000), Materials.Methane.getGas(2_000) },
+            MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 2_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butene.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.Propene.getGas(750), Materials.Ethylene.getGas(500),
-                Materials.Methane.getGas(250) },
-            Materials.Carbon.getDustSmall(1),
+            MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 750),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 250) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 1),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butene.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.Propene.getGas(200), Materials.Ethylene.getGas(1_300),
-                Materials.Methane.getGas(400) },
-            Materials.Carbon.getDustSmall(1),
+            MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 1_300),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 400) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 1),
             192,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butene.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.Propene.getGas(125), Materials.Ethylene.getGas(313),
-                Materials.Methane.getGas(1_500) },
-            Materials.Carbon.getDustSmall(6),
+            MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 313),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_500) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustSmall, 6),
             120,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.Butane.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.Propane.getGas(667), Materials.Ethane.getGas(667),
-                Materials.Methane.getGas(667) },
+            MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 667),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 667),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 667) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butane.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Ethane.getGas(1_000), Materials.Methane.getGas(2_000) },
+            MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 2_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butane.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(1_000) },
+            MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_000) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butane.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.Propane.getGas(750), Materials.Ethane.getGas(125),
-                Materials.Ethylene.getGas(125), Materials.Methane.getGas(1_063) },
-            Materials.Carbon.getDustTiny(2),
+            MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 750),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_063) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 2),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butane.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.Propane.getGas(125), Materials.Ethane.getGas(750),
-                Materials.Ethylene.getGas(750), Materials.Methane.getGas(438) },
-            Materials.Carbon.getDustTiny(2),
+            MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 750),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 750),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 438) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 2),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Butane.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.Propane.getGas(125), Materials.Ethane.getGas(125),
-                Materials.Ethylene.getGas(125), Materials.Methane.getGas(2_000) },
-            Materials.Carbon.getDustTiny(11),
+            MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 2_000) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 11),
             120,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.Gas.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(1_300), Materials.Hydrogen.getGas(1_500),
-                Materials.Helium.getGas(100) },
+            MaterialLibAPI.getFluidStack(Materials.Gas, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_300),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_500),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 100) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Gas.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(1_400), Materials.Hydrogen.getGas(3_000),
-                Materials.Helium.getGas(150) },
+            MaterialLibAPI.getFluidStack(Materials.Gas, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_400),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 3_000),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 150) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Gas.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Methane.getGas(1_500), Materials.Hydrogen.getGas(4_000),
-                Materials.Helium.getGas(200) },
+            MaterialLibAPI.getFluidStack(Materials.Gas, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_500),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 200) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Gas.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.Propene.getGas(50), Materials.Ethane.getGas(10),
-                Materials.Ethylene.getGas(100), Materials.Methane.getGas(500), Materials.Helium.getGas(50) },
-            Materials.Carbon.getDustTiny(1),
+            MaterialLibAPI.getFluidStack(Materials.Gas, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 10),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 50) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 1),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Gas.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.Propene.getGas(10), Materials.Ethane.getGas(50),
-                Materials.Ethylene.getGas(200), Materials.Methane.getGas(600), Materials.Helium.getGas(70) },
-            Materials.Carbon.getDustTiny(1),
+            MaterialLibAPI.getFluidStack(Materials.Gas, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 10),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 600),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 70) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 1),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Gas.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.Propene.getGas(10), Materials.Ethane.getGas(10),
-                Materials.Ethylene.getGas(300), Materials.Methane.getGas(700), Materials.Helium.getGas(100) },
-            Materials.Carbon.getDustTiny(1),
+            MaterialLibAPI.getFluidStack(Materials.Gas, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 10),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 10),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 300),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 700),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 100) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 1),
             120,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.Naphtha.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.Butane.getGas(800), Materials.Propane.getGas(300),
-                Materials.Ethane.getGas(250), Materials.Methane.getGas(250) },
+            MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 800),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 300),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 250) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Naphtha.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Butane.getGas(200), Materials.Propane.getGas(1_100),
-                Materials.Ethane.getGas(400), Materials.Methane.getGas(400) },
+            MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 1_100),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 400) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Naphtha.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Butane.getGas(125), Materials.Propane.getGas(125),
-                Materials.Ethane.getGas(1_500), Materials.Methane.getGas(1_500) },
+            MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 1_500),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_500) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Naphtha.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.HeavyFuel.getFluid(75), Materials.LightFuel.getFluid(150),
-                Materials.Toluene.getFluid(40), Materials.Benzene.getFluid(150), Materials.Butene.getGas(80),
-                Materials.Butadiene.getGas(150), Materials.Propane.getGas(15), Materials.Propene.getGas(200),
-                Materials.Ethane.getGas(35), Materials.Ethylene.getGas(200), Materials.Methane.getGas(200) },
-            Materials.Carbon.getDustTiny(1),
+            MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 75),
+                MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 40),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 80),
+                MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 15),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 35),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 200) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 1),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Naphtha.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.HeavyFuel.getFluid(50), Materials.LightFuel.getFluid(100),
-                Materials.Toluene.getFluid(30), Materials.Benzene.getFluid(125), Materials.Butene.getGas(65),
-                Materials.Butadiene.getGas(100), Materials.Propane.getGas(30), Materials.Propene.getGas(400),
-                Materials.Ethane.getGas(50), Materials.Ethylene.getGas(350), Materials.Methane.getGas(350) },
-            Materials.Carbon.getDustTiny(2),
+            MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 30),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 65),
+                MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 30),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 350),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 350) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 2),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.Naphtha.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.HeavyFuel.getFluid(25), Materials.LightFuel.getFluid(50),
-                Materials.Toluene.getFluid(20), Materials.Benzene.getFluid(100), Materials.Butene.getGas(50),
-                Materials.Butadiene.getGas(50), Materials.Propane.getGas(15), Materials.Propene.getGas(300),
-                Materials.Ethane.getGas(65), Materials.Ethylene.getGas(500), Materials.Methane.getGas(500) },
-            Materials.Carbon.getDustTiny(3),
+            MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 25),
+                MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 20),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 15),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 300),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 65),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 500) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 3),
             120,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.LightFuel.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.Naphtha.getFluid(800), Materials.Octane.getFluid(100),
-                Materials.Butane.getGas(150), Materials.Propane.getGas(200), Materials.Ethane.getGas(125),
-                Materials.Methane.getGas(125) },
+            MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 800),
+                MaterialLibAPI.getFluidStack(Materials.Octane, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 125) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.LightFuel.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Naphtha.getFluid(500), Materials.Octane.getFluid(50),
-                Materials.Butane.getGas(200), Materials.Propane.getGas(1_100), Materials.Ethane.getGas(400),
-                Materials.Methane.getGas(400) },
+            MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 500),
+                MaterialLibAPI.getFluidStack(Materials.Octane, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 1_100),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 400) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.LightFuel.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.Naphtha.getFluid(200), Materials.Octane.getFluid(20),
-                Materials.Butane.getGas(125), Materials.Propane.getGas(125), Materials.Ethane.getGas(1_500),
-                Materials.Methane.getGas(1_500) },
+            MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Octane, FluidShapes.fluidGt, 20),
+                MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 1_500),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 1_500) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.LightFuel.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.HeavyFuel.getFluid(150), Materials.Naphtha.getFluid(400),
-                Materials.Toluene.getFluid(40), Materials.Benzene.getFluid(200), Materials.Butene.getGas(75),
-                Materials.Butadiene.getGas(60), Materials.Propane.getGas(20), Materials.Propene.getGas(150),
-                Materials.Ethane.getGas(10), Materials.Ethylene.getGas(50), Materials.Methane.getGas(50) },
-            Materials.Carbon.getDustTiny(1),
+            MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 40),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 75),
+                MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGt, 60),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 20),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 10),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 50) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 1),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.LightFuel.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.HeavyFuel.getFluid(100), Materials.Naphtha.getFluid(250),
-                Materials.Toluene.getFluid(50), Materials.Benzene.getFluid(300), Materials.Butene.getGas(90),
-                Materials.Butadiene.getGas(75), Materials.Propane.getGas(35), Materials.Propene.getGas(200),
-                Materials.Ethane.getGas(30), Materials.Ethylene.getGas(150), Materials.Methane.getGas(150) },
-            Materials.Carbon.getDustTiny(2),
+            MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 300),
+                MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 90),
+                MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGt, 75),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 35),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 30),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 150) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 2),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.LightFuel.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.HeavyFuel.getFluid(50), Materials.Naphtha.getFluid(100),
-                Materials.Toluene.getFluid(30), Materials.Benzene.getFluid(150), Materials.Butene.getGas(65),
-                Materials.Butadiene.getGas(50), Materials.Propane.getGas(50), Materials.Propene.getGas(250),
-                Materials.Ethane.getGas(50), Materials.Ethylene.getGas(250), Materials.Methane.getGas(250) },
-            Materials.Carbon.getDustTiny(3),
+            MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 30),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 65),
+                MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 250) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 3),
             120,
             120);
 
         addUniversalDistillationRecipe(
-            Materials.HeavyFuel.getLightlyHydroCracked(1_000),
-            new FluidStack[] { Materials.LightFuel.getFluid(600), Materials.Naphtha.getFluid(100),
-                Materials.Butane.getGas(100), Materials.Propane.getGas(100), Materials.Ethane.getGas(75),
-                Materials.Methane.getGas(75) },
+            MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidHydroCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 600),
+                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 75),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 75) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.HeavyFuel.getModeratelyHydroCracked(1_000),
-            new FluidStack[] { Materials.LightFuel.getFluid(400), Materials.Naphtha.getFluid(400),
-                Materials.Butane.getGas(150), Materials.Propane.getGas(150), Materials.Ethane.getGas(100),
-                Materials.Methane.getGas(100) },
+            MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidHydroCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 100) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.HeavyFuel.getSeverelyHydroCracked(1_000),
-            new FluidStack[] { Materials.LightFuel.getFluid(200), Materials.Naphtha.getFluid(250),
-                Materials.Butane.getGas(300), Materials.Propane.getGas(300), Materials.Ethane.getGas(175),
-                Materials.Methane.getGas(175) },
+            MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidHydroCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 250),
+                MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 300),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 300),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 175),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 175) },
             GTValues.NI,
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.HeavyFuel.getLightlySteamCracked(1_000),
-            new FluidStack[] { Materials.LightFuel.getFluid(300), Materials.Naphtha.getFluid(50),
-                Materials.Toluene.getFluid(25), Materials.Benzene.getFluid(125), Materials.Butene.getGas(25),
-                Materials.Butadiene.getGas(15), Materials.Propane.getGas(3), Materials.Propene.getGas(30),
-                Materials.Ethane.getGas(5), Materials.Ethylene.getGas(50), Materials.Methane.getGas(50) },
-            Materials.Carbon.getDustTiny(1),
+            MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidSteamCracked1, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 300),
+                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 25),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 25),
+                MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGt, 15),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 3),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 30),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 5),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 50) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 1),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.HeavyFuel.getModeratelySteamCracked(1_000),
-            new FluidStack[] { Materials.LightFuel.getFluid(200), Materials.Naphtha.getFluid(200),
-                Materials.Toluene.getFluid(40), Materials.Benzene.getFluid(200), Materials.Butene.getGas(40),
-                Materials.Butadiene.getGas(25), Materials.Propane.getGas(5), Materials.Propene.getGas(50),
-                Materials.Ethane.getGas(7), Materials.Ethylene.getGas(75), Materials.Methane.getGas(75) },
-            Materials.Carbon.getDustTiny(2),
+            MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidSteamCracked2, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 40),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 200),
+                MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 40),
+                MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGt, 25),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 5),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 7),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 75),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 75) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 2),
             120,
             120);
         addUniversalDistillationRecipe(
-            Materials.HeavyFuel.getSeverelySteamCracked(1_000),
-            new FluidStack[] { Materials.LightFuel.getFluid(100), Materials.Naphtha.getFluid(125),
-                Materials.Toluene.getFluid(80), Materials.Benzene.getFluid(400), Materials.Butene.getGas(80),
-                Materials.Butadiene.getGas(50), Materials.Propane.getGas(10), Materials.Propene.getGas(100),
-                Materials.Ethane.getGas(15), Materials.Ethylene.getGas(150), Materials.Methane.getGas(150) },
-            Materials.Carbon.getDustTiny(3),
+            MaterialLibAPI.getFluidStack(Materials.HeavyFuel, FluidShapes.fluidSteamCracked3, 1_000),
+            new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.LightFuel, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Naphtha, FluidShapes.fluidGt, 125),
+                MaterialLibAPI.getFluidStack(Materials.Toluene, FluidShapes.fluidGt, 80),
+                MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 400),
+                MaterialLibAPI.getFluidStack(Materials.Butene, FluidShapes.fluidGt, 80),
+                MaterialLibAPI.getFluidStack(Materials.Butadiene, FluidShapes.fluidGt, 50),
+                MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 10),
+                MaterialLibAPI.getFluidStack(Materials.Propene, FluidShapes.fluidGt, 100),
+                MaterialLibAPI.getFluidStack(Materials.Ethane, FluidShapes.fluidGt, 15),
+                MaterialLibAPI.getFluidStack(Materials.Ethylene, FluidShapes.fluidGt, 150),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 150) },
+            MaterialLibAPI.getStack(Materials.Carbon, Shapes.dustTiny, 3),
             120,
             120);
     }

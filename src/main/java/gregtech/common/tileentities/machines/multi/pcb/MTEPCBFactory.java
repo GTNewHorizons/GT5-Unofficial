@@ -52,17 +52,20 @@ import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.Textures.BlockIcons;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.ITexture;
@@ -70,6 +73,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -396,7 +400,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
                 // Here we check the dynamic parallels, which depend on the recipe
                 int numberOfNanites = 0;
-                Materials naniteMaterial = recipe.getMetadata(GTRecipeConstants.PCB_NANITE_MATERIAL);
+                Material naniteMaterial = recipe.getMetadata(GTRecipeConstants.PCB_NANITE_MATERIAL);
                 if (naniteMaterial != null) {
                     if (naniteBuses.isEmpty()) {
                         return SimpleCheckRecipeResult.ofFailure("nanites_missing");
@@ -404,7 +408,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                     boolean nanitesFound = false;
                     for (MTEHatchNanite naniteBus : naniteBuses) {
                         ItemStack storedNanites = naniteBus.getItemStack();
-                        Materials storedNaniteMaterial = naniteBus.getStoredNaniteMaterial();
+                        Material storedNaniteMaterial = naniteBus.getStoredNaniteMaterial();
                         if (storedNanites == null || storedNaniteMaterial != naniteMaterial) {
                             continue;
                         }
@@ -511,7 +515,8 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                     if (compatMode.coolantHatch != null) {
                         FluidStack tFluid = compatMode.OCTier == 1
                             ? GTModHandler.getDistilledWater(COOLANT_CONSUMED_PER_SEC)
-                            : Materials.SuperCoolant.getFluid(COOLANT_CONSUMED_PER_SEC);
+                            : MaterialLibAPI
+                                .getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, COOLANT_CONSUMED_PER_SEC);
                         if (!drain(compatMode.coolantHatch, tFluid, true)) {
                             stopMachine(ShutDownReasonRegistry.outOfFluid(tFluid));
                         }
@@ -520,7 +525,8 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                     }
                 } else {
                     FluidStack tFluid = mCoolingTower.isTier1 ? GTModHandler.getDistilledWater(COOLANT_CONSUMED_PER_SEC)
-                        : Materials.SuperCoolant.getFluid(COOLANT_CONSUMED_PER_SEC);
+                        : MaterialLibAPI
+                            .getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, COOLANT_CONSUMED_PER_SEC);
                     if (!mCoolingTower.drain(mCoolingTower.mCoolantInputHatch, tFluid, true)) {
                         stopMachine(ShutDownReasonRegistry.outOfFluid(tFluid));
                         return false;
@@ -772,20 +778,20 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.One"))
             .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes", 1))
             .addCasing("67-72", Casings.BasicPhotolithographicFrameworkCasing.getLocalizedName(), false)
-            .addCasing("40", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.DamascusSteel), false)
+            .addCasing("40", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.DamascusSteel)), false)
             .addCasing("25", ItemList.Block_Plascrete.get(1).getDisplayName(), false)
             .addCasing("25", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
             .addCasing("12", Casings.GrateMachineCasing.getLocalizedName(), false)
-            .addCasing("9", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.VibrantAlloy), false)
+            .addCasing("9", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.VibrantAlloy)), false)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Two") + " " + EnumChatFormatting.BLUE + StatCollector.translateToLocalFormatted("gt.mbtt.structure.adds_to_tier", 1))
-            .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes_and_parallels", 2, OrePrefixes.nanite.getLocalizedNameForItem(Materials.Silver)))
+            .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes_and_parallels", 2, OrePrefixes.nanite.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Silver))))
             .addCasing("158", Casings.ReinforcedPhotolithographicFrameworkCasing.getLocalizedName(), false)
-            .addCasing("34", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Duranium), false)
+            .addCasing("34", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Duranium)), false)
             .addMiscHatch("0-1", naniteBus, lowerBackCasing, 1)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Three") + " " + EnumChatFormatting.BLUE + StatCollector.translateToLocal("gt.mbtt.structure.new_structure"))
-            .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes_and_parallels", 3, OrePrefixes.nanite.getLocalizedNameForItem(Materials.Gold)))
+            .addStructureInfo(EnumChatFormatting.ITALIC + StatCollector.translateToLocalFormatted("gt.mbtt.structure.unlocks_tier_recipes_and_parallels", 3, OrePrefixes.nanite.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Gold))))
             .addCasing("256-292", Casings.RadiationProofPhotolithographicFrameworkCasing.getLocalizedName(), false)
             .addCasing("76", Casings.RadiantNaquadahAlloyCasing.getLocalizedName(), false)
             .addMiscHatch("0-1", naniteBus, photolithographicCasing, 1)

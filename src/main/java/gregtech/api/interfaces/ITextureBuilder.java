@@ -52,5 +52,17 @@ public interface ITextureBuilder {
         return this;
     }
 
+    /**
+     * Texture drops its RGBA tint on any draw where the icon carries its own colors. Evaluated per draw, so the built
+     * {@link ITexture} may be cached across resource reloads. See {@link IIconContainer#drawsUntinted}.
+     *
+     * @return {@link ITextureBuilder} for chaining
+     *
+     * @implSpec Must be overridden to actually do something
+     */
+    default ITextureBuilder untintUncoloredIcon() {
+        return this;
+    }
+
     ITextureBuilder glow();
 }

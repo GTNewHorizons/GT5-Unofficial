@@ -18,11 +18,12 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
@@ -122,7 +123,7 @@ public class MTECuttingChamberModule extends MTENanochipAssemblyModuleBase<MTECu
             // Nanochip Complex Glass
             .addCasing("24", translateToLocal("gt.blockglass1.8.name"), false)
             // Neutronium Frame Box
-            .addCasing("21", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Neutronium), false)
+            .addCasing("21", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Neutronium)), false)
             // Naquadria-Reinforced Water Plant Casing
             .addCasing("16", translateToLocal("gt.blockcasings9.12.name"), false)
             .addInputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)

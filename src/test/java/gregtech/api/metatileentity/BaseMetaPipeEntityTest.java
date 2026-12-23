@@ -22,6 +22,7 @@ import gregtech.api.enums.HarvestTool;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
 import gregtech.api.metatileentity.implementations.MTECable;
+import gregtech.api.metatileentity.implementations.TestCables;
 import gregtech.common.covers.Cover;
 import io.netty.buffer.Unpooled;
 
@@ -44,7 +45,7 @@ class BaseMetaPipeEntityTest {
             base.xCoord = 15;
             base.setWorldObj(world);
             when(world.getTileEntity(15, 0, 0)).thenReturn(base);
-            MTECable cable = spy(new MTECable("discovery", 0.5f, null, 0, 1, 32, false, false));
+            MTECable cable = TestCables.cable("discovery", 0, 1, 32);
             doReturn(false).when(cable)
                 .getGT6StyleConnection();
             doReturn(false).when(cable)
@@ -76,7 +77,7 @@ class BaseMetaPipeEntityTest {
         IMetaTileEntity previous = GregTechAPI.METATILEENTITIES[id];
         var packet = Unpooled.buffer();
         try (var registry = mockStatic(CoverRegistry.class)) {
-            GregTechAPI.METATILEENTITIES[id] = new MTECable("client", 0.5f, null, 0, 1, 32, false, false);
+            GregTechAPI.METATILEENTITIES[id] = TestCables.cable("client", 0, 1, 32);
             World world = mock(World.class);
             world.isRemote = true;
             ClientCable base = new ClientCable();
@@ -131,7 +132,7 @@ class BaseMetaPipeEntityTest {
         base.setWorldObj(mock(World.class));
         assertFalse(base.canUpdate());
         int[] connectionChecks = { 0 };
-        MTECable addon = new MTECable("addon", 0.5f, null, 0, 4, 128, false, false) {
+        MTECable addon = new MTECable("addon", TestCables.wireShape()) {
 
             @Override
             public void checkConnections() {

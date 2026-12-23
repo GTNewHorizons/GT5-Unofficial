@@ -20,14 +20,18 @@ import org.jetbrains.annotations.NotNull;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.HatchElement;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -149,7 +153,7 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
             // Nanochip Mesh Interface Casing
             .addCasing("49", translateToLocal("gt.blockcasings12.1.name"), false)
             // Awakened Draconium Frame Box
-            .addCasing("48", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.DraconiumAwakened), false)
+            .addCasing("48", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.DraconiumAwakened)), false)
             // Nanochip Complex Glass
             .addCasing("40", translateToLocal("gt.blockglass1.8.name"), false)
             .addInputHatch("1-2", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
@@ -201,7 +205,11 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
             if (firstWater != null && secondWater != null) break;
 
             final List<BoostingWater> fluid = WATER_LIST.stream()
-                .filter(candidate -> drain(hatch, candidate.water.getFluid(candidate.amount), false))
+                .filter(
+                    candidate -> drain(
+                        hatch,
+                        MaterialLibAPI.findFluidStack(candidate.water, FluidShapes.fluidGt, (int) candidate.amount),
+                        false))
                 .toList();
 
             if (fluid.size() >= 2) {
@@ -277,18 +285,19 @@ public class MTEOpticalOrganizerModule extends MTENanochipAssemblyModuleBase<MTE
 
     private static class BoostingWater {
 
-        public final Materials water;
+        public final Material water;
         public final int amount;
         public final Consumer<MTEOpticalOrganizerModule> boosterFunction;
 
-        public BoostingWater(Materials water, int amount, Consumer<MTEOpticalOrganizerModule> boosterFunction) {
+        public BoostingWater(Material water, int amount, Consumer<MTEOpticalOrganizerModule> boosterFunction) {
             this.water = water;
             this.amount = amount;
             this.boosterFunction = boosterFunction;
         }
 
         public FluidStack getStack(float waterDiscount) {
-            return this.water.getFluid((long) (waterDiscount * this.amount));
+            return MaterialLibAPI
+                .findFluidStack(this.water, FluidShapes.fluidGt, (int) ((long) (waterDiscount * this.amount)));
         }
     }
 }

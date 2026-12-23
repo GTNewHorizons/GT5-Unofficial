@@ -2,6 +2,7 @@ package gttests.powergrid;
 
 import static gregtech.api.util.GTRecipeConstants.COIL_HEAT;
 
+import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -17,13 +18,12 @@ import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 import com.gtnewhorizons.horizonqa.api.gt.Multiblock;
 
-import gregtech.api.GregTechAPI;
 import gregtech.api.covers.CoverContext;
 import gregtech.api.covers.CoverRegistry;
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.graphs.Node;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
@@ -381,6 +381,7 @@ public final class PowerGridTopologyTests {
         initializeNetworks(helper, "generator_a");
         isolateProbe(helper, "probe_a");
         NBTTagCompound savedCable = new NBTTagCompound();
+        Block[] cableBlock = { null };
         int[] blockMeta = { 0 };
 
         helper.startSequence()
@@ -392,6 +393,8 @@ public final class PowerGridTopologyTests {
                 BaseMetaPipeEntity cable = cableBase(helper, "edit_path");
                 cable.writeToNBT(savedCable);
                 TestPos pos = helper.absolute("edit_path");
+                cableBlock[0] = helper.getWorld()
+                    .getBlock(pos.x(), pos.y(), pos.z());
                 blockMeta[0] = helper.getWorld()
                     .getBlockMetadata(pos.x(), pos.y(), pos.z());
                 clearProbe(helper, "probe_a");
@@ -401,7 +404,9 @@ public final class PowerGridTopologyTests {
             .thenExecute("removed cable stops delivery", () -> assertUnpowered(helper, "probe_a"))
             .thenIdle(CABLE_UPDATE_TICKS)
             .thenExecute("split graph remains unpowered", () -> assertUnpowered(helper, "probe_a"))
-            .thenExecute("restore cable from NBT", () -> restoreCable(helper, "edit_path", savedCable, blockMeta[0]))
+            .thenExecute(
+                "restore cable from NBT",
+                () -> restoreCable(helper, "edit_path", savedCable, cableBlock[0], blockMeta[0]))
             .thenWaitUntil(
                 "restored cable delivers power",
                 DIRECT_WARMUP_TICKS,
@@ -767,9 +772,10 @@ public final class PowerGridTopologyTests {
         }
     }
 
-    private static void restoreCable(GameTestHelper helper, String label, NBTTagCompound savedCable, int blockMeta) {
+    private static void restoreCable(GameTestHelper helper, String label, NBTTagCompound savedCable, Block block,
+        int blockMeta) {
         TestPos pos = helper.absolute(label);
-        helper.setBlock(label, GregTechAPI.sBlockMachines, blockMeta);
+        helper.setBlock(label, block, blockMeta);
         helper.getWorld()
             .removeTileEntity(pos.x(), pos.y(), pos.z());
         TileEntity restored = TileEntity.createAndLoadEntity((NBTTagCompound) savedCable.copy());

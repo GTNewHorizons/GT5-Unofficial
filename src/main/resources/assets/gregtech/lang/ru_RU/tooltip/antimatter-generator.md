@@ -12,10 +12,10 @@
 Формула производства энергии: {green:{bold:{underline:А}}} * ({aqua:Антиматерия} ^ {gold:{bold:{underline:Э}}}) EU/цикл
 {green:{bold:{underline:А}}}{green:нтиматерии базовая энергия}: {green:{var:fuel_value}} EU/Л
 {gold:{bold:{underline:Э}}}{gold:нергетическое увеличение производства}:
-1. {fluid:molten.copper}: {gold:1.00}
-2. {fluid:molten.superconductoruivbase}: {gold:1.02}
-3. {fluid:molten.superconductorumvbase}: {gold:1.03}
+1. {fluid:fluidmolten.copper}: {gold:1.00}
+2. {fluid:fluidmolten.superconductoruivbase}: {gold:1.02}
+3. {fluid:fluidmolten.superconductorumvbase}: {gold:1.03}
 {gray:{hr}}
 Переключите направление энергии в беспроводную сеть с помощью отвёртки
-Для работы беспроводного режима требуется {fluid:molten.superconductorumvbase}
+Для работы беспроводного режима требуется {fluid:fluidmolten.superconductorumvbase}
 Беспроводной режим по-прежнему ограничен ёмкостью шлюзов

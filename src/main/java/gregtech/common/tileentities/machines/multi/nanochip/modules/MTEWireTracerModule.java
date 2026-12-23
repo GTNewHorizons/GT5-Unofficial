@@ -14,11 +14,12 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -115,9 +116,9 @@ public class MTEWireTracerModule extends MTENanochipAssemblyModuleBase<MTEWireTr
             // Nanochip Complex Glass
             .addCasing("25", translateToLocal("gt.blockglass1.8.name"), false)
             // Superconductor Base UHV Frame Box
-            .addCasing("20", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.SuperconductorUHVBase), false)
+            .addCasing("20", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.SuperconductorUHVBase)), false)
             // Superconductor Base UEV Sheetmetal
-            .addCasing("1", OrePrefixes.sheetmetal.getLocalizedNameForItem(Materials.SuperconductorUEVBase), false)
+            .addCasing("1", OrePrefixes.sheetmetal.getLocalizedNameForItem(MaterialUtils.internalName(Materials.SuperconductorUEVBase)), false)
             .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addMiscHatch("0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")

@@ -26,10 +26,12 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
@@ -79,10 +81,10 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
 
     private void setFluids() {
         if (lubricant == null) {
-            lubricant = Materials.Lubricant.getFluid(0L);
+            lubricant = MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 0);
         }
         if (oxygen == null) {
-            oxygen = Materials.Oxygen.getGas(0L);
+            oxygen = MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 0);
         }
     }
 
@@ -182,13 +184,14 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
                 // We checked beforehand, so both of these depletions should succeed.
                 // But check the return values anyway just to be safe.
                 if (boostEu) {
-                    if (!depleteInput(Materials.Oxygen.getGas(4L))) {
+                    if (!depleteInput(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 4))) {
                         return SimpleCheckRecipeResult.ofFailure("no_oxygen");
                     }
                 }
                 // Deplete Lubricant. 2000L should = 1 hour of runtime (if baseEU = 2048)
                 if (mRuntime % 72 == 0 || mRuntime == 0) {
-                    if (!depleteInput(Materials.Lubricant.getFluid(lubricantCost))) {
+                    if (!depleteInput(
+                        MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, (int) lubricantCost))) {
                         return SimpleCheckRecipeResult.ofFailure("no_lubricant");
                     }
                 }

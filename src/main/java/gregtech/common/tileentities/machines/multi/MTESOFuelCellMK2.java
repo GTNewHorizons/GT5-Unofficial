@@ -26,12 +26,13 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.misc.GTStructureChannels;
@@ -99,7 +100,10 @@ public class MTESOFuelCellMK2 extends MTESOFuelCellBase<MTESOFuelCellMK2> {
             .beginStructureBlock(3, 3, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
             .addCasing("12-13", Casings.RobustTungstenSteelMachineCasing.getLocalizedName(), false)
-            .addCasing("18", OrePrefixes.sheetmetal.getLocalizedNameForItem(Materials.TungstenSteel), false)
+            .addCasing(
+                "18",
+                OrePrefixes.sheetmetal.getLocalizedNameForItem(MaterialUtils.internalName(Materials.TungstenSteel)),
+                false)
             .addCasing(
                 "6",
                 StatCollector

@@ -2,9 +2,12 @@ package gtPlusPlus.xmod.gregtech.registration.gregtech;
 
 import static gregtech.api.enums.MetaTileEntityIDs.Industrial_Solar_Tower;
 
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.recipe.RecipeMaps;
-import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTESolarTower;
 
@@ -22,8 +25,8 @@ public class GregtechSolarTower {
 
         // NEI recipe
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialMisc.SOLAR_SALT_COLD.getFluidStack(1000))
-            .fluidOutputs(MaterialMisc.SOLAR_SALT_HOT.getFluidStack(1000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SolarSaltCold, FluidShapes.fluidGt, 1000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SolarSaltHot, FluidShapes.fluidGt, 1000))
             .duration(0)
             .eut(0)
             .addTo(RecipeMaps.solarTowerRecipes);

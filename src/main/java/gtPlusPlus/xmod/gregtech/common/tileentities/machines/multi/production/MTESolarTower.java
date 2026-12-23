@@ -34,9 +34,12 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.SoundResource;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
@@ -51,7 +54,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -573,10 +575,10 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
 
         if (this.mEfficiency == this.getMaxEfficiency(null) && this.heatLevel >= HEAT_CONVERSION_THRESHOLD) {
             if (coldSalt == null) {
-                coldSalt = MaterialMisc.SOLAR_SALT_COLD.getFluid();
+                coldSalt = MaterialLibAPI.getFluid(Materials.SolarSaltCold, FluidShapes.fluidGt);
             }
             if (hotSalt == null) {
-                hotSalt = MaterialMisc.SOLAR_SALT_HOT.getFluid();
+                hotSalt = MaterialLibAPI.getFluid(Materials.SolarSaltHot, FluidShapes.fluidGt);
             }
             ArrayList<FluidStack> storedFluids = this.getStoredFluids();
             for (FluidStack fluidStack : storedFluids) {

@@ -65,9 +65,17 @@ public class Configuration {
         @Config.Comment({
             "This is a blacklist for the Void Miner, blacklisted ores will not enter the drop prize pool.",
             "Please fill in the Unique Identifier of Ore and connect Damage with a colon,",
-            "For example: gregtech:gt.blockores:32" })
+            "For example: minecraft:quartz_ore:0" })
         @Config.DefaultStringList({})
         public String[] voidMinerBlacklist;
+
+        @Config.Comment("""
+            Void Miner blacklist by MaterialLib material name; stable when the material set changes.
+            Entry forms: "<Material>" = every ore and oreSmall variant of that material;
+            "<Material>:ore" or "<Material>:oreSmall" = every variant of that shape;
+            "<Material>:ore_<stonetype>" = one variant, e.g. "Tellurium:ore_stone".""")
+        @Config.DefaultStringList({})
+        public String[] voidMinerBlacklistMaterials;
 
         @Config.Comment("This switch completely disables piston animation in Electric Implosion Compressor multiblock")
         @Config.DefaultBoolean(false)
@@ -109,9 +117,9 @@ public class Configuration {
             @Config.DefaultIntList({ 5133, 5123 })
             public int[] buffers;
 
-            @Config.Comment("MetaIDs of the GT machines for the cable slots")
-            @Config.DefaultIntList({ 5133, 5123 })
-            public int[] cables;
+            @Config.Comment("Pipe blocks for the cable slots, as <material>:<shape>")
+            @Config.DefaultStringList({ "Steel:pipeLarge", "Bronze:pipeLarge" })
+            public String[] cablePipes;
 
             @Config.Comment("MetaIDs of the GT machines for the generator slots")
             @Config.DefaultIntList({ 100, 101, 102, 105 })
@@ -129,9 +137,10 @@ public class Configuration {
             @Config.DefaultIntList({ 161, 171, 181, 191 })
             public int[] buffers;
 
-            @Config.Comment("MetaIDs of the GT machines for the cable slots")
-            @Config.DefaultIntList({ 1210, 1230, 1250, 1270, 1290 })
-            public int[] cables;
+            @Config.Comment("Pipe blocks for the cable slots, as <material>:<shape>")
+            @Config.DefaultStringList({ "Cobalt:cableGt12", "Lead:cableGt12", "Tin:cableGt12", "Zinc:cableGt12",
+                "SolderingAlloy:cableGt12" })
+            public String[] cablePipes;
 
             @Config.Comment("MetaIDs of the GT machines for the generator slots")
             @Config.DefaultIntList({ 1110, 1115, 1120, 1127 })
@@ -151,9 +160,10 @@ public class Configuration {
             @Config.DefaultIntList({ 162, 172, 182, 192 })
             public int[] buffers;
 
-            @Config.Comment("MetaIDs of the GT machines for the cable slots")
-            @Config.DefaultIntList({ 1310, 1330, 1350, 1370, 1390 })
-            public int[] cables;
+            @Config.Comment("Pipe blocks for the cable slots, as <material>:<shape>")
+            @Config.DefaultStringList({ "Iron:cableGt12", "Nickel:cableGt12", "Cupronickel:cableGt12",
+                "Copper:cableGt12", "AnnealedCopper:cableGt12" })
+            public String[] cablePipes;
 
             @Config.Comment("MetaIDs of the GT machines for the generator slots")
             @Config.DefaultIntList({ 1111, 12726, 1116, 1121, 1128 })
@@ -173,9 +183,10 @@ public class Configuration {
             @Config.DefaultIntList({ 163, 173, 183, 193 })
             public int[] buffers;
 
-            @Config.Comment("MetaIDs of the GT machines for the cable slots")
-            @Config.DefaultIntList({ 1410, 1430, 1450, 1470, 1490 })
-            public int[] cables;
+            @Config.Comment("Pipe blocks for the cable slots, as <material>:<shape>")
+            @Config.DefaultStringList({ "Kanthal:cableGt12", "Gold:cableGt12", "Electrum:cableGt12", "Silver:cableGt12",
+                "BlueAlloy:cableGt12" })
+            public String[] cablePipes;
 
             @Config.Comment("MetaIDs of the GT machines for the generator slots")
             @Config.DefaultIntList({ 1112, 12727, 1117, 1122, 1129 })
@@ -195,9 +206,10 @@ public class Configuration {
             @Config.DefaultIntList({ 164, 174, 184, 194 })
             public int[] buffers;
 
-            @Config.Comment("MetaIDs of the GT machines for the cable slots")
-            @Config.DefaultIntList({ 1510, 1530, 1550, 1570, 1590 })
-            public int[] cables;
+            @Config.Comment("Pipe blocks for the cable slots, as <material>:<shape>")
+            @Config.DefaultStringList({ "Nichrome:cableGt12", "Steel:cableGt12", "BlackSteel:cableGt12",
+                "Titanium:cableGt12", "Aluminium:cableGt12" })
+            public String[] cablePipes;
 
             @Config.Comment("MetaIDs of the GT machines for the generator slots")
             @Config.DefaultIntList({ 12728, 1190, 1130, 12685 })

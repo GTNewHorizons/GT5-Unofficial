@@ -17,8 +17,14 @@ import java.util.Random;
 
 import net.minecraft.block.Block;
 
+import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+import com.ruling_0.materiallib.api.ShapeBlock;
+import com.ruling_0.materiallib.api.ShapeRegistry;
+
 import bartworks.common.configs.Configuration;
 import gregtech.api.GregTechAPI;
+import gregtech.common.blocks.PipeShapeBlock;
 
 public class BWWorldGenUtil {
 
@@ -90,36 +96,29 @@ public class BWWorldGenUtil {
         return meta;
     }
 
-    public static int getCable(Random rand, int tier) {
-        int meta, randomIndex;
-        switch (tier) {
-            case 0 -> {
-                randomIndex = rand.nextInt(Configuration.rossRuinMetas.highPressureSteam.cables.length);
-                meta = Configuration.rossRuinMetas.highPressureSteam.cables[randomIndex];
-            }
-            case 1 -> {
-                randomIndex = rand.nextInt(Configuration.rossRuinMetas.lv.cables.length);
-                meta = Configuration.rossRuinMetas.lv.cables[randomIndex];
-            }
-            case 2 -> {
-                randomIndex = rand.nextInt(Configuration.rossRuinMetas.mv.cables.length);
-                meta = Configuration.rossRuinMetas.mv.cables[randomIndex];
-            }
-            case 3 -> {
-                randomIndex = rand.nextInt(Configuration.rossRuinMetas.hv.cables.length);
-                meta = Configuration.rossRuinMetas.hv.cables[randomIndex];
-            }
-            case 4 -> {
-                randomIndex = rand.nextInt(Configuration.rossRuinMetas.ev.cables.length);
-                meta = Configuration.rossRuinMetas.ev.cables[randomIndex];
-            }
-            default -> throw new IllegalStateException("tier " + tier + " is not allowed for Ross Ruins.");
-        }
-        if (GregTechAPI.METATILEENTITIES[meta] == null) {
-            throw new IllegalStateException("MetaID " + meta + " is null, please remove it from the Ross Ruin config");
-        }
+    /// A pipe block of a Ross Ruin's cable line, placed with `material`'s index as its metadata.
+    public record Cable(PipeShapeBlock block, Material material) {}
 
-        return meta;
+    /// A cable for a Ross Ruin of `tier`, drawn from the config's `<material>:<shape>` entries.
+    public static Cable getCable(Random rand, int tier) {
+        String[] cables = switch (tier) {
+            case 0 -> Configuration.rossRuinMetas.highPressureSteam.cablePipes;
+            case 1 -> Configuration.rossRuinMetas.lv.cablePipes;
+            case 2 -> Configuration.rossRuinMetas.mv.cablePipes;
+            case 3 -> Configuration.rossRuinMetas.hv.cablePipes;
+            case 4 -> Configuration.rossRuinMetas.ev.cablePipes;
+            default -> throw new IllegalStateException("tier " + tier + " is not allowed for Ross Ruins.");
+        };
+        String entry = cables[rand.nextInt(cables.length)];
+        String[] parts = entry.split(":", 2);
+        Material material = MaterialLibAPI.getMaterial(parts[0]);
+        ShapeBlock shape = parts.length == 2 ? ShapeRegistry.instance()
+            .getBlockShape(parts[1]) : null;
+        if (material == null || !(shape instanceof PipeShapeBlock block) || !material.hasShape(shape)) {
+            throw new IllegalStateException(
+                entry + " is not a pipe block of a registered material, please remove it from the Ross Ruin config");
+        }
+        return new Cable(block, material);
     }
 
     public static int getMachine(Random rand, int tier) {

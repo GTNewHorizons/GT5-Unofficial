@@ -3,7 +3,6 @@ package gregtech.api.net;
 import java.util.Arrays;
 
 import bartworks.common.net.PacketBioVatRenderer;
-import bartworks.common.net.PacketOreDictCache;
 import bartworks.common.net.PacketServerJoined;
 import gregtech.api.net.cape.GTPacketBroadcastCapes;
 import gregtech.api.net.cape.GTPacketListCapes;
@@ -33,7 +32,7 @@ public enum GTPacketTypes {
     INFINITE_SPRAYCAN(22, new GTPacketInfiniteSpraycan()),
     BIO_VAT_RENDERER(23, new PacketBioVatRenderer()),
     // ID 24 unused, was PacketBWMetaBlock.
-    ORE_DICT_CACHE(25, new PacketOreDictCache()),
+    // ID 25 unused
     SERVER_JOINED(26, new PacketServerJoined()),
     // ID 27 unused, was ElectricImplosionCompressor(27, new PacketEIC()),
     // ID 28 unused
@@ -57,6 +56,7 @@ public enum GTPacketTypes {
     SYNC_TILE_RENDER_DATA_TO_CLIENT(46, new GTPacketClientMTERendererData()),
     OBSERVE_MACHINE(47, new PacketObserveMachine()),
     OPEN_REMOTE_MTE_GUI(48, new PacketOpenRemoteMteGui()),
+    FRAME_ENTITY(49, new GTPacketFrameEntity()),
 
     // merge conflict prevention comment, keep a trailing comma above
     ;

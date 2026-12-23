@@ -17,13 +17,14 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
+import com.ruling_0.materiallib.api.Material;
 
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.render.RenderOverlay;
@@ -238,9 +239,9 @@ public class MTEHatchTurbine extends MTEHatch {
             boolean hasTurbine = this.hasTurbine();
             GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.inserted", hasTurbine);
             if (hasTurbine) {
-                Materials aMat = MetaGeneratedTool.getPrimaryMaterial(getTurbine());
+                Material aMat = MetaGeneratedTool.getPrimaryMaterialML(getTurbine());
                 String aSize = getTurbineSizeString(getTurbineSize(getTurbine()));
-                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.in_use", aMat.getLocalizedName(), aSize);
+                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.in_use", MaterialUtils.localizedName(aMat), aSize);
             }
         } else {
             this.mUsingAnimation = !mUsingAnimation;

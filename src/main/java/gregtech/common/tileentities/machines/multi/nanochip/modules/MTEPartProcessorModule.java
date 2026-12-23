@@ -15,11 +15,12 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -109,7 +110,7 @@ public class MTEPartProcessorModule extends MTENanochipAssemblyModuleBase<MTEPar
             // Nanochip Mesh Interface Casing
             .addCasing("20", translateToLocal("gt.blockcasings12.1.name"), false)
             // Radox Polymer Frame Box
-            .addCasing("17", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.RadoxPolymer), false)
+            .addCasing("17", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.RadoxPolymer)), false)
             // Nanochip Complex Glass
             .addCasing("8", translateToLocal("gt.blockglass1.8.name"), false)
             // UEV Machine Casing

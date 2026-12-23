@@ -49,15 +49,16 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -272,7 +273,7 @@ public class MTENanochipAssemblyComplex extends MTEExtendedPowerMultiBlockBase<M
             // Nanochip Computational Matrix Casing
             .addCasing("721", translateToLocal("gt.blockcasings12.3.name"), false)
             // Naquadah Frame Box
-            .addCasing("53", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Naquadah), false)
+            .addCasing("53", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Naquadah)), false)
             // Nanochip Firewall Projection Casing
             .addCasing("32", translateToLocal("gt.blockcasings12.4.name"), false)
             .addMiscHatch("0-12", translateToLocal("GT5U.tooltip.nac.interface.nac_module"), translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"), 1)

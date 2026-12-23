@@ -35,14 +35,15 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import goodgenerator.blocks.structures.AntimatterStructures;
 import goodgenerator.blocks.tileEntity.render.TileAntimatter;
-import goodgenerator.items.GGMaterial;
 import goodgenerator.loader.Loaders;
 import gregtech.api.enums.HatchElement;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.MetaTileEntityIDs;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -167,16 +168,16 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
             return;
         }
         // spotless:off
-        UPGRADE_MAP.put(Materials.TengamPurified.getMolten(1L).getFluidID(), new UpgradeInformation(MAGNETIC_ID, 1));
-        UPGRADE_MAP.put(Materials.Time.getMolten(1L).getFluidID(), new UpgradeInformation(MAGNETIC_ID, 2));
-        UPGRADE_MAP.put(Materials.MagMatter.getMolten(1L).getFluidID(), new UpgradeInformation(MAGNETIC_ID, 3));
-        UPGRADE_MAP.put(Materials.SpaceTime.getMolten(1L).getFluidID(), new UpgradeInformation(GRAVITY_ID, 1));
-        UPGRADE_MAP.put(Materials.Space.getMolten(1L).getFluidID(), new UpgradeInformation(GRAVITY_ID, 2));
-        UPGRADE_MAP.put(Materials.Eternity.getMolten(1L).getFluidID(), new UpgradeInformation(GRAVITY_ID, 3));
-        UPGRADE_MAP.put(GGMaterial.shirabon.getMolten(1).getFluidID(), new UpgradeInformation(CONTAINMENT_ID, 1));
-        UPGRADE_MAP.put(Materials.MHDCSM.getMolten(1L).getFluidID(), new UpgradeInformation(CONTAINMENT_ID, 2));
-        UPGRADE_MAP.put(GGMaterial.naquadahBasedFuelMkVDepleted.getFluidOrGas(1).getFluidID(), new UpgradeInformation(ACTIVATION_ID, 1));
-        UPGRADE_MAP.put(GGMaterial.naquadahBasedFuelMkVIDepleted.getFluidOrGas(1).getFluidID(), new UpgradeInformation(ACTIVATION_ID, 2));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.TengamPurified, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(MAGNETIC_ID, 1));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, 1).getFluidID(), new UpgradeInformation(MAGNETIC_ID, 2));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.MagMatter, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(MAGNETIC_ID, 3));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(GRAVITY_ID, 1));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 1).getFluidID(), new UpgradeInformation(GRAVITY_ID, 2));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.Eternity, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(GRAVITY_ID, 3));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.Shirabon, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(CONTAINMENT_ID, 1));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 1).getFluidID(), new UpgradeInformation(CONTAINMENT_ID, 2));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVDepleted, FluidShapes.fluidGt, 1).getFluidID(), new UpgradeInformation(ACTIVATION_ID, 1));
+        UPGRADE_MAP.put(MaterialLibAPI.getFluidStack(Materials.NaquadahBasedLiquidFuelMkVIDepleted, FluidShapes.fluidGt, 1).getFluidID(), new UpgradeInformation(ACTIVATION_ID, 2));
         //spotless:on
     }
 
@@ -385,9 +386,12 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
         int antimatterChange = distributeAntimatterToHatch(amOutputHatches, totalAntimatterAmount);
 
         // We didn't have enough protomatter, reduce antimatter by 10% and stop the machine.
-        if (!this.depleteInput(Materials.Protomatter.getFluid(Math.abs(antimatterChange)))) {
+        if (!this.depleteInput(
+            MaterialLibAPI.getFluidStack(Materials.Protomatter, FluidShapes.fluidGt, Math.abs(antimatterChange)))) {
             decimateAntimatter();
-            stopMachine(ShutDownReasonRegistry.outOfFluid(Materials.Protomatter.getFluid(1L)));
+            stopMachine(
+                ShutDownReasonRegistry
+                    .outOfFluid(MaterialLibAPI.getFluidStack(Materials.Protomatter, FluidShapes.fluidGt, 1)));
             setProtoRender(false);
             return CheckRecipeResultRegistry.NO_FUEL_FOUND;
         }
@@ -461,7 +465,7 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
             int change = (int) (Math.ceil((r.nextGaussian() + BASE_SKEW + modifiers[ACTIVATION_ID]) * (coeff / 16)));
             difference += change;
             if (change > 0) {
-                hatch.fill(Materials.Antimatter.getFluid(change), true);
+                hatch.fill(MaterialLibAPI.getFluidStack(Materials.Antimatter, FluidShapes.fluidGt, change), true);
             } else if (change < 0) {
                 hatch.drain(-change, true);
             }

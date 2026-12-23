@@ -23,6 +23,7 @@ import gregtech.api.interfaces.tileentity.IEnergyConnected;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
+import gregtech.api.metatileentity.implementations.TestCables;
 import gregtech.common.covers.Cover;
 import ic2.api.energy.tile.IEnergySink;
 
@@ -131,7 +132,7 @@ class EnergyReviewRegressionTest {
             BaseMetaPipeEntity[] pipes = new BaseMetaPipeEntity[5];
             for (int x = 0; x < pipes.length; x++) {
                 pipes[x] = pipe(world, x, ForgeDirection.WEST, ForgeDirection.EAST);
-                MTECable cable = new MTECable("overload", 0.5f, null, 0, 1, 128, false, false);
+                MTECable cable = TestCables.cable("overload", 0, 1, 128);
                 cable.mConnections = (byte) (ForgeDirection.WEST.flag | ForgeDirection.EAST.flag);
                 cable.setBaseMetaTileEntity(pipes[x]);
                 when(world.getTileEntity(x, 64, 0)).thenReturn(pipes[x]);
@@ -266,7 +267,7 @@ class EnergyReviewRegressionTest {
         base.xCoord = x;
         base.yCoord = 64;
         base.setWorldObj(world);
-        MTECable cable = new MTECable("review", 0.5f, null, 0, 4, 128, false, false);
+        MTECable cable = TestCables.cable("review", 0, 4, 128);
         for (ForgeDirection side : sides) cable.mConnections |= (byte) side.flag;
         cable.setBaseMetaTileEntity(base);
         return base;

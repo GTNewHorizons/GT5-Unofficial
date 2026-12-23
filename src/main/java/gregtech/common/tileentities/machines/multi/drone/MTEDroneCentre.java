@@ -49,15 +49,16 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -237,9 +238,15 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
             .beginStructureBlock(11, 4, 11, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("61", Casings.SteelPipeCasing.getLocalizedName(), false)
-            .addCasing("47", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Steel), false)
+            .addCasing(
+                "47",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Steel)),
+                false)
             .addCasing("29", StatCollector.translateToLocal("gt.mbtt.structure.hempcrete_any_color"), false)
-            .addCasing("28", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Iron), false)
+            .addCasing(
+                "28",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Iron)),
+                false)
             .addCasing(CASINGS_MIN + "-26", Casings.SolidSteelMachineCasing.getLocalizedName(), false)
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_casing"), 1)
             .toolTipFinisher();

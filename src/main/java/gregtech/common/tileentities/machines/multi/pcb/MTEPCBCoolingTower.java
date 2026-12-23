@@ -24,14 +24,15 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.HatchElement;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.structure.error.StructureError;
@@ -161,14 +162,20 @@ public class MTEPCBCoolingTower extends MTEPCBUpgradeBase<MTEPCBCoolingTower>
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.One"))
             .addCasing("68", Casings.RadiantNaquadahAlloyCasing.getLocalizedName(), false)
-            .addCasing("40", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.DamascusSteel), false)
+            .addCasing(
+                "40",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.DamascusSteel)),
+                false)
             .addCasing("20", Casings.TungstensteelPipeCasing.getLocalizedName(), false)
             .addCasing("19", Casings.ReinforcedPhotolithographicFrameworkCasing.getLocalizedName(), false)
             .addCasing("12", Casings.ExtremeEngineIntakeCasing.getLocalizedName(), false)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Tiers.Two"))
             .addCasing("48", Casings.InfinityCooledCasing.getLocalizedName(), false)
-            .addCasing("40", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Americium), false)
+            .addCasing(
+                "40",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Americium)),
+                false)
             .addCasing("39", Casings.ReinforcedPhotolithographicFrameworkCasing.getLocalizedName(), false)
             .addCasing("20", Casings.TungstensteelPipeCasing.getLocalizedName(), false)
             .addCasing("8", Casings.SuperconductingCoilBlock.getLocalizedName(), false)

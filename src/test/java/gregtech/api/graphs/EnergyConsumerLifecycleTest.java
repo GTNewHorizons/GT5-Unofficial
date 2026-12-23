@@ -24,6 +24,7 @@ import gregtech.api.interfaces.tileentity.IEnergyConnected;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
+import gregtech.api.metatileentity.implementations.TestCables;
 import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.common.GTProxy;
 import gregtech.common.covers.Cover;
@@ -127,7 +128,7 @@ class EnergyConsumerLifecycleTest {
             BaseMetaPipeEntity.clearManagedCables();
             BaseMetaPipeEntity reloaded = reuseTiles ? middle
                 : pipe(world, 16, ForgeDirection.WEST, ForgeDirection.EAST);
-            MTECable reloadedCable = spy((MTECable) reloaded.getMetaTileEntity());
+            MTECable reloadedCable = (MTECable) reloaded.getMetaTileEntity();
             reloadedCable.setBaseMetaTileEntity(reloaded);
             doReturn(true).when(reloadedCable)
                 .getGT6StyleConnection();
@@ -330,7 +331,7 @@ class EnergyConsumerLifecycleTest {
         base.xCoord = x;
         base.yCoord = 64;
         base.setWorldObj(world);
-        MTECable cable = new MTECable("lifecycle", 0.5f, null, 0, 4, 128, false, false);
+        MTECable cable = TestCables.cable("lifecycle", 0, 4, 128);
         for (ForgeDirection side : sides) cable.mConnections |= (byte) side.flag;
         cable.setBaseMetaTileEntity(base);
         return base;

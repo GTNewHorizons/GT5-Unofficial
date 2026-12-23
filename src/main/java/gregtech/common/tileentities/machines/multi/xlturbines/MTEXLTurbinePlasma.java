@@ -12,20 +12,21 @@ import java.util.ArrayList;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.Material;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -163,7 +164,7 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
     }
 
     @Override
-    protected Materials getFrameMaterial() {
+    protected Material getFrameMaterial() {
         return Materials.TungstenSteel;
     }
 
@@ -184,7 +185,10 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
             .addCasing("100", Casings.NaquadahCoilBlock.getLocalizedName(), false)
             .addCasing("72", getRotorCasing().getLocalizedName(), false)
             .addCasing("36", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
-            .addCasing("32", OrePrefixes.frameGt.getLocalizedNameForItem(getFrameMaterial()), false)
+            .addCasing(
+                "32",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(getFrameMaterial())),
+                false)
             .addCasing("16", Casings.TurbineShaft.getLocalizedName(), false)
             .addCasing("7", Casings.SteelGearBoxCasing.getLocalizedName(), false)
             .addDynamoHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
@@ -263,10 +267,10 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
                         aTotalOptimalFlow = 100;
                     }
 
-                    Materials turbineMaterial = MetaGeneratedTool.getPrimaryMaterial(turbineItem);
-                    flowMultipliers[0] = turbineMaterial.mSteamMultiplier;
-                    flowMultipliers[1] = turbineMaterial.mGasMultiplier;
-                    flowMultipliers[2] = turbineMaterial.mPlasmaMultiplier;
+                    Material turbineMaterial = MetaGeneratedTool.getPrimaryMaterialML(turbineItem);
+                    flowMultipliers[0] = MaterialUtils.steamMultiplier(turbineMaterial);
+                    flowMultipliers[1] = MaterialUtils.gasMultiplier(turbineMaterial);
+                    flowMultipliers[2] = MaterialUtils.plasmaMultiplier(turbineMaterial);
                     baseEff = MathUtils.roundToClosestInt(aTotalBaseEff);
                     optFlow = MathUtils.roundToClosestInt(aTotalOptimalFlow);
                     euPerTurbine = MathUtils.roundToClosestInt(aEUPerTurbine);
@@ -347,17 +351,10 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
                     totalFlow += flow;
                 }
             }
-            String fn = FluidRegistry.getFluidName(firstFuelType);
-            String[] nameSegments = fn.split("\\.", 2);
-            if (nameSegments.length == 2) {
-                String outputName = nameSegments[1];
-                FluidStack output = FluidRegistry.getFluidStack(outputName, totalFlow);
-                if (output == null) {
-                    output = FluidRegistry.getFluidStack("molten." + outputName, totalFlow);
-                }
-                if (output != null) {
-                    addOutputPartial(output);
-                }
+            FluidStack output = MaterialUtils
+                .depletedPlasma(MaterialUtils.materialOfFluid(firstFuelType.getFluid()), totalFlow);
+            if (output != null) {
+                addOutputPartial(output);
             }
             if (totalFlow <= 0) return 0;
             tEU = GTUtility.safeInt((long) ((fuelValue / 20D) * (double) totalFlow));

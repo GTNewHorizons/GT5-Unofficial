@@ -21,6 +21,8 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.api.util.GTStructureUtility.ofBlockCasing;
+import static gregtech.api.util.GTStructureUtility.ofBlockCasingAdvanced;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.List;
@@ -32,12 +34,15 @@ import net.minecraft.util.StatCollector;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.BlockShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
@@ -69,8 +74,8 @@ public class MTEVoidMiners {
             // spotless:on
             .addElement('A', Casings.MiningOsmiridiumCasing.asElement())
             .addElement('B', ofFrame(Materials.Osmiridium))
-            .addElement('C', Casings.ReboltedOsmiridiumCasing.asElement())
-            .addElement('D', Casings.BoltedOsmiridiumCasing.asElement())
+            .addElement('C', ofBlockCasingAdvanced(Materials.Osmiridium))
+            .addElement('D', ofBlockCasing(Materials.Osmiridium))
             .addElement(
                 'E',
                 buildHatchAdder(VMLUV.class).atLeast(InputHatch, OutputBus, InputBus, Maintenance, Energy)
@@ -90,10 +95,10 @@ public class MTEVoidMiners {
             final MultiblockTooltipBuilder tt = super.createTooltip();
             tt.beginStructureBlock(7, 9, 7, false)
                 .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
-                .addCasing("42", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Osmiridium), false)
+                .addCasing("42", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Osmiridium)), false)
                 .addCasing("12-17", Casings.MiningOsmiridiumCasing.getLocalizedName(), false)
-                .addCasing("6", Casings.BoltedOsmiridiumCasing.getLocalizedName(), false)
-                .addCasing("6", Casings.ReboltedOsmiridiumCasing.getLocalizedName(), false)
+                .addCasing("6", MaterialLibAPI.getStack(Materials.Osmiridium, BlockShapes.blockCasing, 1).getDisplayName(), false)
+                .addCasing("6", MaterialLibAPI.getStack(Materials.Osmiridium, BlockShapes.blockCasingAdvanced, 1).getDisplayName(), false)
                 .addEnergyHatch("1+",StatCollector.translateToLocalFormatted("gt.mbtt.structure.any_leg_casing_min_tier", VN[this.getMinTier()]), 1)
                 .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_leg_casing"), 1)
                 .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_leg_casing"), 1)
@@ -183,8 +188,8 @@ public class MTEVoidMiners {
             .addElement('A', Casings.BlackPlutoniumItemPipeCasing.asElement())
             .addElement('B', Casings.MiningBlackPlutoniumCasing.asElement())
             .addElement('C', ofFrame(Materials.NaquadahAlloy))
-            .addElement('D', Casings.BoltedNaquadahAlloyCasing.asElement())
-            .addElement('E', Casings.ReboltedNaquadahAlloyCasing.asElement())
+            .addElement('D', ofBlockCasing(Materials.NaquadahAlloy))
+            .addElement('E', ofBlockCasingAdvanced(Materials.NaquadahAlloy))
             .addElement(
                 'F',
                 buildHatchAdder(VMZPM.class).atLeast(InputHatch, OutputBus, InputBus, Maintenance, Energy)
@@ -204,11 +209,11 @@ public class MTEVoidMiners {
             final MultiblockTooltipBuilder tt = super.createTooltip();
             tt.beginStructureBlock(9, 13, 8, false)
                 .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
-                .addCasing("72", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.NaquadahAlloy), false)
+                .addCasing("72", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.NaquadahAlloy)), false)
                 .addCasing("13-26", Casings.MiningBlackPlutoniumCasing.getLocalizedName(), false)
                 .addCasing("20", Casings.BlackPlutoniumItemPipeCasing.getLocalizedName(), false)
-                .addCasing("10", Casings.BoltedNaquadahAlloyCasing.getLocalizedName(), false)
-                .addCasing("9", Casings.ReboltedNaquadahAlloyCasing.getLocalizedName(), false)
+                .addCasing("10", MaterialLibAPI.getStack(Materials.NaquadahAlloy, BlockShapes.blockCasing, 1).getDisplayName(), false)
+                .addCasing("9", MaterialLibAPI.getStack(Materials.NaquadahAlloy, BlockShapes.blockCasingAdvanced, 1).getDisplayName(), false)
                 .addEnergyHatch("1+", StatCollector.translateToLocalFormatted("gt.mbtt.structure.any_leg_casing_min_tier", VN[this.getMinTier()]), 1)
                 .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_leg_casing"), 1)
                 .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_leg_casing"), 1)
@@ -294,8 +299,8 @@ public class MTEVoidMiners {
             .addElement('A', Casings.BlackPlutoniumItemPipeCasing.asElement())
             .addElement('B', Casings.MiningNeutroniumCasing.asElement())
             .addElement('C', ofFrame(Materials.Adamantium))
-            .addElement('D', Casings.ReboltedIridiumCasing.asElement())
-            .addElement('E', Casings.BoltedIridiumCasing.asElement())
+            .addElement('D', ofBlockCasingAdvanced(Materials.Iridium))
+            .addElement('E', ofBlockCasing(Materials.Iridium))
             .addElement(
                 'F',
                 buildHatchAdder(VMUV.class).atLeast(InputHatch, OutputBus, InputBus, Maintenance, Energy)
@@ -315,10 +320,10 @@ public class MTEVoidMiners {
             final MultiblockTooltipBuilder tt = super.createTooltip();
             tt.beginStructureBlock(9, 16, 9, false)
                 .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
-                .addCasing("72", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Adamantium), false)
+                .addCasing("72", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Adamantium)), false)
                 .addCasing("31-44", Casings.MiningNeutroniumCasing.getLocalizedName(), false)
-                .addCasing("36", Casings.ReboltedIridiumCasing.getLocalizedName(), false)
-                .addCasing("20", Casings.BoltedIridiumCasing.getLocalizedName(), false)
+                .addCasing("36", MaterialLibAPI.getStack(Materials.Iridium, BlockShapes.blockCasingAdvanced, 1).getDisplayName(), false)
+                .addCasing("20", MaterialLibAPI.getStack(Materials.Iridium, BlockShapes.blockCasing, 1).getDisplayName(), false)
                 .addCasing("8", Casings.BlackPlutoniumItemPipeCasing.getLocalizedName(), false)
                 .addEnergyHatch("1+", StatCollector.translateToLocalFormatted("gt.mbtt.structure.any_leg_casing_min_tier", VN[this.getMinTier()]), 1)
                 .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_leg_casing"), 1)

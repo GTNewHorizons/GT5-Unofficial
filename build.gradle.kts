@@ -74,6 +74,14 @@ tasks.assemble.configure {
 tasks.named<RunMinecraftTask>("runServer").configure {
     dependsOn(functionalTest.jarTaskName)
     classpath(configurations.named(functionalTest.runtimeClasspathConfigurationName), tasks.named(functionalTest.jarTaskName))
+    if (System.getProperty("gt.dumpMaterialData") != null) {
+        jvmArgs("-Dgt.dumpMaterialData=true")
+    }
+    // Forwarded for headless verification boots on a dev world whose FML registry misses items removed by
+    // material unification (RunMinecraftTask does not copy arbitrary -D flags from the Gradle JVM).
+    System.getProperty("fml.queryResult")?.let {
+        jvmArgs("-Dfml.queryResult=$it")
+    }
 }
 
 tasks.named<RunMinecraftTask>("runClient").configure {

@@ -17,7 +17,7 @@ public enum IDMetaItem01 {
 
     // GT Industrial Credits (removed)
     // merged into the "Greg_" credits during 2.10.0 development cycle (#9146)
-    // Note: These IDs are being remapped in PosteaTransformers.java
+    // Note: These IDs are being remapped in postea/GregTechTransformers.java
     // Credit_Copper(11),
     // Credit_Silver(13),
     // Credit_Gold(14),

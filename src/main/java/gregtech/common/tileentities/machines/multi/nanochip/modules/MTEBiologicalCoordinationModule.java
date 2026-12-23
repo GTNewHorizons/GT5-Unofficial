@@ -17,13 +17,16 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
@@ -134,7 +137,7 @@ public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBa
             // Nanochip Reinforcement Casing
             .addCasing("36", translateToLocal("gt.blockcasings12.2.name"), false)
             // Tritanium Frame Box
-            .addCasing("36", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Tritanium), false)
+            .addCasing("36", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Tritanium)), false)
             // Nanochip Complex Glass
             .addCasing("20", translateToLocal("gt.blockglass1.8.name"), false)
             .addInputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
@@ -152,10 +155,12 @@ public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBa
         RecipeMap<?> recipeMap = this.getRecipeMap();
         final List<FluidStack> fakeFluids = new ArrayList<>(getStoredFluids());
         if (baseMulti.wetwareT3Active) {
-            fakeFluids.add(Materials.GrowthMediumSterilized.getFluid(Integer.MAX_VALUE));
+            fakeFluids.add(
+                MaterialLibAPI.getFluidStack(Materials.GrowthMediumSterilized, FluidShapes.fluidGt, Integer.MAX_VALUE));
         }
         if (baseMulti.bioT3Active) {
-            fakeFluids.add(Materials.BioMediumSterilized.getFluid(Integer.MAX_VALUE));
+            fakeFluids.add(
+                MaterialLibAPI.getFluidStack(Materials.BioMediumSterilized, FluidShapes.fluidGt, Integer.MAX_VALUE));
         }
         FluidStack[] inputFluids = fakeFluids.toArray(new FluidStack[] {});
         this.fluidInputs = inputFluids;

@@ -32,6 +32,7 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import goodgenerator.api.recipe.ExtremeHeatExchangerRecipe;
 import goodgenerator.api.recipe.GoodGeneratorRecipeMaps;
@@ -39,10 +40,13 @@ import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -302,15 +306,17 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
     public boolean onRunningTick(ItemStack aStack) {
         if (this.mEUt > 0 && tRunningRecipe != null) {
             Fluid tReadySteam = transformed ? tRunningRecipe.getHeatedSteam() : tRunningRecipe.getNormalSteam();
-            int waterAmount = (int) (this.mEUt / getUnitSteamPower(tReadySteam.getName())) / 160;
+            int waterAmount = (int) (this.mEUt / getUnitSteamPower(tReadySteam)) / 160;
             if (waterAmount < 0) return false;
             int steamToOutput;
             startRecipeProcessing();
             boolean isDepleteSuccess = depleteInput(GTModHandler.getDistilledWater(waterAmount));
             endRecipeProcessing();
             if (isDepleteSuccess) {
-                if (tRunningRecipe.mFluidInputs[0].getUnlocalizedName()
-                    .contains("plasma")) {
+                Fluid hotFluid = tRunningRecipe.mFluidInputs[0].getFluid();
+                FluidStack plasma = MaterialLibAPI
+                    .findFluidStack(MaterialUtils.materialOfFluid(hotFluid), FluidShapes.fluidPlasma, 1);
+                if (plasma != null && plasma.getFluid() == hotFluid) {
                     steamToOutput = waterAmount * 160 / 1000;
                 } else {
                     steamToOutput = waterAmount * 160;
@@ -328,10 +334,11 @@ public class MTEExtremeHeatExchanger extends TTMultiblockBase implements ISurviv
         return true;
     }
 
-    public double getUnitSteamPower(String steam) {
-        return switch (steam) {
+    public double getUnitSteamPower(Fluid steam) {
+        if (steam == MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGt)) return 1;
+        return switch (steam.getName()) {
             case "steam" -> 0.5;
-            case "ic2superheatedsteam", "supercriticalsteam", "densesupercriticalsteam" -> 1;
+            case "ic2superheatedsteam", "supercriticalsteam" -> 1;
             default -> -1;
         };
     }

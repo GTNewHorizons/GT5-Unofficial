@@ -4,7 +4,7 @@
   "palette": {
     "A": {"name": "gregtech:gt.blockmachines", "meta": 1, "label": "Bronze Hull"},
     "B": {"name": "gregtech:gt.blockmachines", "meta": 3, "label": "Steel Hull"},
-    "C": {"name": "gregtech:gt.blockmachines", "meta": 9, "label": ".name"}
+    "C": {"name": "ml:RedstoneAlloy:cableGt04", "label": "4x Redstone Alloy Cable"}
   },
   "layers": [
     [

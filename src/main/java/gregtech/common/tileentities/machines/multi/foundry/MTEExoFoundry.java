@@ -18,8 +18,11 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_EXOFOUNDRY_AC
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_EXOFOUNDRY_GLOW;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.api.util.GTStructureUtility.ofBlockCasing;
+import static gregtech.api.util.GTStructureUtility.ofBlockCasingAdvanced;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTStructureUtility.ofSheetMetal;
+import static gregtech.api.util.GTStructureUtility.ofStorageBlock;
 import static gregtech.api.util.GTUtility.getTier;
 import static tectech.thing.casing.TTCasingsContainer.GodforgeCasings;
 
@@ -63,25 +66,27 @@ import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
-import bartworks.system.material.WerkstoffLoader;
-import goodgenerator.items.GGMaterial;
 import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.TAE;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.modularui2.GTGuiTheme;
@@ -264,14 +269,14 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
                     {"               ","               ","               ","               ","               ","               ","               ","               ","               ","               ","               ","               ","               ","               ","               "}
                 }
             ))
-        .addElement('a', lazy(()->ofSheetMetal(GGMaterial.preciousMetalAlloy)))
+        .addElement('a', lazy(()->ofSheetMetal(Materials.PreciousMetalsAlloy)))
         .addElement('b', ofBlock(GregTechAPI.sBlockCasings10, 13))
         .addElement('c', ofBlock(GregTechAPI.sBlockCasings10, 14))
         .addElement('d', ofFrame(Materials.Erbium))
         .addElement('e', ofBlock(GregTechAPI.sBlockCasingsFoundry,8))
         .addElement('f', ofSheetMetal(Materials.Erbium))
-        .addElement('g',  lazy(() -> ofBlock(WerkstoffLoader.BWBlockCasingsAdvanced, GGMaterial.preciousMetalAlloy.getmID())))
-        .addElement('h',  lazy(() -> ofBlock(WerkstoffLoader.BWBlockCasings, GGMaterial.preciousMetalAlloy.getmID())))
+        .addElement('g', ofBlockCasingAdvanced(Materials.PreciousMetalsAlloy))
+        .addElement('h', ofBlockCasing(Materials.PreciousMetalsAlloy))
         .addShape(
             FoundryModule.POWER_EFFICIENT_SUBSYSTEMS.structureID,
             transpose(
@@ -373,9 +378,9 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
         .addElement('T', ofFrame(Materials.MHDCSM))
         .addElement('U', ofFrame(Materials.WhiteDwarfMatter))
         .addElement('V', ofFrame(Materials.BlackDwarfMatter))
-        .addElement('W', ofBlock(GregTechAPI.sBlockMetal9, 6))
-        .addElement('X',ofBlock(GregTechAPI.sBlockMetal9, 7))
-        .addElement('Y',ofBlock(GregTechAPI.sBlockMetal9, 13))
+        .addElement('W', ofStorageBlock(Materials.WhiteDwarfMatter))
+        .addElement('X',ofStorageBlock(Materials.BlackDwarfMatter))
+        .addElement('Y',ofStorageBlock(Materials.MHDCSM))
         .addElement('Z', activeCoils(ofBlock(GregTechAPI.sBlockCasingsFoundry, 4)))
         .addShape(
             FoundryModule.UNSET.structureID,
@@ -482,7 +487,7 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
             .addCasing(MIN_CASINGS + "-485", Casings.PrimaryExoFoundryCasing.getLocalizedName(), false)
             .addCasing("282", Casings.InnerExoFoundrySiphonCasing.getLocalizedName(), false)
             .addCasing("260", StatCollector.translateToLocal("gt.mbtt.structure.magnetic_chassis"), true)
-            .addCasing("224", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Netherite), false)
+            .addCasing("224", OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Netherite)), false)
             .addCasing("196", Casings.CentralCasingExoFoundryCasing.getLocalizedName(), false)
             .addCasing("173", Casings.BlackPlutoniumItemPipeCasing.getLocalizedName(), false)
             .addEnergyHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_primary_casing"), 1)
@@ -1028,20 +1033,20 @@ public class MTEExoFoundry extends MTEExtendedPowerMultiBlockBase<MTEExoFoundry>
     // data class
     public static class CoolingFluid {
 
-        public Materials material;
+        public Material material;
         public int grantedOC;
         public int amount;
 
-        public CoolingFluid(Materials material, int grantedOC, int amount) {
+        public CoolingFluid(Material material, int grantedOC, int amount) {
             this.material = material;
             this.grantedOC = grantedOC;
             this.amount = amount;
         }
 
         public FluidStack getStack() {
-            FluidStack stack = material.getFluid(amount);
+            FluidStack stack = MaterialLibAPI.findFluidStack(material, FluidShapes.fluidGt, (int) amount);
             if (stack == null) {
-                return material.getMolten(amount);
+                return MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) amount);
             }
             return stack;
         }

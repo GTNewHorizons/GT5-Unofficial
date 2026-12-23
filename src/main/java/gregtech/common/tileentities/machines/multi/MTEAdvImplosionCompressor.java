@@ -24,15 +24,16 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -105,9 +106,18 @@ public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MT
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
             .addCasing("80", Casings.RefinedGraphiteBlock.getLocalizedName(), false)
             .addCasing("50-60", Casings.RobustTungstenSteelMachineCasing.getLocalizedName(), false)
-            .addCasing("24", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.TungstenSteel), false)
-            .addCasing("4", OrePrefixes.sheetmetal.getLocalizedNameForItem(Materials.Gold), false)
-            .addCasing("4", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Gold), false)
+            .addCasing(
+                "24",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.TungstenSteel)),
+                false)
+            .addCasing(
+                "4",
+                OrePrefixes.sheetmetal.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Gold)),
+                false)
+            .addCasing(
+                "4",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(Materials.Gold)),
+                false)
             .addEnergyHatch("1+", anyCasing, 1)
             .addMaintenanceHatch("1", anyCasing, 1)
             .addMufflerHatch("1", anyCasing, 1)

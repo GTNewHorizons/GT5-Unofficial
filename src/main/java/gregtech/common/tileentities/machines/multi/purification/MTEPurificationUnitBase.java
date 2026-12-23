@@ -29,10 +29,12 @@ import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import com.gtnewhorizons.modularui.api.widget.Widget;
 import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
 import com.gtnewhorizons.modularui.common.widget.MultiChildWidget;
+import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.VoidingMode;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -462,8 +464,8 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
 
                     return waterStack;
                 }
-                Materials water = PurifiedWaterHelpers.getPurifiedWaterTier(waterTier - 1);
-                return water.getFluid(amount);
+                Material water = PurifiedWaterHelpers.getPurifiedWaterTier(waterTier - 1);
+                return MaterialLibAPI.findFluidStack(water, FluidShapes.fluidGt, (int) amount);
             }
             // Bad roll, keep looping and degrade quality even further
         }

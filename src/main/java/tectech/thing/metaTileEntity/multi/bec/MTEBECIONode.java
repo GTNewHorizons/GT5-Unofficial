@@ -44,10 +44,10 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import appeng.api.storage.data.IAEFluidStack;
 import appeng.util.item.AEFluidStack;
-import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.NaniteTier;
 import gregtech.api.enums.Textures.BlockIcons;
+import gregtech.api.enums.materials.LegacyMaterialIDIndex;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.OCMethod;
@@ -864,12 +864,27 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
         return ret.toString();
     }
 
-    private static int saveNanite(NaniteTier tier) {
-        return tier == null ? -1 : tier.getMaterial().mMetaItemSubID;
+    private static void saveNanite(NBTTagCompound tag, String key, @Nullable NaniteTier tier) {
+        if (tier != null) tag.setString(key, tier.name());
     }
 
-    private static NaniteTier loadNanite(int id) {
-        return NaniteTier.fromMaterial(GTDataUtils.getIndexSafe(GregTechAPI.sGeneratedMaterials, id));
+    private static @Nullable NaniteTier loadNanite(NBTTagCompound tag, String key) {
+        if (tag.hasKey(key, NBT.TAG_STRING)) {
+            for (NaniteTier tier : NaniteTier.values()) {
+                if (tier.name()
+                    .equals(tag.getString(key))) return tier;
+            }
+            return null;
+        }
+        return tag.hasKey(key, NBT.TAG_INT) ? legacyNanite(tag.getInteger(key)) : null;
+    }
+
+    /// The nanite tier saved as its material's legacy sub-id.
+    ///
+    /// @deprecated Migration support -- remove for 2.11
+    @Deprecated
+    private static @Nullable NaniteTier legacyNanite(int legacyId) {
+        return NaniteTier.fromMaterial(LegacyMaterialIDIndex.get(legacyId));
     }
 
     @Override
@@ -896,7 +911,7 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
             aNBT.setInteger("naniteCount", requiredNanites.length);
 
             for (int i = 0; i < requiredNanites.length; i++) {
-                aNBT.setInteger("nanite" + i, saveNanite(requiredNanites[i]));
+                saveNanite(aNBT, "nanite" + i, requiredNanites[i]);
             }
         }
 
@@ -916,7 +931,7 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
                 NBTTagCompound tag = new NBTTagCompound();
                 steps.appendTag(tag);
 
-                tag.setInteger("nanite", saveNanite(step.nanite));
+                saveNanite(tag, "nanite", step.nanite);
             }
         }
 
@@ -932,7 +947,7 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
         requiredNanites = new NaniteTier[count];
 
         for (int i = 0; i < count; i++) {
-            requiredNanites[i] = loadNanite(aNBT.getInteger("nanite" + i));
+            requiredNanites[i] = loadNanite(aNBT, "nanite" + i);
         }
 
         if (aNBT.hasKey("required")) {
@@ -958,7 +973,7 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
 
             // noinspection unchecked
             for (NBTTagCompound tag : (List<NBTTagCompound>) (List<?>) steps.tagList) {
-                tiers.add(loadNanite(tag.getInteger("nanite")));
+                tiers.add(loadNanite(tag, "nanite"));
             }
 
             loadRequiredNanites(mMaxProgresstime, tiers);

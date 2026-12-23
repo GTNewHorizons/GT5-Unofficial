@@ -30,11 +30,13 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -105,7 +107,7 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
 
     public static void setAir() {
         if (airFluidStack == null) {
-            airFluidStack = Materials.Air.getGas(1);
+            airFluidStack = MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 1);
         }
     }
 
@@ -257,7 +259,9 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
         int airCount = getAir();
         int airToConsume = this.euProduction / 100;
         if (airCount < airToConsume) {
-            stopMachine(ShutDownReasonRegistry.outOfFluid(Materials.Air.getGas(airToConsume)));
+            stopMachine(
+                ShutDownReasonRegistry
+                    .outOfFluid(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, airToConsume)));
             return SimpleCheckRecipeResult.ofFailure("no_air");
         }
 
@@ -278,7 +282,11 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
         RecipeMap<?> recipeMap = getRecipeMap();
         if (!storedFluids.isEmpty() && recipeMap != null) {
             if (this.mRuntime % 72 == 0) {
-                if (!this.depleteInput(Materials.CarbonDioxide.getGas(this.boostEu ? BOOST_MULTIPLIER : 1))) {
+                if (!this.depleteInput(
+                    MaterialLibAPI.getFluidStack(
+                        Materials.CarbonDioxide,
+                        FluidShapes.fluidGt,
+                        this.boostEu ? BOOST_MULTIPLIER : 1))) {
                     this.freeFuelTicks = 0;
                     return SimpleCheckRecipeResult.ofFailure("no_co2");
                 }

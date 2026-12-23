@@ -5,14 +5,20 @@ import java.util.ArrayList;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.TurbineStatCalculator;
@@ -42,7 +48,7 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
     }
 
     @Override
-    protected Materials getFrameMaterial() {
+    protected Material getFrameMaterial() {
         return Materials.Naquadah;
     }
 
@@ -62,7 +68,10 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
             .addCasing(minCasingAmount() + "-440", getCasing().getLocalizedName(), false)
             .addCasing("99", getRotorCasing().getLocalizedName(), false)
             .addCasing("36", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
-            .addCasing("34", OrePrefixes.frameGt.getLocalizedNameForItem(getFrameMaterial()), false)
+            .addCasing(
+                "34",
+                OrePrefixes.frameGt.getLocalizedNameForItem(MaterialUtils.internalName(getFrameMaterial())),
+                false)
             .addCasing("20", Casings.MVSolenoidSuperconductorCoil.getLocalizedName(), false)
             .addCasing("16", Casings.TurbineShaft.getLocalizedName(), false)
             .addDynamoHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
@@ -91,10 +100,10 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
 
         storedFluid = 0;
         FluidStack tSCSteam = FluidRegistry.getFluidStack("supercriticalsteam", 1);
+        Fluid denseSCSteam = MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGt);
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
-            String fluidName = aFluids.get(i)
-                .getFluid()
-                .getUnlocalizedName(aFluids.get(i));
+            Fluid fluid = aFluids.get(i)
+                .getFluid();
             if (GTUtility.areFluidsEqual(aFluids.get(i), tSCSteam, true)) {
                 if (!hasConsumedSteam) {
                     hasConsumedSteam = true;
@@ -107,7 +116,7 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
                 storedFluid += flow;
                 remainingFlow -= flow;
                 totalFlow += flow;
-            } else if (fluidName.equals("fluid.densesupercriticalsteam")) {
+            } else if (fluid == denseSCSteam) {
                 if (!hasConsumedSteam) {
                     hasConsumedSteam = true;
                     isUsingDenseSteam = true;
@@ -131,7 +140,9 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
         if (totalFlow <= 0) return 0;
         tEU = totalFlow;
         if (isUsingDenseSteam) {
-            addOutputPartial(Materials.DenseSuperheatedSteam.getGas((long) steamFlowForNextSteam));
+            addOutputPartial(
+                MaterialLibAPI
+                    .getFluidStack(Materials.DenseSuperheatedSteam, FluidShapes.fluidGt, steamFlowForNextSteam));
         } else {
             addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", totalFlow));
         }

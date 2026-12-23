@@ -18,6 +18,7 @@ import gregtech.api.graphs.consumers.ConsumerNode;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
+import gregtech.api.metatileentity.implementations.TestCables;
 
 class EnergyGraphInvalidationTest {
 
@@ -102,7 +103,7 @@ class EnergyGraphInvalidationTest {
         base.xCoord = x;
         base.yCoord = 64;
         base.setWorldObj(world);
-        MTECable cable = new MTECable("invalidation", 0.5f, null, 0, 4, voltage, false, false);
+        MTECable cable = TestCables.cable("invalidation", 0, 4, voltage);
         for (ForgeDirection side : sides) cable.mConnections |= (byte) side.flag;
         cable.setBaseMetaTileEntity(base);
         return base;

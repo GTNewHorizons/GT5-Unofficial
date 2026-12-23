@@ -19,13 +19,12 @@ import appeng.api.networking.crafting.ICraftingPatternDetails;
 import appeng.api.storage.data.IAEFluidStack;
 import appeng.api.storage.data.IAEItemStack;
 import appeng.api.storage.data.IAEStack;
-import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.FindRecipeQuery;
 import gregtech.api.recipe.RecipeMap;
-import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtility.ItemId;
+import gregtech.api.util.OreDictUtils;
 
 /**
  * What a GregTech machine needs to run a pattern: the recipe maps it can use, its voltage and the sets of items it may
@@ -250,7 +249,7 @@ public record PatternTargetKey(List<RecipeMap<?>> recipeMaps, long maxRecipeEUt,
             }
             long provided = 0;
             for (ItemStack stack : patternItems) {
-                if (input.matchesRecipe(GTOreDictUnificator.getAssociation(stack), stack)) {
+                if (input.matchesRecipe(stack, OreDictUtils.associationName(stack))) {
                     provided += stack.stackSize;
                 }
             }
@@ -278,19 +277,19 @@ public record PatternTargetKey(List<RecipeMap<?>> recipeMaps, long maxRecipeEUt,
     private static boolean consumesAllItems(GTRecipe recipe, List<ItemStack> patternItems, long multiplier) {
         final int count = patternItems.size();
         final long[] left = new long[count];
-        final ItemData[] associations = new ItemData[count];
+        final String[] associationNames = new String[count];
         final boolean[] used = new boolean[count];
         final boolean[] nonConsumed = new boolean[count];
         for (int i = 0; i < count; i++) {
             left[i] = patternItems.get(i).stackSize;
-            associations[i] = GTOreDictUnificator.getAssociation(patternItems.get(i));
+            associationNames[i] = OreDictUtils.associationName(patternItems.get(i));
         }
 
         // Same walk as GTRecipe.consumeInput, but every input is taken in full: chanced consumption would be random.
         for (GTRecipe.RecipeItemInput input : recipe.getCachedCombinedItemInputs()) {
             long needed = input.inputAmount * multiplier;
             for (int i = 0; i < count; i++) {
-                if (!input.matchesRecipe(associations[i], patternItems.get(i))) {
+                if (!input.matchesRecipe(patternItems.get(i), associationNames[i])) {
                     continue;
                 }
                 used[i] = true;

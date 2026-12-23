@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
@@ -21,17 +22,22 @@ import net.minecraftforge.fluids.FluidContainerRegistry;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.Textures;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.items.MetaGeneratedItem;
-import gregtech.api.util.GTModHandler;
-import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTUtil;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.OreDictUtils;
 
 /** This class holds cells for non-GT fluids. */
 public class MetaGeneratedItem98 extends MetaGeneratedItem {
@@ -66,19 +72,25 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         SEAWEED_BROTH(8, "seaweedbroth", CellType.REGULAR),
         GELATIN_MIXTURE(32, "gelatinmixture", CellType.REGULAR),
         MEAT_EXTRACT(33, "meatextract", CellType.REGULAR),
-        SUPER_HEAVY_RADOX(28, "superheavyradox", CellType.REGULAR),
-        HEAVY_RADOX(29, "heavyradox", CellType.REGULAR),
-        CRACKED_RADOX(30, "crackedradox", CellType.REGULAR),
-        LIGHT_RADOX(31, "lightradox", CellType.REGULAR),
-        SUPER_LIGHT_RADOX(9, "superlightradox", CellType.REGULAR),
-        RADOX_GAS(34, "radoxgas", CellType.REGULAR),
-        SODIUM_POTASSIUM(18, "sodiumpotassium", CellType.REGULAR),
-        ENRICHED_BACTERIAL_SLUDGE(19, "enrichedbacterialsludge", CellType.REGULAR),
-        FERMENTED_BACTERIAL_SLUDGE(20, "fermentedbacterialsludge", CellType.REGULAR),
-        POLLUTION(21, "pollution", CellType.REGULAR),
-        XENOXENE(27, "xenoxene", CellType.REGULAR),
-        DILUTED_XENOXENE(35, "dilutedxenoxene", CellType.REGULAR),
-        RAW_RADOX(36, "rawradox", CellType.REGULAR),
+        SUPER_HEAVY_RADOX(28, () -> MaterialLibAPI.getFluid(Materials.RadoxSuperHeavy, FluidShapes.fluidGt),
+            CellType.REGULAR),
+        HEAVY_RADOX(29, () -> MaterialLibAPI.getFluid(Materials.RadoxHeavy, FluidShapes.fluidGt), CellType.REGULAR),
+        CRACKED_RADOX(30, () -> MaterialLibAPI.getFluid(Materials.RadoxCracked, FluidShapes.fluidGt), CellType.REGULAR),
+        LIGHT_RADOX(31, () -> MaterialLibAPI.getFluid(Materials.RadoxLight, FluidShapes.fluidGt), CellType.REGULAR),
+        SUPER_LIGHT_RADOX(9, () -> MaterialLibAPI.getFluid(Materials.RadoxSuperLight, FluidShapes.fluidGt),
+            CellType.REGULAR),
+        RADOX_GAS(34, () -> MaterialLibAPI.getFluid(Materials.RadoxGas, FluidShapes.fluidGt), CellType.REGULAR),
+        SODIUM_POTASSIUM(18, () -> MaterialLibAPI.getFluid(Materials.SodiumPotassium, FluidShapes.fluidGt),
+            CellType.REGULAR),
+        ENRICHED_BACTERIAL_SLUDGE(19,
+            () -> MaterialLibAPI.getFluid(Materials.EnrichedBacterialSludge, FluidShapes.fluidGt), CellType.REGULAR),
+        FERMENTED_BACTERIAL_SLUDGE(20,
+            () -> MaterialLibAPI.getFluid(Materials.FermentedBacterialSludge, FluidShapes.fluidGt), CellType.REGULAR),
+        POLLUTION(21, () -> MaterialLibAPI.getFluid(Materials.Pollution, FluidShapes.fluidGt), CellType.REGULAR),
+        XENOXENE(27, () -> MaterialLibAPI.getFluid(Materials.Xenoxene, FluidShapes.fluidGt), CellType.REGULAR),
+        DILUTED_XENOXENE(35, () -> MaterialLibAPI.getFluid(Materials.XenoxeneDiluted, FluidShapes.fluidGt),
+            CellType.REGULAR),
+        RAW_RADOX(36, () -> MaterialLibAPI.getFluid(Materials.RadoxRaw, FluidShapes.fluidGt), CellType.REGULAR),
 
         // BartWorks
         ENZYME_SOLUTION(10, "enzymessollution", CellType.REGULAR),
@@ -111,8 +123,11 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         ENDER_GOO(4, "endergoo", CellType.REGULAR),;
 
         private final int mId;
-        /** This is the Forge internal fluid name. */
+        /// The Forge internal fluid name, or null for a MaterialLib fluid.
+        @Nullable
         private final String mfluidName;
+        @Nullable
+        private final Supplier<Fluid> mFluid;
 
         private final CellType mType;
 
@@ -122,6 +137,14 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         FluidCell(int aId, String aFluidName, CellType aType) {
             mId = aId;
             mfluidName = aFluidName;
+            mFluid = null;
+            mType = aType;
+        }
+
+        FluidCell(int aId, Supplier<Fluid> aFluid, CellType aType) {
+            mId = aId;
+            mfluidName = null;
+            mFluid = aFluid;
             mType = aType;
         }
 
@@ -129,8 +152,10 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
             return mId;
         }
 
-        public String getFluidName() {
-            return mfluidName;
+        /// The cell's fluid, or null when its mod is not loaded.
+        @Nullable
+        public Fluid getFluid() {
+            return mFluid != null ? mFluid.get() : FluidRegistry.getFluid(mfluidName);
         }
 
         public CellType getDisplayType() {
@@ -176,20 +201,31 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         }
     }
 
+    /// The fluid fill each cell draws under its container, tinted per fluid at render. One texture serves every
+    /// [CellType].
+    private static final String CELL_FILL = "materials/NONE/cell";
+
+    /// The untinted container each [CellType] draws over its fill: the same two base textures
+    /// [gregtech.api.enums.materials.CellShapes] gives the cell and plasma-cell shapes.
+    private static final String CELL_BASE = "materials/cell_base";
+    private static final String CELL_PLASMA_BASE = "materials/cell_plasma_base";
+
     /** Cell type specifies the cell capacity, appearance, and item name format. */
     private enum CellType {
 
-        REGULAR(1_000, OrePrefixes.cell),
-        SMALL(1 * INGOTS, OrePrefixes.cell),
-        MOLTEN(1 * INGOTS, OrePrefixes.cellMolten),
-        PLASMA(1_000, OrePrefixes.cellPlasma);
+        REGULAR(1_000, OrePrefixes.cell, CELL_BASE),
+        SMALL(1 * INGOTS, OrePrefixes.cell, CELL_BASE),
+        MOLTEN(1 * INGOTS, OrePrefixes.cellMolten, CELL_PLASMA_BASE),
+        PLASMA(1_000, OrePrefixes.cellPlasma, CELL_PLASMA_BASE);
 
         private final int capacity;
         private final OrePrefixes prefix;
+        private final String baseIcon;
 
-        CellType(int capacity, OrePrefixes prefix) {
+        CellType(int capacity, OrePrefixes prefix, String baseIcon) {
             this.capacity = capacity;
             this.prefix = prefix;
+            this.baseIcon = baseIcon;
         }
     }
 
@@ -232,10 +268,9 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
     public static synchronized void preInit() {
         if (INSTANCE == null) INSTANCE = new MetaGeneratedItem98();
 
-        // We'll just steal the icons from Water. They are all the same anyway (except _NULL is broken for cells).
         for (CellType cellType : CellType.values()) {
-            IIconContainer iconContainer = Materials.Water.mIconSet.mTextures[cellType.prefix.getTextureIndex()];
-            INSTANCE.iconContainerMap.put(cellType, iconContainer);
+            INSTANCE.iconContainerMap
+                .put(cellType, Textures.ItemIcons.custom(Mods.GregTech.resourceDomain, CELL_FILL, cellType.baseIcon));
         }
     }
 
@@ -258,7 +293,7 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         final boolean isStackAlreadySet = aCell.mStack != null;
 
         int id = aCell.getId();
-        String fluidName = aCell.getFluidName();
+        String fluidName = aCell.name();
         CellType cellType = aCell.getDisplayType();
 
         // We'll check for ID uniqueness. Better to throw an exception than silently overwrite some
@@ -269,7 +304,7 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
 
         aCell.trySetStack();
 
-        Fluid fluid = FluidRegistry.getFluid(fluidName);
+        Fluid fluid = aCell.getFluid();
         if (fluid == null) {
             // The fluid is not guaranteed to exist.
             // These fluids are non-GT fluids, so the mod may not be present.
@@ -308,26 +343,20 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
             .equals(localizedName)) {
             nameKey = localizedName;
         }
-        return OrePrefixes.getLocalizedNameForItemWithInflection(prefixKey, nameKey);
+        return OrePrefixes.getLocalizedNameForItemWithInflectionForKey(prefixKey, nameKey);
     }
 
     private void registerOreDict() {
-        // The GregTech ore dictionary requires an entry in the Materials enum, and since the whole
-        // point of this class is to add cell items for non-GregTech fluids, the vast majority of
-        // cell items won't have an associated material. So only a rare few cell items will need to
-        // be registered.
-
-        // Register IC2 steam cell and Railcraft steam cell as synonyms.
-        // There is no steam material, so we'll use Water.cellMolten instead.
-        GTOreDictUnificator.add(OrePrefixes.cellMolten, Materials.Water, GTModHandler.getIC2Item("steamCell", 1L));
-        GTOreDictUnificator.add(OrePrefixes.cellMolten, Materials.Water, FluidCell.STEAM.getNoCopy());
+        // These cells hold non-GregTech fluids, which mostly have no GregTech material and get no oredict entry.
+        // Steam has no material either, so its cell registers as Water's cellMolten.
+        OreDictUtils.registerAndAssociate(OrePrefixes.cellMolten, Materials.Water, FluidCell.STEAM.getNoCopy());
     }
 
     @Override
     public short[] getRGBa(ItemStack aStack) {
         RegisteredFluidData fluidData = registeredFluidDataMap.get(aStack.getItemDamage());
         if (fluidData == null) {
-            return Materials._NULL.mRGBa;
+            return MaterialUtils.rgba(Materials._NULL);
         }
 
         return fluidData.rgba;
@@ -342,7 +371,7 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
     @SideOnly(Side.CLIENT)
     public void getSubItems(Item aItem, CreativeTabs aCreativeTab, List<ItemStack> aList) {
         Arrays.stream(FluidCell.values())
-            .filter(fluid -> FluidRegistry.getFluid(fluid.getFluidName()) != null)
+            .filter(fluid -> fluid.getFluid() != null)
             .map(FluidCell::get)
             .filter(Objects::nonNull)
             .forEach(aList::add);

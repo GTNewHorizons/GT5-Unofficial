@@ -9,9 +9,8 @@ import com.gtnewhorizons.liquidlogged.api.LiquidLoggedAPI;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
-import gregtech.common.blocks.BlockFrameBox;
-import gtPlusPlus.core.block.base.BasicBlock.BlockTypes;
-import gtPlusPlus.core.block.base.BlockBaseModular;
+import gregtech.common.blocks.FrameShapeBlock;
+import gregtech.common.blocks.PipeShapeBlock;
 
 public final class GTFluidHolders {
 
@@ -36,16 +35,13 @@ public final class GTFluidHolders {
     public static void register() {
         for (Object o : Block.blockRegistry) {
             Block block = (Block) o;
-            if (isFrameBox(block)) {
+            if (block instanceof FrameShapeBlock) {
                 LiquidLoggedAPI.registerPredicate(block, FRAME);
+            } else if (block instanceof PipeShapeBlock) {
+                LiquidLoggedAPI.registerPredicate(block, PIPE);
             }
         }
         LiquidLoggedAPI.registerPredicate(GregTechAPI.sBlockMachines, PIPE);
-    }
-
-    private static boolean isFrameBox(Block block) {
-        return block instanceof BlockFrameBox
-            || (block instanceof BlockBaseModular modular && modular.blockType == BlockTypes.FRAME);
     }
 
     private static boolean hasCover(BaseMetaPipeEntity pipe) {

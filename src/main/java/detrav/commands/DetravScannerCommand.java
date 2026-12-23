@@ -12,6 +12,7 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.chunk.Chunk;
 
+import gregtech.api.material.MaterialUtils;
 import gregtech.commands.GTBaseCommand;
 import gregtech.common.ores.OreInfo;
 import gregtech.common.ores.OreManager;
@@ -90,10 +91,10 @@ public class DetravScannerCommand extends GTBaseCommand {
                 Block b = c.getBlock(x, y, z);
                 int meta = c.getBlockMetadata(x, y, z);
 
-                try (OreInfo<?> info = OreManager.getOreInfo(b, meta)) {
+                try (OreInfo info = OreManager.getOreInfo(b, meta)) {
                     if (info == null || info.isSmall) continue;
 
-                    String matName = info.material.getLocalizedName();
+                    String matName = MaterialUtils.localizedName(info.material);
 
                     if (fName == null || matName.toLowerCase()
                         .contains(fName)) {

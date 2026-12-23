@@ -7,6 +7,7 @@ import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MovingObjectPosition;
@@ -18,16 +19,15 @@ import com.gtnewhorizons.horizonqa.api.GameTestHelper;
 import com.gtnewhorizons.horizonqa.api.TestPos;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import gregtech.api.covers.CoverRegistry;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
-import gregtech.api.enums.OrePrefixes;
+import gregtech.api.enums.materials.Materials;
+import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
-import gregtech.api.util.GTOreDictUnificator;
-import gregtech.common.blocks.ItemMachines;
 
 /**
  * Covers on a pipe must not turn its hitbox into a full block, so the machine the pipe feeds into can still be clicked
@@ -151,7 +151,7 @@ public class PipeHitboxTests {
         final FakePlayer player = helper.spawnFakePlayer("PipeHitboxTester");
         placeMachine(helper, player, HATCH, ItemList.Hatch_Input_LV.get(1));
         // Placed against the top of the hatch, so it connects down into it
-        placeMachine(helper, player, PIPE, GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Steel, 1));
+        placeMachine(helper, player, PIPE, MaterialLibAPI.getStack(Materials.Steel, TEBlockShapes.pipeMedium, 1));
         helper.assertTrue(pipe(helper).isConnectedAtSide(ForgeDirection.DOWN), "Pipe did not connect to the hatch");
         return player;
     }
@@ -159,7 +159,7 @@ public class PipeHitboxTests {
     private static void placeMachine(GameTestHelper helper, FakePlayer player, TestPos relativePos, ItemStack stack) {
         helper.assertNotNull(stack, "Missing item for " + relativePos);
         final TestPos pos = helper.absolute(relativePos);
-        final boolean placed = ((ItemMachines) stack.getItem()).placeBlockAt(
+        final boolean placed = ((ItemBlock) stack.getItem()).placeBlockAt(
             stack,
             player,
             helper.getWorld(),

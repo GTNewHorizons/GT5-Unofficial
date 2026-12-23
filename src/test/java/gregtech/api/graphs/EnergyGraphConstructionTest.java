@@ -23,6 +23,7 @@ import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
+import gregtech.api.metatileentity.implementations.TestCables;
 
 class EnergyGraphConstructionTest {
 
@@ -46,12 +47,12 @@ class EnergyGraphConstructionTest {
                 base.xCoord = i;
                 base.yCoord = 64;
                 base.setWorldObj(world);
-                MTECable cable = new MTECable("long-run", 0.5f, null, 1 + i % 3, 4, 128, false, false);
+                MTECable cable = TestCables.cable("long-run", 1 + i % 3, 4, 128);
                 cable.mConnections = (byte) (ForgeDirection.WEST.flag
                     | (i + 1 < length ? ForgeDirection.EAST.flag : 0));
                 cable.setBaseMetaTileEntity(base);
                 pipes[i] = base;
-                if (i > 0 && i + 1 < length) loss += cable.mCableLossPerMeter;
+                if (i > 0 && i + 1 < length) loss += cable.getCableLoss();
             }
             when(world.blockExists(anyInt(), anyInt(), anyInt())).thenReturn(true);
             when(world.getTileEntity(anyInt(), eq(64), eq(0))).thenAnswer(call -> {
@@ -163,7 +164,7 @@ class EnergyGraphConstructionTest {
 
     private static BaseMetaPipeEntity pipe(long loss, ForgeDirection... sides) {
         BaseMetaPipeEntity base = mock(BaseMetaPipeEntity.class);
-        MTECable cable = spy(new MTECable("test", 0.5f, null, loss, 4, 128, false, false));
+        MTECable cable = TestCables.cable("test", loss, 4, 128);
 
         when(base.getMetaTileEntity()).thenReturn(cable);
         when(cable.getBaseMetaTileEntity()).thenReturn(base);
