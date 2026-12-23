@@ -36,8 +36,8 @@ public abstract class CoverAdvancedRedstoneReceiverBase extends CoverAdvancedWir
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
-        super.readDataFromNbt(nbt);
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        super.readSettingsDataFromNbt(nbt);
         NBTTagCompound tag = (NBTTagCompound) nbt;
 
         mode = GateMode.values()[tag.getByte("mode")];
