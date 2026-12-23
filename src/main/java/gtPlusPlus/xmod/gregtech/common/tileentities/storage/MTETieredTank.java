@@ -1,6 +1,6 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.storage;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,7 +9,8 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -18,13 +19,15 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IFluidContainerItemMetaTile;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicTank;
@@ -34,6 +37,8 @@ import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.singleblock.MTETieredTankGui;
 import gtPlusPlus.core.lib.GTPPCore;
 
+@IMetaTileEntity.SkipGenerateDescription
+@IMetaTileEntity.SkipGenerateName
 public class MTETieredTank extends MTEBasicTank implements IFluidContainerItemMetaTile {
 
     public MTETieredTank(final int aID, final String aName, final String aNameRegional, final int aTier) {
@@ -54,9 +59,22 @@ public class MTETieredTank extends MTEBasicTank implements IFluidContainerItemMe
     }
 
     @Override
+    public String getLocalName() {
+        if (!hasOwnLocalName()) return super.getLocalName();
+        return StatCollector.translateToLocalFormatted(
+            "gt.blockmachines.fluidtank.name",
+            GTValues.getLocalizedLongVoltageName(mTier),
+            GTValues.VN[mTier]);
+    }
+
+    @Override
     public String[] getDescription() {
         List<String> description = new ArrayList<>(Arrays.asList(this.mDescriptionArray));
 
+        description.add(
+            StatCollector.translateToLocalFormatted(
+                "GT5U.tooltip.electric.tier.s",
+                GTUtility.getColoredTierNameFromTier(mTier)));
         description.add(StatCollector.translateToLocal("gtpp.tiered_tank.desc.portable"));
 
         if (this.mFluid != null) {
@@ -64,7 +82,7 @@ public class MTETieredTank extends MTEBasicTank implements IFluidContainerItemMe
                 StatCollector.translateToLocalFormatted(
                     "gtpp.tiered_tank.desc.fluid",
                     mFluid.getLocalizedName(),
-                    formatNumber(mFluid.amount)));
+                    formatFluid(mFluid.amount)));
         }
 
         description.add(GTPPCore.GT_Tooltip.get());
@@ -93,14 +111,12 @@ public class MTETieredTank extends MTEBasicTank implements IFluidContainerItemMe
                 .loadFluidStackFromNBT(stack.stackTagCompound.getCompoundTag("mFluid"));
             if (tContents != null && tContents.amount > 0) {
                 tooltip.add(
-                    StatCollector.translateToLocalFormatted(
-                        "gtpp.tiered_tank.tooltip.contains",
-                        EnumChatFormatting.YELLOW + tContents.getLocalizedName() + EnumChatFormatting.GRAY));
+                    StatCollector
+                        .translateToLocalFormatted("gtpp.tiered_tank.tooltip.contains", tContents.getLocalizedName()));
 
                 tooltip.add(
-                    StatCollector.translateToLocalFormatted(
-                        "gtpp.tiered_tank.tooltip.amount",
-                        EnumChatFormatting.GREEN + formatNumber(tContents.amount) + EnumChatFormatting.GRAY));
+                    StatCollector
+                        .translateToLocalFormatted("gtpp.tiered_tank.tooltip.amount", formatFluid(tContents.amount)));
             }
         }
     }
@@ -136,20 +152,14 @@ public class MTETieredTank extends MTEBasicTank implements IFluidContainerItemMe
     }
 
     @Override
-    public String[] getInfoData() {
-
-        if (this.mFluid == null) {
-            return new String[] {
-                IGregTechDeviceInformation
-                    .encode("gtpp.infodata.tiered_tank.name", GTValues.getLocalizedLongVoltageName(this.mTier)),
-                "GT5U.infodata.digital_tank.stored_fluid", "GT5U.infodata.digital_tank.stored_fluid.empty", 0 + "L",
-                this.getCapacity() + "L" };
-        }
-        return new String[] {
-            IGregTechDeviceInformation
-                .encode("gtpp.infodata.tiered_tank.name", GTValues.getLocalizedLongVoltageName(this.mTier)),
-            "GT5U.infodata.digital_tank.stored_fluid", this.mFluid.getLocalizedName(), this.mFluid.amount + "L",
-            this.getCapacity() + "L" };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("gtpp.infodata.tiered_tank.name", GTValues.VN[this.mTier]));
+        info.add(new ChatComponentTranslation("GT5U.infodata.digital_tank.stored_fluid"));
+        info.add(
+            this.mFluid == null ? new ChatComponentTranslation("GT5U.infodata.digital_tank.stored_fluid.empty")
+                : new ChatComponentFluidName(this.mFluid));
+        info.add(new ChatComponentFluid(this.mFluid == null ? 0 : this.mFluid.amount));
+        info.add(new ChatComponentFluid(this.getCapacity()));
     }
 
     @Override

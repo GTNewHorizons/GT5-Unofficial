@@ -1,5 +1,6 @@
 package gregtech.api;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.B;
 import static gregtech.api.enums.Mods.IndustrialCraft2;
 
@@ -26,6 +27,7 @@ import bartworks.common.loaders.FluidLoader;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import goodgenerator.loader.Loaders;
+import gregtech.GTMod;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.IDamagableItem;
@@ -35,11 +37,8 @@ import gregtech.api.interfaces.tileentity.IMachineBlockUpdateable;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.objects.GTHashSet;
 import gregtech.api.objects.GTItemStack;
-import gregtech.api.threads.RunnableCableUpdate;
-import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.api.util.CircuitryBehavior;
 import gregtech.api.util.GTCreativeTab;
-import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
@@ -206,9 +205,8 @@ public class GregTechAPI {
     /**
      * Getting assigned by the Mod loading
      */
-    public static boolean sUnificationEntriesRegistered = false, sPreloadStarted = false, sPreloadFinished = false,
-        sLoadStarted = false, sLoadFinished = false, sPostloadStarted = false, sPostloadFinished = false,
-        sFullLoadFinished = false;
+    public static boolean sPreloadStarted = false, sPreloadFinished = false, sLoadStarted = false,
+        sLoadFinished = false, sPostloadStarted = false, sPostloadFinished = false, sFullLoadFinished = false;
 
     @SuppressWarnings("unchecked")
     private static final IntFunction<TileEntity>[] teCreators = new IntFunction[16];
@@ -248,11 +246,10 @@ public class GregTechAPI {
      *         Null-Pointer into it.
      */
     public static ItemStack getUnificatedOreDictStack(ItemStack aOreStack) {
-        if (!GregTechAPI.sPreloadFinished) GTLog.err.println(
-            "GregTechAPI ERROR: " + aOreStack.getItem()
-                + "."
-                + aOreStack.getItemDamage()
-                + " - OreDict Unification Entries are not registered now, please call it in the postload phase.");
+        if (!GregTechAPI.sPreloadFinished) GT_FML_LOGGER.error(
+            "GregTechAPI ERROR: {}.{} - OreDict Unification Entries are not registered now, please call it in the postload phase.",
+            aOreStack.getItem(),
+            aOreStack.getItemDamage());
         return GTOreDictUnificator.get(true, aOreStack);
     }
 
@@ -267,7 +264,8 @@ public class GregTechAPI {
      */
     public static boolean causeMachineUpdate(World aWorld, int aX, int aY, int aZ) {
         if (aWorld != null && !aWorld.isRemote && !isDummyWorld(aWorld)) { // World might be null during World-gen
-            RunnableMachineUpdate.setMachineUpdateValues(aWorld, aX, aY, aZ);
+            GTMod.proxy.getRunnableUpdateManager()
+                .setMachineUpdateValues(aWorld, aX, aY, aZ);
             return true;
         }
         return false;
@@ -278,7 +276,8 @@ public class GregTechAPI {
         if (aWorld == null || aWorld.isRemote || isDummyWorld(aWorld)) {
             return false;
         } // World might be null during World-gen
-        RunnableCableUpdate.setCableUpdateValues(aWorld, aX, aY, aZ);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setCableUpdateValues(aWorld, aX, aY, aZ);
         return true;
     }
 
@@ -336,8 +335,48 @@ public class GregTechAPI {
         if (block == TTCasingsContainer.eyeOfHarmonyRenderBlock) return true;
         if (block == TTCasingsContainer.forgeOfGodsRenderBlock) return true;
         if (block == FluidLoader.bioFluidBlock) return true;
-        if (block == Loaders.antimatterRenderBlock) return true;
-        return false;
+        return block == Loaders.antimatterRenderBlock;
+    }
+
+    /**
+     * Merges specific block metadata values (0-31) into the machine-block update bitmask for {@code aBlock}.
+     */
+    public static boolean registerMachineBlockMetas(Block aBlock, int... aMetas) {
+        if (aBlock == null || aMetas == null || aMetas.length == 0) return false;
+        int bitmask = sMachineIDs.getOrDefault(aBlock, 0);
+        for (int meta : aMetas) {
+            if (meta >= 0 && meta < Integer.SIZE) {
+                bitmask |= 1 << meta;
+            }
+        }
+        return registerMachineBlock(aBlock, bitmask);
+    }
+
+    /**
+     * Registers vanilla and GT metal storage blocks used inside multiblock structures so placing, breaking, or
+     * propagating through them triggers structure updates.
+     */
+    public static void registerStructureMetalMachineBlocks(Block ironBlock) {
+        // Steam Presser / Compressor / Mixer
+        registerMachineBlockMetas(ironBlock, 0);
+        registerMachineBlockMetas(sBlockMetal6, 13);
+        // Industrial Chemical Bath
+        registerMachineBlockMetas(sBlockMetal2, 7);
+        registerMachineBlockMetas(sBlockMetal8, 6);
+        // Spinmatron / Electric Implosion Compressor / Exo-Foundry
+        registerMachineBlockMetas(sBlockMetal4, 13);
+        registerMachineBlockMetas(sBlockMetal5, 2, 3);
+        registerMachineBlockMetas(sBlockMetal9, 3, 4, 6, 7, 8, 13);
+    }
+
+    /**
+     * Triggers a machine block update at the given coordinates when {@code aBlock} and {@code aMeta} are registered on
+     * the server side.
+     */
+    public static boolean causeMachineUpdateIfRegistered(Block aBlock, World aWorld, int aX, int aY, int aZ,
+        int aMeta) {
+        if (aWorld == null || aWorld.isRemote || !isMachineBlock(aBlock, aMeta)) return false;
+        return causeMachineUpdate(aWorld, aX, aY, aZ);
     }
 
     /**
@@ -348,8 +387,8 @@ public class GregTechAPI {
         try {
             return new BaseMetaTileEntity();
         } catch (Exception e) {
-            GTLog.err.println("GTMod: Fatal Error occurred while initializing TileEntities, crashing Minecraft.");
-            e.printStackTrace(GTLog.err);
+            GT_FML_LOGGER.error("GTMod: Fatal Error occurred while initializing TileEntities, crashing Minecraft.");
+            GT_FML_LOGGER.error(e);
             throw new RuntimeException(e);
         }
     }

@@ -23,9 +23,18 @@ import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
+import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
+import cpw.mods.fml.client.event.ConfigChangedEvent;
+import cpw.mods.fml.common.FMLCommonHandler;
+import gregtech.GTMod;
+import gregtech.api.enums.GTValues;
+import gregtech.api.enums.Mods;
 import gregtech.api.modularui2.GTGuiTextures;
+import gregtech.api.net.GTPacketClientPreference;
+import gregtech.api.util.GTClientPreference;
 import gregtech.api.util.GTUtility;
+import gregtech.common.config.Client;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import kekztech.common.tileentities.MTELapotronicSuperCapacitor;
 import kekztech.util.Util;
@@ -39,7 +48,7 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
     @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager syncManager, ModularPanel parent) {
 
-        // weary amoutn of syncers
+        // weary amount of syncers
         LongSyncValue avgOut = syncManager.findSyncHandler("avgEuOut", LongSyncValue.class);
         LongSyncValue avgIn = syncManager.findSyncHandler("avgin", LongSyncValue.class);
         BigIntSyncValue capacity = syncManager.findSyncHandler("capacity", BigIntSyncValue.class);
@@ -48,41 +57,39 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
         LongSyncValue loss = syncManager.findSyncHandler("loss", LongSyncValue.class);
 
         return super.createTerminalTextWidget(syncManager, parent).child(IKey.dynamic(() -> {
-            String cap = EnumChatFormatting.BLUE + formatNumber(capacity.getValue());
+            String cap = formatNumber(capacity.getValue());
             return EnumChatFormatting.WHITE + StatCollector
-                .translateToLocalFormatted("kekztech.infodata.lapotronic_super_capacitor.total_capacity", cap);
+                .translateToLocalFormatted("kekztech.gui.lapotronic_super_capacitor.total_capacity", cap);
         })
             .asWidget())
 
             .child(IKey.dynamic(() -> {
-                String percent = EnumChatFormatting.BLUE
-                    + Util.toPercentageFrom(storedEu.getValue(), capacity.getValue());
+                String percent = Util.toPercentageFrom(storedEu.getValue(), capacity.getValue());
                 return EnumChatFormatting.WHITE + StatCollector
-                    .translateToLocalFormatted("kekztech.infodata.lapotronic_super_capacitor.used_capacity", percent);
+                    .translateToLocalFormatted("kekztech.gui.lapotronic_super_capacitor.used_capacity", percent);
             })
                 .asWidget())
             .child(IKey.dynamic(() -> {
-                String storedString = EnumChatFormatting.GREEN + formatNumber(storedEu.getValue());
+                String storedString = formatNumber(storedEu.getValue());
                 return EnumChatFormatting.WHITE + StatCollector
                     .translateToLocalFormatted("kekztech.gui.lapotronic_super_capacitor.text.stored", storedString);
             })
                 .asWidget())
 
             .child(IKey.dynamic(() -> {
-                String avgString = EnumChatFormatting.GREEN + formatNumber(avgIn.getValue()).toString()
-                    + EnumChatFormatting.WHITE;
+                String avgString = formatNumber(avgIn.getValue());
                 return EnumChatFormatting.WHITE + StatCollector
                     .translateToLocalFormatted("kekztech.gui.lapotronic_super_capacitor.text.avg_eu_in", avgString);
             })
                 .asWidget())
             .child(IKey.dynamic(() -> {
-                String euOut = EnumChatFormatting.RED + formatNumber(avgOut.getValue()) + EnumChatFormatting.WHITE;
+                String euOut = formatNumber(avgOut.getValue());
                 return EnumChatFormatting.WHITE + StatCollector
                     .translateToLocalFormatted("kekztech.gui.lapotronic_super_capacitor.text.avg_eu_out", euOut);
             })
                 .asWidget())
             .child(IKey.dynamic(() -> {
-                String TTF = EnumChatFormatting.AQUA + getTimeTo(
+                String TTF = getTimeTo(
                     avgIn.getValue(),
                     avgOut.getValue(),
                     loss.getValue(),
@@ -94,16 +101,15 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
             })
                 .asWidget())
             .child(IKey.dynamic(() -> {
-                String lost = EnumChatFormatting.RED + formatNumber(loss.getValue()).toString();
+                String lost = formatNumber(loss.getValue());
                 return EnumChatFormatting.WHITE + StatCollector
-                    .translateToLocalFormatted("kekztech.infodata.lapotronic_super_capacitor.passive_loss", lost);
+                    .translateToLocalFormatted("kekztech.gui.lapotronic_super_capacitor.passive_loss", lost);
             })
                 .asWidget())
             .child(IKey.dynamic(() -> {
-                String wirelessFormat = EnumChatFormatting.LIGHT_PURPLE + formatNumber(wireless.getValue());
-                return EnumChatFormatting.WHITE + StatCollector.translateToLocalFormatted(
-                    "kekztech.infodata.lapotronic_super_capacitor.wireless_eu",
-                    wirelessFormat);
+                String wirelessFormat = formatNumber(wireless.getValue());
+                return EnumChatFormatting.WHITE + StatCollector
+                    .translateToLocalFormatted("kekztech.gui.lapotronic_super_capacitor.wireless_eu", wirelessFormat);
             })
                 .asWidget()
                 .setEnabledIf((w) -> multiblock.isWireless_mode()));
@@ -116,7 +122,7 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
         BooleanSyncValue rebalanced = syncManager.findSyncHandler("rebalanced", BooleanSyncValue.class);
         BooleanSyncValue wireless = syncManager.findSyncHandler("wirelessMode", BooleanSyncValue.class);
         BooleanSyncValue wirelessCapable = syncManager.findSyncHandler("wirelessCapable", BooleanSyncValue.class);
-        IPanelHandler warningPanel = syncManager.syncedPanel("warning panel", true, ((a, b) -> warningPanel()));
+        IPanelHandler warningPanel = syncManager.syncedPanel("lsc_warning_panel", true, ((a, b) -> warningPanel()));
 
         return super.createLeftPanelGapRow(parent, syncManager)
             .child(new ButtonWidget<>().overlay(new DynamicDrawable(() -> {
@@ -173,7 +179,7 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
 
     private ModularPanel warningPanel() {
 
-        return ModularPanel.defaultPanel("warning")
+        return ModularPanel.defaultPanel("lsc_warning_panel")
             .coverChildren()
             .padding(4)
             .paddingBottom(8)
@@ -203,16 +209,16 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
             if (avgIn - passLoss > 0) {
                 double timeToFull = (cap - sto) / (avgIn - (passLoss + avgOut)) / 20;
                 return EnumChatFormatting.WHITE + translateToLocalFormatted(
-                    "kekztech.infodata.lapotronic_super_capacitor.time_to.full",
-                    EnumChatFormatting.AQUA + formatTime(timeToFull, true));
+                    "kekztech.gui.lapotronic_super_capacitor.time_to.full",
+                    formatTime(timeToFull, true));
             }
-            return translateToLocal("kekztech.infodata.lapotronic_super_capacitor.time_to.sth");
+            return translateToLocal("kekztech.gui.lapotronic_super_capacitor.time_to.sth");
         } else {
             // Calculate time to empty if discharging
             double timeToEmpty = sto / ((avgOut + passLoss) - avgIn) / 20;
             return EnumChatFormatting.WHITE + translateToLocalFormatted(
-                "kekztech.infodata.lapotronic_super_capacitor.time_to.empty",
-                EnumChatFormatting.AQUA + formatTime(timeToEmpty, false));
+                "kekztech.gui.lapotronic_super_capacitor.time_to.empty",
+                formatTime(timeToEmpty, false));
         }
     }
 
@@ -236,17 +242,13 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
     @Override
     protected Flow createButtonColumn(ModularPanel panel, PanelSyncManager syncManager) {
 
-        IPanelHandler EnergyPanel = syncManager
-            .syncedPanel("energy panel", true, ((a, b) -> createEnergyPopup(syncManager)));
+        IPanelHandler energyPanel = syncManager
+            .syncedPanel("lsc_energy_panel", true, ((a, b) -> createEnergyPopup(syncManager)));
 
         return super.createButtonColumn(panel, syncManager).child(
             new ButtonWidget<>().setEnabledIf((w) -> Minecraft.getMinecraft().thePlayer.capabilities.isCreativeMode)
                 .onMousePressed((widget) -> {
-                    if (EnergyPanel.isPanelOpen()) {
-                        EnergyPanel.closePanel();
-                    } else {
-                        EnergyPanel.openPanel();
-                    }
+                    energyPanel.togglePanel();
                     return true;
                 })
                 .overlay(GTGuiTextures.OVERLAY_BUTTON_POWER_PASS_OFF));
@@ -256,9 +258,7 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
     protected void registerSyncValues(PanelSyncManager syncManager) {
         super.registerSyncValues(syncManager);
 
-        BooleanSyncValue isActive = new BooleanSyncValue(
-            () -> multiblock.getBaseMetaTileEntity()
-                .isActive());
+        BooleanSyncValue isActive = new BooleanSyncValue(baseMetaTileEntity::isActive);
         BigIntSyncValue capacity = new BigIntSyncValue(multiblock::getEnergyCapacity, multiblock::setCapacity);
         BigIntSyncValue stored = new BigIntSyncValue(multiblock::getStored, val -> {
             // need to check server side if we have permission
@@ -274,8 +274,9 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
                 .avgLong());
         BooleanSyncValue wirelessMode = new BooleanSyncValue(multiblock::isWireless_mode, multiblock::setWireless_mode)
             .allowC2S();
-        BooleanSyncValue warningSync = new BooleanSyncValue(multiblock::getShowWarning, multiblock::setShowWarning)
-            .allowC2S();
+        BooleanSyncValue warningSync = new BooleanSyncValue(
+            () -> getShowWarning(syncManager),
+            (showWarning) -> setShowWarning(syncManager, showWarning)).allowC2S();
         BooleanSyncValue canRebalance = new BooleanSyncValue(multiblock::getCanRebalance, multiblock::setCanRebalance)
             .allowC2S();
         BooleanSyncValue hasRebalanced = new BooleanSyncValue(
@@ -303,7 +304,7 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
     private ModularPanel createEnergyPopup(PanelSyncManager syncManager) {
 
         BigIntSyncValue stored = syncManager.findSyncHandler("stored", BigIntSyncValue.class);
-        return new ModularPanel("energy").background(GTGuiTextures.BACKGROUND_STANDARD)
+        return new ModularPanel("lsc_energy_panel").background(GTGuiTextures.BACKGROUND_STANDARD)
             .coverChildren()
             .child(
                 Flow.column()
@@ -320,5 +321,33 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
                             .marginBottom(4)
                             .width(80)));
 
+    }
+
+    public boolean getShowWarning(PanelSyncManager syncManager) {
+        if (syncManager.getContainer() == null || syncManager.getPlayer() == null) return true;
+        var player = syncManager.getPlayer();
+        var clientPref = GTMod.proxy.getClientPreference(player.getPersistentID());
+        return clientPref == null || clientPref.enableLSCWirelessWarning();
+    }
+
+    /// tries to update the client preference for the LSC wireless warning dialog
+    /// and sends the updated preference to the server.
+    public void setShowWarning(PanelSyncManager syncManager, boolean showWarning) {
+        if (!syncManager.isClient()) return;
+        var player = syncManager.getPlayer();
+        if (player == null) return;
+        if (Client.preference.enableLSCWirelessWarningDialog == showWarning) return;
+        Client.preference.enableLSCWirelessWarningDialog = showWarning;
+        ConfigurationManager.save(Client.class);
+        GTValues.NW.sendToServer(new GTPacketClientPreference(new GTClientPreference()));
+        // config ID always seems null via GUI, tested with a debugger in SP with no & one world running, and MP
+        ConfigChangedEvent event = new ConfigChangedEvent.OnConfigChangedEvent(
+            Mods.ModIDs.GREG_TECH,
+            null,
+            true,
+            false);
+        FMLCommonHandler.instance()
+            .bus()
+            .post(event);
     }
 }

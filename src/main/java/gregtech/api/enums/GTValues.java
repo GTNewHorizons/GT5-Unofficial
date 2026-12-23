@@ -424,11 +424,6 @@ public class GTValues {
     public static final Set<String> mCTMDisabledBlock = new HashSet<>();
 
     public static final int STEAM_PER_WATER = 160;
-    /**
-     * If true, then digital chest with AE2 storage bus will be accessible only through AE2
-     */
-    public static boolean disableDigitalChestsExternalAccess = false;
-
     public static boolean lateConfigSave = true;
     public static boolean worldTickHappened = false;
 
@@ -451,8 +446,8 @@ public class GTValues {
      * blackboard is null, we're in a unit test that hasn't set its env up properly and also want those checks to be
      * ran.
      */
-    public static boolean DEVENV = Launch.blackboard == null ? true
-        : (boolean) Launch.blackboard.get("fml.deobfuscatedEnvironment");
+    public static boolean DEVENV = Launch.blackboard == null
+        || (boolean) Launch.blackboard.get("fml.deobfuscatedEnvironment");
 
     public static final String TecTechHatches = "Supports multi-amp and laser hatches";
 

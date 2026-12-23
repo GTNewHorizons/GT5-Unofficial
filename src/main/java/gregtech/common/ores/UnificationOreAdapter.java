@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.Block;
-import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
@@ -24,7 +23,7 @@ import com.gtnewhorizon.gtnhlib.util.data.ImmutableBlockMeta;
 
 import bartworks.system.material.BWMetaGeneratedOres;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import gregtech.GTMod;
+import gregtech.GTLoggers;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.StoneType;
@@ -32,8 +31,8 @@ import gregtech.api.interfaces.IStoneType;
 import gregtech.common.GTMockWorld;
 import gregtech.common.blocks.GTBlockOre;
 import gtPlusPlus.core.block.base.BlockBaseOre;
-import it.unimi.dsi.fastutil.Pair;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
 public class UnificationOreAdapter implements IOreAdapter<Materials> {
 
@@ -48,7 +47,10 @@ public class UnificationOreAdapter implements IOreAdapter<Materials> {
 
     private static final Table<OrePrefixes, Materials, ImmutableBlockMeta> BLOCK_TABLE = HashBasedTable.create();
 
-    private static final Object2ObjectOpenHashMap<ImmutableBlockMeta, Pair<OrePrefixes, Materials>> MAT_BLOCK_TABLE = new Object2ObjectOpenHashMap<>();
+    private record OreEntry(OrePrefixes prefix, Materials material, ImmutableBlockMeta block) {}
+
+    /// Read from several threads at once, so lookups must not mutate shared state.
+    private static final Reference2ObjectOpenHashMap<Block, Int2ObjectOpenHashMap<OreEntry>> ENTRIES_BY_BLOCK = new Reference2ObjectOpenHashMap<>();
 
     private static boolean initialized = false;
 
@@ -94,7 +96,7 @@ public class UnificationOreAdapter implements IOreAdapter<Materials> {
             if (mat == Materials._NULL) continue;
 
             BLOCK_TABLE.put(ore, mat, bm);
-            MAT_BLOCK_TABLE.put(bm, Pair.of(ore, mat));
+            putEntry(bm, new OreEntry(ore, mat, bm));
         }
     }
 
@@ -120,29 +122,34 @@ public class UnificationOreAdapter implements IOreAdapter<Materials> {
                 if (mat == Materials._NULL) continue;
 
                 for (ItemStack ore : OreDictionary.getOres(name)) {
-                    if (!(ore.getItem() instanceof ItemBlock itemBlock)) return;
+                    if (!(ore.getItem() instanceof ItemBlock itemBlock)) continue;
 
                     Block block = itemBlock.field_150939_a;
 
-                    if (isGTOre(block)) return;
+                    if (isGTOre(block)) continue;
 
                     ImmutableBlockMeta bm = new BlockMeta(block, itemBlock.getMetadata(ore.getItemDamage()));
 
                     BLOCK_TABLE.put(prefix, mat, bm);
-                    MAT_BLOCK_TABLE.put(bm, Pair.of(prefix, mat));
+                    putEntry(bm, new OreEntry(prefix, mat, bm));
                 }
             }
         }
     }
 
-    private final BlockMeta pooled = new BlockMeta(Blocks.air, 0);
+    private static void putEntry(ImmutableBlockMeta bm, OreEntry entry) {
+        ENTRIES_BY_BLOCK.computeIfAbsent(bm.getBlock(), block -> new Int2ObjectOpenHashMap<>())
+            .put(bm.getBlockMeta(), entry);
+    }
+
+    private static OreEntry entryFor(Block block, int meta) {
+        Int2ObjectOpenHashMap<OreEntry> byMeta = ENTRIES_BY_BLOCK.get(block);
+        return byMeta == null ? null : byMeta.get(meta);
+    }
 
     @Override
     public boolean supports(Block block, int meta) {
-        pooled.setBlock(block);
-        pooled.setBlockMeta(meta);
-
-        return MAT_BLOCK_TABLE.containsKey(pooled);
+        return entryFor(block, meta) != null;
     }
 
     @Override
@@ -155,28 +162,31 @@ public class UnificationOreAdapter implements IOreAdapter<Materials> {
 
     @Override
     public OreInfo<Materials> getOreInfo(Block block, int meta) {
-        pooled.setBlock(block);
-        pooled.setBlockMeta(meta);
+        OreEntry entry = entryFor(block, meta);
 
-        Pair<OrePrefixes, Materials> pair = MAT_BLOCK_TABLE.get(pooled);
-
-        if (pair == null) return null;
+        if (entry == null) return null;
 
         OreInfo<Materials> info = OreInfo.getNewInfo();
 
-        info.stoneType = StoneType.findStoneTypeByPrefix(pair.left());
+        info.stoneType = StoneType.findStoneTypeByPrefix(entry.prefix());
         if (info.stoneType == null) info.stoneType = StoneType.Stone;
 
-        info.material = pair.right();
+        info.material = entry.material();
         info.isNatural = true;
 
-        info.isSmall = pair.left() == OrePrefixes.oreSmall || pair.left() == OrePrefixes.orePoor;
+        info.isSmall = entry.prefix() == OrePrefixes.oreSmall || entry.prefix() == OrePrefixes.orePoor;
+
+        info.sourceBlock = entry.block();
 
         return info;
     }
 
     @Override
     public ImmutableBlockMeta getBlock(OreInfo<?> info) {
+        if (info.sourceBlock != null) {
+            return info.sourceBlock;
+        }
+
         IStoneType stoneType = info.stoneType == null ? StoneType.Stone : info.stoneType;
 
         // noinspection SuspiciousMethodCalls
@@ -198,7 +208,7 @@ public class UnificationOreAdapter implements IOreAdapter<Materials> {
             return bm.getBlock()
                 .getDrops(mockWorld, 0, 0, 0, bm.getBlockMeta(), fortune);
         } catch (Throwable t) {
-            GTMod.GT_FML_LOGGER.error("Could not get drops for ore block: {}", bm, t);
+            GTLoggers.GT_FML_LOGGER.error("Could not get drops for ore block: {}", bm, t);
 
             return new ArrayList<>();
         }

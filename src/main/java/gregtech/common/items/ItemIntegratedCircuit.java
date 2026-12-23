@@ -1,7 +1,7 @@
 package gregtech.common.items;
 
 import static ggfab.GGItemList.SingleUseScrewdriver;
-import static gregtech.GTMod.GT_FML_LOGGER;
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.Mods.GregTech;
 
 import java.util.ArrayList;
@@ -16,7 +16,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
@@ -36,7 +35,7 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import bartworks.common.items.ItemCircuitProgrammer;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.GTMod;
+import gregtech.GTLoggers;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
@@ -49,7 +48,6 @@ import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.modularui2.GTModularScreen;
 import gregtech.api.objects.XSTR;
 import gregtech.api.util.GTConfig;
-import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.common.gui.modularui.item.IntegratedCircuitGui;
 import gregtech.common.items.toolbox.ToolboxUtil;
@@ -86,7 +84,8 @@ public class ItemIntegratedCircuit extends GTGenericItem
             ItemList.Circuit_Integrated.getWithDamage(1L, 0L),
             GTModHandler.RecipeBits.NOT_REMOVABLE,
             new Object[] { OrePrefixes.circuit.get(Materials.LV) });
-        long bits = GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.NOT_REMOVABLE;
+        long bits = GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.NOT_REMOVABLE
+            | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS;
         GTModHandler.addCraftingRecipe(
             ItemList.Circuit_Integrated.getWithDamage(1L, 1L),
             bits,
@@ -198,7 +197,21 @@ public class ItemIntegratedCircuit extends GTGenericItem
     }
 
     private static String getConfigurationString(int aMetaData) {
-        return getModeString(aMetaData) + " " + (byte) (aMetaData & 0xFF);
+        return StatCollector.translateToLocalFormatted(
+            "gt.integrated_circuit.configuration",
+            getModeString(aMetaData),
+            (byte) (aMetaData & 0xFF));
+    }
+
+    @Override
+    public String getItemStackDisplayName(ItemStack aStack) {
+        int configuration = getDamage(aStack);
+        String suffix = (configuration & 0xFF00) == 0 ? Integer.toString(configuration & 0xFF)
+            : getConfigurationString(configuration);
+        return StatCollector.translateToLocalFormatted(
+            "gt.integrated_circuit.configured.name",
+            super.getItemStackDisplayName(aStack),
+            suffix);
     }
 
     @Override
@@ -232,17 +245,17 @@ public class ItemIntegratedCircuit extends GTGenericItem
                 .registerIcon(GregTech.getResourcePath(GTConfig.troll ? "troll" : getUnlocalizedName() + "/" + i));
         }
         if (GregTechAPI.sPostloadFinished) {
-            GTLog.out.println("GTMod: Starting Item Icon Load Phase");
+            GT_FML_LOGGER.debug("GTMod: Starting Item Icon Load Phase");
             GT_FML_LOGGER.info("GTMod: Starting Item Icon Load Phase");
             GregTechAPI.sItemIcons = aIconRegister;
             for (Runnable tRunnable : GregTechAPI.sGTItemIconload) {
                 try {
                     tRunnable.run();
                 } catch (Exception e) {
-                    GTMod.GT_FML_LOGGER.error("Error registering icons", e);
+                    GTLoggers.GT_FML_LOGGER.error("Error registering icons", e);
                 }
             }
-            GTLog.out.println("GTMod: Finished Item Icon Load Phase");
+            GT_FML_LOGGER.debug("GTMod: Finished Item Icon Load Phase");
             GT_FML_LOGGER.info("GTMod: Finished Item Icon Load Phase");
         }
     }
@@ -263,7 +276,7 @@ public class ItemIntegratedCircuit extends GTGenericItem
                 findConfiguratorInInv(player, true); // damage the tool
             } catch (IllegalStateException e) {
                 player.addChatComponentMessage(
-                    new ChatComponentText("Error while trying to configure circuit: " + e.getMessage()));
+                    new ChatComponentTranslation("GT5U.chat.circuit.configure_error", e.getMessage()));
                 return true;
             }
         }
@@ -283,9 +296,10 @@ public class ItemIntegratedCircuit extends GTGenericItem
                         .parseInt(StatCollector.translateToLocal("GT5U.item.programmed_circuit.no_screwdriver.count"));
                 } catch (NumberFormatException e) {
                     player.addChatComponentMessage(
-                        new ChatComponentText(
-                            "Error in translation GT5U.item.programmed_circuit.no_screwdriver.count: "
-                                + e.getMessage()));
+                        new ChatComponentTranslation(
+                            "GT5U.chat.circuit.translation_error",
+                            "GT5U.item.programmed_circuit.no_screwdriver.count",
+                            e.getMessage()));
                     count = 1;
                 }
                 player.addChatComponentMessage(

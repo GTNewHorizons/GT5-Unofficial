@@ -1,8 +1,6 @@
 package gregtech.common.tileentities.machines.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
-import static gregtech.api.enums.GTAuthors.AuthorColen;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputHatch;
@@ -17,7 +15,6 @@ import static gregtech.common.misc.WirelessNetworkManager.processInitialSettings
 import static gregtech.common.tileentities.machines.multi.MTEPlasmaForge.DIM_BRIDGE_CASING;
 import static gregtech.common.tileentities.machines.multi.MTEPlasmaForge.DIM_INJECTION_CASING;
 import static gregtech.common.tileentities.machines.multi.MTEPlasmaForge.DIM_TRANS_CASING;
-import static kekztech.util.Util.toStandardForm;
 
 import java.math.BigInteger;
 import java.util.List;
@@ -27,21 +24,27 @@ import javax.annotation.Nonnull;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
@@ -58,6 +61,7 @@ import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.multiblock.MTETranscendentPlasmaMixerGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETranscendentPlasmaMixer>
     implements ISurvivalConstructable {
 
@@ -106,20 +110,17 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Transcendent Mixer, TPM")
-            .addInfo("Assisting in all your DTPF needs!")
-            .addInfo("Set the amount of parallels in the controller menu")
-            .addInfo("All inputs scale, except time...")
-            .addInfo("Power is only pulled from wireless networks")
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.transcendent_mixer"))
+            .addMarkdown(new ResourceLocation("gregtech", "transcendent-plasma-mixer"))
             .beginStructureBlock(5, 7, 5, true)
-            .addController("Front center, 4th layer")
-            .addCasing("48", "Dimensionally Transcendent Casing", false)
-            .addCasing("0-35", "Dimensional Injection Casing", false)
-            .addCasing("16", "Dimensional Bridge", false)
-            .addInputBus("0+", "Any injection casing", 1)
-            .addInputHatch("1+", "Any injection casing", 1)
-            .addOutputHatch("1+", "Any injection casing", 1)
-            .toolTipFinisher(AuthorColen);
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
+            .addCasing("48", Casings.DimensionallyTranscendentCasing.getLocalizedName(), false)
+            .addCasing("0-35", Casings.DimensionalInjectionCasing.getLocalizedName(), false)
+            .addCasing("16", Casings.DimensionalBridge.getLocalizedName(), false)
+            .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_injection_casing"), 1)
+            .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_injection_casing"), 1)
+            .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_injection_casing"), 1)
+            .toolTipFinisher();
         return tt;
     }
 
@@ -289,21 +290,25 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.progress",
-                EnumChatFormatting.GREEN + formatNumber(mProgresstime / 20) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(mMaxProgresstime / 20) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.usage",
-                EnumChatFormatting.RED
-                    + (mMaxProgresstime == 0 ? "0"
-                        : toStandardForm(finalConsumption.divide(BigInteger.valueOf(-mMaxProgresstime))))
-                    + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.multiblock.recipes_done",
-                EnumChatFormatting.GREEN + formatNumber(recipesDone) + EnumChatFormatting.RESET) };
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.usage.fmt",
+                new ChatComponentNumber(
+                    mMaxProgresstime == 0 ? BigInteger.ZERO
+                        : finalConsumption.divide(BigInteger.valueOf(-mMaxProgresstime)))
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

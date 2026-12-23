@@ -2,7 +2,7 @@ package gregtech.common.tileentities.machines.multi.xlturbines;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
-import static gregtech.GTMod.GT_FML_LOGGER;
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.ExoticDynamo;
 import static gregtech.api.enums.HatchElement.InputBus;
@@ -22,6 +22,11 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -51,6 +56,8 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.TurbineStatCalculator;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
+import gregtech.api.util.scanner.ChatComponentNumberForm;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEXLTurbineGui;
@@ -72,6 +79,8 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     private static final int OFFSET_Z = 0;
     protected static int casingAmount;
     private static final int TURBINE_SLOTS = 12;
+    /** Liters of regular steam that one liter of dense steam replaces. */
+    protected static final int DENSE_STEAM_RATIO = 1000;
     private static final String TURBINE_HOLDER_NBT = "turbineHolder";
     private static final ClassValue<IStructureDefinition<MTEXLTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
@@ -131,7 +140,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                             "F       F", " FFFDFFF " },
                         { " FFFDFFF ", "F       F", "F       F", "F       F", "D   E   D", "F       F", "F       F",
                             "F       F", " FFFDFFF " },
-                        { "  FFDFF  ", " FC  CCF ", "FCC  CCCF", "F CC C  F", "D   C   D", "F  C CC F", "FCCC  CCF",
+                        { "  FFDFF  ", " FC   CF ", "FCC  CCCF", "F CC C  F", "D   C   D", "F  C CC F", "FCCC  CCF",
                             " FC   CF ", "  FFDFF  " },
                         { "  FFDFF  ", " F     F ", "F       F", "F       F", "D   E   D", "F       F", "F       F",
                             " F     F ", "  FFDFF  " },
@@ -170,10 +179,33 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     protected int storedFluid = 0;
     protected int counter = 0;
     private int turbineRefillGraceTicks = 0;
+    protected boolean isUsingDenseSteam;
     protected boolean looseFit = false;
     protected float[] flowMultipliers = new float[] { 1, 1, 1 };
 
-    public final LimitingItemStackHandler turbineHolder = new LimitingItemStackHandler(TURBINE_SLOTS, 1);
+    private boolean turbineCacheDirty = true;
+    private int cachedLoadedTurbineCount = 0;
+    private boolean cachedAllTurbinesValidAndMatching = false;
+    private TurbineStatCalculator cachedTurbineStats = null;
+
+    public final LimitingItemStackHandler turbineHolder = new LimitingItemStackHandler(TURBINE_SLOTS, 1) {
+
+        @Override
+        public void setSize(int size) {
+            super.setSize(size);
+            invalidateTurbineCache();
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            invalidateTurbineCache();
+        }
+
+        @Override
+        protected void onLoad() {
+            invalidateTurbineCache();
+        }
+    };
 
     public MTEXLTurbineBase(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -294,35 +326,84 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
         return Casings.SteelPipeCasing;
     }
 
-    public static boolean isValidTurbine(ItemStack aTurbine) {
-        if (aTurbine == null || aTurbine.stackSize <= 0) {
-            return false;
+    private void invalidateTurbineCache() {
+        turbineCacheDirty = true;
+        cachedLoadedTurbineCount = 0;
+        cachedAllTurbinesValidAndMatching = false;
+        cachedTurbineStats = null;
+    }
+
+    private void ensureTurbineCache() {
+        if (!turbineCacheDirty) {
+            return;
         }
-        if (!(aTurbine.getItem() instanceof MetaGeneratedTool tool)) {
-            return false;
+        turbineCacheDirty = false;
+
+        int loadedCount = 0;
+        ItemStack primary = null;
+        Materials baseMaterial = null;
+        int baseSize = 0;
+        boolean allMatching = true;
+
+        int slots = turbineHolder.getSlots();
+        for (int i = 0; i < slots; i++) {
+            ItemStack stack = turbineHolder.getStackInSlot(i);
+            IToolStats stats = getValidTurbineStats(stack);
+            if (stats == null) {
+                allMatching = false;
+                continue;
+            }
+            loadedCount++;
+            Materials material = MetaGeneratedTool.getPrimaryMaterial(stack);
+            int size = getTurbineSize(stats);
+            if (primary == null) {
+                primary = stack;
+                baseMaterial = material;
+                baseSize = size;
+            } else if (material != baseMaterial || size != baseSize) {
+                allMatching = false;
+            }
         }
 
-        IToolStats stats = tool.getToolStats(aTurbine);
+        if (slots != TURBINE_SLOTS || loadedCount != TURBINE_SLOTS) {
+            allMatching = false;
+        }
+
+        cachedLoadedTurbineCount = loadedCount;
+        cachedAllTurbinesValidAndMatching = allMatching;
+        cachedTurbineStats = primary != null ? new TurbineStatCalculator((MetaGeneratedTool) primary.getItem(), primary)
+            : null;
+    }
+
+    private static IToolStats getValidTurbineStats(ItemStack aTurbine) {
+        if (aTurbine == null || aTurbine.stackSize <= 0 || (aTurbine.getItemDamage() & 1) != 0) {
+            return null;
+        }
+        if (!(aTurbine.getItem() instanceof MetaGeneratedTool tool)) {
+            return null;
+        }
+
+        IToolStats stats = tool.getToolStatsReadOnly(aTurbine);
         if (!(stats instanceof ToolTurbine)) {
-            return false;
+            return null;
         }
 
         Materials material = MetaGeneratedTool.getPrimaryMaterial(aTurbine);
-        return material != null && material.mToolSpeed > 0;
+        return material != null && material.mToolSpeed > 0 ? stats : null;
     }
 
-    private static boolean isSameTurbineType(ItemStack firstTurbine, ItemStack secondTurbine) {
-        return isValidTurbine(firstTurbine) && isValidTurbine(secondTurbine)
-            && MetaGeneratedTool.getPrimaryMaterial(firstTurbine) == MetaGeneratedTool.getPrimaryMaterial(secondTurbine)
-            && getTurbineSize(firstTurbine) == getTurbineSize(secondTurbine);
+    public static boolean isValidTurbine(ItemStack aTurbine) {
+        return getValidTurbineStats(aTurbine) != null;
     }
 
-    private ItemStack extractBufferedTurbine(ItemStack referenceTurbine) {
+    private ItemStack extractBufferedTurbine(Materials referenceMaterial, int referenceSize) {
         for (ItemStack bufferedStack : getStoredInputs()) {
-            if (!isValidTurbine(bufferedStack)) {
+            IToolStats stats = getValidTurbineStats(bufferedStack);
+            if (stats == null) {
                 continue;
             }
-            if (referenceTurbine != null && !isSameTurbineType(referenceTurbine, bufferedStack)) {
+            if (referenceMaterial != null && (referenceSize != getTurbineSize(stats)
+                || referenceMaterial != MetaGeneratedTool.getPrimaryMaterial(bufferedStack))) {
                 continue;
             }
 
@@ -335,11 +416,13 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     }
 
     private void tryRefillTurbineHolder() {
-        if (getLoadedTurbineCount() >= TURBINE_SLOTS) {
+        ensureTurbineCache();
+        if (cachedLoadedTurbineCount >= TURBINE_SLOTS) {
             return;
         }
 
-        ItemStack referenceTurbine = getPrimaryTurbine();
+        Materials referenceMaterial = cachedTurbineStats != null ? cachedTurbineStats.tMaterial : null;
+        int referenceSize = cachedTurbineStats != null ? getTurbineSize(cachedTurbineStats.tStats) : 0;
         boolean didRefill = false;
 
         for (int slot = 0; slot < turbineHolder.getSlots(); slot++) {
@@ -347,14 +430,16 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                 continue;
             }
 
-            ItemStack extractedTurbine = extractBufferedTurbine(referenceTurbine);
-            if (!isValidTurbine(extractedTurbine)) {
+            ItemStack extractedTurbine = extractBufferedTurbine(referenceMaterial, referenceSize);
+            IToolStats stats = getValidTurbineStats(extractedTurbine);
+            if (stats == null) {
                 break;
             }
 
             turbineHolder.setStackInSlot(slot, extractedTurbine);
-            if (referenceTurbine == null) {
-                referenceTurbine = extractedTurbine;
+            if (referenceMaterial == null) {
+                referenceMaterial = MetaGeneratedTool.getPrimaryMaterial(extractedTurbine);
+                referenceSize = getTurbineSize(stats);
             }
             didRefill = true;
         }
@@ -378,60 +463,39 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     }
 
     public boolean areAllTurbinesTheSame() {
-        ItemStack aBaseTurbine = null;
-        Materials aBaseMat = null;
-        int aBaseSize = 0;
-
-        for (int i = 0; i < turbineHolder.getSlots(); i++) {
-            ItemStack aTurbine = turbineHolder.getStackInSlot(i);
-            if (!isValidTurbine(aTurbine)) {
-                return false;
-            }
-            if (aBaseTurbine == null) {
-                aBaseTurbine = aTurbine;
-                aBaseMat = MetaGeneratedTool.getPrimaryMaterial(aTurbine);
-                aBaseSize = getTurbineSize(aTurbine);
-            } else if (aBaseMat != MetaGeneratedTool.getPrimaryMaterial(aTurbine)
-                || aBaseSize != getTurbineSize(aTurbine)) {
-                    return false;
-                }
-        }
-
-        return true;
+        ensureTurbineCache();
+        return cachedAllTurbinesValidAndMatching;
     }
 
     protected ItemStack getPrimaryTurbine() {
-        for (int i = 0; i < turbineHolder.getSlots(); i++) {
-            ItemStack aTurbine = turbineHolder.getStackInSlot(i);
-            if (isValidTurbine(aTurbine)) {
-                return aTurbine;
-            }
-        }
-        return null;
+        ensureTurbineCache();
+        return cachedTurbineStats != null ? cachedTurbineStats.item : null;
+    }
+
+    protected TurbineStatCalculator getPrimaryTurbineStats() {
+        ensureTurbineCache();
+        return cachedTurbineStats;
     }
 
     private int getLoadedTurbineCount() {
-        int aCount = 0;
-        for (int i = 0; i < turbineHolder.getSlots(); i++) {
-            if (isValidTurbine(turbineHolder.getStackInSlot(i))) {
-                aCount++;
-            }
-        }
-        return aCount;
+        ensureTurbineCache();
+        return cachedLoadedTurbineCount;
     }
 
     public static int getTurbineSize(ItemStack aTurbine) {
-        if (isValidTurbine(aTurbine)) {
-            IToolStats stats = ((MetaGeneratedTool) aTurbine.getItem()).getToolStats(aTurbine);
-            if (stats instanceof ToolTurbineSmall) {
-                return 1;
-            } else if (stats instanceof ToolTurbineNormal) {
-                return 2;
-            } else if (stats instanceof ToolTurbineLarge) {
-                return 3;
-            } else if (stats instanceof ToolTurbineHuge) {
-                return 4;
-            }
+        IToolStats stats = getValidTurbineStats(aTurbine);
+        return stats == null ? 0 : getTurbineSize(stats);
+    }
+
+    private static int getTurbineSize(IToolStats stats) {
+        if (stats instanceof ToolTurbineSmall) {
+            return 1;
+        } else if (stats instanceof ToolTurbineNormal) {
+            return 2;
+        } else if (stats instanceof ToolTurbineLarge) {
+            return 3;
+        } else if (stats instanceof ToolTurbineHuge) {
+            return 4;
         }
         return 0;
     }
@@ -445,13 +509,11 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
 
             ArrayList<FluidStack> tFluids = getStoredFluids();
 
-            ItemStack aStack = getPrimaryTurbine();
-            if (aStack == null) {
+            TurbineStatCalculator turbine = getPrimaryTurbineStats();
+            if (turbine == null) {
                 stopMachine(ShutDownReasonRegistry.NO_TURBINE);
                 return CheckRecipeResultRegistry.NO_TURBINE_FOUND;
             }
-
-            TurbineStatCalculator turbine = new TurbineStatCalculator((MetaGeneratedTool) aStack.getItem(), aStack);
 
             if (!tFluids.isEmpty()) {
                 if (baseEff == 0 || optFlow == 0
@@ -565,6 +627,9 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
                 markDirty();
                 return;
             }
+            if (!isValidTurbine(aTurbine)) {
+                invalidateTurbineCache();
+            }
             markDirty();
         }
     }
@@ -584,6 +649,23 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     @Override
     public int getMaxEfficiency(ItemStack aStack) {
         return this.getMaxParallelRecipes() == TURBINE_SLOTS ? 10000 : 0;
+    }
+
+    @Override
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        double flow = isUsingDenseSteam ? realOptFlow / 1000 : realOptFlow;
+        info.add(
+            new ChatComponentTranslation(
+                this instanceof MTEXLTurbinePlasma ? "GT5U.infodata.turbine.flow.s" : "GT5U.infodata.turbine.flow.t",
+                new ChatComponentText("")
+                    .appendSibling(
+                        new ChatComponentNumberForm(flow, ChatComponentNumberForm.Form.DEFAULT, 3)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)))
+                    .appendSibling(new ChatComponentText(" "))
+                    .appendSibling(new ChatComponentFluidUnit()),
+                new ChatComponentTranslation(looseFit ? "GT5U.turbine.loose" : "GT5U.turbine.tight")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
     public boolean isLooseMode() {
@@ -643,13 +725,10 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
         if (aBaseMetaTileEntity.isServerSide()) {
-            if (turbineRefillGraceTicks <= 0 && aTick % 20 == 0) {
+            if (turbineRefillGraceTicks <= 0 && aTick % 20 == 0 && getLoadedTurbineCount() < TURBINE_SLOTS) {
                 startRecipeProcessing();
                 tryRefillTurbineHolder();
                 endRecipeProcessing();
-            }
-            if (this.maxProgresstime() <= 0 && aBaseMetaTileEntity.isAllowedToWork()) {
-                stopMachine(ShutDownReasonRegistry.NONE);
             }
         }
     }
@@ -753,11 +832,6 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
 
     public int getTurbineDamageMultiplier() {
         return 1;
-    }
-
-    @Override
-    public boolean supportsBatchMode() {
-        return false;
     }
 
     @Override

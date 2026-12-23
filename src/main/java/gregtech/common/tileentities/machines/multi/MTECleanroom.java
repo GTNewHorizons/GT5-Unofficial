@@ -1,5 +1,6 @@
 package gregtech.common.tileentities.machines.multi;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.debugCleanroom;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.Maintenance;
@@ -21,20 +22,29 @@ import javax.annotation.Nonnull;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.gtnhlib.capability.Capabilities;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
-import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
+import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
+import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.IStructureElement.PlaceResult;
+import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
 import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ICleanroom;
 import gregtech.api.interfaces.ICleanroomReceiver;
 import gregtech.api.interfaces.ITexture;
@@ -54,15 +64,24 @@ import gregtech.api.structure.error.PositionedStructureError;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTLog;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.common.config.MachineStats;
 import gregtech.common.gui.modularui.multiblock.MTECleanRoomGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.misc.GTStructureChannels;
+import ic2.core.block.BlockIC2Door;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTECleanroom extends MTETooltipMultiBlockBase
-    implements IConstructable, ICleanroom, ICasingTextureProvider {
+    implements ISurvivalConstructable, ICleanroom, ICasingTextureProvider {
+
+    public static final int STARTUP_EU = 40;
+    public static final int IDLE_EU = 4;
+    public static final int LV_AMPERAGE = 2;
+    public static final float MAINTENANCE_PENALTY_PERCENT = 10.0f;
+    private static final int MIN_TIER = VoltageIndex.LV;
+    private static final int MIN_TIER_FOR_OC = VoltageIndex.HV;
 
     /**
      * Maximum width (horizontal size) of the cleanroom. Includes walls.
@@ -73,6 +92,15 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
      * Maximum height of the cleanroom. Includes floor and ceiling.
      */
     public static final int MAX_HEIGHT = 15;
+
+    private static final int MIN_WIDTH = 3;
+    private static final int MIN_HEIGHT = 4;
+    private static final IStructureDefinition<MTECleanroom> STRUCTURE_DEFINITION = StructureDefinition
+        .<MTECleanroom>builder()
+        .addChannel(GTStructureChannels.STRUCTURE_WIDTH.get(), MIN_WIDTH, MAX_WIDTH)
+        .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), MIN_HEIGHT, MAX_HEIGHT)
+        .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), MIN_WIDTH, MAX_WIDTH)
+        .build();
 
     /**
      * List of other blocks allowed in the cleanroom. Format of entries is either just the block's unlocalized name, or
@@ -133,65 +161,46 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Cleanroom")
-            .addInfo("Consumes 40 EU/t when first turned on, and 4 EU/t once at 100% efficiency")
-            .addInfo("Can accept 2A from an LV energy hatch")
-            .addInfo("Will overclock and gain efficiency faster starting from HV")
-            .addSeparator()
-            .addInfo(EnumChatFormatting.RED + "Warning:")
-            .addInfo("Below 100% efficiency machines inside have a chance to void outputs!")
-            .addInfo("Each maintenance issue reduces maximum efficiency by 10%")
-            .addInfo("Generating any pollution inside causes the cleanroom to shut down")
-            .beginVariableStructureBlock(3, MAX_WIDTH, 4, MAX_HEIGHT, 3, MAX_WIDTH, true)
-            .addController("Top center")
-            .addCasing(MachineStats.cleanroom.minCasingCount + "-1007", "Plascrete Block", false)
-            .addCasing("0-168", "Filter Machine Casing", false)
-            .addEnergyHatch("1", "Any plascrete block", 1)
-            .addMaintenanceHatch("1", "Any plascrete block", 1)
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.cleanroom"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "cleanroom"),
+                ImmutableMap.<String, Object>builder()
+                    .put("startup_eu", STARTUP_EU)
+                    .put("idle_eu", IDLE_EU)
+                    .put("min_tier_amperage", LV_AMPERAGE)
+                    .put("maint_penalty", MAINTENANCE_PENALTY_PERCENT)
+                    .put("min_tier", MIN_TIER)
+                    .put("min_tier_for_oc", MIN_TIER_FOR_OC)
+                    .build())
+            .beginVariableStructureBlock(MIN_WIDTH, MAX_WIDTH, MIN_HEIGHT, MAX_HEIGHT, MIN_WIDTH, MAX_WIDTH, true)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.top_center"))
+            .addCasing(MachineStats.cleanroom.minCasingCount + "-1007", ItemList.Block_Plascrete.get(1).getDisplayName(), false)
+            .addCasing("0-168", Casings.FilterMachineCasing.getLocalizedName(), false)
+            .addEnergyHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_plascrete_block"), 1)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_plascrete_block"), 1)
             .addStructureInfo("")
-            .addStructureFooter(
-                "If the width or length is even, the controller can be in either of the two middle positions")
-            .addStructureFooter(
-                "Up to " + EnumChatFormatting.GOLD
-                    + MachineStats.cleanroom.maxReplacementPercentage
-                    + "%"
-                    + EnumChatFormatting.GRAY
-                    + " of the plascrete blocks can be replaced by other valid blocks:")
-            .addStructureFooter(
-                "- Any " + EnumChatFormatting.DARK_GRAY + "EV+" + EnumChatFormatting.GRAY + " Tiered Glass")
-            .addStructureFooter("- Machine Hulls or Diodes for item or power transfer, respectively")
-            .addStructureFooter(
-                "- Reinforced Doors (" + EnumChatFormatting.ITALIC
-                    + "IC2"
-                    + EnumChatFormatting.RESET
-                    + EnumChatFormatting.GRAY
-                    + "). Keep closed, no gaps allowed or efficiency will drop!")
-            .addStructureFooter(
-                "- Elevators (" + EnumChatFormatting.ITALIC
-                    + "OpenBlocks"
-                    + EnumChatFormatting.RESET
-                    + EnumChatFormatting.GRAY
-                    + ") or Travel Anchors ("
-                    + EnumChatFormatting.ITALIC
-                    + "EnderIO"
-                    + EnumChatFormatting.RESET
-                    + EnumChatFormatting.GRAY
-                    + ")")
-            .addStructureFooter(
-                "See " + EnumChatFormatting.DARK_GRAY
-                    + "config/GregTech/MachineStats.cfg"
-                    + EnumChatFormatting.GRAY
-                    + " for more valid blocks")
-            .addStructureFooter("Use Wireless Connectors for transferring AE2 channels")
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_even_size_controller"))
+            .addStructureFooter(StatCollector.translateToLocalFormatted("gt.mbtt.structure.cleanroom_replacement", MachineStats.cleanroom.maxReplacementPercentage))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_glass"))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_hulls"))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_doors"))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_elevators"))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_config"))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_wireless"))
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.size"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_WIDTH)
+            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
+            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
     @Override
     public String[] getStructureDescription(ItemStack itemStack) {
-        return new String[] { "The base can be rectangular." };
+        return new String[] { StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_rectangular_base") };
     }
 
     @Nonnull
@@ -202,13 +211,13 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
 
         // only allow LV+ energy hatches
         if (inputVoltage < TierEU.LV) {
-            return CheckRecipeResultRegistry.insufficientPower(40);
+            return CheckRecipeResultRegistry.insufficientPower(STARTUP_EU);
         }
 
         // use the standard overclock mechanism to determine duration and estimate a maximum consumption
         // if the cleanroom is powered by an LV energy hatch, it will actually accept 2A instead of just 1A.
-        int amperage = inputVoltage == TierEU.LV ? 2 : 1;
-        OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(40)
+        int amperage = inputVoltage == TierEU.LV ? LV_AMPERAGE : 1;
+        OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(STARTUP_EU)
             .setEUt(inputVoltage * amperage)
             .setDuration(45 * Math.max(1, mHeight - 1))
             .calculate();
@@ -300,14 +309,14 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
         if ((allowedMask & MASK_DOOR) != 0
             // This allows doors on the edges, although their open/closed status will not be calculated correctly.
             // The intent is that the wall check calling this method will not allow doors on edges.
-            && block instanceof ic2.core.block.BlockIC2Door) {
+            && block instanceof BlockIC2Door) {
 
             if (!isDoorOpen) { // No need to check again if there is already an open door somewhere else.
                 int doorOrientation = getDoorOrientation(aBaseMetaTileEntity, dx, dy, dz);
                 if (doorOrientation < 0) {
                     // Somehow an invalid door block.
                     if (debugCleanroom)
-                        GTLog.out.println("Cleanroom: Invalid block at offset (" + dx + ", " + dy + ", " + dz + ").");
+                        GT_FML_LOGGER.debug("Cleanroom: Invalid block at offset ({}, {}, {}).", dx, dy, dz);
                     return CleanroomBlockType.INVALID;
                 }
                 if (doorOrientation % 2 == 0) {
@@ -317,11 +326,11 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
                         isDoorOpen = true;
                     // Otherwise check adjacent blocks for other doors.
                     else if (dz > dzMin
-                        && aBaseMetaTileEntity.getBlockOffset(dx, dy, dz - 1) instanceof ic2.core.block.BlockIC2Door
+                        && aBaseMetaTileEntity.getBlockOffset(dx, dy, dz - 1) instanceof BlockIC2Door
                         && doorOrientation != getDoorOrientation(aBaseMetaTileEntity, dx, dy, dz - 1))
                         isDoorOpen = true;
                     else if (dz < dzMax
-                        && aBaseMetaTileEntity.getBlockOffset(dx, dy, dz + 1) instanceof ic2.core.block.BlockIC2Door
+                        && aBaseMetaTileEntity.getBlockOffset(dx, dy, dz + 1) instanceof BlockIC2Door
                         && doorOrientation != getDoorOrientation(aBaseMetaTileEntity, dx, dy, dz + 1))
                         isDoorOpen = true;
                 } else {
@@ -331,17 +340,17 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
                         isDoorOpen = true;
                     // Check adjacent blocks for other doors.
                     else if (dx > dxMin
-                        && aBaseMetaTileEntity.getBlockOffset(dx - 1, dy, dz) instanceof ic2.core.block.BlockIC2Door
+                        && aBaseMetaTileEntity.getBlockOffset(dx - 1, dy, dz) instanceof BlockIC2Door
                         && doorOrientation != getDoorOrientation(aBaseMetaTileEntity, dx - 1, dy, dz))
                         isDoorOpen = true;
                     else if (dx < dxMax
-                        && aBaseMetaTileEntity.getBlockOffset(dx + 1, dy, dz) instanceof ic2.core.block.BlockIC2Door
+                        && aBaseMetaTileEntity.getBlockOffset(dx + 1, dy, dz) instanceof BlockIC2Door
                         && doorOrientation != getDoorOrientation(aBaseMetaTileEntity, dx + 1, dy, dz))
                         isDoorOpen = true;
                 }
 
                 if (debugCleanroom && isDoorOpen) {
-                    GTLog.out.println("Cleanroom: Open door at offset (" + dx + ", " + dy + ", " + dz + ").");
+                    GT_FML_LOGGER.debug("Cleanroom: Open door at offset ({}, {}, {}).", dx, dy, dz);
                 }
             }
             return CleanroomBlockType.DOOR;
@@ -351,11 +360,13 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             IGregTechTileEntity te = aBaseMetaTileEntity.getIGregTechTileEntityOffset(dx, dy, dz);
             if (te != null) {
                 IMetaTileEntity mte = te.getMetaTileEntity();
-                if (mte instanceof MTEHatchMaintenance) return CleanroomBlockType.HATCH_MAINTENANCE;
-                else if (mte instanceof MTEHatchEnergy) return CleanroomBlockType.HATCH_ENERGY;
-                // Both hulls and diodes are instanceof MTEBasicHull.
-                else if (mte instanceof MTEBasicHull) return CleanroomBlockType.HATCH_DIODE;
-                else return CleanroomBlockType.INVALID;
+                return switch (mte) {
+                    case MTEHatchMaintenance mteHatchMaintenance -> CleanroomBlockType.HATCH_MAINTENANCE;
+                    case MTEHatchEnergy mteHatchEnergy -> CleanroomBlockType.HATCH_ENERGY;
+                    // Both hulls and diodes are instanceof MTEBasicHull.
+                    case MTEBasicHull mteBasicHull -> CleanroomBlockType.HATCH_DIODE;
+                    case null, default -> CleanroomBlockType.INVALID;
+                };
             }
         }
 
@@ -399,8 +410,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
                 return true;
 
             case INVALID:
-                if (debugCleanroom)
-                    GTLog.out.println("Cleanroom: Invalid block at offset (" + dx + ", " + dy + ", " + dz + ").");
+                if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Invalid block at offset ({}, {}, {}).", dx, dy, dz);
                 errors.add(
                     new PositionedStructureError(
                         aBaseMetaTileEntity.getXCoord() + dx,
@@ -431,7 +441,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             }
         }
         if (dxMin < -MAX_WIDTH / 2) {
-            if (debugCleanroom) GTLog.out.println("Cleanroom: Too large (x-axis).");
+            if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Too large (x-axis).");
             return false;
         }
 
@@ -441,12 +451,12 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             }
         }
         if (dxMax > MAX_WIDTH / 2) {
-            if (debugCleanroom) GTLog.out.println("Cleanroom: Too large (x-axis).");
+            if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Too large (x-axis).");
             return false;
         }
 
         if (Math.abs(dxMin + dxMax) > 1) {
-            if (debugCleanroom) GTLog.out.println("Cleanroom: Controller not centered (x-axis).");
+            if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Controller not centered (x-axis).");
             return false;
         }
 
@@ -458,7 +468,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             }
         }
         if (dzMin < -MAX_WIDTH / 2) {
-            if (debugCleanroom) GTLog.out.println("Cleanroom: Too large (z-axis).");
+            if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Too large (z-axis).");
             return false;
         }
 
@@ -468,17 +478,17 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             }
         }
         if (dzMax > MAX_WIDTH / 2) {
-            if (debugCleanroom) GTLog.out.println("Cleanroom: Too large (z-axis).");
+            if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Too large (z-axis).");
             return false;
         }
 
         if (Math.abs(dzMin + dzMax) > 1) {
-            if (debugCleanroom) GTLog.out.println("Cleanroom: Controller not centered (z-axis).");
+            if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Controller not centered (z-axis).");
             return false;
         }
 
-        if (debugCleanroom) GTLog.out.println(
-            "Cleanroom: dxMin = " + dxMin + ", dxMax = " + dxMax + ", dzMin = " + dzMin + ", dzMax = " + dzMax + ".");
+        if (debugCleanroom) GT_FML_LOGGER
+            .debug("Cleanroom: dxMin = {}, dxMax = {}, dzMin = {}, dzMax = {}.", dxMin, dxMax, dzMin, dzMax);
         return true;
     }
 
@@ -589,9 +599,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
         if (!addStructureBlock(aBaseMetaTileEntity, dxMin, dy, dzMin, MASK_WALL_EDGE, errors)) return false;
         if (!addStructureBlock(aBaseMetaTileEntity, dxMin, dy, dzMax, MASK_WALL_EDGE, errors)) return false;
         if (!addStructureBlock(aBaseMetaTileEntity, dxMax, dy, dzMin, MASK_WALL_EDGE, errors)) return false;
-        if (!addStructureBlock(aBaseMetaTileEntity, dxMax, dy, dzMax, MASK_WALL_EDGE, errors)) return false;
-
-        return true;
+        return addStructureBlock(aBaseMetaTileEntity, dxMax, dy, dzMax, MASK_WALL_EDGE, errors);
     }
 
     @Override
@@ -604,7 +612,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
         otherCount = 0;
         isDoorOpen = false;
 
-        if (debugCleanroom) GTLog.out.println("Cleanroom: Starting structure check.");
+        if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Starting structure check.");
 
         // Optimization: a vast majority of the time, the size of the CR won't change. Try checking it using the old
         // size, and only if that fails, try to find a new size.
@@ -621,7 +629,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
         // We check specifically internal blocks for a valid floor. This means that in most cases this check
         // immediately falls through, as the first block we check is already invalid (e.g., air or machine).
         for (dyMin = -1; dyMin >= -(MAX_HEIGHT - 1); --dyMin) {
-            if (dyMin < -2 && checkFloor(aBaseMetaTileEntity, dyMin)) {
+            if (dyMin <= 1 - MIN_HEIGHT && checkFloor(aBaseMetaTileEntity, dyMin)) {
                 // Found a valid floor. Add its edges and finish.
                 for (int dx = dxMin; dx <= dxMax; ++dx) {
                     if (!addStructureBlock(aBaseMetaTileEntity, dx, dyMin, dzMin, MASK_FLOOR_EDGE, errors)) return;
@@ -638,14 +646,14 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             }
         }
         if (dyMin < -(MAX_HEIGHT - 1)) {
-            if (debugCleanroom) GTLog.out.println("Cleanroom: Too tall.");
+            if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Too tall.");
             errors.add(StructureErrorRegistry.TOO_TALL);
             return;
         }
         mHeight = -dyMin + 1;
 
-        if (debugCleanroom) GTLog.out.println(
-            "Cleanroom: Structure complete. Found " + casingCount + " casings, " + otherCount + " other blocks.");
+        if (debugCleanroom) GT_FML_LOGGER
+            .debug("Cleanroom: Structure complete. Found {} casings, {} other blocks.", casingCount, otherCount);
 
         // Validate structure.
         if (this.mEnergyHatches.size() != 1) {
@@ -658,10 +666,10 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
         }
 
         if (casingCount < MachineStats.cleanroom.minCasingCount) {
-            if (debugCleanroom) GTLog.out.println("Cleanroom: Not enough plascrete blocks.");
+            if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Not enough plascrete blocks.");
             errors.add(StructureErrors.missingCasings(casingCount, MachineStats.cleanroom.minCasingCount));
         } else if ((otherCount * 100) / (casingCount + otherCount) > MachineStats.cleanroom.maxReplacementPercentage) {
-            if (debugCleanroom) GTLog.out.println("Cleanroom: Too many non-plascrete blocks.");
+            if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Too many non-plascrete blocks.");
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.cleanroom_plascrete"));
         }
 
@@ -691,7 +699,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             }
         }
 
-        if (debugCleanroom) GTLog.out.println("Cleanroom: Check successful.");
+        if (debugCleanroom) GT_FML_LOGGER.debug("Cleanroom: Check successful.");
 
     }
 
@@ -720,24 +728,110 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int i = Math.min(stackSize.stackSize, 7);
-        IGregTechTileEntity baseEntity = this.getBaseMetaTileEntity();
-        World world = baseEntity.getWorld();
-        int x = baseEntity.getXCoord();
-        int y = baseEntity.getYCoord();
-        int z = baseEntity.getZCoord();
-        int yoff = Math.max(i * 2, 3);
-        for (int X = x - i; X <= x + i; X++) for (int Y = y; Y >= y - yoff; Y--) for (int Z = z - i; Z <= z + i; Z++) {
-            if (X == x && Y == y && Z == z) continue;
-            if (X == x - i || X == x + i || Z == z - i || Z == z + i || Y == y - yoff) {
-                if (hintsOnly) StructureLibAPI.hintParticle(world, X, Y, Z, CASING_BLOCK, CASING_META);
-                else world.setBlock(X, Y, Z, CASING_BLOCK, CASING_META, 2);
-            } else if (Y == y) {
-                if (hintsOnly) StructureLibAPI.hintParticle(world, X, Y, Z, FILTER_BLOCK, FILTER_META);
-                else world.setBlock(X, Y, Z, FILTER_BLOCK, FILTER_META, 2);
+    public IStructureDefinition<MTECleanroom> getStructureDefinition() {
+        return STRUCTURE_DEFINITION;
+    }
+
+    @Override
+    public void construct(ItemStack trigger, boolean hintsOnly) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        World world = base.getWorld();
+        int x = base.getXCoord();
+        int y = base.getYCoord();
+        int z = base.getZCoord();
+        buildShell(trigger, Integer.MAX_VALUE, (dx, dy, dz, mask, block, meta) -> {
+            if (hintsOnly) StructureLibAPI.hintParticle(world, x + dx, y + dy, z + dz, block, meta);
+            else world.setBlock(x + dx, y + dy, z + dz, block, meta, 2);
+            return PlaceResult.ACCEPT;
+        });
+    }
+
+    @Override
+    public int survivalConstruct(ItemStack trigger, int elementBudget, ISurvivalBuildEnvironment env) {
+        if (mMachine) return -1;
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        World world = base.getWorld();
+        if (elementBudget <= 0 || world.isRemote) return 0;
+
+        return buildShell(trigger, elementBudget, (dx, dy, dz, mask, block, meta) -> {
+            int x = base.getXCoord() + dx;
+            int y = base.getYCoord() + dy;
+            int z = base.getZCoord() + dz;
+            if (!world.blockExists(x, y, z)) return PlaceResult.STOP;
+            // Door validation during machine checks updates the running room's open-door state.
+            if (getBlockType(base, dx, dy, dz, mask & ~MASK_DOOR) != CleanroomBlockType.INVALID)
+                return PlaceResult.SKIP;
+            if ((mask & MASK_DOOR) != 0 && base.getBlockOffset(dx, dy, dz) instanceof BlockIC2Door
+                && getDoorOrientation(base, dx, dy, dz) >= 0) return PlaceResult.SKIP;
+
+            PlaceResult result = StructureUtility.survivalPlaceBlock(
+                block,
+                meta,
+                world,
+                x,
+                y,
+                z,
+                env.getSource(),
+                env.getActor(),
+                env.getActor()::addChatComponentMessage);
+            if (result == PlaceResult.REJECT) StructureLibAPI.markHintParticleError(env.getActor(), world, x, y, z);
+            return result;
+        });
+    }
+
+    @FunctionalInterface
+    private interface ShellPlacement {
+
+        PlaceResult place(int dx, int dy, int dz, int mask, Block block, int meta);
+    }
+
+    private static int buildShell(ItemStack trigger, int budget, ShellPlacement placement) {
+        int defaultSize = 2 * Math.max(1, Math.min(trigger.stackSize, MAX_WIDTH / 2)) + 1;
+        int width = GTStructureChannels.STRUCTURE_WIDTH.hasValue(trigger)
+            ? GTStructureChannels.STRUCTURE_WIDTH.getValueLimited(trigger, MIN_WIDTH, MAX_WIDTH)
+            : defaultSize;
+        int length = GTStructureChannels.STRUCTURE_LENGTH.hasValue(trigger)
+            ? GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(trigger, MIN_WIDTH, MAX_WIDTH)
+            : defaultSize;
+        int height = GTStructureChannels.STRUCTURE_HEIGHT.hasValue(trigger)
+            ? GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(trigger, MIN_HEIGHT, MAX_HEIGHT)
+            : Math.max(MIN_HEIGHT, defaultSize);
+
+        int minX = -width / 2;
+        int maxX = minX + width - 1;
+        int minZ = -length / 2;
+        int maxZ = minZ + length - 1;
+        int floorY = 1 - height;
+        int built = 0;
+        for (int dx = minX; dx <= maxX; dx++) {
+            boolean xEdge = dx == minX || dx == maxX;
+            for (int dy = 0; dy >= floorY; dy--) {
+                for (int dz = minZ; dz <= maxZ; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) continue;
+                    int mask = getConstructionMask(xEdge, dz == minZ || dz == maxZ, dy, floorY);
+                    if (mask == 0) continue;
+                    boolean filter = mask == MASK_CEILING_INTERNAL;
+                    PlaceResult result = placement.place(
+                        dx,
+                        dy,
+                        dz,
+                        mask,
+                        filter ? FILTER_BLOCK : CASING_BLOCK,
+                        filter ? FILTER_META : CASING_META);
+                    if (result == PlaceResult.SKIP) continue;
+                    if (result != PlaceResult.ACCEPT) return built;
+                    if (++built >= budget) return built;
+                }
             }
         }
+        return built == 0 ? -1 : built;
+    }
+
+    private static int getConstructionMask(boolean xEdge, boolean zEdge, int dy, int floorY) {
+        if (dy == 0) return xEdge || zEdge ? MASK_CEILING_EDGE : MASK_CEILING_INTERNAL;
+        if (dy == floorY) return xEdge || zEdge ? MASK_FLOOR_EDGE : MASK_FLOOR_INTERNAL;
+        if (xEdge && zEdge) return MASK_WALL_EDGE;
+        return xEdge || zEdge ? MASK_WALL_INTERNAL : 0;
     }
 
     @Override
@@ -772,7 +866,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             return meta;
         } else if (meta < 8) {
             // Bottom part of an open door.
-            if (aBaseMetaTileEntity.getBlockOffset(dx, dy + 1, dz) instanceof ic2.core.block.BlockIC2Door) {
+            if (aBaseMetaTileEntity.getBlockOffset(dx, dy + 1, dz) instanceof BlockIC2Door) {
                 return getDoorOrientation(meta, aBaseMetaTileEntity.getMetaIDOffset(dx, dy + 1, dz));
             } else {
                 // Bottom part of a door without the top part? Cheater!
@@ -780,7 +874,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             }
         } else if (meta < 10) {
             // Top part of a door.
-            if (aBaseMetaTileEntity.getBlockOffset(dx, dy - 1, dz) instanceof ic2.core.block.BlockIC2Door) {
+            if (aBaseMetaTileEntity.getBlockOffset(dx, dy - 1, dz) instanceof BlockIC2Door) {
                 return getDoorOrientation(aBaseMetaTileEntity.getMetaIDOffset(dx, dy - 1, dz), meta);
             } else {
                 // Top part of a door without the bottom part? Cheater!

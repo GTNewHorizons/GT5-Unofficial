@@ -1,19 +1,26 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.generators;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
+
+import java.util.List;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
+
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
@@ -23,6 +30,7 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.common.pollution.Pollution;
+import gtPlusPlus.GTplusplus;
 import gtPlusPlus.core.lib.GTPPCore;
 import gtPlusPlus.core.util.math.MathUtils;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
@@ -315,7 +323,7 @@ public class MTERTGenerator extends MTEBasicGenerator {
                 TTUtility.setTier(mTier2, this);
                 this.mNewTier = mTier2;
             } catch (Exception e) {
-                e.printStackTrace();
+                GTplusplus.logger.error(e);
             }
 
             this.mTicksToBurnFor = getTotalEUGenerated(convertDaysToTicks(tFuel.mSpecialValue), voltage);
@@ -347,18 +355,28 @@ public class MTERTGenerator extends MTEBasicGenerator {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { IGregTechDeviceInformation.encode("gtpp.infodata.rtg.running_at", this.mTier),
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("gtpp.infodata.rtg.running_at", this.mTier));
+        info.add(
+            new ChatComponentTranslation(
                 "gtpp.infodata.rtg.active",
-                this.getBaseMetaTileEntity()
-                    .isActive()),
-            IGregTechDeviceInformation.encode("gtpp.infodata.rtg.output", formatNumber(mVoltage)),
-            IGregTechDeviceInformation
-                .encode("gtpp.infodata.rtg.remaining.days", formatNumber(mTicksToBurnFor / 20 / 60 / 20)),
-            IGregTechDeviceInformation
-                .encode("gtpp.infodata.rtg.remaining.hours", formatNumber(mTicksToBurnFor / 20 / 60 / 60)),
-            IGregTechDeviceInformation.encode("gtpp.infodata.rtg.remaining.ticks", this.mVoltage, mTicksToBurnFor),
-            this.mCurrentRecipe.mInputs[0].getDisplayName() + " x1" };
+                trueFalse(
+                    this.getBaseMetaTileEntity()
+                        .isActive())));
+        info.add(new ChatComponentTranslation("gtpp.infodata.rtg.output", new ChatComponentNumber(mVoltage)));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.rtg.remaining.days",
+                new ChatComponentNumber(mTicksToBurnFor / 20 / 60 / 20)));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.rtg.remaining.hours",
+                new ChatComponentNumber(mTicksToBurnFor / 20 / 60 / 60)));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.rtg.remaining.ticks",
+                new ChatComponentNumber(this.mVoltage),
+                new ChatComponentNumber(mTicksToBurnFor)));
+        info.add(new ChatComponentItemName(this.mCurrentRecipe.mInputs[0]).appendText(" x1"));
     }
 }

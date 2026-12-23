@@ -2,6 +2,15 @@ package tectech.thing.metaTileEntity.multi.godforge;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static gregtech.api.casing.Casings.BoundlessGravitationallySeveredStructureCasing;
+import static gregtech.api.casing.Casings.CelestialMatterGuidanceCasing;
+import static gregtech.api.casing.Casings.CentralGravitonFlowModulator;
+import static gregtech.api.casing.Casings.MedialGravitonFlowModulator;
+import static gregtech.api.casing.Casings.RemoteGravitonFlowModulator;
+import static gregtech.api.casing.Casings.SingularityReinforcedStellarShieldingCasing;
+import static gregtech.api.casing.Casings.SpatiallyTranscendentGravitationalLens;
+import static gregtech.api.casing.Casings.StellarEnergySiphonCasing;
+import static gregtech.api.casing.Casings.TranscendentallyAmplifiedMagneticConfinementCasing;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputBus;
@@ -40,22 +49,27 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.api.enums.ItemList;
+import gregtech.GTMod;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
@@ -63,17 +77,13 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
-import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.HatchElementBuilder;
@@ -82,7 +92,6 @@ import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.godforge.MTEForgeOfGodsGui;
-import gregtech.common.tileentities.machines.outputme.MTEHatchOutputBusME;
 import tectech.loader.ConfigHandler;
 import tectech.recipe.TecTechRecipeMaps;
 import tectech.thing.block.BlockGodforgeGlass;
@@ -92,6 +101,7 @@ import tectech.thing.metaTileEntity.multi.godforge.structure.ForgeOfGodsRingsStr
 import tectech.thing.metaTileEntity.multi.godforge.structure.ForgeOfGodsStructureString;
 import tectech.thing.metaTileEntity.multi.godforge.util.ForgeOfGodsData;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstructable {
 
     private static IIconContainer ScreenON;
@@ -226,7 +236,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister aBlockIconRegister) {
-        ScreenON = Textures.BlockIcons.custom("iconsets/GODFORGE_CONTROLLER");
+        ScreenON = Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/GODFORGE_CONTROLLER");
         super.registerIcons(aBlockIconRegister);
     }
 
@@ -296,17 +306,9 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                 errors.add(StructureErrorRegistry.NO_ENERGY_HATCH_NEEDED);
             }
         }
-        checkHatchExact(errors, InputBus, 1);
-        checkHatchExact(errors, InputHatch, 1);
-
-        // Check there is 1 me output bus
-        {
-            if (mOutputBusses.size() != 1) {
-                errors.add(StructureErrors.hatchCount(ErrorType.NOT_MATCH, OutputBus, mOutputBusses.size(), 1));
-            } else if (!(mOutputBusses.get(0) instanceof MTEHatchOutputBusME)) {
-                errors.add(StructureErrors.missingHatch(ItemList.Hatch_Output_Bus_ME.get(1)));
-            }
-        }
+        checkOneInputBus(errors);
+        checkOneInputHatch(errors);
+        checkOneOutputBus(errors);
 
         if (!errors.isEmpty()) return;
 
@@ -440,8 +442,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                         if (allowModuleConnection(module, data)) {
                             module.connect();
                             calculateMaxHeatForModules(module, data);
-                            calculateSpeedBonusForModules(module, data);
+                            // parallel depend on heat
                             calculateMaxParallelForModules(module, data);
+                            // speed bonus depend on max parallel and heat
+                            calculateSpeedBonusForModules(module, data);
                             calculateEnergyDiscountForModules(module, data);
                             setMiscModuleParameters(module, data);
                             queryMilestoneStats(module, data);
@@ -537,7 +541,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
 
     public enum moduleElement implements IHatchElement<MTEForgeOfGods> {
 
-        Module(MTEForgeOfGods::addModuleToMachineList, MTEBaseModule.class) {
+        Module("GT5U.MBTT.AnyModule", MTEForgeOfGods::addModuleToMachineList, MTEBaseModule.class) {
 
             @Override
             public long count(MTEForgeOfGods tileEntity) {
@@ -545,13 +549,17 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             }
         };
 
+        private final String name;
+
         private final List<Class<? extends IMetaTileEntity>> mteClasses;
         private final IGTHatchAdder<MTEForgeOfGods> adder;
 
         @SafeVarargs
-        moduleElement(IGTHatchAdder<MTEForgeOfGods> adder, Class<? extends IMetaTileEntity>... mteClasses) {
+        moduleElement(String name, IGTHatchAdder<MTEForgeOfGods> adder,
+            Class<? extends IMetaTileEntity>... mteClasses) {
             this.mteClasses = Collections.unmodifiableList(Arrays.asList(mteClasses));
             this.adder = adder;
+            this.name = name;
         }
 
         @Override
@@ -562,6 +570,16 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         @Override
         public IGTHatchAdder<? super MTEForgeOfGods> adder() {
             return adder;
+        }
+
+        @Override
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
         }
     }
 
@@ -604,8 +622,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .getWorld()
             .getTileEntity(renderPos.posX, renderPos.posY, renderPos.posZ);
 
-        boolean wasStructureCheckEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled(false);
+        boolean wasStructureCheckEnabled = GTMod.proxy.getRunnableUpdateManager()
+            .isEnabled();
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(false);
 
         switch (data.getRingAmount()) {
             case 2 -> {
@@ -620,7 +640,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             default -> destroyFirstRing();
         }
 
-        RunnableMachineUpdate.setEnabled(wasStructureCheckEnabled);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(wasStructureCheckEnabled);
 
         rendererTileEntity.setRenderRotation(getRotation(), getDirection());
         updateRenderer();
@@ -635,8 +656,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .getWorld()
             .setBlock(renderPos.posX, renderPos.posY, renderPos.posZ, Blocks.air);
 
-        boolean wasStructureCheckEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled(false);
+        boolean wasStructureCheckEnabled = GTMod.proxy.getRunnableUpdateManager()
+            .isEnabled();
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(false);
 
         switch (data.getRingAmount()) {
             case 2 -> {
@@ -651,7 +674,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             default -> buildFirstRing();
         }
 
-        RunnableMachineUpdate.setEnabled(wasStructureCheckEnabled);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(wasStructureCheckEnabled);
 
         data.setRenderActive(false);
         disableWorking();
@@ -703,7 +727,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             if (data.isRenderActive()) destroyRenderer();
         }
         aPlayer.addChatMessage(
-            new ChatComponentText("Animations are now " + (data.isRendererDisabled() ? "disabled" : "enabled") + "."));
+            new ChatComponentTranslation(
+                data.isRendererDisabled() ? "GT5U.machines.animations.disabled" : "GT5U.machines.animations.enabled"));
     }
 
     @Override
@@ -729,18 +754,19 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        str.add(SCANNER_INFO_BAR);
-        str.add(IGregTechDeviceInformation.encode("tt.infodata.fog.rings", data.getRingAmount()));
+    public void getInfoData(List<IChatComponent> str) {
+        super.getInfoData(str);
+        str.add(new ChatComponentText(SCANNER_INFO_BAR));
+        str.add(new ChatComponentTranslation("tt.infodata.fog.rings", new ChatComponentNumber(data.getRingAmount())));
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "tt.infodata.fog.upgrades.unlocked",
-                data.getUpgrades()
-                    .getTotalActiveUpgrades()));
-        str.add(IGregTechDeviceInformation.encode("tt.infodata.fog.connected", moduleHatches.size()));
-        str.add(SCANNER_INFO_BAR);
-        return str.toArray(new String[0]);
+                new ChatComponentNumber(
+                    data.getUpgrades()
+                        .getTotalActiveUpgrades())));
+        str.add(
+            new ChatComponentTranslation("tt.infodata.fog.connected", new ChatComponentNumber(moduleHatches.size())));
+        str.add(new ChatComponentText(SCANNER_INFO_BAR));
     }
 
     @Override
@@ -791,86 +817,46 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Stellar Forge")
-            .addInfo(EnumChatFormatting.ITALIC + "Also known as Godforge or Gorge for short")
-            .addSeparator(EnumChatFormatting.AQUA, 73)
-            .addInfo("A massive structure harnessing the thermal, gravitational and")
-            .addInfo("kinetic energy of a stabilised neutron star for material processing")
-            .addInfo(
-                "This multiblock can house " + EnumChatFormatting.RED
-                    + "up to 16 modules "
-                    + EnumChatFormatting.GRAY
-                    + "which utilize the star to energize materials")
-            .addInfo("to varying degrees, ranging from regular smelting to matter degeneration")
-            .addInfo("EU requirements for all modules are handled via wireless energy directly")
-            .addSeparator(EnumChatFormatting.AQUA, 73)
-            .addInfo(
-                "This multiblock has an " + EnumChatFormatting.GOLD
-                    + "extensive upgrade tree "
-                    + EnumChatFormatting.GRAY
-                    + "which influences all of its functions,")
-            .addInfo(
-                "such as " + EnumChatFormatting.GOLD
-                    + "unlocking new module types"
-                    + EnumChatFormatting.GRAY
-                    + ", "
-                    + EnumChatFormatting.GOLD
-                    + "increasing heat levels "
-                    + EnumChatFormatting.GRAY
-                    + "and "
-                    + EnumChatFormatting.GOLD
-                    + "granting")
-            .addInfo(
-                EnumChatFormatting.GOLD + "various processing speed bonuses"
-                    + EnumChatFormatting.GRAY
-                    + ". "
-                    + EnumChatFormatting.GRAY
-                    + "These upgrades can be unlocked by reaching")
-            .addInfo("certain milestones and/or spending materials")
-            .addSeparator(EnumChatFormatting.AQUA, 73)
-            .addInfo(
-                EnumChatFormatting.GREEN
-                    + "Clicking on the logo in the controller gui opens an extensive information window"
-                    + EnumChatFormatting.GRAY
-                    + ",")
-            .addInfo("explaining everything there is to know about this multiblock")
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.stellar_forge"))
+            .addMarkdown(new ResourceLocation("gregtech", "forge-of-gods"))
             .beginStructureBlock(127, 29, 186, true)
-            .addController("Front center, 15th layer")
-            .addInputHatch("1", "Around controller", 1)
-            .addInputBus("1", "Around controller", 1)
-            .addOutputBus("1", "Around controller (ME only)", 1)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_15th_layer"))
+            .addInputHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.around_controller"), 1)
+            .addInputBus("1", StatCollector.translateToLocal("gt.mbtt.structure.around_controller"), 1)
+            .addOutputBus("1", StatCollector.translateToLocal("gt.mbtt.structure.around_controller"), 1)
             .addStructureInfo("")
-            .addStructureInfo(
-                StatCollector.translateToLocal("GT5U.MBTT.Structure.Base") + EnumChatFormatting.AQUA + " (T1)")
-            .addCasing("3949", "Transcendentally Amplified Magnetic Confinement Casing", false)
-            .addCasing("2799-2815", "Singularity Reinforced Stellar Shielding Casing", false)
-            .addCasing("345", "Remote Graviton Flow Modulator", false)
-            .addCasing("272", "Celestial Matter Guidance Casing", false)
-            .addCasing("130", "Boundless Gravitationally Severed Structure Casing", false)
-            .addCasing("36", "Stellar Energy Casing", false)
-            .addCasing("9", "Spatially Transcendent Gravitational Lens Block", false)
-            .addMiscHatch("0-8", "Forge of the Gods Module", "Any side center shielding casing", 2)
+            .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Structure.Base") + EnumChatFormatting.AQUA + " (T1)")
+            .addCasing("3949", TranscendentallyAmplifiedMagneticConfinementCasing.getLocalizedName(), false)
+            .addCasing("2799-2815", SingularityReinforcedStellarShieldingCasing.getLocalizedName(), false)
+            .addCasing("345", RemoteGravitonFlowModulator.getLocalizedName(), false)
+            .addCasing("272", CelestialMatterGuidanceCasing.getLocalizedName(), false)
+            .addCasing("130", BoundlessGravitationallySeveredStructureCasing.getLocalizedName(), false)
+            .addCasing("36", StellarEnergySiphonCasing.getLocalizedName(), false)
+            .addCasing("9", SpatiallyTranscendentGravitationalLens.getLocalizedName(), false)
+            .addMiscHatch("0-8", StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.module"), StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.module-pos"), 2)
             .addStructureInfo("")
-            .addStructureInfo(EnumChatFormatting.BLUE + "Second Ring" + EnumChatFormatting.AQUA + " (T2)")
-            .addCasing("3336", "Transcendentally Amplified Magnetic Confinement Casing", false)
-            .addCasing("2012", "Singularity Reinforced Stellar Shielding Casing", false)
-            .addCasing("357", "Medial Graviton Flow Modulator", false)
-            .addCasing("240", "Celestial Matter Guidance Casing", false)
-            .addCasing("45", "Spatially Transcendent Gravitational Lens Block", false)
-            .addCasing("14", "Boundless Gravitationally Severed Structure Casing", false)
-            .addMiscHatch("0-12", "Forge of the Gods Module", "Any side center shielding casing", 2)
+            .addStructureInfo(EnumChatFormatting.BLUE + StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.second-ring") + EnumChatFormatting.AQUA + " (T2)")
+            .addCasing("3336", TranscendentallyAmplifiedMagneticConfinementCasing.getLocalizedName(), false)
+            .addCasing("2012", SingularityReinforcedStellarShieldingCasing.getLocalizedName(), false)
+            .addCasing("357", MedialGravitonFlowModulator.getLocalizedName(), false)
+            .addCasing("240", CelestialMatterGuidanceCasing.getLocalizedName(), false)
+            .addCasing("45", SpatiallyTranscendentGravitationalLens.getLocalizedName(), false)
+            .addCasing("14", BoundlessGravitationallySeveredStructureCasing.getLocalizedName(), false)
+            .addMiscHatch("0-12", StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.module"), StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.module-pos"), 2)
             .addStructureInfo("")
-            .addStructureInfo(EnumChatFormatting.BLUE + "Third Ring" + EnumChatFormatting.AQUA + " (T3)")
-            .addCasing("3728", "Transcendentally Amplified Magnetic Confinement Casing", false)
-            .addCasing("1736", "Singularity Reinforced Stellar Shielding Casing", false)
-            .addCasing("397", "Central Graviton Flow Modulator", false)
-            .addCasing("312", "Celestial Matter Guidance Casing", false)
-            .addCasing("101", "Spatially Transcendent Gravitational Lens Block", false)
-            .addCasing("14", "Boundless Gravitationally Severed Structure Casing", false)
-            .addMiscHatch("0-16", "Forge of the Gods Module", "Any side center shielding casing", 2)
+            .addStructureInfo(EnumChatFormatting.BLUE + StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.third-ring") + EnumChatFormatting.AQUA + " (T3)")
+            .addCasing("3728", TranscendentallyAmplifiedMagneticConfinementCasing.getLocalizedName(), false)
+            .addCasing("1736", SingularityReinforcedStellarShieldingCasing.getLocalizedName(), false)
+            .addCasing("395", CentralGravitonFlowModulator.getLocalizedName(), false)
+            .addCasing("312", CelestialMatterGuidanceCasing.getLocalizedName(), false)
+            .addCasing("101", SpatiallyTranscendentGravitationalLens.getLocalizedName(), false)
+            .addCasing("14", BoundlessGravitationallySeveredStructureCasing.getLocalizedName(), false)
+            .addMiscHatch("0-16", StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.module"), StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.module-pos"), 2)
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.rings"))
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 

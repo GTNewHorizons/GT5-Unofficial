@@ -1,6 +1,6 @@
 package gregtech.common.items;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static gregtech.api.enums.Mods.GregTech;
 import static ic2.core.util.LiquidUtil.drainContainerStack;
 import static ic2.core.util.LiquidUtil.fillContainerStack;
@@ -57,8 +57,8 @@ public class ItemVolumetricFlask extends GTGenericItem
     @SideOnly(Side.CLIENT)
     public IIcon iconWindow;
 
-    public ItemVolumetricFlask(String unlocalized, String english, int maxCapacity) {
-        super(unlocalized, english, null);
+    public ItemVolumetricFlask(String unlocalized, int maxCapacity) {
+        super(unlocalized, unlocalized, null);
         this.maxCapacity = maxCapacity;
         unlocalFlaskName = unlocalized;
         setMaxStackSize(64);
@@ -191,13 +191,13 @@ public class ItemVolumetricFlask extends GTGenericItem
     protected void addAdditionalToolTips(List<String> info, ItemStack stack, EntityPlayer aPlayer) {
         FluidStack fs = getFluid(stack);
         if (fs != null) {
-            info.add(String.format("< %s, %s mB >", GTUtility.getFluidName(fs, true), formatNumber(fs.amount)));
+            info.add(String.format("< %s, %s >", GTUtility.getFluidName(fs, true), formatFluid(fs.amount)));
         } else {
             info.add(
                 String.format(
-                    "< %s, %s mB >",
+                    "< %s, %s >",
                     StatCollector.translateToLocal("GT5U.tooltip.volumetric_flask.empty"),
-                    formatNumber(getCapacity(stack))));
+                    formatFluid(getCapacity(stack))));
         }
         info.add(StatCollector.translateToLocal("GT5U.tooltip.volumetric_flask.set_volume"));
     }

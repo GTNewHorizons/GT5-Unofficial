@@ -14,6 +14,7 @@ import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.api.render.TextureFactory;
 import gtPlusPlus.core.material.Material;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class GTPPMTECable extends MTECable {
 
     private final short[] rgb;
@@ -35,6 +36,11 @@ public class GTPPMTECable extends MTECable {
             aInsulated,
             aCanShock);
         this.rgb = aRGB == null || aRGB.length != 4 ? Materials.Iron.mRGBa : aRGB;
+    }
+
+    @Override
+    public boolean isBuiltinCable() {
+        return getClass() == GTPPMTECable.class;
     }
 
     public GTPPMTECable(final String aName, final float aThickNess, final Materials aMaterial,

@@ -16,9 +16,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.IIcon;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.ISpecialArmor;
 
@@ -65,11 +65,13 @@ import thaumcraft.api.nodes.IRevealer;
         @Interface(iface = "thaumcraft.api.IGoggles", modid = ModIDs.THAUMCRAFT),
         @Interface(iface = "thaumcraft.api.nodes.IRevealer", modid = ModIDs.THAUMCRAFT),
         @Interface(iface = "net.dries007.holoInventory.api.IHoloGlasses", modid = ModIDs.HOLO_INVENTORY),
-        @Interface(iface = "vazkii.botania.api.mana.IManaDiscountArmor", modid = ModIDs.BOTANIA) })
+        @Interface(iface = "vazkii.botania.api.mana.IManaDiscountArmor", modid = ModIDs.BOTANIA),
+        @Interface(iface = "vazkii.botania.api.mana.IManaGivingItem", modid = ModIDs.BOTANIA) })
 
-public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISpecialArmor, ISpecialElectricItem,
-    IGoggles, IRevealer, IVisDiscountGear, IArmorApiaristMulti, IHazardProtector, ICustomDamageItem,
-    net.dries007.holoInventory.api.IHoloGlasses, vazkii.botania.api.mana.IManaDiscountArmor {
+public class MechArmorBase extends ItemArmor
+    implements IKeyPressedListener, ISpecialArmor, ISpecialElectricItem, IGoggles, IRevealer, IVisDiscountGear,
+    IArmorApiaristMulti, IHazardProtector, ICustomDamageItem, net.dries007.holoInventory.api.IHoloGlasses,
+    vazkii.botania.api.mana.IManaDiscountArmor, vazkii.botania.api.mana.IManaGivingItem {
 
     protected IIcon coreIcon;
     protected IIcon frameIcon;
@@ -180,20 +182,16 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
             for (IArmorBehavior behavior : context.getArmorState().behaviors.values()) {
                 for (SyncedKeybind keyBind : behavior.getListenedKeys(context)) {
                     if (!initMessage) {
-                        GTUtility.sendChatToPlayer(
-                            player,
-                            StatCollector.translateToLocal("GT5U.armor.message.systems_online"));
+                        GTUtility.sendChatTrans(player, "GT5U.armor.message.systems_online");
                         initMessage = true;
                     }
 
                     if (keyBind.getKeybinding() != null) {
-                        GTUtility.sendChatToPlayer(
+                        GTUtility.sendChatComp(
                             player,
-                            StatCollector.translateToLocal(
+                            new ChatComponentTranslation(
                                 keyBind.getKeybinding()
-                                    .getKeyDescription())
-                                + ": "
-                                + Keyboard.getKeyName(keyBind.getKeyCode()));
+                                    .getKeyDescription()).appendText(": " + Keyboard.getKeyName(keyBind.getKeyCode())));
                     }
                 }
             }
@@ -390,6 +388,10 @@ public class MechArmorBase extends ItemArmor implements IKeyPressedListener, ISp
         }
 
         if (source.isUnblockable()) return new ArmorProperties(0, 0, 0);
+
+        if (context.hasBehavior(BehaviorName.InfiniteEnergy)) {
+            return new ArmorProperties(0, getDamageReduction(armor), Integer.MAX_VALUE);
+        }
 
         int max = context.getArmorState().charge < damage * 100 ? 0 : Integer.MAX_VALUE;
         return new ArmorProperties(0, getDamageReduction(armor), max);

@@ -1,5 +1,7 @@
 package gregtech.common.render;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemRenderer;
@@ -26,7 +28,7 @@ public class GTRenderUtil {
             short[] tModulation = aItem.getRGBa(aStack);
             GL11.glColor4f(tModulation[0] / 255.0F, tModulation[1] / 255.0F, tModulation[2] / 255.0F, 1);
         } else {
-            System.out.println("WARNING: " + aStack.getDisplayName() + " does not have an associated GT colour.");
+            GT_FML_LOGGER.warn("WARNING: {} does not have an associated GT colour.", aStack.getDisplayName());
         }
     }
 
@@ -52,7 +54,12 @@ public class GTRenderUtil {
 
         switch (type) {
             case ENTITY -> {
+                GL11.glPushMatrix();
                 if (Minecraft.getMinecraft().gameSettings.fancyGraphics) {
+                    final float thickness = 0.0625F;
+                    if (!RenderItem.renderInFrame) {
+                        GL11.glTranslatef(-0.5F, 0.0F, thickness / 2);
+                    }
                     ItemRenderer.renderItemIn2D(
                         tess,
                         maxU,
@@ -61,10 +68,8 @@ public class GTRenderUtil {
                         maxV,
                         icon.getIconWidth(),
                         icon.getIconHeight(),
-                        0.0625F);
+                        thickness);
                 } else {
-                    GL11.glPushMatrix();
-
                     if (!RenderItem.renderInFrame) {
                         GL11.glRotatef(180.0F - RenderManager.instance.playerViewY, 0.0F, 1.0F, 0.0F);
                     }
@@ -76,9 +81,8 @@ public class GTRenderUtil {
                     tess.addVertexWithUV(1.0F - 0.5F, 1.0F - 0.25F, 0.0D, maxU, minV);
                     tess.addVertexWithUV(0.0F - 0.5F, 1.0F - 0.25F, 0.0D, minU, minV);
                     tess.draw();
-
-                    GL11.glPopMatrix();
                 }
+                GL11.glPopMatrix();
             }
             case EQUIPPED, EQUIPPED_FIRST_PERSON -> {
                 ItemRenderer

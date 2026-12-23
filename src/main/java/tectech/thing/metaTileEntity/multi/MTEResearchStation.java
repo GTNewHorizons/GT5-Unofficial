@@ -1,6 +1,5 @@
 package tectech.thing.metaTileEntity.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.GTValues.V;
@@ -9,6 +8,7 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputBus;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 import static gregtech.api.recipe.RecipeMaps.scannerFakeRecipes;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.getTier;
@@ -29,8 +29,12 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -38,6 +42,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -48,7 +53,6 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -85,6 +89,7 @@ import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTe
  * Created by danie_000 on 17.12.2016.
  * Updated by C0bra5 on 11.01.2026.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEResearchStation extends TTMultiblockBase implements ISurvivalConstructable {
 
     // region variables
@@ -133,12 +138,12 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
                 .casingIndex(BlockGTCasingsTT.textureOffset + 1)
                 .hint(1)
                 .buildAndChain(ofBlock(TTCasingsContainer.sBlockCasingsTT, 1)))
-        .addElement('E', HolderHatchElement.INSTANCE.newAny(BlockGTCasingsTT.textureOffset + 3, 2))
+        .addElement('E', HolderHatchElement.INSTANCE.newAny(BlockGTCasingsTT.textureOffset + 3, 3))
         .addElement(
             'F',
             buildHatchAdder(MTEResearchStation.class).anyOf(OutputBus, InputHatch, Maintenance)
                 .casingIndex(BlockGTCasingsTT.textureOffset + 1)
-                .hint(3)
+                .hint(2)
                 .buildAndChain(ofBlock(TTCasingsContainer.sBlockCasingsTT, 3)))
 
         .build();
@@ -152,6 +157,7 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
             return false;
         }
         if (aMetaTileEntity instanceof MTEHatchObjectHolder) {
+            addIfSmartInput(aMetaTileEntity);
             ((MTEHatch) aMetaTileEntity).updateTexture(aBaseCasingIndex);
             return eHolders.add((MTEHatchObjectHolder) aMetaTileEntity);
         }
@@ -160,7 +166,13 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
 
     private enum HolderHatchElement implements IHatchElement<MTEResearchStation> {
 
-        INSTANCE;
+        INSTANCE("GT5U.MBTT.ObjectHolder");
+
+        private final String name;
+
+        HolderHatchElement(String name) {
+            this.name = name;
+        }
 
         @Override
         public List<? extends Class<? extends IMetaTileEntity>> mteClasses() {
@@ -175,6 +187,16 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
         @Override
         public long count(MTEResearchStation t) {
             return t.eHolders.size();
+        }
+
+        @Override
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
         }
     }
 
@@ -237,40 +259,25 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        // Machine Type: Research Station, Scanner
+        // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.research.type"))
-            // Used to scan Data Sticks for Assembling Line Recipes
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.research.desc.1"))
-            // Needs to be fed with computation to work
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.research.desc.2"))
-            // Does not consume the item until the Data Stick is written
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.research.desc.3"))
-            // Use screwdriver to change mode
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.research.desc.4"))
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.research.desc.5"))
-            .addInfo(StatCollector.translateToLocal("gt.blockmachines.multimachine.em.research.desc.6"))
+            .addMarkdown(new ResourceLocation("gregtech", "research-station"))
             .addSupportAny()
             .beginStructureBlock(3, 7, 7, false)
-            .addController("Front center")
-            .addCasing("52-58", "Computer Casing", false)
-            .addCasing("23", "Advanced Computer Casing", false)
-            .addCasing("14", "Computer Heat Vent", false)
-            .addMiscHatch(
-                "1",
-                StatCollector.translateToLocal("gt.blockmachines.hatch.holder.tier.09.name"),
-                StatCollector.translateToLocal("tt.keyword.Structure.CenterPillar"),
-                2)
-            .addMiscHatch(
-                "1+",
-                StatCollector.translateToLocal("tt.keyword.Structure.DataInput"),
-                "Any back center casing",
-                1)
-            .addEnergyHatch("1+", "Any back center casing", 1)
-            .addMaintenanceHatch("1", "Any back center casing", 1)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
+            .addCasing("52-59", new ItemStack(TTCasingsContainer.sBlockCasingsTT, 1, 1).getDisplayName(), false)
+            .addCasing("21-23", new ItemStack(TTCasingsContainer.sBlockCasingsTT, 1, 3).getDisplayName(), false)
+            .addCasing("14", new ItemStack(TTCasingsContainer.sBlockCasingsTT, 1, 2).getDisplayName(), false)
+            .addMiscHatch("1", StatCollector.translateToLocal("gt.blockmachines.hatch.holder.tier.09.name"), StatCollector.translateToLocal("tt.keyword.Structure.CenterPillar"), 3)
+            .addMiscHatch("1+", StatCollector.translateToLocal("tt.keyword.Structure.DataInput"), StatCollector.translateToLocal("gt.mbtt.structure.any_back_center_casing"), 1)
+            .addEnergyHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_back_center_casing"), 1)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_back_center_casing_and_more"), 1, 2)
+            .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_back_center_casing_and_more"), 1, 2)
+            .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_back_center_casing_and_more"), 1, 2)
             .addStructureInfo("")
-            .addStructureFooter(
-                EnumChatFormatting.GREEN + "Data Sticks " + EnumChatFormatting.RESET + "go in the controller")
+            .addStructureFooter(StatCollector.translateToLocal("GT5U.tooltip.research-station.footer"))
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
@@ -697,7 +704,7 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
 
     // region scanner output
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         long storedEnergy = 0;
         long maxEnergy = 0;
         for (MTEHatchEnergy tHatch : validMTEList(mEnergyHatches)) {
@@ -713,54 +720,79 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
             maxEnergy += mte.getEUCapacity();
         }
 
-        String connectionStatus;
+        IChatComponent connectionStatus;
         if (this.mMaxProgresstime <= 0) {
-            connectionStatus = StatCollector.translateToLocal("tt.infodata.multi.connection_health.inactive");
+            connectionStatus = new ChatComponentTranslation("tt.infodata.multi.connection_health.inactive");
         } else if (this.ticksUntilPacketLossFail >= PACKET_LOSS_FULL_WINDOW) {
-            connectionStatus = EnumChatFormatting.GREEN
-                + StatCollector.translateToLocal("tt.infodata.multi.connection_health.established")
-                + EnumChatFormatting.RESET;
+            connectionStatus = new ChatComponentTranslation("tt.infodata.multi.connection_health.established")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN));
         } else if (this.ticksUntilPacketLossFail >= PACKET_LOSS_DECAY_WINDOW) {
-            connectionStatus = EnumChatFormatting.YELLOW
-                + StatCollector.translateToLocal("tt.infodata.multi.connection_health.waiting")
-                + EnumChatFormatting.RESET;
+            connectionStatus = new ChatComponentTranslation("tt.infodata.multi.connection_health.waiting")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW));
         } else {
-            connectionStatus = EnumChatFormatting.RED
-                + StatCollector.translateToLocal("tt.infodata.multi.connection_health.decoherence")
-                + EnumChatFormatting.RESET;
+            connectionStatus = new ChatComponentTranslation("tt.infodata.multi.connection_health.decoherence")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
         }
 
-        return new String[] { "tt.infodata.research.energy_hatches.header",
-            IGregTechDeviceInformation.encode(
+        info.add(new ChatComponentTranslation("tt.infodata.research.energy_hatches.header"));
+        info.add(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.energy_hatches",
-                EnumChatFormatting.GREEN + formatNumber(storedEnergy) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(maxEnergy) + EnumChatFormatting.RESET),
-            mEUt <= 0 ? IGregTechDeviceInformation
-                .encode("tt.infodata.research.currently_uses", formatNumber(Math.abs(mEUt)), formatNumber(eAmpereFlow))
-                : IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            mEUt <= 0
+                ? new ChatComponentTranslation(
+                    "tt.infodata.research.currently_uses",
+                    new ChatComponentNumber(Math.abs(mEUt))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                    new ChatComponentNumber(eAmpereFlow).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)))
+                : new ChatComponentTranslation(
                     "tt.infodata.multi.currently_generates",
-                    EnumChatFormatting.RED + formatNumber(Math.abs(mEUt)) + EnumChatFormatting.RESET,
-                    EnumChatFormatting.RED + formatNumber(eAmpereFlow) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                    new ChatComponentNumber(Math.abs(mEUt))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                    new ChatComponentNumber(eAmpereFlow)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
                 "tt.infodata.research.tier_amp",
-                VN[getMaxEnergyInputTier_EM()],
-                VN[getMinEnergyInputTier_EM()],
-                formatNumber(eMaxAmpereFlow)),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentText(VN[getMaxEnergyInputTier_EM()])
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentText(VN[getMinEnergyInputTier_EM()])
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(eMaxAmpereFlow)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
                 "tt.infodata.research.problems_efficiency",
-                getIdealStatus() - getRepairStatus(),
-                mEfficiency / 100.0F),
-            IGregTechDeviceInformation.encode("tt.infodata.research.power_pass_safe_void", ePowerPass, eSafeVoid),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentNumber(mEfficiency / 100.0F)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.infodata.research.power_pass_safe_void",
+                trueFalse(ePowerPass).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)),
+                trueFalse(eSafeVoid).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
                 "tt.infodata.research.computation_available",
-                formatNumber(this.eAvailableData),
-                formatNumber(this.eRequiredData)),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(this.eAvailableData)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(this.eRequiredData)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "tt.infodata.research.computation_remaining",
-                formatNumber(this.computationRemaining / 20L),
-                formatNumber(getComputationRequired())),
-            IGregTechDeviceInformation.encode("tt.infodata.multi.connection_health", connectionStatus),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+                new ChatComponentNumber(this.computationRemaining / 20L)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(getComputationRequired())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(new ChatComponentTranslation("tt.infodata.multi.connection_health", connectionStatus));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
     // endregion scanner output
 
@@ -804,7 +836,7 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
 
     // region waila
     @Override
-    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
         tag.setBoolean("hasProblems", (getIdealStatus() - getRepairStatus()) > 0);
         tag.setFloat("efficiency", this.mEfficiency / 100.0F);
@@ -815,12 +847,10 @@ public class MTEResearchStation extends TTMultiblockBase implements ISurvivalCon
     }
 
     @Override
-    public void getWailaBody(ItemStack itemStack, List<String> currentTip, IWailaDataAccessor accessor,
-        IWailaConfigHandler config) {
-        super.getWailaBody(itemStack, currentTip, accessor, config);
-        final NBTTagCompound tag = accessor.getNBTData();
-        currentTip.add(StatCollector.translateToLocal(getMachineModeKey(tag.getInteger("machineMode"))));
-        currentTip.add(
+    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
+        IWailaDataAccessor accessor, IWailaConfigHandler config) {
+        list.add(StatCollector.translateToLocal(getMachineModeKey(tag.getInteger("machineMode"))));
+        list.add(
             StatCollector.translateToLocalFormatted(
                 "gt.blockmachines.multimachine.em.research.computation",
                 tag.getInteger("computation"),

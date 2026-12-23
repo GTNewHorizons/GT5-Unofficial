@@ -1,5 +1,7 @@
 package gregtech.common.gui.modularui.widget;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
+
 import java.io.IOException;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -61,6 +63,14 @@ public class CoverDataControllerWidget<T extends Cover>
         return false;
     }
 
+    private boolean updateCoverSettings(PacketBuffer buf) throws IOException {
+        if (!isCoverValid() || !(NetworkUtils.readNBTBase(buf) instanceof NBTTagCompound tag)) return false;
+        final Cover cover = coverUiContext.getTile()
+            .getCoverAtSide(coverUiContext.getCoverSide());
+        if (cover.getCoverID() == coverUiContext.getCoverID()) cover.readSettingsFromNbt(tag);
+        return true;
+    }
+
     private boolean isCoverValid() {
         ICoverable tile = coverUiContext.getTile();
         return !tile.isDead() && tile.getCoverAtSide(coverUiContext.getCoverSide())
@@ -86,7 +96,7 @@ public class CoverDataControllerWidget<T extends Cover>
             CoverRegistry.writeCoverToNbt(cover, nbt);
             NetworkUtils.writeNBTBase(buffer, nbt);
         } catch (IOException e) {
-            e.printStackTrace();
+            GT_FML_LOGGER.error(e);
         }
     }
 
@@ -139,7 +149,7 @@ public class CoverDataControllerWidget<T extends Cover>
     @Override
     public void readOnServer(int id, PacketBuffer buf) throws IOException {
         if (id == 0) {
-            boolean coverIsValid = updateCoverInWorld(buf);
+            boolean coverIsValid = updateCoverSettings(buf);
             lastData = getCover();
             if (coverIsValid) {
                 markForUpdate();

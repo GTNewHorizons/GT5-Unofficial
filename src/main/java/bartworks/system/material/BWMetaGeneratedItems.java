@@ -41,10 +41,11 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.hazards.HazardProtection;
+import gregtech.api.hazards.Radiation;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.items.MetaGeneratedItem;
 import gregtech.api.util.GTOreDictUnificator;
-import ic2.core.IC2Potion;
+import gregtech.common.config.Client;
 
 public class BWMetaGeneratedItems extends MetaGeneratedItem implements IRadMaterial {
 
@@ -117,6 +118,8 @@ public class BWMetaGeneratedItems extends MetaGeneratedItem implements IRadMater
             aList.add(translateToLocal("GT5U.tooltip.purify.1"));
         }
         if (this.orePrefixes == OrePrefixes.crushed) aList.add(translateToLocal("GT5U.tooltip.purify.2"));
+        if (this.orePrefixes == OrePrefixes.ingotHot && Client.tooltip.showHotIngotText)
+            aList.add(translateToLocal("gtpp.tooltip.ingot.very_hot"));
 
         if (aStack != null && aStack.getItem() instanceof BWMetaGeneratedItems
             && aStack.getItemDamage() == WerkstoffLoader.Tiberium.getmID())
@@ -186,7 +189,7 @@ public class BWMetaGeneratedItems extends MetaGeneratedItem implements IRadMater
 
         if (w.getStats()
             .isRadioactive() && !HazardProtection.isWearingFullRadioHazmat(bPlayer)) {
-            bPlayer.addPotionEffect(new PotionEffect(IC2Potion.radiation.id, 80, 4));
+            bPlayer.addPotionEffect(new PotionEffect(Radiation.INSTANCE.id, 80, 4));
         }
     }
 

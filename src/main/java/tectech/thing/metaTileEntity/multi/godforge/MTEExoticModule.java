@@ -1,13 +1,10 @@
 package tectech.thing.metaTileEntity.multi.godforge;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.getUserEU;
-import static net.minecraft.util.EnumChatFormatting.GREEN;
 import static net.minecraft.util.EnumChatFormatting.RED;
-import static net.minecraft.util.EnumChatFormatting.RESET;
 import static net.minecraft.util.EnumChatFormatting.YELLOW;
 import static tectech.loader.recipe.Godforge.exoticModuleMagmatterItemMap;
 import static tectech.loader.recipe.Godforge.exoticModulePlasmaFluidMap;
@@ -23,7 +20,12 @@ import java.util.stream.Stream;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
@@ -32,14 +34,13 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import com.cleanroommc.modularui.utils.fluid.FluidTanksHandler;
-import com.cleanroommc.modularui.utils.fluid.IFluidTanksHandler;
+import com.cleanroommc.modularui.utils.fluid.FluidStackTank;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.recipe.RecipeMap;
@@ -50,15 +51,21 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTStreamUtil;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
+import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.godforge.MTEExoticModuleGui;
 import tectech.recipe.TecTechRecipeMaps;
+import tectech.thing.CustomItemList;
 import tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEExoticModule extends MTEBaseModule {
 
     public static final int RECIPE_REFRESH_LIMIT = 60 * SECONDS;
     public static final int NUMBER_OF_INPUTS = 7;
+    // getRandomIntInRange excludes its upper bound, so the largest rolled amount is one below it
+    public static final int MAGMATTER_MIN_TIME = 1, MAGMATTER_MAX_TIME = 49;
+    public static final int MAGMATTER_MIN_SPACE = 51, MAGMATTER_MAX_SPACE = 99;
 
     private int numberOfFluids = 0;
     private int numberOfItems = 0;
@@ -71,15 +78,25 @@ public class MTEExoticModule extends MTEBaseModule {
     private FluidStack[] randomizedFluidInput = GTValues.emptyFluidStackArray;
     private ItemStack[] randomizedItemInput = GTValues.emptyItemStackArray;
     private GTRecipe plasmaRecipe = null;
-    public final IFluidTanksHandler tankHandler = new FluidTanksHandler(NUMBER_OF_INPUTS, 128000);
+    private final FluidStack[] fluidStacks = new FluidStack[NUMBER_OF_INPUTS];
+    public final FluidStackTank[] fluidTanks = new FluidStackTank[NUMBER_OF_INPUTS];
     private BigInteger powerForRecipe = BigInteger.ZERO;
 
     public MTEExoticModule(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
+        initialize();
     }
 
     public MTEExoticModule(String aName) {
         super(aName);
+        initialize();
+    }
+
+    private void initialize() {
+        for (int i = 0; i < fluidTanks.length; i++) {
+            final int ii = i;
+            fluidTanks[i] = new FluidStackTank(() -> fluidStacks[ii], val -> fluidStacks[ii] = val, 128000);
+        }
     }
 
     @Override
@@ -89,7 +106,7 @@ public class MTEExoticModule extends MTEBaseModule {
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
+        return new GorgeModuleProcessingLogic() {
 
             @NotNull
             @Override
@@ -108,8 +125,7 @@ public class MTEExoticModule extends MTEBaseModule {
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 if (!recipeInProgress || recipeRegenerated) {
-                    powerForRecipe = BigInteger.valueOf(getSafeProcessingVoltage())
-                        .multiply(BigInteger.valueOf(recipe.mDuration * actualParallel));
+                    powerForRecipe = predictDrainedEnergy(recipe).multiply(BigInteger.valueOf(actualParallel));
                     if (getUserEU(userUUID).compareTo(powerForRecipe) < 0) {
                         setPlasmaRecipe(null);
                         return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
@@ -152,6 +168,7 @@ public class MTEExoticModule extends MTEBaseModule {
                     .multiply(BigInteger.valueOf(duration * actualParallel));
 
                 if (!addEUToGlobalEnergyMap(userUUID, powerForRecipe.negate())) {
+                    stopMachine(ShutDownReasonRegistry.POWER_LOSS);
                     return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
                 }
 
@@ -228,8 +245,8 @@ public class MTEExoticModule extends MTEBaseModule {
         randomizedItemInput = getRandomItemInputs(exoticModuleMagmatterItemMap, 1);
         numberOfItems = 1;
         numberOfFluids = 2;
-        int timeAmount = GodforgeMath.getRandomIntInRange(1, 50);
-        int spaceAmount = GodforgeMath.getRandomIntInRange(51, 100);
+        int timeAmount = GodforgeMath.getRandomIntInRange(MAGMATTER_MIN_TIME, MAGMATTER_MAX_TIME + 1);
+        int spaceAmount = GodforgeMath.getRandomIntInRange(MAGMATTER_MIN_SPACE, MAGMATTER_MAX_SPACE + 1);
         randomizedFluidInput = new FluidStack[] { Materials.Time.getMolten(timeAmount * 1000L),
             Materials.Space.getMolten(spaceAmount * 1000L) };
 
@@ -256,15 +273,15 @@ public class MTEExoticModule extends MTEBaseModule {
 
         for (int i = 0; i < NUMBER_OF_INPUTS; i++) {
             if (plasmaRecipe == null) {
-                tankHandler.setFluidInTank(i, null, 0);
+                fluidStacks[i] = null;
                 continue;
             }
 
             if (i < plasmaRecipe.mFluidInputs.length) {
                 FluidStack plasma = plasmaRecipe.mFluidInputs[i];
-                tankHandler.setFluidInTank(i, plasma.getFluid(), plasma.amount);
+                fluidStacks[i] = new FluidStack(plasma.getFluid(), plasma.amount);
             } else {
-                tankHandler.setFluidInTank(i, null, 0);
+                fluidStacks[i] = null;
             }
         }
     }
@@ -509,61 +526,64 @@ public class MTEExoticModule extends MTEBaseModule {
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Exotic Matter Producer")
-            .addInfo("This is a module of the Godforge")
-            .addInfo("Must be part of a Godforge to function")
-            .addInfo("Used for ultra high temperature matter degeneration")
-            .addSeparator(EnumChatFormatting.AQUA, 75)
-            .addInfo("The fourth and final module of the Godforge, this module breaks apart the very")
-            .addInfo("building blocks of matter, producing exotic mixtures in the process. Quark-Gluon Plasma")
-            .addInfo("can be manufactured right away, but production of Magnetic Monopole Matter (Magmatter)")
-            .addInfo("requires a fully upgraded Godforge")
-            .addInfo("This module is specialized towards acquisition of unique materials")
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.exotic_matter_producer"))
+            .addMarkdown(new ResourceLocation("gregtech", "godforge-exotic-module"))
             .beginStructureBlock(7, 7, 13, false)
-            .addController("Front center, 4th layer")
-            .addCasing("0-20", "Singularity Reinforced Stellar Shielding Casing", false)
-            .addCasing("20", "Boundless Gravitationally Severed Structure Casing", false)
-            .addCasing("5", "Celestial Matter Guidance Casing", false)
-            .addCasing("5", "Harmonic Phonon Transmission Conduit", false)
-            .addCasing("1", "Stellar Energy Siphon Casing", false)
-            .addInputBus("0+", "Any front shielding casing", 1)
-            .addInputHatch("0+", "Any front shielding casing", 1)
-            .addOutputBus("1+", "Any front shielding casing", 1)
-            .addOutputHatch("1+", "Any front shielding casing", 1)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
+            .addCasing("0-20", CustomItemList.Godforge_SingularityShieldingCasing.get(1).getDisplayName(), false)
+            .addCasing("20", CustomItemList.Godforge_BoundlessStructureCasing.get(1).getDisplayName(), false)
+            .addCasing("5", CustomItemList.Godforge_GuidanceCasing.get(1).getDisplayName(), false)
+            .addCasing("5", CustomItemList.Godforge_HarmonicPhononTransmissionConduit.get(1).getDisplayName(), false)
+            .addCasing("1", CustomItemList.Godforge_StellarEnergySiphonCasing.get(1).getDisplayName(), false)
+            .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_front_shielding_casing"), 1)
+            .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_front_shielding_casing"), 1)
+            .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_front_shielding_casing"), 1)
+            .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_front_shielding_casing"), 1)
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> str) {
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.progress",
-                GREEN + formatNumber(mProgresstime / 20) + RESET,
-                YELLOW + formatNumber(mMaxProgresstime / 20) + RESET));
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.currently_using",
-                RED + (getBaseMetaTileEntity().isActive() ? formatNumber(EUt * actualParallel) : "0") + RESET));
+                new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? EUt * actualParallel : 0)
+                    .setChatStyle(new ChatStyle().setColor(RED))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.max_parallel", YELLOW + formatNumber(getActualParallel()) + RESET));
+            new ChatComponentTranslation(
+                "tt.infodata.multi.max_parallel",
+                new ChatComponentNumber(getActualParallel())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.parallel.current",
-                YELLOW + (getBaseMetaTileEntity().isActive() ? formatNumber(getActualParallel()) : "0") + RESET));
+                new ChatComponentNumber(getBaseMetaTileEntity().isActive() ? getActualParallel() : 0)
+                    .setChatStyle(new ChatStyle().setColor(YELLOW))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.multiplier.recipe_time", YELLOW + formatNumber(getSpeedBonus()) + RESET));
+            new ChatComponentTranslation(
+                "tt.infodata.multi.multiplier.recipe_time",
+                new ChatComponentNumber(getSpeedBonus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.multiplier.energy", YELLOW + formatNumber(getEnergyDiscount()) + RESET));
+            new ChatComponentTranslation(
+                "tt.infodata.multi.multiplier.energy",
+                new ChatComponentNumber(getEnergyDiscount())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "tt.infodata.multi.divisor.recipe_time.non_perfect_oc",
-                YELLOW + formatNumber(getOverclockTimeFactor()) + RESET));
-        return str.toArray(new String[0]);
+                new ChatComponentNumber(getOverclockTimeFactor())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
 }

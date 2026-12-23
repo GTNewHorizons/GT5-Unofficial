@@ -1,5 +1,6 @@
 package gregtech.loaders.preload;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.FluidState.GAS;
 import static gregtech.api.enums.FluidState.LIQUID;
 import static gregtech.api.enums.FluidState.MOLTEN;
@@ -47,10 +48,10 @@ import gregtech.api.items.GTGenericItem;
 import gregtech.api.items.ItemBreederCell;
 import gregtech.api.items.ItemCoolantCellIC;
 import gregtech.api.items.ItemRadioactiveCellIC;
+import gregtech.api.items.ItemShapeExtruder;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.util.GTDataUtils;
-import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
@@ -119,7 +120,7 @@ public class LoaderGTBlockFluid implements Runnable {
         Materials.Ice.mFluid = FluidRegistry.getFluid("water");
         Materials.Lava.mFluid = FluidRegistry.getFluid("lava");
 
-        GTLog.out.println("GTMod: Register Books.");
+        GT_FML_LOGGER.debug("GTMod: Register Books.");
 
         GTUtility.getWrittenBook(
             "Manual_Printer",
@@ -165,9 +166,10 @@ public class LoaderGTBlockFluid implements Runnable {
             "gt.book.microwave_oven_manual.page06",
             "gt.book.microwave_oven_manual.page07");
 
-        GTLog.out.println("GTMod: Register Items.");
+        GT_FML_LOGGER.debug("GTMod: Register Items.");
 
         new ItemIntegratedCircuit();
+
         new MetaGeneratedItem01();
         new MetaGeneratedItem02();
         new MetaGeneratedItem03();
@@ -192,7 +194,7 @@ public class LoaderGTBlockFluid implements Runnable {
         ItemList.Rotor_EV.set(GTOreDictUnificator.get(OrePrefixes.rotor, Materials.StainlessSteel, 1L));
         ItemList.Rotor_IV.set(GTOreDictUnificator.get(OrePrefixes.rotor, Materials.TungstenSteel, 1L));
 
-        ItemList.VOLUMETRIC_FLASK.set(new ItemVolumetricFlask("Volumetric_Flask", "Volumetric flask", 1_000));
+        ItemList.VOLUMETRIC_FLASK.set(new ItemVolumetricFlask("Volumetric_Flask", 1_000));
 
         if (Mods.IC2NuclearControl.isModLoaded()) {
             ItemList.NC_SensorCard.set(new ItemSensorCard("sensorcard", "GregTech Sensor Card"));
@@ -730,7 +732,7 @@ public class LoaderGTBlockFluid implements Runnable {
                 false,
                 1F));
 
-        GTLog.out.println("GTMod: Adding Blocks.");
+        GT_FML_LOGGER.debug("GTMod: Adding Blocks.");
         GregTechAPI.sBlockMachines = new BlockMachines();
         GregTechAPI.sBlockCasings1 = new BlockCasings1();
         GregTechAPI.sBlockCasings2 = new BlockCasings2();
@@ -759,7 +761,7 @@ public class LoaderGTBlockFluid implements Runnable {
         GregTechAPI.sBlockGlass1 = new BlockGlass1();
         GregTechAPI.sBlockTintedGlass = new BlockTintedIndustrialGlass();
         GregTechAPI.sLaserRender = new BlockLaser();
-        GTLog.out.println("GTMod: Adding Renderer Blocks.");
+        GT_FML_LOGGER.debug("GTMod: Adding Renderer Blocks.");
         GregTechAPI.sWormholeRender = new BlockRenderer<>("wormholerenderer", RenderingTileEntityWormhole::new);
         GregTechAPI.sBlackholeRender = new BlockRenderer<>("blackholerenderer", RenderingTileEntityBlackhole::new);
         GregTechAPI.nanoForgeRender = new BlockRenderer<>("nanoforgerenderer", RenderingTileEntityNanoForge::new);
@@ -881,6 +883,8 @@ public class LoaderGTBlockFluid implements Runnable {
             OrePrefixes.block,
             gregtech.api.enums.Textures.BlockIcons.STORAGE_BLOCKS13);
 
+        GregTechAPI.registerStructureMetalMachineBlocks(Blocks.iron_block);
+
         GregTechAPI.sBlockReinforced = new BlockReinforced("gt.blockreinforced");
 
         GregTechAPI.sBlockSheetmetalGT = new BlockSheetMetal(
@@ -898,11 +902,11 @@ public class LoaderGTBlockFluid implements Runnable {
             meta -> Werkstoff.werkstoffHashMap.get((short) meta),
             Short.MAX_VALUE);
 
-        GTLog.out.println("GTMod: Register TileEntities.");
+        GT_FML_LOGGER.debug("GTMod: Register TileEntities.");
 
         BaseMetaTileEntity tBaseMetaTileEntity = GregTechAPI.constructBaseMetaTileEntity();
 
-        GTLog.out.println("GTMod: Registering the BaseMetaTileEntity.");
+        GT_FML_LOGGER.debug("GTMod: Registering the BaseMetaTileEntity.");
         GameRegistry.registerTileEntity(tBaseMetaTileEntity.getClass(), "BaseMetaTileEntity");
         FMLInterModComms.sendMessage(
             AppliedEnergistics2.ID,
@@ -910,27 +914,27 @@ public class LoaderGTBlockFluid implements Runnable {
             tBaseMetaTileEntity.getClass()
                 .getName());
 
-        GTLog.out.println("GTMod: Registering the LaserRender.");
+        GT_FML_LOGGER.debug("GTMod: Registering the LaserRender.");
         GameRegistry.registerTileEntity(RenderingTileEntityLaser.class, "LaserRenderer");
 
-        GTLog.out.println("GTMod: Registering the WormholeRender.");
+        GT_FML_LOGGER.debug("GTMod: Registering the WormholeRender.");
         GameRegistry.registerTileEntity(RenderingTileEntityWormhole.class, "WormholeRender");
 
-        GTLog.out.println("GTMod: Registering the BlackholeRender.");
+        GT_FML_LOGGER.debug("GTMod: Registering the BlackholeRender.");
         GameRegistry.registerTileEntity(RenderingTileEntityBlackhole.class, "BlackholeRender");
 
-        GTLog.out.println("GTMod: Registering the NanoForgeRender.");
+        GT_FML_LOGGER.debug("GTMod: Registering the NanoForgeRender.");
         GameRegistry.registerTileEntity(RenderingTileEntityNanoForge.class, "NanoForgeRender");
 
-        GTLog.out.println("GTMod: Registering the BaseMetaPipeEntity.");
+        GT_FML_LOGGER.debug("GTMod: Registering the BaseMetaPipeEntity.");
         GameRegistry.registerTileEntity(BaseMetaPipeEntity.class, "BaseMetaPipeEntity");
         FMLInterModComms.sendMessage(AppliedEnergistics2.ID, "whitelist-spatial", BaseMetaPipeEntity.class.getName());
 
-        GTLog.out.println("GTMod: Registering the Ore TileEntity.");
+        GT_FML_LOGGER.debug("GTMod: Registering the Ore TileEntity.");
         GameRegistry.registerTileEntity(TileEntityOres.class, "GT_TileEntity_Ores");
         FMLInterModComms.sendMessage(AppliedEnergistics2.ID, "whitelist-spatial", TileEntityOres.class.getName());
 
-        GTLog.out.println("GTMod: Registering Fluids.");
+        GT_FML_LOGGER.debug("GTMod: Registering Fluids.");
         Materials.ConstructionFoam.mFluid = GTUtility.getFluidForFilledItem(GTModHandler.getIC2Item("CFCell", 1L), true)
             .getFluid();
         Materials.UUMatter.mFluid = GTUtility.getFluidForFilledItem(GTModHandler.getIC2Item("uuMatterCell", 1L), true)
@@ -945,7 +949,7 @@ public class LoaderGTBlockFluid implements Runnable {
             .registerContainers(ItemList.Cell_Air.get(1L), ItemList.Cell_Empty.get(1L), 2000);
         GTFluidFactory.builder("LiquidOxygen")
             .withDefaultLocalName("Liquid Oxygen")
-            .withStateAndTemperature(GAS, 60)
+            .withStateAndTemperature(LIQUID, 90)
             .buildAndRegister()
             .configureMaterials(Materials.LiquidOxygen)
             .addLocalizedName(Materials.LiquidOxygen)
@@ -954,7 +958,7 @@ public class LoaderGTBlockFluid implements Runnable {
                 ItemList.Cell_Empty.get(1L));
         GTFluidFactory.builder("LiquidNitrogen")
             .withDefaultLocalName("Liquid Nitrogen")
-            .withStateAndTemperature(GAS, 77)
+            .withStateAndTemperature(LIQUID, 77)
             .buildAndRegister()
             .configureMaterials(Materials.LiquidNitrogen)
             .addLocalizedName(Materials.LiquidNitrogen)
@@ -1097,6 +1101,18 @@ public class LoaderGTBlockFluid implements Runnable {
             .configureMaterials(Materials.Water)
             .addLocalizedName(Materials.Water)
             .registerBContainers(GTModHandler.getIC2Item("steamCell", 1), Materials.Empty.getCells(1));
+
+        GTFluidFactory.builder("ic2distilledwater")
+            .withDefaultLocalName("Distilled Water")
+            .withTextureName("autogenerated")
+            .withColorRGBA(Materials.DistilledWater.mRGBa)
+            .withStateAndTemperature(LIQUID, 300)
+            .buildAndRegister()
+            .configureMaterials(Materials.DistilledWater)
+            .addLocalizedName(Materials.DistilledWater)
+            .registerBContainers(
+                GTOreDictUnificator.get(OrePrefixes.cell, Materials.DistilledWater, 1L),
+                ItemList.Cell_Empty.get(1L));
 
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.Empty.getCells(1))
@@ -1412,8 +1428,20 @@ public class LoaderGTBlockFluid implements Runnable {
             .registerBContainers(
                 GTOreDictUnificator.get(OrePrefixes.cell, Materials.Honey, 1L),
                 ItemList.Cell_Empty.get(1L));
+        GTFluidFactory.builder("ic2biogas")
+            .withDefaultLocalName("Biogas")
+            .withTextureName("autogenerated")
+            .withColorRGBA(Materials.Biogas.mRGBa)
+            .withStateAndTemperature(GAS, 300)
+            .buildAndRegister()
+            .configureMaterials(Materials.Biogas)
+            .addLocalizedName(Materials.Biogas)
+            .registerBContainers(
+                GTOreDictUnificator.get(OrePrefixes.cell, Materials.Biogas, 1L),
+                ItemList.Cell_Empty.get(1L));
         GTFluidFactory.builder("biomass")
             .withDefaultLocalName("Biomass")
+            .withColorRGBA(Materials.Biomass.mRGBa)
             .withStateAndTemperature(LIQUID, 295)
             .buildAndRegister()
             .configureMaterials(Materials.Biomass)
@@ -1980,6 +2008,12 @@ public class LoaderGTBlockFluid implements Runnable {
             }
         }
 
+        FluidContainerRegistry.registerFluidContainer(
+            new FluidContainerRegistry.FluidContainerData(
+                Materials.SaltWater.getFluid(250),
+                ItemList.Bottle_Salt_Water.get(1L),
+                ItemList.Bottle_Empty.get(1L)));
+
         GTFluidFactory.builder("potion.awkward")
             .withDefaultLocalName("Awkward Brew")
             .withStateAndTemperature(LIQUID, 295)
@@ -2384,12 +2418,6 @@ public class LoaderGTBlockFluid implements Runnable {
             .buildAndRegister()
             .addLocalizedName()
             .registerPContainers(ItemList.Bottle_Mineral_Water.get(1L), ItemList.Bottle_Empty.get(1L));
-        GTFluidFactory.builder("potion.saltywater")
-            .withDefaultLocalName("Salty Water")
-            .withStateAndTemperature(LIQUID, 275)
-            .buildAndRegister()
-            .addLocalizedName()
-            .registerPContainers(ItemList.Bottle_Salty_Water.get(1L), ItemList.Bottle_Empty.get(1L));
         GTFluidFactory.builder("potion.reedwater")
             .withDefaultLocalName("Reed Water")
             .withStateAndTemperature(LIQUID, 295)
@@ -2625,7 +2653,7 @@ public class LoaderGTBlockFluid implements Runnable {
 
         if (!GTValues.D1) {
             if (Mods.NotEnoughItems.isModLoaded()) {
-                GTLog.out.println("GTMod: Hiding certain Items from NEI.");
+                GT_FML_LOGGER.debug("GTMod: Hiding certain Items from NEI.");
                 API.hideItem(ItemList.Display_Fluid.getWildcard(1L));
             }
         }
@@ -2702,5 +2730,38 @@ public class LoaderGTBlockFluid implements Runnable {
         ItemList.TierdDrone2
             .set(new ItemTierDrone("tierdDrone2", "Drone (Level 3)", "Single Engine Anti-Gravity Large Aircraft", 3));
         ItemList.TierdDrone3.set(new ItemTierDrone("tierdDrone3", "Drone (Level 4)", "Warp engine FTL Shuttle", 4));
+
+        // Extruder shapes
+        ItemList.Shape_Extruder_Plate.set(new ItemShapeExtruder("plate"));
+        ItemList.Shape_Extruder_Rod.set(new ItemShapeExtruder("rod"));
+        ItemList.Shape_Extruder_Bolt.set(new ItemShapeExtruder("bolt"));
+        ItemList.Shape_Extruder_Ring.set(new ItemShapeExtruder("ring"));
+        ItemList.Shape_Extruder_Cell.set(new ItemShapeExtruder("cell"));
+        ItemList.Shape_Extruder_Ingot.set(new ItemShapeExtruder("ingot"));
+        ItemList.Shape_Extruder_Casing.set(new ItemShapeExtruder("casing"));
+        ItemList.Shape_Extruder_Pipe_Tiny.set(new ItemShapeExtruder("pipe_tiny"));
+        ItemList.Shape_Extruder_Pipe_Small.set(new ItemShapeExtruder("pipe_small"));
+        ItemList.Shape_Extruder_Pipe_Medium.set(new ItemShapeExtruder("pipe_medium"));
+        ItemList.Shape_Extruder_Pipe_Large.set(new ItemShapeExtruder("pipe_large"));
+        ItemList.Shape_Extruder_Pipe_Huge.set(new ItemShapeExtruder("pipe_huge"));
+        ItemList.Shape_Extruder_Block.set(new ItemShapeExtruder("block"));
+        ItemList.Shape_Extruder_Sword.set(new ItemShapeExtruder("sword"));
+        ItemList.Shape_Extruder_Pickaxe.set(new ItemShapeExtruder("pickaxe"));
+        ItemList.Shape_Extruder_Shovel.set(new ItemShapeExtruder("shovel"));
+        ItemList.Shape_Extruder_Axe.set(new ItemShapeExtruder("axe"));
+        ItemList.Shape_Extruder_Hoe.set(new ItemShapeExtruder("hoe"));
+        ItemList.Shape_Extruder_Hammer.set(new ItemShapeExtruder("hammer"));
+        ItemList.Shape_Extruder_File.set(new ItemShapeExtruder("file"));
+        ItemList.Shape_Extruder_Saw.set(new ItemShapeExtruder("saw"));
+        ItemList.Shape_Extruder_Gear.set(new ItemShapeExtruder("gear"));
+        ItemList.Shape_Extruder_Bottle.set(new ItemShapeExtruder("bottle"));
+        ItemList.Shape_Extruder_Rotor.set(new ItemShapeExtruder("rotor"));
+        ItemList.Shape_Extruder_Small_Gear.set(new ItemShapeExtruder("small_gear"));
+        ItemList.Shape_Extruder_Turbine_Blade.set(new ItemShapeExtruder("turbine_blade"));
+        ItemList.Shape_Extruder_Drill.set(new ItemShapeExtruder("drill"));
+        ItemList.Shape_Extruder_Boat.set(new ItemShapeExtruder("boat"));
+        ItemList.Shape_Extruder_Pellet.set(new ItemShapeExtruder("pellet"));
+        ItemList.Shape_Extruder_Shaft.set(new ItemShapeExtruder("shaft"));
+
     }
 }

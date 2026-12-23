@@ -4,7 +4,7 @@ import com.gtnewhorizon.gtnhlib.config.Config;
 
 import gregtech.api.enums.Mods;
 
-@Config(modid = Mods.ModIDs.BART_WORKS, filename = "bartworks")
+@Config(modid = Mods.ModIDs.BART_WORKS, filename = Mods.ModIDs.BART_WORKS)
 @Config.LangKeyPattern(pattern = "GT5U.gui.config.%cat.%field", fullyQualified = true)
 @Config.RequiresMcRestart
 public class Configuration {
@@ -55,10 +55,6 @@ public class Configuration {
 
     @Config.Comment("Multiblocks section.")
     public static class Multiblocks {
-
-        @Config.Comment("This will set Up the Energy per LESU Cell")
-        @Config.DefaultInt(20_000_000)
-        public int energyPerCell;
 
         @Config.Ignore()
         public static int megaMachinesMax = 256;

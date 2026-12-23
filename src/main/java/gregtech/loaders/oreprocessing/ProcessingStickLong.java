@@ -29,7 +29,7 @@ public class ProcessingStickLong implements gregtech.api.interfaces.IOreRecipeRe
         if (aMaterial.getProcessingMaterialTierEU() < TierEU.IV) {
             GTModHandler.addCraftingRecipe(
                 GTOreDictUnificator.get(OrePrefixes.spring, aMaterial, 1L),
-                GTModHandler.RecipeBits.BUFFERED,
+                GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
                 new Object[] { " s ", "fSx", " S ", 'S', OrePrefixes.stickLong.get(aMaterial) });
         }
         if (!aMaterial.contains(SubTag.NO_WORKING)) {
@@ -45,9 +45,8 @@ public class ProcessingStickLong implements gregtech.api.interfaces.IOreRecipeRe
                                 4,
                                 Math.min(
                                     1000,
-                                    ((int) Math.max(aMaterial.getMass(), 1L)) * calculateRecipeEU(aMaterial, 4)
-                                        / 320))))
-                    .duration(2 * ((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                                    Math.max(aMaterial.getMass(), 1L) * calculateRecipeEU(aMaterial, 4) / 320))))
+                    .duration(2 * Math.max(aMaterial.getMass(), 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 4))
                     .addTo(cutterRecipes);
 
@@ -60,9 +59,8 @@ public class ProcessingStickLong implements gregtech.api.interfaces.IOreRecipeRe
                                 3,
                                 Math.min(
                                     750,
-                                    ((int) Math.max(aMaterial.getMass(), 1L)) * calculateRecipeEU(aMaterial, 4)
-                                        / 426))))
-                    .duration(2 * ((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                                    Math.max(aMaterial.getMass(), 1L) * calculateRecipeEU(aMaterial, 4) / 426))))
+                    .duration(2 * Math.max(aMaterial.getMass(), 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 4))
                     .addTo(cutterRecipes);
 
@@ -75,9 +73,8 @@ public class ProcessingStickLong implements gregtech.api.interfaces.IOreRecipeRe
                                 1,
                                 Math.min(
                                     250,
-                                    ((int) Math.max(aMaterial.getMass(), 1L)) * calculateRecipeEU(aMaterial, 4)
-                                        / 1280))))
-                    .duration(((int) Math.max(aMaterial.getMass(), 1L)) * TICKS)
+                                    Math.max(aMaterial.getMass(), 1L) * calculateRecipeEU(aMaterial, 4) / 1280))))
+                    .duration(Math.max(aMaterial.getMass(), 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 4))
                     .addTo(cutterRecipes);
 
@@ -90,9 +87,8 @@ public class ProcessingStickLong implements gregtech.api.interfaces.IOreRecipeRe
                                 1,
                                 Math.min(
                                     10,
-                                    ((int) Math.max(aMaterial.getMass(), 1L)) * calculateRecipeEU(aMaterial, 4)
-                                        / 4000))))
-                    .duration((int) ((Math.max(aMaterial.getMass() / 2.5, 1L)) * TICKS))
+                                    Math.max(aMaterial.getMass(), 1L) * calculateRecipeEU(aMaterial, 4) / 4000))))
+                    .duration((int) (Math.max(aMaterial.getMass() / 2.5, 1L) * TICKS))
                     .eut(calculateRecipeEU(aMaterial, 4))
                     .addTo(cutterRecipes);
             }

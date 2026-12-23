@@ -1,17 +1,21 @@
 package gregtech.common.tileentities.machines.basic;
 
+import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.GTValues.debugBlockMiner;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.ChunkPosition;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -19,9 +23,11 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
@@ -31,7 +37,7 @@ import gregtech.api.metatileentity.implementations.MTEBasicMachine;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.BasicUIProperties;
 import gregtech.api.render.TextureFactory;
-import gregtech.api.util.GTLog;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.singleblock.base.MTEBasicMachineBaseGui;
 import gregtech.common.misc.DrillingLogicDelegate;
@@ -56,7 +62,7 @@ public class MTEMiner extends MTEBasicMachine implements IDrillingLogicDelegateO
 
     @Override
     public String[] getDescription() {
-        return GTUtility.translateMultiline(
+        return GTSplit.splitLocalizedFormatted(
             "gt.blockmachines.basicmachine.miner.tooltip",
             ENERGY[mTier],
             SPEED[mTier] / 20,
@@ -76,51 +82,87 @@ public class MTEMiner extends MTEBasicMachine implements IDrillingLogicDelegateO
             2,
             2,
             TextureFactory.of(
-                TextureFactory.of(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_SIDE_ACTIVE")),
+                TextureFactory.of(
+                    Textures.BlockIcons
+                        .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_SIDE_ACTIVE")),
                 TextureFactory.builder()
-                    .addIcon(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_SIDE_ACTIVE_GLOW"))
+                    .addIcon(
+                        Textures.BlockIcons.customOptional(
+                            Mods.GregTech.resourceDomain,
+                            "basicmachines/miner/OVERLAY_SIDE_ACTIVE_GLOW"))
                     .glow()
                     .build()),
             TextureFactory.of(
-                TextureFactory.of(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_SIDE")),
+                TextureFactory.of(
+                    Textures.BlockIcons
+                        .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_SIDE")),
                 TextureFactory.builder()
-                    .addIcon(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_SIDE_GLOW"))
+                    .addIcon(
+                        Textures.BlockIcons
+                            .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_SIDE_GLOW"))
                     .glow()
                     .build()),
             TextureFactory.of(
-                TextureFactory.of(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_FRONT_ACTIVE")),
+                TextureFactory.of(
+                    Textures.BlockIcons
+                        .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_FRONT_ACTIVE")),
                 TextureFactory.builder()
-                    .addIcon(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_FRONT_ACTIVE_GLOW"))
+                    .addIcon(
+                        Textures.BlockIcons.customOptional(
+                            Mods.GregTech.resourceDomain,
+                            "basicmachines/miner/OVERLAY_FRONT_ACTIVE_GLOW"))
                     .glow()
                     .build()),
             TextureFactory.of(
-                TextureFactory.of(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_FRONT")),
+                TextureFactory.of(
+                    Textures.BlockIcons
+                        .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_FRONT")),
                 TextureFactory.builder()
-                    .addIcon(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_FRONT_GLOW"))
+                    .addIcon(
+                        Textures.BlockIcons
+                            .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_FRONT_GLOW"))
                     .glow()
                     .build()),
             TextureFactory.of(
-                TextureFactory.of(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_TOP_ACTIVE")),
+                TextureFactory.of(
+                    Textures.BlockIcons
+                        .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_TOP_ACTIVE")),
                 TextureFactory.builder()
-                    .addIcon(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_TOP_ACTIVE_GLOW"))
+                    .addIcon(
+                        Textures.BlockIcons.customOptional(
+                            Mods.GregTech.resourceDomain,
+                            "basicmachines/miner/OVERLAY_TOP_ACTIVE_GLOW"))
                     .glow()
                     .build()),
             TextureFactory.of(
-                TextureFactory.of(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_TOP")),
+                TextureFactory.of(
+                    Textures.BlockIcons
+                        .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_TOP")),
                 TextureFactory.builder()
-                    .addIcon(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_TOP_GLOW"))
+                    .addIcon(
+                        Textures.BlockIcons
+                            .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_TOP_GLOW"))
                     .glow()
                     .build()),
             TextureFactory.of(
-                TextureFactory.of(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_BOTTOM_ACTIVE")),
+                TextureFactory.of(
+                    Textures.BlockIcons
+                        .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_BOTTOM_ACTIVE")),
                 TextureFactory.builder()
-                    .addIcon(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_BOTTOM_ACTIVE_GLOW"))
+                    .addIcon(
+                        Textures.BlockIcons.customOptional(
+                            Mods.GregTech.resourceDomain,
+                            "basicmachines/miner/OVERLAY_BOTTOM_ACTIVE_GLOW"))
                     .glow()
                     .build()),
             TextureFactory.of(
-                TextureFactory.of(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_BOTTOM")),
+                TextureFactory.of(
+                    Textures.BlockIcons
+                        .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_BOTTOM")),
                 TextureFactory.builder()
-                    .addIcon(Textures.BlockIcons.customOptional("basicmachines/miner/OVERLAY_BOTTOM_GLOW"))
+                    .addIcon(
+                        Textures.BlockIcons
+                            .customOptional(Mods.GregTech.resourceDomain, "basicmachines/miner/OVERLAY_BOTTOM_GLOW"))
                     .glow()
                     .build()));
         mSpeed = SPEED[aTier];
@@ -204,7 +246,7 @@ public class MTEMiner extends MTEBasicMachine implements IDrillingLogicDelegateO
         if (!aBaseMetaTileEntity.isAllowedToWork()) {
             mMaxProgresstime = 0;
             if (debugBlockMiner) {
-                GTLog.out.println("MINER: Disabled");
+                GT_FML_LOGGER.debug("MINER: Disabled");
             }
             return;
         }
@@ -212,7 +254,7 @@ public class MTEMiner extends MTEBasicMachine implements IDrillingLogicDelegateO
         if (!hasFreeSpace()) {
             mMaxProgresstime = 0;
             if (debugBlockMiner) {
-                GTLog.out.println("MINER: No free space");
+                GT_FML_LOGGER.debug("MINER: No free space");
             }
             return;
         }
@@ -220,10 +262,10 @@ public class MTEMiner extends MTEBasicMachine implements IDrillingLogicDelegateO
         if (!aBaseMetaTileEntity.isUniversalEnergyStored((long) ENERGY[mTier] * (mSpeed - mProgresstime))) {
             mMaxProgresstime = 0;
             if (debugBlockMiner) {
-                GTLog.out.println(
-                    "MINER: Not enough energy yet, want " + (ENERGY[mTier] * mSpeed)
-                        + " have "
-                        + aBaseMetaTileEntity.getUniversalEnergyStored());
+                GT_FML_LOGGER.debug(
+                    "MINER: Not enough energy yet, want {} have {}",
+                    ENERGY[mTier] * mSpeed,
+                    aBaseMetaTileEntity.getUniversalEnergyStored());
             }
             return;
         }
@@ -365,20 +407,20 @@ public class MTEMiner extends MTEBasicMachine implements IDrillingLogicDelegateO
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] {
-            String.format(
-                "%s%s%s",
-                EnumChatFormatting.BLUE,
-                StatCollector.translateToLocal("GT5U.machines.miner"),
-                EnumChatFormatting.RESET),
-            String.format(
-                "%s: %s%d%s %s",
-                StatCollector.translateToLocal("GT5U.machines.workarea"),
-                EnumChatFormatting.GREEN,
-                (radiusConfig * 2 + 1),
-                EnumChatFormatting.RESET,
-                StatCollector.translateToLocal("GT5U.machines.blocks")) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation("GT5U.machines.miner")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)));
+        info.add(workAreaLine(radiusConfig * 2 + 1));
+    }
+
+    /** "Work Area: 9 Blocks" */
+    static IChatComponent workAreaLine(int size) {
+        return new ChatComponentTranslation("GT5U.machines.workarea").appendText(": ")
+            .appendSibling(
+                new ChatComponentNumber(size).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))
+            .appendText(" ")
+            .appendSibling(new ChatComponentTranslation("GT5U.machines.blocks"));
     }
 
     @Override

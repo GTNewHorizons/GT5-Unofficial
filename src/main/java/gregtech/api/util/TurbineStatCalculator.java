@@ -13,13 +13,16 @@ public class TurbineStatCalculator {
     public long tMaxDamage;
     public Materials tMaterial;
     public IToolStats tStats;
+    private final float baseEfficiency;
 
     public TurbineStatCalculator(MetaGeneratedTool turbineItem, ItemStack aStack) {
         turbine = turbineItem;
         item = aStack;
         tMaxDamage = MetaGeneratedTool.getToolMaxDamage(aStack);
         tMaterial = MetaGeneratedTool.getPrimaryMaterial(aStack);
-        tStats = turbine.getToolStats(aStack);
+        tStats = turbine.getToolStatsReadOnly(aStack);
+        baseEfficiency = tStats == null ? 0.55F
+            : 0.5F + (0.5F + tStats.getBaseDamage() + tMaterial.mToolQuality) * 0.1F;
     }
 
     // Base stats
@@ -34,7 +37,7 @@ public class TurbineStatCalculator {
 
     // Efficiency in percentages
     public float getBaseEfficiency() {
-        return 0.5F + (0.5F + turbine.getToolCombatDamage(item)) * 0.1F;
+        return baseEfficiency;
     }
 
     public float getSteamEfficiency() {

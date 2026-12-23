@@ -33,6 +33,7 @@ import gregtech.api.interfaces.ISubTagContainer;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.StringUtils;
 import gregtech.common.config.Client;
+import gtPlusPlus.GTplusplus;
 import gtPlusPlus.core.item.base.BaseItemComponent.ComponentTypes;
 import gtPlusPlus.core.item.base.cell.BaseItemCell;
 import gtPlusPlus.core.material.state.MaterialState;
@@ -60,7 +61,7 @@ public class Material implements IOreMaterial {
     private TextureSet textureSet;
 
     private Fluid mFluid;
-    private Fluid mPlasma;
+    public Fluid mPlasma;
 
     private boolean generateCells;
     private boolean shouldGenerateFluid;
@@ -238,6 +239,28 @@ public class Material implements IOreMaterial {
             radiationLevel,
             true,
             true,
+            inputs);
+    }
+
+    public Material(final String materialName, final MaterialState defaultState, TextureSet textureSet,
+        final short[] rgba, final int meltingPoint, final int boilingPoint, final long protons, final long neutrons,
+        final boolean blastFurnace, final String chemicalSymbol, final boolean generateFluid, final int radiationLevel,
+        final MaterialStack... inputs) {
+        this(
+            materialName,
+            defaultState,
+            textureSet,
+            0,
+            rgba,
+            meltingPoint,
+            boilingPoint,
+            protons,
+            neutrons,
+            blastFurnace,
+            chemicalSymbol,
+            radiationLevel,
+            true,
+            generateFluid,
             inputs);
     }
 
@@ -548,7 +571,7 @@ public class Material implements IOreMaterial {
 
             sChemicalFormula.put(materialDefaultLocalName.toLowerCase(), this.chemicalFormula);
         } catch (Throwable t) {
-            t.printStackTrace();
+            GTplusplus.logger.error(t);
         }
     }
 
@@ -811,6 +834,11 @@ public class Material implements IOreMaterial {
         return this.usesBlastFurnace;
     }
 
+    @Override
+    public ItemStack getPart(OrePrefixes prefix, int amount) {
+        return getComponentByPrefix(prefix, amount);
+    }
+
     public final ItemStack getComponentByPrefix(OrePrefixes aPrefix, int stacksize) {
         String aKey = aPrefix.getName();
         Map<String, ItemStack> g = mComponentMap.get(this.unlocalizedName);
@@ -1050,7 +1078,7 @@ public class Material implements IOreMaterial {
                 return x;
             }
         } catch (Exception t) {
-            t.printStackTrace();
+            GTplusplus.logger.error(t);
         }
         return Blocks.stone;
     }
@@ -1406,7 +1434,7 @@ public class Material implements IOreMaterial {
                 return Materials.Steel.mRGBa;
             }
         } catch (Exception t) {
-            t.printStackTrace();
+            GTplusplus.logger.error(t);
             return Materials.Steel.mRGBa;
         }
     }
@@ -1622,7 +1650,8 @@ public class Material implements IOreMaterial {
             }
         }
         if (Client.tooltip.showRadioactiveText && this.isRadioactive) {
-            list.add(StatCollector.translateToLocalFormatted("GTPP.core.GT_Tooltip_Radioactive", this.radiationLevel));
+            list.add(StatCollector.translateToLocal("GTPP.core.GT_Tooltip_Radioactive"));
+            list.add(StatCollector.translateToLocal("GTPP.core.GT_Tooltip_HazmatWarning"));
         }
     }
 }

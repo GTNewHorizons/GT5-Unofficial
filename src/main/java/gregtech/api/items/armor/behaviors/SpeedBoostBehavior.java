@@ -98,6 +98,9 @@ public class SpeedBoostBehavior implements IArmorBehavior {
         if (player.isInWater()) {
             speed *= 0.25F;
         }
+        if (player.onGround && player.isSneaking()) {
+            speed *= 0.5F;
+        }
 
         boolean isJumping = ArmorActionManager.getKeybind("VANILLA_JUMP")
             .isKeyDown(player);
@@ -128,8 +131,12 @@ public class SpeedBoostBehavior implements IArmorBehavior {
                 if (player.isSneaking()) {
                     player.moveEntity(0, -verticalSpeed, 0);
                 }
+
+                boolean isGuiOpen = context.getPlayer().worldObj.isRemote
+                    && (net.minecraft.client.Minecraft.getMinecraft().currentScreen != null);
+
                 if (ArmorActionManager.getKeybind("VANILLA_JUMP")
-                    .isKeyDown(player)) {
+                    .isKeyDown(player) && !isGuiOpen) {
                     player.moveEntity(0, verticalSpeed, 0);
                 }
             }

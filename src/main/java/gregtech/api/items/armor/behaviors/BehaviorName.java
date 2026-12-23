@@ -9,12 +9,12 @@ import net.minecraft.util.StatCollector;
 public enum BehaviorName {
 
     NightVision(EnumRarity.common),
+    Haste(EnumRarity.uncommon),
     CreativeFlight(EnumRarity.epic),
     InertiaCanceling(EnumRarity.rare),
     OmniMovement(EnumRarity.rare),
     Jetpack(EnumRarity.uncommon),
     JetpackHover(EnumRarity.uncommon),
-    JetpackPerfectHover(EnumRarity.rare),
     FireImmunity(EnumRarity.common),
     StepAssist(EnumRarity.common),
     GogglesOfRevealing(EnumRarity.uncommon),
@@ -32,7 +32,12 @@ public enum BehaviorName {
     SpaceSuit(EnumRarity.rare),
     MilkInfusion(EnumRarity.uncommon),
     HoloInventory(EnumRarity.uncommon),
-    Terrasteel(EnumRarity.uncommon)
+    Terrasteel(EnumRarity.uncommon),
+    Soulbound(EnumRarity.common),
+    Levitation(EnumRarity.epic),
+    Cloak(EnumRarity.uncommon),
+    Magnet(EnumRarity.uncommon)
+
     //
     ;
 

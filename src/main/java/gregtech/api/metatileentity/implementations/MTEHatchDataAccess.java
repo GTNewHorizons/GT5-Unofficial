@@ -3,6 +3,7 @@ package gregtech.api.metatileentity.implementations;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DATA_ACCESS;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 
@@ -11,6 +12,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -18,19 +23,23 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 
 import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.AssemblyLineUtils;
 import gregtech.api.util.GTRecipe.RecipeAssemblyLine;
+import gregtech.api.util.GTSplit;
 import gregtech.common.gui.modularui.hatch.MTEHatchDataAccessGui;
 import gregtech.common.tileentities.machines.ISmartInputHatch;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchDataAccess extends MTEHatch implements ISmartInputHatch {
 
     private int timeout = 4;
@@ -50,6 +59,11 @@ public class MTEHatchDataAccess extends MTEHatch implements ISmartInputHatch {
 
     public MTEHatchDataAccess(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {
         super(aName, aTier, aTier == 4 ? 4 : 16, aDescription, aTextures);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return GTSplit.splitLocalizedFormatted("gt.blockmachines.hatch.dataaccess.desc", mTier == 4 ? 4 : 16);
     }
 
     @Override
@@ -124,6 +138,25 @@ public class MTEHatchDataAccess extends MTEHatch implements ISmartInputHatch {
         notifyWatchers();
     }
 
+    @Override
+    public List<ItemStack> getItemsForHoloGlasses() {
+        int size = getSizeInventory();
+        List<ItemStack> items = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            ItemStack stack = getStackInSlot(i);
+            if (stack == null) continue;
+
+            ItemStack output = AssemblyLineUtils.getDataStickOutput(stack);
+            if (output != null) {
+                output.stackSize = stack.stackSize;
+                items.add(output);
+            } else {
+                items.add(stack);
+            }
+        }
+        return items;
+    }
+
     public List<RecipeAssemblyLine> getAssemblyLineRecipes() {
         if (cachedRecipes == null) {
             cachedRecipes = new ArrayList<>();
@@ -184,22 +217,21 @@ public class MTEHatchDataAccess extends MTEHatch implements ISmartInputHatch {
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> lines = new ArrayList<>();
-
-        if (!getAssemblyLineRecipes().isEmpty()) {
-            for (RecipeAssemblyLine recipe : getAssemblyLineRecipes()) {
-                lines.add(translate("tt.keyphrase.AL_Recipe_Desc", recipe.mOutput.getDisplayName()));
-            }
-        } else {
-            lines.add(translate("tt.keyphrase.AL_Recipe_None"));
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("tt.keyphrase.AL_Recipe_Header"));
+        if (getAssemblyLineRecipes().isEmpty()) {
+            info.add(new ChatComponentTranslation("tt.keyphrase.AL_Recipe_None"));
+            return;
         }
-
-        lines.sort(String::compareTo);
-
-        lines.add(0, translate("tt.keyphrase.AL_Recipe_Header"));
-
-        return lines.toArray(new String[lines.size()]);
+        getAssemblyLineRecipes().stream()
+            .map(recipe -> recipe.mOutput)
+            .sorted(Comparator.comparing(ItemStack::getDisplayName))
+            .forEach(
+                output -> info.add(
+                    new ChatComponentTranslation(
+                        "tt.keyphrase.AL_Recipe_Desc",
+                        new ChatComponentItemName(output)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)))));
     }
 
     @Override

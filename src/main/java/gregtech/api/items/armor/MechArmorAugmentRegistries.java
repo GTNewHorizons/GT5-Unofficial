@@ -1,12 +1,42 @@
 package gregtech.api.items.armor;
 
+import static gregtech.loaders.ExtraIcons.apiaristBootsAugment;
+import static gregtech.loaders.ExtraIcons.apiaristChestplateAugment;
+import static gregtech.loaders.ExtraIcons.apiaristHelmetAugment;
+import static gregtech.loaders.ExtraIcons.apiaristLeggingsAugment;
+import static gregtech.loaders.ExtraIcons.apprenticeStridersBootsAugment;
+import static gregtech.loaders.ExtraIcons.archmageStridersBootsAugment;
 import static gregtech.loaders.ExtraIcons.creativeFlightAugment;
+import static gregtech.loaders.ExtraIcons.eldritchStridersBootsAugment;
+import static gregtech.loaders.ExtraIcons.fallProtectionBootsAugment;
+import static gregtech.loaders.ExtraIcons.fireImmunityLeggingsAugment;
 import static gregtech.loaders.ExtraIcons.forceFieldAugment;
+import static gregtech.loaders.ExtraIcons.hazmatBootsAugment;
+import static gregtech.loaders.ExtraIcons.hazmatChestplateAugment;
+import static gregtech.loaders.ExtraIcons.hazmatHelmetAugment;
+import static gregtech.loaders.ExtraIcons.hazmatLeggingsAugment;
 import static gregtech.loaders.ExtraIcons.holoInventoryAugment;
+import static gregtech.loaders.ExtraIcons.inertiaCancelingChestplateAugment;
 import static gregtech.loaders.ExtraIcons.jetpackAugment;
+import static gregtech.loaders.ExtraIcons.jumpBoostBootsAugment;
+import static gregtech.loaders.ExtraIcons.knockbackResistanceLeggingsAugment;
+import static gregtech.loaders.ExtraIcons.milkInfusionHelmetAugment;
 import static gregtech.loaders.ExtraIcons.nightVisionAugment;
+import static gregtech.loaders.ExtraIcons.omniMovementBootsAugment;
 import static gregtech.loaders.ExtraIcons.rebreatherAugment;
 import static gregtech.loaders.ExtraIcons.revealingAugment;
+import static gregtech.loaders.ExtraIcons.soulboundBootsAugment;
+import static gregtech.loaders.ExtraIcons.soulboundChestplateAugment;
+import static gregtech.loaders.ExtraIcons.soulboundHelmetAugment;
+import static gregtech.loaders.ExtraIcons.soulboundLeggingsAugment;
+import static gregtech.loaders.ExtraIcons.spaceSuitBootsAugment;
+import static gregtech.loaders.ExtraIcons.spaceSuitChestplateAugment;
+import static gregtech.loaders.ExtraIcons.spaceSuitHelmetAugment;
+import static gregtech.loaders.ExtraIcons.spaceSuitLeggingsAugment;
+import static gregtech.loaders.ExtraIcons.speedBoostBootsAugment;
+import static gregtech.loaders.ExtraIcons.stepAssistBootsAugment;
+import static gregtech.loaders.ExtraIcons.swimSpeedLeggingsAugment;
+import static gregtech.loaders.ExtraIcons.terrasteelChestplateAugment;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -26,11 +56,13 @@ import gregtech.api.items.ItemAugmentFrame;
 import gregtech.api.items.armor.AugmentBuilder.AugmentCategory;
 import gregtech.api.items.armor.behaviors.ApiaristBehavior;
 import gregtech.api.items.armor.behaviors.BehaviorName;
+import gregtech.api.items.armor.behaviors.CloakBehavior;
 import gregtech.api.items.armor.behaviors.CreativeFlightBehavior;
 import gregtech.api.items.armor.behaviors.FallProtectionBehavior;
 import gregtech.api.items.armor.behaviors.FireImmunityBehavior;
 import gregtech.api.items.armor.behaviors.ForceFieldBehavior;
 import gregtech.api.items.armor.behaviors.GogglesOfRevealingBehavior;
+import gregtech.api.items.armor.behaviors.HasteBehavior;
 import gregtech.api.items.armor.behaviors.HazmatBehavior;
 import gregtech.api.items.armor.behaviors.HoloInventoryBehavior;
 import gregtech.api.items.armor.behaviors.IArmorBehavior;
@@ -38,12 +70,14 @@ import gregtech.api.items.armor.behaviors.InertiaCancelingBehavior;
 import gregtech.api.items.armor.behaviors.InfiniteEnergyBehavior;
 import gregtech.api.items.armor.behaviors.JetpackBehavior;
 import gregtech.api.items.armor.behaviors.JetpackHoverBehavior;
-import gregtech.api.items.armor.behaviors.JetpackPerfectHoverBehavior;
 import gregtech.api.items.armor.behaviors.JumpBoostBehavior;
 import gregtech.api.items.armor.behaviors.KnockbackResistBehavior;
+import gregtech.api.items.armor.behaviors.LevitationBehavior;
+import gregtech.api.items.armor.behaviors.MagnetBehavior;
 import gregtech.api.items.armor.behaviors.MilkInfusionBehavior;
 import gregtech.api.items.armor.behaviors.NightVisionBehavior;
 import gregtech.api.items.armor.behaviors.OmniMovementBehavior;
+import gregtech.api.items.armor.behaviors.SoulboundBehavior;
 import gregtech.api.items.armor.behaviors.SpaceSuitBehavior;
 import gregtech.api.items.armor.behaviors.SpeedBoostBehavior;
 import gregtech.api.items.armor.behaviors.StepAssistBehavior;
@@ -98,7 +132,7 @@ public class MechArmorAugmentRegistries {
             .setSlotCounts(1, 2, 0, 0)
             .setColor(new short[] {103, 90, 104, 0})
             .setRarity(EnumRarity.common)
-            .setProtection(0.7f)
+            .setProtection(0.75f)
         ),
         Medium(ItemList.Armor_Frame_Medium, new FrameBuilder()
             .setId("Medium")
@@ -114,7 +148,7 @@ public class MechArmorAugmentRegistries {
             .setSlotCounts(2, 0, 1, 0)
             .setColor(new short[] {74, 78, 87, 0})
             .setRarity(EnumRarity.common)
-            .setProtection(0.8f)
+            .setProtection(0.75f)
         ),
 
         Nimble(ItemList.Armor_Frame_Nimble, new FrameBuilder()
@@ -123,7 +157,7 @@ public class MechArmorAugmentRegistries {
             .setSlotCounts(1, 3, 1, 0)
             .setColor(new short[] {182, 35, 40, 0})
             .setRarity(EnumRarity.uncommon)
-            .setProtection(0.8f)
+            .setProtection(0.85f)
         ),
         Adaptive(ItemList.Armor_Frame_Adaptive, new FrameBuilder()
             .setId("Adaptive")
@@ -139,7 +173,7 @@ public class MechArmorAugmentRegistries {
             .setSlotCounts(3, 0, 2, 0)
             .setColor(new short[] {44, 33, 35, 0})
             .setRarity(EnumRarity.uncommon)
-            .setProtection(0.9f)
+            .setProtection(0.85f)
         ),
 
         Lightning(ItemList.Armor_Frame_Lightning, new FrameBuilder()
@@ -148,7 +182,7 @@ public class MechArmorAugmentRegistries {
             .setSlotCounts(1, 4, 1, 1)
             .setColor(new short[] {121, 84, 206, 0})
             .setRarity(EnumRarity.rare)
-            .setProtection(0.9f)
+            .setProtection(0.95f)
         ),
         Morphic(ItemList.Armor_Frame_Morphic, new FrameBuilder()
             .setId("Morphic")
@@ -164,7 +198,7 @@ public class MechArmorAugmentRegistries {
             .setSlotCounts(4, 1, 1, 1)
             .setColor(new short[] {113, 88, 78, 0})
             .setRarity(EnumRarity.rare)
-            .setProtection(0.99f)
+            .setProtection(0.95f)
         ),
 
         Infinity(ItemList.Armor_Frame_Infinity, new FrameBuilder()
@@ -232,6 +266,11 @@ public class MechArmorAugmentRegistries {
         @Override
         public Collection<BehaviorName> getRequiredBehaviors() {
             return this.builder.getRequiredBehaviors();
+        }
+
+        @Override
+        public Collection<BehaviorName> getRequiredBehaviorsOr() {
+            return this.builder.getRequiredBehaviorsOr();
         }
 
         @Override
@@ -369,6 +408,11 @@ public class MechArmorAugmentRegistries {
         }
 
         @Override
+        public Collection<BehaviorName> getRequiredBehaviorsOr() {
+            return this.builder.getRequiredBehaviorsOr();
+        }
+
+        @Override
         public Collection<BehaviorName> getIncompatibleBehaviors() {
             return this.builder.getIncompatibleBehaviors();
         }
@@ -406,6 +450,10 @@ public class MechArmorAugmentRegistries {
         Hazmat(ItemList.Augment_Hazmat, new AugmentBuilder()
             .setId("Hazmat")
             .setItemId("augmenthazmat")
+            .setTexture(ArmorType.Helmet, () -> hazmatHelmetAugment)
+            .setTexture(ArmorType.Chestplate, () -> hazmatChestplateAugment)
+            .setTexture(ArmorType.Leggings, () -> hazmatLeggingsAugment)
+            .setTexture(ArmorType.Boots, () -> hazmatBootsAugment)
             .providesBehaviors(HazmatBehavior.INSTANCE)
             .setMinimumCoreTier(1)
             .setCategory(AugmentCategory.Protection)
@@ -414,6 +462,7 @@ public class MechArmorAugmentRegistries {
             .setId("FallProtection")
             .setItemId("augmentfallprotection")
             .fitsInto(ArmorType.Boots)
+            .setTexture(ArmorType.Boots, () -> fallProtectionBootsAugment)
             .providesBehaviors(FallProtectionBehavior.INSTANCE)
             .setMinimumCoreTier(1)
             .setCategory(AugmentCategory.Protection)
@@ -421,6 +470,10 @@ public class MechArmorAugmentRegistries {
         SpaceSuit(ItemList.Augment_SpaceSuit, new AugmentBuilder()
             .setId("SpaceSuit")
             .setItemId("augmentspacesuit")
+            .setTexture(ArmorType.Helmet, () -> spaceSuitHelmetAugment)
+            .setTexture(ArmorType.Chestplate, () -> spaceSuitChestplateAugment)
+            .setTexture(ArmorType.Leggings, () -> spaceSuitLeggingsAugment)
+            .setTexture(ArmorType.Boots, () -> spaceSuitBootsAugment)
             .providesBehaviors(SpaceSuitBehavior.INSTANCE)
             .setMinimumCoreTier(1)
             .setCategory(AugmentCategory.Protection)
@@ -441,8 +494,9 @@ public class MechArmorAugmentRegistries {
             .setItemId("augmentjetpack")
             .fitsInto(ArmorType.Chestplate)
             .setTexture(ArmorType.Chestplate, () -> jetpackAugment)
-            .providesBehaviors(JetpackBehavior.INSTANCE, JetpackHoverBehavior.INSTANCE)
+            .providesBehaviors(JetpackBehavior.JETPACK, JetpackHoverBehavior.INSTANCE)
             .incompatibleBehaviors(BehaviorName.CreativeFlight)
+            .incompatibleAugments(ItemList.Augment_VectoredJetpack)
             .setMinimumCoreTier(1)
             .setCategory(AugmentCategory.Movement)
         ),
@@ -450,6 +504,7 @@ public class MechArmorAugmentRegistries {
             .setId("SwimSpeed")
             .setItemId("augmentswimspeed")
             .fitsInto(ArmorType.Leggings)
+            .setTexture(ArmorType.Leggings, () -> swimSpeedLeggingsAugment)
             .providesBehaviors(SwimSpeedBehavior.INSTANCE)
             .setCategory(AugmentCategory.Movement)
             .setMinimumCoreTier(1)
@@ -459,28 +514,66 @@ public class MechArmorAugmentRegistries {
             .setId("ApprenticeStriders")
             .setItemId("augmentapprenticestriders")
             .fitsInto(ArmorType.Boots)
+            .setTexture(ArmorType.Boots, () -> apprenticeStridersBootsAugment)
             .providesBehaviors(
                 new SpeedBoostBehavior(3.0F),
                 new JumpBoostBehavior(3.0F),
                 StepAssistBehavior.INSTANCE,
-                new VisDiscountBehavior(4)
+                new VisDiscountBehavior(4),
+                OmniMovementBehavior.INSTANCE
             )
             .incompatibleAugments(
                 ItemList.Augment_ArchmageStriders,
                 ItemList.Augment_EldritchStriders,
-                ItemList.Augment_StepAssist
+                ItemList.Augment_StepAssist,
+                ItemList.Augment_OmniMovement
             )
             .setMinimumCoreTier(1)
             .setCategory(AugmentCategory.Movement)
         ),
 
         // Tier 1 - Utility
+        Soulbound(ItemList.Augment_Soulbound, new AugmentBuilder()
+            .setId("Soulbound")
+            .setItemId("augmentsoulbound")
+            .setTexture(ArmorType.Helmet, () -> soulboundHelmetAugment)
+            .setTexture(ArmorType.Chestplate, () -> soulboundChestplateAugment)
+            .setTexture(ArmorType.Leggings, () -> soulboundLeggingsAugment)
+            .setTexture(ArmorType.Boots, () -> soulboundBootsAugment)
+            .providesBehaviors(SoulboundBehavior.INSTANCE)
+            .setMinimumCoreTier(1)
+            .setCategory(AugmentCategory.Utility)
+        ),
         NightVision(ItemList.Augment_NightVision, new AugmentBuilder()
             .setId("NightVision")
             .setItemId("augmentnightvision")
             .fitsInto(ArmorType.Helmet)
             .setTexture(ArmorType.Helmet, () -> nightVisionAugment)
             .providesBehaviors(NightVisionBehavior.INSTANCE)
+            .setMinimumCoreTier(1)
+            .setCategory(AugmentCategory.Utility)
+        ),
+        Cloak(ItemList.Augment_Cloak, new AugmentBuilder()
+            .setId("Cloak")
+            .setItemId("augmentcloak")
+            .fitsInto(ArmorType.Chestplate)
+            .providesBehaviors(CloakBehavior.INSTANCE)
+            .setMinimumCoreTier(1)
+            .setCategory(AugmentCategory.Utility)
+        ),
+        Magnet(ItemList.Augment_Magnet, new AugmentBuilder()
+            .setId("Magnet")
+            .setItemId("augmentmagnet")
+            .fitsInto(ArmorType.Leggings)
+            .providesBehaviors(MagnetBehavior.INSTANCE)
+            .setMinimumCoreTier(1)
+            .setCategory(AugmentCategory.Utility)
+        ),
+        Haste(ItemList.Augment_Haste, new AugmentBuilder()
+            .setId("Haste")
+            .setItemId("augmenthaste")
+            .fitsInto(ArmorType.Chestplate)
+            .providesBehaviors(HasteBehavior.INSTANCE)
             .setMinimumCoreTier(1)
             .setCategory(AugmentCategory.Utility)
         ),
@@ -496,6 +589,10 @@ public class MechArmorAugmentRegistries {
         Apiarist(ItemList.Augment_Apiarist, new AugmentBuilder()
             .setId("Apiarist")
             .setItemId("augmentapiarist")
+            .setTexture(ArmorType.Helmet, () -> apiaristHelmetAugment)
+            .setTexture(ArmorType.Chestplate, () -> apiaristChestplateAugment)
+            .setTexture(ArmorType.Leggings, () -> apiaristLeggingsAugment)
+            .setTexture(ArmorType.Boots, () -> apiaristBootsAugment)
             .providesBehaviors(ApiaristBehavior.INSTANCE)
             .setMinimumCoreTier(1)
             .setCategory(AugmentCategory.Utility)
@@ -511,8 +608,10 @@ public class MechArmorAugmentRegistries {
         TerrasteelAugment(ItemList.Augment_Terrasteel, new AugmentBuilder()
             .setId("Terrasteel")
             .setItemId("augmentterrasteel")
+            .setTexture(ArmorType.Chestplate, () -> terrasteelChestplateAugment)
             .providesBehaviors(TerrasteelBehavior.INSTANCE)
-            .setMinimumCoreTier(1)
+            .fitsInto(ArmorType.Chestplate)
+            .setMinimumCoreTier(2)
             .setCategory(AugmentCategory.Utility)
         ),
 
@@ -521,6 +620,7 @@ public class MechArmorAugmentRegistries {
             .setId("FireImmunity")
             .setItemId("augmentfireimmunity")
             .fitsInto(ArmorType.Leggings)
+            .setTexture(ArmorType.Leggings, () -> fireImmunityLeggingsAugment)
             .providesBehaviors(FireImmunityBehavior.INSTANCE)
             .setMinimumCoreTier(2)
             .setCategory(AugmentCategory.Protection)
@@ -529,18 +629,21 @@ public class MechArmorAugmentRegistries {
             .setId("KnockbackResistance")
             .setItemId("augmentknockbackresistance")
             .fitsInto(ArmorType.Leggings)
+            .setTexture(ArmorType.Leggings, () -> knockbackResistanceLeggingsAugment)
             .providesBehaviors(KnockbackResistBehavior.INSTANCE)
             .setMinimumCoreTier(2)
             .setCategory(AugmentCategory.Protection)
         ),
 
         // Tier 2 - Movement
-        JetpackPerfectHover(ItemList.Augment_Jetpack_PerfectHover, new AugmentBuilder()
-            .setId("JetpackPerfectHover")
-            .setItemId("augmentjetpackperfecthover")
+        VectoredJetpack(ItemList.Augment_VectoredJetpack, new AugmentBuilder()
+            .setId("VectoredJetpack")
+            .setItemId("augmentvectoredjetpack")
             .fitsInto(ArmorType.Chestplate)
-            .providesBehaviors(JetpackPerfectHoverBehavior.INSTANCE)
-            .requiresBehaviors(BehaviorName.Jetpack)
+            .setTexture(ArmorType.Chestplate, () -> jetpackAugment)
+            .providesBehaviors(JetpackBehavior.VECTORED_JETPACK, JetpackHoverBehavior.INSTANCE)
+            .incompatibleBehaviors(BehaviorName.CreativeFlight)
+            .incompatibleAugments(ItemList.Augment_Jetpack)
             .setMinimumCoreTier(2)
             .setCategory(AugmentCategory.Movement)
         ),
@@ -548,6 +651,7 @@ public class MechArmorAugmentRegistries {
             .setId("StepAssist")
             .setItemId("augmentstepassist")
             .fitsInto(ArmorType.Boots)
+            .setTexture(ArmorType.Boots, () -> stepAssistBootsAugment)
             .providesBehaviors(StepAssistBehavior.INSTANCE)
             .incompatibleAugments(
                 ItemList.Augment_ArchmageStriders,
@@ -561,6 +665,7 @@ public class MechArmorAugmentRegistries {
             .setId("SpeedBoost")
             .setItemId("augmentspeedboost")
             .fitsInto(ArmorType.Boots)
+            .setTexture(ArmorType.Boots, () -> speedBoostBootsAugment)
             .providesBehaviors(SpeedBoostBehavior.MECH_ARMOR_INSTANCE)
             .incompatibleAugments(ItemList.Augment_EldritchStriders)
             .setMinimumCoreTier(2)
@@ -571,6 +676,7 @@ public class MechArmorAugmentRegistries {
             .setId("JumpBoost")
             .setItemId("augmentjumpboost")
             .fitsInto(ArmorType.Boots)
+            .setTexture(ArmorType.Boots, () -> jumpBoostBootsAugment)
             .providesBehaviors(JumpBoostBehavior.MECH_ARMOR_INSTANCE)
             .incompatibleAugments(ItemList.Augment_EldritchStriders)
             .setMinimumCoreTier(2)
@@ -581,25 +687,34 @@ public class MechArmorAugmentRegistries {
             .setId("OmniMovement")
             .setItemId("augmentomnimovement")
             .fitsInto(ArmorType.Boots)
+            .setTexture(ArmorType.Boots, () -> omniMovementBootsAugment)
             .providesBehaviors(OmniMovementBehavior.INSTANCE)
             .requiresBehaviors(BehaviorName.SpeedBoost)
             .setMinimumCoreTier(2)
             .setCategory(AugmentCategory.Movement)
+            .incompatibleAugments(
+                ItemList.Augment_ApprenticeStriders,
+                ItemList.Augment_ArchmageStriders,
+                ItemList.Augment_EldritchStriders
+            )
         ),
         ArchmageStriders(ItemList.Augment_ArchmageStriders, new AugmentBuilder()
             .setId("ArchmageStriders")
             .setItemId("augmentarchmagestriders")
             .fitsInto(ArmorType.Boots)
+            .setTexture(ArmorType.Boots, () -> archmageStridersBootsAugment)
             .providesBehaviors(
                 new SpeedBoostBehavior(5.0F),
                 new JumpBoostBehavior(4.0F),
                 StepAssistBehavior.INSTANCE,
-                new VisDiscountBehavior(5)
+                new VisDiscountBehavior(5),
+                OmniMovementBehavior.INSTANCE
             )
             .incompatibleAugments(
                 ItemList.Augment_ApprenticeStriders,
                 ItemList.Augment_EldritchStriders,
-                ItemList.Augment_StepAssist
+                ItemList.Augment_StepAssist,
+                ItemList.Augment_OmniMovement
             )
             .setMinimumCoreTier(2)
             .setCategory(AugmentCategory.Movement)
@@ -610,6 +725,7 @@ public class MechArmorAugmentRegistries {
             .setId("MilkInfusion")
             .setItemId("augmentmilkinfusion")
             .fitsInto(ArmorType.Helmet)
+            .setTexture(ArmorType.Helmet, () -> milkInfusionHelmetAugment)
             .providesBehaviors(MilkInfusionBehavior.INSTANCE)
             .setMinimumCoreTier(2)
             .setCategory(AugmentCategory.Utility)
@@ -632,7 +748,10 @@ public class MechArmorAugmentRegistries {
             .setItemId("augmentcreativeflight")
             .fitsInto(ArmorType.Chestplate)
             .setTexture(ArmorType.Chestplate, () -> creativeFlightAugment)
-            .providesBehaviors(CreativeFlightBehavior.INSTANCE)
+            .providesBehaviors(
+                CreativeFlightBehavior.INSTANCE,
+                LevitationBehavior.INSTANCE
+            )
             .incompatibleBehaviors(BehaviorName.Jetpack)
             .setMinimumCoreTier(3)
             .setCategory(AugmentCategory.Movement)
@@ -641,34 +760,37 @@ public class MechArmorAugmentRegistries {
             .setId("InertiaCanceling")
             .setItemId("augmentinertiacanceling")
             .fitsInto(ArmorType.Chestplate)
+            .setTexture(ArmorType.Chestplate, () -> inertiaCancelingChestplateAugment)
             .providesBehaviors(InertiaCancelingBehavior.INSTANCE)
-            .requiresBehaviors(BehaviorName.CreativeFlight)
-            .setMinimumCoreTier(3)
+            .requiresOr(BehaviorName.Jetpack, BehaviorName.CreativeFlight)
+            .setMinimumCoreTier(2)
             .setCategory(AugmentCategory.Movement)
         ),
         EldritchStriders(ItemList.Augment_EldritchStriders, new AugmentBuilder()
             .setId("EldritchStriders")
             .setItemId("augmenteldritchstriders")
             .fitsInto(ArmorType.Boots)
+            .setTexture(ArmorType.Boots, () -> eldritchStridersBootsAugment)
             .providesBehaviors(
                 new SpeedBoostBehavior(10.0F),
                 new JumpBoostBehavior(5.0F),
                 StepAssistBehavior.INSTANCE,
-                new VisDiscountBehavior(10)
+                new VisDiscountBehavior(10),
+                OmniMovementBehavior.INSTANCE
             )
             .incompatibleAugments(
                 ItemList.Augment_ApprenticeStriders,
                 ItemList.Augment_ArchmageStriders,
                 ItemList.Augment_SpeedBoost,
                 ItemList.Augment_JumpBoost,
-                ItemList.Augment_StepAssist
+                ItemList.Augment_StepAssist,
+                ItemList.Augment_OmniMovement
             )
             .setMinimumCoreTier(3)
             .setCategory(AugmentCategory.Movement)
         );
 
         // Tier 3 - Utility
-
 
         // spotless:on
 
@@ -734,6 +856,11 @@ public class MechArmorAugmentRegistries {
         }
 
         @Override
+        public Collection<BehaviorName> getRequiredBehaviorsOr() {
+            return this.builder.getRequiredBehaviorsOr();
+        }
+
+        @Override
         public Collection<BehaviorName> getIncompatibleBehaviors() {
             return this.builder.getIncompatibleBehaviors();
         }
@@ -745,6 +872,14 @@ public class MechArmorAugmentRegistries {
 
         public IIcon getTexture(ArmorType armorType) {
             return this.builder.getTexture(armorType);
+        }
+
+        public AugmentIconSlot getIconSlot(ArmorType armorType) {
+            return this.builder.getIconSlot(armorType);
+        }
+
+        public int getIconPriority(ArmorType armorType) {
+            return this.builder.getIconPriority(armorType);
         }
 
         public AugmentCategory getCategory() {

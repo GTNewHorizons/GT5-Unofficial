@@ -3,25 +3,34 @@ package gtPlusPlus.xmod.gregtech.common.tileentities.storage;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
 
+import java.util.List;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.ArrayUtils;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gtPlusPlus.core.lib.GTPPCore;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
+@IMetaTileEntity.SkipGenerateDescription
+@IMetaTileEntity.SkipGenerateName
 public class MTEEnergyBuffer extends MTETieredMachineBlock {
 
     protected static final byte DEFAULT_OUTPUT_AMPERAGE = 4;
@@ -38,13 +47,18 @@ public class MTEEnergyBuffer extends MTETieredMachineBlock {
     }
 
     @Override
+    public String getLocalName() {
+        if (!hasOwnLocalName()) return super.getLocalName();
+        return StatCollector.translateToLocalFormatted(
+            "gt.blockmachines.energybuffer.name",
+            GTValues.getLocalizedLongVoltageName(mTier),
+            GTValues.VN[mTier]);
+    }
+
+    @Override
     public String[] getDescription() {
-        return ArrayUtils.addAll(
-            this.mDescriptionArray,
-            "Defaults 4A In/Out",
-            "Change output Amperage with a screwdriver",
-            "Now Portable!",
-            GTPPCore.GT_Tooltip.get());
+        return ArrayUtils
+            .addAll(GTSplit.splitLocalized("gt.blockmachines.energybuffer.desc"), GTPPCore.GT_Tooltip.get());
     }
 
     @Override
@@ -250,10 +264,13 @@ public class MTEEnergyBuffer extends MTETieredMachineBlock {
             .getStoredEU();
         final double c = ((double) tempStorage / this.maxEUStore()) * 100;
         final double roundOff = Math.round(c * 100.00) / 100.00;
-        GTUtility.sendChatToPlayer(
+        GTUtility.sendChatTrans(
             playerIn,
-            "Energy: " + formatNumber(tempStorage) + " EU at " + V[this.mTier] + "v (" + roundOff + "%)");
-        GTUtility.sendChatToPlayer(playerIn, "Amperage: " + formatNumber(maxAmperesOut()) + "A");
+            "GT5U.chat.energy_buffer.energy",
+            formatNumber(tempStorage),
+            V[this.mTier],
+            roundOff);
+        GTUtility.sendChatTrans(playerIn, "GT5U.nei.display.amperage", formatNumber(maxAmperesOut()));
     }
     // Utils.LOG_WARNING("Begin Show Energy");
     /*
@@ -283,20 +300,19 @@ public class MTEEnergyBuffer extends MTETieredMachineBlock {
     }
 
     @Override
-    public String[] getInfoData() {
-        String cur = formatNumber(
-            this.getBaseMetaTileEntity()
-                .getStoredEU());
-        String max = formatNumber(
-            this.getBaseMetaTileEntity()
-                .getEUCapacity());
-
-        // Right-align current storage with maximum storage
-        String fmt = String.format("%%%ds", max.length());
-        cur = String.format(fmt, cur);
-
-        return new String[] { IGregTechDeviceInformation.encode("gtpp.infodata.energy_buffer.eu_stored", cur),
-            IGregTechDeviceInformation.encode("gtpp.infodata.energy_buffer.eu_capacity", max) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.energy_buffer.eu_stored",
+                new ChatComponentNumber(
+                    this.getBaseMetaTileEntity()
+                        .getStoredEU())));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.energy_buffer.eu_capacity",
+                new ChatComponentNumber(
+                    this.getBaseMetaTileEntity()
+                        .getEUCapacity())));
     }
 
     @Override
@@ -366,6 +382,6 @@ public class MTEEnergyBuffer extends MTETieredMachineBlock {
             aTest = 1;
         }
         aCurrentOutputAmperage = aTest;
-        GTUtility.sendChatToPlayer(aPlayer, "Now handling " + aCurrentOutputAmperage + " Amps.");
+        GTUtility.sendChatTrans(aPlayer, "GT5U.chat.energy_buffer.output_amperage", aCurrentOutputAmperage);
     }
 }
