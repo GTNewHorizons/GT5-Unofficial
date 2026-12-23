@@ -111,7 +111,7 @@ public class CoverArm extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         if (nbt instanceof NBTTagInt legacyData) {
             int data = legacyData.func_150287_d();
             this.export = getFlagExport(data);

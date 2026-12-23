@@ -66,7 +66,7 @@ public class CoverLiquidMeter extends Cover implements Invertable {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         NBTTagCompound tag = (NBTTagCompound) nbt;
         inverted = tag.getBoolean("invert");
         threshold = tag.getInteger("threshold");

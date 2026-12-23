@@ -127,7 +127,7 @@ public abstract class CoverRedstoneWirelessBase extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         if (nbt instanceof NBTTagInt nbtTagInt) {
             readLegacyDataFromNbt(nbtTagInt);
             return;
