@@ -1365,14 +1365,18 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
         // Gaia -> Gaia LCR
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTBees.combs.getStackForType(CombType.GAIASPIRIT, 32),
-                new ItemStack(ModItems.manaResource, 32, 8),
-                new ItemStack(ModItems.manaResource, 32, 9),
+                GTBees.combs.getStackForType(CombType.GAIASPIRIT, 8),
+                new ItemStack(ModItems.manaResource, 8, 8),
+                new ItemStack(ModItems.manaResource, 8, 9),
                 new ItemStack(ModItems.laputaShard, 1))
-            .itemOutputs(new ItemStack(ModItems.manaResource, 32, 5))
-            .fluidInputs(Materials.Infinity.getMolten(1 * INGOTS))
-            .duration(333 * SECONDS)
-            .eut(TierEU.RECIPE_LuV)
+            .itemOutputs(
+                new ItemStack(ModItems.manaResource, 4, 5),
+                new ItemStack(ModItems.manaResource, 8, 5),
+                new ItemStack(ModItems.manaResource, 4, 5))
+            .outputChances(100_00, 75_00, 50_00)
+            .fluidInputs(Materials.Infinity.getMolten(2 * EIGHTH_INGOTS))
+            .duration(33 * SECONDS)
+            .eut(TierEU.RECIPE_UV)
             .addTo(multiblockChemicalReactorRecipes);
 
         // MMM -> Mana Fly
